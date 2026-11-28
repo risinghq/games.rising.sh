@@ -50,7 +50,7 @@ const UI = {
   colliderLines: null as THREE.LineSegments[] | null,
   bannerT: 0, lastPlace: '', region: null as string | null, regionT: 0,
   paused: false, idle: 0, mapT: 0, statT: 0, trackT: 0, trackId: null as string | null,
-  areaIn: null as { hdr: { name: string; title?: string } } | null,
+  areaIn: null as EditorArea | null,
   mapHoverF: null as ActorMapSpot | null, warmEl: null as HTMLElement | null,
   _fn: undefined as string | undefined, _dl: undefined as string | undefined,
   _pv: undefined as string | undefined, _pn: undefined as string | undefined, _pt: undefined as string | undefined,
@@ -568,11 +568,11 @@ const UI = {
       const rg = regionAt(player.x, player.z);
       if (rg && rg !== UI.region) { const prev = UI.region; UI.region = rg; if (prev && !CUT.b && !SCENE.active && !UI.areaIn) UI.showBanner(...REGION_NAMES[rg]); }
       const ar = UG.zone || EDIT.on ? null : AREAS.at(player.x, player.z);   // one of your own places
-      if (ar !== UI.areaIn) { UI.areaIn = ar; if (ar && !CUT.b && !SCENE.active) UI.showBanner(ar.hdr.name, ar.hdr.title || 'a place of your own'); }
+      if (ar !== UI.areaIn) { UI.areaIn = ar; const hdr = ar?.hdr; if (hdr && !CUT.b && !SCENE.active) UI.showBanner(hdr.name, hdr.title || 'a place of your own'); }
     }
     const rn = REGION_NAMES[UI.region || 'village'];
     const place = uz ? `<small>Underground · ${uz.sub}</small>${uz.name}` : CUT.b ? `<small>${escH(CUT.b.sub)} · ${CUT.b.floorNames[CUT.f]}</small>${escH(CUT.b.name)}`
-      : UI.areaIn ? `<small>${escH(UI.areaIn.hdr.title || 'a place of your own')}</small>${escH(UI.areaIn.hdr.name)}` : `<small>${UI.region === 'village' ? 'Outdoors' : rn[1]}</small>${rn[0]}`;
+      : UI.areaIn?.hdr ? `<small>${escH(UI.areaIn.hdr.title || 'a place of your own')}</small>${escH(UI.areaIn.hdr.name)}` : `<small>${UI.region === 'village' ? 'Outdoors' : rn[1]}</small>${rn[0]}`;
     if (place !== UI.lastPlace) { $('place').innerHTML = place; UI.lastPlace = place; }
     if (UI.bannerT > 0) { UI.bannerT -= dt; if (UI.bannerT <= 0) $('banner').classList.remove('show'); }
     // the interaction prompt
