@@ -47,7 +47,7 @@ function updateWaits(dt: number): void {
   if (DLG.auto && DLG.choices) pickChoice(DLG.autoQ.length ? DLG.autoQ.shift() ?? 0 : 0);
 }
 const speakerOf = (who: RulesDialogueSpeaker): RulesSpeaker => who === 'you' ? { name: 'You', title: '', cls: 'you' } : who === 'nar' ? { name: '', title: '', cls: 'nar' }
-  : typeof who === 'string' ? { name: who, title: '', cls: '' } : { name: who.name, title: who.title || '', cls: PARTY.some((member) => member.id === who.id) ? 'party' : who.ghost ? 'ghost' : '' };
+  : typeof who === 'string' ? { name: who, title: '', cls: '' } : { name: who.name, title: who.title || '', cls: PARTY.includes(who as Character) ? 'party' : who.ghost ? 'ghost' : '' };
 function say(who: RulesDialogueSpeaker, text: string, o: Record<string, unknown> = {}): Promise<void> {
   return new Promise<void>((res) => {
     DLG.res = res;
@@ -56,7 +56,7 @@ function say(who: RulesDialogueSpeaker, text: string, o: Record<string, unknown>
     UI.dlgLine(who, text, o);
     const character = typeof who === 'string' ? null : who;
     if (SCENE.active && CAM.focus && character?.root) camKeep(character);
-    if (character?.root && !PARTY.some((member) => member.id === character.id)) { character.talking = true; character.talkT = 1.6; }
+    if (character?.root && !PARTY.includes(character as Character)) { character.talking = true; character.talkT = 1.6; }
     AUDIO.blip?.(who === 'you' ? 0 : character?.id ? (character.id.charCodeAt(0) % 5) + 1 : 2);
   });
 }
@@ -153,7 +153,7 @@ function updateMovers(dt: number): void {
       SCENE.movers.splice(i, 1); m.done(); continue;
     }
     const st = Math.min(d, m.sp * dt);
-    if (c === player || PARTY.some((member) => member.id === c.id)) moveChar(c, dx / d * st, dz / d * st, dt);
+    if (c === player || PARTY.includes(c as Character)) moveChar(c, dx / d * st, dz / d * st, dt);
     else { c.x += dx / d * st; c.z += dz / d * st; c.y = groundAt(c.x, c.z, c.y + 0.4).h; }
     c.speed = dampf(c.speed, m.sp, 8, dt);
     c.face = dampA(c.face, Math.atan2(dx, dz), 8, dt);
