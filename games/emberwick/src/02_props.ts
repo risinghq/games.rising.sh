@@ -154,7 +154,8 @@ function fire(x: number, y: number, z: number, s: number = 1, o: GeomPropOptions
   box(x + 0.1 * s, y, z + 0.04, 0.55 * s, 0.1 * s, 0.12 * s, WOOD.dark, PAT.BARK, { ry: -0.5 });
   if (o.kf) {   // a fire the lantern can kindle: the flames are built live by the magic system
     const p= B.wp(x, y + 0.08 * s, z);
-    return kfire(o.kf, o.kind ?? 'hearth', p.x, p.y, p.z, { s, lit: o.lit ?? true, b: CTX.b, f: CTX.f, ug: CTX.ug, zone: CTX.zone, color: o.color, int: o.int, range: o.range, label: o.label, memory: o.memory, teach: o.teach, locked: o.locked });
+    const memory = typeof o.memory === 'string' ? o.memory : undefined, teach = typeof o.teach === 'boolean' ? o.teach : undefined;
+    return kfire(o.kf, o.kind ?? 'hearth', p.x, p.y, p.z, { s, lit: o.lit ?? true, b: CTX.b, f: CTX.f, ug: CTX.ug, zone: CTX.zone, color: o.color, int: o.int, range: o.range, label: o.label, memory, teach, locked: o.locked });
   }
   const fr= makeRng(Math.floor((x + 9) * 131 + (z + 7) * 71));
   for (let i= 0; i < 6; i++) {

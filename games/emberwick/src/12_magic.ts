@@ -71,9 +71,9 @@ function updateFires(dt: any, t: any) : any {
     let vis: any = true;
     if (f.ug) vis = UG.ugShown;
     else if (UG.surfHidden || UG.dir > 0) vis = false;
-    else if (CUT.enabled && f.b && CUT.b === f.b && f.f > CUT.f) vis = false;
+    else if (CUT.enabled && f.b && CUT.b === f.b && f.f! > CUT.f) vis = false;
     f.mesh.visible = vis;
-    if (vis) { const k: any = 1 + Math.sin(t * 9 + f.base * 10) * 0.07 + Math.sin(t * 13.7 + f.base * 4) * 0.05, sc: any = f.small ? 0.35 : 1; f.mesh.scale.set(sc, k * f.base * sc, sc); }
+    if (vis) { const k: any = 1 + Math.sin(t * 9 + f.base! * 10) * 0.07 + Math.sin(t * 13.7 + f.base! * 4) * 0.05, sc: any = f.small ? 0.35 : 1; f.mesh.scale.set(sc, k * f.base! * sc, sc); }
   }
 }
 
@@ -335,8 +335,8 @@ function raiseStones(s: any, quiet?: any) : any {
 function updateStones(dt: any) : any {
   for (const s of STONESETS) {
     if (s.anim === undefined || s.anim === null) continue;
-    s.anim += dt;
-    s.meshes.forEach((m: any, i: any) => { const u: any = clamp((s.anim - i * 0.18) / 0.7, 0, 1); m.position.y = lerp(WATER_Y - 0.7, WATER_Y + 0.22, 1 - (1 - u) ** 3); });
+    const anim = s.anim += dt;
+    s.meshes!.forEach((m: any, i: any) => { const u: any = clamp((anim - i * 0.18) / 0.7, 0, 1); m.position.y = lerp(WATER_Y - 0.7, WATER_Y + 0.22, 1 - (1 - u) ** 3); });
     if (s.anim > 2) s.anim = null;
   }
 }

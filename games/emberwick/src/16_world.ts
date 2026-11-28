@@ -48,7 +48,7 @@ function setupStory() : any {
   if (orrin) { orrin.talkable = false; orrin.act = null; putAt(orrin, SITES.cocoon.x, SITES.cocoon.z, PI * 0.9, { pose: 'kneel' }); remember(orrin); }
   // Mother Hesk, in her hut on the fen
   { const p: any = V.hesk.localY(0.6, V.hesk.levels[0], -0.9);
-    const h: any = new Character({ id: 'hesk', name: 'Mother Hesk', title: 'Wisp-wife of the fen', x: p.x, z: p.z, y: p.y, face: V.hesk.s.rot * DEG + PI * 0.15, act: 'stir', b: V.hesk, f: 0,
+    const h: any = new Character({ id: 'hesk', name: 'Mother Hesk', title: 'Wisp-wife of the fen', x: p.x, z: p.z, y: p.y, face: (V.hesk.s.rot ?? 0) * DEG + PI * 0.15, act: 'stir', b: V.hesk, f: 0,
       look: { skin: 0xd8b49a, hair: 0xe0dcd0, hairStyle: 'long', build: 'slim', shirt: 0x4a5a3a, sleeve: 0x4a5a3a, dress: 0x3a4a2e, cloak: 0x5a6a4a, hat: 'hood', hatC: 0x5a6a4a, item: 'ladle', boots: 0x3a2e22 },
       amb: ['*stir stir*', 'Don’t touch the jars.', 'Hmph.'] });
     remember(h); }

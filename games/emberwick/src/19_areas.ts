@@ -94,7 +94,7 @@ const bHit: any = (a: any, b: any) => a && b && a.x0 <= b.x1 && a.x1 >= b.x0 && 
 // plants from the valley's own instanced kinds, gathered per object and drawn as instances
 function aPlant(h: any, kind: any, x: any, z: any, s: any = 1, o: any = {}) : any {
   const vs: any = IVEG.kinds.get(kind); if (!vs) return;
-  const vi: any = o.v ?? Math.floor(R() * vs.length), meta: any = IVEG.meta.get(kind)[vi];
+  const vi: any = o.v ?? Math.floor(R() * vs.length), meta: any = IVEG.meta.get(kind)![vi];
   const y: any = o.y ?? terrainH(x, z);
   const k: any = kind + ':' + vi; let L: any = h.plants.get(k); if (!L) h.plants.set(k, L = []);
   L.push({ x, y: y + (o.dy ?? -0.05), z, s, ry: o.ry ?? rnd(0, TAU), c: o.c ?? (1 + (R() - 0.5) * 0.16) });
@@ -104,7 +104,7 @@ function aPlant(h: any, kind: any, x: any, z: any, s: any = 1, o: any = {}) : an
 function flushPlants(h: any) : any {
   const m4: any = new THREE.Matrix4(), q: any = new THREE.Quaternion(), sc: any = new V3(), p: any = new V3(), c: any = new THREE.Color();
   for (const [k, L] of h.plants) {
-    const [kind, vi]: any = k.split(':'), geo: any = IVEG.kinds.get(kind)[+vi];
+    const [kind, vi]: any = k.split(':'), geo: any = IVEG.kinds.get(kind)![+vi];
     const mesh: any = new THREE.InstancedMesh(geo, AREAS.vegMat, L.length);
     L.forEach((it: any, i: any) => { q.setFromAxisAngle(UPV, it.ry); sc.set(it.s, it.s, it.s); p.set(it.x, it.y, it.z); mesh.setMatrixAt(i, m4.compose(p, q, sc)); mesh.setColorAt(i, c.setRGB(it.c, it.c, it.c)); });
     mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); mesh.computeBoundingBox();
@@ -339,7 +339,7 @@ simple('banner', 'Banner', 'A cloth banner on a pole.', 0.3, (o: any) => { cyl(0
 const TREE_KINDS: any = ['oak', 'maple', 'birch', 'pine', 'apple', 'willow', 'dead', 'hawthorn', 'gloam'];
 // shape picks one of the kind's own variant meshes (0 lets the object's name or place in the list decide)
 const SHAPE: any = AP.int(0, 0, 6, { label: 'shape' });
-const shapeOf: any = (o: any, kind: any) => o.P.shape ? (o.P.shape - 1) % IVEG.kinds.get(kind).length : undefined;
+const shapeOf: any = (o: any, kind: any) => o.P.shape ? (o.P.shape - 1) % IVEG.kinds.get(kind)!.length : undefined;
 akind('tree', { cat: 'Nature', icon: 'tree', desc: 'A tree. Gloam trees are the cold black ones from the Gloamwood.', variants: TREE_KINDS, def: 'oak', r: 1.6, sticky: true, scale: AP.num(1, 0.4, 2.5, 0.05), props: { shape: SHAPE }, plant: (o: any) => o.variant,
   build(h: any, o: any) : any { aPlant(h, o.variant, o.x, o.z, o.s, { ry: o.ry, v: shapeOf(o, o.variant) }); } });
 akind('bush', { cat: 'Nature', icon: 'bush', desc: 'A bush, a clipped hedge or a clump of gorse.', variants: ['bush', 'hedge', 'gorse'], def: 'bush', r: 0.8, sticky: true, scale: AP.num(1, 0.4, 2.5, 0.05), props: { shape: SHAPE }, plant: (o: any) => o.variant,
