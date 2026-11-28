@@ -310,7 +310,7 @@ const UI = {
     for (const s of G.sparks) { const e = document.createElement('div'); e.className = 'jline'; e.innerHTML = `<span>✦ ${SPARK_NAMES[s] || s}</span><span></span>`; js.appendChild(e); }
     const jf = $('jFinds'); jf.innerHTML = '';
     const hl = document.createElement('div'); hl.className = 'jline'; hl.innerHTML = `<span>Orrin’s hats</span><span>${G.hats.length} of ${HATS.length}</span>`; jf.appendChild(hl);
-    for (const h of G.hats) { const H = HATS.find((x: { id: string }) => x.id === h); if (!H) continue; const e = document.createElement('div'); e.className = 'jline'; e.innerHTML = `<span>${H.name}</span><span>${H.note}</span>`; jf.appendChild(e); }
+    for (const h of G.hats) { const H = HATS.find((x) => x.id === h); if (!H) continue; const e = document.createElement('div'); e.className = 'jline'; e.innerHTML = `<span>${H.name}</span><span>${H.note}</span>`; jf.appendChild(e); }
     for (const [k, v] of entriesAny(G.items)) if (v && ITEMS[k]) { const e = document.createElement('div'); e.className = 'jline'; e.innerHTML = `<span>${ITEMS[k].name}</span><span>${ITEMS[k].note}</span>`; jf.appendChild(e); }
     $('journal').hidden = false;
   },
