@@ -168,7 +168,7 @@ async function sceneReport(): Promise<any> {
     face(rook, player);
     await say(rook, `And you. You're going out there with a lantern and good intentions? You'll want fire with teeth. Hilda's forge, east side of the square. Tell her I sent you.`);
     await fadeOut(0.7);
-    for (const c of CHARS) if (!PARTY.includes(c) && c.spawn && !c.echo && c.id !== 'troll' && c.id !== 'orrin') goHome(c);
+    for (const c of CHARS) if (!PARTY.includes(c as Character) && c.spawn && !c.echo && c.id !== 'troll' && c.id !== 'orrin') goHome(c);
     thom.act = 'shiver';
     await wait(0.2);
     await fadeIn(0.8);

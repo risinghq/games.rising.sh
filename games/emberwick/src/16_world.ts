@@ -345,7 +345,7 @@ function placeFieldCrowd() : any {
 }
 function applyNPCState() : any {
   const m: any = q('main');
-  for (const c of CHARS) if (!PARTY.includes(c) && c.spawn && c.id !== 'troll' && !c.echo) goHome(c);
+  for (const c of CHARS) if (!PARTY.includes(c as Character) && c.spawn && c.id !== 'troll' && !c.echo) goHome(c);
   const rook: any = N('rook'), orrin: any = N('orrin'), ada: any = N('ada');
   if (m >= 6 && m < 15 && !G.ending && rook) putAt(rook, SITES.watch.x + 2.4, SITES.watch.z + 4.3, PI, { act: "spear" });
   if (orrin) {

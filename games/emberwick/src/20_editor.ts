@@ -786,9 +786,9 @@ function edAreaSelect() : any {
 }
 function edBarState() : any {
   const a: any = EDIT.area, H: any = a && edHist(a);
-  $('edUndo').disabled = !H || H.i <= 0; $('edRedo').disabled = !H || H.i >= H.stack.length - 1;
+  ($('edUndo') as HTMLButtonElement).disabled = !H || H.i <= 0; ($('edRedo') as HTMLButtonElement).disabled = !H || H.i >= H.stack.length - 1;
   for (const b of qsaAll('[data-edtime]')) b.setAttribute('aria-pressed', String(Math.abs(TIME.h - Number(b.dataset.edtime)) < 0.3));
-  $('edView').setAttribute('aria-pressed', EDIT.view === 'top');
+  $('edView').setAttribute('aria-pressed', String(EDIT.view === 'top'));
   $('edWalk').hidden = !G.started;
   $('edDone').textContent = EDIT.fromTitle ? 'Back to title' : 'Done';
 }
