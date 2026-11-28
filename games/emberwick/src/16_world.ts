@@ -117,7 +117,7 @@ function addHat(id: any, p: any, o: any = {}) : any {
   scene.add(m);
   HAT_OBJ[id] = { mesh: m, x: p.x, y: p.y, z: p.z, b: o.b || null, f: o.f ?? 0, ug: !!o.ug, hidden: !!o.hidden };
   SPOTS.push({ id: 'hat_' + id, x: p.x, y: p.y - 0.6, z: p.z, ug: !!o.ug, verb: 'Pick up', name: () => HATS.find((h: any) => h.id === id).name, title: 'one of Orrin’s hats',
-    when: () => !G.hats.includes(id) && (!o.hidden || G.flags.sawInvisible) && (!o.b || (CUT.b === o.b && CUT.f === o.f)), act: () => { AUDIO.chime?.(3); giveHat(id); } });
+    when: () => !G.hats.includes(id) && (!o.hidden || !!G.flags.sawInvisible) && (!o.b || (CUT.b === o.b && CUT.f === o.f)), act: () => { AUDIO.chime?.(3); giveHat(id); } });
 }
 function hideHat(id: any) : any {
   const h: any = HAT_OBJ[id]; if (!h) return;

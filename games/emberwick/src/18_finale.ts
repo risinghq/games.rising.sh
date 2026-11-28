@@ -205,7 +205,7 @@ async function finaleWood(): Promise<any> {
     await say('nar', `The great shape bends its head down to you, so close you could touch the dark of it. It is not angry. It is only cold, and it has been cold for a very long time.`);
     // the heart goes home
     G.items.heart = false; MAGIC.tint = null;
-    MAGIC.core.getWorldPosition(_lp);
+    MAGIC.core!.getWorldPosition(_lp);
     const hm: any = heartMesh(1.4); hm.position.copy(_lp); scene.add(hm);
     const tgt: any = new V3(); H.head.getWorldPosition(tgt); tgt.y -= 1.6;
     for (let i: any = 0; i <= 60; i++) { const k: any = i / 60; hm.position.lerpVectors(_lp, tgt, k * k * (3 - 2 * k)); hm.position.y += Math.sin(k * PI) * 0.8; await wait(1 / 30); }
@@ -231,7 +231,7 @@ async function finaleWood(): Promise<any> {
     await say('nar', `Brakka kneels by the bonfire. Steel scrapes on flint, and a thread of sparks falls into the tinder.`);
     for (let i: any = 0; i < 3; i++) { PS.a.spawn(bf.x + 0.5, bf.y - 0.2, bf.z + 0.3, rnd(-1, 1), rnd(0.5, 2), rnd(-1, 1), 0.4, 0.08, 0.02, _pc.set(0xfff0c0), 1.6, 0, { shape: 2, grav: 6 }); AUDIO.thud?.(); await wait(0.35); }
     // the sparks pour out of the lantern into the tinder, one from each hearth
-    MAGIC.core.getWorldPosition(_lp);
+    MAGIC.core!.getWorldPosition(_lp);
     for (const s of G.sparks) {
       for (let k: any = 0; k < 14; k++) { const u: any = k / 14; PS.a.spawn(lerp(_lp.x, bf.x, u), lerp(_lp.y, bf.y, u) + Math.sin(u * PI) * 1.2, lerp(_lp.z, bf.z, u), 0, 0.2, 0, 0.8, 0.14, 0.03, _pc.set(0xffc060), 1.6, 0, { shape: 2 }); }
       AUDIO.chime?.(1);

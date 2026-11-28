@@ -176,7 +176,7 @@ const UI = {
   },
 
   // ---- dialogue ---------------------------------------------------------------------------------------
-  dlgLine(who: string, text: string, o = {} as Record<string, unknown>) {
+  dlgLine(who: RulesDialogueSpeaker, text: string, o = {} as Record<string, unknown>) {
     const sp = speakerOf(who), d = $('dialog');
     d.hidden = false; $('prompt').hidden = true; $('hud').classList.add('talking');
     d.classList.toggle('nar', sp.cls === 'nar');
@@ -461,7 +461,7 @@ const UI = {
     try { const bin = atob(m[1].replace(/\s+/g, '')); const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))); return d && d.v === 2 && d.q ? d : null; } catch (e) { return null; }
   },
   openSaveCode() {
-    const live = G.started && !CAM.intro;
+    const live = G.started === true && !CAM.intro;
     UI.closeModals(); UI.paused = live;
     if (live) saveGame(true);
     let json = null; try { json = localStorage.getItem(SAVE_KEY); } catch (e) { json = null; }

@@ -193,7 +193,7 @@ async function sceneAxe(): Promise<any> {
     await say(br, `…Mind the edge.`);
     await say(h, `Into the coals… and you: give it a breath of that lantern-flame. Just a breath.`);
     const fg: any = fireById('forge');
-    MAGIC.core.getWorldPosition(_lp);
+    MAGIC.core!.getWorldPosition(_lp);
     for (let i: any = 0; i < 30; i++) { const u: any = i / 30; PS.a.spawn(lerp(_lp.x, fg.x, u), lerp(_lp.y, fg.y, u) + Math.sin(u * PI) * 0.6, lerp(_lp.z, fg.z, u), 0, 0.3, 0, 0.7, 0.12, 0.02, _pc.set(0xffc060), 1.5, 0, { shape: 2 }); }
     AUDIO.whoosh?.('forge'); burst(fg.x, fg.y + 0.3, fg.z, 40); CAM.shake = 0.4;
     await wait(1.1);
