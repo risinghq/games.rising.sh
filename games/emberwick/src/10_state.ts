@@ -54,7 +54,7 @@ let G: RulesGameState = newGame();
 const flag = (k: string): boolean => !!G.flags[k];
 function setFlag(k: string, v: RulesFlagValue = true): void { G.flags[k] = v; }
 const q = (id: string): number => G.q[id] ?? -1;
-const HOOK: RulesHooks = { quest: [], fire: [], spell: [], spark: [] };
+const HOOK: RulesHooks = { quest: [], fire: [], spell: [], spark: [] }; // story listeners
 function qSet(id: string, stage: number, o: RulesQuestOptions = {}): void {
   const prev = q(id);
   if (prev === stage) return;
@@ -104,7 +104,7 @@ function saveGame(force = false): void {
     G.time = TIME.h;
     for (const c of PARTY) G.warmth[c.id] = Math.round(c.warmth ?? 10);
     localStorage.setItem(SAVE_KEY, JSON.stringify(G));
-  } catch (e: unknown) { }
+  } catch (e: unknown) { /* Storage may be unavailable in private mode or when full. */ }
 }
 function readSave(): RulesGameState | null {
   try {

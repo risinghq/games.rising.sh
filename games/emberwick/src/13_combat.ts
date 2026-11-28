@@ -55,7 +55,7 @@ function makeGloamMesh(type: string): { g: THREE.Group; mat: THREE.ShaderMateria
   return { g, mat };
 }
 function spawnEnemy(type: string, x: number, z: number, o: RulesEnemyOptions = {}): RulesEnemy {
-  const T = ENEMY[type] || ENEMY.gloamling, m = makeGloamMesh(type);
+  const T = ENEMY[type]!, m = makeGloamMesh(type);
   const y = groundAt(x, z, 60).h;
   const e: RulesEnemy = { type, T, x, z, y, vx: 0, vz: 0, hp: o.hp ?? T.hp, hpMax: o.hp ?? T.hp, atkT: rnd(0.3, 1), stag: 0, hitT: 0, t: rnd(0, 10), home: { x, z }, zone: o.zone, g: m.g, mat: m.mat, alive: true, fade: 0, ug: !!o.ug, ry: rnd(0, TAU), lure: null, ring: null };
   COMBAT.enemies.push(e);
@@ -125,9 +125,9 @@ function faint(): void {
     if (COMBAT.boss && COMBAT.boss.alive) resetBoss();
   });
 }
-function nearestWayfire(x: number, z: number): RulesFire | null {
-  let best: RulesFire | null = null, bd = 1e9;
-  for (const f of KFIRES as RulesFire[]) if ((f.wayfire || f.beacon) && f.lit) { const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } }
+function nearestWayfire(x: number, z: number): RegionKFire | null {
+  let best: RegionKFire | null = null, bd = 1e9;
+  for (const f of KFIRES) if ((f.wayfire || f.beacon) && f.lit) { const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } }
   return best;
 }
 
@@ -209,7 +209,7 @@ function updateEnemies(dt: number, t: number): void {
     let sp = e.T.speed * (e.stag > 0 ? 0 : 1) * (want ? 1 : 0.5);
     dx /= d; dz /= d;
     // shy of light: lit lamps and wayfires push them away
-    for (const l of LAMPS as RulesLamp[]) if (l.lit) { const lx = e.x - l.x, lz = e.z - l.z, ld = Math.hypot(lx, lz); if (ld < 6 && ld > 1e-3) { dx += lx / ld * 1.5; dz += lz / ld * 1.5; } }
+    for (const l of LAMPS) if (l.lit) { const lx = e.x - l.x, lz = e.z - l.z, ld = Math.hypot(lx, lz); if (ld < 6 && ld > 1e-3) { dx += lx / ld * 1.5; dz += lz / ld * 1.5; } }
     // keep apart from each other
     for (const o of COMBAT.enemies) if (o !== e && o.alive && !o.boss) { const ox = e.x - o.x, oz = e.z - o.z, od = Math.hypot(ox, oz); if (od < 1.1 && od > 1e-3) { dx += ox / od * 0.8; dz += oz / od * 0.8; } }
     if (want && d < e.T.reach * 0.8) sp = 0;
@@ -240,7 +240,7 @@ function updateEnemies(dt: number, t: number): void {
   }
   // the player's warmth comes back away from danger, and quickly by a fire
   COMBAT.regenT += dt;
-  const fireNear = (KFIRES as RulesFire[]).some((f) => f.lit && Math.hypot(f.x - player.x, f.z - player.z) < 4);
+  const fireNear = KFIRES.some((f) => f.lit && Math.hypot(f.x - player.x, f.z - player.z) < 4);
   if (!COMBAT.down && player.warmth < (player.warmthMax ?? 10) && (COMBAT.regenT > 4 || fireNear)) player.warmth = Math.min(player.warmthMax ?? 10, player.warmth + dt * (fireNear ? 1.5 : 0.3));
   COMBAT.hurtFx = Math.max(0, COMBAT.hurtFx - dt * 0.8);
   updateCompanionFight(dt, t);
@@ -323,6 +323,7 @@ function spawnBoss(): RulesEnemy {
   e.g.scale.setScalar(e.bossScale);
   e.mat.uniforms.uRim.value.set(0x9a6af8);
   e.g.children.forEach((c) => { if (c instanceof THREE.Mesh && c.material === EYE_MAT) c.material = BOSS_EYE_MAT; });
+  // The Hollow wears three stacked hats.
   const hatMat = new THREE.MeshBasicMaterial({ color: 0x0c0814 });
   for (let i = 0; i < 3; i++) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.26 - i * 0.03, 0.5, 8), hatMat); h.position.set(0, 2.25 + i * 0.32, 0); h.rotation.z = (i - 1) * 0.18; e.g.add(h); const br = new THREE.Mesh(new THREE.CylinderGeometry(0.38 - i * 0.05, 0.38 - i * 0.05, 0.03, 12), hatMat); br.position.set(0, 2.02 + i * 0.32, 0); e.g.add(br); }
   e.shroud = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 2), gloamMaterial(0x05030a, 0x4a2a8a));
@@ -331,10 +332,9 @@ function spawnBoss(): RulesEnemy {
   for (const f of SITES.hollow.braziers) setFireLit(f, false, true);
   return e;
 }
-function bossBraziersLit(): number { return SITES.hollow.braziers.filter((f: RulesFire) => f.lit).length; }
+function bossBraziersLit(): number { return SITES.hollow.braziers.filter((f: RegionKFire) => f.lit).length; }
 function updateBoss(e: RulesEnemy, dt: number, t: number): void {
-  const shroud = e.shroud;
-  if (!shroud) return;
+  const shroud = e.shroud!;
   e.mat.uniforms.uT.value = t; e.mat.uniforms.uHit.value = e.hitT * 3; e.hitT = Math.max(0, e.hitT - dt);
   shroud.material.uniforms.uT.value = t * 1.3;
   const lit = bossBraziersLit();

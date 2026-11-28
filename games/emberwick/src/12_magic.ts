@@ -4,18 +4,14 @@
 // ============================================================================
 type RulesSpellKind = 'hearth' | 'forge' | 'candle' | 'wisp';
 interface RulesSpell { key: number; name: string; cost: number; cd: number; kind: RulesSpellKind; desc: string; color: number; }
-interface RulesFire { id: string; kind: string; x: number; y: number; z: number; s: number; lit: boolean; mesh?: THREE.Mesh; e?: CoreEmitter; base?: number; small?: boolean; ug?: boolean; zone?: string | null; b?: Building | null; f?: number; color?: GeomColor; int?: number; range?: number; puzzle?: number; label?: string; locked?: string; memory?: string; teach?: boolean; wayfire?: boolean; beacon?: boolean; }
-interface RulesDrawing { f: RulesFire; t: number; }
+interface RulesDrawing { f: RegionKFire; t: number; }
 interface RulesWisp { x: number; y: number; z: number; tx: number; tz: number; ty: number; life: number; t: number; arrived: boolean; e: CoreEmitter; }
 interface RulesRevealState { t: number; x: number; z: number; y?: number; }
 interface RulesRing { m?: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>; e?: CoreEmitter; r0?: number; r1?: number; int?: number; dur: number; t: number; }
 interface RulesRevealable { x: number; z: number; r?: number; show: (k: number, state?: RulesRevealState) => void; }
 interface RulesBreakable { id: string; x: number; y: number; z: number; r: number; broken: boolean; mesh?: THREE.Mesh; col?: { off?: boolean }; cols?: Array<{ off?: boolean }>; ug?: boolean; }
-interface RulesLamp { id: string; x: number; y: number; z: number; lit: boolean; glow?: THREE.Mesh; e?: CoreEmitter; }
-interface RulesStoneSet { id: string; pts: [number, number][]; up?: boolean; meshes?: THREE.Mesh[]; anim?: number | null; strip?: CoreVec2[]; stripW?: unknown; }
-interface RulesThorn { id: string; x: number; y: number; z: number; w: number; ry: number; burnt: boolean; burnT?: number | null; mesh: THREE.Mesh; col: { off?: boolean }; }
 interface RulesAction { verb: string; label: string; act: () => void; }
-interface RulesMemory { play: (fire: RulesFire) => Promise<void> | void; after?: (fire: RulesFire) => Promise<void> | void; }
+interface RulesMemory { play: (fire: RegionKFire) => Promise<void> | void; after?: (fire: RegionKFire) => Promise<void> | void; }
 interface RulesMagicState { cd: Record<string, number>; drawing: RulesDrawing | null; wisps: RulesWisp[]; rings: RulesRing[]; rev: RulesRevealState; lantern: THREE.Object3D | null; core: THREE.Mesh | null; lanternE: CoreEmitter | null; glowMat: THREE.MeshBasicMaterial | null; hiddenK: number; tint?: number | null; }
 
 const SPELLS: Record<string, RulesSpell> = {
@@ -51,9 +47,9 @@ function flameMesh(kind: string, s: number, mat: THREE.Material): THREE.Mesh {
   return m;
 }
 const FIRE_MATS: { s: THREE.Material | null; u: THREE.Material | null } = { s: null, u: null };
-function initFires(): void { for (const f of KFIRES as RulesFire[]) fireVisual(f); }
+function initFires(): void { for (const f of KFIRES) fireVisual(f); }
 // the live flame, its light and its embers (fires added later, by a custom area, come through here too)
-function fireVisual(f: RulesFire, parent: THREE.Object3D = scene): void {
+function fireVisual(f: RegionKFire, parent: THREE.Object3D = scene): void {
   if (f.kind === 'wisp') return;
   if (!FIRE_MATS.s) { FIRE_MATS.s = worldMat({ rough: 1 }); FIRE_MATS.u = worldMat({ rough: 1, ug: true }); }
   {
@@ -71,7 +67,7 @@ function fireVisual(f: RulesFire, parent: THREE.Object3D = scene): void {
     setFireLit(f, f.lit, true);
   }
 }
-function setFireLit(f: RulesFire, lit: boolean, quiet = false): void {
+function setFireLit(f: RegionKFire, lit: boolean, quiet = false): void {
   f.lit = !!lit;
   if (f.mesh) f.mesh.visible = f.lit;
   if (f.e) f.e.on = f.lit ? 1 : 0;
@@ -80,9 +76,9 @@ function setFireLit(f: RulesFire, lit: boolean, quiet = false): void {
     if (f.lit) { burst(f.x, f.y + 0.2, f.z, 26); AUDIO.whoosh?.(f.kind); }
   }
 }
-function fireById(id: string): RulesFire | undefined { return (KFIRES as RulesFire[]).find((f) => f.id === id); }
+function fireById(id: string): RegionKFire | undefined { return (KFIRES).find((f) => f.id === id); }
 function updateFires(dt: number, t: number): void {
-  for (const f of KFIRES as RulesFire[]) {
+  for (const f of KFIRES) {
     if (!f.mesh || !f.lit) continue;
     let vis = true;
     if (f.ug) vis = UG.ugShown;
@@ -142,9 +138,9 @@ function updateLantern(dt: number, t: number): void {
 }
 
 // ---- drawing flame & kindling ------------------------------------------------------------------------------------------
-function nearestFire(maxD = 2.4): RulesFire | null {
-  let best: RulesFire | null = null, bd = maxD;
-  for (const f of KFIRES as RulesFire[]) {
+function nearestFire(maxD = 2.4): RegionKFire | null {
+  let best: RegionKFire | null = null, bd = maxD;
+  for (const f of KFIRES) {
     const d = Math.hypot(f.x - player.x, f.z - player.z);
     if (d > bd || Math.abs(f.y - player.y) > 3.2) continue;
     if (!!f.ug !== !!UG.zone && !(f.ug && UG.peek)) continue;
@@ -153,17 +149,17 @@ function nearestFire(maxD = 2.4): RulesFire | null {
   }
   return best;
 }
-function kindleAction(f: RulesFire): RulesAction | null {
+function kindleAction(f: RegionKFire): RulesAction | null {
   if (!G.flags.lantern) return null;
   if (f.kind === 'wisp' && !f.lit) return null;
-  if (f.puzzle !== undefined && !G.flags.stonesOpen && !f.lit) return { verb: 'Look at', label: f.label || 'the brazier', act: () => UI.toast('A stone brazier', 'Cold, and old, and full of grey ash. You don\u2019t know what it\u2019s for. Yet.', 'info', 3) };
+  if (f.puzzle !== undefined && !G.flags.stonesOpen && !f.lit) return { verb: 'Look at', label: f.label!, act: () => UI.toast('A stone brazier', 'Cold, and old, and full of grey ash. You don\u2019t know what it\u2019s for. Yet.', 'info', 3) };
   if (f.lit) {
     if (f.kind === 'wisp' && !G.flags.wispTaught) return { verb: 'Watch', label: 'the wisp', act: () => UI.toast('Wisp', 'It bobs away from your lantern, curious and shy. Mother Hesk would know how to catch one.', 'info') };
     return { verb: 'Draw flame from', label: f.label || (f.kind === 'wisp' ? 'the wisp' : 'the fire'), act: () => drawFlame(f) };
   }
   return { verb: 'Kindle', label: f.label || 'the fire', act: () => kindleFire(f) };
 }
-function drawFlame(f: RulesFire): void {
+function drawFlame(f: RegionKFire): void {
   if (MAGIC.drawing) return;
   if (f.locked && !flag(f.locked)) { const msg = (LOCKED_MSG[f.id] || LOCKED_MSG.default)(); UI.toast('Not now', msg, 'info'); return; }
   if (G.flame >= G.flameMax - 0.05 && !(KIND_SPELL[f.kind] && !G.spells[KIND_SPELL[f.kind]]) && !(f.memory && !G.seen['mem_' + f.memory])) { UI.toast('Your lantern is full', 'It can\u2019t hold any more flame.', 'info', 2); return; }
@@ -193,7 +189,7 @@ function updateDrawing(dt: number): void {
     saveGame();
   }
 }
-function kindleFire(f: RulesFire): void {
+function kindleFire(f: RegionKFire): void {
   if (f.locked && !flag(f.locked)) { UI.toast('Not now', (LOCKED_MSG[f.id] || LOCKED_MSG.default)(), 'info'); return; }
   if (G.flame < 1) { UI.toast('Your lantern is cold', 'Draw flame from a lit fire first.', 'info'); AUDIO.fizzle?.(); return; }
   G.flame -= 1;
@@ -278,9 +274,9 @@ function updateWisps(dt: number, t: number): void {
   }
 }
 function wispArrive(w: RulesWisp): void {
-  for (const l of LAMPS as RulesLamp[]) if (!l.lit && Math.hypot(l.x - w.tx, l.z - w.tz) < 3.6) lightLamp(l);
-  for (const s of STONESETS as RulesStoneSet[]) if (!s.up && s.pts.some((p) => Math.hypot(p[0] - w.tx, p[1] - w.tz) < 4.5)) raiseStones(s);
-  for (const f of KFIRES as RulesFire[]) if (!f.lit && f.kind !== 'wisp' && Math.hypot(f.x - w.tx, f.z - w.tz) < 2.2 && !(f.locked && !flag(f.locked))) { setFireLit(f, true); for (const h of HOOK.fire) h('kindle', f); }
+  for (const l of LAMPS) if (!l.lit && Math.hypot(l.x - w.tx, l.z - w.tz) < 3.6) lightLamp(l);
+  for (const s of STONESETS) if (!s.up && s.pts.some((p) => Math.hypot(p[0] - w.tx, p[1] - w.tz) < 4.5)) raiseStones(s);
+  for (const f of KFIRES) if (!f.lit && f.kind !== 'wisp' && Math.hypot(f.x - w.tx, f.z - w.tz) < 2.2 && !(f.locked && !flag(f.locked))) { setFireLit(f, true); for (const h of HOOK.fire) h('kindle', f); }
   for (const h of HOOK.spell) h('wisp', w);
 }
 
@@ -314,14 +310,14 @@ function updateRings(dt: number): void {
 
 // ---- the world's magical furniture: wisp-lamps, wisp-stones, brambles, rubble -----------------------------------------
 function initMagicWorld(): void {
-  for (const l of LAMPS as RulesLamp[]) {
+  for (const l of LAMPS) {
     l.glow = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), new THREE.MeshBasicMaterial({ color: 0x9affc0 }));
     l.glow.position.set(l.x, l.y - 0.15, l.z); l.glow.visible = false; scene.add(l.glow);
     l.e = addEmitter(l.x, l.y, l.z, { color: 0x7affa8, int: 6, range: 11, flick: 0.08, glow: 0.8, prio: 1 });
     l.e.on = 0;
     if (G.lamps[l.id]) lightLamp(l, true);
   }
-  for (const s of STONESETS as RulesStoneSet[]) {
+  for (const s of STONESETS) {
     s.meshes = s.pts.map(([x, z]) => {
       const b = new Batch();
       withLocal(() => { B.to(b); B.occ = 0; cyl(0, -0.5, 0, 0.62, 0.72, 0.5, 9, 0x8a9a8a, PAT.ROCK); torus(0, 0.0, 0, 0.5, 0.03, 3, 18, 0x7affb0, 0, { rx: PI / 2, em: 1.6 }); });
@@ -334,12 +330,12 @@ function initMagicWorld(): void {
   for (const t of THORNS) if (G.thorns[t.id]) burnThorns(t, true);
   for (const b of BREAKABLES) if (G.flags['broke_' + b.id]) breakIt(b, true);
 }
-function lightLamp(l: RulesLamp, quiet = false): void {
+function lightLamp(l: RegionLamp, quiet = false): void {
   l.lit = true; l.glow!.visible = true; l.e!.on = 1;
   G.lamps[l.id] = true;
   if (!quiet) { burst(l.x, l.y, l.z, 12); AUDIO.chime?.(4); for (const h of HOOK.fire) h('lamp', l); saveGame(); }
 }
-function raiseStones(s: RulesStoneSet, quiet = false): void {
+function raiseStones(s: RegionStoneSet, quiet = false): void {
   s.up = true; G.stones[s.id] = true;
   s.meshes!.forEach((m, i) => {
     m.visible = true;
@@ -351,14 +347,14 @@ function raiseStones(s: RulesStoneSet, quiet = false): void {
   if (!quiet) { AUDIO.chime?.(2); for (const [x, z] of s.pts) for (let i = 0; i < 8; i++) PS.n.spawn(x + rnd(-0.5, 0.5), WATER_Y + 0.05, z + rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(1, 2), rnd(-0.6, 0.6), 0.6, 0.08, 0.04, _pc.set(0xd8ecf4), 0.7, 0, { grav: 9 }); for (const h of HOOK.fire) h('stones', s); saveGame(); }
 }
 function updateStones(dt: number): void {
-  for (const s of STONESETS as RulesStoneSet[]) {
+  for (const s of STONESETS) {
     if (s.anim === undefined || s.anim === null) continue;
     const anim = s.anim += dt;
     s.meshes!.forEach((m, i) => { const u = clamp((anim - i * 0.18) / 0.7, 0, 1); m.position.y = lerp(WATER_Y - 0.7, WATER_Y + 0.22, 1 - (1 - u) ** 3); });
     if (s.anim > 2) s.anim = null;
   }
 }
-function burnThorns(t: RulesThorn, quiet = false): void {
+function burnThorns(t: RegionThorn, quiet = false): void {
   t.burnt = true; G.thorns[t.id] = true;
   t.col.off = true;
   if (quiet) { t.mesh.visible = false; return; }
@@ -375,7 +371,7 @@ function breakIt(b: RulesBreakable, quiet = false): void {
   if (!quiet) { AUDIO.crash?.(); for (let i = 0; i < 40; i++) PS.n.spawn(b.x + rnd(-1, 1), b.y + rnd(0.2, 1.4), b.z + rnd(-1, 1), rnd(-3, 3), rnd(1, 5), rnd(-3, 3), rnd(0.6, 1.2), 0.18, 0.08, _pc.set(pick([0x6e6458, 0x8a7a68, 0x5a5048])), 0.9, 0, { grav: 12, ly: b.ug ? 1 : 0 }); for (const h of HOOK.fire) h('break', b); saveGame(); }
 }
 function updateThorns(dt: number): void {
-  for (const t of THORNS as RulesThorn[]) {
+  for (const t of THORNS) {
     if (t.burnT === undefined || t.burnT === null) continue;
     t.burnT += dt;
     const u = clamp(t.burnT / 1.2, 0, 1);
@@ -397,7 +393,7 @@ function updateReveal(dt: number): void {
 }
 
 // ---- memories: some flames remember what they saw ---------------------------------------------------------------------------
-function playMemory(f: RulesFire): void {
+function playMemory(f: RegionKFire): void {
   const M: RulesMemory | undefined = MEMORIES[f.memory as string];
   if (!M || SCENE.active) return;
   G.seen['mem_' + f.memory] = true;

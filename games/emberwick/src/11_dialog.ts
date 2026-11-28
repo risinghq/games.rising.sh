@@ -7,7 +7,7 @@ interface RulesSpeaker { name: string; title: string; cls: string; }
 type RulesDialogueActor = Omit<ActorEntity, 'lines'> & { lines: string[] | (() => string[]); talkT?: number; talkFn?: RulesConversation; };
 type RulesDialogueSpeaker = RulesDialogueActor | string;
 interface RulesDialogChoiceInput { t: string; sub?: string; if?: boolean; }
-interface RulesDialogChoice extends RulesDialogChoiceInput { label: string; act?: () => void; dis?: boolean; [key: string]: unknown; }
+interface RulesDialogChoice extends RulesDialogChoiceInput { act?: () => void; dis?: boolean; }
 interface RulesDialogChoiceState { list: RulesDialogChoice[]; res: (index: number) => void; }
 interface RulesDialogState {
   active: boolean;
@@ -62,7 +62,7 @@ function say(who: RulesDialogueSpeaker, text: string, o: Record<string, unknown>
 }
 function choose(opts: Array<string | RulesDialogChoiceInput>): Promise<number> {
   return new Promise<number>((res) => {
-    const list: RulesDialogChoice[] = opts.map((o) => typeof o === 'string' ? { t: o, label: o } : { ...o, label: o.t }).filter((o) => o.if === undefined || o.if);
+    const list: RulesDialogChoice[] = opts.map((o) => typeof o === 'string' ? { t: o } : { ...o }).filter((o) => o.if === undefined || o.if);
     const map: number[] = []; opts.forEach((o, i) => { if (typeof o === 'string' || o.if === undefined || o.if) map.push(i); });
     DLG.choices = { list, res: (i: number) => res(map[i]) }; DLG.sel = 0;
     UI.dlgChoices(list);
@@ -110,11 +110,11 @@ async function chatter(c: RulesDialogueActor): Promise<void> {
 function startTalk(c: RulesDialogueActor): void {
   if (DLG.active || SCENE.active) return;
   if (!c) return;
-  const fn: RulesConversation = (TALK[c.id] && TALK[c.id](c)) || c.talkFn || chatter;
+  const fn: RulesConversation = (TALK[c.id] && TALK[c.id](c)) || c.talkFn || chatter; // Custom areas provide talkFn.
   converse(c, fn);
 }
 function advanceTalk(): void { dlgAdvance(); }
-function endTalk(): void { }
+function endTalk(): void { /* Conversations resolve through their own awaits. */ }
 
 // ---- cutscenes -----------------------------------------------------------------------------------------
 const SCENE: RulesSceneState = { active: false, name: '', movers: [], skip: false };
@@ -163,8 +163,8 @@ function updateMovers(dt: number): void {
 function isMoving(c: ActorEntity): boolean { return SCENE.movers.some((m) => m.c === c); }
 function camFocus(x: number, y: number, z: number, dist: number): void { CAM.focus = { x, y, z, dist, pts: [{ x, y, z, raw: true }] }; }
 // frame several things at once: centre on them and stand back just far enough that they all fit above the dialogue box
-function camFrame(list: RulesCameraPoint[], o: RulesCameraOptions = {}): void {
-  const P: RulesCameraPoint[] = list.filter(Boolean).map((p) => ({ x: p.x, z: p.z, raw: true, y: p.raw ? p.y : p instanceof Character ? (p.smoothY ?? p.y) + 1.2 : p.y + 0.4 }));
+function camFrame(list: Array<RulesCameraPoint | ActorEntity>, o: RulesCameraOptions = {}): void {
+  const P: RulesCameraPoint[] = list.filter(Boolean).map((p) => ({ x: p.x, z: p.z, raw: true, y: 'raw' in p && p.raw ? p.y : 'root' in p ? (p.smoothY ?? p.y) + 1.2 : (p.y ?? terrainH(p.x, p.z)) + 0.4 }));
   if (!P.length) return;
   if (o.yaw !== undefined) CAM.yawT = o.yaw;
   const yaw: number = CAM.yawT, pt: number = CAM.pitch, rx = Math.cos(yaw), rz = -Math.sin(yaw), fx = Math.sin(yaw), fz = Math.cos(yaw);

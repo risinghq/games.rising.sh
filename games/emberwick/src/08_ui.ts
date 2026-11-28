@@ -186,7 +186,7 @@ const UI = {
     const el = $('dlgText'); el.textContent = '';
     UI.dlgTyping = { text: curly(text), el, acc: 0 };
   },
-  dlgChoices(list: { label: string; act?(): void; dis?: boolean; [k: string]: unknown }[] | null) {
+  dlgChoices(list: RulesDialogChoice[] | null) {
     const ol = $('dlgChoices');
     if (!list) { ol.hidden = true; ol.innerHTML = ''; $('dlgMore').hidden = false; return; }
     UI.finishTyping();

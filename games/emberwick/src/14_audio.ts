@@ -175,7 +175,7 @@ const AUDIO: RulesAudio = {
     if (!ug && NIGHT > 0.55 && gl < 0.3 && R() < dt * 2.2) { const f = rnd(4200, 5200); for (let i = 0; i < 3; i++) this.tone(f, 0.04, { type: 'sine', vol: 0.012, delay: i * 0.06, bus: this.amb }); }
     if (ug && R() < dt * 0.5) this.tone(rnd(1800, 2600), 0.18, { type: 'sine', vol: 0.03, slide: 0.6, bus: this.amb, echo: true });
     // a fire nearby crackles
-    let fd = 99; for (const f of KFIRES as RulesFire[]) if (f.lit) fd = Math.min(fd, Math.hypot(f.x - player.x, f.z - player.z));
+    let fd = 99; for (const f of KFIRES) if (f.lit) fd = Math.min(fd, Math.hypot(f.x - player.x, f.z - player.z));
     if (fd < 7 && R() < dt * 6 * (1 - fd / 7)) this.noise(0.05, { f: rnd(1500, 4000), vol: 0.05 * (1 - fd / 7), bus: this.amb });
     // pick the mood
     let mood = ug ? 'under' : gl > 0.5 ? 'gloam' : NIGHT > 0.5 ? 'night' : Math.hypot(player.x, player.z) > 70 ? 'wild' : 'village';
