@@ -27,7 +27,7 @@ function spawnRing(n = 24): void {
 }
 async function sceneField(): Promise<void> {
   if (q('main') !== 14) return;
-  const F = FIELD(), th = N('thom')!, o = N('orrin')!, rk = N('rook'), tr = N('troll');
+  const F = FIELD(), th = N('thom')!, o = N('orrin')!, rk = N('rook')!, tr = N('troll');
   saveFieldCheckpoint();
   if (rk) putAt(rk, F.bx + 0.4, F.bz + 2.2, -PI * 0.75, { act: 'spear' });   // in from the watch, whatever became of it
   G.track = 'main';   // midnight is the only errand left
@@ -53,7 +53,7 @@ async function sceneField(): Promise<void> {
     await say(EL(), `Thom. It isn't yours to hold. It never was.`);
     await say(rk, `Careful, elf.`);
     if (G.flags.trollAwake && tr) {
-      camFocus(tr.hx, tr.y + 2.5, tr.hz, 16); await wait(0.6);
+      camFocus(tr.hx!, tr.y + 2.5, tr.hz!, 16); await wait(0.6);
       await say(tr, `ELF IS RIGHT.`);
       await say(rk, `…Is that the troll?`);
       await say(tr, `Hello.`);
@@ -67,7 +67,7 @@ async function sceneField(): Promise<void> {
     camFocus(hx, base + 5, hz, 26);
     for (let i = 0; i <= 60; i++) { const k = i / 60; H.y = lerp(base - 9, base, 1 - (1 - k) ** 3); await wait(1 / 30); }
     await say('nar', `All round the Long Field the dark stands up. Gloam, hundreds of them, in a ring along the walls. And where the ring is thickest something gathers itself out of them: tall as a barn, antlered like a dead tree.`);
-    await say(N('agnes'), `Bless us…`);
+    await say(N('agnes')!, `Bless us…`);
     await say(o, `There. That's the Wood. All of it that's left. It's come for its heart.`);
     camFocus(F.bx - 1, terrainH(F.bx, F.bz) + 1.4, F.bz + 1.5, 17);
     await say(th, `If the fires die tonight, we'll freeze by spring.`);
@@ -77,7 +77,7 @@ async function sceneField(): Promise<void> {
     { const B: StoryFire = SITES.bonfire, ux = B.x - hx, uz = B.z - hz, l = Math.hypot(ux, uz) || 1; CAM.yawT = Math.atan2(-uz / l, ux / l); camFocus((hx + B.x) / 2, base + 3, (hz + B.z) / 2, 25); }
     const n: number = G.sparks.length;
     await say(BR(), `Dwarves don't borrow fire. We strike it. And this one's carrying ${n === 0 ? 'not one spark' : n === 1 ? 'one spark' : n + ' sparks'} of your hearths, freely given. ${n >= 7 ? 'That’s a fire, that is.' : n >= 4 ? 'Might be enough. Might not.' : 'It’s not much to catch on, I’ll be honest.'}`);
-    await say(N('hilda'), `A new fire? Not from the stone?`);
+    await say(N('hilda')!, `A new fire? Not from the stone?`);
     await say(o, `Not from any stone. From us.`);
     TIME.h = 23.8;
     const i: number = await choose([
@@ -98,7 +98,7 @@ async function finaleHold(kind: 'old' | 'wick'): Promise<void> {
     if (kind === 'old') {
       await say(th, `Thank you.`);
       G.items.heart = false; MAGIC.tint = null;
-      const h = heartMesh(1.3); h.position.set(0, -0.66, 0.15); th.rig.armR.add(h); STORY.thomHeart = h; th.act = 'point';
+      const h = heartMesh(1.3); h.position.set(0, -0.66, 0.15); th.rig!.armR.add(h); STORY.thomHeart = h; th.act = 'point';
       await walkTo(th, F.bx - 1.4, F.bz - 0.4, { speed: 1.2 });
       face(th, STORY.hart!.g.position);
       await say(th, `Stand close, everyone. It's going to be cold.`);
@@ -125,12 +125,12 @@ async function finaleHold(kind: 'old' | 'wick'): Promise<void> {
     const bf: StoryFire = SITES.bonfire;
     setFireLit(bf, true); burst(bf.x, bf.y + 1, bf.z, 80); CAM.shake = 0.6;
     DARK.to = 0; UI.fade(0, 2.2);
-    camFrame(kind === 'old' ? [bf, th, o, N('marta')] : [bf, player, BR(), EL(), N('marta')], { min: 12, max: 28, rate: 1.4 });
-    for (const e of COMBAT.enemies as StoryEnemy[]) if (e.alive) { e.ring = null; killEnemy(e); }
+    camFrame(kind === 'old' ? [bf, th, o, N('marta')!] : [bf, player, BR(), EL(), N('marta')!], { min: 12, max: 28, rate: 1.4 });
+    for (const e of COMBAT.enemies) if (e.alive) { e.ring = null; killEnemy(e); }
     dissolveHart(false);
     await wait(2.2);
     relightAll();
-    await say(N('marta'), `It's lit. Oh, it's lit…`);
+    await say(N('marta')!, `It's lit. Oh, it's lit…`);
     if (kind === 'old') {
       th.pose = 'kneel';
       await say(th, `…There. That's twelve.`);
@@ -160,13 +160,13 @@ async function midnightOut(): Promise<void> {
   TIME.h = 23.998; AUDIO.forceMood = 'hush';
   AUDIO.bell?.(12);
   await wait(0.8);
-  for (const f of KFIRES as StoryFire[]) if (f.lit && !['ghost', 'wisp', 'gloam'].includes(f.kind)) { f.wasLit = true; setFireLit(f, false, true); }
+  for (const f of KFIRES) if (f.lit && !['ghost', 'wisp', 'gloam'].includes(f.kind)) { f.wasLit = true; setFireLit(f, false, true); }
   DARK.to = 1; UI.fade(0.62, 1.4);
   await say('nar', `Midnight. Every flame on the Long Field goes out at once, as if something had breathed in. Then every window in Emberwick, far off up the road. Then the stars seem the only lights left in the world.`);
   await wait(0.6);
 }
 function relightAll(): void {
-  for (const f of KFIRES as StoryFire[]) if (f.wasLit && !f.lit) setFireLit(f, true, true);
+  for (const f of KFIRES) if (f.wasLit && !f.lit) setFireLit(f, true, true);
   DARK.to = 0;
 }
 function dissolveHart(healed: boolean): void {
@@ -212,17 +212,17 @@ async function finaleWood(): Promise<void> {
     scene.remove(hm);
     AUDIO.mend?.(); AUDIO.bossDie?.();
     for (let i = 0; i < 90; i++) { H.heal = i / 90; await wait(1 / 30); }
-    for (const e of COMBAT.enemies as StoryEnemy[]) if (e.alive) { e.mat.uniforms.uRim.value.set(0x7affa0); e.mat.uniforms.uCore.value.set(0x0a1a08); }
+    for (const e of COMBAT.enemies) if (e.alive) { e.mat.uniforms.uRim.value.set(0x7affa0); e.mat.uniforms.uCore.value.set(0x0a1a08); }
     await say(EL(), `…Oh. Oh, there you are.`);
     await say('nar', `The dark of it goes green, and then gold, and then it is not dark at all: a stag made of the light that comes through leaves. All round the field, the gloam go green with it.`);
     G.flags.woodHealed = true;
     dissolveHart(true);
-    for (const e of COMBAT.enemies as StoryEnemy[]) if (e.alive) { e.ring = null; e.homeward = true; }
+    for (const e of COMBAT.enemies) if (e.alive) { e.ring = null; e.homeward = true; }
     await wait(3.2);
-    for (const e of COMBAT.enemies as StoryEnemy[]) if (e.alive) killEnemy(e, true);
+    for (const e of COMBAT.enemies) if (e.alive) killEnemy(e, true);
     await midnightOut();
     const bf: StoryFire = SITES.bonfire, br = BR();
-    camFrame([player, th, bf, br, N('mira')], { yaw: fireYaw(), min: 12, max: 24 });   // over to the bonfire, where it happens now
+    camFrame([player, th, bf, br, N('mira')!], { yaw: fireYaw(), min: 12, max: 24 });   // over to the bonfire, where it happens now
     await say(th, `…So.`);
     await say(BR(), `Right. Everyone who gave this wick a spark: hold up your hands. Doesn't matter if nobody can see you.`);
     await walkTo(br, bf.x + 1.2, bf.z + 0.6, { speed: 2 });
@@ -242,10 +242,10 @@ async function finaleWood(): Promise<void> {
       if (bf.e) bf.e.color.set(0xfff0d0);
       setFireLit(bf, true); burst(bf.x, bf.y + 1, bf.z, 120); CAM.shake = 0.8;
       DARK.to = 0; UI.fade(0, 2.5);
-      camFrame([bf, br, th, N('mira'), o, player], { min: 13, max: 26, rate: 1.4 });   // and back, slowly, to take in everyone it warms
+      camFrame([bf, br, th, N('mira')!, o, player], { min: 13, max: 26, rate: 1.4 });   // and back, slowly, to take in everyone it warms
       await wait(1.8);
       relightAll();
-      await say(N('mira'), `It caught. It CAUGHT!`);
+      await say(N('mira')!, `It caught. It CAUGHT!`);
       await say(th, `…That's not the Hearthstone's fire.`);
       await say(o, `No. It's ours. It's everybody's. Light your lanterns, Thom.`);
       th.act = null;
@@ -255,9 +255,9 @@ async function finaleWood(): Promise<void> {
       bf.small = true;
       setFireLit(bf, true); if (bf.e) { bf.e.int = 5; bf.e.range = 7; }
       DARK.to = 0.55; UI.fade(0.3, 2);
-      camFrame([bf, br, N('hilda'), th], { min: 10, max: 18, rate: 1.4 });   // a small fire wants a close shot
+      camFrame([bf, br, N('hilda')!, th], { min: 10, max: 18, rate: 1.4 });   // a small fire wants a close shot
       await wait(1.4);
-      await say(N('hilda'), `…It's tiny.`);
+      await say(N('hilda')!, `…It's tiny.`);
       await say(BR(), `It's alive. That's the part that matters. Cup your hands round it, all of you. Nobody breathe on it.`);
       await say(th, `Then we'll carry it home together. A little at a time.`);
       endGame('smallfire');
@@ -279,11 +279,11 @@ async function endGame(kind: StoryEnding): Promise<void> {
 }
 function applyMorning(): void {
   CLOCK.frozen = false; TIME.h = 6.5; DARK.k = DARK.to = 0;
-  for (const e of COMBAT.enemies as StoryEnemy[]) if (e.alive) killEnemy(e, true);
+  for (const e of COMBAT.enemies) if (e.alive) killEnemy(e, true);
   COMBAT.boss = null; COMBAT.calm = false; FINALE.ring.length = 0;
   if (STORY.hart) STORY.hart.g.visible = false;
   if (STORY.thomHeart) { STORY.thomHeart.parent?.remove(STORY.thomHeart); STORY.thomHeart = null; }
-  for (const f of KFIRES as StoryFire[]) {
+  for (const f of KFIRES) {
     if (['ghost', 'wisp', 'gloam'].includes(f.kind)) continue;
     if (f.wasLit || G.fires[f.id] || ['hearth_inn', 'forge', 'chapel', 'cauldron', 'hearth_bess', 'wf_square', 'bonfire'].includes(f.id)) setFireLit(f, true, true);
   }

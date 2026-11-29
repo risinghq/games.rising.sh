@@ -6,22 +6,24 @@ type StoryID = string;
 type StoryAct = 'A0' | 'A1' | 'A2' | 'A3' | 'F' | 'E';
 type StoryPoint = { x: number; z: number; ug?: boolean };
 type StoryXYZ = { x: number; y: number; z: number };
-type StoryActor = Character & {
+type StoryActor = ActorEntity & {
   headG?: THREE.Object3D; hx?: number; hz?: number; awake?: boolean;
+  rig?: ActorRig; vy?: number;
   fieldCol?: CoreCircleCollider | null; carryItem?: unknown; _li?: number;
 };
-type StoryFire = RegionKFire & { wasLit?: boolean };
-interface StoryLamp { id: StoryID; x: number; y: number; z: number; lit: boolean; glow?: THREE.Object3D }
+type StoryCharacter = Character & StoryActor;
+type StoryFire = RegionKFire;
+type StoryLamp = RegionLamp;
 type StoryAnimal = ActorAnimal;
 type StoryQuestAt = () => StoryPoint | null;
 interface StoryQuestStage { short?: string; text: string | (() => string); log?: string; done?: boolean; at?: StoryQuestAt | null }
 interface StoryQuest { title: string; side?: boolean; stages: StoryQuestStage[] }
 interface StoryItem { id?: StoryID; name: string; note: string }
 type StoryConversation = () => void | Promise<void>;
-type StoryConversationFactory = (c: StoryActor) => StoryConversation | null;
+type StoryConversationFactory = (c: StoryCharacter) => StoryConversation | null;
 
-const N = (id: StoryID): StoryActor | undefined => CHARS.find((c) => c.id === id) as StoryActor | undefined;
-const BR = (): StoryActor => PARTY[1], EL = (): StoryActor => PARTY[2];
+const N = (id: StoryID): StoryCharacter | undefined => CHARS.find((c): c is StoryCharacter => c.id === id && c instanceof Character);
+const BR = (): StoryCharacter => PARTY[1], EL = (): StoryCharacter => PARTY[2];
 const act = (): StoryAct => { const m = q('main'); return G.ending ? 'E' : m < 1 ? 'A0' : m < 6 ? 'A1' : m < 12 ? 'A2' : m < 15 ? 'A3' : 'F'; };
 const near = (x: number, z: number, r = 6): boolean => Math.hypot(player.x - x, player.z - z) < r;
 const fireLit = (id: StoryID): boolean => !!fireById(id)?.lit;
@@ -45,8 +47,8 @@ const QUESTS: Record<string, StoryQuest> = {
     { short: 'Elowen', text: 'Elowen wants to talk, away from the dead. Leave the barrow.', log: 'Ada Emberwick cut the Hearthstone from the heart of the Wood. Every Kindler since has paid for it with their warmth.', at: () => at(SITES.barrowDoor.x + 3, SITES.barrowDoor.z) },
     { short: 'Mother Hesk', text: 'Orrin went into the Gloamwood, whose path is warded with wisp-lamps. Mother Hesk, out in the Wisp Fen, knows how to catch a wisp.', log: 'Elowen is of the Wood. She brought us here for its heart.', at: atC('hesk') },
     { short: 'Catch a Wisp', text: 'Stand still near a wisp over the fen pools and let it come to your lantern. Then draw its flame (F).', log: 'Mother Hesk: wisps come to warm things that hold still.', at: () => { const w = nearestWispFire(); return w ? at(w.x, w.z) : null; } },
-    { short: 'The Gloamwood', text: () => { const n = (LAMPS as StoryLamp[]).filter((l) => l.lit).length; return `Follow the old path into the Gloamwood, north of the mill. Light its wisp-lamps with Wisp (4) — ${n}/${LAMPS.length} lit — and burn the brambles with Flare (2).`; }, log: 'We learned to send a wisp ahead of us.', at: () => { const l = (LAMPS as StoryLamp[]).find((l2) => !l2.lit); if (l && Math.hypot(player.x - SITES.hollow.x, player.z - SITES.hollow.z) > 30) return at(l.x, l.z); return at(SITES.hollow.x, SITES.hollow.z); } },
-    { short: 'The Hollow', text: () => `The Hollow is a knot of the Wood’s grief, wrapped around Orrin. Kindle its four cold braziers (${(SITES.hollow.braziers as StoryFire[]).filter((f) => f.lit).length}/4) to burn away its shroud, then strike with Flare.`, log: 'In the heart of the Gloamwood, the Hollow rose.', at: () => { const b = (SITES.hollow.braziers as StoryFire[]).find((f) => !f.lit); return b ? at(b.x, b.z) : at(SITES.hollow.x, SITES.hollow.z); } },
+    { short: 'The Gloamwood', text: () => { const n = LAMPS.filter((l) => l.lit).length; return `Follow the old path into the Gloamwood, north of the mill. Light its wisp-lamps with Wisp (4) — ${n}/${LAMPS.length} lit — and burn the brambles with Flare (2).`; }, log: 'We learned to send a wisp ahead of us.', at: () => { const l = LAMPS.find((l2) => !l2.lit); if (l && Math.hypot(player.x - SITES.hollow.x, player.z - SITES.hollow.z) > 30) return at(l.x, l.z); return at(SITES.hollow.x, SITES.hollow.z); } },
+    { short: 'The Hollow', text: () => `The Hollow is a knot of the Wood’s grief, wrapped around Orrin. Kindle its four cold braziers (${SITES.hollow.braziers.filter((f) => f.lit).length}/4) to burn away its shroud, then strike with Flare.`, log: 'In the heart of the Gloamwood, the Hollow rose.', at: () => { const b = SITES.hollow.braziers.find((f) => !f.lit); return b ? at(b.x, b.z) : at(SITES.hollow.x, SITES.hollow.z); } },
     { short: 'Before Midnight', text: () => `Midnight is coming. A new fire will need sparks freely given — you carry ${G.sparks.length} of ${SPARK_TOTAL} (seven would be plenty). The village is waiting on the Long Field in the Southfields: talk to anyone there, then join Thom at the bonfire when you're ready.`, log: 'We freed Orrin. The heart of the Wood is in your lantern.', at: () => near(SITES.sheaf.x, SITES.sheaf.z, 18) ? at(SITES.bonfire.x - 1.7, SITES.bonfire.z + 0.8) : at(SITES.sheaf.x + 15.5, SITES.sheaf.z - 3) },
     { short: 'The Long Field', text: 'The whole village is on the Long Field, and the Wood has come for its heart.', log: 'At midnight, on the Long Field, the Wood came for its heart.', at: () => at(SITES.sheaf.x, SITES.sheaf.z) },
     { short: 'Midnight', text: 'Hold on until midnight.', log: 'The year turned.', at: null },
@@ -77,7 +79,7 @@ const QUESTS: Record<string, StoryQuest> = {
   watch: { side: true, title: 'The North Watch', stages: [
     { text: 'Captain Rook is holding the North Watch on the cave road alone. Help him.', at: atC('rook') },
     { text: 'Hold the watch until the gloam break.', at: atC('rook') },
-    { text: () => `Light the four hill beacons so the watch can see the gloam coming: ${['heath', 'meadow', 'gloamridge', 'westridge'].filter((b) => fireLit('bc_' + b)).length}/4 lit.`, at: () => { let best: StoryFire | null = null, bd = 1e9; for (const b of ['heath', 'meadow', 'gloamridge', 'westridge']) { const f: StoryFire = fireById('bc_' + b); if (!f.lit) { const d = Math.hypot(f.x - player.x, f.z - player.z); if (d < bd) { bd = d; best = f; } } } return best ? at(best.x, best.z) : null; } },
+    { text: () => `Light the four hill beacons so the watch can see the gloam coming: ${['heath', 'meadow', 'gloamridge', 'westridge'].filter((b) => fireLit('bc_' + b)).length}/4 lit.`, at: () => { let best: StoryFire | null = null, bd = 1e9; for (const b of ['heath', 'meadow', 'gloamridge', 'westridge']) { const f: StoryFire = fireById('bc_' + b)!; if (!f.lit) { const d = Math.hypot(f.x - player.x, f.z - player.z); if (d < bd) { bd = d; best = f; } } } return best ? at(best.x, best.z) : null; } },
     { text: 'All four beacons burn. Tell Captain Rook.', at: atC('rook') },
     { text: 'The beacons burn on the hills.', done: true },
   ] },
@@ -139,10 +141,10 @@ function giveHat(id: StoryID): void {
 
 // ---- conversations -------------------------------------------------------------------------------------------
 // TALK[id](c) returns an async conversation (or null to fall back on chatter)
-async function oneOf(c: StoryActor, lines: string[]): Promise<void> { c._li = ((c._li ?? -1) + 1) % lines.length; await say(c, lines[c._li]); }
+async function oneOf(c: StoryCharacter, lines: string[]): Promise<void> { c._li = ((c._li ?? -1) + 1) % lines.length; await say(c, lines[c._li]); }
 const TALK: Record<string, StoryConversationFactory> = {
   // -- the Elder --
-  thom: (c: StoryActor) => {
+  thom: (c: StoryCharacter) => {
     const m = q('main');
     if (m === 0) return () => sceneAlarm();
     if (m === 4) return () => sceneReport();
@@ -178,7 +180,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     };
   },
   // -- the apprentice --
-  pell: (c: StoryActor) => {
+  pell: (c: StoryCharacter) => {
     const m = q('main');
     if (m === 1) return () => sceneLantern();
     if (G.ending) return async () => oneOf(c, ENDLINES.pell());
@@ -202,7 +204,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     };
   },
   // -- the captain --
-  rook: (c: StoryActor) => {
+  rook: (c: StoryCharacter) => {
     const m = q('main'), w = q('watch');
     if (G.ending) return async () => oneOf(c, ENDLINES.rook());
     if (m >= 6 && m < 15 && w <= 0) return () => sceneWatchStart();
@@ -228,7 +230,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     };
   },
   // -- the smith --
-  hilda: (c: StoryActor) => {
+  hilda: (c: StoryCharacter) => {
     const m = q('main');
     if (m === 5 && G.spells.flare) return () => sceneAxe();
     if (G.ending) return async () => oneOf(c, ENDLINES.hilda());
@@ -240,7 +242,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     };
   },
   // -- the innkeeper and her sleeping guest --
-  marta: (c: StoryActor) => async () => {
+  marta: (c: StoryCharacter) => async () => {
     const b = q('basil');
     if (G.ending) return void await oneOf(c, ENDLINES.marta());
     if (b < 0 && q('main') >= 1) {
@@ -256,12 +258,12 @@ const TALK: Record<string, StoryConversationFactory> = {
     await oneOf(c, q('main') === 0 ? [`Welcome to the Gilded Goose, loves! Hot cider's on the hob, and the stew's only slightly haunted.`, `Elder Thom will light the lanterns at dusk. You don't want to miss it.`]
       : [`Hot cider, on the house tonight. Nobody's paying for anything on a night like this.`, `Dunstan's in the cellar counting barrels. He counts when he's scared.`, `If you're going out after dark, take a scarf. Take two.`]);
   },
-  basil: (c: StoryActor) => async () => {
+  basil: (c: StoryCharacter) => async () => {
     if (q('basil') === 1 || q('basil') === 2) { await oneOf(c, [`A dragon! I was dreaming of a dragon. It was very polite.`, `Harvest Eve already? Splendid. Is there cider? There's always cider.`, `I am a knight. Retired. Mostly from being awake.`]); return; }
     await say('nar', 'Sir Basil is asleep. He is snoring in a way that suggests he has done it professionally for years.');
   },
   // -- the baker --
-  mira: (c: StoryActor) => async () => {
+  mira: (c: StoryCharacter) => async () => {
     const o = q('oven');
     if (G.ending) return void await oneOf(c, ENDLINES.mira());
     if (q('main') >= 1 && o < 0 && !fireLit('oven')) {
@@ -277,7 +279,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     await oneOf(c, [`Pumpkin loaf, fresh! Careful, it's hotter than gossip.`, `I've been baking since before dawn. The oven never sleeps, so neither do I.`, `If the fires go out at midnight, I'm going to hug this oven until it lights again.`]);
   },
   // -- the chapel --
-  agnes: (c: StoryActor) => async () => {
+  agnes: (c: StoryCharacter) => async () => {
     const s = q('shrine'), m = q('main');
     if (G.ending) return void await oneOf(c, ENDLINES.agnes());
     if (m >= 1 && s < 0) {
@@ -298,7 +300,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     await oneOf(c, [`Light a candle for the harvest, traveller.`, `The candles on this altar were lit from the Hearthstone last Harvest. Old candle-flame sees clearly. That is what the Book says, anyway.`, `Fear is a cold thing. Stand by the candles a moment.`]);
   },
   // -- the weaver --
-  bess: (c: StoryActor) => async () => {
+  bess: (c: StoryCharacter) => async () => {
     const k = q('cat');
     if (G.ending) return void await oneOf(c, ENDLINES.bess());
     if (k < 0 && q('main') >= 1) {
@@ -315,7 +317,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     }
     await oneOf(c, [`Fifty years at that loom. My fingers know the pattern better than I do.`, `There's always a cat. Except tonight.`, `Out on the fen after dark? Take a stick. For the wisps, not for Smudge.`]);
   },
-  ned: (c: StoryActor) => async () => {
+  ned: (c: StoryCharacter) => async () => {
     if (G.ending) return void await oneOf(c, ENDLINES.ned());
     if (q('cat') === 0) {
       await say(c, `A grey cat? One white sock? Aye. Out on the fen this afternoon, at the end of the old cat-walk, on the little island. Sitting there like he'd paid for it.`);
@@ -325,7 +327,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     await oneOf(c, [`Shh. You'll scare the fish. And the fish are already very nervous.`, `Caught a boot this morning. Left boot. Still waiting on the right one.`, `The wisps are out on the fen tonight. Pretty. Don't follow them.`]);
   },
   // -- the farmer and the twins --
-  wil: (c: StoryActor) => async () => {
+  wil: (c: StoryCharacter) => async () => {
     const p = q('pumpkins');
     if (G.ending) return void await oneOf(c, ENDLINES.wil());
     if (p < 0 && q('main') >= 1) {
@@ -343,20 +345,20 @@ const TALK: Record<string, StoryConversationFactory> = {
     }
     await oneOf(c, [`Biggest pumpkin contest is tomorrow. If there is a tomorrow.`, `That scarecrow on the Long Field's called Gerald. He's doing his best.`, `We always leave the last sheaf standing on the Long Field. For luck. My granddad did, and his.`]);
   },
-  pip: (c: StoryActor) => () => twinsTalk(c),
-  nell: (c: StoryActor) => () => twinsTalk(c),
+  pip: (c: StoryCharacter) => () => twinsTalk(c),
+  nell: (c: StoryCharacter) => () => twinsTalk(c),
   // -- the provisioners, the grocer, the regulars --
-  tobias: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : act() === 'A0' ? [`Tobias & Daughters: rope, lamp oil, pumpkin seeds and potions of questionable origin.`, `My girls run things upstairs. I just count the coppers.`] : [`Lamp oil's half price tonight. Everyone's buying. Nobody's laughing.`, `Thirty years I've sold lamp oil. Never thought it'd matter.`]),
-  wren: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Sewing festival banners. Twelve down, forty to go. I don't know why I'm still sewing. My hands like it.`, `Papa says the gloam can't come into the village while the lamps are lit. Papa says a lot of things.`]),
-  greta: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : act() === 'A0' ? [`Apples! Three for a copper! Pumpkins, two for a smile!`, `The lanterns are lit at dusk. Best view's right here by the fountain.`] : [`Take an apple. Take two. Nobody's buying, and I can't stand still.`, `My gran said the Wood used to be green. I thought it was a story.`]),
-  hob: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Off to Mira's for a pumpkin loaf. Don't tell my wife.`, `If the fires go out I'm sleeping at the bakery. The oven stays warm for hours.`]),
-  fennick: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Sixty Harvests I've sat on this stool. Sixty! The stool's held up better than I have.`, `In my day smugglers ran brandy under this very floor. Tunnels everywhere. Still are.`, `The Kindling, eh? I saw old Elder Maud do it, when I was a lad. She never came to the next one. Nobody talked about it.`]),
-  lyle: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Oh, the goose was gold and the ale was brown… I'm still working on the second verse.`, `I'm writing a song about tonight. It doesn't have an ending yet.`]),
-  quill: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`I'm writing to my sister about Emberwick. She'll never believe the part about the troll.`, `Room three has the best view. Of the stairwell, mostly.`]),
-  tamsin: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`…and bless the bakers, and the brewers, and whoever keeps fixing the fountain, and please, please let the fires stay lit…`]),
-  dunstan: (c: StoryActor) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Dunstan. I keep the cellar. Forty barrels of cider, nineteen of ale, and one Marta says not to ask about.`, `That wine rack has always stood open like that. Nothing behind it. Just a draught. A very long, very old draught.`, `…thirty-eight, thirty-nine… I count when I'm frightened. Don't mind me.`]),
+  tobias: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : act() === 'A0' ? [`Tobias & Daughters: rope, lamp oil, pumpkin seeds and potions of questionable origin.`, `My girls run things upstairs. I just count the coppers.`] : [`Lamp oil's half price tonight. Everyone's buying. Nobody's laughing.`, `Thirty years I've sold lamp oil. Never thought it'd matter.`]),
+  wren: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Sewing festival banners. Twelve down, forty to go. I don't know why I'm still sewing. My hands like it.`, `Papa says the gloam can't come into the village while the lamps are lit. Papa says a lot of things.`]),
+  greta: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : act() === 'A0' ? [`Apples! Three for a copper! Pumpkins, two for a smile!`, `The lanterns are lit at dusk. Best view's right here by the fountain.`] : [`Take an apple. Take two. Nobody's buying, and I can't stand still.`, `My gran said the Wood used to be green. I thought it was a story.`]),
+  hob: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Off to Mira's for a pumpkin loaf. Don't tell my wife.`, `If the fires go out I'm sleeping at the bakery. The oven stays warm for hours.`]),
+  fennick: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Sixty Harvests I've sat on this stool. Sixty! The stool's held up better than I have.`, `In my day smugglers ran brandy under this very floor. Tunnels everywhere. Still are.`, `The Kindling, eh? I saw old Elder Maud do it, when I was a lad. She never came to the next one. Nobody talked about it.`]),
+  lyle: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Oh, the goose was gold and the ale was brown… I'm still working on the second verse.`, `I'm writing a song about tonight. It doesn't have an ending yet.`]),
+  quill: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`I'm writing to my sister about Emberwick. She'll never believe the part about the troll.`, `Room three has the best view. Of the stairwell, mostly.`]),
+  tamsin: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`…and bless the bakers, and the brewers, and whoever keeps fixing the fountain, and please, please let the fires stay lit…`]),
+  dunstan: (c: StoryCharacter) => async () => oneOf(c, G.ending ? ENDLINES.minor() : [`Dunstan. I keep the cellar. Forty barrels of cider, nineteen of ale, and one Marta says not to ask about.`, `That wine rack has always stood open like that. Nothing behind it. Just a draught. A very long, very old draught.`, `…thirty-eight, thirty-nine… I count when I'm frightened. Don't mind me.`]),
   // -- under the village --
-  nettle: (c: StoryActor) => async () => {
+  nettle: (c: StoryCharacter) => async () => {
     const t = q('tunnel');
     if (t < 0) {
       await say(c, `You didn't see me, I didn't see you. Lovely arrangement.`);
@@ -373,7 +375,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     }
     await oneOf(c, [`The north tunnel comes out in the troll's cave. We used to bring brandy down off the mountain that way. Then something big moved in and ate the delivery. And the mule.`, `Raise you a copper.`]);
   },
-  fizz: (c: StoryActor) => async () => {
+  fizz: (c: StoryCharacter) => async () => {
     const m = q('main');
     if (m >= 3 && m < 5 && !G.flags.fizzSaw) {
       G.flags.fizzSaw = true;
@@ -383,7 +385,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     }
     await oneOf(c, [`Psst! You! Open the cage and I'll grant you three wishes!`, `Fine. Two wishes. One and a half. A strongly worded suggestion?`, `Orrin calls me “a lesson in reading the small print”. The small print was VERY small.`]);
   },
-  troll: (c: StoryActor) => {
+  troll: (c: StoryCharacter) => {
     const t = q('troll');
     if (!G.flags.trollAwake && fireLit('troll_fire')) return () => sceneTrollWake();
     if (G.flags.trollAwake) return async () => oneOf(c, G.ending ? ENDLINES.troll() : [`Troll come down at midnight. Troll not like gloam.`, `Duchess is sheep. Duchess is friend. Do not eat Duchess.`, `Small Ada asked troll to keep the cold up top. Troll keep it. Three hundred years. Nobody say thank you. Troll not mind. Much.`]);
@@ -394,7 +396,7 @@ const TALK: Record<string, StoryConversationFactory> = {
     };
   },
   // -- the fen --
-  hesk: (c: StoryActor) => {
+  hesk: (c: StoryCharacter) => {
     const m = q('main'), td = q('toad');
     if (m === 10) return () => sceneHesk();
     return async () => {
@@ -415,7 +417,7 @@ const TALK: Record<string, StoryConversationFactory> = {
       await oneOf(c, [`Wisps come to warm things that hold still. Most people can't hold still. Most people are idiots.`, `The Gloamwood path starts north of the mill. Light the lamps as you go. The gloam hate a lit lamp.`, `Don't touch the jars.`]);
     };
   },
-  brakka: (c: StoryActor) => async () => {
+  brakka: (c: StoryCharacter) => async () => {
     const errands: string[] = [];
     if (q('oven') === 0) errands.push(`Mira's oven's still cold. A bakery with a cold oven is a crime, I'm fairly sure.`);
     if (q('oven') === 1) errands.push(`Mira doesn't know her oven's lit yet. Somebody should tell her. Somebody with a lantern.`);
@@ -430,16 +432,16 @@ const TALK: Record<string, StoryConversationFactory> = {
     const base: string[] = [`Lead on. I'll be right behind you. Well — slightly behind, and a bit below.`, `If anything in this valley needs hitting, I'm your dwarf.`, `I'm not cold. Dwarves don't get cold. We get grumpy, which is warmer.`];
     await oneOf(c, errands.length && R() < 0.7 ? errands : base);
   },
-  elowen: (c: StoryActor) => async () => { await say(c, elowenHint()); },
-  ada: (c: StoryActor) => async () => oneOf(c, [`Give it back, if you can. Or carry it, if you must.`, `I was so cold, child. You cannot know how cold. That is not an excuse. It is only the truth.`, `My lantern suits you.`]),
-  orrin: (c: StoryActor) => async () => {
+  elowen: (c: StoryCharacter) => async () => { await say(c, elowenHint()); },
+  ada: (c: StoryCharacter) => async () => oneOf(c, [`Give it back, if you can. Or carry it, if you must.`, `I was so cold, child. You cannot know how cold. That is not an excuse. It is only the truth.`, `My lantern suits you.`]),
+  orrin: (c: StoryCharacter) => async () => {
     if (G.ending) return void await oneOf(c, ENDLINES.orrin());
     await oneOf(c, [`Go on, go on. I'll catch up. I'm old, not slow. Well. I'm both.`, `Thom will be on the Long Field with his whole village. Stubborn as a gatepost and twice as wooden.`, `You've found ${G.hats.length} of my hats. ${G.hats.length >= 8 ? 'Remarkable. Keep them. I am done worrying.' : 'There are more. I lose hats the way other people lose arguments.'}`]);
   },
 };
 
-async function twinsTalk(c: StoryActor): Promise<void> {
-  const p = q('pumpkins'), pip = N('pip'), nell = N('nell');
+async function twinsTalk(c: StoryCharacter): Promise<void> {
+  const p = q('pumpkins'), pip = N('pip')!, nell = N('nell')!;
   if (G.ending) return void await oneOf(c, ENDLINES.twins());
   if (p === 2) {
     await say(pip, `We didn't do anything.`);

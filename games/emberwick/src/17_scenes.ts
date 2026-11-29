@@ -12,7 +12,7 @@ function heartMesh(s = 1): THREE.Group {
   g.add(core); g.add(shell);
   return g;
 }
-const echoLook = (id: StoryID): unknown => N(id)?.rig.look;
+const echoLook = (id: StoryID): ActorLook | undefined => N(id)?.rig?.look;
 function partyNear(x: number, z: number, fc: number): void { teleportParty(x, z, fc); fixPartyY(); }
 
 // ---- act one: the village at dusk ---------------------------------------------------------------------------------
@@ -97,8 +97,8 @@ async function sceneLit(): Promise<void> {
 MEMORIES.inn = {
   async play(f: StoryFire): Promise<void> {
     const I = V.inn, p1: StoryXYZ = I.localY(-4.9, I.levels[0], -0.4), p2: StoryXYZ = I.localY(-4.7, I.levels[0], 1.5);
-    const th: StoryActor = makeEcho({ id: 'e_thom', name: 'Thom', title: 'a memory', look: echoLook('thom'), x: p1.x, z: p1.z, y: p1.y, b: I, f: 0 });
-    const or: StoryActor = makeEcho({ id: 'e_orrin', name: 'Orrin', title: 'a memory', look: echoLook('orrin'), x: p2.x, z: p2.z, y: p2.y, b: I, f: 0 });
+    const th: StoryCharacter = makeEcho({ id: 'e_thom', name: 'Thom', title: 'a memory', look: echoLook('thom'), x: p1.x, z: p1.z, y: p1.y, b: I, f: 0 });
+    const or: StoryCharacter = makeEcho({ id: 'e_orrin', name: 'Orrin', title: 'a memory', look: echoLook('orrin'), x: p2.x, z: p2.z, y: p2.y, b: I, f: 0 });
     face(th, f); th.act = 'warm'; face(or, th);
     camFocus((p1.x + p2.x) / 2, p1.y + 1.2, (p1.z + p2.z) / 2, 11);
     await wait(0.6);
@@ -117,13 +117,13 @@ MEMORIES.inn = {
 MEMORIES.vault = {
   async play(): Promise<void> {
     const T = V.tower, c = T.local(0.75, 0.2), y: number = UGP.VY, door = T.local(3.4, 0);
-    const or: StoryActor = makeEcho({ id: 'e_orrin', name: 'Orrin', title: 'a memory', look: echoLook('orrin'), x: c[0] - 1.9, z: c[1] + 1.1, y, ug: true });
+    const or: StoryCharacter = makeEcho({ id: 'e_orrin', name: 'Orrin', title: 'a memory', look: echoLook('orrin'), x: c[0] - 1.9, z: c[1] + 1.1, y, ug: true });
     camFocus(c[0], y + 1.1, c[1], 10);
     await wait(0.5);
     await walkTo(or, c[0] - 0.6, c[1] + 0.35, { speed: 1.1 });
     face(or, { x: c[0], z: c[1] });
     await say(or, `There you are. Three hundred years in a box, and still warm.`);
-    const h = heartMesh(); h.position.set(0, -0.68, 0.12); or.rig.armR.add(h); or.act = 'point';
+    const h = heartMesh(); h.position.set(0, -0.68, 0.12); or.rig!.armR.add(h); or.act = 'point';
     await say(or, `Forgive me, Thom. Not this year. Not you.`);
     or.act = null; h.removeFromParent();
     await say('nar', `He wraps the glowing coal in a cloth and stows it in his satchel. He takes a hat from the shelf and puts it on. Then a second hat, on top of the first. Then, after some thought, a third.`);
@@ -163,12 +163,12 @@ async function sceneReport(): Promise<void> {
     await say(thom, `At midnight we gather on the Long Field, as we always have. If the stone comes home, we will have our Kindling. If it doesn't…`);
     await wait(0.9);
     await say(thom, `…then we will be cold together. And that is better than being cold alone.`);
-    await say(N('greta'), `And the gloam, Elder? It's nearly dark.`);
+    await say(N('greta')!, `And the gloam, Elder? It's nearly dark.`);
     await say(rook, `The watch will hold the cave road. The rest of you stay inside the lamplight.`);
     face(rook, player);
     await say(rook, `And you. You're going out there with a lantern and good intentions? You'll want fire with teeth. Hilda's forge, east side of the square. Tell her I sent you.`);
     await fadeOut(0.7);
-    for (const c of CHARS as unknown as StoryActor[]) if (!PARTY.includes(c) && c.spawn && !c.echo && c.id !== 'troll' && c.id !== 'orrin') goHome(c);
+    for (const c of CHARS) if (!PARTY.some((p) => p === c) && c.spawn && !c.echo && c.id !== 'troll' && c.id !== 'orrin') goHome(c);
     thom.act = 'shiver';
     await wait(0.2);
     await fadeIn(0.8);
@@ -222,7 +222,7 @@ async function sceneWatchStart(): Promise<void> {
   });
   if (q('watch') < 0) qSet('watch', 0, { quiet: true });
   qSet('watch', 1);
-  STATE.wave = { t: 0, spawned: 0, n: 8, x: SITES.watch.x - 3, z: SITES.watch.z - 15, list: [], zone: { id: 'wave', inside: true } };
+  STATE.wave = { t: 0, spawned: 0, n: 8, x: SITES.watch.x - 3, z: SITES.watch.z - 15, list: [], zone: { id: 'wave', x: SITES.watch.x - 3, z: SITES.watch.z - 15, r: 0, max: 0, inside: true } };
   AUDIO.roar?.();
 }
 async function sceneWaveDone(): Promise<void> {
@@ -241,9 +241,9 @@ async function sceneWaveDone(): Promise<void> {
 MEMORIES.camp = {
   async play(): Promise<void> {
     const C: StoryXYZ = SITES.camp;
-    const or: StoryActor = makeEcho({ id: 'e_orrin', name: 'Orrin', title: 'a memory', look: echoLook('orrin'), x: C.x - 1.0, z: C.z + 0.3, y: C.y });
+    const or: StoryCharacter = makeEcho({ id: 'e_orrin', name: 'Orrin', title: 'a memory', look: echoLook('orrin'), x: C.x - 1.0, z: C.z + 0.3, y: C.y });
     or.pose = 'sit'; or.sitY = 0.28; or.act = 'read'; face(or, C);
-    const el: StoryActor = makeEcho({ id: 'e_elf', name: 'A tall stranger', title: 'a memory', look: EL().rig.look, x: C.x + 7, z: C.z - 6, y: terrainH(C.x + 7, C.z - 6) });
+    const el: StoryCharacter = makeEcho({ id: 'e_elf', name: 'A tall stranger', title: 'a memory', look: EL().rig!.look, x: C.x + 7, z: C.z - 6, y: terrainH(C.x + 7, C.z - 6) });
     el.act = 'staff';
     camFocus(C.x, C.y + 1, C.z, 13);
     await wait(0.6);
@@ -281,8 +281,8 @@ MEMORIES.camp = {
 MEMORIES.farm = {
   async play(): Promise<void> {
     const F = V.farm, a: StoryXYZ = F.localY(-1.6, F.levels[0], 2.4), b: StoryXYZ = F.localY(-0.4, F.levels[0], 2.7), door: StoryXYZ = F.localY(1.6, F.levels[0], 4.6);
-    const pip: StoryActor = makeEcho({ id: 'e_pip', name: 'A small thief', title: 'a memory', look: echoLook('pip'), x: a.x, z: a.z, y: a.y, b: F, f: 0 });
-    const nell: StoryActor = makeEcho({ id: 'e_nell', name: 'Another small thief', title: 'a memory', look: echoLook('nell'), x: b.x, z: b.z, y: b.y, b: F, f: 0 });
+    const pip: StoryCharacter = makeEcho({ id: 'e_pip', name: 'A small thief', title: 'a memory', look: echoLook('pip'), x: a.x, z: a.z, y: a.y, b: F, f: 0 });
+    const nell: StoryCharacter = makeEcho({ id: 'e_nell', name: 'Another small thief', title: 'a memory', look: echoLook('nell'), x: b.x, z: b.z, y: b.y, b: F, f: 0 });
     camFocus((a.x + b.x) / 2, a.y + 0.9, (a.z + b.z) / 2, 10);
     await wait(0.5);
     await say(nell, `Shh! He'll hear!`);
@@ -307,7 +307,7 @@ function stoneKindled(f: StoryFire): void {
   }
   STATE.stoneStep = 0; STATE.stoneFails++;
   setTimeout(() => {
-    for (const s of SITES.circle.stones as StoryCircleStone[]) if (s.fire.lit) { setFireLit(s.fire, false, true); for (let i = 0; i < 10; i++) PS.n.spawn(s.fire.x, s.fire.y + 0.2, s.fire.z, rnd(-0.5, 0.5), rnd(0.5, 1.2), rnd(-0.5, 0.5), 0.9, 0.2, 0.5, _pc.set(0x8aa8c8), 0.5, 0, {}); }
+    for (const s of SITES.circle.stones) if (s.fire.lit) { setFireLit(s.fire, false, true); for (let i = 0; i < 10; i++) PS.n.spawn(s.fire.x, s.fire.y + 0.2, s.fire.z, rnd(-0.5, 0.5), rnd(0.5, 1.2), rnd(-0.5, 0.5), 0.9, 0.2, 0.5, _pc.set(0x8aa8c8), 0.5, 0, {}); }
     AUDIO.fizzle?.();
     UI.toast('The stones go dark', 'The ghost-fires gutter out together. Not that order.', 'cold', 3);
     if (STATE.stoneFails === 2) UI.bubble(EL(), G.flags.readAltar ? 'East first, where the sun rises. Then round the way the sun goes.' : 'The altar. There is something carved on the altar.', 5);
@@ -520,7 +520,7 @@ async function sceneTrollWake(): Promise<void> {
 }
 
 // ---- the story's reactions to fire, spells and places ---------------------------------------------------------------------------
-HOOK.fire.push((ev: string, f: StoryFire, learned?: string) => {
+HOOK.fire.push((ev: string, value: unknown, learned?: string | null) => {
   const m = q('main');
   if (ev === 'draw') {
     if (m === 2) sceneLit();
@@ -531,6 +531,7 @@ HOOK.fire.push((ev: string, f: StoryFire, learned?: string) => {
     if (learned === 'mend') UI.toast('Mend (1)', 'Press 1 to warm the whole party. Warmth is your health; the gloam steal it.', 'info', 6);
   }
   if (ev === 'kindle') {
+    const f = value as StoryFire;
     if (f.puzzle !== undefined) stoneKindled(f);
     if (f.id === 'ada' && m === 8) sceneAda();
     if (f.id === 'oven' && q('oven') === 0) qSet('oven', 1);
@@ -542,9 +543,9 @@ HOOK.fire.push((ev: string, f: StoryFire, learned?: string) => {
     if (f.wayfire) UI.toast('Wayfire lit', `${f.label}: you can travel here from the map (M).`, 'flame', 4);
     if (f.id.startsWith('hollow')) AUDIO.whoosh?.('ghost');
   }
-  if (ev === 'break' && f.id === 'collapse' && q('tunnel') <= 0) { if (q('tunnel') < 0) qSet('tunnel', 0, { quiet: true }); qSet('tunnel', 1); }
-  if (ev === 'boss') { dropHats(f.x, f.y, f.z); wait(1.8).then(() => sceneRescue()); }
-  if (ev === 'lamp') { const n = (LAMPS as StoryLamp[]).filter((l) => l.lit).length; UI.toast('Wisp-lamp', `${n}/${LAMPS.length} lamps burn along the Gloamwood path. The gloam keep clear of them.`, 'flame', 3); UI.updateTracker(); }
+  if (ev === 'break') { const b = value as StoryBreakable; if (b.id === 'collapse' && q('tunnel') <= 0) { if (q('tunnel') < 0) qSet('tunnel', 0, { quiet: true }); qSet('tunnel', 1); } }
+  if (ev === 'boss') { const e = value as StoryEnemy; dropHats(e.x, e.y, e.z); wait(1.8).then(() => sceneRescue()); }
+  if (ev === 'lamp') { const n = LAMPS.filter((l) => l.lit).length; UI.toast('Wisp-lamp', `${n}/${LAMPS.length} lamps burn along the Gloamwood path. The gloam keep clear of them.`, 'flame', 3); UI.updateTracker(); }
   if (ev === 'stones') UI.toast('Wisp-stones', 'Old stepping stones rise out of the water.', 'flame', 3);
 });
 HOOK.quest.push((id: string, stage: number) => {
@@ -565,8 +566,8 @@ function storyUpdate(dt: number, t: number): void {
   if (STORY.cocoon) { STORY.cocoon.visible = q('main') < 14 && !UG.surfHidden; STORY.cocoon.material.uniforms.uT.value = t; }
   if (STORY.slab && STORY.slab.mesh) STORY.slab.mesh.visible = !UG.surfHidden && (!STORY.slab.open || STORY.slab.t !== null && STORY.slab.t !== undefined);
   if (STORY.hart && STORY.hart.g.visible && UG.surfHidden) STORY.hart.g.visible = false;
-  for (const st of STONESETS as StoryStoneSet[]) if (st.meshes) for (const mm of st.meshes) mm.visible = !!st.up && !UG.surfHidden;
-  for (const l of LAMPS as StoryLamp[]) if (l.glow) l.glow.visible = !!l.lit && !UG.surfHidden;
+  for (const st of STONESETS) if (st.meshes) for (const mm of st.meshes) mm.visible = !!st.up && !UG.surfHidden;
+  for (const l of LAMPS) if (l.glow) l.glow.visible = !!l.lit && !UG.surfHidden;
   UI.trackT = (UI.trackT || 0) - dt; if (UI.trackT <= 0) { UI.trackT = 1.5; UI.updateTracker(); }
   STORY.saveT += dt;
   if (STORY.saveT > 15 && !SCENE.active && !COMBAT.down) { STORY.saveT = 0; saveGame(true); }
@@ -601,7 +602,7 @@ function storyUpdate(dt: number, t: number): void {
 }
 function storyHint(): void {
   const m: number = q('main');
-  const h: [StoryActor, string] | null = m === 2 ? [EL(), 'Hold the lantern to the cauldron fire. F, by the fire.'] : m === 3 ? [BR(), 'Down the stairs in the tower. Candles. Let’s get it over with.']
+  const h: [StoryCharacter, string] | null = m === 2 ? [EL(), 'Hold the lantern to the cauldron fire. F, by the fire.'] : m === 3 ? [BR(), 'Down the stairs in the tower. Candles. Let’s get it over with.']
     : m === 5 && !G.spells.flare ? [BR(), 'The forge. East side of the square. Draw from it.'] : m === 7 && !G.spells.reveal ? [EL(), 'We need candle-light to read that altar. The chapel’s candles are old enough.']
       : m === 11 ? [EL(), 'Stand still by a wisp. Let it come to you.'] : null;
   if (h) UI.bubble(h[0], h[1], 4.5);
@@ -617,7 +618,7 @@ function startGame(save: Record<string, unknown> | null): void {
     const m: number = q('main');
     if (m >= 15 && !G.ending) G.q.main = 14;   // the finale replays from the edge of the field
     if (m === 13 && !G.flags.bossDead) { G.flags.hollowAwake = true; spawnBoss(); }
-    const p: { x: number; y: number; z: number; face?: number } | undefined = G.pos;
+    const p: RulesSavePosition | null = G.pos;
     if (p && Number.isFinite(p.x)) { teleportParty(p.x, p.z, p.face ?? 0, p.y); fixPartyY(); }
     else teleportParty(-3.6, -14.4, 0);
     TIME.h = G.ending ? 6.6 : (G.time ?? 17.3);
@@ -628,25 +629,25 @@ function startGame(save: Record<string, unknown> | null): void {
 }
 function restoreWorld(): void {
   if (q('oven') === 1 && G.sparks.includes('mira')) G.q.oven = 2;   // saves from before the oven had a hand-in step
-  for (const f of KFIRES as StoryFire[]) if (G.fires[f.id] !== undefined && f.lit !== G.fires[f.id]) setFireLit(f, G.fires[f.id], true);
-  for (const l of LAMPS as StoryLamp[]) if (G.lamps[l.id] && !l.lit) lightLamp(l, true);
-  for (const s of STONESETS as StoryStoneSet[]) if (G.stones[s.id] && !s.up) raiseStones(s, true);
-  for (const tt of THORNS as StoryThorn[]) if (G.thorns[tt.id] && !tt.burnt) burnThorns(tt, true);
-  for (const b of BREAKABLES as StoryBreakable[]) if (G.flags['broke_' + b.id] && !b.broken) breakIt(b, true);
+  for (const f of KFIRES) if (G.fires[f.id] !== undefined && f.lit !== G.fires[f.id]) setFireLit(f, G.fires[f.id], true);
+  for (const l of LAMPS) if (G.lamps[l.id] && !l.lit) lightLamp(l, true);
+  for (const s of STONESETS) if (G.stones[s.id] && !s.up) raiseStones(s, true);
+  for (const tt of THORNS) if (G.thorns[tt.id] && !tt.burnt) burnThorns(tt, true);
+  for (const b of BREAKABLES) if (G.flags['broke_' + b.id] && !b.broken) breakIt(b, true);
   for (const h of G.hats) hideHat(h);
   if (G.flags.slabOpen) openSlab(true);
   if (G.flags.cryptWall) dispelCryptWall(true);
   if (G.flags.lantern) giveLantern();
   if (G.items.heart) MAGIC.tint = HEART_TINT;
   if (G.flags.stonesSolved) {
-    for (const s of SITES.circle.stones as StoryCircleStone[]) setFireLit(s.fire, true, true);
+    for (const s of SITES.circle.stones) setFireLit(s.fire, true, true);
     if (!G.flags.slabOpen) openSlab(true);
     if (q('main') === 7) G.q.main = 8;
   } else {
     // pick the puzzle up where it was left: the stones lit so far in the right order count, anything else starts over
-    const byK: Record<number, StoryFire> = {}; for (const s of SITES.circle.stones as StoryCircleStone[]) byK[s.fire.puzzle ?? s.k] = s.fire;
+    const byK: Record<number, StoryFire> = {}; for (const s of SITES.circle.stones) byK[s.fire.puzzle ?? s.k] = s.fire;
     let k = 0; while (k < STONE_ORDER.length && byK[STONE_ORDER[k]]?.lit) k++;
-    if ((SITES.circle.stones as StoryCircleStone[]).filter((s) => s.fire.lit).length !== k) { for (const s of SITES.circle.stones as StoryCircleStone[]) setFireLit(s.fire, false, true); k = 0; }
+    if (SITES.circle.stones.filter((s) => s.fire.lit).length !== k) { for (const s of SITES.circle.stones) setFireLit(s.fire, false, true); k = 0; }
     STATE.stoneStep = k;
   }
   applyNPCState();
@@ -659,7 +660,7 @@ async function fastTravel(f: StoryPoint): Promise<void> {
     const a = Math.atan2(-f.x - 4, -f.z + 10), x = f.x + Math.sin(a) * 2.4, z = f.z + Math.cos(a) * 2.4;
     teleportParty(x, z, a);
     fixPartyY();
-    for (const e of COMBAT.enemies as StoryEnemy[]) if (e.alive && !e.boss && Math.hypot(e.x - x, e.z - z) < 30) killEnemy(e, true);
+    for (const e of COMBAT.enemies) if (e.alive && !e.boss && Math.hypot(e.x - x, e.z - z) < 30) killEnemy(e, true);
     await wait(0.25);
     await fadeIn(0.6);
   }, { noBars: true });

@@ -110,7 +110,9 @@ async function chatter(c: RulesDialogueActor): Promise<void> {
 function startTalk(c: RulesDialogueActor): void {
   if (DLG.active || SCENE.active) return;
   if (!c) return;
-  const fn: RulesConversation = (TALK[c.id] && TALK[c.id](c)) || c.talkFn || chatter; // Custom areas provide talkFn.
+  const storyTalk = TALK[c.id]?.(c as StoryCharacter);
+  const fallback: RulesConversation = c.talkFn ? (character) => c.talkFn!(character) : () => chatter(c);
+  const fn: RulesConversation = storyTalk ? () => storyTalk() : fallback; // Custom areas provide talkFn.
   converse(c, fn);
 }
 function advanceTalk(): void { dlgAdvance(); }

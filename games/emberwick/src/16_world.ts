@@ -20,15 +20,15 @@ type StoryEnding = 'newfire' | 'smallfire' | 'old' | 'wick';
 interface StoryEndingCard { eyebrow: string; title: string; text: string[] }
 interface StoryPutOpts { b?: Building | null; f?: number; y?: number; ug?: boolean; mode?: string; pose?: string | null; act?: string | null }
 interface StoryHatOpts { c?: number; b?: unknown; f?: number; ug?: boolean; hidden?: boolean }
-interface StoryRing { cx: number; cz: number; r: number; a: number; sp: number }
-interface StoryEnemy { alive: boolean; x: number; y: number; z: number; fade?: number; ring?: StoryRing | null; homeward?: boolean; boss?: boolean; mat: THREE.ShaderMaterial }
-interface StoryWave { t: number; spawned: number; n: number; x: number; z: number; list: StoryEnemy[]; zone: { id: string; inside: boolean } }
+type StoryRing = RulesEnemyRing;
+type StoryEnemy = RulesEnemy;
+interface StoryWave { t: number; spawned: number; n: number; x: number; z: number; list: StoryEnemy[]; zone: RulesCombatZone }
 interface StoryBattle { t: number; dur: number; next: number; slam: number; res: () => void }
 interface StoryMemory { play(f: StoryFire): Promise<void>; after?(): Promise<void> }
-interface StoryStoneSet { id: string; up: boolean; meshes?: THREE.Object3D[] }
-interface StoryThorn { id: string; burnt: boolean }
-interface StoryBreakable { id: string; broken: boolean }
-interface StoryCircleStone { k: number; a?: number; x?: number; z?: number; fire: StoryFire }
+type StoryStoneSet = RegionStoneSet;
+type StoryThorn = RegionThorn;
+type StoryBreakable = RulesBreakable;
+type StoryCircleStone = RegionCircleStone;
 const HAT_OBJ: Record<string, StoryHatObj> = {};       // id -> { mesh, x, y, z, b, f, ug }
 const WISPS: StoryWisp[] = [];         // fen wisps: { f (kfire), home, mesh, e, t, hold }
 const STORY: StoryWorld = { slab: null, cocoon: null, hart: null, toad: null, cat: null, carry: null, lastFieldAsk: -99, saveT: 0, hintT: 0 };
@@ -46,7 +46,7 @@ function putAt(c: StoryActor, x: number, z: number, fc: number | null | undefine
   c.away = false; c.talking = false;
   c.root.position.set(c.x, c.y, c.z);
 }
-function remember(c: StoryActor): void { c.spawn = { x: c.x, y: c.y, z: c.z, face: c.face, b: c.b, f: c.f, pose: c.pose, act: c.act, mode: c.mode, ug: c.ug, sitY: c.sitY, wp: c.wp, circle: c.circle }; }
+function remember(c: StoryActor): void { c.spawn = { x: c.x, y: c.y, z: c.z, face: c.face, b: c.b, f: c.f, pose: c.pose, act: c.act ?? null, mode: c.mode, ug: c.ug, sitY: c.sitY ?? 0.46, wp: c.wp ?? null, circle: c.circle ?? null }; }
 function goHome(c: StoryActor): void {
   const s = c.spawn; if (!s) return;
   Object.assign(c, { x: s.x, y: s.y, z: s.z, face: s.face, b: s.b, f: s.f, pose: s.pose, act: s.act, mode: s.mode, ug: s.ug, sitY: s.sitY, wp: s.wp, circle: s.circle, away: false, talking: false });
@@ -68,7 +68,7 @@ function hatMesh(c: number = 0x3a2a6a, band: number = 0xc79b3e, pat: number = PA
 function setupStory(): void {
   storyMat.surf = worldMat({ rough: 0.8 });
   storyMat.free = worldMat({ rough: 0.8, layer: 0 });
-  for (const c of CHARS as unknown as StoryActor[]) remember(c);
+  for (const c of CHARS) remember(c);
   // Orrin is not in his tower: he is in a cocoon of gloam at the foot of the great tree
   const orrin = N('orrin');
   if (orrin) { orrin.talkable = false; orrin.act = null; putAt(orrin, SITES.cocoon.x, SITES.cocoon.z, PI * 0.9, { pose: 'kneel' }); remember(orrin); }
@@ -79,7 +79,7 @@ function setupStory(): void {
       amb: ['*stir stir*', 'Don’t touch the jars.', 'Hmph.'] });
     remember(h); }
   // Ada, who waits in her barrow (unseen until her candles are lit)
-  { const T: StoryXYZ = UGP.adaTomb; const a: StoryActor = makeEcho({ id: 'ada', name: 'Ada Emberwick', title: 'The first Kindler', x: T.x - 0.2, z: T.z + 1.4, y: T.y, face: PI, ug: true,
+  { const T: StoryXYZ = UGP.adaTomb; const a: StoryCharacter = makeEcho({ id: 'ada', name: 'Ada Emberwick', title: 'The first Kindler', x: T.x - 0.2, z: T.z + 1.4, y: T.y, face: PI, ug: true,
       look: { skin: 0xd8c8b8, hair: 0x5a4a3a, hairStyle: 'braids', shirt: 0x5a5a6a, sleeve: 0x5a5a6a, dress: 0x4a4a5a, cloak: 0x3a3a4a, item: 'candle' } });
     a.talkable = true; a.away = true; a.ug = true; a.ghost = true; remember(a); a.spawn!.away = true; }
   // hats in the world
@@ -104,13 +104,13 @@ function setupStory(): void {
     m.scale.set(0.95, 1.2, 0.95); m.position.set(c.x, c.y + 0.75, c.z); m.material.uniforms.uFade.value = 0.92; scene.add(m); STORY.cocoon = m; }
   buildHart();
   // the fen's wisps
-  for (const s of WISPSPOTS as StoryPoint[]) addWisp(s.x, s.z);
+  for (const s of WISPSPOTS) addWisp(s.x, s.z);
   // the cat on the mere and the toad on his island
   { const a: StoryAnimal = makeAnimal('cat'); a.x = SITES.catIsle.x - 0.3; a.z = SITES.catIsle.z + 0.2; a.y = terrainH(a.x, a.z); a.ry = 2.2; a.sleep = true; STORY.cat = a; }
   { const b = new Batch(); withLocal(() => { B.to(b); B.occ = 0; toadGeo(); });
     const m: THREE.Mesh = new THREE.Mesh(b.toGeometry(), storyMat.surf); const x = SITES.toadIsle.x - 0.6, z = SITES.toadIsle.z + 0.2; m.position.set(x, terrainH(x, z) + 0.02, z); m.rotation.y = 2.4; m.castShadow = true; scene.add(m); STORY.toad = m; }
   // the weaver's own cat is out on the fen, not by the fire
-  STORY.homeCat = (ANIMALS as StoryAnimal[]).find((a) => a.kind === 'cat' && a.b === V.weaver);
+  STORY.homeCat = ANIMALS.find((a) => a.kind === 'cat' && a.b === V.weaver);
   // spots you can use
   setupSpots();
   setupZones();
@@ -371,7 +371,7 @@ function placeFieldCrowd(): void {
 }
 function applyNPCState(): void {
   const m = q('main');
-  for (const c of CHARS as unknown as StoryActor[]) if (!PARTY.includes(c) && c.spawn && c.id !== 'troll' && !c.echo) goHome(c);
+  for (const c of CHARS) if (!PARTY.some((p) => p === c) && c.spawn && c.id !== 'troll' && !c.echo) goHome(c);
   const rook = N('rook'), orrin = N('orrin'), ada = N('ada');
   if (m >= 6 && m < 15 && !G.ending && rook) putAt(rook, SITES.watch.x + 2.4, SITES.watch.z + 4.3, PI, { act: "spear" });
   if (orrin) {
@@ -396,12 +396,12 @@ function applyNPCState(): void {
   // Elowen has gone into the wood in two of the endings
   const el = EL(); if (el) el.away = G.ending === 'old' || G.ending === 'wick';
 }
-function trollAwakePose(tr: StoryActor): void {
+function trollAwakePose(tr: StoryCharacter): void {
   tr.awake = true; tr.title = 'Troll · awake'; tr.amb = ['Hrrm.', 'Duchess. Sit.', '*yawns enormously*'];
   if (tr.headG) tr.headG.rotation.set(0.05, 0, 0.05);
   if (HAT_OBJ.diplomacy && HAT_OBJ.diplomacy.worn && G.hats.includes('diplomacy')) { HAT_OBJ.diplomacy.mesh.parent?.remove(HAT_OBJ.diplomacy.mesh); HAT_OBJ.diplomacy.worn = false; }
 }
-function trollToField(tr: StoryActor): void {
+function trollToField(tr: StoryCharacter): void {
   const F = FIELD(), x = F.x - 13.6, z = F.z - 8.2, y = terrainH(x, z);
   tr.root.position.set(x, y, z); tr.root.rotation.y = 0.9;
   tr.hx = x; tr.hz = z; tr.y = y; tr.smoothY = y; tr.x = x + 2.2; tr.z = z + 2.6; tr.ug = false; tr.home = { x: tr.x, z: tr.z, face: 0 };
