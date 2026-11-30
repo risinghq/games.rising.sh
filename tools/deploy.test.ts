@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { affectedTargets, workerConfig } from "./deploy";
+import { affectedTargets, parseDeployArgs, workerConfig } from "./deploy";
 
 const targets = ["chroma", "emberwick", "index"];
 
@@ -27,6 +27,16 @@ test("docs and other workflows deploy nothing", () => {
   expect(
     affectedTargets(["README.md", ".github/workflows/pr.yml"], targets),
   ).toEqual([]);
+});
+
+test("deploy options are parsed before targets run", () => {
+  expect(parseDeployArgs(["emberwick", "--dry-run"])).toEqual({
+    targets: ["emberwick"],
+    dryRun: true,
+  });
+  expect(() => parseDeployArgs(["emberwick", "--not-a-flag"])).toThrow(
+    'unknown option "--not-a-flag"',
+  );
 });
 
 test("a game serves under its own path; the front page takes the rest", () => {
