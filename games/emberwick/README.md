@@ -10,11 +10,13 @@ The game is imported from the v11 build Simon Willison published at
 Upstream carries no licence. See [NOTICE](../../NOTICE).
 
 Upstream ships one page whose module script is the files in `src/`, joined in
-name order. They share one scope, so they cannot be imported one by one.
+path order. They share one scope, so they cannot be imported one by one.
 `index.html` is that page with the script replaced by `<script src="/game.js">`.
-The plugin in `vite.config.ts` serves `/game.js` as `src/` joined the way
-upstream joins it, with `// ---- NAME ----` headers. It also points upstream's
-`'__THREE__'` placeholder at the `three` package, pinned to upstream's 0.170.0.
+The plugin in `vite.config.ts` serves `/game.js` as the recursively collected
+`src/` tree joined the way upstream joins it, with path headers. The area editor
+lives under `src/19_areas/`, grouped by catalogue builders, text parsing and
+world lifecycle. It also points upstream's `'__THREE__'` placeholder at the
+`three` package, pinned to upstream's 0.170.0.
 
 The source is TypeScript checked with `strict`. Because the files share one
 scope only after concatenation, `tools/typecheck.ts` writes the same joined
