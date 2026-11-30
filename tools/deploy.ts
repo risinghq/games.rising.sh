@@ -102,12 +102,25 @@ async function changedFiles(
   return out.split("\n").filter(Boolean);
 }
 
+export function parseDeployArgs(args: string[]) {
+  const unknown = args.find(
+    (arg) => arg.startsWith("-") && arg !== "--dry-run",
+  );
+  if (unknown) throw new Error(`unknown option "${unknown}"`);
+
+  const dryRun = args.includes("--dry-run");
+  const targets = args.filter((arg) => arg !== "--dry-run");
+  if (targets.length === 0 && !dryRun)
+    throw new Error("usage: deploy <target>...");
+  return { targets, dryRun };
+}
+
 if (import.meta.main) {
   const root = join(import.meta.dir, "..");
   const args = Bun.argv.slice(2);
   const targets = listTargets(root);
   if (args[0] === "--changed") {
-    if (!args[1]) throw new Error("usage: deploy --changed <base>");
+    if (args.length !== 2) throw new Error("usage: deploy --changed <base>");
     // A base git cannot resolve, such as the zero sha of a new branch,
     // deploys everything.
     const files = await changedFiles(root, args[1]);
@@ -115,10 +128,7 @@ if (import.meta.main) {
       JSON.stringify(files ? affectedTargets(files, targets) : targets),
     );
   } else {
-    const dryRun = args[0] === "--dry-run";
-    const named = dryRun ? args.slice(1) : args;
-    if (named.length === 0 && !dryRun)
-      throw new Error("usage: deploy <target>...");
+    const { targets: named, dryRun } = parseDeployArgs(args);
     for (const target of named.length ? named : targets)
       await deploy(root, target, dryRun);
   }
