@@ -7,7 +7,7 @@ function atokenize(line: string): EditorLineTokens {
     if (ch === ' ' || ch === '\t' || ch === ',' || ch === '\r') { i++; continue; }
     if (ch === '#') {
       const m = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![^\s,])/.exec(line.slice(i));
-      if (m) { const hx = m[1].length === 3 ? m[1].split('').map((c: any) => c + c).join('') : m[1]; toks.push({ t: 'col', v: '#' + hx.toLowerCase(), c0: i, c1: i + m[0].length }); i += m[0].length; continue; }
+      if (m) { const hx = m[1].length === 3 ? m[1].split('').map((c: string) => c + c).join('') : m[1]; toks.push({ t: 'col', v: '#' + hx.toLowerCase(), c0: i, c1: i + m[0].length }); i += m[0].length; continue; }
       comment = { c0: i, text: line.slice(i) }; break;
     }
     if (AQ_OPEN.includes(ch)) {
@@ -24,13 +24,13 @@ function atokenize(line: string): EditorLineTokens {
   }
   return { toks, comment, err };
 }
-function lev(a: any, b: any) {
+function lev(a: string, b: string) {
   const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9;
-  let p = Array.from({ length: n + 1 }, (_: any, j: any) => j);
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
   for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
   return p[n];
 }
-function suggest(w: any, list: any) {
+function suggest(w: string, list: readonly string[]) {
   let best = null, bd = w.length < 4 ? 1 : 2;
   for (const c of list) { const d = c.startsWith(w) && w.length >= 3 ? 0.5 : lev(w, c); if (d <= bd) { bd = d; best = c; } }
   return best ? ` Did you mean “${best}”?` : '';

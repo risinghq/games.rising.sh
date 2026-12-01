@@ -2,7 +2,7 @@
 const TREE_KINDS = ['oak', 'maple', 'birch', 'pine', 'apple', 'willow', 'dead', 'hawthorn', 'gloam'];
 // shape picks one of the kind's own variant meshes (0 lets the object's name or place in the list decide)
 const SHAPE = AP.int(0, 0, 6, { label: 'shape' });
-const shapeOf = (o: EditorResolved, kind: any) => o.P.shape ? (o.P.shape - 1) % IVEG.kinds.get(kind)!.length : undefined;
+const shapeOf = (o: EditorResolved, kind: string) => o.P.shape ? (o.P.shape - 1) % IVEG.kinds.get(kind)!.length : undefined;
 akind('tree', { cat: 'Nature', icon: 'tree', desc: 'A tree. Gloam trees are the cold black ones from the Gloamwood.', variants: TREE_KINDS, def: 'oak', r: 1.6, sticky: true, scale: AP.num(1, 0.4, 2.5, 0.05), props: { shape: SHAPE }, plant: (o: { variant: string }) => o.variant,
   build(h: EditorHandle, o: EditorResolved) { aPlant(h, o.variant, o.x, o.z, o.s, { ry: o.ry, v: shapeOf(o, o.variant) }); } });
 akind('bush', { cat: 'Nature', icon: 'bush', desc: 'A bush, a clipped hedge or a clump of gorse.', variants: ['bush', 'hedge', 'gorse'], def: 'bush', r: 0.8, sticky: true, scale: AP.num(1, 0.4, 2.5, 0.05), props: { shape: SHAPE }, plant: (o: { variant: string }) => o.variant,
@@ -36,7 +36,7 @@ akind('grove', { cat: 'Nature', icon: 'grove', desc: 'A whole stand of trees at 
     }
     for (let k = 0; k < n * 12 && placed.length < n; k++) {
       const a = R() * TAU, d = Math.sqrt(R()) * r, x = o.x + Math.cos(a) * d, z = o.z + Math.sin(a) * d;
-      if (placed.some(([px, pz]: any) => Math.hypot(px - x, pz - z) < 2.6)) continue;
+      if (placed.some(([px, pz]: EditorPoint) => Math.hypot(px - x, pz - z) < 2.6)) continue;
       if (terrainH(x, z) < WATER_Y + 0.1) continue;
       placed.push([x, z]); aPlant(h, pick(kinds), x, z, rnd(0.85, 1.3));
     }

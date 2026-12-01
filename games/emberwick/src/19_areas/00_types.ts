@@ -69,7 +69,16 @@ interface EditorResolved {
 interface EditorPlant { x: number; y: number; z: number; s: number; ry: number; c: number }
 interface EditorNpcCharacter extends Character { talkFn?: () => void | Promise<void>; wander?: number }
 interface EditorHouseStyle { size: EditorPoint; ext: number; extPat: number; int: number; intPat: number; timber: number | null; plinth: number | null; roof: string; roofC: number; door: number; shutters?: boolean; flowers?: boolean }
-interface EditorCapture extends Record<string, any> { err: any }
+type EditorWorldLists = {
+  cols: typeof PHYS.cols; walks: typeof PHYS.walks; emitters: typeof emitters;
+  fires: typeof FIRES; smokes: typeof SMOKES; bubblers: typeof BUBBLERS; sparkles: typeof SPARKLES; anims: typeof ANIMS;
+  kfires: typeof KFIRES; chars: typeof CHARS; animals: typeof ANIMALS; spots: typeof SPOTS; zones: typeof COMBAT.zones;
+  canopies: typeof CANOPIES; mapdots: typeof MAPDOTS; buildings: typeof BUILDINGS; doors: typeof DOORS;
+  fades: typeof fadeGroups; nograss: typeof NO_GRASS; pads: typeof PADS; paths: typeof PATHS; carves: typeof CARVES;
+  reveals: typeof REVEALS; breakables: typeof BREAKABLES;
+};
+type EditorCapture = EditorWorldLists & { err: unknown };
+type EditorCaptureKey = keyof EditorWorldLists;
 interface EditorHandle {
   area: EditorArea; obj: EditorObject; sig: string; fid: string;
   group: THREE.Group | null; cap: EditorCapture | null; gcap: EditorCapture | null;
