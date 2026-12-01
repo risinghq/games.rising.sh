@@ -139,7 +139,7 @@ window.__ew = { THREE, pool, GRASS, HC, REG, WORLD, SITES, KFIRES, LAMPS, THORNS
   fireById, setFireLit, cast, learn, giveSpark, giveHat, kindleFire, drawFlame, sceneField, askField, endGame, applyNPCState, placeFieldCrowd, FIELD, startTalk, interact, dlgAdvance, pickChoice, startGame, fastTravel, spawnEnemy, spawnBoss, killEnemy, hurtEnemy, N, AUDIO,
   walkTo: (x: number, z: number) => { INPUT.target = new V3(x, player.y, z); INPUT.goal = null; },
   sim: (sec: number, fn?: () => boolean) => { const dt = 1 / 30; for (let i = 0; i < sec * 30; i++) { const t = (SU.uTime.value += dt); applyTime(dt); step(dt, t); if (fn && fn()) break; } return { x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2), b: CUT.b && CUT.b.id, f: CUT.f, ug: UG.zone, m: q('main'), scene: SCENE.name, dlg: DLG.active }; },
-  KEYS, pipTest: pip, ugRegionAt, ugZoneAt, inCarve, AREAS, AK, EDIT, EDITOR, aparse, aserialize, AREA_EXAMPLE, areaTemplate,
+  KEYS, pipTest: pip, ugRegionAt, ugZoneAt, inCarve, AREAS, AK, EDITOR, aparse, aserialize, AREA_EXAMPLE, areaTemplate,
   editOpen: EDITOR.open, editClose: EDITOR.close, edGround: EDITOR.ground, edPick: EDITOR.pick, edScreen: EDITOR.screen,
   edSetTool: EDITOR.setTool, edPlaceAt: EDITOR.placeAt, edAreaAt: EDITOR.areaAt, edUndo: EDITOR.undo,
   raiseStones, WATER_Y, castWisp, BASEVEG, PADS, PATHS, BUILDINGS, DOORS, SMOKES, FIRES, ANIMS, terrainRefresh, refreshGrass,
