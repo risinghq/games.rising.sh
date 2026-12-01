@@ -50,7 +50,7 @@ const UI = {
   colliderLines: null as THREE.LineSegments[] | null,
   bannerT: 0, lastPlace: '', region: null as string | null, regionT: 0,
   paused: false, idle: 0, mapT: 0, statT: 0, trackT: 0, trackId: null as string | null,
-  areaIn: null as EditorArea | null,
+  areaIn: null as EmberwickAreas.EditorArea | null,
   mapHoverF: null as ActorMapSpot | null, warmEl: null as HTMLElement | null,
   _fn: undefined as string | undefined, _dl: undefined as string | undefined,
   _pv: undefined as string | undefined, _pn: undefined as string | undefined, _pt: undefined as string | undefined,
@@ -567,7 +567,7 @@ const UI = {
       UI.regionT = 0.5;
       const rg = regionAt(player.x, player.z);
       if (rg && rg !== UI.region) { const prev = UI.region; UI.region = rg; if (prev && !CUT.b && !SCENE.active && !UI.areaIn) UI.showBanner(...REGION_NAMES[rg]); }
-      const ar = UG.zone || EDITOR.active ? null : AREAS.at(player.x, player.z);   // one of your own places
+      const ar = UG.zone || EDITOR.active ? null : EmberwickAreas.API.areas.at(player.x, player.z);   // one of your own places
       if (ar !== UI.areaIn) { UI.areaIn = ar; const hdr = ar?.hdr; if (hdr && !CUT.b && !SCENE.active) UI.showBanner(hdr.name, hdr.title || 'a place of your own'); }
     }
     const rn = REGION_NAMES[UI.region || 'village'];

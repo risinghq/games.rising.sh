@@ -15,13 +15,14 @@
 //  Indented lines carry on the line above (what people say, what signs read).
 //  The editor (20_editor.js) writes this same text, so either can be used.
 // ============================================================================
-type EditorPoint = [number, number];
-type EditorVec3 = [number, number, number];
-type EditorBounds = { x0: number; x1: number; z0: number; z1: number };
-type EditorScriptRole = 'say' | 'reply';
-type EditorScriptLine = [EditorScriptRole, string];
-type EditorPropDefault = number | string | number[] | ((variant: string) => number | string | number[]) | null;
-interface EditorPropSpec {
+namespace EmberwickAreas {
+export type EditorPoint = [number, number];
+export type EditorVec3 = [number, number, number];
+export type EditorBounds = { x0: number; x1: number; z0: number; z1: number };
+export type EditorScriptRole = 'say' | 'reply';
+export type EditorScriptLine = [EditorScriptRole, string];
+export type EditorPropDefault = number | string | number[] | ((variant: string) => number | string | number[]) | null;
+export interface EditorPropSpec {
   t: 'num' | 'int' | 'enum' | 'color' | 'text' | 'lines' | 'script' | 'size' | 'points' | 'xy';
   def?: EditorPropDefault;
   min?: number | EditorPoint;
@@ -36,8 +37,8 @@ interface EditorPropSpec {
   prop?: string;
   rel?: boolean;
 }
-type EditorProps = Record<string, any>;
-interface EditorKind {
+export type EditorProps = Record<string, any>;
+export interface EditorKind {
   name: string; label: string; desc: string; cat: string; icon: string;
   variants: string[] | null; def: string | null; named: boolean; rot: boolean;
   scale: EditorPropSpec | null; lift: boolean; sticky: boolean; multi: boolean; r: number;
@@ -50,26 +51,26 @@ interface EditorKind {
   pickR?: (P: EditorProps) => number;
   plant?: (o: { variant: string }) => string;
 }
-interface EditorHeader { name: string; x: number; z: number; r: number; title: string; line?: number }
-interface EditorObject {
+export interface EditorHeader { name: string; x: number; z: number; r: number; title: string; line?: number }
+export interface EditorObject {
   kind: string; variant: string | null; name: string; p: EditorProps;
   line0: number; line1: number; comment: string; bad?: boolean; key?: string; _named?: number;
 }
-interface EditorError { line: number; c0: number; c1: number; msg: string; warn?: boolean }
-interface EditorParsedArea { hdr: EditorHeader | null; objs: EditorObject[]; errs: EditorError[]; line0: number }
-interface EditorParseResult extends EditorParsedArea { more: EditorParsedArea[] }
-interface EditorArea {
+export interface EditorError { line: number; c0: number; c1: number; msg: string; warn?: boolean }
+export interface EditorParsedArea { hdr: EditorHeader | null; objs: EditorObject[]; errs: EditorError[]; line0: number }
+export interface EditorParseResult extends EditorParsedArea { more: EditorParsedArea[] }
+export interface EditorArea {
   id: string; text: string; hdr: EditorHeader | null; objs: EditorObject[];
   errs: EditorError[]; handles: EditorHandle[];
 }
-interface EditorResolved {
+export interface EditorResolved {
   K: EditorKind; P: EditorProps; name: string; variant: string; rot: number; ry: number;
   s: number; lift: number; x: number; z: number; t: number; y: number; pts?: EditorPoint[];
 }
-interface EditorPlant { x: number; y: number; z: number; s: number; ry: number; c: number }
-interface EditorNpcCharacter extends Character { talkFn?: () => void | Promise<void>; wander?: number }
-interface EditorHouseStyle { size: EditorPoint; ext: number; extPat: number; int: number; intPat: number; timber: number | null; plinth: number | null; roof: string; roofC: number; door: number; shutters?: boolean; flowers?: boolean }
-type EditorWorldLists = {
+export interface EditorPlant { x: number; y: number; z: number; s: number; ry: number; c: number }
+export interface EditorNpcCharacter extends Character { talkFn?: () => void | Promise<void>; wander?: number }
+export interface EditorHouseStyle { size: EditorPoint; ext: number; extPat: number; int: number; intPat: number; timber: number | null; plinth: number | null; roof: string; roofC: number; door: number; shutters?: boolean; flowers?: boolean }
+export type EditorWorldLists = {
   cols: typeof PHYS.cols; walks: typeof PHYS.walks; emitters: typeof emitters;
   fires: typeof FIRES; smokes: typeof SMOKES; bubblers: typeof BUBBLERS; sparkles: typeof SPARKLES; anims: typeof ANIMS;
   kfires: typeof KFIRES; chars: typeof CHARS; animals: typeof ANIMALS; spots: typeof SPOTS; zones: typeof COMBAT.zones;
@@ -77,9 +78,9 @@ type EditorWorldLists = {
   fades: typeof fadeGroups; nograss: typeof NO_GRASS; pads: typeof PADS; paths: typeof PATHS; carves: typeof CARVES;
   reveals: typeof REVEALS; breakables: typeof BREAKABLES;
 };
-type EditorCapture = EditorWorldLists & { err: unknown };
-type EditorCaptureKey = keyof EditorWorldLists;
-interface EditorHandle {
+export type EditorCapture = EditorWorldLists & { err: unknown };
+export type EditorCaptureKey = keyof EditorWorldLists;
+export interface EditorHandle {
   area: EditorArea; obj: EditorObject; sig: string; fid: string;
   group: THREE.Group | null; cap: EditorCapture | null; gcap: EditorCapture | null;
   veg: GeomBaseVeg[]; pads: unknown[]; paths: unknown[]; plants: Map<string, EditorPlant[]>;
@@ -87,12 +88,12 @@ interface EditorHandle {
   o?: EditorResolved; anchor?: { x: number; y: number; z: number; r: number };
   building?: Building | null; fp?: EditorPoint[]; err?: string | null; dead?: boolean; y0?: number; found?: number;
 }
-type EditorToken = { t: 'num'; v: number; c0: number; c1: number }
+export type EditorToken = { t: 'num'; v: number; c0: number; c1: number }
   | { t: 'str' | 'col'; v: string; c0: number; c1: number }
   | { t: 'word'; v: string; raw: string; c0: number; c1: number };
-interface EditorLineTokens { toks: EditorToken[]; comment: { c0: number; text: string } | null; err: { c0: number; c1: number; msg: string } | null }
-interface EditorSavedArea { id?: string; text: string }
-interface EditorSavedData { next?: number; cur?: string; areas: EditorSavedArea[] }
+export interface EditorLineTokens { toks: EditorToken[]; comment: { c0: number; text: string } | null; err: { c0: number; c1: number; msg: string } | null }
+export interface EditorSavedArea { id?: string; text: string }
+export interface EditorSavedData { next?: number; cur?: string; areas: EditorSavedArea[] }
 function isEditorRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -109,8 +110,8 @@ function parseEditorSavedData(value: unknown): EditorSavedData | null {
     areas,
   };
 }
-type EditorParseError = (line: number, c0: number, c1: number, msg: string, warn?: boolean) => void;
-interface EditorAreaManager {
+export type EditorParseError = (line: number, c0: number, c1: number, msg: string, warn?: boolean) => void;
+export interface EditorAreaManager {
   list: EditorArea[]; root: THREE.Group | null; mat: THREE.Material | null; vegMat: THREE.Material | null;
   version: number; next: number; loaded: boolean; saveT: ReturnType<typeof setTimeout> | null;
   cur: string | null; saveErr: unknown;
