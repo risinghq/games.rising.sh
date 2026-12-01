@@ -107,9 +107,9 @@ const UI = {
     $('mBtn').addEventListener('click', (e: MouseEvent) => { UI.openMap(); (e.currentTarget as HTMLElement).blur(); });
     $('mapBtn').addEventListener('click', () => UI.openMap());
     $('menuBtn').addEventListener('click', (e: MouseEvent) => { UI.openMenu(); (e.currentTarget as HTMLElement).blur(); });
-    $('eBtn').addEventListener('click', (e: MouseEvent) => { (e.currentTarget as HTMLElement).blur(); editOpen(); });
-    $('mEdit').addEventListener('click', () => { UI.closeModals(); editOpen(); });
-    $('goEdit').addEventListener('click', () => { if (CAM.intro && !($('go') as HTMLButtonElement).disabled) { AUDIO.init(); editOpen({ fromTitle: true }); } });
+    $('eBtn').addEventListener('click', (e: MouseEvent) => { (e.currentTarget as HTMLElement).blur(); EDITOR.open(); });
+    $('mEdit').addEventListener('click', () => { UI.closeModals(); EDITOR.open(); });
+    $('goEdit').addEventListener('click', () => { if (CAM.intro && !($('go') as HTMLButtonElement).disabled) { AUDIO.init(); EDITOR.open({ fromTitle: true }); } });
     // a save you can carry: browser storage can be lost, so the game copies out as a code and pastes back in
     $('mBackup').addEventListener('click', () => UI.openSaveCode());
     $('goRestore').addEventListener('click', () => { if (CAM.intro && !($('go') as HTMLButtonElement).disabled) UI.openSaveCode(); });
@@ -374,7 +374,7 @@ const UI = {
     g.translate(R2, R2); g.rotate(CAM.yaw); g.scale(zoom, zoom); g.translate(-player.x, -player.z);
     const base = UG.zone && UI.mapUG ? UI.mapUG : UI.mapBase;
     if (base) g.drawImage(base, MAPR.x0, MAPR.z0, MAPR.size, MAPR.size);
-    if (!UG.zone) drawAreasOnMap(g, (x: number, z: number): [number, number] => [x, z], 1, false);
+    if (!UG.zone) EDITOR.drawAreasOnMap(g, (x: number, z: number): [number, number] => [x, z], 1, false);
     if (!UG.zone) for (const f of KFIRES) {
       if (!(f.wayfire || f.beacon) || Math.abs(f.x - player.x) > 60 || Math.abs(f.z - player.z) > 60) continue;
       g.fillStyle = f.lit ? '#ffb04a' : '#5a5a5a'; g.beginPath(); g.arc(f.x, f.z, 1.3, 0, TAU); g.fill();
@@ -417,7 +417,7 @@ const UI = {
     g.clearRect(0, 0, N, N);
     g.drawImage(UI.mapBase!, 0, 0, N, N);
     g.fillStyle = 'rgba(10,8,6,0.18)'; g.fillRect(0, 0, N, N);
-    drawAreasOnMap(g, W, S, true);
+    EDITOR.drawAreasOnMap(g, W, S, true);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [name, x, z, k] of MAP_LABELS) {
       g.font = `700 ${Math.round(28 * k)}px "Alegreya Sans SC", sans-serif`;
@@ -567,7 +567,7 @@ const UI = {
       UI.regionT = 0.5;
       const rg = regionAt(player.x, player.z);
       if (rg && rg !== UI.region) { const prev = UI.region; UI.region = rg; if (prev && !CUT.b && !SCENE.active && !UI.areaIn) UI.showBanner(...REGION_NAMES[rg]); }
-      const ar = UG.zone || EDIT.on ? null : AREAS.at(player.x, player.z);   // one of your own places
+      const ar = UG.zone || EDITOR.active ? null : AREAS.at(player.x, player.z);   // one of your own places
       if (ar !== UI.areaIn) { UI.areaIn = ar; const hdr = ar?.hdr; if (hdr && !CUT.b && !SCENE.active) UI.showBanner(hdr.name, hdr.title || 'a place of your own'); }
     }
     const rn = REGION_NAMES[UI.region || 'village'];

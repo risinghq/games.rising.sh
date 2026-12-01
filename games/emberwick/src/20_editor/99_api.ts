@@ -1,0 +1,33 @@
+interface EditorApi {
+  readonly active: boolean;
+  readonly cameraDistance: number;
+  open: typeof editOpen;
+  close: typeof editClose;
+  camera: typeof editorCamera;
+  ground: typeof edGround;
+  screen: typeof edScreen;
+  pick: typeof edPick;
+  setTool: typeof edSetTool;
+  placeAt: typeof edPlaceAt;
+  areaAt: typeof edAreaAt;
+  undo: typeof edUndo;
+  update: typeof updateEditor;
+  drawAreasOnMap: typeof drawAreasOnMap;
+}
+
+const EDITOR: EditorApi = {
+  get active() { return EDIT.on; },
+  get cameraDistance() { return EDIT.cam.dist; },
+  open: editOpen,
+  close: editClose,
+  camera: editorCamera,
+  ground: edGround,
+  screen: edScreen,
+  pick: edPick,
+  setTool: edSetTool,
+  placeAt: edPlaceAt,
+  areaAt: edAreaAt,
+  undo: edUndo,
+  update: updateEditor,
+  drawAreasOnMap,
+};

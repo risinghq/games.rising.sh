@@ -5,5 +5,5 @@ akind('gloam', { cat: 'Danger', icon: 'gloam', label: 'Gloam haunt', desc: 'The 
   build(h: EditorHandle, o: EditorResolved) {
     const P = o.P;
     COMBAT.zones.push({ id: h.fid, x: o.x, z: o.z, r: P.radius, max: P.max, types: P.foes === 'mixed' ? ['gloamling', 'gloamling', 'shade'] : [P.foes],
-      when: () => !!G.started && !EDIT.on && !G.ending && (P.when === 'always' || NIGHT > 0.55) });
+      when: () => !!G.started && !EDITOR.active && !G.ending && (P.when === 'always' || NIGHT > 0.55) });
   } });
