@@ -32,7 +32,7 @@ interface EditorOutline { pts: EditorPoint[]; closed: boolean; w?: number; pad?:
 function edOutline(h: EditorHandle): EditorOutline | null {   // the shape an object is drawn round with
   const o = h.o; if (!o) return null;
   const K = AK[h.obj.kind];
-  if (K.multi) return { pts: o.pts!, closed: false, w: h.obj.kind === 'path' ? o.P.width : K.r * 2 };
+  if (K.multi) return { pts: o.pts!, closed: false, w: h.obj.kind === 'path' ? o.P.width! : K.r * 2 };
   if (h.building) return { pts: h.building.footprint as EditorPoint[], closed: true, pad: 0.35 };
   if (h.fp) return { pts: h.fp as EditorPoint[], closed: true, pad: 0.3 };
   const r = (K.pickR ? K.pickR(o.P) : K.r) + 0.25;

@@ -69,14 +69,14 @@ function readValue(o: EditorObject, K: EditorKind, key: string, sp: EditorPropSp
       return need(`${key} can be ${sp.opts!.join(', ')}.`);
     }
     case 'text': { const t = toks[i]; if (!t || t.t !== 'str') return need(`${key} needs some words in quotes, like ${key} "…"`); o.p[key] = t.v; return i + 1; }
-    case 'lines': { const t = toks[i]; if (!t || t.t !== 'str') return need(`${key} needs some words in quotes, like ${key} "…"`); (o.p[key] ||= []).push(t.v); return i + 1; }
-    case 'script': { const t = toks[i]; if (!t || t.t !== 'str') return need(`${key} needs some words in quotes, like ${key} "…"`); (o.p[sp.prop!] ||= []).push([sp.role, t.v]); return i + 1; }
+    case 'lines': { const t = toks[i]; if (!t || t.t !== 'str') return need(`${key} needs some words in quotes, like ${key} "…"`); const lines = o.p[key] as string[] | undefined; o.p[key] = [...(lines || []), t.v]; return i + 1; }
+    case 'script': { const t = toks[i]; if (!t || t.t !== 'str') return need(`${key} needs some words in quotes, like ${key} "…"`); const lines = o.p[sp.prop!] as EditorScriptLine[] | undefined; o.p[sp.prop!] = [...(lines || []), [sp.role!, t.v]]; return i + 1; }
     case 'points': {
       const arr: EditorPoint[] = []; let j = i;
       while (num(j) !== null && num(j + 1) !== null) { arr.push([num(j)!, num(j + 1)!]); j += 2; }
       if (num(j) !== null) { E(li, toks[j].c0, toks[j].c1, 'Points come in pairs: east, south.'); j++; }
       if (!arr.length) return need(`${key} needs pairs of numbers, like ${key} 0,0 6,2 10,8`);
-      o.p[key] = (o.p[key] || []).concat(arr); return j;
+      const points = o.p[key] as EditorPoint[] | undefined; o.p[key] = [...(points || []), ...arr]; return j;
     }
   }
   return i;

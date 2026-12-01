@@ -311,7 +311,7 @@ const UI = {
     const jf = $('jFinds'); jf.innerHTML = '';
     const hl = document.createElement('div'); hl.className = 'jline'; hl.innerHTML = `<span>Orrin’s hats</span><span>${G.hats.length} of ${HATS.length}</span>`; jf.appendChild(hl);
     for (const h of G.hats) { const H = HATS.find((x) => x.id === h); if (!H) continue; const e = document.createElement('div'); e.className = 'jline'; e.innerHTML = `<span>${H.name}</span><span>${H.note}</span>`; jf.appendChild(e); }
-    for (const [k, v] of entriesAny(G.items)) if (v && ITEMS[k]) { const e = document.createElement('div'); e.className = 'jline'; e.innerHTML = `<span>${ITEMS[k].name}</span><span>${ITEMS[k].note}</span>`; jf.appendChild(e); }
+    for (const [k, v] of entriesOf(G.items)) if (v && ITEMS[k]) { const e = document.createElement('div'); e.className = 'jline'; e.innerHTML = `<span>${ITEMS[k].name}</span><span>${ITEMS[k].note}</span>`; jf.appendChild(e); }
     $('journal').hidden = false;
   },
 
@@ -482,7 +482,7 @@ const UI = {
     for (const para of e.text) { const p = document.createElement('p'); p.textContent = curly(para); t.appendChild(p); }
     const st = $('endStats'); st.innerHTML = '';
     const mins = Math.round(G.stats.play / 60);
-    const errands = entriesAny(G.q).filter(([k, v]: [string, number]) => QUESTS[k]?.side && QUESTS[k].stages[v]?.done).length;
+    const errands = entriesOf(G.q).filter(([k, v]: [string, number]) => QUESTS[k]?.side && QUESTS[k].stages[v]?.done).length;
     for (const s of [`${G.sparks.length}/${SPARK_TOTAL} heartsparks`, `${G.hats.length}/${HATS.length} hats`, `${errands} errands run`, `${G.stats.gloam} gloam unravelled`, `${mins} min`]) { const sp = document.createElement('span'); sp.textContent = s; st.appendChild(sp); }
     $('endAgain').hidden = !hasFieldCheckpoint();
     $('endAgain').title = 'Go back to the edge of the Long Field and make the choice again';

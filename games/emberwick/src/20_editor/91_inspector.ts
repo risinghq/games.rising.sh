@@ -27,24 +27,24 @@ function edRenderInspector() {
     row.appendChild(edNum(at[1], -400, 400, EDIT.snap || 0.1, (v) => set((c) => { c.p.at = [c.p.at![0], v]; }, 300), 'south'));
     f.appendChild(edField('at', row));
   }
-  if (K.rot) f.appendChild(edField('rot', edRot(o.p.rot || 0, (v) => set((c) => { if (v) c.p.rot = v; else delete c.p.rot; }, 120))));
+  if (K.rot) f.appendChild(edField('rot', edRot((o.p.rot as number | undefined) || 0, (v) => set((c) => { if (v) c.p.rot = v; else delete c.p.rot; }, 120))));
   if (K.scale) f.appendChild(edField('scale', edSlider(o.p.scale ?? (K.scale.def as number), K.scale, (v) => set((c) => { c.p.scale = v; }, 250))));
-  if (K.lift) f.appendChild(edField('lift', edSlider(o.p.y ?? 0, K.keys.y, (v) => set((c) => { if (v) c.p.y = v; else delete c.p.y; }, 250))));
+  if (K.lift) f.appendChild(edField('lift', edSlider((o.p.y as number | undefined) ?? 0, K.keys.y, (v) => set((c) => { if (v) c.p.y = v; else delete c.p.y; }, 250))));
   const P = aprops(o);
-  for (const [k, sp] of entriesAny(K.props)) {
+  for (const [k, sp] of entriesOf(K.props)) {
     const lab = sp.label || k;
     if (k === 'roam' && P.mode !== 'wander') continue;
     if (k === 'route' && P.mode !== 'patrol') continue;
     const cur = P[k];
     let ctl = null;
-    if (sp.t === 'num' || sp.t === 'int') ctl = edSlider(cur, sp, (v) => set((c) => { c.p[k] = v; }, 250));
-    else if (sp.t === 'enum') ctl = edChoice(sp.opts, cur, (v) => set((c) => { c.p[k] = v; }));
-    else if (sp.t === 'color') ctl = edColor(cur, sp.none, (v) => set((c) => { if (v === null) delete c.p[k]; else c.p[k] = v; }, 200));
-    else if (sp.t === 'text') ctl = edInput('text', cur || '', (v) => set((c) => { if (v.trim()) c.p[k] = v; else delete c.p[k]; }, 500));
-    else if (sp.t === 'size') { ctl = document.createElement('div'); ctl.className = 'ed-row2'; ctl.appendChild(edNum(cur[0], sp.min[0], sp.max[0], 0.5, (v) => set((c) => { c.p[k] = [v, (c.p[k] || cur)[1]]; }, 300), 'wide')); ctl.appendChild(edNum(cur[1], sp.min[1], sp.max[1], 0.5, (v) => set((c) => { c.p[k] = [(c.p[k] || cur)[0], v]; }, 300), 'deep')); }
+    if (sp.t === 'num' || sp.t === 'int') ctl = edSlider(cur as number, sp, (v) => set((c) => { c.p[k] = v; }, 250));
+    else if (sp.t === 'enum') ctl = edChoice(sp.opts!, cur as string, (v) => set((c) => { c.p[k] = v; }));
+    else if (sp.t === 'color') ctl = edColor(cur as string | null, sp.none, (v) => set((c) => { if (v === null) delete c.p[k]; else c.p[k] = v; }, 200));
+    else if (sp.t === 'text') ctl = edInput('text', String(cur || ''), (v) => set((c) => { if (v.trim()) c.p[k] = v; else delete c.p[k]; }, 500));
+    else if (sp.t === 'size') { const size = cur as EditorPoint, min = sp.min as EditorPoint, max = sp.max as EditorPoint; ctl = document.createElement('div'); ctl.className = 'ed-row2'; ctl.appendChild(edNum(size[0], min[0], max[0], 0.5, (v) => set((c) => { const old = c.p[k] as EditorPoint | undefined; c.p[k] = [v, (old || size)[1]]; }, 300), 'wide')); ctl.appendChild(edNum(size[1], min[1], max[1], 0.5, (v) => set((c) => { const old = c.p[k] as EditorPoint | undefined; c.p[k] = [(old || size)[0], v]; }, 300), 'deep')); }
     else if (sp.t === 'lines') ctl = edLinesCtl(((o.p[k] as string[] | undefined) || []).map((s: string): EditorLine => [null, s]), false, (L) => set((c) => { if (L.length) c.p[k] = L.map((x) => x[1]); else delete c.p[k]; }, 500));
-    else if (sp.t === 'script') ctl = edLinesCtl(o.p[k] || [], true, (L) => set((c) => { if (L.length) c.p[k] = L; else delete c.p[k]; }, 500));
-    else if (sp.t === 'points') { ctl = document.createElement('div'); ctl.className = 'ed-note'; ctl.textContent = (o.p[k] || []).length ? `${o.p[k].length} points` : 'none yet — write them in the text: route 0,0 6,0 6,6'; }
+    else if (sp.t === 'script') ctl = edLinesCtl((o.p[k] as EditorLine[] | undefined) || [], true, (L) => set((c) => { if (L.length) c.p[k] = L; else delete c.p[k]; }, 500));
+    else if (sp.t === 'points') { const points = (o.p[k] as EditorPoint[] | undefined) || []; ctl = document.createElement('div'); ctl.className = 'ed-note'; ctl.textContent = points.length ? `${points.length} points` : 'none yet — write them in the text: route 0,0 6,0 6,6'; }
     if (ctl) f.appendChild(edField(lab, ctl, sp.t === 'lines' || sp.t === 'script'));
   }
   if (K.multi) {
@@ -89,7 +89,7 @@ function edAreaInspector(box: HTMLElement, a: EditorArea) {
   const hd = a.hdr!;
   const head = document.createElement('div'); head.className = 'ed-ihead';
   const counts: Record<string, number> = {}; for (const o of a.objs) counts[o.kind] = (counts[o.kind] || 0) + 1;
-  head.innerHTML = `<span class="ed-iicon">${edIcon('area')}</span><div><div class="ed-ikind">${escH(hd.name)}</div><div class="ed-idesc">${a.objs.length ? a.objs.length + (a.objs.length > 1 ? ' things · ' : ' thing · ') + entriesAny(counts).slice(0, 4).map(([k, n]) => edCount(k, n)).join(', ') + (Object.keys(counts).length > 4 ? '…' : '') : 'Nothing here yet. Pick something on the left.'}</div></div>`;
+  head.innerHTML = `<span class="ed-iicon">${edIcon('area')}</span><div><div class="ed-ikind">${escH(hd.name)}</div><div class="ed-idesc">${a.objs.length ? a.objs.length + (a.objs.length > 1 ? ' things · ' : ' thing · ') + entriesOf(counts).slice(0, 4).map(([k, n]) => edCount(k, n)).join(', ') + (Object.keys(counts).length > 4 ? '…' : '') : 'Nothing here yet. Pick something on the left.'}</div></div>`;
   box.appendChild(head);
   const f = document.createElement('div'); f.className = 'ed-fields'; box.appendChild(f);
   const setH = (fn: (h: EditorHeader) => void, delay: number) => { clearTimeout(EDIT.inspT); const go = () => { const h2 = { ...a.hdr! }; fn(h2); const L = edLines(a); if (a.hdr!.line !== undefined && /^\s*area\b/i.test(L[a.hdr!.line] || '')) L[a.hdr!.line] = aheader(h2); else L.unshift(aheader(h2)); edCommit(L.join('\n'), { sel: -1 }); }; if (delay) EDIT.inspT = setTimeout(go, delay); else go(); };

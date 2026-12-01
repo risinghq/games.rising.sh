@@ -20,11 +20,11 @@ function npcLook(P: EditorProps, key: string): EditorLook {
   const base: EditorLook = { skin: pk(SKINS), hair: pk(HAIRS), hairStyle: pk(['short', 'short', 'long', 'bun', 'pony', 'braids']), shirt: pk(CLOTHS), pants: pk([0x4a3a2e, 0x3a3a3a, 0x5a4a3a, 0x3a3028]), boots: pk([0x3a2a1e, 0x2a2018]) };
   if (r() < 0.3) base.dress = pk(CLOTHS);
   if (r() < 0.25) { base.hat = pk(['cap', 'kerchief', 'hood']); base.hatC = pk(CLOTHS); }
-  const L = Object.assign(base, NPC_LOOKS[P.look || 'villager'] || {});
+  const L = Object.assign(base, NPC_LOOKS[P.look! || 'villager'] || {});
   if (L.sleeve === 'skin') L.sleeve = L.skin;
-  if (P.shirt) { L.shirt = hexc(P.shirt); if (L.dress && !NPC_LOOKS[P.look || 'villager']?.dress) L.dress = shade(hexc(P.shirt), 0.75); }
-  if (P.hair) L.hair = hexc(P.hair);
-  if (P.hat && P.hat !== 'auto') { if (P.hat === 'none') delete L.hat; else { L.hat = P.hat; if (!L.hatC) L.hatC = pk(CLOTHS); } }
+  if (P.shirt!) { L.shirt = hexc(P.shirt!); if (L.dress && !NPC_LOOKS[P.look! || 'villager']?.dress) L.dress = shade(hexc(P.shirt!), 0.75); }
+  if (P.hair!) L.hair = hexc(P.hair!);
+  if (P.hat! && P.hat !== 'auto') { if (P.hat! === 'none') delete L.hat; else { L.hat = P.hat!; if (!L.hatC) L.hatC = pk(CLOTHS); } }
   return L;
 }
 akind('npc', { cat: 'Folk & beasts', icon: 'person', label: 'Person', desc: 'Someone to talk to. Give them lines to say, and replies for you.', named: true, r: 0.5, lift: true,
@@ -36,14 +36,14 @@ akind('npc', { cat: 'Folk & beasts', icon: 'person', label: 'Person', desc: 'Som
     talk: { t: 'script', def: null }, mutter: AP.lines({ label: 'mutters' }),
   },
   build(h: EditorHandle, o: EditorResolved) {
-    const P = o.P, talk = P.talk && P.talk.length ? P.talk : null;
-    const c = new Character({ id: h.fid, name: o.name || 'Stranger', title: P.title, x: o.x, z: o.z, y: o.y, face: o.ry, look: npcLook(P, h.fid),
-      pose: P.pose === 'ground' ? 'sit' : P.pose, sitY: P.pose === 'ground' ? 0.12 : 0.46, act: P.act === 'none' ? null : P.act,
-      lines: talk ? [] : (NPC_HELLO[P.look] || NPC_HELLO.villager), amb: P.mutter && P.mutter.length ? P.mutter.slice() : undefined }) as EditorNpcCharacter;
-    if (P.pose === 'lie') c.yaw0 = o.ry;
+    const P = o.P, talk = P.talk! && P.talk!.length ? P.talk! : null;
+    const c = new Character({ id: h.fid, name: o.name || 'Stranger', title: P.title!, x: o.x, z: o.z, y: o.y, face: o.ry, look: npcLook(P, h.fid),
+      pose: P.pose! === 'ground' ? 'sit' : P.pose!, sitY: P.pose! === 'ground' ? 0.12 : 0.46, act: P.act! === 'none' ? null : P.act!,
+      lines: talk ? [] : (NPC_HELLO[P.look!] || NPC_HELLO.villager), amb: P.mutter! && P.mutter!.length ? P.mutter!.slice() : undefined }) as EditorNpcCharacter;
+    if (P.pose! === 'lie') c.yaw0 = o.ry;
     if (talk) c.talkFn = async () => { for (const [w, line] of talk) await say(w === 'reply' ? 'you' : c, line); };
-    if (P.mode === 'patrol' && P.route && P.route.length >= 2) { const hdr = h.area.hdr!; const route = P.route.map(([x, z]: EditorPoint): [number, number] => [hdr.x + x, hdr.z + z]); c.mode = 'patrol'; c.wp = route; c.x = route[0][0]; c.z = route[0][1]; c.y = ystand(c.x, c.z); c.smoothY = c.y; }
-    else if (P.mode === 'wander') c.wander = P.roam;
+    if (P.mode! === 'patrol' && P.route! && P.route!.length >= 2) { const hdr = h.area.hdr!; const route = P.route!.map(([x, z]: EditorPoint): [number, number] => [hdr.x + x, hdr.z + z]); c.mode = 'patrol'; c.wp = route; c.x = route[0][0]; c.z = route[0][1]; c.y = ystand(c.x, c.z); c.smoothY = c.y; }
+    else if (P.mode! === 'wander') c.wander = P.roam!;
     h.group!.add(c.root);
   } });
 function areaAnimals(kind: string, h: EditorHandle, o: EditorResolved, n: number, r: number, fn: (animal: ActorAnimal, index: number) => void) {
@@ -54,13 +54,13 @@ function areaAnimals(kind: string, h: EditorHandle, o: EditorResolved, n: number
     h.group!.add(a.root);
   }
 }
-akind('chickens', { cat: 'Folk & beasts', icon: 'chicken', desc: 'A few hens scratching about.', r: 1, rot: false, props: { count: AP.int(5, 1, 16), radius: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('chicken', h, o, o.P.count, r, (a: ActorAnimal) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
-akind('sheep', { cat: 'Folk & beasts', icon: 'sheep', desc: 'A small flock.', r: 2, rot: false, props: { count: AP.int(4, 1, 16), radius: AP.num(6, 2, 20, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('sheep', h, o, o.P.count, r, (a: ActorAnimal) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
-akind('ducks', { cat: 'Folk & beasts', icon: 'duck', desc: 'Ducks paddling in circles. Put them on water.', r: 1.5, rot: false, props: { count: AP.int(3, 1, 10), radius: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('duck', h, o, o.P.count, r, (a: ActorAnimal) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.35, 1) * r, sp: rnd(0.25, 0.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU) }; }); } });
+akind('chickens', { cat: 'Folk & beasts', icon: 'chicken', desc: 'A few hens scratching about.', r: 1, rot: false, props: { count: AP.int(5, 1, 16), radius: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius!,
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius!; areaAnimals('chicken', h, o, o.P.count!, r, (a: ActorAnimal) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
+akind('sheep', { cat: 'Folk & beasts', icon: 'sheep', desc: 'A small flock.', r: 2, rot: false, props: { count: AP.int(4, 1, 16), radius: AP.num(6, 2, 20, 0.5) }, pickR: (P: EditorProps) => P.radius!,
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius!; areaAnimals('sheep', h, o, o.P.count!, r, (a: ActorAnimal) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
+akind('ducks', { cat: 'Folk & beasts', icon: 'duck', desc: 'Ducks paddling in circles. Put them on water.', r: 1.5, rot: false, props: { count: AP.int(3, 1, 10), radius: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius!,
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius!; areaAnimals('duck', h, o, o.P.count!, r, (a: ActorAnimal) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.35, 1) * r, sp: rnd(0.25, 0.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU) }; }); } });
 akind('cat', { cat: 'Folk & beasts', icon: 'cat', desc: 'A cat, asleep. There’s always a cat.', r: 0.3, lift: true, sticky: true,
   build(h: EditorHandle, o: EditorResolved) { const a = makeAnimal('cat'); a.x = o.x; a.z = o.z; a.y = o.y; a.ry = o.ry; a.sleep = true; h.group!.add(a.root); } });
-akind('bats', { cat: 'Folk & beasts', icon: 'bat', desc: 'Bats circling overhead.', r: 1.5, rot: false, props: { count: AP.int(4, 1, 12), radius: AP.num(3, 1, 12, 0.5), height: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('bat', h, o, o.P.count, r, (a: ActorAnimal) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.4, 1) * r, sp: rnd(0.8, 1.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU), y: o.y + o.P.height, ph: rnd(0, TAU) }; }); } });
+akind('bats', { cat: 'Folk & beasts', icon: 'bat', desc: 'Bats circling overhead.', r: 1.5, rot: false, props: { count: AP.int(4, 1, 12), radius: AP.num(3, 1, 12, 0.5), height: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius!,
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius!; areaAnimals('bat', h, o, o.P.count!, r, (a: ActorAnimal) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.4, 1) * r, sp: rnd(0.8, 1.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU), y: o.y + o.P.height!, ph: rnd(0, TAU) }; }); } });

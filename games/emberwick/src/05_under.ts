@@ -478,7 +478,7 @@ function buildUnderground() {
   dressCave(F);
   dressCrypt();
   // meshes
-  for (const [z, bt] of entriesAny(UGB)) {
+  for (const [z, bt] of entriesOf(UGB)) {
     if (!bt.count) continue;
     const m = new THREE.Mesh(bt.toGeometry(), UGMAT!);
     m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();

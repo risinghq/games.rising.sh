@@ -25,14 +25,14 @@ function akind(name: string, d: Partial<EditorKind>): EditorKind {
   if (K.rot) add('rot', AP.num(0, -720, 720, 15, { unit: '°' }));
   if (K.scale) add('scale', K.scale);
   if (K.lift) add('y', AP.num(0, -2, 12, 0.1, { label: 'lift' }));
-  for (const [k, sp] of entriesAny(K.props)) if (sp.t !== 'lines' && sp.t !== 'script') add(k, sp);
+  for (const [k, sp] of entriesOf(K.props)) if (sp.t !== 'lines' && sp.t !== 'script') add(k, sp);
   if (K.multi) add('points', { t: 'points' });
-  for (const [k, sp] of entriesAny(K.props)) if (sp.t === 'lines' || sp.t === 'script') add(k, sp);
+  for (const [k, sp] of entriesOf(K.props)) if (sp.t === 'lines' || sp.t === 'script') add(k, sp);
   // words that mean themselves: lit, unlit, thatch... (an enum value used on its own)
   K.bare = {};
   const seen: Record<string, string> = {};
-  for (const [k, sp] of entriesAny(K.props)) if (sp.t === 'enum' && sp.opts) for (const v of sp.opts) seen[v] = seen[v] ? '?' : k;
-  for (const [v, k] of entriesAny(seen)) if (k !== '?' && !(v in K.keys) && !(K.variants || []).includes(v)) K.bare[v] = k;
+  for (const [k, sp] of entriesOf(K.props)) if (sp.t === 'enum' && sp.opts) for (const v of sp.opts) seen[v] = seen[v] ? '?' : k;
+  for (const [v, k] of entriesOf(seen)) if (k !== '?' && !(v in K.keys) && !(K.variants || []).includes(v)) K.bare[v] = k;
   K.alias = { rotation: 'rot', turn: 'rot', angle: 'rot', size: 'size', colour: 'color', height: K.props.height ? 'height' : 'y', lift: 'y', points: 'points', pts: 'points' };
   for (const k of Object.keys(K.props)) if (k.endsWith('color')) K.alias[k.replace('color', 'colour')] = k;
   if (K.props.wall && !K.props.color) K.alias.color = K.alias.colour = 'wall';   // a house's colour is its walls
