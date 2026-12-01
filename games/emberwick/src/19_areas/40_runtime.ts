@@ -1,28 +1,46 @@
 // ---- building it into the world --------------------------------------------------------------------------------------------
 // every list a builder can add to; what an object added is remembered so it can be taken away again
-const AREG = (): [string, any[]][] => [['cols', PHYS.cols], ['walks', PHYS.walks], ['emitters', emitters], ['fires', FIRES], ['smokes', SMOKES], ['bubblers', BUBBLERS], ['sparkles', SPARKLES], ['anims', ANIMS],
-  ['kfires', KFIRES], ['chars', CHARS], ['animals', ANIMALS], ['spots', SPOTS], ['zones', COMBAT.zones], ['canopies', CANOPIES], ['mapdots', MAPDOTS],
-  ['buildings', BUILDINGS], ['doors', DOORS], ['fades', fadeGroups], ['nograss', NO_GRASS], ['pads', PADS], ['paths', PATHS], ['carves', CARVES], ['reveals', REVEALS], ['breakables', BREAKABLES]];
+const AREG = (): EditorWorldLists => ({
+  cols: PHYS.cols, walks: PHYS.walks, emitters, fires: FIRES, smokes: SMOKES, bubblers: BUBBLERS, sparkles: SPARKLES, anims: ANIMS,
+  kfires: KFIRES, chars: CHARS, animals: ANIMALS, spots: SPOTS, zones: COMBAT.zones, canopies: CANOPIES, mapdots: MAPDOTS,
+  buildings: BUILDINGS, doors: DOORS, fades: fadeGroups, nograss: NO_GRASS, pads: PADS, paths: PATHS, carves: CARVES,
+  reveals: REVEALS, breakables: BREAKABLES,
+});
+const AREA_REGISTRY_KEYS: EditorCaptureKey[] = Object.keys(AREG()) as EditorCaptureKey[];
 function capture(fn: () => void): EditorCapture {   // runs a builder; whatever it added to the world's lists comes back (even if it failed halfway)
-  const R0 = AREG().map(([k, a]) => [k, a, a.length] as [string, any[], number]), out: EditorCapture = { err: null };
-  try { fn(); } catch (e: any) { out.err = e; }
-  for (const [k, a, n] of R0) out[k] = a.slice(n);
+  const lists = AREG();
+  const starts = Object.fromEntries(AREA_REGISTRY_KEYS.map((key) => [key, lists[key].length])) as Record<EditorCaptureKey, number>;
+  const out = Object.fromEntries(AREA_REGISTRY_KEYS.map((key) => [key, []])) as unknown as EditorCapture;
+  out.err = null;
+  try { fn(); } catch (e: unknown) { out.err = e; }
+  for (const key of AREA_REGISTRY_KEYS) {
+    const captureList = <K extends EditorCaptureKey>(listKey: K) => { Object.assign(out, { [listKey]: lists[listKey].slice(starts[listKey]) }); };
+    captureList(key);
+  }
   return out;
 }
-function removeMany(arr: any, list: any) { if (!list || !list.length) return; const s = new Set(list); let j = 0; for (let i = 0; i < arr.length; i++) if (!s.has(arr[i])) arr[j++] = arr[i]; arr.length = j; }
-function release(cap: any) {
+function removeMany<T>(arr: T[], list: readonly T[] | null | undefined) { if (!list || !list.length) return; const s = new Set(list); let j = 0; for (let i = 0; i < arr.length; i++) if (!s.has(arr[i])) arr[j++] = arr[i]; arr.length = j; }
+function release(cap: EditorCapture) {
   if (!cap) return;
   for (const c of cap.cols) gridRemove(PHYS.cgrid, c);
   for (const w of cap.walks) gridRemove(PHYS.wgrid, w);
-  const R1 = AREG();
-  for (const [k, arr] of R1) removeMany(arr, cap[k]);
-  if (cap.buildings.includes(CUT.b)) { CUT.b = null; CUT.f = 0; }
+  const lists = AREG();
+  for (const key of AREA_REGISTRY_KEYS) {
+    const releaseList = <K extends EditorCaptureKey>(listKey: K) => { removeMany<EditorWorldLists[K][number]>(lists[listKey], cap[listKey]); };
+    releaseList(key);
+  }
+  if (CUT.b && cap.buildings.includes(CUT.b)) { CUT.b = null; CUT.f = 0; }
   for (const g of cap.fades) { g.mat.dispose(); if (g.glassMat) g.glassMat.dispose(); }
   for (const e of cap.chars) { e.root.visible = false; if (DLG.c === e) DLG.c = null; if (INTERACT.cur && INTERACT.cur.c === e) INTERACT.cur = null; }
 }
-function disposeGroup(g: any) {
-  g.traverse((m: any) => { if ((m.isMesh || m.isInstancedMesh) && m.geometry && !m.userData.keepGeo && m.geometry !== BLOB_GEO) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose?.(); });
+function disposeGroup(g: THREE.Object3D) {
+  g.traverse((m) => { if (m instanceof THREE.Mesh && !m.userData.keepGeo && m.geometry !== BLOB_GEO) m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); });
   if (g.parent) g.parent.remove(g);
+}
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'object' && error !== null && 'message' in error) return String(error.message);
+  return String(error);
 }
 
 const AREAS: EditorAreaManager = {
@@ -47,7 +65,7 @@ const AREAS: EditorAreaManager = {
   },
   save(now?: boolean) {
     if (this.saveT !== null) clearTimeout(this.saveT);
-    const go = () => { try { localStorage.setItem(AREA_KEY, JSON.stringify({ v: 1, next: this.next, cur: EDITOR.currentAreaId ?? this.cur, areas: this.list.map((a) => ({ id: a.id, text: a.text })) })); } catch (e: any) { /* storage full or private: the editor says so */ this.saveErr = e; } };
+    const go = () => { try { localStorage.setItem(AREA_KEY, JSON.stringify({ v: 1, next: this.next, cur: EDITOR.currentAreaId ?? this.cur, areas: this.list.map((a) => ({ id: a.id, text: a.text })) })); } catch (e: unknown) { /* storage full or private: the editor says so */ this.saveErr = e; } };
     if (now) go(); else this.saveT = setTimeout(go, 350);
   },
   byId(id: string) { return this.list.find((a) => a.id === id); },
@@ -88,11 +106,11 @@ const AREAS: EditorAreaManager = {
     let terr: EditorBounds | null = null, grass: EditorBounds | null = null;
     for (const L of pool.values()) for (const h of L) { terr = bUnion(terr, h.gb); grass = bUnion(grass, h.grassB); if (!quiet) this.forgetFires(h); this.destroy(h); }
     a.handles = next;
-    fresh.sort((p: any, q: any) => AK[p.obj.kind].order - AK[q.obj.kind].order);
+    fresh.sort((p, q) => AK[p.obj.kind].order - AK[q.obj.kind].order);
     for (const h of fresh) { this.groundPass(h); terr = bUnion(terr, h.gb); grass = bUnion(grass, h.grassB); }
     const redo = new Set(fresh);
     if (terr) this.reground(terr, redo);
-    const order = [...redo].sort((p: any, q: any) => AK[p.obj.kind].order - AK[q.obj.kind].order);
+    const order = [...redo].sort((p, q) => AK[p.obj.kind].order - AK[q.obj.kind].order);
     for (const h of order) this.buildPass(h);
     for (const ar of new Set(order.map((h: EditorHandle) => h.area))) this.settleFolk(ar);
     const gb = bUnion(terr, grass);
@@ -124,7 +142,7 @@ const AREAS: EditorAreaManager = {
       if (K.clearGrass) { NO_GRASS.push({ x: o.x, z: o.z, r: K.clearGrass }); h.grassB = boundsAround(o.x, o.z, K.clearGrass + 1); }
     });
     R = saved;
-    if (h.gcap.err) { console.error('area ground', h.obj.kind, h.gcap.err); h.err = String(h.gcap.err.message || h.gcap.err); }
+    if (h.gcap.err) { console.error('area ground', h.obj.kind, h.gcap.err); h.err = errorMessage(h.gcap.err); }
   },
   buildPass(h: EditorHandle) {
     const K = AK[h.obj.kind];
@@ -141,12 +159,12 @@ const AREAS: EditorAreaManager = {
       if (K.after) K.after(h, o);
     });
     R = saved; B.reset(); B.to(null); B.ground = -1; CTX.b = null; CTX.f = 0; CTX.grp = null;
-    h.err = h.cap.err ? String(h.cap.err.message || h.cap.err) : null;
+    h.err = h.cap.err ? errorMessage(h.cap.err) : null;
     if (h.cap.err) console.error('area build', h.obj.kind, h.cap.err);
     // what the builders made: merged geometry, building pieces, live flames, instanced plants
     if (bt.count) { const m = new THREE.Mesh(bt.toGeometry(), this.mat!); m.castShadow = m.receiveShadow = true; h.group!.add(m); }
     for (const g of h.cap!.fades) { g.build(h.group!); for (const m of g.extra) h.group!.add(m); }
-    for (const f of h.cap!.kfires) { fireVisual(f, h.group!); h.cap!.emitters.push(f.e); h.cap!.fires.push(f.src); }
+    for (const f of h.cap!.kfires) { fireVisual(f, h.group!); if (f.e) h.cap!.emitters.push(f.e); if (f.src) h.cap!.fires.push(f.src); }
     flushPlants(h);
     for (const c of h.cap!.chars) if (c.root.parent !== h.group) h.group!.add(c.root);
     for (const an of h.cap!.animals) if (an.root.parent !== h.group) h.group!.add(an.root);
@@ -176,13 +194,13 @@ const AREAS: EditorAreaManager = {
   // an edited fire starts from what the text says, not from what happened to it last
   forgetFires(h: EditorHandle) { if (!h.cap) return; for (const f of h.cap.kfires) delete G.fires[f.id]; },
   // folk inside a custom house belong to it (so they hide with its floors); wanderers get a round to walk
-  settleFolk(a: any) {
-    const blds = a.handles.filter((h: EditorHandle) => h.building).map((h: EditorHandle) => h.building);
+  settleFolk(a: EditorArea) {
+    const blds = a.handles.filter((h) => h.building).map((h) => h.building!);
     for (const h of a.handles) {
       if (!h.cap) continue;
-      for (const c of h.cap.chars) {
+      for (const c of h.cap.chars as EditorNpcCharacter[]) {
         c.b = null; c.f = 0;
-        for (const b of blds) if (pip(b.zone, c.x, c.z) && c.y > b.s.y - 0.5 && c.y < b.s.y + b.wallTop) { c.b = b; c.f = b.floorOf(c.y); break; }
+        for (const b of blds) if (b.zone && b.s.y !== undefined && pip(b.zone, c.x, c.z) && c.y > b.s.y - 0.5 && c.y < b.s.y + b.wallTop) { c.b = b; c.f = b.floorOf(c.y); break; }
         if (c.wander && !c.wp) {
           const pts: EditorPoint[] = [], r0 = makeRng(hashStr(c.id + ':w'));
           for (let k = 0; k < 30 && pts.length < 4; k++) { const ang = r0() * TAU, d = c.wander * (0.35 + r0() * 0.65), x = c.x + Math.cos(ang) * d, z = c.z + Math.sin(ang) * d; if (clearWalk(c.x, c.z, x, z, c.y)) pts.push([x, z]); }
@@ -192,7 +210,7 @@ const AREAS: EditorAreaManager = {
     }
   },
 };
-function clearWalk(x0: any, z0: any, x1: any, z1: any, y: any) {   // can someone walk straight from one point to the other?
+function clearWalk(x0: number, z0: number, x1: number, z1: number, y: number) {   // can someone walk straight from one point to the other?
   const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 0.4)), p = { x: 0, z: 0 };
   for (let i = 1; i <= n; i++) {
     const x = lerp(x0, x1, i / n), z = lerp(z0, z1, i / n);
@@ -204,7 +222,7 @@ function clearWalk(x0: any, z0: any, x1: any, z1: any, y: any) {   // can someon
   return true;
 }
 // a fresh area: a comment that explains the format, and a place to start
-function areaTemplate(name: any, x: any, z: any) {
+function areaTemplate(name: string, x: number, z: number) {
   return `${aheader({ name, x: Math.round(x), z: Math.round(z), r: 24, title: '' })}
 # Each line is one thing: what it is, then where it goes and how it looks.
 #   at 4, -2   means 4 m east and 2 m north of the middle (south is +).
@@ -213,7 +231,7 @@ function areaTemplate(name: any, x: any, z: any) {
 # or type them here. Indented lines carry on the line above.
 `;
 }
-const AREA_EXAMPLE = (x: any, z: any) => `${aheader({ name: 'Hollyhock Green', x: Math.round(x), z: Math.round(z), r: 26, title: 'a hamlet of your own' })}
+const AREA_EXAMPLE = (x: number, z: number) => `${aheader({ name: 'Hollyhock Green', x: Math.round(x), z: Math.round(z), r: 26, title: 'a hamlet of your own' })}
 # A small example to take apart. Try changing a number.
 clear radius 18
 house cottage "Rose Cottage" at -6, -4 rot 0 hearth lit

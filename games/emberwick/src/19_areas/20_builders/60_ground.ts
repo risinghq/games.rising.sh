@@ -53,10 +53,10 @@ akind('pond', { cat: 'Ground', icon: 'water', desc: 'Sinks the ground below the 
   ground(h: EditorHandle, o: EditorResolved) {
     const r = o.P.radius;
     h.pads.push(addPad({ x: o.x, z: o.z, m: r * 0.55, f: r * 0.75, y: WATER_Y - o.P.depth }));
-    clearVeg(h, (x: any, z: any, rr: any) => Math.hypot(x - o.x, z - o.z) < r * 1.05 + rr);
+    clearVeg(h, (x: number, z: number, rr: number) => Math.hypot(x - o.x, z - o.z) < r * 1.05 + rr);
     h.gb = boundsAround(o.x, o.z, r * 1.35 + 1);
   } });
 akind('clear', { cat: 'Ground', icon: 'clear', label: 'Clear trees', desc: 'Takes away the valley’s own trees, bushes and rocks in a circle, to make room.', r: 3, rot: false, order: 0,
   props: { radius: AP.num(6, 1, 40, 0.5) },
   pickR: (P: EditorProps) => P.radius,
-  ground(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; clearVeg(h, (x: any, z: any, rr: any) => Math.hypot(x - o.x, z - o.z) < r + rr * 0.5); } });
+  ground(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; clearVeg(h, (x: number, z: number, rr: number) => Math.hypot(x - o.x, z - o.z) < r + rr * 0.5); } });

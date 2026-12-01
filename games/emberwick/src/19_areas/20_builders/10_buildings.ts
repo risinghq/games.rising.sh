@@ -29,7 +29,7 @@ function buildHouse(h: EditorHandle, o: EditorResolved) {
   // roof
   const axis = W >= D ? 'x' : 'z', RD = axis === 'x' ? D : W, RW = axis === 'x' ? W : D;
   const rt = P.roof || st.roof;
-  let roof: any, rise: any;
+  let roof: GeomRoof, rise: number;
   if (rt === 'hip') { roof = { type: 'hip', pitch: 30, oh: 0.5, c: roofC, pat: PAT.TILE }; rise = (Math.min(W, D) / 2 + 0.5) * Math.tan(30 * DEG); }
   else {
     const pitch = rt === 'thatch' ? 46 : rt === 'slate' ? 40 : 38;
@@ -57,7 +57,7 @@ function buildHouse(h: EditorHandle, o: EditorResolved) {
   const sx = ix - 0.62;   // stairs up the east wall
   const stairsSpec: GeomStair[] = floors === 2 ? [{ from: 0, x: sx, z: 0, ry: 0, w: 1.1, len: 3.6, open: 'L', rails: [[sx - 0.68, -1.85, sx - 0.68, 1.6], [sx - 0.68, -1.85, ix, -1.85]] }] : [];
   const label = o.name ? `the hearth of ${o.name}` : 'the hearth';
-  const ctx = { h, P, v, W, D, t, ix, iz, dx, floors, levels, wallTop, hearth, label, sx, fire: null as { lit?: boolean } | null };
+  const ctx: HouseFurnishContext = { h, P, v, W, D, t, ix, iz, dx, floors, levels, wallTop, hearth, label, sx, fire: null };
   const spec: GeomRectSpec = {
     id: h.fid, name: o.name || ({ cottage: 'Cottage', timber: 'Timber house', stone: 'Stone house', brick: 'Brick house', barn: 'Barn' } as Record<string, string>)[v] || 'House',
     sub: P.title || (v === 'barn' ? 'Barn' : INSIDE_SUB[P.inside || 'home']), x: o.x, z: o.z, rot: o.rot, y: h.y0, noPad: true, foundDepth: h.found ?? 0.6,
@@ -65,8 +65,8 @@ function buildHouse(h: EditorHandle, o: EditorResolved) {
     style, open, roof, stairs: stairsSpec,
     chimneys: hearth !== 'none' ? [{ x: -W / 2 + 0.45, z: 0, from: wallTop - 0.5, top: wallTop + rise + 0.55, w: 0.8, d: 1.0 }] : [],
     floorC: v === 'barn' ? 0x8a7a5a : undefined, floorPat: v === 'barn' ? PAT.STRAW : undefined,
-    onWall: (b: any, k: any, f: any) => { if (k === 'S' && f === 0 && v !== 'barn') { const lx = dx + 1.0 < W / 2 - 0.5 ? dx + 1.0 : dx - 1.0; wallLantern(lx, 1.95, 0.15, 0, { int: 4.5 }); } },
-    furnish: (b: any, f: any) => furnishHouse(b, f, ctx),
+    onWall: (_building: Building, side: GeomWallSide | number, floor: number) => { if (side === 'S' && floor === 0 && v !== 'barn') { const lx = dx + 1.0 < W / 2 - 0.5 ? dx + 1.0 : dx - 1.0; wallLantern(lx, 1.95, 0.15, 0, { int: 4.5 }); } },
+    furnish: (building: Building, floor: number) => furnishHouse(building, floor, ctx),
   };
   const s0 = SMOKES.length;
   const b = buildRect(spec);
@@ -74,7 +74,12 @@ function buildHouse(h: EditorHandle, o: EditorResolved) {
   h.building = b; h.fp = b.footprint ?? undefined;
   return b;
 }
-function furnishHouse(b: any, f: any, c: any) {
+interface HouseFurnishContext {
+  h: EditorHandle; P: EditorProps; v: string; W: number; D: number; t: number; ix: number; iz: number;
+  dx: number; floors: number; levels: number[]; wallTop: number; hearth: string; label: string; sx: number;
+  fire: ReturnType<typeof fireplace> | null;
+}
+function furnishHouse(_building: Building, f: number, c: HouseFurnishContext) {
   const { ix, iz, P, v } = c, two = c.floors === 2;
   const ceil = (f + 1 < c.levels.length ? c.levels[f + 1] - 0.24 : c.wallTop) - c.levels[f];
   const lamp = (x = 0, z = 0.2, int = 3.2) => lanternHang(x, ceil - 0.45, z, { night: 0, int, range: 7, chain: 0.25 });
@@ -137,12 +142,12 @@ function furnishHouse(b: any, f: any, c: any) {
 akind('house', { cat: 'Buildings', icon: 'house', desc: 'A house you can walk into. The door is on its south side: turn it to face the way you want.', variants: Object.keys(HOUSE), def: 'cottage', named: true, r: 4, order: 0,
   props: {
     title: AP.str({ label: 'subtitle' }),
-    size: AP.size((v: any) => HOUSE[v].size.slice(), [4, 4], [18, 14]),
+    size: AP.size((v: string) => HOUSE[v as keyof typeof HOUSE].size.slice(), [4, 4], [18, 14]),
     floors: AP.int(1, 1, 2),
-    roof: AP.en((v: any) => HOUSE[v].roof, ['thatch', 'tile', 'slate', 'hip']),
-    wall: AP.col((v: any) => fmtc(HOUSE[v].ext), { label: 'walls' }), roofcolor: AP.col((v: any) => fmtc(HOUSE[v].roofC), { label: 'roof colour' }), door: AP.col((v: any) => fmtc(HOUSE[v].door)),
+    roof: AP.en((v: string) => HOUSE[v as keyof typeof HOUSE].roof, ['thatch', 'tile', 'slate', 'hip']),
+    wall: AP.col((v: string) => fmtc(HOUSE[v as keyof typeof HOUSE].ext), { label: 'walls' }), roofcolor: AP.col((v: string) => fmtc(HOUSE[v as keyof typeof HOUSE].roofC), { label: 'roof colour' }), door: AP.col((v: string) => fmtc(HOUSE[v as keyof typeof HOUSE].door)),
     inside: AP.en('home', ['home', 'shop', 'tavern', 'empty']),
-    hearth: AP.en((v: any) => v === 'barn' ? 'none' : 'lit', ['lit', 'unlit', 'none']),
+    hearth: AP.en((v: string) => v === 'barn' ? 'none' : 'lit', ['lit', 'unlit', 'none']),
     level: AP.en('yes', ['yes', 'no'], { label: 'level the ground' }),
   },
   pickR: (P: EditorProps) => Math.hypot(P.size[0], P.size[1]) / 2,

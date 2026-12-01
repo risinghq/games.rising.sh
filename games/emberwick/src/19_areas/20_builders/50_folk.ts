@@ -42,11 +42,11 @@ akind('npc', { cat: 'Folk & beasts', icon: 'person', label: 'Person', desc: 'Som
       lines: talk ? [] : (NPC_HELLO[P.look] || NPC_HELLO.villager), amb: P.mutter && P.mutter.length ? P.mutter.slice() : undefined }) as EditorNpcCharacter;
     if (P.pose === 'lie') c.yaw0 = o.ry;
     if (talk) c.talkFn = async () => { for (const [w, line] of talk) await say(w === 'reply' ? 'you' : c, line); };
-    if (P.mode === 'patrol' && P.route && P.route.length >= 2) { const hdr = h.area.hdr!; const route = P.route.map(([x, z]: any): [number, number] => [hdr.x + x, hdr.z + z]); c.mode = 'patrol'; c.wp = route; c.x = route[0][0]; c.z = route[0][1]; c.y = ystand(c.x, c.z); c.smoothY = c.y; }
+    if (P.mode === 'patrol' && P.route && P.route.length >= 2) { const hdr = h.area.hdr!; const route = P.route.map(([x, z]: EditorPoint): [number, number] => [hdr.x + x, hdr.z + z]); c.mode = 'patrol'; c.wp = route; c.x = route[0][0]; c.z = route[0][1]; c.y = ystand(c.x, c.z); c.smoothY = c.y; }
     else if (P.mode === 'wander') c.wander = P.roam;
     h.group!.add(c.root);
   } });
-function areaAnimals(kind: any, h: EditorHandle, o: EditorResolved, n: any, r: any, fn: any) {
+function areaAnimals(kind: string, h: EditorHandle, o: EditorResolved, n: number, r: number, fn: (animal: ActorAnimal, index: number) => void) {
   for (let i = 0; i < n; i++) {
     const a = makeAnimal(kind), ang = R() * TAU, d = Math.sqrt(R()) * r;
     a.x = o.x + Math.cos(ang) * d; a.z = o.z + Math.sin(ang) * d; a.y = terrainH(a.x, a.z); a.ry = rnd(0, TAU); a.t = rnd(0, 5);
@@ -55,12 +55,12 @@ function areaAnimals(kind: any, h: EditorHandle, o: EditorResolved, n: any, r: a
   }
 }
 akind('chickens', { cat: 'Folk & beasts', icon: 'chicken', desc: 'A few hens scratching about.', r: 1, rot: false, props: { count: AP.int(5, 1, 16), radius: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('chicken', h, o, o.P.count, r, (a: any) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('chicken', h, o, o.P.count, r, (a: ActorAnimal) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
 akind('sheep', { cat: 'Folk & beasts', icon: 'sheep', desc: 'A small flock.', r: 2, rot: false, props: { count: AP.int(4, 1, 16), radius: AP.num(6, 2, 20, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('sheep', h, o, o.P.count, r, (a: any) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('sheep', h, o, o.P.count, r, (a: ActorAnimal) => { a.area = [o.x - r, o.z - r, o.x + r, o.z + r]; }); } });
 akind('ducks', { cat: 'Folk & beasts', icon: 'duck', desc: 'Ducks paddling in circles. Put them on water.', r: 1.5, rot: false, props: { count: AP.int(3, 1, 10), radius: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('duck', h, o, o.P.count, r, (a: any) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.35, 1) * r, sp: rnd(0.25, 0.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU) }; }); } });
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('duck', h, o, o.P.count, r, (a: ActorAnimal) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.35, 1) * r, sp: rnd(0.25, 0.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU) }; }); } });
 akind('cat', { cat: 'Folk & beasts', icon: 'cat', desc: 'A cat, asleep. There’s always a cat.', r: 0.3, lift: true, sticky: true,
   build(h: EditorHandle, o: EditorResolved) { const a = makeAnimal('cat'); a.x = o.x; a.z = o.z; a.y = o.y; a.ry = o.ry; a.sleep = true; h.group!.add(a.root); } });
 akind('bats', { cat: 'Folk & beasts', icon: 'bat', desc: 'Bats circling overhead.', r: 1.5, rot: false, props: { count: AP.int(4, 1, 12), radius: AP.num(3, 1, 12, 0.5), height: AP.num(3, 1, 12, 0.5) }, pickR: (P: EditorProps) => P.radius,
-  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('bat', h, o, o.P.count, r, (a: any) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.4, 1) * r, sp: rnd(0.8, 1.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU), y: o.y + o.P.height, ph: rnd(0, TAU) }; }); } });
+  build(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; areaAnimals('bat', h, o, o.P.count, r, (a: ActorAnimal) => { a.orbit = { x: o.x, z: o.z, r: rnd(0.4, 1) * r, sp: rnd(0.8, 1.4) * (R() < 0.5 ? 1 : -1), a: rnd(0, TAU), y: o.y + o.P.height, ph: rnd(0, TAU) }; }); } });

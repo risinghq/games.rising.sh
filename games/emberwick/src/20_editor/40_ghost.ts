@@ -14,8 +14,7 @@ function edGhostBuild(at: { x: number; z: number }) {
   const fake: EditorArea = { id: 'ghost', text: '', hdr, objs: [], errs: [], handles: [] };
   const h: EditorHandle = { area: fake, obj, sig: '', fid: 'ghost:' + T.kind, group: null, cap: null, gcap: null, veg: [], pads: [], paths: [], plants: new Map(), gb: null, grassB: null, bb: null };
   AREAS.buildPass(h);
-  release(h.cap);
-  for (const c of h.cap!.chars) c.root.visible = true;
+  if (h.cap) { const chars = h.cap.chars; release(h.cap); for (const c of chars) c.root.visible = true; }
   h.group!.parent?.remove(h.group!);
   h.group!.traverse((m) => { if (m instanceof THREE.Mesh) { m.material = runtime.mats.ghost; m.castShadow = false; } });
   runtime.ov.add(h.group!);

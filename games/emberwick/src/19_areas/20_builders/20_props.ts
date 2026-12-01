@@ -7,7 +7,7 @@ function rectWorld(o: EditorResolved, w: number, d: number): EditorPoint[] {
     return [o.x + lx * c + lz * s, o.z - lx * s + lz * c];
   });
 }
-const simple = (name: any, label: any, desc: any, r: any, fn: any, extra = {}) => akind(name, { cat: 'Props', icon: name, label, desc, r, lift: true, sticky: true, build(h: EditorHandle, o: EditorResolved) { inF(o, () => fn(o, h)); }, ...extra });
+const simple = (name: string, label: string, desc: string, r: number, fn: (o: EditorResolved, h: EditorHandle) => void, extra: Partial<EditorKind> = {}) => akind(name, { cat: 'Props', icon: name, label, desc, r, lift: true, sticky: true, build(h: EditorHandle, o: EditorResolved) { inF(o, () => fn(o, h)); }, ...extra });
 simple('barrel', 'Barrel', 'A wooden barrel, standing or on its side.', 0.4, (o: EditorResolved) => barrel(0, 0, { lying: o.P.pose === 'lying', top: o.P.top === 'apples' ? 'apples' : null }), { props: { pose: AP.en('standing', ['standing', 'lying'], { bare: true }), top: AP.en('none', ['none', 'apples'], { label: 'filled with' }) } });
 simple('crate', 'Crate', 'A wooden crate, empty or full of apples or cabbages.', 0.4, (o: EditorResolved) => crate(0, 0, 0, o.P.size, { fill: o.P.fill === 'empty' ? null : o.P.fill }), { props: { size: AP.num(0.6, 0.3, 1.4, 0.05), fill: AP.en('empty', ['empty', 'apples', 'cabbage']) } });
 simple('sack', 'Sack', 'A sack of flour or grain.', 0.3, (o: EditorResolved) => sack(0, 0, 0, hexc(o.P.color)), { props: { color: AP.col('#c8b48a') } });
