@@ -13,10 +13,11 @@ Upstream ships one page whose module script is the files in `src/`, joined in
 path order. They share one scope, so they cannot be imported one by one.
 `index.html` is that page with the script replaced by `<script src="/game.js">`.
 The plugin in `vite.config.ts` serves `/game.js` as the recursively collected
-`src/` tree joined the way upstream joins it, with path headers. The area editor
-lives under `src/19_areas/`, grouped by catalogue builders, text parsing and
-world lifecycle. It also points upstream's `'__THREE__'` placeholder at the
-`three` package, pinned to upstream's 0.170.0.
+`src/` tree joined the way upstream joins it, with path headers. Area data,
+builders, text parsing and world lifecycle live under `src/19_areas/`. The
+in-game editor UI lives under `src/20_editor/`; game systems use its `EDITOR`
+API. The files still share one scope. The plugin also points upstream's
+`'__THREE__'` placeholder at the `three` package, pinned to upstream's 0.170.0.
 
 The source is TypeScript checked with `strict`. Because the files share one
 scope only after concatenation, `tools/typecheck.ts` writes the same joined

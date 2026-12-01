@@ -174,7 +174,7 @@ const ORB: { e: CoreEmitter } = { e: null! };
 function updateLights(dt: number, t: number) {
   const ugz = UG.zone, inside = !ugz && CUT.enabled ? CUT.b : null, fl = CUT.f;
   const peekZ = !ugz && UG.peek ? (CUT.b === V.inn ? 'cellar' : CUT.b === V.tower ? 'vault' : null) : null;
-  const fx = EDIT.on ? CAM.tgt.x : player.x, fz = EDIT.on ? CAM.tgt.z : player.z, fy = EDIT.on ? CAM.tgt.y : player.y;
+  const fx = EDITOR.active ? CAM.tgt.x : player.x, fz = EDITOR.active ? CAM.tgt.z : player.z, fy = EDITOR.active ? CAM.tgt.y : player.y;
   const cand: [number, CoreEmitter][] = [];
   for (const e of emitters) {
     if (e.int <= 0 || !e.on) continue;
@@ -264,7 +264,7 @@ function applyTime(dt: number) {
   // underground: the sun goes out, the fog closes in warm and dark. Going down the dark
   // arrives with the slice; coming back up the sky fades in as the world rebuilds
   const k = UG.k, kb = UG.dir > 0 ? 1 : k;
-  const fx = EDIT.on ? Math.max(0, EDIT.cam.dist - 25) * 1.3 : 0;   // the editor's camera can stand far back: push the haze back with it
+  const fx = EDITOR.active ? Math.max(0, EDITOR.cameraDistance - 25) * 1.3 : 0;   // the editor's camera can stand far back: push the haze back with it
   SCENE_FOG.near = lerp(55, UGL.near, k) + fx; SCENE_FOG.far = lerp(150, UGL.far, k) + fx;
   if (kb > 0.001) {
     sun.intensity *= 1 - k;
@@ -299,7 +299,7 @@ function updateCutaway(dt: number) {
     if (!poly) continue;
     if (pip(poly, player.x, player.z) && player.y > (b.s.y || 0) - (b.s.cellar ? 2.2 : 0.6) && player.y < (b.s.y || 0) + b.wallTop + 0.5) { nb = b; break; }
   }
-  if (UG.zone || EDIT.on) nb = null;
+  if (UG.zone || EDITOR.active) nb = null;
   const f = nb ? nb.floorOf(player.y) : 0;
   if (nb !== CUT.b) { CUT.b = nb; CUT.f = f; HOOKS.enter.forEach((h) => h(nb, f)); }
   else if (nb && f !== CUT.f) { CUT.f = f; HOOKS.floor.forEach((h) => h(nb, f)); }
@@ -335,7 +335,7 @@ function updateCutaway(dt: number) {
   CUT.faded = faded;
   // screen-space occlusion circle around the player (outdoor trees, roofs, other buildings)
   CUT.occK = dampf(CUT.occK, CUT.occ ? 1 : 0, 6, dt);
-  SU.uOccOn.value = CAM.intro || EDIT.on ? 0 : CUT.occK;
+  SU.uOccOn.value = CAM.intro || EDITOR.active ? 0 : CUT.occK;
 }
 // ---- underground: which layer the party is in, the slice between layers, what's shown ----------------
 const SURF: THREE.Object3D[] = [];   // every surface mesh, hidden once the party is fully underground
@@ -444,7 +444,7 @@ function updateOcclusionUniforms() {
 // ---- camera -------------------------------------------------------------------------------
 const CAM: ActorCam = { yaw: PI / 4, yawT: PI / 4, pitch: 0.92, dist: 21, distT: 21, tgt: new V3(), intro: true, introA: 0.6, inK: 0, focus: null, talk: null, shake: 0, dlgK: 0, _dlgEl: null };
 function updateCamera(dt: number) {
-  if (EDIT.on) { editorCamera(dt); return; }
+  if (EDITOR.active) { EDITOR.camera(dt); return; }
   if (CAM.intro) {
     CAM.introA += dt * 0.05;
     const r = 46, h = 19;
@@ -539,7 +539,7 @@ function dash() {
 function bindInput(el: HTMLElement) {
   addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.target && /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
-    if (EDIT.on) return;
+    if (EDITOR.active) return;
     if (e.target && (e.target as HTMLElement).tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
     if (CAM.intro) { if (e.code === 'Enter') { e.preventDefault(); $('go').click(); } return; }
     if (UI.modalOpen()) {
@@ -577,9 +577,9 @@ function bindInput(el: HTMLElement) {
   addEventListener('keyup', (e) => KEYS.delete(e.code));
   addEventListener('blur', () => KEYS.clear());
   el.addEventListener('contextmenu', (e) => e.preventDefault());
-  el.addEventListener('wheel', (e: WheelEvent) => { e.preventDefault(); if (EDIT.on) return; CAM.distT = clamp(CAM.distT * (e.deltaY > 0 ? 1.1 : 0.9), 10, 44); }, { passive: false });
+  el.addEventListener('wheel', (e: WheelEvent) => { e.preventDefault(); if (EDITOR.active) return; CAM.distT = clamp(CAM.distT * (e.deltaY > 0 ? 1.1 : 0.9), 10, 44); }, { passive: false });
   el.addEventListener('pointerdown', (e: PointerEvent) => {
-    if (EDIT.on) return;
+    if (EDITOR.active) return;
     el.setPointerCapture?.(e.pointerId);
     if (e.pointerType === 'mouse') {
       INPUT.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, btn: e.button, moved: 0, t: performance.now() };
@@ -589,7 +589,7 @@ function bindInput(el: HTMLElement) {
     }
   });
   el.addEventListener('pointermove', (e: PointerEvent) => {
-    if (EDIT.on) return;
+    if (EDITOR.active) return;
     if (e.pointerType === 'mouse') { INPUT.mx = e.clientX; INPUT.my = e.clientY; INPUT.mT = performance.now(); }
     const d = INPUT.drag;
     if (d && d.id === e.pointerId) {
@@ -605,7 +605,7 @@ function bindInput(el: HTMLElement) {
     }
   });
   const up = (e: PointerEvent) => {
-    if (EDIT.on) { INPUT.drag = null; INPUT.joy = null; return; }
+    if (EDITOR.active) { INPUT.drag = null; INPUT.joy = null; return; }
     const d = INPUT.drag;
     if (d && d.id === e.pointerId) {
       if (d.btn === 0 && d.moved < 8) clickAt(e.clientX, e.clientY);
@@ -649,7 +649,7 @@ function freeAhead(dx: number, dz: number, dist: number) {
 }
 function updatePlayer(dt: number) {
   let ix = 0, iy = 0;
-  const locked = DLG.active || SCENE.active || COMBAT.down || UI.paused || EDIT.on;
+  const locked = DLG.active || SCENE.active || COMBAT.down || UI.paused || EDITOR.active;
   PV.dashCd = Math.max(0, (PV.dashCd || 0) - dt); PV.iframes = Math.max(0, (PV.iframes || 0) - dt);
   if (locked) { INPUT.target = null; INPUT.goal = null; }
   if (!CAM.intro && !locked) {
@@ -896,7 +896,7 @@ function hiddenSrc(s: { ug?: boolean; b?: Building | null; f?: number }) {
   return CUT.enabled && s.b && CUT.b === s.b && s.f! > CUT.f;
 }
 function updateEffects(dt: number, t: number) {
-  const px = EDIT.on ? CAM.tgt.x : player.x, pz = EDIT.on ? CAM.tgt.z : player.z, surf = !UG.surfHidden && UG.dir <= 0;
+  const px = EDITOR.active ? CAM.tgt.x : player.x, pz = EDITOR.active ? CAM.tgt.z : player.z, surf = !UG.surfHidden && UG.dir <= 0;
   ugEffects(dt, t);
   for (const s of SMOKES) {
     if (!surf) break;
