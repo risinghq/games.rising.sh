@@ -13,11 +13,11 @@ Upstream ships one page whose module script is the files in `src/`, joined in
 path order. The Vite plugin keeps that assembly for the upstream runtime.
 `index.html` is that page with the script replaced by `<script src="/game.js">`.
 Area data, builders, text parsing and world lifecycle live under
-`src/19_areas/`. The in-game editor lives under `src/20_editor/`, inside the
-`EmberwickEditor` namespace. Its state and implementation helpers stay private;
-game systems use the `EDITOR` API exported by `99_api.ts`. The plugin also
-points upstream's `'__THREE__'` placeholder at the `three` package, pinned to
-upstream's 0.170.0.
+`src/19_areas/`, inside the `EmberwickAreas` namespace. The in-game editor lives
+under `src/20_editor/`, inside the `EmberwickEditor` namespace. Each namespace
+keeps its implementation private and exposes a typed API to the other game
+systems. The plugin also points upstream's `'__THREE__'` placeholder at the
+`three` package, pinned to upstream's 0.170.0.
 
 The source is TypeScript checked with `strict`. `tools/typecheck.ts` writes the
 joined runtime to `.typecheck/game.ts` and `tsc` checks that compilation unit,

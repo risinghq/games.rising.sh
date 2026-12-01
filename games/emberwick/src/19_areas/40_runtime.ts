@@ -253,3 +253,23 @@ tree birch at 18, -14
 grove mixed at -2, -18 radius 7 count 6
 wayfire "Hollyhock Green" at 14, 10 unlit
 `;
+
+export const API = {
+  areas: AREAS,
+  kinds: AK as Readonly<Record<string, EditorKind>>,
+  aliases: AKA as Readonly<Record<string, string>>,
+  categories: ACATS,
+  parse: aparse,
+  serialize: aserialize,
+  header: aheader,
+  props: aprops,
+  example: AREA_EXAMPLE,
+  template: areaTemplate,
+  release,
+  disposeGroup,
+  tokenize: atokenize,
+  formatNumber: fnum,
+  colors: AC_NAMES,
+  quote: fq,
+} as const;
+}

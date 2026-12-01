@@ -5,6 +5,34 @@
 //  Everything is kept in this browser (localStorage), with export and import.
 // ============================================================================
 namespace EmberwickEditor {
+type EditorPoint = EmberwickAreas.EditorPoint;
+type EditorArea = EmberwickAreas.EditorArea;
+type EditorHandle = EmberwickAreas.EditorHandle;
+type EditorKind = EmberwickAreas.EditorKind;
+type EditorHeader = EmberwickAreas.EditorHeader;
+type EditorObject = EmberwickAreas.EditorObject;
+type EditorProps = EmberwickAreas.EditorProps;
+type EditorError = EmberwickAreas.EditorError;
+type EditorToken = EmberwickAreas.EditorToken;
+const {
+  areas: AREAS,
+  kinds: AK,
+  aliases: AKA,
+  categories: ACATS,
+  parse: aparse,
+  serialize: aserialize,
+  header: aheader,
+  props: aprops,
+  example: AREA_EXAMPLE,
+  template: areaTemplate,
+  release,
+  disposeGroup,
+  tokenize: atokenize,
+  formatNumber: fnum,
+  colors: AC_NAMES,
+  quote: fq,
+} = EmberwickAreas.API;
+
 // Editor state and helpers stay private; 99_api.ts exports the game-facing API.
 interface EditorCam {
   tx: number; ty: number; tz: number; yaw: number; yawT: number; pitch: number; pitchT: number;
