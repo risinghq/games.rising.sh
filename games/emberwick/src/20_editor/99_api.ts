@@ -1,4 +1,4 @@
-interface EditorApi {
+export interface EditorApi {
   readonly active: boolean;
   readonly cameraDistance: number;
   readonly currentAreaId: string | null;
@@ -16,7 +16,7 @@ interface EditorApi {
   drawAreasOnMap: typeof drawAreasOnMap;
 }
 
-const EDITOR: EditorApi = {
+export const EDITOR: EditorApi = {
   get active() { return EDIT.on; },
   get cameraDistance() { return EDIT.cam.dist; },
   get currentAreaId() { return EDIT.area?.id ?? null; },
@@ -33,3 +33,6 @@ const EDITOR: EditorApi = {
   update: updateEditor,
   drawAreasOnMap,
 };
+}
+
+const EDITOR: EmberwickEditor.EditorApi = EmberwickEditor.EDITOR;

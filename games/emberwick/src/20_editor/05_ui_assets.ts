@@ -29,4 +29,3 @@ const ED_ICONS: Record<string, string> = {
   clear: '<circle cx="10" cy="10" r="7" stroke-dasharray="2 2"/><path d="M7 7l6 6M13 7l-6 6"/>', area: '<path d="M10 18s-5-5.5-5-9a5 5 0 0 1 10 0c0 3.5-5 9-5 9z"/><circle cx="10" cy="9" r="1.8"/>', gloam: '<circle cx="10" cy="10" r="7" stroke-dasharray="2 2"/><circle cx="8" cy="9" r="1"/><circle cx="12" cy="9" r="1"/><path d="M8 13q2 1 4 0"/>',
 };
 const edIcon = (k: string): string => `<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ED_ICONS[k] || ED_ICONS.prop}</svg>`;
-const escH = (s: unknown): string => String(s).replace(/[&<>"]/g, (c) => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]));

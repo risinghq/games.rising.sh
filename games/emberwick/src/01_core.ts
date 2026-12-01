@@ -15,6 +15,7 @@ interface CoreEllipse extends CorePoint { rx: number; rz: number }
 const PI = Math.PI, TAU = PI * 2;
 const V3 = THREE.Vector3;
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
+const escH = (s: unknown): string => String(s).replace(/[&<>"]/g, (c) => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]));
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const sstep = (e0: number, e1: number, x: number): number => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 const dampf = (a: number, b: number, k: number, dt: number): number => a + (b - a) * (1 - Math.exp(-k * dt));
