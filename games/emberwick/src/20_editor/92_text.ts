@@ -38,7 +38,7 @@ function edHighlight() {
       if (K && ((K.variants || []).includes(t.v) || K.bare[t.v])) return 'v';
       if (K && (K.keys[t.v] || K.keys[K.alias[t.v]])) return 'p';
       if (!K && ['at', 'radius', 'title'].includes(t.v)) return 'p';
-      if (K) for (const sp of valuesAny(K.props)) if (sp.t === 'enum' && sp.opts.includes(t.v)) return 'v';
+      if (K) for (const sp of valuesOf(K.props)) if (sp.t === 'enum' && sp.opts!.includes(t.v)) return 'v';
       if (AC_NAMES[t.v]) return 'v';
       return 'w';
     };

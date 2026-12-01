@@ -63,7 +63,7 @@ interface GeomPropOptions extends GeomLightOptions {
   cushion?: GeomColor;
   fill?: 'apples' | 'cabbage';
   top?: 'apples' | null;
-  goods?: 'produce' | 'cloth' | 'pots';
+  goods?: 'produce' | 'cloth' | 'pots' | 'empty';
   holder?: boolean;
   light?: boolean;
   nocol?: boolean;

@@ -17,17 +17,17 @@ akind('path', { cat: 'Ground', icon: 'path', desc: 'A worn earth path — click 
   props: { width: AP.num(2.4, 0.8, 8, 0.1) },
   ground(h: EditorHandle, o: EditorResolved) {
     const pts = o.pts!;
-    addPath(o.P.width, pts.map(([x, z]): GeomVec2 => [x, z]));
-    const w = o.P.width / 2 + 0.6;
+    addPath(o.P.width!, pts.map(([x, z]): GeomVec2 => [x, z]));
+    const w = o.P.width! / 2 + 0.6;
     clearVeg(h, (x: number, z: number, r: number) => { for (let i = 0; i < pts.length - 1; i++) if (segDist(x, z, pts[i], pts[i + 1]) < w + r) return true; return false; });
-    h.gb = boundsPts(pts, o.P.width / 2 + 2.5);
+    h.gb = boundsPts(pts, o.P.width! / 2 + 2.5);
   } });
 akind('fence', { cat: 'Ground', icon: 'fence', desc: 'A picket fence — click post by post, then press Enter.', multi: true, r: 0.5, rot: false, sticky: false,
   props: { color: AP.col('#8a6a48'), height: AP.num(0.9, 0.5, 2, 0.05) },
-  build(h: EditorHandle, o: EditorResolved) { fence(mpts(h, o), { c: hexc(o.P.color), h: o.P.height, ground: true }); } });
+  build(h: EditorHandle, o: EditorResolved) { fence(mpts(h, o), { c: hexc(o.P.color!), h: o.P.height!, ground: true }); } });
 akind('wall', { cat: 'Ground', icon: 'wall', label: 'Stone wall', desc: 'A dry-stone field wall — click along it, then press Enter.', multi: true, r: 0.5, rot: false,
   props: { height: AP.num(0.85, 0.4, 2, 0.05), color: AP.col('#9a948a') },
-  build(h: EditorHandle, o: EditorResolved) { areaStoneWall(mpts(h, o), o.P.height, hexc(o.P.color)); } });
+  build(h: EditorHandle, o: EditorResolved) { areaStoneWall(mpts(h, o), o.P.height!, hexc(o.P.color!)); } });
 akind('hedgerow', { cat: 'Ground', icon: 'hedge', desc: 'A line of hedge — click along it, then press Enter.', multi: true, r: 0.8, rot: false,
   build(h: EditorHandle, o: EditorResolved) {
     const pts = o.pts!;
@@ -39,24 +39,24 @@ akind('hedgerow', { cat: 'Ground', icon: 'hedge', desc: 'A line of hedge — cli
   } });
 akind('flatten', { cat: 'Ground', icon: 'flatten', label: 'Level ground', desc: 'Levels a patch of ground, and can raise or sink it.', r: 3, order: 0,
   props: { size: AP.size([10, 8], [2, 2], [60, 60]), raise: AP.num(0, -6, 6, 0.1), soft: AP.num(4, 1, 16, 0.5, { label: 'edge' }) },
-  pickR: (P: EditorProps) => Math.hypot(P.size[0], P.size[1]) / 2,
+  pickR: (P: EditorProps) => { const size = P.size as EditorPoint; return Math.hypot(size[0], size[1]) / 2; },
   ground(h: EditorHandle, o: EditorResolved) {
-    const [W, D] = o.P.size, y = levelAt(o.x, o.z, o.ry, W / 2, D / 2) + o.P.raise;
-    h.pads.push(addPad({ x: o.x, z: o.z, ry: o.ry, hx: W / 2, hz: D / 2, m: 0, f: o.P.soft, y }));
-    clearVeg(h, obbTest(o.x, o.z, o.ry, W / 2 + o.P.soft * 0.4, D / 2 + o.P.soft * 0.4));
-    h.gb = boundsAround(o.x, o.z, Math.hypot(W, D) / 2 + o.P.soft + 1);
+    const [W, D] = o.P.size as EditorPoint, y = levelAt(o.x, o.z, o.ry, W / 2, D / 2) + o.P.raise!;
+    h.pads.push(addPad({ x: o.x, z: o.z, ry: o.ry, hx: W / 2, hz: D / 2, m: 0, f: o.P.soft!, y }));
+    clearVeg(h, obbTest(o.x, o.z, o.ry, W / 2 + o.P.soft! * 0.4, D / 2 + o.P.soft! * 0.4));
+    h.gb = boundsAround(o.x, o.z, Math.hypot(W, D) / 2 + o.P.soft! + 1);
     h.fp = rectWorld(o, W, D);
   } });
 akind('pond', { cat: 'Ground', icon: 'water', desc: 'Sinks the ground below the water line to make a pond.', r: 3, rot: false, order: 0,
   props: { radius: AP.num(6, 2, 30, 0.5), depth: AP.num(1, 0.3, 3, 0.1) },
-  pickR: (P: EditorProps) => P.radius,
+  pickR: (P: EditorProps) => P.radius!,
   ground(h: EditorHandle, o: EditorResolved) {
-    const r = o.P.radius;
-    h.pads.push(addPad({ x: o.x, z: o.z, m: r * 0.55, f: r * 0.75, y: WATER_Y - o.P.depth }));
+    const r = o.P.radius!;
+    h.pads.push(addPad({ x: o.x, z: o.z, m: r * 0.55, f: r * 0.75, y: WATER_Y - o.P.depth! }));
     clearVeg(h, (x: number, z: number, rr: number) => Math.hypot(x - o.x, z - o.z) < r * 1.05 + rr);
     h.gb = boundsAround(o.x, o.z, r * 1.35 + 1);
   } });
 akind('clear', { cat: 'Ground', icon: 'clear', label: 'Clear trees', desc: 'Takes away the valley’s own trees, bushes and rocks in a circle, to make room.', r: 3, rot: false, order: 0,
   props: { radius: AP.num(6, 1, 40, 0.5) },
-  pickR: (P: EditorProps) => P.radius,
-  ground(h: EditorHandle, o: EditorResolved) { const r = o.P.radius; clearVeg(h, (x: number, z: number, rr: number) => Math.hypot(x - o.x, z - o.z) < r + rr * 0.5); } });
+  pickR: (P: EditorProps) => P.radius!,
+  ground(h: EditorHandle, o: EditorResolved) { const r = o.P.radius!; clearVeg(h, (x: number, z: number, rr: number) => Math.hypot(x - o.x, z - o.z) < r + rr * 0.5); } });

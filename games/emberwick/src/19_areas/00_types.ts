@@ -37,7 +37,16 @@ export interface EditorPropSpec {
   prop?: string;
   rel?: boolean;
 }
-export type EditorProps = Record<string, any>;
+export interface EditorProps {
+  [key: string]: unknown;
+  act?: string; arms?: number; at?: EditorPoint; back?: string; brew?: string; cloth?: string; color?: string; colors?: string;
+  count?: number; depth?: number; door?: string; fill?: 'empty' | 'apples' | 'cabbage'; flame?: string; floors?: number; foes?: string; glow?: string;
+  goods?: 'produce' | 'cloth' | 'pots' | 'none'; hair?: string; hat?: string; hearth?: string; height?: number; inside?: string; length?: number;
+  level?: string; look?: string; max?: number; mode?: string; mutter?: string[]; points?: EditorPoint[]; pose?: string;
+  radius?: number; raise?: number; range?: number; roam?: number; roof?: string; roofcolor?: string; route?: EditorPoint[];
+  rot?: number; scale?: number; shape?: number; shirt?: string; size?: number | EditorPoint; soft?: number; state?: string; strength?: number; style?: string; y?: number;
+  talk?: EditorScriptLine[]; text?: string[]; title?: string; top?: 'none' | 'apples'; wall?: string; when?: string; width?: number;
+}
 export interface EditorKind {
   name: string; label: string; desc: string; cat: string; icon: string;
   variants: string[] | null; def: string | null; named: boolean; rot: boolean;

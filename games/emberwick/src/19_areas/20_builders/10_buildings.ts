@@ -13,7 +13,8 @@ function winsAlong(len: number, avoid: number[]): number[] {
   return out;
 }
 function houseDims(P: EditorProps, v: string) {
-  const W = clamp(P.size![0], 4, 18), D = clamp(P.size![1], 4, 14);
+  const size = P.size as EditorPoint;
+  const W = clamp(size[0], 4, 18), D = clamp(size[1], 4, 14);
   const floors = P.floors! >= 2 && D >= 6 && W >= 6 && v !== 'barn' ? 2 : 1;
   return { W, D, floors };
 }
@@ -23,12 +24,12 @@ function buildHouse(h: EditorHandle, o: EditorResolved) {
   const t = v === 'barn' ? 0.25 : 0.3, ix = W / 2 - t, iz = D / 2 - t;
   const levels = floors === 2 ? [0.2, 3.1] : [v === 'barn' ? 0.12 : 0.2];
   const wallTop = floors === 2 ? 5.8 : v === 'barn' ? 4.0 : 3.0;
-  const ext = P.wall ? hexc(P.wall) : st.ext, roofC = P.roofcolor ? hexc(P.roofcolor) : st.roofC, doorC = P.door ? hexc(P.door) : st.door;
+  const ext = P.wall! ? hexc(P.wall!) : st.ext, roofC = P.roofcolor! ? hexc(P.roofcolor!) : st.roofC, doorC = P.door! ? hexc(P.door!) : st.door;
   const style = { ext, extPat: st.extPat, int: st.int, intPat: st.intPat, timber: st.timber ?? undefined, plinth: st.plinth ? { h: 0.55, c: st.plinth } : undefined, trim: st.timber ?? 0x4a3020, sill: 0x6e4a2e };
-  const hearth = v === 'barn' ? 'none' : P.hearth;
+  const hearth = v === 'barn' ? 'none' : P.hearth!;
   // roof
   const axis = W >= D ? 'x' : 'z', RD = axis === 'x' ? D : W, RW = axis === 'x' ? W : D;
-  const rt = P.roof || st.roof;
+  const rt = P.roof! || st.roof;
   let roof: GeomRoof, rise: number;
   if (rt === 'hip') { roof = { type: 'hip', pitch: 30, oh: 0.5, c: roofC, pat: PAT.TILE }; rise = (Math.min(W, D) / 2 + 0.5) * Math.tan(30 * DEG); }
   else {
@@ -60,7 +61,7 @@ function buildHouse(h: EditorHandle, o: EditorResolved) {
   const ctx: HouseFurnishContext = { h, P, v, W, D, t, ix, iz, dx, floors, levels, wallTop, hearth, label, sx, fire: null };
   const spec: GeomRectSpec = {
     id: h.fid, name: o.name || ({ cottage: 'Cottage', timber: 'Timber house', stone: 'Stone house', brick: 'Brick house', barn: 'Barn' } as Record<string, string>)[v] || 'House',
-    sub: P.title || (v === 'barn' ? 'Barn' : INSIDE_SUB[P.inside || 'home']), x: o.x, z: o.z, rot: o.rot, y: h.y0, noPad: true, foundDepth: h.found ?? 0.6,
+    sub: P.title! || (v === 'barn' ? 'Barn' : INSIDE_SUB[P.inside! || 'home']), x: o.x, z: o.z, rot: o.rot, y: h.y0, noPad: true, foundDepth: h.found ?? 0.6,
     w: W, d: D, t, levels, wallTop, floorNames: floors === 2 ? ['Downstairs', 'Upstairs'] : [v === 'barn' ? 'Barn' : 'Inside'], mapColor: roofC, openAir: v === 'barn',
     style, open, roof, stairs: stairsSpec,
     chimneys: hearth !== 'none' ? [{ x: -W / 2 + 0.45, z: 0, from: wallTop - 0.5, top: wallTop + rise + 0.55, w: 0.8, d: 1.0 }] : [],
@@ -99,7 +100,7 @@ function furnishHouse(_building: Building, f: number, c: HouseFurnishContext) {
       if (c.fire) c.fire.teach = false;   // a home-made hearth fills the lantern but teaches nothing
     }
     const H = c.hearth !== 'none';
-    if (P.inside === 'home') {
+    if (P.inside! === 'home') {
       if (H) { rug(-ix + 1.7, 0, PI / 2, 2.0, 1.5, rugC); if (iz > 2.0) armchair(-ix + 1.75, Math.min(0.95, iz - 0.75), -PI / 2 + 0.35, chairC); }
       const tx = two ? Math.min(0.5, c.sx - 1.9) : ix * 0.22, tz = -Math.min(0.5, iz * 0.2);
       table(tx, tz, 0, 1.2, 0.75); chair(tx, tz + 0.62, PI); if (!two || tx + 1.0 < c.sx - 0.75) chair(tx + 0.8, tz, -PI / 2);
@@ -109,7 +110,7 @@ function furnishHouse(_building: Building, f: number, c: HouseFurnishContext) {
       hangingHerbs(tx, ceil - 0.02, tz - 0.9, 4);
       if (!two && ix >= 3) { barrel(ix - 0.45, iz - 0.45, { top: 'apples' }); sack(ix - 1.15, iz - 0.4, 0.3); }
       lamp(tx, 0.4);
-    } else if (P.inside === 'shop') {
+    } else if (P.inside! === 'shop') {
       const cl = Math.min(2.8, ix * 1.1), cx = -ix * 0.1, cz = -iz * 0.15;
       counter(cx, cz, 0, cl);
       candle(cx + cl * 0.35, 1.05, cz, { light: true });
@@ -119,7 +120,7 @@ function furnishHouse(_building: Building, f: number, c: HouseFurnishContext) {
       crate(-ix + 0.45, iz - 0.45, 0.2, 0.55, { fill: 'apples' });
       if (!two) { barrel(ix - 0.45, iz - 0.45, { top: 'apples' }); sack(ix - 0.5, iz - 1.2, 0.4); }
       lamp(cx, 0.6);
-    } else if (P.inside === 'tavern') {
+    } else if (P.inside! === 'tavern') {
       const cl = Math.min(3.2, ix * 1.1), cx = two ? Math.min(ix * 0.1, c.sx - 1.4 - cl / 2) : ix * 0.1;
       counter(cx, -iz + 1.05, 0, cl);
       kegRack(cx, -iz + 0.35, 0, Math.max(2, Math.min(4, Math.floor(cl / 0.7))));
@@ -150,10 +151,10 @@ akind('house', { cat: 'Buildings', icon: 'house', desc: 'A house you can walk in
     hearth: AP.en((v: string) => v === 'barn' ? 'none' : 'lit', ['lit', 'unlit', 'none']),
     level: AP.en('yes', ['yes', 'no'], { label: 'level the ground' }),
   },
-  pickR: (P: EditorProps) => Math.hypot(P.size[0], P.size[1]) / 2,
+  pickR: (P: EditorProps) => { const size = P.size as EditorPoint; return Math.hypot(size[0], size[1]) / 2; },
   ground(h: EditorHandle, o: EditorResolved) {
     const { W, D } = houseDims(o.P, o.variant);
-    if (o.P.level === 'yes') {
+    if (o.P.level! === 'yes') {
       h.y0 = levelAt(o.x, o.z, o.ry, W / 2, D / 2);
       h.pads.push(addPad({ x: o.x, z: o.z, ry: o.ry, hx: W / 2, hz: D / 2, m: 1.2, f: 3.5, y: h.y0 }));
     } else { const [lo, hi] = rangeAt(o.x, o.z, o.ry, W / 2, D / 2); h.y0 = Math.round(hi * 20) / 20; h.found = hi - lo + 0.6; }
@@ -164,12 +165,12 @@ akind('house', { cat: 'Buildings', icon: 'house', desc: 'A house you can walk in
 });
 akind('stall', { cat: 'Buildings', icon: 'stall', label: 'Market stall', desc: 'A striped market stall with goods on the counter.', r: 1.6, order: 0, clearGrass: 1.8,
   props: { cloth: AP.col('#b83a30'), goods: AP.en('produce', ['produce', 'cloth', 'pots', 'none']) },
-  build(h: EditorHandle, o: EditorResolved) { inF(o, () => marketStall(0, 0, 0, { cloth: hexc(o.P.cloth), goods: o.P.goods === 'none' ? 'empty' : o.P.goods })); h.fp = rectWorld(o, 2.8, 1.6); } });
+  build(h: EditorHandle, o: EditorResolved) { inF(o, () => marketStall(0, 0, 0, { cloth: hexc(o.P.cloth!), goods: o.P.goods! === 'none' ? 'empty' : o.P.goods! })); h.fp = rectWorld(o, 2.8, 1.6); } });
 akind('well', { cat: 'Buildings', icon: 'well', desc: 'A stone well with a little roof.', r: 1.2, order: 0, clearGrass: 1.6, build(h: EditorHandle, o: EditorResolved) { inF(o, () => well(0, 0)); } });
 akind('tent', { cat: 'Buildings', icon: 'tent', desc: 'A canvas tent on poles.', r: 1.8, order: 0, clearGrass: 1.8,
   props: { color: AP.col('#d8ccb0') },
   build(h: EditorHandle, o: EditorResolved) {
-    const c = hexc(o.P.color), w = 2.6, d = 3.2, hh = 1.9, half = w / 2, ang = Math.atan2(hh, half), sl = Math.hypot(hh, half);
+    const c = hexc(o.P.color!), w = 2.6, d = 3.2, hh = 1.9, half = w / 2, ang = Math.atan2(hh, half), sl = Math.hypot(hh, half);
     inF(o, () => {
       for (const s of [-1, 1]) { B.push(s * half / 2, hh / 2, 0, 0, 0, -s * ang); box(0, -0.02, 0, sl + 0.08, 0.04, d, s < 0 ? c : shade(c, 0.9), PAT.NOISE); B.pop(); }
       tris([-half, 0, -d / 2, half, 0, -d / 2, 0, hh, -d / 2], shade(c, 0.85), PAT.NOISE);

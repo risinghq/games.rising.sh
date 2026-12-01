@@ -24,8 +24,12 @@ const dampA = (a: number, b: number, k: number, dt: number): number => a + wrapA
 const DEG = PI / 180;
 const UPV = new V3(0, 1, 0);
 const IS_TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
-const entriesAny: (o: object) => [string, any][] = Object.entries;
-const valuesAny: (o: object) => any[] = Object.values;
+function entriesOf<T extends object>(o: T): [keyof T, T[keyof T]][] {
+  return Object.keys(o).map((key) => [key as keyof T, o[key as keyof T]]);
+}
+function valuesOf<T extends object>(o: T): T[keyof T][] {
+  return Object.keys(o).map((key) => o[key as keyof T]);
+}
 const qsaAll = (s: string): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(s)];
 
 declare global {

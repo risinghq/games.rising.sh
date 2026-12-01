@@ -88,11 +88,11 @@ function edKeyHelp(kind?: string | null) {
   const K = AK[w] || AK[AKA[w]];
   const html = w === 'area' ? '<b>area</b> "name" · at x, z · radius 4–120 · title "…"'
     : K ? `<b>${K.name}</b>${K.variants ? ' ' + K.variants.join('|') : ''}${K.named ? ' "name"' : ''} · ${escH(edKeySig(K))}`
-      : 'Start a line with what it is: ' + ACATS.map((c: string) => valuesAny(AK).filter((k: EditorKind) => k.cat === c).slice(0, 3).map((k: EditorKind) => k.name).join(', ')).join(' · ') + '…';
+      : 'Start a line with what it is: ' + ACATS.map((c: string) => valuesOf(AK).filter((k: EditorKind) => k.cat === c).slice(0, 3).map((k: EditorKind) => k.name).join(', ')).join(' · ') + '…';
   if (html !== EDIT.keyHtml) { EDIT.keyHtml = html; ui.keys.innerHTML = html; }
 }
 function edHelp() {
-  const kinds = ACATS.map((cat: string) => `<h4>${cat}</h4>` + valuesAny(AK).filter((K: EditorKind) => K.cat === cat).map((K: EditorKind) => {
+  const kinds = ACATS.map((cat: string) => `<h4>${cat}</h4>` + valuesOf(AK).filter((K: EditorKind) => K.cat === cat).map((K: EditorKind) => {
     const keys = K.korder.filter((k: string) => k !== 'at').map((k: string) => { const sp = K.keys[k]; if (k === 'rot') return '<code>rot 0–359</code>'; if (k === 'y') return '<code>y 0–12</code> (lift)'; return sp.t === 'enum' ? `<code>${sp.bare ? sp.opts!.join(' | ') : k + ' ' + sp.opts!.join('|')}</code>` : sp.t === 'script' ? '<code>say "…"</code> <code>reply "…"</code>' : `<code>${k}${sp.t === 'num' || sp.t === 'int' ? ' ' + sp.min + '–' + sp.max : sp.t === 'size' ? ' WxD' : sp.t === 'color' ? ' #hex' : sp.t === 'points' ? ' x,z x,z…' : sp.t === 'lines' ? ' "…"' : sp.t === 'text' ? ' "…"' : ''}</code>`; }).join(' ');
     return `<div class="ed-hk"><b>${K.name}${K.variants ? ' <i>' + K.variants.join(' | ') + '</i>' : ''}${K.named ? ' <i>"name"</i>' : ''}</b><span>${escH(K.desc)}</span><span class="ed-hkeys">${keys}</span></div>`;
   }).join('')).join('');

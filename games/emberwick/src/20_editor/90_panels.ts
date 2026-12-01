@@ -17,7 +17,7 @@ function edInit() {
     const sec = document.createElement('section'); sec.className = 'ed-cat';
     sec.innerHTML = `<h3>${cat}</h3>`;
     const grid = document.createElement('div'); grid.className = 'ed-grid';
-    for (const K of valuesAny(AK)) {
+    for (const K of valuesOf(AK)) {
       if (K.cat !== cat) continue;
       const b = document.createElement('button');
       b.className = 'ed-item'; b.dataset.kind = K.name; b.title = K.desc;
