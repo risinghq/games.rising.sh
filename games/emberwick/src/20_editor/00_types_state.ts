@@ -4,6 +4,8 @@
 //  beside it is the same area, written out: edit either and the other follows.
 //  Everything is kept in this browser (localStorage), with export and import.
 // ============================================================================
+namespace EmberwickEditor {
+// Editor state and helpers stay private; 99_api.ts exports the game-facing API.
 interface EditorCam {
   tx: number; ty: number; tz: number; yaw: number; yawT: number; pitch: number; pitchT: number;
   dist: number; distT: number; goal?: { x: number; z: number } | null;

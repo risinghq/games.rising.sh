@@ -10,20 +10,19 @@ The game is imported from the v11 build Simon Willison published at
 Upstream carries no licence. See [NOTICE](../../NOTICE).
 
 Upstream ships one page whose module script is the files in `src/`, joined in
-path order. They share one scope, so they cannot be imported one by one.
+path order. The Vite plugin keeps that assembly for the upstream runtime.
 `index.html` is that page with the script replaced by `<script src="/game.js">`.
-The plugin in `vite.config.ts` serves `/game.js` as the recursively collected
-`src/` tree joined the way upstream joins it, with path headers. Area data,
-builders, text parsing and world lifecycle live under `src/19_areas/`. The
-in-game editor UI lives under `src/20_editor/`; game systems use its `EDITOR`
-API. The files still share one scope. The plugin also points upstream's
-`'__THREE__'` placeholder at the `three` package, pinned to upstream's 0.170.0.
+Area data, builders, text parsing and world lifecycle live under
+`src/19_areas/`. The in-game editor lives under `src/20_editor/`, inside the
+`EmberwickEditor` namespace. Its state and implementation helpers stay private;
+game systems use the `EDITOR` API exported by `99_api.ts`. The plugin also
+points upstream's `'__THREE__'` placeholder at the `three` package, pinned to
+upstream's 0.170.0.
 
-The source is TypeScript checked with `strict`. Because the files share one
-scope only after concatenation, `tools/typecheck.ts` writes the same joined
-module to `.typecheck/game.ts` and `tsc` checks that compilation unit. The first
-conversion pass uses broad `any` annotations at the migration seams; tighten
-them when a file changes. The page loads its fonts from Google Fonts.
+The source is TypeScript checked with `strict`. `tools/typecheck.ts` writes the
+joined runtime to `.typecheck/game.ts` and `tsc` checks that compilation unit,
+including the editor namespace boundary. The page loads its fonts from Google
+Fonts.
 
 `<meta charset="utf-8">` was added to the page: GitHub Pages names the charset
 in its response header, Cloudflare does not, and without it the browser garbles
