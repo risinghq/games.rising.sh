@@ -1,6 +1,7 @@
 interface EditorApi {
   readonly active: boolean;
   readonly cameraDistance: number;
+  readonly currentAreaId: string | null;
   open: typeof editOpen;
   close: typeof editClose;
   camera: typeof editorCamera;
@@ -18,6 +19,7 @@ interface EditorApi {
 const EDITOR: EditorApi = {
   get active() { return EDIT.on; },
   get cameraDistance() { return EDIT.cam.dist; },
+  get currentAreaId() { return EDIT.area?.id ?? null; },
   open: editOpen,
   close: editClose,
   camera: editorCamera,

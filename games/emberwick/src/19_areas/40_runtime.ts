@@ -47,7 +47,7 @@ const AREAS: EditorAreaManager = {
   },
   save(now?: boolean) {
     if (this.saveT !== null) clearTimeout(this.saveT);
-    const go = () => { try { localStorage.setItem(AREA_KEY, JSON.stringify({ v: 1, next: this.next, cur: EDIT.area?.id ?? this.cur, areas: this.list.map((a) => ({ id: a.id, text: a.text })) })); } catch (e: any) { /* storage full or private: the editor says so */ this.saveErr = e; } };
+    const go = () => { try { localStorage.setItem(AREA_KEY, JSON.stringify({ v: 1, next: this.next, cur: EDITOR.currentAreaId ?? this.cur, areas: this.list.map((a) => ({ id: a.id, text: a.text })) })); } catch (e: any) { /* storage full or private: the editor says so */ this.saveErr = e; } };
     if (now) go(); else this.saveT = setTimeout(go, 350);
   },
   byId(id: string) { return this.list.find((a) => a.id === id); },
