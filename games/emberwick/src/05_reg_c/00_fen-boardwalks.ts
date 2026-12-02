@@ -1,140 +1,175 @@
-// The Wisp Fen, the Barrow Downs and the Gloamwood
+// Boardwalks, stepping stones and lily pads for the Wisp Fen
 
 interface RegionBoardwalkOpts {
   gaps?: RegionPoint[];
+}
+
+const BOARDWALK_SAMPLE_SPACING = 1.8;
+const BOARDWALK_MIN_CLEARANCE_ABOVE_GROUND = 0.14;
+const BOARDWALK_MIN_CLEARANCE_ABOVE_WATER = 0.4;
+const BOARDWALK_SMOOTHING_PASSES = 3;
+const PLANK_PITCH = 0.3;
+const PLANK_SKIP_CHANCE = 0.04;
+const POST_MIN_EXPOSED_HEIGHT = 0.35;
+
+interface BoardwalkSegment {
+  start: RegionPoint;
+  end: RegionPoint;
+  startHeight: number;
+  endHeight: number;
+  length: number;
+  dirX: number;
+  dirZ: number;
+  yaw: number;
+  tilt: number;
+  width: number;
 }
 
 function segmentLength(a: RegionPoint, b: RegionPoint): number {
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 }
 
-function interpolatePoint(
-  a: RegionPoint,
-  b: RegionPoint,
-  t: number,
-): RegionPoint {
+function interpolatePoint(a: RegionPoint, b: RegionPoint, t: number): RegionPoint {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 }
 
-function subdividePath(
-  points: RegionPoint[],
-  maxSpacing: number,
-): RegionPoint[] {
+function subdividePath(points: RegionPoint[], maxSpacing: number): RegionPoint[] {
   if (points.length === 0) return [];
 
   const samples: RegionPoint[] = [];
-
   for (let i = 0; i < points.length - 1; i++) {
     const start = points[i]!;
     const end = points[i + 1]!;
-    const length = segmentLength(start, end);
-    const count = Math.max(1, Math.ceil(length / maxSpacing));
-
+    const count = Math.max(1, Math.ceil(segmentLength(start, end) / maxSpacing));
     for (let j = 0; j < count; j++) {
       samples.push(interpolatePoint(start, end, j / count));
     }
   }
-
   samples.push(points[points.length - 1]!);
-
   return samples;
 }
 
-// Boardwalks
+// Raise each sample above ground and water, then smooth dips without lowering the walkway.
+function boardwalkHeights(samples: RegionPoint[]): number[] {
+  const heights = samples.map(([x, z]) =>
+    Math.max(
+      terrainH(x, z) + BOARDWALK_MIN_CLEARANCE_ABOVE_GROUND,
+      WATER_Y + BOARDWALK_MIN_CLEARANCE_ABOVE_WATER,
+    ),
+  );
+  for (let pass = 0; pass < BOARDWALK_SMOOTHING_PASSES; pass++) {
+    for (let i = 1; i < heights.length - 1; i++) {
+      const neighborAverage = (heights[i - 1]! + heights[i + 1]!) / 2;
+      heights[i] = Math.max(heights[i]!, neighborAverage);
+    }
+  }
+  return heights;
+}
+
+function describeSegment(
+  samples: RegionPoint[],
+  heights: number[],
+  index: number,
+  width: number,
+): BoardwalkSegment | null {
+  const start = samples[index]!;
+  const end = samples[index + 1]!;
+  const length = segmentLength(start, end);
+  if (length === 0) return null;
+
+  const startHeight = heights[index]!;
+  const endHeight = heights[index + 1]!;
+  const dirX = (end[0] - start[0]) / length;
+  const dirZ = (end[1] - start[1]) / length;
+  return {
+    start,
+    end,
+    startHeight,
+    endHeight,
+    length,
+    dirX,
+    dirZ,
+    yaw: Math.atan2(-dirZ, dirX),
+    tilt: Math.atan2(endHeight - startHeight, length),
+    width,
+  };
+}
+
+function layPlanks(segment: BoardwalkSegment): void {
+  const { start, end, startHeight, endHeight, length, yaw, tilt, width } = segment;
+  const plankCount = Math.max(1, Math.round(length / PLANK_PITCH));
+
+  for (let i = 0; i < plankCount; i++) {
+    // Draw the skip roll for every plank so the seeded sequence stays stable.
+    if (R() < PLANK_SKIP_CHANCE) continue;
+
+    const t = (i + 0.5) / plankCount;
+    const [x, z] = interpolatePoint(start, end, t);
+    const y = lerp(startHeight, endHeight, t);
+    box(
+      x, y - 0.07, z,
+      0.26, 0.07, width * rnd(0.94, 1.04),
+      vary(0x7a6248, 0.12),
+      PAT.PLANK,
+      { ry: yaw + rnd(-0.03, 0.03), rx: 0, rz: tilt },
+    );
+  }
+}
+
+function layBeamsAndPosts(segment: BoardwalkSegment): void {
+  const { start, end, startHeight, endHeight, length, dirX, dirZ, yaw, tilt, width } = segment;
+  const [x0, z0] = start;
+  const [x1, z1] = end;
+  const groundHeight = terrainH(x0, z0);
+  const sideOffset = width / 2 - 0.1;
+  const postHeight = startHeight - groundHeight + 0.2;
+  const needsPost = groundHeight < startHeight - POST_MIN_EXPOSED_HEIGHT;
+
+  for (const side of [-1, 1]) {
+    const offsetX = -dirZ * side * sideOffset;
+    const offsetZ = dirX * side * sideOffset;
+
+    box(
+      (x0 + x1) / 2 + offsetX,
+      (startHeight + endHeight) / 2 - 0.16,
+      (z0 + z1) / 2 + offsetZ,
+      length + 0.04, 0.09, 0.1,
+      0x4a3a2a,
+      PAT.PLANK,
+      { ry: yaw, rz: tilt },
+    );
+
+    if (needsPost) {
+      cyl(x0 + offsetX, groundHeight - 0.3, z0 + offsetZ, 0.07, 0.08, postHeight, 5, 0x3e3226, PAT.BARK);
+    }
+  }
+}
+
+function isGapSegment(gaps: RegionPoint[], index: number): boolean {
+  return gaps.some(([firstSkipped, firstKept]) => index >= firstSkipped && index < firstKept);
+}
 
 function boardwalk(
   points: RegionPoint[],
   width = 1.6,
   options: RegionBoardwalkOpts = {},
 ): RegionBoardwalk {
-  const samples = subdividePath(points, 1.8);
+  const samples = subdividePath(points, BOARDWALK_SAMPLE_SPACING);
+  const heights = boardwalkHeights(samples);
   const gaps = options.gaps ?? [];
-
-  const heights = samples.map(([x, z]) =>
-    Math.max(terrainH(x, z) + 0.14, WATER_Y + 0.4),
-  );
-
-  // Smooth elevation changes without lowering the boardwalk.
-  for (let pass = 0; pass < 3; pass++) {
-    for (let i = 1; i < heights.length - 1; i++) {
-      const average = (heights[i - 1]! + heights[i + 1]!) / 2;
-      heights[i] = Math.max(heights[i]!, average);
-    }
-  }
 
   B.reset();
   B.to(OUT);
   B.occ = 0;
 
   for (let i = 0; i < samples.length - 1; i++) {
-    if (gaps.some(([start, end]) => i >= start && i < end)) continue;
+    if (isGapSegment(gaps, i)) continue;
+    const segment = describeSegment(samples, heights, i, width);
+    if (!segment) continue;
 
-    const start = samples[i]!;
-    const end = samples[i + 1]!;
-    const [x0, z0] = start;
-    const [x1, z1] = end;
-    const y0 = heights[i]!;
-    const y1 = heights[i + 1]!;
-
-    const length = segmentLength(start, end);
-    if (length === 0) continue;
-
-    const dx = (x1 - x0) / length;
-    const dz = (z1 - z0) / length;
-    const yaw = Math.atan2(-dz, dx);
-    const tilt = Math.atan2(y1 - y0, length);
-    const plankCount = Math.max(1, Math.round(length / 0.3));
-
-    for (let j = 0; j < plankCount; j++) {
-      // Keep the same seeded random sequence while leaving occasional planks out.
-      if (R() < 0.04) continue;
-
-      const t = (j + 0.5) / plankCount;
-      const [x, z] = interpolatePoint(start, end, t);
-      const y = lerp(y0, y1, t);
-
-      box(
-        x, y - 0.07, z,
-        0.26, 0.07, width * rnd(0.94, 1.04),
-        vary(0x7a6248, 0.12),
-        PAT.PLANK,
-        { ry: yaw + rnd(-0.03, 0.03), rx: 0, rz: tilt },
-      );
-    }
-
-    const groundHeight = terrainH(x0, z0);
-    const beamOffset = width / 2 - 0.1;
-
-    for (const side of [-1, 1]) {
-      const offsetX = -dz * side * beamOffset;
-      const offsetZ = dx * side * beamOffset;
-
-      // Longitudinal support beam.
-      box(
-        (x0 + x1) / 2 + offsetX,
-        (y0 + y1) / 2 - 0.16,
-        (z0 + z1) / 2 + offsetZ,
-        length + 0.04, 0.09, 0.1,
-        0x4a3a2a,
-        PAT.PLANK,
-        { ry: yaw, rz: tilt },
-      );
-
-      if (groundHeight < y0 - 0.35) {
-        cyl(
-          x0 + offsetX,
-          groundHeight - 0.3,
-          z0 + offsetZ,
-          0.07, 0.08,
-          y0 - groundHeight + 0.2,
-          5,
-          0x3e3226,
-          PAT.BARK,
-        );
-      }
-    }
-
-    walkRampW(start, end, width + 0.05, y0, y1, 'walk');
+    layPlanks(segment);
+    layBeamsAndPosts(segment);
+    walkRampW(segment.start, segment.end, width + 0.05, segment.startHeight, segment.endHeight, "walk");
   }
 
   return { S: samples, ys: heights };
