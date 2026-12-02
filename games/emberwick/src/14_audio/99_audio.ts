@@ -1,0 +1,7 @@
+const AUDIO: RulesAudio = Object.assign(
+  AUDIO_STATE,
+  AUDIO_SETUP,
+  AUDIO_SYNTHESIS,
+  AUDIO_EFFECTS,
+  AUDIO_MUSIC,
+);
