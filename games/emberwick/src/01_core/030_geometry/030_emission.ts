@@ -41,6 +41,85 @@ const _tE = new THREE.Euler();
 const _tQ = new THREE.Quaternion();
 const _tV = new V3();
 const _tS = new V3();
+const _uv = [0, 0];
+
+function pickTargetBatch(
+  destination: CoreEmitTarget,
+  source: CoreGeoSrc,
+  localTransform: THREE.Matrix4 | null,
+): Batch {
+  if (!(destination instanceof Chunked)) return destination;
+  // Chunked targets are chosen by where the source's footprint center lands in the world.
+  _tV.set((source.min[0] + source.max[0]) / 2, 0, (source.min[2] + source.max[2]) / 2);
+  if (localTransform) _tV.applyMatrix4(localTransform);
+  _tV.applyMatrix4(B.m);
+  return destination.at(_tV.x, _tV.z);
+}
+
+// Modes 1 and 2 project the untransformed vertex (_A) along its dominant normal axis (_Nn).
+// Mode 2 divides by the source size so the texture spans the shape once.
+function sourceSpaceUv(
+  uvMode: CoreUvMode,
+  minimum: number[],
+  width: number,
+  height: number,
+  depth: number,
+): void {
+  const normalizes = uvMode === 2;
+  const relativeX = _A.x - minimum[0];
+  const relativeY = _A.y - minimum[1];
+  const relativeZ = _A.z - minimum[2];
+  const absNormalX = Math.abs(_Nn.x);
+  const absNormalY = Math.abs(_Nn.y);
+  const absNormalZ = Math.abs(_Nn.z);
+  if (absNormalY >= absNormalX && absNormalY >= absNormalZ) {
+    _uv[0] = normalizes ? relativeX / width : relativeX;
+    _uv[1] = normalizes ? relativeZ / depth : relativeZ;
+  } else if (absNormalX >= absNormalZ) {
+    _uv[0] = normalizes ? relativeZ / depth : relativeZ;
+    _uv[1] = normalizes ? relativeY / height : relativeY;
+  } else {
+    _uv[0] = normalizes ? relativeX / width : relativeX;
+    _uv[1] = normalizes ? relativeY / height : relativeY;
+  }
+}
+
+// Mode 0 projects the locally transformed vertex (_A) along its dominant normal axis (_Nn).
+function projectedUv(): void {
+  const absNormalX = Math.abs(_Nn.x);
+  const absNormalY = Math.abs(_Nn.y);
+  const absNormalZ = Math.abs(_Nn.z);
+  if (absNormalY >= absNormalX && absNormalY >= absNormalZ) {
+    _uv[0] = _A.x;
+    _uv[1] = _A.z;
+  } else if (absNormalX >= absNormalZ) {
+    _uv[0] = _A.z;
+    _uv[1] = _A.y;
+  } else {
+    _uv[0] = _A.x;
+    _uv[1] = _A.y;
+  }
+}
+
+// Mode 3 unrolls the vertex along the horizontal tangent of its normal, so slopes get one
+// continuous texture. A near-vertical normal has no usable tangent and uses the ground plane.
+function slopeUv(): void {
+  const tangentX = _Nn.z;
+  const tangentZ = -_Nn.x;
+  const tangentLength = Math.hypot(tangentX, tangentZ);
+  if (tangentLength < 0.2) {
+    _uv[0] = _A.x;
+    _uv[1] = _A.z;
+    return;
+  }
+  const tangentNormalX = tangentX / tangentLength;
+  const tangentNormalZ = tangentZ / tangentLength;
+  _uv[0] = _A.x * tangentNormalX + _A.z * tangentNormalZ;
+  const sideX = _Nn.y * tangentNormalZ;
+  const sideY = _Nn.z * tangentNormalX - _Nn.x * tangentNormalZ;
+  const sideZ = -_Nn.y * tangentNormalX;
+  _uv[1] = -(_A.x * sideX + _A.y * sideY + _A.z * sideZ);
+}
 
 function emit(
   source: CoreGeoSrc,
@@ -52,15 +131,7 @@ function emit(
   const destination = options.to || B.tgt;
   if (!destination) throw new Error("emit() has no target: call B.to() or pass o.to");
 
-  let targetBatch: Batch;
-  if (destination instanceof Chunked) {
-    _tV.set((source.min[0] + source.max[0]) / 2, 0, (source.min[2] + source.max[2]) / 2);
-    if (localTransform) _tV.applyMatrix4(localTransform);
-    _tV.applyMatrix4(B.m);
-    targetBatch = destination.at(_tV.x, _tV.z);
-  } else {
-    targetBatch = destination;
-  }
+  const targetBatch = pickTargetBatch(destination, source, localTransform);
 
   const positions = targetBatch.P;
   const normals = targetBatch.N;
@@ -100,78 +171,19 @@ function emit(
     const normalX = sourceNormals[offset];
     const normalY = sourceNormals[offset + 1];
     const normalZ = sourceNormals[offset + 2];
-    let u = 0;
-    let v = 0;
-
-    if (uvMode === 1 || uvMode === 2) {
-      const absNormalX = Math.abs(normalX);
-      const absNormalY = Math.abs(normalY);
-      const absNormalZ = Math.abs(normalZ);
-      const relativeX = localX - minimum[0];
-      const relativeY = localY - minimum[1];
-      const relativeZ = localZ - minimum[2];
-      if (absNormalY >= absNormalX && absNormalY >= absNormalZ) {
-        u = relativeX;
-        v = relativeZ;
-        if (uvMode === 2) {
-          u /= width;
-          v /= depth;
-        }
-      } else if (absNormalX >= absNormalZ) {
-        u = relativeZ;
-        v = relativeY;
-        if (uvMode === 2) {
-          u /= depth;
-          v /= height;
-        }
-      } else {
-        u = relativeX;
-        v = relativeY;
-        if (uvMode === 2) {
-          u /= width;
-          v /= height;
-        }
-      }
-    }
+    _uv[0] = 0;
+    _uv[1] = 0;
 
     _A.set(localX, localY, localZ);
     _Nn.set(normalX, normalY, normalZ);
+    if (uvMode === 1 || uvMode === 2) sourceSpaceUv(uvMode, minimum, width, height, depth);
     if (localTransform) {
       _A.applyMatrix4(localTransform);
       _Nn.applyMatrix3(_LNM).normalize();
     }
 
-    if (uvMode === 0) {
-      const absNormalX = Math.abs(_Nn.x);
-      const absNormalY = Math.abs(_Nn.y);
-      const absNormalZ = Math.abs(_Nn.z);
-      if (absNormalY >= absNormalX && absNormalY >= absNormalZ) {
-        u = _A.x;
-        v = _A.z;
-      } else if (absNormalX >= absNormalZ) {
-        u = _A.z;
-        v = _A.y;
-      } else {
-        u = _A.x;
-        v = _A.y;
-      }
-    } else if (uvMode === 3) {
-      const tangentX = _Nn.z;
-      const tangentZ = -_Nn.x;
-      const tangentLength = Math.hypot(tangentX, tangentZ);
-      if (tangentLength < 0.2) {
-        u = _A.x;
-        v = _A.z;
-      } else {
-        const tangentNormalX = tangentX / tangentLength;
-        const tangentNormalZ = tangentZ / tangentLength;
-        u = _A.x * tangentNormalX + _A.z * tangentNormalZ;
-        const sideX = _Nn.y * tangentNormalZ;
-        const sideY = _Nn.z * tangentNormalX - _Nn.x * tangentNormalZ;
-        const sideZ = -_Nn.y * tangentNormalX;
-        v = -(_A.x * sideX + _A.y * sideY + _A.z * sideZ);
-      }
-    }
+    if (uvMode === 0) projectedUv();
+    else if (uvMode === 3) slopeUv();
 
     _A.applyMatrix4(worldMatrix);
     _Nn.applyMatrix3(_NM).normalize();
@@ -181,7 +193,7 @@ function emit(
       ? 1 - ambientOcclusion + ambientOcclusion * ((localY - minimum[1]) / height)
       : 1;
     colors.push(materialColor.r * shade, materialColor.g * shade, materialColor.b * shade);
-    uvs.push(u * uvScale + uvOffsetX, v * uvScale + uvOffsetY);
+    uvs.push(_uv[0] * uvScale + uvOffsetX, _uv[1] * uvScale + uvOffsetY);
     const vertexSway = swayWithHeight ? sway * clamp((localY - minimum[1]) / height, 0, 1) : sway;
     detail.push(pattern, vertexSway, occlusion, emission);
     if (underground)
