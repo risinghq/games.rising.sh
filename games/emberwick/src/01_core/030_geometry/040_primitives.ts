@@ -1,146 +1,198 @@
-// Primitive constructors emit cached geometry in the builder's current frame.
+// Primitive constructors. Each places its shape in the builder's current frame at (x, y, z),
+// builds or reuses cached geometry, and emits it. `pattern` selects the surface texture.
+// Source cache keys only need to be unique per shape, so they list every parameter that
+// changes the geometry.
+
+function emitPlaced(
+  source: CoreGeoSrc,
+  x: number,
+  y: number,
+  z: number,
+  color: THREE.ColorRepresentation,
+  pattern: number,
+  options: CoreEmitOpts,
+): void {
+  emit(source, placeL(x, y, z, options), color, pattern, options);
+}
+
+// Corners are [x, z] pairs; shapes lie in the XY plane, so z is flipped to match the later
+// rotation onto the ground plane.
+function groundOutline(corners: CoreVec2[]): THREE.Vector2[] {
+  return corners.map(([x, z]) => new THREE.Vector2(x, -z));
+}
+
+// A box whose base sits at y and which is centred on x and z.
 function box(
   x: number,
   y: number,
   z: number,
-  w: number,
-  h: number,
-  d: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts = {},
+  width: number,
+  height: number,
+  depth: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts = {},
 ): void {
-  emit(boxSrc(w, h, d), placeL(x, y, z, o), c, pat, o);
+  emitPlaced(boxSrc(width, height, depth), x, y, z, color, pattern, options);
 }
 
+// A cylinder or cone frustum standing on y. `r0` turns the segments around the axis, `open`
+// leaves off the caps and `smooth` keeps rounded normals.
 function cyl(
   x: number,
   y: number,
   z: number,
-  rt: number,
-  rb: number,
-  h: number,
-  seg: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts & { open?: boolean; smooth?: boolean; r0?: number } = {},
+  topRadius: number,
+  bottomRadius: number,
+  height: number,
+  segments: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts & { open?: boolean; smooth?: boolean; r0?: number } = {},
 ): void {
+  const { open = false, smooth = false, r0: turn = 0 } = options;
+  const key = `c${topRadius},${bottomRadius},${height},${segments},${+open},${+smooth},${turn}`;
   const source = geoSrc(
-    `c${rt},${rb},${h},${seg},${o.open ? 1 : 0},${o.smooth ? 1 : 0},${o.r0 || 0}`,
+    key,
     () => {
-      const geometry = new THREE.CylinderGeometry(rt, rb, h, seg, 1, !!o.open);
-      geometry.translate(0, h / 2, 0);
-      if (o.r0) geometry.rotateY(o.r0);
+      const geometry = new THREE.CylinderGeometry(
+        topRadius,
+        bottomRadius,
+        height,
+        segments,
+        1,
+        open,
+      );
+      geometry.translate(0, height / 2, 0);
+      if (turn) geometry.rotateY(turn);
       return geometry;
     },
-    !o.smooth,
+    !smooth,
   );
-  emit(source, placeL(x, y, z, o), c, pat, o);
+  emitPlaced(source, x, y, z, color, pattern, options);
 }
 
+// A faceted sphere, centred on y. `det` is the icosahedron detail level and `jit` roughens the
+// surface by that fraction of the radius.
 function sph(
   x: number,
   y: number,
   z: number,
-  r: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts & { det?: number; jit?: number; smooth?: boolean } = {},
+  radius: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts & { det?: number; jit?: number; smooth?: boolean } = {},
 ): void {
-  const detail = o.det ?? 1;
+  const { det: detail = 1, jit: roughness = 0, smooth = false } = options;
   const source = geoSrc(
-    `s${r},${detail},${o.jit || 0},${o.smooth ? 1 : 0}`,
+    `s${radius},${detail},${roughness},${+smooth}`,
     () => {
-      const geometry = new THREE.IcosahedronGeometry(r, detail);
-      if (o.jit) jitterGeo(geometry, o.jit * r);
+      const geometry = new THREE.IcosahedronGeometry(radius, detail);
+      if (roughness) jitterGeo(geometry, roughness * radius);
       return geometry;
     },
-    !o.smooth,
+    !smooth,
   );
-  emit(source, placeL(x, y, z, o), c, pat, o);
+  emitPlaced(source, x, y, z, color, pattern, options);
 }
 
+const BALL_DEFAULT_WIDTH_SEGMENTS = 10;
+const BALL_DEFAULT_HEIGHT_SEGMENTS = 7;
+
+// A smooth UV sphere.
 function ball(
   x: number,
   y: number,
   z: number,
-  r: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts & { ws?: number; hs?: number } = {},
+  radius: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts & { ws?: number; hs?: number } = {},
 ): void {
-  const widthSegments = o.ws || 10;
-  const heightSegments = o.hs || 7;
+  const widthSegments = options.ws || BALL_DEFAULT_WIDTH_SEGMENTS;
+  const heightSegments = options.hs || BALL_DEFAULT_HEIGHT_SEGMENTS;
   const source = geoSrc(
-    `u${r},${widthSegments},${heightSegments}`,
-    () => new THREE.SphereGeometry(r, widthSegments, heightSegments),
+    `u${radius},${widthSegments},${heightSegments}`,
+    () => new THREE.SphereGeometry(radius, widthSegments, heightSegments),
     false,
   );
-  emit(source, placeL(x, y, z, o), c, pat, o);
+  emitPlaced(source, x, y, z, color, pattern, options);
 }
 
+// Spins a [radius, height] profile around the vertical axis.
 function lathe(
   x: number,
   y: number,
   z: number,
-  pts: CoreVec2[],
-  seg: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts & { smooth?: boolean } = {},
+  profile: CoreVec2[],
+  segments: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts & { smooth?: boolean } = {},
 ): void {
-  const key =
-    "l" +
-    pts.map((point) => point[0].toFixed(3) + ":" + point[1].toFixed(3)).join(";") +
-    "|" +
-    seg +
-    (o.smooth ? "s" : "");
+  const { smooth = false } = options;
+  const profileKey = profile.map(([r, h]) => `${r.toFixed(3)}:${h.toFixed(3)}`).join(";");
   const source = geoSrc(
-    key,
+    `l${profileKey}|${segments}${smooth ? "s" : ""}`,
     () =>
       new THREE.LatheGeometry(
-        pts.map((point) => new THREE.Vector2(point[0], point[1])),
-        seg,
+        profile.map(([r, h]) => new THREE.Vector2(r, h)),
+        segments,
       ),
-    !o.smooth,
+    !smooth,
   );
-  emit(source, placeL(x, y, z, o), c, pat, o);
+  emitPlaced(source, x, y, z, color, pattern, options);
 }
 
+// A ring of tube radius `tubeRadius` round a circle of `radius`. `arc` cuts it short.
 function torus(
   x: number,
   y: number,
   z: number,
-  r: number,
-  t: number,
-  rs: number,
-  ts: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts & { arc?: number } = {},
+  radius: number,
+  tubeRadius: number,
+  radialSegments: number,
+  tubularSegments: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts & { arc?: number } = {},
 ): void {
+  const arc = options.arc || TAU;
   const source = geoSrc(
-    `t${r},${t},${rs},${ts},${o.arc || TAU}`,
-    () => new THREE.TorusGeometry(r, t, rs, ts, o.arc || TAU),
+    `t${radius},${tubeRadius},${radialSegments},${tubularSegments},${arc}`,
+    () => new THREE.TorusGeometry(radius, tubeRadius, radialSegments, tubularSegments, arc),
     true,
   );
-  emit(source, placeL(x, y, z, o), c, pat, o);
+  emitPlaced(source, x, y, z, color, pattern, options);
 }
 
+const PUMPKIN_LOBES = 8;
+const PUMPKIN_LOBE_DEPTH = 0.09;
+const PUMPKIN_SQUASH = 0.72;
+const PUMPKIN_WIDTH_SEGMENTS = 16;
+const PUMPKIN_HEIGHT_SEGMENTS = 9;
+const PUMPKIN_ORANGE = 0xd8661c;
+const PUMPKIN_STEM_COLOR = 0x5a4a1e;
+
+// A squashed sphere with vertical ribs, standing on y = 0.
 function pumpkinSrc(radius: number): CoreGeoSrc {
   return geoSrc(
-    "pk" + radius,
+    `pk${radius}`,
     () => {
-      const geometry = new THREE.SphereGeometry(radius, 16, 9);
+      const geometry = new THREE.SphereGeometry(
+        radius,
+        PUMPKIN_WIDTH_SEGMENTS,
+        PUMPKIN_HEIGHT_SEGMENTS,
+      );
       const positions = geometry.getAttribute("position");
       const vertex = new V3();
       for (let i = 0; i < positions.count; i++) {
         vertex.fromBufferAttribute(positions, i);
-        const angle = Math.atan2(vertex.z, vertex.x);
-        const scale = 1 + 0.09 * Math.cos(angle * 8);
-        positions.setXYZ(i, vertex.x * scale, vertex.y * 0.72, vertex.z * scale);
+        const angleAroundAxis = Math.atan2(vertex.z, vertex.x);
+        const ribScale = 1 + PUMPKIN_LOBE_DEPTH * Math.cos(angleAroundAxis * PUMPKIN_LOBES);
+        positions.setXYZ(i, vertex.x * ribScale, vertex.y * PUMPKIN_SQUASH, vertex.z * ribScale);
       }
-      geometry.translate(0, radius * 0.72, 0);
+      geometry.translate(0, radius * PUMPKIN_SQUASH, 0);
       geometry.computeVertexNormals();
       return geometry;
     },
@@ -148,29 +200,37 @@ function pumpkinSrc(radius: number): CoreGeoSrc {
   );
 }
 
+// A pumpkin resting on the terrain below (x, z), with its stem.
 function pumpkin(
   x: number,
   y: number,
   z: number,
-  r: number,
-  c: THREE.ColorRepresentation = 0xd8661c,
-  o: CoreEmitOpts = {},
+  radius: number,
+  color: THREE.ColorRepresentation = PUMPKIN_ORANGE,
+  options: CoreEmitOpts = {},
 ): void {
   const groundY = y + gy(x, z);
-  emit(pumpkinSrc(r), placeL(x, groundY, z, o), c, PAT.NOISE, o);
-  cyl(x, groundY + r * 1.4, z, r * 0.07, r * 0.1, r * 0.3, 5, 0x5a4a1e, 0, { rz: 0.25 });
+  emitPlaced(pumpkinSrc(radius), x, groundY, z, color, PAT.NOISE, options);
+  const stemY = groundY + radius * 1.4;
+  cyl(x, stemY, z, radius * 0.07, radius * 0.1, radius * 0.3, 5, PUMPKIN_STEM_COLOR, 0, {
+    rz: 0.25,
+  });
 }
 
+// A triangular prism: a house end wall with its peak at `height`, `thickness` along x.
 function gableSrc(width: number, height: number, thickness: number): CoreGeoSrc {
   return geoSrc(
     `g${width},${height},${thickness}`,
     () => {
-      const shape = new THREE.Shape();
-      shape.moveTo(-width / 2, 0);
-      shape.lineTo(width / 2, 0);
-      shape.lineTo(0, height);
-      shape.lineTo(-width / 2, 0);
-      const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+      const outline = new THREE.Shape();
+      outline.moveTo(-width / 2, 0);
+      outline.lineTo(width / 2, 0);
+      outline.lineTo(0, height);
+      outline.lineTo(-width / 2, 0);
+      const geometry = new THREE.ExtrudeGeometry(outline, {
+        depth: thickness,
+        bevelEnabled: false,
+      });
       geometry.translate(0, 0, -thickness / 2);
       geometry.rotateY(PI / 2);
       return geometry;
@@ -183,73 +243,100 @@ function gable(
   x: number,
   y: number,
   z: number,
-  w: number,
-  h: number,
-  t: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts = {},
+  width: number,
+  height: number,
+  thickness: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts = {},
 ): void {
-  emit(gableSrc(w, h, t), placeL(x, y, z, o), c, pat, o);
+  emitPlaced(gableSrc(width, height, thickness), x, y, z, color, pattern, options);
 }
 
+// A flat floor or deck: the [x, z] outline with optional holes, raised to y, `thickness` thick.
+// Built per call and not cached, because outlines rarely repeat.
 function slab(
-  pts: CoreVec2[],
+  outline: CoreVec2[],
   holes: CoreVec2[][] | null | undefined,
   y: number,
-  t: number,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts = {},
+  thickness: number,
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts = {},
 ): void {
-  const shape = new THREE.Shape(pts.map((point) => new THREE.Vector2(point[0], -point[1])));
-  for (const hole of holes || [])
-    shape.holes.push(new THREE.Path(hole.map((point) => new THREE.Vector2(point[0], -point[1]))));
+  const shape = new THREE.Shape(groundOutline(outline));
+  for (const hole of holes || []) shape.holes.push(new THREE.Path(groundOutline(hole)));
+
   let geometry: THREE.BufferGeometry = new THREE.ExtrudeGeometry(shape, {
-    depth: t,
+    depth: thickness,
     bevelEnabled: false,
   });
   geometry.rotateX(-PI / 2);
   geometry.translate(0, y, 0);
   if (geometry.index) geometry = geometry.toNonIndexed();
   geometry.computeVertexNormals();
-  emit(geoArrays(geometry), null, c, pat, o);
+  emit(geoArrays(geometry), null, color, pattern, options);
 }
 
-function tris(verts: number[], c: THREE.ColorRepresentation, pat = 0, o: CoreEmitOpts = {}): void {
-  const vertexCount = verts.length / 3;
-  const normals = new Float32Array(verts.length);
-  const a = new V3();
-  const b = new V3();
-  const d = new V3();
-  for (let i = 0; i < vertexCount; i += 3) {
-    a.fromArray(verts, i * 3);
-    b.fromArray(verts, i * 3 + 3);
-    d.fromArray(verts, i * 3 + 6);
-    b.sub(a);
-    d.sub(a);
-    b.cross(d).normalize();
-    for (let vertex = 0; vertex < 3; vertex++) normals.set([b.x, b.y, b.z], (i + vertex) * 3);
-  }
-  const minimum: CoreVec3 = [1e9, 1e9, 1e9];
-  const maximum: CoreVec3 = [-1e9, -1e9, -1e9];
-  for (let vertex = 0; vertex < vertexCount; vertex++) {
-    for (let axis = 0; axis < 3; axis++) {
-      minimum[axis] = Math.min(minimum[axis], verts[vertex * 3 + axis]);
-      maximum[axis] = Math.max(maximum[axis], verts[vertex * 3 + axis]);
+// One unit normal per triangle, repeated for its three vertices.
+function flatNormals(vertices: number[]): Float32Array {
+  const normals = new Float32Array(vertices.length);
+  const first = new V3();
+  const edgeToSecond = new V3();
+  const edgeToThird = new V3();
+  const vertexCount = vertices.length / 3;
+  for (let triangleStart = 0; triangleStart < vertexCount; triangleStart += 3) {
+    const offset = triangleStart * 3;
+    first.fromArray(vertices, offset);
+    edgeToSecond.fromArray(vertices, offset + 3).sub(first);
+    edgeToThird.fromArray(vertices, offset + 6).sub(first);
+    const normal = edgeToSecond.cross(edgeToThird).normalize();
+    for (let corner = 0; corner < 3; corner++) {
+      normals.set([normal.x, normal.y, normal.z], offset + corner * 3);
     }
   }
-  emit({ pos: verts, nor: normals, n: vertexCount, min: minimum, max: maximum }, null, c, pat, o);
+  return normals;
 }
 
+function boundsOf(vertices: number[]): { min: CoreVec3; max: CoreVec3 } {
+  const min: CoreVec3 = [Infinity, Infinity, Infinity];
+  const max: CoreVec3 = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < vertices.length; i += 3) {
+    for (let axis = 0; axis < 3; axis++) {
+      min[axis] = Math.min(min[axis], vertices[i + axis]);
+      max[axis] = Math.max(max[axis], vertices[i + axis]);
+    }
+  }
+  return { min, max };
+}
+
+// Triangles from a flat [x, y, z, ...] list, three vertices each, wound counter-clockwise.
+function tris(
+  vertices: number[],
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts = {},
+): void {
+  const { min, max } = boundsOf(vertices);
+  const source: CoreGeoSrc = {
+    pos: vertices,
+    nor: flatNormals(vertices),
+    n: vertices.length / 3,
+    min,
+    max,
+  };
+  emit(source, null, color, pattern, options);
+}
+
+// Two triangles a-b-c and a-c-d, wound counter-clockwise.
 function quad(
   a: CoreVec3,
   b: CoreVec3,
-  c2: CoreVec3,
+  c: CoreVec3,
   d: CoreVec3,
-  c: THREE.ColorRepresentation,
-  pat = 0,
-  o: CoreEmitOpts = {},
+  color: THREE.ColorRepresentation,
+  pattern = 0,
+  options: CoreEmitOpts = {},
 ): void {
-  tris([...a, ...b, ...c2, ...a, ...c2, ...d], c, pat, o);
+  tris([...a, ...b, ...c, ...a, ...c, ...d], color, pattern, options);
 }
