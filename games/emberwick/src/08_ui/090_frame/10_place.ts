@@ -1,0 +1,52 @@
+// ---- frame: region banners and the place label -----------------------------------------------------------------------------------
+const FRAME_REGION_CHECK_SECONDS = 0.5,
+  FRAME_OWN_PLACE_SUBTITLE = "a place of your own";
+
+function frameCanAnnouncePlace(): boolean {
+  return !CUT.b && !SCENE.active;
+}
+
+// Checked twice a second: announces a new region, and the player's own areas by their header.
+function frameUpdateRegionBanners(dt: number) {
+  UI.regionT -= dt;
+  if (UI.regionT > 0 || CAM.intro) return;
+  UI.regionT = FRAME_REGION_CHECK_SECONDS;
+  const region = regionAt(player.x, player.z);
+  if (region && region !== UI.region) {
+    const previous = UI.region;
+    UI.region = region;
+    if (previous && frameCanAnnouncePlace() && !UI.areaIn) UI.showBanner(...REGION_NAMES[region]);
+  }
+  const area = UG.zone || EDITOR.active ? null : EmberwickAreas.API.areas.at(player.x, player.z);
+  if (area === UI.areaIn) return;
+  UI.areaIn = area;
+  const header = area?.hdr;
+  if (header && frameCanAnnouncePlace())
+    UI.showBanner(header.name, header.title || FRAME_OWN_PLACE_SUBTITLE);
+}
+
+function framePlaceHtml(): string {
+  const zone = UG.zone && UGZ[UG.zone];
+  if (zone) return `<small>Underground · ${zone.sub}</small>${zone.name}`;
+  const building = CUT.b;
+  if (building)
+    return `<small>${escH(building.sub)} · ${building.floorNames[CUT.f]}</small>${escH(building.name)}`;
+  const header = UI.areaIn?.hdr;
+  if (header)
+    return `<small>${escH(header.title || FRAME_OWN_PLACE_SUBTITLE)}</small>${escH(header.name)}`;
+  const [name, subtitle] = REGION_NAMES[UI.region || "village"];
+  return `<small>${UI.region === "village" ? "Outdoors" : subtitle}</small>${name}`;
+}
+
+function frameUpdatePlaceLabel() {
+  const html = framePlaceHtml();
+  if (html === UI.lastPlace) return;
+  $("place").innerHTML = html;
+  UI.lastPlace = html;
+}
+
+function frameUpdateBannerTimeout(dt: number) {
+  if (UI.bannerT <= 0) return;
+  UI.bannerT -= dt;
+  if (UI.bannerT <= 0) $("banner").classList.remove("show");
+}
