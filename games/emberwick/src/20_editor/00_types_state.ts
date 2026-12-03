@@ -9,6 +9,7 @@ type EditorPoint = EmberwickAreas.EditorPoint;
 type EditorArea = EmberwickAreas.EditorArea;
 type EditorHandle = EmberwickAreas.EditorHandle;
 type EditorKind = EmberwickAreas.EditorKind;
+type EditorPropSpec = EmberwickAreas.EditorPropSpec;
 type EditorHeader = EmberwickAreas.EditorHeader;
 type EditorObject = EmberwickAreas.EditorObject;
 type EditorProps = EmberwickAreas.EditorProps;
