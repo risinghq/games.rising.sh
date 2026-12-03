@@ -37,7 +37,7 @@ import { createCamera } from './camera.js';
 import { createHit } from './hit.js';
 import { createFx } from './fx.js';
 import createCast from './cast.js';
-import createPatchView from './patch.js';
+import createPatchView from './patch/index.js';
 import createGiantView from './giant/index.js';
 import createSeasonView from './season.js';
 import createWeighoffView from './weighoff/index.js';
