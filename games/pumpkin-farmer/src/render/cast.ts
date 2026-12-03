@@ -16,8 +16,8 @@ import { PLACES } from '../sim/layout.js';
 import { clamp, lerp, damp, rng, glide, Glider, tickKey, gameDt } from './kit.js';
 import type { V3 } from './kit.js';
 import { T } from '../sim/tuning.js';
-import { makeTownsfolk, makeWeighmaster, makeQuad, makeFolk, TOWNSFOLK } from './folk.js';
-import type { Folk } from './folk.js';
+import { makeTownsfolk, makeWeighmaster, makeQuad, makeFolk, TOWNSFOLK } from './folk/index.js';
+import type { Folk } from './folk/index.js';
 import type { State } from '../sim/types.js';
 import type { FxEvent, Kit } from './types.js';
 

@@ -19,8 +19,8 @@ import {
 import { fogPatch } from './fog.js';
 import { PLACES } from '../sim/layout.js';
 import { T } from '../sim/tuning.js';
-import { makeTownsfolk, makeFolk, createCrowd, SPECIES_KEYS } from './folk.js';
-import type { Folk } from './folk.js';
+import { makeTownsfolk, makeFolk, createCrowd, SPECIES_KEYS } from './folk/index.js';
+import type { Folk } from './folk/index.js';
 import type { State } from '../sim/types.js';
 import type { FxEvent, Kit } from './types.js';
 import type { GiantPlant, WeighoffEntry, WeighoffStep } from '../sim/state.js';

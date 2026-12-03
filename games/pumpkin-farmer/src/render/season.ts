@@ -15,8 +15,8 @@
 // Budget: about 10 draw calls on top of the crowd's visible meshes; nothing here casts a shadow but the hero rigs.
 import * as THREE from 'three';
 import { lerp, damp, glide, Glider, tickKey, gameDt, prepGeo, mergeGeometries, BOX, CYL8, PG, PG_LO, lodFar, PM, M, VC, VARIETY } from './kit.js';
-import { makeQuad, makeTownsfolk } from './folk.js';
-import type { Folk } from './folk.js';
+import { makeQuad, makeTownsfolk } from './folk/index.js';
+import type { Folk } from './folk/index.js';
 import { PLACES, ROAD, rowZ } from '../sim/layout.js';
 import type { Zone } from '../sim/layout.js';
 import { pose as carPose } from '../sim/traffic.js';

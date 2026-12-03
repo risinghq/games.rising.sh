@@ -11,13 +11,13 @@
 // Tap: each visitor is a hitbox (kind 'visitor'): tapping the seal is the same as tapping her ✦ (ui/mischief.js).
 import * as THREE from 'three';
 import { PI, lerp, damp, part, C, M, ICO0, CYL, BOX, mergeLocal, pool, hideAt } from './kit.js';
-import { makeFolk, makeQuad, addJoeys, addPup } from './folk.js';
+import { makeFolk, makeQuad, addJoeys, addPup } from './folk/index.js';
 import { MISCHIEF_ENTRY as ENTRY, SWARM_SPOTS, PLACES } from '../sim/layout.js';
 import { COATS } from '../sim/lines-mischief.js';
 import type { State } from '../sim/types.js';
 import type { Pt } from '../sim/layout.js';
 import type { Kit, FxEvent } from './types.js';
-import type { AnimOpts, QuadOpts, Joey } from './folk.js';
+import type { AnimOpts, QuadOpts, Joey } from './folk/index.js';
 import type { MischiefPamelaVisit, MischiefVisit } from '../sim/state.js';
 const LOOK_DELAY = 0.6;                                 // the camera's glide (ui/mischief.js) before the visitor's animation
 const HERD_FROM = 8;                                    // a whistled Biscuit runs in from at most this far (just outside the frame)
