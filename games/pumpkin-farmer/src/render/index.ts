@@ -38,7 +38,7 @@ import { createHit } from './hit.js';
 import { createFx } from './fx.js';
 import createCast from './cast.js';
 import createPatchView from './patch.js';
-import createGiantView from './giant.js';
+import createGiantView from './giant/index.js';
 import createSeasonView from './season.js';
 import createWeighoffView from './weighoff.js';
 // the growing-year tracks' views (plan §6.0; stubs from the foundation until each track lands)
