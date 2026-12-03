@@ -1,4 +1,4 @@
-/* [slice: giant] styles for src/ui/giant.js: the Giant sheet (Care · Notebook · Rituals), its cards, Talk and
+/* [slice: giant] styles for src/ui/giant/: the Giant sheet (Care · Notebook · Rituals), its cards, Talk and
    "...thanks". Reuses base.css tokens and components; every selector is scoped under a .giant- prefix. */
 
 .giant-tabs { margin: 2px 0 10px; }
