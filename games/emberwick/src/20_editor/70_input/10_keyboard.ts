@@ -1,0 +1,114 @@
+// ---- editor input: keyboard ---------------------------------------------------------------------------------------------------
+function edBind() {
+  if (EDIT.bound) return;
+  EDIT.bound = true;
+  bindKeyboard();
+  bindPointer(renderer.domElement);
+}
+
+function bindKeyboard() {
+  addEventListener("keydown", onEditorKeyDown);
+  addEventListener("keyup", (e) => EDIT.keys.delete(e.code));
+  addEventListener("blur", () => EDIT.keys.clear());
+  addEventListener("resize", () => {
+    if (!EDIT.on || !EDIT.ui) return;
+    clearTimeout(EDIT.rsT);
+    EDIT.rsT = setTimeout(() => {
+      edHighlight();
+      edHint();
+    }, RESIZE_DEBOUNCE_MS);
+  });
+}
+
+function toggleEditorFromKey() {
+  if (EDIT.on) editClose();
+  else if (!CAM.intro && !UI.modalOpen() && $("ending").hidden) editOpen();
+}
+
+function onEditorKeyDown(e: KeyboardEvent) {
+  if (e.code === "F2" && !e.repeat) {
+    e.preventDefault();
+    toggleEditorFromKey();
+    return;
+  }
+  if (!EDIT.on) return;
+  const target = e.target instanceof HTMLElement ? e.target : null;
+  const inField = target !== null && EDITOR_FIELD_TAGS.test(target.tagName);
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && (e.code === "KeyZ" || e.code === "KeyY")) {
+    e.preventDefault();
+    edUndo(e.code === "KeyY" || e.shiftKey ? 1 : -1);
+    return;
+  }
+  if (EDIT.modal) {
+    if (e.code === "Escape") {
+      e.preventDefault();
+      edCloseModal();
+    }
+    return;
+  }
+  if (inField) {
+    if (e.code === "Escape") target?.blur();
+    return;
+  }
+  if (target instanceof HTMLButtonElement && (e.code === "Space" || e.code === "Enter")) return;
+  EDIT.keys.add(e.code);
+  if (EDITOR_SCROLL_KEYS.includes(e.code)) e.preventDefault();
+  if (runEditorShortcut(e, mod)) return;
+  if (e.code === "Equal" || e.code === "NumpadAdd") setEditorZoom(EDIT.cam.distT * KEY_ZOOM_IN);
+  if (e.code === "Minus" || e.code === "NumpadSubtract")
+    setEditorZoom(EDIT.cam.distT * KEY_ZOOM_OUT);
+}
+
+// Returns true when the key was a shortcut and nothing more should run.
+function runEditorShortcut(e: KeyboardEvent, mod: boolean): boolean {
+  const drawingLine = !!EDIT.tool && !!EDIT.tool.multi;
+  switch (e.code) {
+    case "Escape":
+      if (EDIT.tool) edSetTool(null);
+      else if (EDIT.sel >= 0) edSelect(-1);
+      return true;
+    case "Delete":
+    case "Backspace":
+      e.preventDefault();
+      if (drawingLine && EDIT.tool!.pts.length) {
+        EDIT.tool!.pts.pop();
+        edRebuildOv();
+      } else edDeleteSel();
+      return true;
+    case "Enter":
+      if (!drawingLine) return false;
+      edFinishLine();
+      return true;
+    case "KeyR":
+      if (mod) return false;
+      edRotateSel(e.shiftKey ? -ROTATE_STEP_DEG : ROTATE_STEP_DEG);
+      return true;
+    case "KeyD":
+      if (!mod) return false;
+      e.preventDefault();
+      edDuplicate();
+      return true;
+    case "KeyF":
+      if (mod) return false;
+      focusSelection();
+      return true;
+    case "KeyT":
+      if (mod) return false;
+      edToggleView();
+      return true;
+    default:
+      return false;
+  }
+}
+
+function focusSelection() {
+  const handle = edSelHandle();
+  if (handle && handle.anchor)
+    edFly(
+      handle.anchor.x,
+      handle.anchor.z,
+      Math.max(FOCUS_MIN_DIST, handle.anchor.r * FOCUS_RADIUS_FACTOR),
+    );
+  else if (EDIT.area) edFly(EDIT.area.hdr!.x, EDIT.area.hdr!.z);
+}
