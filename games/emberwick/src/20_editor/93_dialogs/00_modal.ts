@@ -1,0 +1,21 @@
+// ---- editor dialogs: the modal sheet -------------------------------------------------------------------
+
+// Opens the editor's modal with a title and an HTML body; returns the body element.
+function edModal(title: string, html: string, wide?: boolean) {
+  const modal = $("edModal");
+  modal.querySelector(".ed-mtitle")!.textContent = title;
+  const body = modal.querySelector(".ed-mbody")!;
+  const inner = document.createElement("div");
+  inner.innerHTML = html;
+  body.replaceChildren(inner);
+  modal.querySelector(".ed-sheet")!.classList.toggle("wide", !!wide);
+  modal.hidden = false;
+  EDIT.modal = true;
+  return inner;
+}
+
+function edCloseModal() {
+  const modal = $("edModal");
+  if (modal) modal.hidden = true;
+  EDIT.modal = false;
+}
