@@ -8,7 +8,7 @@ import type { OutEvent, State, Tuning } from '../sim/types.js';
 import type { Settings } from '../ui/types.js';
 import type { Hunt } from '../sim/hunt.js';
 import type { createSky, PresetName } from './sky.js';
-import type { createWorld } from './world.js';
+import type { createWorld } from './world/index.js';
 import type { createCamera } from './camera.js';
 import type { createHit } from './hit.js';
 import type { createFx } from './fx.js';

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PI, lerp, damp, M, C, part, CYL8 } from '../kit.js';
-import { SAIL, sailY } from '../world.js';
+import { SAIL, sailY } from '../world/index.js';
 import type { GiantContext } from './types.js';
 
 const FURLED_SCALE = 0.02;
