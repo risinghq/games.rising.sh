@@ -21,7 +21,7 @@ import { createCaption } from './caption.js';
 import { clockMul } from './clock.js';
 import './almanac.js';
 // slice UIs register themselves on import (stubs until the slices land)
-import './patch.js';
+import './patch/index.js';
 import './giant.js';
 import './season.js';
 import './weighoff.js';

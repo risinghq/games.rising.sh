@@ -12,7 +12,7 @@
 // result is one patch/hunt { row, hits } (the sim clamps it).
 import { el, icon } from './dom.js';
 import { registerHands, registerPin } from './registry.js';
-import { registerRowPanel } from './patch.js';
+import { registerRowPanel } from './patch/index.js';
 import { openHands } from './hands.js';
 import { T } from '../sim/tuning.js';
 import { rowZ } from '../sim/layout.js';

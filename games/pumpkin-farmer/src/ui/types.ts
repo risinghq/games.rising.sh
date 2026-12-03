@@ -102,7 +102,7 @@ export interface PinDef {
   urgent?(s: State): boolean;
   cls?: string;
 }
-/** The weekend override for the Row/Barn sheets' Cut/Restock buttons (ui/patch.js's rowHooks). */
+/** The weekend override for the Row/Barn sheets' Cut/Restock buttons (ui/patch's rowHooks). */
 export type WeekendHook = (api: Api, row: number | undefined, what: string) => void;
 /** What registered UI handlers hear: the sim's out-events and the UI's own. */
 export type UiEvent = OutEvent | { type: 'ui/idle'; n: number };
