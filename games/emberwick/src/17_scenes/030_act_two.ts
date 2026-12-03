@@ -1,5 +1,30 @@
 // ---- Act Two story scenes -----------------------------------------------------------------------------------------------
 
+const ADA_MOTE_COUNT = 40;
+const ADA_MOTE_SPREAD = 0.4;
+const ADA_MOTE_HEIGHT = 1.8;
+const ADA_MOTE_COLOR = 0xbfe0ff;
+
+// Pale motes rising off Ada as the vision opens.
+function spawnAdaVisionMotes(ada: NonNullable<ReturnType<typeof N>>): void {
+  for (let i = 0; i < ADA_MOTE_COUNT; i++)
+    PS.a.spawn(
+      ada.x + rnd(-ADA_MOTE_SPREAD, ADA_MOTE_SPREAD),
+      ada.y + rnd(0, ADA_MOTE_HEIGHT),
+      ada.z + rnd(-ADA_MOTE_SPREAD, ADA_MOTE_SPREAD),
+      0,
+      rnd(0.2, 0.6),
+      0,
+      rnd(1, 2),
+      0.12,
+      0.02,
+      _pc.set(ADA_MOTE_COLOR),
+      1.2,
+      0,
+      { shape: 2, kind: 1, ly: 1 },
+    );
+}
+
 async function sceneAda(): Promise<void> {
   const tomb: StoryXYZ = UGP.adaTomb,
     ada = N("ada")!;
@@ -9,22 +34,7 @@ async function sceneAda(): Promise<void> {
     AUDIO.vision?.();
     AUDIO.forcedMood = "hush";
     ada.away = false;
-    for (let i = 0; i < 40; i++)
-      PS.a.spawn(
-        ada.x + rnd(-0.4, 0.4),
-        ada.y + rnd(0, 1.8),
-        ada.z + rnd(-0.4, 0.4),
-        0,
-        rnd(0.2, 0.6),
-        0,
-        rnd(1, 2),
-        0.12,
-        0.02,
-        _pc.set(0xbfe0ff),
-        1.2,
-        0,
-        { shape: 2, kind: 1, ly: 1 },
-      );
+    spawnAdaVisionMotes(ada);
     await wait(1.4);
     face(ada, player);
     await say(ada, `Three hundred years I have waited for a warm hand on my candles.`);
