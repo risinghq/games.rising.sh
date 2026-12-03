@@ -40,7 +40,7 @@ import createCast from './cast.js';
 import createPatchView from './patch.js';
 import createGiantView from './giant/index.js';
 import createSeasonView from './season.js';
-import createWeighoffView from './weighoff.js';
+import createWeighoffView from './weighoff/index.js';
 // the growing-year tracks' views (plan §6.0; stubs from the foundation until each track lands)
 import createMischiefView from './mischief.js';
 import createCrawlView from './crawl.js';
