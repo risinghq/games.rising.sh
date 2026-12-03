@@ -8,7 +8,7 @@ import { REG, registerSheet, registerStation, registerFab, registerTap, register
 import { $, el, icon, fmt } from './dom.js';
 import { genericCard } from './cards.js';
 import { portraitEl } from './dialog.js';
-import { rowHooks } from './patch.js';
+import { rowHooks } from './patch/index.js';
 import { T } from '../sim/tuning.js';
 import { rowZ } from '../sim/layout.js';
 import { getActive, isActive } from '../sim/events.js';
