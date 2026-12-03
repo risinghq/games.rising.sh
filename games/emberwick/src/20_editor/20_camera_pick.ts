@@ -22,7 +22,7 @@ function editorCamera(dt: number) {
   camera.lookAt(C.tx, C.ty, C.tz);
   CAM.tgt.set(C.tx, C.ty, C.tz); CAM.yaw = C.yaw;
 }
-function edFly(x: number, z: number, dist?: number) { const C = EDIT.cam; C.goal = { x, z }; if (dist) C.distT = clamp(dist, 6, 140); }
+function edFly(x: number, z: number, dist?: number) { const C = EDIT.cam; C.goal = { x, z }; if (dist) C.distT = clamp(dist, EDITOR_DIST_MIN, EDITOR_DIST_MAX); }
 
 // ---- picking: what's under the mouse ------------------------------------------------------------------------------------------
 const _eray = new THREE.Raycaster(), _endc = new THREE.Vector2(), _ev = new V3();
