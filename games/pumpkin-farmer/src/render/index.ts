@@ -32,7 +32,7 @@ import * as layout from '../sim/layout.js';
 import * as folk from './folk/index.js';
 import { fogU, applyFog } from './fog.js';
 import { createSky } from './sky.js';
-import { createWorld } from './world.js';
+import { createWorld } from './world/index.js';
 import { createCamera } from './camera.js';
 import { createHit } from './hit.js';
 import { createFx } from './fx.js';
