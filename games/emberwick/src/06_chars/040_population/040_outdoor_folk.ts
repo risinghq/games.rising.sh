@@ -73,7 +73,7 @@ function spawnKids(): void {
   });
 }
 
-function spawnVillagers(): void {
+function spawnGreta(): void {
   const [stallX, stallZ] = GROCER_STALL;
   const [grocerX, grocerZ] = pushedOutward(GROCER_STALL, GROCER_OFFSET_FROM_STALL);
   new Character({
@@ -100,7 +100,9 @@ function spawnVillagers(): void {
     ],
     amb: ["Apples! Three for a copper!", "Fresh pumpkins!"],
   });
+}
 
+function spawnFarmerWil(): void {
   new Character({
     id: "wil",
     name: "Farmer Wil",
@@ -124,7 +126,9 @@ function spawnVillagers(): void {
       "That scarecrow's name is Gerald. He's doing his best.",
     ],
   });
+}
 
+function spawnNed(): void {
   new Character({
     id: "ned",
     name: "Ned",
@@ -152,7 +156,9 @@ function spawnVillagers(): void {
     ],
     amb: ["Bite... bite... no."],
   });
+}
 
+function spawnHob(): void {
   const hobStart: CoreVec2 = [5.5, 8.0];
   new Character({
     id: "hob",
@@ -176,7 +182,9 @@ function spawnVillagers(): void {
       "Have you seen the windmill across the river? Lovely at sunset.",
     ],
   });
+}
 
+function spawnElderThom(): void {
   new Character({
     id: "thom",
     name: "Elder Thom",
@@ -200,6 +208,14 @@ function spawnVillagers(): void {
       "Welcome to Emberwick, traveller. Wander where you like. Every door is open for the Harvest Festival.",
     ],
   });
+}
+
+function spawnVillagers(): void {
+  spawnGreta();
+  spawnFarmerWil();
+  spawnNed();
+  spawnHob();
+  spawnElderThom();
 }
 
 // Characters are created in this order, which fixes their order in CHARS.
