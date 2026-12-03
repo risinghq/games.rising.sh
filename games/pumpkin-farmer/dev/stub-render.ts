@@ -6,7 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ROWS, rowZ, PLACES, ZONES } from '../src/sim/layout.js';
 import type { State } from '../src/sim/types.js';
 import type { FxEvent, Hit, HitHandler, Renderer } from '../src/render/types.js';
-import type { PortraitOpts } from '../src/render/folk.js';
+import type { PortraitOpts } from '../src/render/folk/index.js';
 import type { Settings } from '../src/ui/types.js';
 
 const SPC: Record<string, [number, number, number]> = { possum: [0xd9d6d0, 0x2d2c30, 0xe9a3a7], skunk: [0x2a2a30, 0xf3f0e8, 0x5a4148], raccoon: [0x8f8b86, 0x2f2b29, 0x2f2b29], beaver: [0x8a6248, 0x5d4030, 0xf1ede4],

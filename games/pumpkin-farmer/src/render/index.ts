@@ -29,7 +29,7 @@
 import * as THREE from 'three';
 import * as kit from './kit.js';
 import * as layout from '../sim/layout.js';
-import * as folk from './folk.js';
+import * as folk from './folk/index.js';
 import { fogU, applyFog } from './fog.js';
 import { createSky } from './sky.js';
 import { createWorld } from './world.js';
