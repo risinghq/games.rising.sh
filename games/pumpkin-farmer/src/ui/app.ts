@@ -22,7 +22,7 @@ import { clockMul } from './clock.js';
 import './almanac.js';
 // slice UIs register themselves on import (stubs until the slices land)
 import './patch/index.js';
-import './giant.js';
+import './giant/index.js';
 import './season.js';
 import './weighoff.js';
 import './winter.js';
