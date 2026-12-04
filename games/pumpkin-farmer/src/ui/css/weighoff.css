@@ -1,4 +1,4 @@
-/* [slice: weighoff] the weigh-off cinematic (src/ui/weighoff.js). The overlay passes taps through to the diorama and the
+/* [slice: weighoff] the weigh-off cinematic (src/ui/weighoff/). The overlay passes taps through to the diorama and the
    world pins; only its panel, ribbon and buttons take them. The dock (FAB) and the dialogue cards stay above it. */
 
 /* cinematic mode: the HUD steps aside, the dialogue and the dock float above the overlay */
