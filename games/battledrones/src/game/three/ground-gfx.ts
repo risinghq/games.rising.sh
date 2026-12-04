@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import * as THREE from "three";
 import type { CameraRig } from "./camera";
 import { fogged } from "./materials";

@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 /**
  * A frame-level simulated sound link (SOUND-DUEL.md "Link layer"): two
  * connected LinkTransport ends, `a` and `b`, on one injected clock —

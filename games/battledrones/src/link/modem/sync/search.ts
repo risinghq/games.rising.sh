@@ -89,11 +89,6 @@ export class SyncSearch {
     return this.correlator.fftOps;
   }
 
-  /** Correlator bins zeroed as narrowband interference, in all. */
-  get excised(): number {
-    return this.correlator.excised;
-  }
-
   /** Search these bands (and compute the monitor's band where asked) from input frame `at` on. */
   setBands(main: CorrBand[], mon: CorrBand | null, at: number): void {
     for (const c of main) if (!this.main.includes(c)) c.reset(Math.ceil(at / DECIM));

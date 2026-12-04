@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import type { ModemConfig, ModemStats } from "../modem/core";
 import type { LinkPacket, LinkStats, LinkTransport, ModemMode, OutFrame } from "../transport";
 import type { RigTransport } from "./env";

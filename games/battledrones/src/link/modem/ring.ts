@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 /**
  * The receiver's input history: the last 2.7 s or so of microphone samples,
  * indexed by input frame (the AudioWorklet's currentFrame domain), and the

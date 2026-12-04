@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import { TICK_RATE, UNITS } from "../../../sim/balance";
 import { isStunned } from "../../../sim/stun";
 import { rulesOf } from "../../../sim/rules";

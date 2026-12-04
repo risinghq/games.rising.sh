@@ -257,11 +257,6 @@ export class FfaFeed implements MatchFeed {
     return this.match.record();
   }
 
-  /** How it ended with no result (null: it didn't). */
-  get abortReason(): AbortReason | null {
-    return this.aborted;
-  }
-
   // ------------------------------------------------------------ inside ---
 
   /** Long unit lists split for the wire, a lifted Goliath kept with its Condors (sim/lift.ts). */

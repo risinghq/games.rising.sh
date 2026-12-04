@@ -55,11 +55,6 @@ export class BattleCallouts {
     this.credit = new CalldownCredit(h.world);
   }
 
-  /** Lines and banners raised, by key (debug/measurement). */
-  get counts(): ReadonlyMap<string, number> {
-    return this.v.counts;
-  }
-
   /** Feed one tick's events at sim time `t` (seconds). */
   events(fx: readonly FxEvent[], t: number): void {
     if (this.ended) return;

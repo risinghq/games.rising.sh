@@ -14,7 +14,22 @@
     { "extends": "Phaser.Scene", "members": ["preload", "create", "update"] },
     {
       "implements": "ActorEntity",
-      "members": ["fixed", "fixedTalk", "gone", "down", "hidden", "verb", "echo", "follow", "followD", "wait", "tD", "vx", "vz", "stuck"]
+      "members": [
+        "fixed",
+        "fixedTalk",
+        "gone",
+        "down",
+        "hidden",
+        "verb",
+        "echo",
+        "follow",
+        "followD",
+        "wait",
+        "tD",
+        "vx",
+        "vz",
+        "stuck"
+      ]
     }
   ],
   "ignorePatterns": [
@@ -27,7 +42,7 @@
     "unused-exports": "error",
     "unused-types": "off",
     "unused-files": "warn",
-    "unused-class-members": "warn",
+    "unused-class-members": "error",
     "duplicate-exports": "warn",
     "duplicate-export-aliases": "warn",
     "circular-dependencies": "warn"

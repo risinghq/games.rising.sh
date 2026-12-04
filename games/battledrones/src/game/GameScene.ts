@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import * as THREE from "three";
 import { DIFFICULTY } from "../sim/ai/commander";
 import { BUILDINGS, TICK_RATE } from "../sim/balance";
@@ -168,7 +169,6 @@ export class GameScene {
   private camera!: MatchCamera;
   private input!: MatchInput;
   private teardown: (() => void)[] = [];
-  private raf = 0;
   private lastFrame = 0;
   /** Cached visible-ground box for earshot (refreshed each frame). */
   private viewBox = { x0: 0, y0: 0, x1: 1, y1: 1 };
@@ -462,7 +462,7 @@ export class GameScene {
     feed?.attach(this);
     this.stage.precompile();
     this.lastFrame = performance.now();
-    this.raf = requestAnimationFrame(this.frame);
+    requestAnimationFrame(this.frame);
   }
 
   // ------------------------------------------------- fed matches (viewer) --
@@ -599,7 +599,7 @@ export class GameScene {
   }
 
   private frame = (now: number): void => {
-    this.raf = requestAnimationFrame(this.frame);
+    requestAnimationFrame(this.frame);
     const raw = now - this.lastFrame;
     this.lastFrame = now;
     // a backgrounded tab resumes without a burst of catch-up ticks
@@ -803,13 +803,4 @@ export class GameScene {
     };
   }
 
-  /** Tear the match down (not needed between matches: a rematch reloads the page). */
-  destroy(): void {
-    cancelAnimationFrame(this.raf);
-    for (const f of this.teardown) f();
-    this.fx.destroy();
-    this.entities.destroy();
-    this.terrain.dispose();
-    this.stage.destroy();
-  }
 }

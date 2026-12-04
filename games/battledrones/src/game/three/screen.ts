@@ -202,10 +202,6 @@ export class ScreenLayer {
     }
   }
 
-  destroy(): void {
-    this.labels.clear();
-    this.canvas.remove();
-  }
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {

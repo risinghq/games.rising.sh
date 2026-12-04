@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import type { BandPlan } from "../../transport";
 import { Biquad } from "./biquad";
 import type { Fdn } from "./fdn";

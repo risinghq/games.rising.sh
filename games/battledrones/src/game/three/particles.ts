@@ -341,20 +341,11 @@ export class Particles {
     this.add.update(dtMs);
   }
 
-  get count(): number {
-    return this.ground.count + this.norm.count + this.add.count;
-  }
-
   /** How full the smoke-and-matter pool is (0–1): optional puffs (missile trails) thin out as it fills, so they never crowd out longer smoke. */
   get load(): number {
     return this.norm.count / this.norm.cap;
   }
 
-  clear(): void {
-    this.ground.clear();
-    this.norm.clear();
-    this.add.clear();
-  }
 }
 
 export { TEX };

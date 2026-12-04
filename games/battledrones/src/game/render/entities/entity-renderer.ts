@@ -5,7 +5,7 @@ import { eliteUniform } from "../../three/materials";
 import { type P3, type View } from "../../three/view";
 import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
-import { type GoliathHost, type GoliathView } from "../goliath";
+import { type GoliathHost } from "../goliath";
 import type { GroundGfx } from "../../three/ground-gfx";
 import { FlashClock, JUICE } from "../../juice";
 
@@ -253,12 +253,6 @@ export class EntityRenderer {
     this.lovers = { ids, x, y };
   }
 
-  /** A Goliath's rendered rig, if it has one on show (or toppling): its rings and lift, for the overlay. */
-  goliath(id: number): GoliathView | null {
-    const v = this.views.get(id);
-    return v?.kind === "unit" ? v.goliath : null;
-  }
-
   /**
    * Every Goliath's rings on the ground (render/goliath.ts GoliathView.marks):
    * `selected` units get a bold threat ring, and `friendly` says whose they are.
@@ -423,12 +417,4 @@ export class EntityRenderer {
     this.v.terrain.thinCanopy(pts, n, 1 / Math.tan(rig.pitchFor(rig.zoom)), dtMs);
   }
 
-  destroy(): void {
-    this.v.scene.remove(this.group);
-    for (const v of this.views.values()) this.departures.release(v);
-    this.departures.clear();
-    this.views.clear();
-    if (this.fx.squads) this.fx.squads = null;
-    this.fx.shellFrom = null;
-  }
 }

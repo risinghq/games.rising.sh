@@ -82,11 +82,4 @@ export class Tweens {
     this.list = live.concat(this.list);
   }
 
-  get size(): number {
-    return this.list.length;
-  }
-
-  clear(): void {
-    this.list = [];
-  }
 }

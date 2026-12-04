@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 /**
  * The feed of a sound duel (SOUND-DUEL.md "MatchFeed and GameScene"): the
  * MatchFeed GameScene plays a duel through. It builds the world both phones

@@ -90,13 +90,6 @@ export class Music {
     this.sync();
   }
 
-  setHidden(hidden: boolean): void {
-    this.hidden = hidden;
-    if (!this.running || this.manual) return;
-    if (hidden) this.clearTimer();
-    else this.startTimer();
-  }
-
   /** Play the menu or battle score for a biome (switches on the next bar line). */
   play(mode: "menu" | "battle", biome: Biome): void {
     this.mode = mode;
@@ -163,31 +156,6 @@ export class Music {
       this.bumpUntil = this.e.ctx.currentTime + 8;
     }
     this.sting(kind);
-  }
-
-  /** Debug/test view of the live state. */
-  get state(): {
-    running: boolean;
-    mode: string;
-    biome: Biome;
-    bpm: number;
-    step: number;
-    intensity: number;
-    gates: Record<MusicLayer, boolean>;
-    voices: number;
-    noise: number;
-  } {
-    return {
-      running: this.running,
-      mode: this.mode,
-      biome: this.composer.flavour.biome,
-      bpm: this.composer.bpm,
-      step: this.composer.step,
-      intensity: this.effectiveIntensity(),
-      gates: { ...this.composer.gates },
-      voices: (this.rig?.voices.live ?? 0) + (this.rig?.g.ambience.live ?? 0),
-      noise: this.rig?.voices.liveNoise ?? 0
-    };
   }
 
   // ------------------------------------------------------------ control ---

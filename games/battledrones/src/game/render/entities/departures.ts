@@ -69,13 +69,6 @@ export class Departures {
     }
   }
 
-  clear(): void {
-    for (const l of this.leaving) l.rig.dispose();
-    for (const g of this.toppling) g.dispose();
-    this.leaving = [];
-    this.toppling = [];
-  }
-
   /** A squad left the field: aboard a Condor (its robots hop up into the bay), or wiped out (the last fall). */
   private leave(id: number, v: UnitView): void {
     const rig = v.squad!;

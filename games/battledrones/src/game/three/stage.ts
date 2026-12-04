@@ -334,10 +334,4 @@ export class Stage {
     el.style.opacity = "0";
   }
 
-  destroy(): void {
-    this.renderer.dispose();
-    this.renderer.domElement.remove();
-    this.screen.destroy();
-    this.flashEl.remove();
-  }
 }

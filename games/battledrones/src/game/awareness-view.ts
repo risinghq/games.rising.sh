@@ -368,11 +368,6 @@ export class Awareness {
     return out;
   }
 
-  /** Hotspots right now (debug/tests). */
-  get hotspots(): readonly Hotspot[] {
-    return this.spots;
-  }
-
   destroy(): void {
     this.offPointer();
     sfx.setTempo(1);
