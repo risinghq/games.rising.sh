@@ -4,7 +4,7 @@
 import { DEG, IS_TOUCH } from '../core/shared.js';
 import { camera, renderer } from '../world/scene.js';
 import { PUni } from '../systems/particles.js';
-import { READY } from './boot.js';
+import { READY } from './ready.js';
 
 interface EditorFps {
   ms: number;

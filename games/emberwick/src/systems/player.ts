@@ -5,7 +5,8 @@ import { CoreGroundHit, groundAt, pushOut } from '../core/terrain/ground.js';
 import { moveChar } from '../core/terrain/movement.js';
 import { UG } from '../under/state.js';
 import { player } from '../chars/population/placement.js';
-import { ActorPv, ActorTrailPt } from './particles.js';
+import { ActorPv } from './particles.js';
+import { trailPush } from './trail.js';
 import { CUT } from './cutaway.js';
 import { CAM } from './camera.js';
 import { INPUT, KEYS, marker } from './input/state.js';
@@ -18,20 +19,6 @@ import { COMBAT } from '../combat/enemy-core/state_stats.js';
 import { AUDIO } from '../audio/audio.js';
 import { EDITOR } from '../editor/api.js';
 
-export const TRAIL: ActorTrailPt[] = [];
-export function trailPush(x: number, y: number, z: number) {
-  const last = TRAIL[TRAIL.length - 1];
-  if (last) { const d = Math.hypot(x - last.x, z - last.z, (y - last.y) * 0.6); if (d < 0.22) return; TRAIL.push({ x, y, z, d: last.d + d }); }
-  else TRAIL.push({ x, y, z, d: 0 });
-  if (TRAIL.length > 260) TRAIL.splice(0, TRAIL.length - 260);
-}
-export function trailAt(dist: number) {
-  for (let i = TRAIL.length - 1; i > 0; i--) {
-    const a = TRAIL[i - 1], b = TRAIL[i];
-    if (a.d <= dist) { const t = (dist - a.d) / Math.max(1e-5, b.d - a.d); return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) }; }
-  }
-  return TRAIL[0];
-}
 export const PV: ActorPv = { vx: 0, vz: 0, stuck: 0, side: 1, sideT: 0, dashT: 0, dashDir: [0, 0], dashCd: 0, iframes: 0, stepD: 0 };
 const _fa = { x: 0, z: 0 }, _fg: CoreGroundHit = { h: 0, blocked: false, water: false, surf: null, under: false };
 function freeAhead(dx: number, dz: number, dist: number) {

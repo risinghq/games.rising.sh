@@ -57,4 +57,6 @@ export function updateCutaway(dt: number) {
   // screen-space occlusion circle around the player (outdoor trees, roofs, other buildings)
   CUT.occK = dampf(CUT.occK, CUT.occ ? 1 : 0, 6, dt);
   SU.uOccOn.value = CAM.intro || EDITOR.active ? 0 : CUT.occK;
+  // the camera tilts in while the player is inside a building or underground
+  CAM.inK = dampf(CAM.inK, (CUT.b && CUT.enabled) || UG.zone ? 1 : 0, 3, dt);
 }

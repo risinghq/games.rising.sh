@@ -5,7 +5,6 @@ import { G } from '../../state.js';
 import { RulesEnemy, RulesEnemyOptions } from './types.js';
 import { COMBAT, ENEMY } from './state_stats.js';
 import { makeGloamMesh } from './gloam_mesh.js';
-import { bossDefeated } from '../boss-fight.js';
 import { AUDIO } from '../../audio/audio.js';
 
 const ENEMY_SPAWN_ATTACK_DELAY = [0.3, 1] as const;
@@ -19,13 +18,6 @@ const ENEMY_SPARK_COLORS = [0xb08aff, 0x7a52d8, 0xe0d0ff];
 
 const ENEMY_FLAME_BONUS_SHADE = 1;
 const ENEMY_FLAME_BONUS_GLOAMLING = 0.5;
-
-const ENEMY_STAGGER_SECONDS = 0.6;
-const ENEMY_AREA_HIT_FLASH = 0.25;
-const ENEMY_HIT_FLASH = 0.2;
-const BOSS_SHRUG_SECONDS = 0.6;
-const BOSS_SHRUG_RANGE = 2.5;
-const BOSS_AREA_HIT_REACH = 2.6;
 
 export function spawnEnemy(type: string, x: number, z: number, o: RulesEnemyOptions = {}): RulesEnemy {
   const T = ENEMY[type]!;
@@ -119,43 +111,4 @@ export function killEnemy(e: RulesEnemy, quiet = false): void {
     const bonus = e.type === "shade" ? ENEMY_FLAME_BONUS_SHADE : ENEMY_FLAME_BONUS_GLOAMLING;
     G.flame = Math.min(G.flameMax, G.flame + bonus);
   }
-}
-
-function finishIfDead(e: RulesEnemy): void {
-  if (e.hp > 0) return;
-  if (e.boss) bossDefeated(e);
-  else killEnemy(e);
-}
-
-export function hurtEnemiesAround(x: number, z: number, r: number, dmg: number, kb: number): number {
-  let hitCount = 0;
-  for (const e of COMBAT.enemies) {
-    const untouchable = !e.alive || (e.boss && !e.vulnerable);
-    if (untouchable) {
-      if (e.boss && Math.hypot(e.x - x, e.z - z) < r + BOSS_SHRUG_RANGE)
-        e.bossShrugT = BOSS_SHRUG_SECONDS;
-      continue;
-    }
-    const dx = e.x - x;
-    const dz = e.z - z;
-    const d = Math.hypot(dx, dz);
-    if (d > r + (e.boss ? BOSS_AREA_HIT_REACH : 0)) continue;
-    e.hp -= dmg;
-    e.hitT = ENEMY_AREA_HIT_FLASH;
-    hitCount++;
-    if (!e.boss) {
-      e.stag = ENEMY_STAGGER_SECONDS;
-      e.vx = (dx / (d || 1)) * kb;
-      e.vz = (dz / (d || 1)) * kb;
-    }
-    finishIfDead(e);
-  }
-  return hitCount;
-}
-
-export function hurtEnemy(e: RulesEnemy, dmg: number): void {
-  if (!e.alive || (e.boss && !e.vulnerable)) return;
-  e.hp -= dmg;
-  e.hitT = ENEMY_HIT_FLASH;
-  finishIfDead(e);
 }

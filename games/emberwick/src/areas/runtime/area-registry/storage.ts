@@ -1,6 +1,5 @@
 // ---- area registry: saving and loading ------------------------------------------------------------------------------------------
 import { AREA_KEY, EditorArea, EditorSavedData, parseEditorSavedData } from '../../types.js';
-import { AREAS } from './registry.js';
 import { EDITOR } from '../../../editor/api.js';
 
 const AREA_STORAGE_VERSION = 1;
@@ -18,20 +17,27 @@ export function readSavedAreas(): EditorSavedData | null {
   }
 }
 
-function serializeAreas(): string {
+export interface SavableAreas {
+  next: number;
+  cur: string | null;
+  list: EditorArea[];
+  saveErr: unknown;
+}
+
+function serializeAreas(areas: SavableAreas): string {
   return JSON.stringify({
     v: AREA_STORAGE_VERSION,
-    next: AREAS.next,
-    cur: EDITOR.currentAreaId ?? AREAS.cur,
-    areas: AREAS.list.map((area) => ({ id: area.id, text: area.text })),
+    next: areas.next,
+    cur: EDITOR.currentAreaId ?? areas.cur,
+    areas: areas.list.map((area) => ({ id: area.id, text: area.text })),
   });
 }
 
-export function writeAreasNow() {
+export function writeAreasNow(areas: SavableAreas) {
   try {
-    localStorage.setItem(AREA_KEY, serializeAreas());
+    localStorage.setItem(AREA_KEY, serializeAreas(areas));
   } catch (error: unknown) {
     // Storage is full or private: the editor says so.
-    AREAS.saveErr = error;
+    areas.saveErr = error;
   }
 }
