@@ -1064,7 +1064,8 @@ describe("the worklet's import graph", () => {
         else if (seg !== ".") parts.push(seg);
       }
       const path = parts.join("/");
-      return path.endsWith(".ts") ? path : `${path}.ts`;
+      if (path.endsWith(".ts")) return path;
+      return `${path}.ts` in sources ? `${path}.ts` : `${path}/index.ts`;
     };
     // value imports and re-exports only: `import type` and `export type` are erased
     const imports = /^\s*(?:import|export)\s+(type\s+)?(?:[^;]*?\s+from\s+)?"([^"]+)"/gm;
