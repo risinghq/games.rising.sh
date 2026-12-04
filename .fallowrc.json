@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "entry": [
+    "games/*/tools/**/*.{ts,mjs}",
+    "games/*/src/**/*.test.ts",
+    "games/*/tests/**/*.ts",
+    "apps/index/tests/**/*.ts",
+    "packages/*/tests/**/*.ts",
+    "tools/*.ts",
+    "apps/index/src/style.css"
+  ],
+  "ignoreDependencies": ["wrangler"],
+  "ignorePatterns": ["**/*.d.ts", "**/dist/**", "**/public/**"],
+  "rules": {
+    "unused-exports": "warn",
+    "unused-types": "warn",
+    "unused-files": "warn",
+    "unused-class-members": "warn",
+    "duplicate-exports": "warn",
+    "duplicate-export-aliases": "warn",
+    "circular-dependencies": "warn"
+  },
+  "boundaries": {
+    "zones": [
+      {
+        "name": "kit",
+        "patterns": ["packages/**"]
+      },
+      {
+        "name": "battledrones",
+        "patterns": ["games/battledrones/**"]
+      },
+      {
+        "name": "chroma",
+        "patterns": ["games/chroma/**"]
+      },
+      {
+        "name": "emberwick",
+        "patterns": ["games/emberwick/**"]
+      },
+      {
+        "name": "pumpkin-farmer",
+        "patterns": ["games/pumpkin-farmer/**"]
+      },
+      {
+        "name": "tree-appreciator",
+        "patterns": ["games/tree-appreciator/**"]
+      },
+      {
+        "name": "index",
+        "patterns": ["apps/index/**"]
+      }
+    ],
+    "rules": [
+      {
+        "from": "battledrones",
+        "allow": ["kit"]
+      },
+      {
+        "from": "chroma",
+        "allow": ["kit"]
+      },
+      {
+        "from": "emberwick",
+        "allow": ["kit"]
+      },
+      {
+        "from": "pumpkin-farmer",
+        "allow": ["kit"]
+      },
+      {
+        "from": "tree-appreciator",
+        "allow": ["kit"]
+      },
+      {
+        "from": "index",
+        "allow": ["kit"]
+      },
+      {
+        "from": "kit",
+        "allow": []
+      }
+    ]
+  }
+}

@@ -18,9 +18,11 @@
     "check:ci": "bun run lint && bun test ./tools && bun run --filter '!battledrones' check && bun run --filter battledrones typecheck",
     "gate": "bun run --filter '*' gate",
     "deploy": "bun tools/deploy.ts",
-    "serve": "bun tools/serve.ts"
+    "serve": "bun tools/serve.ts",
+    "fallow": "fallow dead-code && fallow architecture"
   },
   "devDependencies": {
+    "fallow": "^3.53.0",
     "oxfmt": "^0.75.0",
     "wrangler": "^4.155.0"
   }
