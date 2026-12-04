@@ -24,7 +24,7 @@ import './almanac.js';
 import './patch/index.js';
 import './giant/index.js';
 import './season.js';
-import './weighoff.js';
+import './weighoff/index.js';
 import './winter.js';
 // the growing-year tracks' UIs (plan §6.0; stubs from the foundation until each track lands)
 import './mischief.js';
