@@ -199,120 +199,21 @@
  * share a turn: they land a tick or more apart, and a hooking Goliath named in
  * an earlier piece than its Condors still waits for them.
  */
-import { composeTick } from "../game/local-side";
-import type { OutFrame } from "../link/transport";
-import type { Command, Faction } from "../sim/types";
-import { BitReader, BitWriter, CodecError, canonicalize, commandBits, decodeCommands, encodeCommand, seBits, ueBits, type MapSize } from "./codec";
+import { composeTick } from "../../game/local-side";
+import type { OutFrame } from "../../link/transport";
+import type { Command, Faction } from "../../sim/types";
+import { BitReader, BitWriter, CodecError, canonicalize, commandBits, decodeCommands, encodeCommand, seBits, ueBits, type MapSize } from "../codec";
 import { OrderQueue } from "./order-queue";
+import { OrderStats } from "./order-stats";
+import { Outcome } from "./outcome";
+import { Pacing, ROBUST_PERIOD, segmentsFor } from "./pacing";
+import { HashTrail } from "./trail";
+import type { Decision, DesyncReason, LockstepOptions, LockstepStatus } from "./types";
 import {
-  CHECKPOINTS_KEPT, CHECKPOINT_BITS, CHECKPOINT_EVERY, END_REPORT_BITS, FIXED_BITS, HEADER_MAX, SPAN_MAX, TURN_COMMANDS_MAX, TRAIL_START,
-  foldTrail, headerBounds, minCapacity, readGameFrame, unwrap16, AHEAD_MAX, END_CHECK_MS, END_CODES,
+  CHECKPOINT_BITS, CHECKPOINT_EVERY, END_CODES, END_REPORT_BITS, FIXED_BITS, HEADER_MAX, SPAN_MAX, TURN_COMMANDS_MAX,
+  headerBounds, minCapacity, readGameFrame, AHEAD_MAX,
   type EndState, type GameFrame
-} from "./lockstep-wire";
-
-export * from "./lockstep-wire";
-
-/**
- * Segments of unacknowledged turns at most (SOUND-DUEL.md "K"): rotation adds
- * up to K − 1 packets to the time the newest turn waits for the air. This is
- * the cap; the slack gate (see the header) decides how many it can afford.
- */
-export const segmentsFor = (delay: number): number => Math.max(1, Math.min(4, delay - 2));
-/** The slack gate looks at the lowest slack the peer reported in this many of its newest frames. */
-export const SLACK_FRAMES = 16;
-/** Ticks of slack the gate keeps in hand beyond the rotation it allows. */
-const SLACK_SPARE = 1;
-/** Until setPacketMs, the packet period is the shortest gap between the arrivals of this many newest game frames. */
-const ARRIVALS_KEPT = 8;
-/** The packet period starving() assumes before setPacketMs or the peer's arrivals give one (robust mode's, the longer). */
-const ROBUST_PERIOD = 200;
-/** Frame lists remembered for slot() (a few a tick, a packet's worth or so; more only while nothing reports slots). */
-const HANDED_KEPT = 32;
-
-/** The end check, once this phone's world is decided: "pending" until the peer's end report arrives (or before the end). */
-export type EndCheck = "pending" | "ok" | "mismatch" | "unverified";
-
-export interface Decision {
-  winner: Faction | "draw";
-  resigned?: Faction | null;
-}
-
-export interface LockstepOptions {
-  /** The side this phone commands. */
-  local: Faction;
-  /** Input delay D in ticks, 3–8, fixed for the match. */
-  delay: number;
-  mapWidth: number;
-  mapHeight: number;
-  /** Payload bits per packet (LinkTransport.capacity()). */
-  capacity: number;
-  /** parseInt(worldHash(setup world), 16): folded into the trail before tick 0. */
-  setupHash: number;
-  /** Monotonic milliseconds (the link's clock). */
-  now: () => number;
-  /** K, the segments (frames in the rotation) the window rule allows at most; default segmentsFor(delay). 1: one frame, plain latest state. */
-  segmentsMax?: number;
-}
-
-export interface LockstepStatus {
-  /** The tick this phone steps next. */
-  tick: number;
-  delay: number;
-  /** The last commandsFor() stalled waiting for a peer turn. */
-  stalled: boolean;
-  /** Time spent stalled so far. */
-  stallMs: number;
-  /** ackThrough − tick: the peer turns held beyond the one about to be stepped. */
-  slack: number;
-  /** The peer's slack from its newest frame (ack + tickLag); null before one arrives. */
-  peerSlack: number | null;
-  paused: boolean;
-  peerPaused: boolean;
-  /** The newest packet from the peer was a lobby frame: it is still loading. */
-  peerInLobby: boolean;
-  end: EndState;
-  peerEnd: EndState;
-  /** Commands drained but not sealed yet (they wait for acks to shrink the window). */
-  queued: number;
-  /** Ticks the oldest of them (or the order it replaced) has waited: the HUD shows "Orders queued" past 20 (2 s). */
-  queuedTicks: number;
-  newestSealed: number;
-  /** The peer turns this phone holds, contiguous. */
-  ackThrough: number;
-  /** This phone's turns the peer holds. */
-  peerAck: number;
-  /** When a new peer turn last arrived (the stall overlays count from it), on the injected clock. */
-  lastNewTurnAt: number;
-  /** When the peer's frames last stopped saying paused (−Infinity: never): it owed no turn before (the session's waiting.ms). */
-  peerResumedAt: number;
-  desync: boolean;
-  /** How the desync was found: a checkpoint, the end check, the peer's word (end = 2), or leave("desync"). */
-  desyncReason: "checkpoint" | "end" | "peer" | "local" | null;
-  endCheck: EndCheck;
-  /** This phone's decided world: the tick it was decided on, and how. */
-  decided: (Decision & { tick: number }) | null;
-  /** The peer's receive quality of this phone (0–7), from its newest frame. */
-  peerRxq: number | null;
-  framesIn: number;
-  /** Game frames rejected (codec errors, bounds). */
-  framesBad: number;
-  /** Mean ticks from an order being drained (or the queued one it replaced) to the turn it was sealed in; null before any. */
-  orderDelay: number | null;
-  /**
-   * What a player feels of it: real time (the link's clock) from each command
-   * being drained (the tick after its tap; for one that replaced queued
-   * orders, the oldest of theirs, as orderDelay counts) to this phone stepping
-   * the turn it was sealed in, so the queue's wait and every stall on the way
-   * count. This phone's own pause doesn't (a player doesn't feel the pause
-   * menu as a slow order), as stallMs leaves it out; a friend's pause stalls
-   * this phone, and counts in both. Each piece of a split order counts once.
-   * Mean and worst (ms); null before any. (A tap made during a stall waits in
-   * the Controller until the stall ends, unseen here.)
-   */
-  orderWait: { meanMs: number; worstMs: number } | null;
-  /** Frames in the rotation: the segments with unacknowledged turns (1 when there are none). */
-  segments: number;
-}
+} from "./wire";
 
 interface Sealed {
   /** The decoded form: what both phones step. */
@@ -347,7 +248,10 @@ export class Lockstep {
   private newestSealed: number;
   private ackThrough: number;
   private peerAck: number;
-  private trailValue: number;
+  private readonly hashTrail: HashTrail;
+  private readonly outcome: Outcome;
+  private readonly stats: OrderStats;
+  private readonly pacing = new Pacing();
   /** Own sealed turns (turns 0 … D−1 are empty and never stored). */
   private readonly mine = new Map<number, Sealed>();
   /** Everything below this has been pruned from `mine`. */
@@ -367,44 +271,13 @@ export class Lockstep {
 
   private paused = false;
   private rxq = 0;
-  private endState: EndState = "playing";
-  private decision: (Decision & { tick: number; trail: number }) | null = null;
-  private decidedAt = 0;
-  private endCheck: EndCheck = "pending";
-  private desyncReason: LockstepStatus["desyncReason"] = null;
-
-  /** This phone's newest checkpoints: (tick, trail). */
-  private readonly checkpoints: { tick: number; trail: number }[] = [];
-  /** Peer checkpoints for ticks not stepped here yet: tick → trail's low 16 bits. */
-  private readonly peerPending = new Map<number, number>();
-  /** Every checkpoint both ways, for "Copy debug info". */
-  private readonly ownTrail: [number, number][] = [];
-  private readonly peerTrail: [number, number][] = [];
-
   private peerFrame: { paused: boolean; rxq: number; slack: number } | null = null;
-  /**
-   * The slack each frame list frames() handed out reported (ack + tickLag as
-   * written), and when, back to the one the newest packet carried; and that
-   * packet's (null before slot() says one went out): what speed() compares.
-   */
-  private readonly handed: { at: number; slack: number }[] = [];
-  private airSlack: number | null = null;
-  /** The peer's slack from its newest frames (the slack gate), and when they arrived (the packet period until setPacketMs). */
-  private readonly slacks: number[] = [];
-  private readonly arrivals: number[] = [];
-  /** This phone's own transmit period (setPacketMs); null: not given yet. */
-  private packetMs: number | null = null;
   /** The peer's newest frame said it was stalled on this phone's turn peerAck + 1 (its slack below 0, and not paused). */
   private peerStalled = false;
-  /** When peerAck last moved, and when this phone last had more than one segment open, on the link's clock. */
+  /** When peerAck last moved, on the link's clock. */
   private peerAckAt: number;
-  private rotatedAt = -Infinity;
-  /** The peer stalled during a rotation or just after one: no new segment is started for the rest of the match. */
-  private rotationOff = false;
   /** The list holds the oldest segment's frame alone: the peer starves for it (starving()). */
   private focused = false;
-  private peerEnd: EndState = "playing";
-  private peerEndReport: { tick: number; trail16: number } | null = null;
   private peerInLobby = false;
 
   private stalled = false;
@@ -414,16 +287,6 @@ export class Lockstep {
   private peerResumedAt = -Infinity;
   private framesIn = 0;
   private framesBad = 0;
-  private delaySum = 0;
-  private delayCount = 0;
-  /** The order wait: when each tick a queued command counts from drained (playClock()), and the waits of the commands stepped. */
-  private readonly drainedAt = new Map<number, number>();
-  private waitSum = 0;
-  private waitCount = 0;
-  private waitWorst = 0;
-  /** This phone's pauses so far (ms, the link's clock), and when the one in force began: playClock() leaves them out. */
-  private pausedMs = 0;
-  private pausedAt = 0;
   private readonly stepped: [number, Faction, Command[]][] = [];
 
   private dirty = true;
@@ -448,7 +311,9 @@ export class Lockstep {
     // both phones hold turns 0 … D−1 (empty) from the start
     this.newestSealed = this.ackThrough = this.peerAck = D - 1;
     this.segs = [D - 1];
-    this.trailValue = foldTrail(TRAIL_START, o.setupHash >>> 0);
+    this.hashTrail = new HashTrail(o.setupHash);
+    this.outcome = new Outcome(o.now);
+    this.stats = new OrderStats(o.now);
     this.lastNewTurnAt = this.peerAckAt = o.now();
   }
 
@@ -474,7 +339,7 @@ export class Lockstep {
         this.stallStart = this.now();
       }
       // (stalled here, the peer is behind: the slack it reports meanwhile is more than it will keep)
-      this.restartSlack();
+      this.pacing.restart();
       return null;
     }
     this.endStall();
@@ -485,41 +350,35 @@ export class Lockstep {
   /** After stepping `tick` with commandsFor's commands: fold the world hash into the trail; `decided` if the world now has a winner. */
   afterStep(tick: number, worldHash32: number, decided: Decision | null): void {
     if (tick !== this.tick) throw new Error(`lockstep is at tick ${this.tick}, not ${tick}`);
-    this.trailValue = foldTrail(this.trailValue, worldHash32 >>> 0);
+    const step = this.hashTrail.step(tick, worldHash32);
     const sealed = this.mine.get(tick);
-    if (sealed?.drainedAt) {
-      const now = this.playClock();
-      for (const at of sealed.drainedAt) {
-        const wait = Math.max(0, now - at);
-        this.waitSum += wait;
-        this.waitCount++;
-        this.waitWorst = Math.max(this.waitWorst, wait);
-      }
-    }
+    if (sealed?.drainedAt) this.stats.stepped(sealed.drainedAt);
     const mine = sealed?.cmds ?? [];
     const theirs = this.theirs.get(tick) ?? [];
     for (const [side, cmds] of this.local === "blue" ? ([["blue", mine], ["red", theirs]] as const) : ([["blue", theirs], ["red", mine]] as const))
       if (cmds.length) this.stepped.push([tick, side, cmds]);
     this.theirs.delete(tick);
     this.tick = tick + 1;
-    if (tick % CHECKPOINT_EVERY === 0) {
-      this.checkpoints.push({ tick, trail: this.trailValue });
-      if (this.checkpoints.length > CHECKPOINTS_KEPT) this.checkpoints.shift();
-      this.ownTrail.push([tick, this.trailValue]);
-      const theirsAt = this.peerPending.get(tick);
-      for (const t of [...this.peerPending.keys()]) if (t <= tick) this.peerPending.delete(t);
-      if (theirsAt !== undefined) this.compare(this.trailValue, theirsAt);
-      this.dirty = true;
-    }
-    if (decided && this.endState === "playing") {
-      this.decision = { winner: decided.winner, resigned: decided.resigned ?? null, tick, trail: this.trailValue };
-      this.decidedAt = this.now();
-      this.endState = "decided";
+    if (step.checkpoint) this.dirty = true;
+    if (step.mismatch) this.markDesync("checkpoint");
+    if (decided && this.outcome.decide(decided, tick, this.hashTrail.current())) {
       this.endStall();
       this.dirty = true;
     }
     this.prune();
-    this.checkEnd();
+    this.verifyEnd();
+  }
+
+  private markDesync(reason: DesyncReason): void {
+    if (!this.outcome.desync(reason)) return;
+    this.endStall();
+    this.dirty = true;
+  }
+
+  private verifyEnd(): void {
+    if (!this.outcome.verify(this.tick)) return;
+    this.endStall();
+    this.dirty = true;
   }
 
   /**
@@ -529,8 +388,7 @@ export class Lockstep {
    */
   private seal(T: number, drained: readonly Command[]): void {
     const ctx = { local: this.local, width: this.map.width, height: this.map.height };
-    // (the order wait counts from here: enqueue stamps what it queues with this tick)
-    if (drained.length) this.drainedAt.set(this.tick, this.playClock());
+    if (drained.length) this.stats.drained(this.tick);
     for (const c of drained) this.queue.add(canonicalize(c, ctx), this.tick);
     this.trim();
     // the newest segment's frame as it stands: from its oldest unacknowledged turn (T when it has none) to T − 1
@@ -561,7 +419,7 @@ export class Lockstep {
       return this.boundBits(this.spanBound, turn, turn && 1 + ueBits(count - 1) + bits) <= this.capacity ? "starts" : null;
     };
     // (a new segment adds a packet to the rotation: the slack gate says how many the peer can afford)
-    const afford = open ? this.affordable() : 1;
+    const afford = open ? this.pacing.affordable(this.segmentsMax) : 1;
     const wr = new BitWriter();
     let prev: readonly number[] | null = null;
     let count = 0;
@@ -574,15 +432,11 @@ export class Lockstep {
       const where = place(count + 1, turnBits);
       if (!where || (where === "joins" ? Math.max(open, 1) > this.segmentsMax : open + 1 > afford)) break;
       prev = encodeCommand(wr, q.command, this.map, prev);
-      this.delaySum += T - q.at;
-      this.delayCount++;
-      drainedAt.push(this.drainedAt.get(q.at) ?? this.playClock());
+      drainedAt.push(this.stats.sealed(T, q.at));
       this.queue.shift();
       count++;
     }
-    // (the drain times no queued command counts from any more: ticks go in ascending)
-    const oldest = this.queue.oldestAt(Infinity);
-    for (const t of this.drainedAt.keys()) if (t < oldest) this.drainedAt.delete(t);
+    this.stats.forgetBefore(this.queue.oldestAt(Infinity));
     const bits = wr.bytes();
     // the decoded form, as the peer will read it: both phones step exactly this
     const cmds = count ? decodeCommands(new BitReader(bits, wr.nbits), count, this.map, this.local) : [];
@@ -602,56 +456,6 @@ export class Lockstep {
    */
   private boundBits(span: number, nonEmpty: number, body: number): number {
     return FIXED_BITS + ueBits(span) + this.lag.bits + this.ackBound.bits + ueBits(nonEmpty) + body + CHECKPOINT_BITS;
-  }
-
-  /**
-   * The slack gate: how many segments the rotation can afford now, at most K.
-   * The newest turns ride the newest segment, which goes out once a rotation,
-   * so each segment beyond the first can hold them back a packet longer. The
-   * peer's slack (the turns of this phone's it holds beyond the tick it is
-   * on) is how early they arrive, so another segment is affordable while the
-   * lowest slack it reported in its last SLACK_FRAMES frames covers one more
-   * packet per extra segment, with SLACK_SPARE ticks to spare, at this
-   * phone's own packet period (period()); none yet: one segment.
-   *
-   * Only a full window counts (restartSlack says when it starts over): the
-   * peer's slack runs high while it is behind this phone, which it is at the
-   * start of the match (both hold turns 0 … D − 1), while either phone is
-   * paused or this one is stalled, and for seconds after, while the speed
-   * trim lets it catch up. Read off a few such frames the gate opened to K
-   * and the peer then stalled behind the rotation: in robust mode at 500 ms
-   * and D = 7, 256 and 48 ms against K = 1's 48 and 0.
-   */
-  private affordable(): number {
-    const P = this.period();
-    if (this.rotationOff || this.slacks.length < SLACK_FRAMES || P === null) return 1;
-    const slack = Math.min(...this.slacks);
-    return Math.max(1, Math.min(this.segmentsMax, 1 + Math.floor(((slack - SLACK_SPARE) * 100) / P)));
-  }
-
-  /**
-   * The packet period of this phone's rotation: its own transmit period, as
-   * setPacketMs gave it. Before that, the shortest gap between the peer's
-   * newest arrivals (null before two), which is the same while both phones
-   * run the mode the pairing started them in, and no longer once either
-   * adapts its own: a phone sending robust to a fast peer would read 100 ms,
-   * open twice the extra segments its slack affords and send the oldest
-   * segment alone before its rotation could have brought it, and one sending
-   * fast to a robust peer would read 200 ms and open half of them.
-   */
-  private period(): number | null {
-    if (this.packetMs !== null) return this.packetMs;
-    let gap = Infinity;
-    for (let i = 1; i < this.arrivals.length; i++) {
-      const d = this.arrivals[i]! - this.arrivals[i - 1]!;
-      if (d > 0) gap = Math.min(gap, d);
-    }
-    return gap === Infinity ? null : gap;
-  }
-
-  /** Start the slack gate's window over: the peer's slack heard so far no longer says what it will have. */
-  private restartSlack(): void {
-    this.slacks.length = 0;
   }
 
   /** Segments with turns the peer doesn't hold (at least 1: the frames always describe newestSealed). */
@@ -693,8 +497,7 @@ export class Lockstep {
       this.current = { frames: this.build(), version: ++this.version };
       // (every segment's frame says the same slack: tickLag and ack of its `to` add up to ackThrough − tick)
       const to = this.newestSealed;
-      this.handed.push({ at: this.now(), slack: this.lagOf(to) + this.ackOf(to) });
-      if (this.handed.length > HANDED_KEPT) this.handed.shift();
+      this.pacing.handedOut(this.now(), this.lagOf(to) + this.ackOf(to));
     }
     return this.current;
   }
@@ -705,13 +508,7 @@ export class Lockstep {
    * the slack they said with the peer's (see the header).
    */
   slot(at: number): void {
-    const h = this.handed;
-    let i = -1;
-    while (i + 1 < h.length && h[i + 1]!.at < at) i++;
-    if (i < 0) return;
-    this.airSlack = h[i]!.slack;
-    // (the older lists can't go out again)
-    h.splice(0, i);
+    this.pacing.slot(at);
   }
 
   /**
@@ -721,7 +518,7 @@ export class Lockstep {
    */
   private described(u: number): Sealed | undefined {
     const s = this.mine.get(u);
-    return s?.cmds.length && !(this.decision && u > this.decision.tick) ? s : undefined;
+    return s?.cmds.length && !(this.outcome.decision && u > this.outcome.decision.tick) ? s : undefined;
   }
 
   /** tickLag and ack as a frame ending at `to` writes them: clamped to their bounds (see the header). */
@@ -778,13 +575,13 @@ export class Lockstep {
   private starving(): boolean {
     const open = this.peerStalled ? this.openSegments() : 1;
     if (open < 2) return false;
-    return this.now() - this.peerAckAt >= (open + 1) * (this.period() ?? ROBUST_PERIOD) + 2 * this.delay * 100;
+    return this.now() - this.peerAckAt >= (open + 1) * (this.pacing.period() ?? ROBUST_PERIOD) + 2 * this.delay * 100;
   }
 
   /** One segment's frame, from … to. Only the newest carries the end report. */
   private frame(from: number, to: number, newest: boolean): { bits: Uint8Array; nbits: number } {
-    const cp = this.checkpoints[this.checkpoints.length - 1] ?? null;
-    let end: EndState = this.endState === "decided" && !newest ? "playing" : this.endState;
+    const cp = this.hashTrail.latest();
+    let end: EndState = this.outcome.state === "decided" && !newest ? "playing" : this.outcome.state;
     let checkpoint = cp !== null;
     if (end === "decided") {
       // room for the report: the checkpoint goes first, then the newest turns (they go out once acks arrive);
@@ -830,15 +627,15 @@ export class Lockstep {
       wr.append(s.bits, s.nbits);
       last = u;
     }
-    const cp = this.checkpoints[this.checkpoints.length - 1];
+    const cp = this.hashTrail.latest();
     if (checkpoint && cp) {
       wr.bit(1);
       wr.bits((cp.tick / CHECKPOINT_EVERY) & 15, 4);
       wr.bits(cp.trail & 0xffff, 16);
     } else wr.bit(0);
     if (end === "decided") {
-      wr.bits(this.decision!.tick & 0xffff, 16);
-      wr.bits(this.decision!.trail & 0xffff, 16);
+      wr.bits(this.outcome.decision!.tick & 0xffff, 16);
+      wr.bits(this.outcome.decision!.trail & 0xffff, 16);
     }
     return { bits: wr.bytes(), nbits: wr.nbits };
   }
@@ -870,14 +667,7 @@ export class Lockstep {
     this.peerInLobby = false;
     if (this.peerFrame?.paused && !f.paused) this.peerResumedAt = at;
     this.peerFrame = { paused: f.paused, rxq: f.rxq, slack: f.ack + f.tickLag };
-    // (a paused peer's slack only grows until this phone stalls: it says nothing of what the peer keeps once it plays on)
-    if (f.paused) this.restartSlack();
-    else {
-      this.slacks.push(f.ack + f.tickLag);
-      if (this.slacks.length > SLACK_FRAMES) this.slacks.shift();
-    }
-    this.arrivals.push(at);
-    if (this.arrivals.length > ARRIVALS_KEPT) this.arrivals.shift();
+    this.pacing.hear(f.ack + f.tickLag, f.paused, at);
     // (the peer can't hold a turn this phone hasn't sealed: a bad value never skips one)
     const holds = Math.min(f.ack + f.to, this.newestSealed);
     if (holds > this.peerAck) {
@@ -885,23 +675,18 @@ export class Lockstep {
       this.peerAckAt = at;
       this.dirty = true;
     }
-    // (a stall in the peer during a rotation, or within 2D ticks of one, a turn's input delay and its trip, ends
-    // rotation for the match: the gate can't see loss coming, and in rotation a lost packet costs the newest turns a
-    // whole rotation; see the header. While this phone is paused the peer stalls for that.)
-    if (this.openSegments() > 1) this.rotatedAt = at;
+    // (while this phone is paused the peer stalls for that, which must not end rotation)
     this.peerStalled = !f.paused && f.ack + f.tickLag < 0;
-    if (this.peerStalled && !this.paused && at - this.rotatedAt <= 2 * this.delay * 100) this.rotationOff = true;
+    this.pacing.watchRotation(this.openSegments() > 1, this.peerStalled && !this.paused, at, this.delay);
     if (f.to > this.ackThrough && f.from <= this.ackThrough + AHEAD_MAX) this.take(f, at);
-    if (f.checkpoint) this.peerCheckpoint(f.checkpoint.idx, f.checkpoint.trail16);
+    if (f.checkpoint && this.hashTrail.hear(f.checkpoint.idx, f.checkpoint.trail16, this.tick)) this.markDesync("checkpoint");
     if (f.end === "left" || f.end === "desync") {
-      if (this.peerEnd !== "left" && this.peerEnd !== "desync") this.peerEnd = f.end;
-      if (f.end === "desync") this.desynced("peer");
+      this.outcome.peerEnded(f.end);
+      if (f.end === "desync") this.markDesync("peer");
       this.endStall();
     } else if (f.end === "decided") {
-      if (this.peerEnd === "playing") this.peerEnd = "decided";
-      if (!this.peerEndReport && f.endReport)
-        this.peerEndReport = { tick: unwrap16(f.endReport.tick16, this.tick), trail16: f.endReport.trail16 };
-      this.checkEnd();
+      this.outcome.peerDecided(f, this.tick);
+      this.verifyEnd();
     }
     return "game";
   }
@@ -928,63 +713,15 @@ export class Lockstep {
     this.dirty = true;
   }
 
-  private peerCheckpoint(idx: number, trail16: number): void {
-    // the checkpoint nearest this phone's own tick / 50 with that index
-    const base = this.tick / CHECKPOINT_EVERY;
-    const at = (idx + 16 * Math.round((base - idx) / 16)) * CHECKPOINT_EVERY;
-    if (at < 0) return;
-    const lastHeard = this.peerTrail[this.peerTrail.length - 1];
-    if (!lastHeard || lastHeard[0] !== at) this.peerTrail.push([at, trail16]);
-    if (at < this.tick) {
-      const own = this.checkpoints.find((c) => c.tick === at);
-      if (own) this.compare(own.trail, trail16);
-    } else this.peerPending.set(at, trail16);
-  }
-
-  private compare(trail: number, trail16: number): void {
-    if ((trail & 0xffff) !== trail16) this.desynced("checkpoint");
-  }
-
-  /** Compare the peer's end report with this phone's end, once both are in (or once this phone has stepped past it). */
-  private checkEnd(): void {
-    this.expire();
-    const r = this.peerEndReport;
-    if (!r || this.endCheck !== "pending" || this.endState === "left" || this.endState === "desync") return;
-    if (this.decision) {
-      const ok = r.tick === this.decision.tick && (this.decision.trail & 0xffff) === r.trail16;
-      this.endCheck = ok ? "ok" : "mismatch";
-      if (!ok) this.desynced("end");
-    } else if (r.tick < this.tick) {
-      // the peer was decided at a tick this phone stepped without a decision
-      this.endCheck = "mismatch";
-      this.desynced("end");
-    }
-  }
-
-  private expire(): void {
-    if (this.decision && this.endCheck === "pending" && this.now() - this.decidedAt >= END_CHECK_MS) this.endCheck = "unverified";
-  }
-
-  private desynced(reason: NonNullable<LockstepStatus["desyncReason"]>): void {
-    if (this.endState === "left" || this.endState === "desync") return;
-    this.endState = "desync";
-    this.desyncReason = reason;
-    // (a decided phone's report says so, rather than "Checking sync…" and then "Not verified")
-    if (this.decision && this.endCheck === "pending") this.endCheck = "mismatch";
-    this.endStall();
-    this.dirty = true;
-  }
-
   // ------------------------------------------------------------- control ---
 
   /** Pause is local: frames say so, nothing new is sealed, and the peer stalls within D ticks. */
   setPaused(paused: boolean): void {
     if (paused === this.paused) return;
     this.paused = paused;
-    if (paused) this.pausedAt = this.now();
-    else this.pausedMs += this.now() - this.pausedAt;
+    this.stats.setPaused(paused);
     this.endStall();
-    this.restartSlack();
+    this.pacing.restart();
     this.dirty = true;
   }
 
@@ -1012,17 +749,13 @@ export class Lockstep {
    * packets go out at the old period.
    */
   setPacketMs(ms: number): void {
-    if (!(ms > 0) || !Number.isFinite(ms)) throw new RangeError(`packet period ${ms} ms`);
-    if (ms === this.packetMs) return;
-    this.packetMs = ms;
-    this.restartSlack();
+    this.pacing.setPacketMs(ms);
   }
 
   /** Leave ("left") or abort ("desync"): frames say so from now on (the session keeps sending them for 2 s). */
   leave(reason: "left" | "desync"): void {
-    if (reason === "desync") return this.desynced("local");
-    if (this.endState === "left" || this.endState === "desync") return;
-    this.endState = "left";
+    if (reason === "desync") return this.markDesync("local");
+    if (!this.outcome.leave()) return;
     this.endStall();
     this.dirty = true;
   }
@@ -1035,18 +768,12 @@ export class Lockstep {
    */
   speed(): number {
     if (!this.peerFrame) return 1;
-    const slack = this.airSlack ?? this.ackThrough - this.tick;
-    return Math.max(0.9, Math.min(1.1, 1 + 0.02 * (slack - this.peerFrame.slack)));
+    return this.pacing.speed(this.ackThrough - this.tick, this.peerFrame.slack);
   }
 
   /** The match is over here: this phone's world is decided, it left or desynced, or the peer left or desynced. */
   over(): boolean {
-    return this.endState !== "playing" || this.peerEnd === "left" || this.peerEnd === "desync";
-  }
-
-  /** The link's clock with this phone's pauses taken out: what the order wait counts in. */
-  private playClock(): number {
-    return this.now() - this.pausedMs - (this.paused ? this.now() - this.pausedAt : 0);
+    return this.outcome.over();
   }
 
   private endStall(): void {
@@ -1058,7 +785,8 @@ export class Lockstep {
   // -------------------------------------------------------------- status ---
 
   status(): LockstepStatus {
-    this.expire();
+    this.outcome.expire();
+    const { outcome } = this;
     // (the oldest drain tick: pieces that took over replaced orders keep theirs, so it isn't always the front's)
     const oldest = this.queue.oldestAt(this.tick);
     return {
@@ -1071,8 +799,8 @@ export class Lockstep {
       paused: this.paused,
       peerPaused: this.peerFrame?.paused ?? false,
       peerInLobby: this.peerInLobby,
-      end: this.endState,
-      peerEnd: this.peerEnd,
+      end: outcome.state,
+      peerEnd: outcome.peerState,
       queued: this.queue.length,
       queuedTicks: this.tick - oldest,
       newestSealed: this.newestSealed,
@@ -1080,22 +808,22 @@ export class Lockstep {
       peerAck: this.peerAck,
       lastNewTurnAt: this.lastNewTurnAt,
       peerResumedAt: this.peerResumedAt,
-      desync: this.endState === "desync",
-      desyncReason: this.desyncReason,
-      endCheck: this.endCheck,
-      decided: this.decision && { winner: this.decision.winner, resigned: this.decision.resigned, tick: this.decision.tick },
+      desync: outcome.state === "desync",
+      desyncReason: outcome.desyncReason,
+      endCheck: outcome.check,
+      decided: outcome.decision && { winner: outcome.decision.winner, resigned: outcome.decision.resigned, tick: outcome.decision.tick },
       peerRxq: this.peerFrame?.rxq ?? null,
       framesIn: this.framesIn,
       framesBad: this.framesBad,
-      orderDelay: this.delayCount ? this.delaySum / this.delayCount : null,
-      orderWait: this.waitCount ? { meanMs: this.waitSum / this.waitCount, worstMs: this.waitWorst } : null,
+      orderDelay: this.stats.meanDelay(),
+      orderWait: this.stats.wait(),
       segments: this.openSegments()
     };
   }
 
   /** The trail after the last tick stepped. */
   trail(): number {
-    return this.trailValue;
+    return this.hashTrail.current();
   }
 
   /** The turns as stepped, for Save battle: [tick, side, decoded commands], non-empty only, blue's before red's on a tick. */
@@ -1105,13 +833,15 @@ export class Lockstep {
 
   /** For "Copy debug info": both trails' checkpoints (the peer's are its trails' low 16 bits) and the end. */
   debug(): { delay: number; tick: number; own: [number, number][]; peer: [number, number][]; end: { tick: number; trail: number } | null; peerEnd: { tick: number; trail16: number } | null } {
+    const { decision, peerReport } = this.outcome;
+    const { own, peer } = this.hashTrail.history();
     return {
       delay: this.delay,
       tick: this.tick,
-      own: this.ownTrail.slice(),
-      peer: this.peerTrail.slice(),
-      end: this.decision && { tick: this.decision.tick, trail: this.decision.trail },
-      peerEnd: this.peerEndReport
+      own,
+      peer,
+      end: decision && { tick: decision.tick, trail: decision.trail },
+      peerEnd: peerReport
     };
   }
 }

@@ -1,4 +1,4 @@
-import type { Command } from "../sim/types";
+import type { Command } from "../../sim/types";
 
 type CommandType = Command["type"];
 const MOVE_REPLACES: ReadonlySet<CommandType> = new Set(["move", "attackMove", "attack", "harvest", "stop"]);

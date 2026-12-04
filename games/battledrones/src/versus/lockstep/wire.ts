@@ -1,5 +1,5 @@
-import type { Command, Faction } from "../sim/types";
-import { BitReader, C_MAX, CodecError, decodeCommands, seBits, ueBits, type MapSize } from "./codec";
+import type { Command, Faction } from "../../sim/types";
+import { BitReader, C_MAX, CodecError, decodeCommands, seBits, ueBits, type MapSize } from "../codec";
 
 /** Ticks between checkpoints (5 s). */
 export const CHECKPOINT_EVERY = 50;
