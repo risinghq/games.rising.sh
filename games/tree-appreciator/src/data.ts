@@ -1,7 +1,7 @@
 /* ============================================================
    Data: species, moods, seasons, difference kinds, names
    ============================================================ */
-import type { Species } from "./types.js";
+import type { Season, Species } from "./types.js";
 
 /* Crown shape: relative bough length by position up the trunk (u = 0 bottom .. 1 top) */
 export const SHAPES: Record<string, (u: number) => number> = {
@@ -948,7 +948,18 @@ export const SPECIES: Record<string, Species> = {
 };
 
 /* Seasons: ground, grass, default particles */
-export const SEASONS = {
+export type Particles = "pollen" | "motes" | "leaves" | "snow" | "fireflies";
+
+export interface SeasonLook {
+  ground: string;
+  grass: string[];
+  leaves: boolean;
+  particles: Particles;
+  snow?: boolean;
+  sparseGrass?: boolean;
+}
+
+export const SEASONS: Record<Season, SeasonLook> = {
   spring: {
     ground: "#86a957",
     grass: ["#93b85e", "#a3c46a", "#7fa64e"],
@@ -990,7 +1001,29 @@ export const SEASONS = {
 };
 
 /* Moods: sky + light. az: 0 = toward the starting camera (+z), degrees */
-export const MOODS = {
+export interface Mood {
+  label: string;
+  adj: string;
+  epithets: string[];
+  locality: string;
+  sky: { top: string; mid: string; hor: string; bot: string };
+  cloud: string;
+  clouds: number;
+  /** `elev` and `az` are degrees. */
+  sun: { color: string; int: number; elev: number; az: number };
+  hemi: { sky: string; ground: string; int: number };
+  fog: { color: string; near: number; far: number };
+  frame: string;
+  ink: string;
+  exposure: number;
+  translucency: number;
+  particles: Particles | null;
+  groundFog?: number;
+  stars?: number;
+  moon?: boolean;
+}
+
+export const MOODS: Record<string, Mood> = {
   golden: {
     label: "golden hour",
     adj: "Golden",
@@ -1150,7 +1183,7 @@ export const MOODS = {
   },
 };
 
-export const SEASON_MOODS = {
+export const SEASON_MOODS: Record<Season, string[]> = {
   spring: ["dawn", "noon", "misty", "golden"],
   summer: ["noon", "golden", "dusk", "night", "misty"],
   autumn: ["autumn", "golden", "dusk", "misty"],
@@ -1167,7 +1200,14 @@ export const KIND_CATS = [
   ["human", "Human Traces"],
   ["root", "At the Roots"],
 ];
-export const KINDS = [
+export interface KindInfo {
+  id: string;
+  cat: string;
+  name: string;
+  line: string;
+}
+
+export const KINDS: KindInfo[] = [
   {
     id: "absent",
     cat: "wood",
@@ -1355,7 +1395,9 @@ export const KINDS = [
     line: "A root came up for a look around.",
   },
 ];
-export const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k]));
+export const KIND: Record<string, KindInfo> = Object.fromEntries(
+  KINDS.map((k) => [k.id, k]),
+);
 
 export const NAME_ADJ = [
   "Quiet",
@@ -1455,9 +1497,11 @@ export const BIRDS = [
     head: "#1f2328",
   },
 ];
+export type Bird = (typeof BIRDS)[number];
 
 /* Fixed opening sequence: species, season, mood. Later specimens are random. */
-export const OPENING = [
+/** The first levels: species key, season and mood. */
+export const OPENING: [string, Season, string][] = [
   ["oak", "summer", "golden"],
   ["cherry", "spring", "dawn"],
   ["maple", "autumn", "autumn"],

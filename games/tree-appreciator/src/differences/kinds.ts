@@ -1,3 +1,4 @@
+import type * as THREE from "three";
 import { BIRDS } from "../data.js";
 import {
   addDecor,
@@ -19,6 +20,7 @@ import {
   trunkSpot,
   visibleShare,
 } from "./placement.js";
+import type { SubtreeCand, SubtreeFilter } from "./placement.js";
 import {
   removeSubtree,
   rotateSubtree,
@@ -30,9 +32,29 @@ import {
   truncateBranch,
 } from "../skeleton.js";
 import { DEG, UP, V3, clamp } from "../util.js";
+import type { DiffCtx, DiffKind, Placement, Side, Variant } from "./types.js";
 
 /* ----- the kinds ----- */
-function subtreeKind(d, ok, o, mutate) {
+interface SubtreeOptions extends Omit<SubtreeFilter, "levels"> {
+  levels: readonly number[] | ((ctx: DiffCtx) => readonly number[]);
+  /** Smallest share of the subtree's leaves the player can see. */
+  vis?: number;
+  rMin?: number;
+  rMax?: number;
+}
+type SubtreeChange = (
+  ctx: DiffCtx,
+  side: Side,
+  k: SubtreeCand,
+  r: number,
+) => Placement | null;
+
+function subtreeKind(
+  d: number,
+  ok: (ctx: DiffCtx) => boolean,
+  o: SubtreeOptions,
+  mutate: SubtreeChange,
+): DiffKind {
   return {
     d,
     ok,
@@ -59,10 +81,10 @@ function subtreeKind(d, ok, o, mutate) {
     },
   };
 }
-export const DIFF = {
+export const DIFF: Record<string, DiffKind> = {
   absent: subtreeKind(
     1.5,
-    (c) => true,
+    () => true,
     {
       levels: (c) => (c.T0.leafy ? (c.easy ? [1, 2] : [2]) : [1, 2]),
       minLeaves: 0,
@@ -84,7 +106,7 @@ export const DIFF = {
   ),
   wayward: subtreeKind(
     2.6,
-    (c) => true,
+    () => true,
     {
       levels: [2],
       minLeaves: 0,
@@ -96,7 +118,7 @@ export const DIFF = {
     (ctx, side, k) => {
       if (ctx.T0.leafy && k.nl < 8) return null;
       const s = k.b,
-        dir = s.pts[s.pts.length - 1].clone().sub(s.pts[0]).normalize();
+        dir = s.pts[s.pts.length - 1]!.clone().sub(s.pts[0]!).normalize();
       const axis = ctx.rng.chance(0.5)
         ? new V3().crossVectors(dir, UP).normalize()
         : UP.clone();
@@ -107,7 +129,7 @@ export const DIFF = {
       const c1 = subtreeCentroid(T, k.ids);
       let minY = 1e9;
       for (const i of k.ids)
-        for (const p of T.branches[i].pts) minY = Math.min(minY, p.y);
+        for (const p of T.branches[i]!.pts) minY = Math.min(minY, p.y);
       const anchor = k.c.clone().lerp(c1, 0.5),
         r = clamp(
           subtreeExtent(ctx.A, k.ids, k.c) * 0.75 + k.c.distanceTo(c1) * 0.5,
@@ -127,7 +149,7 @@ export const DIFF = {
   ),
   snapped: {
     d: 1.9,
-    ok: (c) => true,
+    ok: () => true,
     apply(ctx, side) {
       for (const s of subtreeCands(ctx, {
         levels: [1, 2],
@@ -138,13 +160,13 @@ export const DIFF = {
           frac = ctx.rng.range(0.42, 0.6);
         const cut = sampleSpine(b.pts, frac, new V3());
         if (outOf(ctx, cut) < 0.3 || !frontOK(ctx, cut)) continue;
-        const lost = new Set();
+        const lost = new Set<number>();
         for (const c of b.children)
-          if (ctx.A.branches[c].attachT > frac - 0.02)
+          if (ctx.A.branches[c]!.attachT > frac - 0.02)
             for (const x of subtreeIds(ctx.A, c)) lost.add(x);
         const lc = lost.size
           ? subtreeCentroid(ctx.A, lost)
-          : b.pts[b.pts.length - 1].clone();
+          : b.pts[b.pts.length - 1]!.clone();
         const anchor = cut.clone().lerp(lc, 0.45),
           r = clamp(cut.distanceTo(lc) * 0.75 + 0.35, 0.6, 2.0);
         if (
@@ -189,21 +211,21 @@ export const DIFF = {
     2.2,
     0.9,
     (s) => `Someone carved a heart into the ${s} tree.`,
-    { eye: true },
+    "eye",
   ),
   snail: trunkKind(
     "snail",
     2.6,
     0.8,
     (s) => `A snail is climbing the ${s} trunk.`,
-    { low: true },
+    "low",
   ),
   birdhouse: trunkKind(
     "birdhouse",
     1.4,
     1.3,
     (s) => `A birdhouse is nailed to the ${s} trunk.`,
-    { high: true },
+    "high",
   ),
   shaken: subtreeKind(
     2.0,
@@ -219,7 +241,7 @@ export const DIFF = {
     },
     (ctx, side, k) => {
       const T = treeOf(ctx, side);
-      for (const i of k.ids) T.branches[i].noSnow = true;
+      for (const i of k.ids) T.branches[i]!.noSnow = true;
       for (const l of T.leaves) if (k.ids.has(l.branch)) l.noSnow = true;
       const r = clamp(subtreeExtent(ctx.A, k.ids, k.c) * 0.8, 0.7, 2.0);
       return {
@@ -342,7 +364,7 @@ export const DIFF = {
       );
       for (const f of cands) {
         if (!freeOK(ctx, f.p, 0.55) || !clearView(ctx, f.p, 5)) continue;
-        f.color = T.fruitPalette[0] === "#c8322a" ? "#e6c14a" : "#c8322a";
+        f.color = T.fruitPalette?.[0] === "#c8322a" ? "#e6c14a" : "#c8322a";
         ctx.touched.add(f.branch);
         return {
           anchor: f.p.clone(),
@@ -364,7 +386,7 @@ export const DIFF = {
         minOut: 0.6,
         minYN: 0.3,
       })) {
-        const sz = ctx.spec.fruit.size,
+        const sz = ctx.spec.fruit!.size,
           p = s.p.clone();
         p.y -= sz * 1.25;
         if (
@@ -404,40 +426,40 @@ export const DIFF = {
       text: (s) => `A ball of mistletoe grows in the ${s} tree.`,
     },
   ),
-  bird: perchKind("bird", 1.2, (c) => true, {
+  bird: perchKind("bird", 1.2, () => true, {
     levels: [1, 2],
     minYN: 0.3,
     minOut: 0.5,
     maxOut: 1.08,
     minHoriz: 0.55,
     scale: 0.52,
-    bird: true,
-    text: (s, o, d) => `A ${d.variant.name}, perched in the ${s} tree only.`,
+    pick: pickBird,
+    text: (s, v) => `A ${birdName(v)}, perched in the ${s} tree only.`,
   }),
-  owl: perchKind("owl", 1.3, (c) => true, {
+  owl: perchKind("owl", 1.3, () => true, {
     levels: [1],
     minYN: 0.25,
     minOut: 0.38,
     maxOut: 0.95,
     minHoriz: 0.5,
     scale: 0.58,
-    owl: true,
+    pick: (c) => c.rng.pick(["#7a5c42", "#8a857a", "#9b7a55"]),
     w: (c) => (c.mood === "night" ? 3 : c.mood === "dusk" ? 2 : 0.6),
     text: (s) => `An owl keeps watch from the ${s} tree.`,
   }),
-  squirrel: perchKind("squirrel", 1.5, (c) => true, {
+  squirrel: perchKind("squirrel", 1.5, () => true, {
     levels: [1],
     minYN: 0.15,
     minOut: 0.25,
     maxOut: 0.8,
     minHoriz: 0.45,
     scale: 0.58,
-    squirrel: true,
+    pick: (c) => c.rng.pick(["#a0522d", "#8b8682", "#9a5a32"]),
     text: (s) => `A squirrel is busy in the ${s} tree.`,
   }),
   nest: {
     d: 1.8,
-    ok: (c) => true,
+    ok: () => true,
     apply(ctx, side) {
       const cands = ctx.rng.shuffle(
         ctx.A.branches.filter(
@@ -459,7 +481,7 @@ export const DIFF = {
         )
           continue;
         const pos = p.clone();
-        pos.y += b.rads[0] * 0.6;
+        pos.y += b.rads[0]! * 0.6;
         const c = pos.clone().add(new V3(0, 0.15, 0));
         if (!freeOK(ctx, c, 0.6) || !clearView(ctx, c, 9)) continue;
         clearAround(ctx, c, 0.55);
@@ -525,7 +547,7 @@ export const DIFF = {
         ),
       );
       for (const b of cands.slice(0, 40)) {
-        const p0 = b.pts[0],
+        const p0 = b.pts[0]!,
           p1 = sampleSpine(b.pts, 0.25, new V3());
         const pos = p0.clone().lerp(p1, 0.5);
         pos.y -= 0.25;
@@ -659,7 +681,7 @@ export const DIFF = {
   }),
   ribbon: {
     d: 2.0,
-    ok: (c) => true,
+    ok: () => true,
     apply(ctx, side) {
       for (const s of branchSpots(ctx, {
         levels: [1, 2],
@@ -696,7 +718,7 @@ export const DIFF = {
   },
   door: groundKind("door", 1.6, {
     w: () => 0.7,
-    dist: (c) => -1,
+    dist: () => -1,
     scale: 1.05,
     text: (s) => `A very small door at the foot of the ${s} tree.`,
   }),
@@ -720,11 +742,11 @@ export const DIFF = {
         const az = pickAz(ctx),
           o = new V3(Math.sin(az), 0, Math.cos(az));
         const len = ctx.rng.range(1.3, 2.0) + ctx.A.trunkRad;
-        const pts = [],
-          rads = [],
+        const pts: THREE.Vector3[] = [],
+          rads: number[] = [],
           n = 7,
           R0 = ctx.A.trunkRad * 0.42;
-        const base = ctx.A.branches[0].pts[0];
+        const base = ctx.A.branches[0]!.pts[0]!;
         for (let i = 0; i <= n; i++) {
           const u = i / n,
             d = ctx.A.trunkRad * 0.5 + u * len;
@@ -746,7 +768,7 @@ export const DIFF = {
           );
           rads.push(R0 * (1 - u * 0.75));
         }
-        const anchor = pts[Math.floor(n * 0.55)].clone();
+        const anchor = pts[Math.floor(n * 0.55)]!.clone();
         anchor.y = 0.1;
         if (
           !freeOK(ctx, anchor, 0.9) ||
@@ -765,6 +787,7 @@ export const DIFF = {
           children: [],
           seed: 77 + k,
           forkDepth: 0,
+          leafy: false,
           t0: 0.05,
           t1: 0.3,
           isRoot: true,
@@ -780,7 +803,16 @@ export const DIFF = {
   },
 };
 
-function trunkKind(type, d, w, text, o = {}) {
+/** Where on the visible trunk a decoration sits. */
+type TrunkBand = "eye" | "low" | "high";
+
+function trunkKind(
+  type: string,
+  d: number,
+  w: number,
+  text: (side: string) => string,
+  band?: TrunkBand,
+): DiffKind {
   return {
     d,
     w: () => w,
@@ -788,11 +820,12 @@ function trunkKind(type, d, w, text, o = {}) {
     apply(ctx, side) {
       for (let k = 0; k < 16; k++) {
         const az = pickAz(ctx);
-        let y;
-        if (o.eye) y = ctx.rng.range(1.0, Math.min(1.9, ctx.visTrunk - 0.2));
-        else if (o.low)
+        let y: number;
+        if (band === "eye")
+          y = ctx.rng.range(1.0, Math.min(1.9, ctx.visTrunk - 0.2));
+        else if (band === "low")
           y = ctx.rng.range(0.5, Math.min(1.5, ctx.visTrunk - 0.2));
-        else if (o.high)
+        else if (band === "high")
           y = ctx.rng.range(
             Math.min(1.5, ctx.visTrunk * 0.5),
             Math.max(1.6, ctx.visTrunk - 0.4),
@@ -834,13 +867,44 @@ function trunkKind(type, d, w, text, o = {}) {
           popT: ctx.rng.range(0.6, 0.9),
           sway: false,
         });
-        return { anchor: c, radius: r, text: (s) => text(s) };
+        return { anchor: c, radius: r, text };
       }
       return null;
     },
   };
 }
-function perchKind(type, d, ok, o) {
+interface PerchOptions {
+  levels: readonly number[];
+  minYN: number;
+  minOut: number;
+  maxOut: number;
+  minHoriz?: number;
+  scale: number;
+  /** Raises the perch above the branch. */
+  lift?: number;
+  w?: (ctx: DiffCtx) => number;
+  /** Colour or species of the animal. */
+  pick?: (ctx: DiffCtx) => Variant;
+  text: (side: string, variant?: Variant) => string;
+}
+
+const WINTER_BIRDS = ["robin", "cardinal", "blue tit", "magpie"];
+function pickBird(ctx: DiffCtx): Variant {
+  return ctx.rng.pick(
+    ctx.season === "winter"
+      ? BIRDS.filter((b) => WINTER_BIRDS.includes(b.name))
+      : BIRDS,
+  );
+}
+const birdName = (v?: Variant) =>
+  v && typeof v === "object" && "name" in v ? v.name : "bird";
+
+function perchKind(
+  type: string,
+  d: number,
+  ok: (ctx: DiffCtx) => boolean,
+  o: PerchOptions,
+): DiffKind {
   return {
     d,
     w: o.w || (() => 1),
@@ -863,19 +927,7 @@ function perchKind(type, d, ok, o) {
         c.y += S * 0.45;
         if (!freeOK(ctx, c, r) || !clearView(ctx, c, 7)) continue;
         clearAround(ctx, c, 0.32 + S * 0.45);
-        let variant;
-        if (o.bird) {
-          const pool =
-            ctx.season === "winter"
-              ? BIRDS.filter((b) =>
-                  ["robin", "cardinal", "blue tit", "magpie"].includes(b.name),
-                )
-              : BIRDS;
-          variant = ctx.rng.pick(pool);
-        } else if (o.owl)
-          variant = ctx.rng.pick(["#7a5c42", "#8a857a", "#9b7a55"]);
-        else if (o.squirrel)
-          variant = ctx.rng.pick(["#a0522d", "#8b8682", "#9a5a32"]);
+        const variant = o.pick?.(ctx);
         addDecor(ctx, side, {
           type,
           pos,
@@ -886,15 +938,24 @@ function perchKind(type, d, ok, o) {
           popT: ctx.rng.range(0.88, 0.96),
         });
         touchAround(ctx, s.b);
-        const rec = { anchor: c, radius: r, variant };
-        rec.text = (sw, ow) => o.text(sw, ow, rec);
-        return rec;
+        return {
+          anchor: c,
+          radius: r,
+          variant,
+          text: (s2) => o.text(s2, variant),
+        };
       }
       return null;
     },
   };
 }
-function hangKind(type, d, o) {
+interface HangOptions {
+  w?: (ctx: DiffCtx) => number;
+  scale: number;
+  text: (side: string) => string;
+}
+
+function hangKind(type: string, d: number, o: HangOptions): DiffKind {
   return {
     d,
     w: o.w || (() => 1),
@@ -937,13 +998,22 @@ function hangKind(type, d, o) {
           popT: ctx.rng.range(0.88, 0.95),
         });
         touchAround(ctx, s.b);
-        return { anchor: c, radius: r, text: (s2) => o.text(s2) };
+        return { anchor: c, radius: r, text: o.text };
       }
       return null;
     },
   };
 }
-function groundKind(type, d, o) {
+interface GroundOptions {
+  w?: (ctx: DiffCtx) => number;
+  ok?: (ctx: DiffCtx) => boolean;
+  /** Distance from the trunk's axis; negative puts it against the trunk. */
+  dist: (ctx: DiffCtx) => number;
+  scale: number;
+  text: (side: string) => string;
+}
+
+function groundKind(type: string, d: number, o: GroundOptions): DiffKind {
   return {
     d,
     w: o.w || (() => 1),
@@ -951,7 +1021,7 @@ function groundKind(type, d, o) {
     apply(ctx, side) {
       for (let k = 0; k < 16; k++) {
         const az = pickAz(ctx);
-        let pos,
+        let pos: THREE.Vector3,
           out = new V3(Math.sin(az), 0, Math.cos(az));
         const dist = o.dist(ctx);
         if (dist < 0) {
@@ -961,7 +1031,7 @@ function groundKind(type, d, o) {
           pos.y = 0;
           out = sp.n.clone().setY(0).normalize();
         } else {
-          const base = ctx.A.branches[0].pts[0];
+          const base = ctx.A.branches[0]!.pts[0]!;
           pos = out
             .clone()
             .multiplyScalar(dist)
@@ -985,7 +1055,7 @@ function groundKind(type, d, o) {
           popT: ctx.rng.range(0.55, 0.85),
           sway: false,
         });
-        return { anchor: c, radius: r, text: (s) => o.text(s) };
+        return { anchor: c, radius: r, text: o.text };
       }
       return null;
     },
