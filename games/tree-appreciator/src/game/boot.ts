@@ -18,7 +18,8 @@ import {
 import { bindButtons } from "./input/buttons.js";
 import { bindKeyboard } from "./input/keyboard.js";
 import { bindPointer } from "./input/pointer.js";
-import { nextPair, startLevel } from "./levels.js";
+import { startLevel } from "./levels.js";
+import { nextPair } from "./pairing.js";
 import { loop } from "./loop.js";
 import { addMark } from "./marks.js";
 import { notice, tap, useHint } from "./noticing.js";

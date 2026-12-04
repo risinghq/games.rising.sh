@@ -3,7 +3,7 @@ import { clampView, resetView } from "../camera.js";
 import { linger } from "../card.js";
 import { el } from "../dom.js";
 import { closeModals, toggleSound } from "../guide.js";
-import { nextPair } from "../levels.js";
+import { nextPair } from "../pairing.js";
 import { useHint } from "../noticing.js";
 import { Game, view } from "../state.js";
 

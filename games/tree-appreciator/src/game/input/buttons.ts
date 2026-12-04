@@ -10,7 +10,7 @@ import {
   toggleSound,
 } from "../guide.js";
 import { hideCoach } from "../hud.js";
-import { nextPair } from "../levels.js";
+import { nextPair } from "../pairing.js";
 import { useHint } from "../noticing.js";
 import { beginGame, newWalk, resetWalk } from "../session.js";
 import { Game } from "../state.js";
