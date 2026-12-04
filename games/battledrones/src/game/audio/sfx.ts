@@ -6,6 +6,7 @@
  *
  * The engine also owns the shared AudioContext and the mix: three buses
  * (sfx, music, voice) feed one master gain and the glue compressor. The
+ * adaptive score (music.ts) and the announcer play into their own buses,
  * each with its own on/off setting, persisted with the master mute.
  *
  * The link guard (a sound duel's band guard) lives in guard.ts, the sound
