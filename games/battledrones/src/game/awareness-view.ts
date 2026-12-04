@@ -11,9 +11,9 @@ import type { CameraRig } from "./three/camera";
 import { announce } from "./announce";
 import type { Announcer } from "./announcer";
 import {
-  AWARE,
   BattleMeter,
   GameSpeed,
+  HEAT,
   HeatMap,
   InboundWatch,
   SPEED_KEY,
@@ -348,7 +348,7 @@ export class Awareness {
     const vis: Rect = { x0: L.play.x0, y0: L.markers.y0 - MARKER.size / 2, x1: L.play.x1, y1: L.play.y1 };
     const c = { x: (L.markers.x0 + L.markers.x1) / 2, y: (L.markers.y0 + L.markers.y1) / 2 };
     for (const s of this.spots) {
-      if (out.length >= AWARE.maxArrows) break;
+      if (out.length >= HEAT.maxArrows) break;
       const q = this.toScreen(s.x, s.y);
       if (inside(vis, q.x, q.y)) continue;
       const dir = Math.atan2(q.y - c.y, q.x - c.x);
