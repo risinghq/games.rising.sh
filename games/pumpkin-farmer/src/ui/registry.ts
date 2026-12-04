@@ -1,5 +1,5 @@
 // UI registries (architecture §5.1). Slice UI files call these at import time; app.ts re-exports them, so
-// `import { registerSheet } from './app.js'` works too. Kept in their own module so slice files can import them
+// `import { registerSheet } from './app/index.js'` works too. Kept in their own module so slice files can import them
 // while app.ts is still importing the slices. The entry shapes are in types.ts.
 import type {
   SheetDef, CardDef, StationDef, FabDef, TapHandler, PinDef, EventHandler, ScreenDef, KeyHandler, PlanningWhen, EventStyle, HandsDef,
