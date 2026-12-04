@@ -591,7 +591,7 @@ export class Fx {
       // camera shake is decided by render/juice-view.ts (on-screen deaths only)
       this.sound("bigExplosion", at.x, at.y);
     } else if (ev.kind === "unit" && !ev.air && this.squads?.diedAt(ev.x, ev.y)) {
-      // a robot squad wiped out: its last robots topple in sparks (render/entities.ts), no fireball
+      // a robot squad wiped out: its last robots topple in sparks (render/entities/), no fireball
       this.emit({ ...SPARKS, speed: [0.8, 2.6] }, { ...at, h: at.h + 0.1 }, 6);
       this.flash(at, 0.5, 0xffd27a, 0.6);
     } else if (ev.kind === "unit") {

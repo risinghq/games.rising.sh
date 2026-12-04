@@ -146,7 +146,7 @@ export class WreckRenderer {
 
   /** Feed every sim fx event through here (before the entity views sync). */
   onFx(ev: FxEvent): void {
-    // (robot infantry leaves no wreck: its robots topple and sink away, render/entities.ts)
+    // (robot infantry leaves no wreck: its robots topple and sink away, render/entities/)
     if (ev.type === "death" && ev.unitKind === "goliath") {
       // (no hull: its piles are thrown out as it slams down)
       const p = this.opts.pose(ev.id);

@@ -1,121 +1,27 @@
 import * as THREE from "three";
-import { BUILDINGS, ECONOMY, TICK_RATE, UNITS } from "../../sim/balance";
-import { isInfantry, squadAlive } from "../../sim/infantry";
-import { liftedBy } from "../../sim/lift";
-import type { Building, BuildingKind, Faction, FxEvent, Unit, UnitKind, WeaponFx, World } from "../../sim/types";
-import { baySeats, RIDER_SCALE, SquadRig, type BotKind, type Footprint } from "../three/infantry";
-import { discMat, eliteUniform, setVariant, type Variant } from "../three/materials";
-import { CRAWLER_LEGS, type ModelDef } from "../three/model-kit";
-import { buildingDef, instance, unitDef, unitScale, type ModelInstance } from "../three/models";
-import { AIR_H, HOVER_H, type P3, type View } from "../three/view";
-import { Ease } from "../three/tween";
-import type { Fx } from "./fx";
-import { CARRY_CLEAR, GantryView, GoliathView, type GoliathHost } from "./goliath";
-import type { GroundGfx } from "../three/ground-gfx";
-import { FlashClock, JUICE } from "../juice";
+import { BUILDINGS, ECONOMY, TICK_RATE, UNITS } from "../../../sim/balance";
+import { isInfantry, squadAlive } from "../../../sim/infantry";
+import { liftedBy } from "../../../sim/lift";
+import type { Building, FxEvent, Unit, UnitKind, WeaponFx, World } from "../../../sim/types";
+import { baySeats, RIDER_SCALE, SquadRig, type BotKind, type Footprint } from "../../three/infantry";
+import { discMat, eliteUniform } from "../../three/materials";
+import { CRAWLER_LEGS } from "../../three/model-kit";
+import { instance, unitDef, unitScale, type ModelInstance } from "../../three/models";
+import { AIR_H, HOVER_H, type P3, type View } from "../../three/view";
+import { Ease } from "../../three/tween";
+import type { Fx } from "../fx";
+import { CARRY_CLEAR, GoliathView, type GoliathHost } from "../goliath";
+import type { GroundGfx } from "../../three/ground-gfx";
+import { FlashClock, JUICE } from "../../juice";
 
-interface UnitView {
-  kind: "unit";
-  m: ModelInstance;
-  air: boolean;
-  hover: boolean;
-  face: number;
-  aim: number;
-  recoil: number;
-  lastFired: number;
-  phase: number;
-  dustT: number;
-  /** Rendered ground position (tiles) and body position/height. */
-  gx: number;
-  gy: number;
-  bh: number;
-  /** Smoothed terrain pitch/roll and aircraft bank. */
-  pitch: number;
-  roll: number;
-  bank: number;
-  visible: boolean;
-  variant: Variant;
-  rank: number;
-  /** Chevron pop-in (1 = settled). */
-  chevronPop: number;
-  /** Model height (bars and labels sit above it). */
-  top: number;
-  scale: number;
-  /** Robot infantry: the squad's rig (its root is m.root and m.body). */
-  squad: SquadRig | null;
-  /** The Condor's bay, ramp and hover. */
-  condor: CondorView | null;
-  /** A Goliath's rig and everything it shows (render/goliath.ts; its root is m.root). */
-  goliath: GoliathView | null;
-  /** Sim position at the last sync (a squad's death blast is matched against it). */
-  sx: number;
-  sy: number;
-  /** The Flak Crawler's walk: where its legs are in the stride, and how far they swing (0 standing, 1 walking). */
-  gait?: { phase: number; amp: number };
-}
+import { BuildingViews } from "./building-views";
+import { angleDelta } from "./angle";
+import { applyVariant, type BuildingView, type CondorView, type UnitView, type View3 } from "./views";
 
 /** The Flak Crawler's stride (models.ts CRAWLER_LEGS): ground covered per full step cycle (tiles), swing about the hip (rad), foot lift (model units). */
 const LEG_CYCLE = 0.6;
 const LEG_SWING = 0.32;
 const LEG_LIFT = 0.07;
-
-interface CondorView {
-  /** Riders' group in the body, undoing the model scale (tiles). */
-  bay: THREE.Group;
-  /** A seated rig per squad aboard, by unit id, and the bench it sits on. */
-  riders: Map<number, { rig: SquadRig; side: number }>;
-  /** Ramp open 0–1; come down to the drop height 0–1; next downwash puff (ms). */
-  ramp: number;
-  low: number;
-  washT: number;
-  /** It just dropped its squads (or took one aboard): it holds low with the ramp down while they jump clear (ms). */
-  hold: number;
-  /** The bay lights spilling out of the open ramp onto the ground (a child of the root). */
-  pool: THREE.Mesh;
-  poolMat: THREE.MeshBasicMaterial;
-  /** Climbed above its flying height (tiles) to carry a Goliath on its cables. */
-  lift: number;
-}
-
-interface BuildingView {
-  kind: "building";
-  m: ModelInstance;
-  bkind: BuildingKind;
-  faction: Faction;
-  face: number;
-  recoil: number;
-  lastFired: number;
-  smokeT: number;
-  size: number;
-  /** Footprint's top-left tile. */
-  tx: number;
-  ty: number;
-  cx: number;
-  cy: number;
-  base: number;
-  visible: boolean;
-  /** Can the local player see (part of) its footprint right now? Else it is drawn as last seen. */
-  seen: boolean;
-  /** Health ratio as last seen (live while seen): the fog of war hides the rest. */
-  hp: number;
-  variant: Variant;
-  warmUntil: number;
-  top: number;
-  /** Roof heights over the middle of the footprint (see roofOf). */
-  roof: Float32Array;
-  /** A Gantry's build stages, crane and lights (render/goliath.ts). */
-  gantry: GantryView | null;
-}
-
-type View3 = UnitView | BuildingView;
-
-/** Shortest signed angle from a to b. */
-function angleDelta(a: number, b: number): number {
-  let d = (b - a) % (Math.PI * 2);
-  if (d > Math.PI) d -= Math.PI * 2;
-  if (d < -Math.PI) d += Math.PI * 2;
-  return d;
-}
 
 const tmp = new THREE.Vector3();
 const tmp2 = new THREE.Vector3();
@@ -141,79 +47,6 @@ function hullHalf(kind: UnitKind): [number, number] {
 const CONDOR_LOW = 0.78;
 /** An enemy Condor's bay, as we're shown it. */
 const NO_RIDERS: readonly Unit[] = [];
-/** A smoke puff's source point, refilled per puff (Fx reads it at once). */
-const puffAt: P3 = { x: 0, y: 0, h: 0 };
-
-/** Roof heights over a 3×3 grid across the middle half of each kind of building, found once per kind. */
-const roofs = new Map<BuildingKind, Float32Array>();
-/** roofOf's sample points (three close together per grid point) and the highest surface over each. */
-const roofX = new Float32Array(27);
-const roofZ = new Float32Array(27);
-const roofH = new Float32Array(27);
-const roofMid = [0, 0, 0];
-
-/**
- * Where smoke leaves a damaged building's roof: heights (above the model's
- * base) at a 3×3 grid spanning the middle half of its footprint — the top
- * surface of the model, hull and turret, over each point. Each is the median
- * of three nearby points, so a lone mast or antenna doesn't count as roof.
- * One pass over the triangles, well under a millisecond a kind: it runs the
- * first time each kind appears, maybe mid-match (a raycaster, with a hit
- * object per surface crossed, took up to ~20 ms, and several times that on
- * a phone).
- */
-function roofOf(kind: BuildingKind, def: ModelDef, size: number): Float32Array {
-  let r = roofs.get(kind);
-  if (r) return r;
-  for (let j = 0; j < 3; j++)
-    for (let i = 0; i < 3; i++)
-      for (let k = 0; k < 3; k++) {
-        const n = (j * 3 + i) * 3 + k;
-        roofX[n] = ((i - 1) * size) / 4 + (k === 1 ? 0.12 : 0);
-        roofZ[n] = ((j - 1) * size) / 4 + (k === 2 ? 0.12 : 0);
-        roofH[n] = 0;
-      }
-  topsOf(def.hull, 0, 0, 0);
-  if (def.turret) topsOf(def.turret, ...def.mount);
-  r = new Float32Array(9);
-  for (let n = 0; n < 9; n++) {
-    for (let k = 0; k < 3; k++) roofMid[k] = roofH[n * 3 + k]!;
-    roofMid.sort((a, b) => a - b);
-    r[n] = roofMid[1]!;
-  }
-  roofs.set(kind, r);
-  return r;
-}
-
-/** Raise each of roofOf's sample points to the height of any triangle of `geo` (moved by ox, oy, oz) above it. */
-function topsOf(geo: THREE.BufferGeometry, ox: number, oy: number, oz: number): void {
-  const pos = geo.getAttribute("position");
-  const index = geo.getIndex();
-  const n = index ? index.count : pos.count;
-  for (let t = 0; t + 2 < n; t += 3) {
-    const a = index ? index.getX(t) : t;
-    const b = index ? index.getX(t + 1) : t + 1;
-    const c = index ? index.getX(t + 2) : t + 2;
-    const ax = pos.getX(a) + ox, az = pos.getZ(a) + oz;
-    const bx = pos.getX(b) + ox, bz = pos.getZ(b) + oz;
-    const cx = pos.getX(c) + ox, cz = pos.getZ(c) + oz;
-    // (seen from above, edge-on walls cover nothing)
-    const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
-    if (Math.abs(d) < 1e-9) continue;
-    const x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx);
-    const z0 = Math.min(az, bz, cz), z1 = Math.max(az, bz, cz);
-    for (let s = 0; s < 27; s++) {
-      const px = roofX[s]!;
-      const pz = roofZ[s]!;
-      if (px < x0 || px > x1 || pz < z0 || pz > z1) continue;
-      const u = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d;
-      const v = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d;
-      if (u < 0 || v < 0 || u + v > 1) continue;
-      const h = u * (pos.getY(a) + oy) + v * (pos.getY(b) + oy) + (1 - u - v) * (pos.getY(c) + oy);
-      if (h > roofH[s]!) roofH[s] = h;
-    }
-  }
-}
 
 /**
  * Units and buildings as 3D models: hulls that turn and tilt over the
@@ -258,6 +91,7 @@ export class EntityRenderer {
   /** Goliaths that just walked off a Gantry since the last sync (unit → its Gantry). */
   private rolledOut = new Map<number, number>();
   private host: GoliathHost;
+  private buildings: BuildingViews;
   private snipeTurn = 0;
   /** This frame's fraction of a tick (sim timers run at world.tick - 1 + alpha). */
   private alpha = 1;
@@ -275,7 +109,7 @@ export class EntityRenderer {
     /** Is world tile position visible to the local player? */
     private visibleAt: (x: number, y: number) => boolean,
     /** Should this enemy building be drawn (seen now or remembered)? */
-    private buildingShown: (b: Building) => boolean,
+    buildingShown: (b: Building) => boolean,
     private isFriendly: (f: string) => boolean,
     /**
      * Should this enemy unit be drawn? Default: its tile is visible. (A Sniper
@@ -296,6 +130,11 @@ export class EntityRenderer {
         return o?.kind === "unit" ? o : null;
       }
     };
+    this.buildings = new BuildingViews(v, world, fx, this.group, this.host, {
+      visibleAt,
+      shown: buildingShown,
+      isFriendly
+    });
     // (a Goliath's mortar shells leave its shoulder pods)
     fx.shellFrom = (id) => {
       const o = this.views.get(id);
@@ -534,8 +373,11 @@ export class EntityRenderer {
     for (const b of w.buildings.values()) {
       seen.add(b.id);
       let v = this.views.get(b.id) as BuildingView | undefined;
-      if (!v) v = this.createBuilding(b);
-      this.updateBuilding(b, v, dtMs, turnK, alpha);
+      if (!v) {
+        v = this.buildings.create(b);
+        this.views.set(b.id, v);
+      }
+      this.buildings.update(b, v, dtMs, turnK, alpha);
     }
 
     for (const [id, v] of this.views) {
@@ -546,7 +388,7 @@ export class EntityRenderer {
       // (not one the enemy always sees, a Gantry: we see it die wherever it stands)
       if (
         v.kind === "building" && v.visible && !this.sold.has(id) && !this.isFriendly(v.faction) && !w.winner &&
-        !BUILDINGS[v.bkind].alwaysVisible && !this.footprintSeen(v)
+        !BUILDINGS[v.bkind].alwaysVisible && !this.buildings.footprintSeen(v)
       )
         continue;
       if (v.kind === "building") {
@@ -749,12 +591,6 @@ export class EntityRenderer {
     return v;
   }
 
-  private setVariant(v: UnitView | BuildingView, variant: Variant): void {
-    if (v.variant === variant) return;
-    v.variant = variant;
-    setVariant(v.m.root, variant);
-  }
-
   private updateUnit(u: Unit, v: UnitView, gx: number, gy: number, dtMs: number, turnK: number): void {
     const stats = UNITS[u.kind];
     const visible = this.isFriendly(u.faction) || (this.unitShown ? this.unitShown(u) : this.visibleAt(u.x, u.y));
@@ -774,7 +610,7 @@ export class EntityRenderer {
         const other = this.world.units.get(love.ids.find((id) => id !== u.id) ?? -1);
         if (other) g.love(love.x, love.y, other.x, other.y);
       }
-      if (visible) this.setVariant(v, this.flashes.active(u.id, performance.now()) ? "flash" : u.rank >= 3 ? "elite" : "normal");
+      if (visible) applyVariant(v, this.flashes.active(u.id, performance.now()) ? "flash" : u.rank >= 3 ? "elite" : "normal");
       g.update(u, gx, gy, dtMs, turnK, this.alpha, visible);
       v.gx = g.gx;
       v.gy = g.gy;
@@ -789,7 +625,7 @@ export class EntityRenderer {
     if (!visible) return;
     const t = this.v.terrain;
     const flashing = this.flashes.active(u.id, performance.now());
-    this.setVariant(v, flashing ? "flash" : u.rank >= 3 ? "elite" : "normal");
+    applyVariant(v, flashing ? "flash" : u.rank >= 3 ? "elite" : "normal");
 
     const prevFace = v.face;
     v.face += angleDelta(v.face, u.facing) * turnK;
@@ -911,7 +747,7 @@ export class EntityRenderer {
       return;
     }
     const flashing = this.flashes.active(u.id, performance.now());
-    this.setVariant(v, flashing ? "flash" : u.rank >= 3 ? "elite" : "normal");
+    applyVariant(v, flashing ? "flash" : u.rank >= 3 ? "elite" : "normal");
     const prevFace = v.face;
     v.face += angleDelta(v.face, u.facing) * turnK;
     v.aim = v.face;
@@ -1049,83 +885,6 @@ export class EntityRenderer {
     });
   }
 
-  private createBuilding(b: Building): BuildingView {
-    const size = BUILDINGS[b.kind].size;
-    const cx = b.tx + size / 2;
-    const cy = b.ty + size / 2;
-    const t = this.v.terrain;
-    let base = 0;
-    for (const [dx, dy] of [[0, 0], [-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]] as [number, number][])
-      base = Math.max(base, t.heightAt(cx + dx * size, cy + dy * size));
-    const m = instance(buildingDef(b.kind, b.faction));
-    m.root.position.set(cx, base - 0.02, cy);
-    this.group.add(m.root);
-    const v: BuildingView = {
-      kind: "building", m, bkind: b.kind, faction: b.faction, face: b.facing, recoil: 0, lastFired: b.firedTick,
-      smokeT: 0, size, tx: b.tx, ty: b.ty, cx, cy, base, visible: true, seen: true, hp: b.hp / BUILDINGS[b.kind].hp,
-      variant: "normal", warmUntil: 0, top: m.def.height, roof: roofOf(b.kind, m.def, size), gantry: null
-    };
-    // (the Gantry, and the Goliath taking shape on it, are always in the enemy's sight)
-    if (b.kind === "gantry") v.gantry = new GantryView(this.host, m, b, cx, cy, base);
-    if (this.world.tick > 1) {
-      // freshly placed: it rises from the ground in a puff of dust
-      m.root.scale.set(1, 0.05, 1);
-      this.v.tweens.add({ dur: 480, ease: Ease.backOut, update: (k) => m.root.scale.set(0.9 + 0.1 * k, Math.max(0.05, k), 0.9 + 0.1 * k) });
-      for (let i = 0; i < 8; i++) this.fx.dust(cx + (Math.random() - 0.5) * size, cy + (Math.random() - 0.5) * size);
-    }
-    this.views.set(b.id, v);
-    return v;
-  }
-
-  /** Can the local player see any tile of a building's footprint (the sim's rule for seeing it)? */
-  private footprintSeen(v: BuildingView): boolean {
-    for (let dy = 0; dy < v.size; dy++)
-      for (let dx = 0; dx < v.size; dx++) if (this.visibleAt(v.tx + dx + 0.5, v.ty + dy + 0.5)) return true;
-    return false;
-  }
-
-  private updateBuilding(b: Building, v: BuildingView, dtMs: number, turnK: number, alpha: number): void {
-    const friendly = this.isFriendly(b.faction);
-    const always = !!BUILDINGS[b.kind].alwaysVisible;
-    const visible = friendly || always || this.buildingShown(b);
-    v.visible = visible;
-    v.m.root.visible = visible;
-    if (!visible) return;
-    // a remembered enemy building out of sight keeps the health it had when last seen (a Gantry is never out of sight)
-    v.seen = friendly || always || this.footprintSeen(v);
-    v.gantry?.update(b, dtMs, alpha, visible);
-    if (v.seen) v.hp = b.hp / BUILDINGS[b.kind].hp;
-    const ratio = v.hp;
-    this.setVariant(v, v.seen && performance.now() < v.warmUntil ? "warm" : ratio < 0.5 ? "damaged" : "normal");
-    if (v.m.turret) {
-      // out of sight it holds its last-seen pose: a radar that swept on (then froze as it died in
-      // the fog) or a turret that kept tracking would show what the fog hides. (A shot we're shown
-      // still swings it round and kicks it: fired().)
-      if (v.seen) {
-        if (b.kind === "radar") v.face += dtMs / 900; // radar sweeps continuously
-        else v.face += angleDelta(v.face, b.facing) * turnK;
-        if (b.firedTick !== v.lastFired) v.recoil = 1;
-      }
-      v.lastFired = b.firedTick;
-      v.recoil = Math.max(0, v.recoil - dtMs / 160);
-      const kick = v.recoil * 0.05;
-      const mount = v.m.def.mount;
-      v.m.turret.rotation.y = -v.face;
-      v.m.turret.position.set(mount[0] - Math.sin(v.face) * kick, mount[1], mount[2] + Math.cos(v.face) * kick);
-    }
-    // damage smoke and fire, rising off the roof (not while out of sight: the fog hides it)
-    if (v.seen && ratio < 0.5) {
-      v.smokeT -= dtMs;
-      if (v.smokeT <= 0) {
-        v.smokeT = ratio < 0.25 ? 110 : 260;
-        const i = Math.floor(Math.random() * 9);
-        puffAt.x = v.cx + (((i % 3) - 1) * v.size) / 4 + (Math.random() - 0.5) * 0.12;
-        puffAt.y = v.cy + ((Math.floor(i / 3) - 1) * v.size) / 4 + (Math.random() - 0.5) * 0.12;
-        puffAt.h = v.base - 0.02 + v.roof[i]!;
-        this.fx.buildingSmoke(puffAt, ratio < 0.25, always);
-      }
-    }
-  }
 
   destroy(): void {
     this.v.scene.remove(this.group);

@@ -32,7 +32,7 @@ export const UNIT_MODELS: Record<UnitKind, UnitBuilder> = {
   },
 
   "flak-crawler": (t) => {
-    // a Crawler that crawls: a hex body on six jointed legs (moving parts: they walk, render/entities.ts),
+    // a Crawler that crawls: a hex body on six jointed legs (moving parts: they walk, render/entities/),
     // a team carapace, four guns pitched at the sky. No tracks, no fenders: nothing like the tanks.
     const b = hullB();
     b.drum(0.2, 0.17, 0.08, 6, [0, 0.13, 0], GM_D, { scale: [1, 1, 1.3], bevel: 0.015 });

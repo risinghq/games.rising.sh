@@ -52,10 +52,10 @@ export class Vision {
    * sight dies with it (the fog may already be recomputed without it: every
    * third tick, at the end of the step), so ours always do. So does every
    * blast in the tick that decides the match, the HQ's among them: the finale
-   * glides onto it and the match is over (render/entities.ts drops its
+   * glides onto it and the match is over (render/entities/ drops its
    * ghosts then too). Otherwise an enemy's goes off only where we can see
    * part of its footprint — one that falls in the fog stays standing, as
-   * remembered, until we look again (render/entities.ts).
+   * remembered, until we look again (render/entities/).
    */
   buildingBlastShown(x: number, y: number, size: number): boolean {
     if (!this.source.fogOn() || this.world.winner) return true;
