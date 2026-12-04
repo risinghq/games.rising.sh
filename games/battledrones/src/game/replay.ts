@@ -1,7 +1,7 @@
 /**
  * The battle viewer (AGENT-BATTLES.md "Watching"): plays a battle record
  * from tools/arena.ts in the game's own 3D view, as an AI-vs-AI spectator
- * match fed by the record instead of the AI. main.ts loads this module only
+ * match fed by the record instead of the AI. boot/match.ts and menu/menu.ts load this module only
  * when it's wanted, so it costs the menu nothing:
  *
  *   menu → 🎬 Watch a replay: paste a record, or pick its file (any build)

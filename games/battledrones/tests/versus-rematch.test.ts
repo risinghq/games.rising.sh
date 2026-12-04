@@ -7,7 +7,7 @@ import * as lobby from "../src/versus/lobby";
 import { DUEL_KEY, REMATCH_DUEL, REMATCH_KEY, readRematch, writeRematch, type RematchPlan } from "../src/versus/records";
 
 // The rematch's storage has one source of truth (SOUND-DUEL.md "Rematch"): records.ts owns the keys, the token
-// and the parser; the lobby re-exports them and reads with them; main.ts, which may import the duel's types only,
+// and the parser; the lobby re-exports them and reads with them; menu/rematch.ts, which may import the duel's types only,
 // ties its literals to them by type. This checks the round trip the reloaded page makes, and the literals.
 
 /** Every module under src/, as text (the literals outside src/versus). */
@@ -70,8 +70,8 @@ describe("a rematch, from the report's Rematch to the reloaded page's lobby", ()
     expect(writeRematch(PLAN, null)).toBe(false);
   });
 
-  it("main.ts's literals are the records' key and token, and it reads the token with them", () => {
-    const main = sources["../src/main.ts"]!;
+  it("menu/rematch.ts's literals are the records' key and token, and it reads the token with them", () => {
+    const main = sources["../src/menu/rematch.ts"]!;
     expect(main).toBeDefined();
     const literal = (name: string, of: string) => new RegExp(`const ${name}: typeof DuelLobby\\.${of} = "([^"]*)";`).exec(main)?.[1];
     expect(literal("REMATCH_KEY", "REMATCH_KEY")).toBe(REMATCH_KEY);
@@ -93,7 +93,7 @@ describe("a rematch, from the report's Rematch to the reloaded page's lobby", ()
       }
     }
     // (main.ts's, and the single-player end screen's writer and the reload's reader of the same token key)
-    expect(named.some((n) => n.startsWith("src/main.ts: "))).toBe(true);
+    expect(named.some((n) => n.startsWith("src/menu/rematch.ts: "))).toBe(true);
     expect(named.length).toBeGreaterThanOrEqual(3);
   });
 

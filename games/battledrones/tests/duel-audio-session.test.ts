@@ -189,7 +189,9 @@ describe("main.ts, which no test can boot", () => {
   });
 
   it("makes the game's context before the rig sets play-and-record, in the Duel tap and the rematch's", () => {
-    const tap = main.slice(main.indexOf("const duelTap = "), main.indexOf("const duelUpdate = "));
+    const entry = sources["../src/menu/duel-entry.ts"]!;
+    const tap = entry.slice(entry.indexOf("private tap("), entry.indexOf("private showUpdate("));
+    expect(tap).toContain("sfx.unlock();");
     expect(tap.indexOf("sfx.unlock();")).toBeGreaterThan(0);
     expect(tap.indexOf("sfx.unlock();")).toBeLessThan(tap.indexOf("d.openRig("));
   });
@@ -200,7 +202,7 @@ describe("the game's sound under play-and-record", () => {
     // WebKit sets DefaultToSpeaker on every play-and-record session (AudioSessionIOS.mm, Safari 17 on; later versions
     // leave it off only for a page that picked the receiver through setSinkId), so no phone gets an earpiece's cut of 0
     const calls = Object.entries(sources).flatMap(([file, src]) => [...src.matchAll(/\bsfx\.setLinkGuard\(([^)]*)\)/g)].map((m) => ({ file, args: m[1]! })));
-    expect(calls.map((c) => c.file)).toEqual(expect.arrayContaining(["../src/main.ts", "../src/versus/lobby.ts"]));
+    expect(calls.map((c) => c.file)).toEqual(expect.arrayContaining(["../src/menu/duel-entry.ts", "../src/versus/lobby.ts"]));
     for (const c of calls) expect(c.args, `${c.file}: sfx.setLinkGuard(${c.args})`).not.toMatch(/,/);
     expect(Object.values(sources).some((s) => /\.setSinkId\(/.test(s))).toBe(false);
   });

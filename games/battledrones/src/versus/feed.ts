@@ -11,7 +11,7 @@
  * out (Menu and Rematch wait for the end to go out, then reload).
  *
  *   const feed = new VersusFeed({ session, rig, practice, onExit })   (phase "starting": beginMatch now)
- *   main.ts:  begin(false, () => duelSetup(feed.config), feed)        (GameScene calls attach, commands, afterTick, frame)
+ *   menu/launcher.ts:  begin(false, () => duelSetup(feed.config), feed)        (GameScene calls attach, commands, afterTick, frame)
  *
  * It pumps the session from construction on, every animation frame and from
  * a 50 ms timer (art loading blocks frames, and a hidden page gets none), and

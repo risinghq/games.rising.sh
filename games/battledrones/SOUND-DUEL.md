@@ -105,8 +105,8 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 Import rules (enforced by a test like arena.test.ts):
 
 - Nothing outside `src/versus/**` and `src/link/**` statically imports them.
-- `main.ts` reaches them only through `import('./versus/lobby')` (exactly one
-  such call site).
+- `menu/duel-entry.ts` reaches them only through `import('../versus/lobby')`
+  (exactly one such call site).
 - They may use `import type` from `src/arena/**`, but no value imports.
 
 `src/game/audio.ts` gains the band guard, which is plain game code, with its
@@ -1242,8 +1242,8 @@ does nothing. With an interactive feed, GameScene behaves as follows:
   own end moves that count over if the page comes back. Loop and relay
   matches never write it, and their report says "Practice link (no sound)".
 - **Save battle.** Downloads a BattleRecord as `.json` through a Blob link. It
-  doesn't load the viewer, so main.ts keeps exactly 2
-  `import("./game/replay")`. The record:
+  doesn't load the viewer, so `boot/match.ts` and `menu/menu.ts` keep exactly 2
+  `import("../game/replay")`. The record:
 
   ```
   {v:1, commit:null, sim:__SIM_HASH__, created, map, mutators, seed, round:1, maxTicks:endTick, openers,
@@ -1269,7 +1269,7 @@ does nothing. With an interactive feed, GameScene behaves as follows:
   `"auto"`, and the rig must make its context before play-and-record. Every
   reload (`fullscreen.reload`) does the same before the page goes, and the
   lobby closes the rig on `pagehide` (not into the back-forward cache) until
-  the match's feed takes it over. On boot, `main.ts` sees `"duel"`. Before any
+  the match's feed takes it over. On boot, `menu/rematch.ts` sees `"duel"`. Before any
   audio context exists, it:
   - sets `sfx.linkMode`;
   - prefetches the lobby chunk;

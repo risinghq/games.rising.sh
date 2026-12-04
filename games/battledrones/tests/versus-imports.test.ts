@@ -2,9 +2,10 @@
  * The sound duel's import rules (SOUND-DUEL.md "Modules", "Worklet", "Rig"):
  *
  *  - nothing outside src/versus and src/link imports them, except types:
- *    main.ts reaches them through exactly one `import("./versus/lobby")`, so
- *    the duel is a lazily loaded chunk (and main.ts keeps its two
- *    `import("./game/replay")`: Save battle doesn't load the viewer);
+ *    menu/duel-entry.ts reaches them through exactly one
+ *    `import("../versus/lobby")`, so the duel is a lazily loaded chunk (and
+ *    boot/match.ts and menu/menu.ts keep one `import("../game/replay")` each:
+ *    Save battle doesn't load the viewer);
  *  - src/game imports neither, except types;
  *  - src/versus and src/link use only `import type` from src/arena;
  *  - the rig never imports game code;
@@ -107,13 +108,13 @@ const where = (from: string, r: Ref) => `${from.slice(3)}:${r.line} ${r.kind ===
 
 describe("the sound duel's import rules", () => {
   it("finds the modules it checks", () => {
-    for (const p of ["../src/main.ts", "../src/versus/lobby.ts", "../src/versus/feed.ts", "../src/link/worklet.ts", "../src/link/rig/index.ts", "../src/game/GameScene.ts", "../src/arena/record.ts"])
+    for (const p of ["../src/main.ts", "../src/menu/duel-entry.ts", "../src/versus/lobby.ts", "../src/versus/feed.ts", "../src/link/worklet.ts", "../src/link/rig/index.ts", "../src/game/GameScene.ts", "../src/arena/record.ts"])
       expect(all, p).toContain(p);
     // (the parser sees through comments: the lobby's header names the import it is reached by)
-    expect(refsOf("../src/versus/lobby.ts").some((r) => r.spec === "./versus/lobby")).toBe(false);
+    expect(refsOf("../src/versus/lobby.ts").some((r) => r.spec === "../versus/lobby")).toBe(false);
   });
 
-  it("nothing outside src/versus and src/link imports them, except types; main.ts's one import(\"./versus/lobby\") aside", () => {
+  it("nothing outside src/versus and src/link imports them, except types; menu/duel-entry.ts's one import(\"../versus/lobby\") aside", () => {
     const bad: string[] = [];
     const entries: string[] = [];
     for (const from of all) {
@@ -121,7 +122,7 @@ describe("the sound duel's import rules", () => {
       for (const r of refsOf(from)) {
         if (r.kind === "dynamic" && r.path === null && r.spec === "<computed>") bad.push(`${where(from, r)}: a computed import()`);
         if (!r.path || !inDuel(r.path) || r.typeOnly) continue;
-        if (from === "../src/main.ts" && r.kind === "dynamic" && r.path === "../src/versus/lobby.ts") entries.push(where(from, r));
+        if (from === "../src/menu/duel-entry.ts" && r.kind === "dynamic" && r.path === "../src/versus/lobby.ts") entries.push(where(from, r));
         else bad.push(where(from, r));
       }
     }
@@ -129,14 +130,15 @@ describe("the sound duel's import rules", () => {
     expect(entries).toHaveLength(1);
   });
 
-  it("main.ts has exactly one import(\"./versus/lobby\") and exactly two import(\"./game/replay\")", () => {
-    const refs = refsOf("../src/main.ts").filter((r) => r.kind === "dynamic");
+  it("the menu and boot have exactly one import(\"../versus/lobby\") and exactly two import(\"../game/replay\")", () => {
+    const entryFiles = ["../src/boot/match.ts", "../src/menu/menu.ts", "../src/menu/duel-entry.ts"];
+    const refs = entryFiles.flatMap((f) => refsOf(f)).filter((r) => r.kind === "dynamic");
     expect(refs.filter((r) => r.path === "../src/versus/lobby.ts")).toHaveLength(1);
     expect(refs.filter((r) => r.path === "../src/game/replay.ts")).toHaveLength(2);
     // (and the text says so, as tests/arena.test.ts reads it)
-    const main = sources["../src/main.ts"]!;
-    expect(main.match(/import\(["']\.\/versus\/lobby["']\)/g)?.length).toBe(1);
-    expect(main.match(/import\("\.\/game\/replay"\)/g)?.length).toBe(2);
+    const text = entryFiles.map((f) => sources[f]!).join("\n");
+    expect(text.match(/import\(["']\.\.\/versus\/lobby["']\)/g)?.length).toBe(1);
+    expect(text.match(/import\("\.\.\/game\/replay"\)/g)?.length).toBe(2);
   });
 
   it("src/game imports neither src/link nor src/versus, except types", () => {

@@ -638,12 +638,12 @@ describe("the four-player chunk's import rules", () => {
   const sources = import.meta.glob("../src/**/*.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
   const valueImports = (src: string) => [...src.matchAll(/^import (?!type )[^;]*?from "([^"]+)"/gm)].map((m) => m[1]!);
 
-  it("nothing outside src/ffa imports it but types; main.ts loads it with one import(\"./ffa/lobby\")", () => {
+  it("nothing outside src/ffa imports it but types; menu/ffa-entry.ts loads it with one import(\"../ffa/lobby\")", () => {
     for (const [path, src] of Object.entries(sources)) {
       if (path.startsWith("../src/ffa/")) continue;
       for (const spec of valueImports(src)) expect(/(^|\/)ffa\//.test(spec), `${path} imports ${spec}`).toBe(false);
     }
-    expect(sources["../src/main.ts"]!.match(/import\("\.\/ffa\/lobby"\)/g)).toHaveLength(1);
+    expect(sources["../src/menu/ffa-entry.ts"]!.match(/import\("\.\.\/ffa\/lobby"\)/g)).toHaveLength(1);
   });
 
   it("src/ffa uses neither the sound duel nor the battle viewer", () => {

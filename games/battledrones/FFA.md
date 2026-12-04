@@ -278,8 +278,8 @@ finished battle.
 | `src/ffa/feed.ts` | The MatchFeed GameScene plays through |
 | `src/ffa/lobby.ts` | The host's lobby and a friend's join screen |
 
-Everything under `src/ffa` loads as one lazily loaded chunk, from main.ts's
-one `import("./ffa/lobby")`; nothing outside it imports it except types, and
+Everything under `src/ffa` loads as one lazily loaded chunk, from
+`menu/ffa-entry.ts`'s one `import("../ffa/lobby")`; nothing outside it imports it except types, and
 it imports neither the sound duel nor the battle viewer
 (`tests/ffa.test.ts`).
 

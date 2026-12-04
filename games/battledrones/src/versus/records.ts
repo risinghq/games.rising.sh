@@ -15,7 +15,7 @@
  * arena tools: the setup the pairing agreed, every non-empty turn as the two
  * phones stepped it (blue's entry before red's on a tick) and a world hash
  * every HASH_EVERY ticks. It is built and downloaded here without loading
- * the viewer (main.ts keeps its two import("./game/replay")), and the arena
+ * the viewer (boot/match.ts and menu/menu.ts keep the only import("../game/replay")s), and the arena
  * code is used for its types only.
  *
  * Rematch. sessionStorage `battledrones.rematch` = "duel" and
@@ -23,9 +23,9 @@
  * room? }, the host side already flipped: rematches swap sides, never roles
  * or bands. An online duel's `room` is its relay room code: the rematch
  * meets there again.
- * main.ts reads it at boot, before any audio context exists, and the lobby
+ * menu/rematch.ts reads it at boot, before any audio context exists, and the lobby
  * pairs with it. The keys, the token and the parser live here alone: the
- * lobby re-exports them, and main.ts, which may import the duel's types only,
+ * lobby re-exports them, and menu/rematch.ts, which may import the duel's types only,
  * ties its literals to them by type (`typeof DuelLobby.REMATCH_KEY`), as
  * tests/versus-rematch.test.ts checks too.
  *
@@ -250,7 +250,7 @@ export function writeRematch(p: RematchPlan, store: Pick<Storage, "setItem"> | n
  * A stored rematch (DUEL_KEY's JSON), checked field by field; null when there
  * is none or it can't be used. A microphone mode it can't read is the default
  * one ("raw"), and unknown mutators drop out: the rest still makes the
- * rematch. The lobby reads with this alone: by then main.ts has taken the
+ * rematch. The lobby reads with this alone: by then menu/rematch.ts has taken the
  * token.
  */
 export function parseRematch(raw: string | null): RematchPlan | null {

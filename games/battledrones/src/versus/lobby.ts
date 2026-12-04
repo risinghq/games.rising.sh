@@ -4,11 +4,11 @@
  * the match. It places the phones, takes Host or Join, shows the link both
  * ways while the two phones pair, offers the opener cards, and once both said
  * GO and the microphone has had its 1.5 s of gap-free capture, builds the
- * VersusFeed and hands it to main.ts's start(). The lazily loaded duel chunk
- * starts here: main.ts reaches src/versus and src/link only through
- * `import("./versus/lobby")`.
+ * VersusFeed and hands it to the menu's start (boot/match.ts startGame). The
+ * lazily loaded duel chunk starts here: menu/duel-entry.ts reaches src/versus
+ * and src/link only through `import("../versus/lobby")`.
  *
- *   the Duel tap (main.ts, synchronously):  const t = duel.tapPlan(); sfx.unlock()
+ *   the Duel tap (menu/duel-entry.ts, synchronously):  const t = duel.tapPlan(); sfx.unlock()
  *     const rig = t.practice ? null : duel.openRig({ micMode: t.micMode })
  *     t.practice || sfx.setLinkGuard("high"); music.stop()
  *     rig ? rig.ready.then(() => fullscreen.enterOnGesture()) : void fullscreen.enter()
@@ -19,7 +19,7 @@
  * rig come in through LobbyEnv, so tests drive it over PacketAir); the sheet
  * renders its state() every frame and sends it the taps.
  *
- * Online duels (every build; relay/README.md): main.ts's "Duel a friend
+ * Online duels (every build; relay/README.md): the menu's "Duel a friend
  * online" opens the lobby as host, which makes a room code and shows its
  * invite link (`#vs=<code>`: a QR code, Share and Copy) while it waits; the link's
  * "Join the battle" opens it as guest in that room. Each pairs at once in
@@ -84,7 +84,7 @@
  *  - Cancel, Back and a closed error say the end to a friend that may have
  *    started (Session.leave), keep the link on until the session is
  *    closable, then close the rig, turn the guard off and call onClose
- *    (main.ts resumes the menu music). A RigError releases the audio at once
+ *    (the menu resumes its music). A RigError releases the audio at once
  *    and leaves its message up until it is closed;
  *  - a friend that left once this phone said GO ("Your friend left",
  *    status().peerEnded: it started on this phone's GO, which this phone
@@ -110,7 +110,7 @@
  *  - the opener cards say what each opener gives, as the single-player
  *    picker's pills do, from the same data (openerGives);
  *  - the guard is put on this machine's plan whenever a link starts, not
- *    trusted to be as the tap left it (main.ts takes no Duel or Rematch tap
+ *    trusted to be as the tap left it (menu/duel-entry.ts takes no Duel or Rematch tap
  *    while a lobby is open or still saying the end, so two lobbies never
  *    share it);
  *  - a version error names the older phone when the protocols differ;
@@ -163,7 +163,7 @@ export interface LobbyOptions {
   /** The menu's shownMap() and activeMutators() at the tap: what a host offers. */
   shownMap: string;
   mutators: MutatorId[];
-  /** main.ts: begin(false, () => duelSetup(feed.config), feed). */
+  /** menu/launcher.ts: begin(false, () => duelSetup(feed.config), feed). */
   start: (feed: VersusFeed) => void;
   /** The duel's audio was let go with no match (Cancel, an error, the rematch's fallback): the menu's music comes back. */
   onClose: (why: LobbyEnd) => void;

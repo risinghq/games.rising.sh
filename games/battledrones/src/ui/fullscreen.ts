@@ -76,7 +76,7 @@ function browserEnv(): FullscreenEnv {
   return { doc: document, win: window, storage, audioSession: browserAudioSession(), reload: () => reloadWithoutLink(window.location, rematch()) };
 }
 
-/** What a replay's link (main.ts watchLinked) and a practice duel's (?duel=loop|relay, SOUND-DUEL.md "Dev and test modes") put in the URL. */
+/** What a replay's link (boot/match.ts watchLinked) and a practice duel's (?duel=loop|relay, SOUND-DUEL.md "Dev and test modes") put in the URL. */
 const LINK_PARAMS = ["replay", "follow", "duel", "seat", "delay", "loss", "latency", "side"];
 
 /**
@@ -148,7 +148,7 @@ export class Fullscreen {
   /**
    * Ask for full screen on the next tap or key, not this one. The Duel tap
    * waits so: on iPadOS a full-screen page hides the microphone prompt, so
-   * it arms this once the rig has the microphone (main.ts duelTap). Returns
+   * it arms this once the rig has the microphone (menu/duel-entry.ts tap). Returns
    * a disarm, a no-op once the gesture came.
    */
   enterOnGesture(): () => void {

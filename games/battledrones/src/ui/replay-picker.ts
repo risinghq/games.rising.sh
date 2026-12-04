@@ -2,7 +2,7 @@
  * The menu's "🎬 Watch a replay" sheet: paste a battle record (the JSON an
  * agent battle writes to battles/, AGENT-BATTLES.md "Battle records") or pick
  * its file, and watch it in the battle viewer. The viewer itself loads only
- * once a record is chosen (main.ts).
+ * once a record is chosen (menu/menu.ts).
  */
 import { openSheet } from "./career";
 

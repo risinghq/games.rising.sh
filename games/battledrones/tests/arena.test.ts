@@ -345,8 +345,9 @@ describe("the battle viewer costs the game nothing until it's wanted", () => {
       for (const spec of imports) expect(/(^|\/)replay$|(^|\/)arena\//.test(spec), `${path} imports ${spec}`).toBe(false);
     }
     const main = sources["../src/main.ts"]!;
-    // the menu's "Watch a replay" and ?replay=<link> (every build) both load it dynamically
-    expect(main.match(/import\("\.\/game\/replay"\)/g)?.length).toBe(2);
+    // the menu's "Watch a replay" (menu/menu.ts) and ?replay=<link> (boot/match.ts), every build, both load it dynamically
+    const loaders = [sources["../src/boot/match.ts"]!, sources["../src/menu/menu.ts"]!].join("\n");
+    expect(loaders.match(/import\("\.\.\/game\/replay"\)/g)?.length).toBe(2);
     // &follow (live viewing) is dev-only: `import.meta.env.DEV && …`, which Vite turns into `false` for production
     expect(main).toMatch(/import\.meta\.env\.DEV && params\.has\("follow"\)/);
   });

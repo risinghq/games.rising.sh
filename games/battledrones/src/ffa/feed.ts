@@ -6,7 +6,7 @@
  *
  *   host:  feed = new FfaFeed({ host, local: "blue" })        (host.start() first)
  *   guest: feed = new FfaFeed({ guest, local: guest.side })   (once guest.onStart)
- *   main.ts: begin(false, () => ffaSetup(feed), feed)
+ *   menu/launcher.ts: begin(false, () => ffaSetup(feed), feed)
  *
  * Each tick it drains this page's orders (the host's own land HOST_DELAY
  * ticks on, a friend's go to the host and come back sealed into a tick) and
