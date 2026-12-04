@@ -1,18 +1,17 @@
 import { BUILDINGS, TICK_RATE, UNITS } from "../../sim/balance";
 import { anchorBlocker, canWalk } from "../../sim/goliath";
-import { isInfantry, isTransport } from "../../sim/infantry";
-import { canCarry, liftBlocker } from "../../sim/lift";
 import { placementBlocker, snapPlacement } from "../../sim/placement";
 import { POWER_NAMES, powerBlocker, powerCost, powerStatus, type PowerStatus } from "../../sim/powers";
-import { carrierOf, freeSeats, isLoaded } from "../../sim/transport";
+import { carrierOf } from "../../sim/transport";
 import type { BuildingKind, Command, PowerKind, Unit, World } from "../../sim/types";
-import { isResource, moveClassOf, onHomeLand, regionAt, tileIndex } from "../../sim/world";
+import { isResource, tileIndex } from "../../sim/world";
 import { engageable } from "../../sim/combat";
 import { Squads } from "../squads";
 import { PLAYER, isArmyUnit, isRooted, inReachFromHere } from "./side";
-import { buildView, isProducer, type BuildView } from "./build-view";
-import { ordersAhead, sameOrder, type OrdersAhead } from "./orders-ahead";
-import { dist } from "./points";
+import { isProducer, type BuildView } from "./build-view";
+import { Airlift } from "./airlift";
+import { OrderQueue } from "./order-queue";
+import type { OrdersAhead } from "./orders-ahead";
 import type { TapHit } from "./hit-test";
 
 /**
@@ -54,120 +53,81 @@ export class Controller {
   tip: string | null = null;
   /** Three saved control groups (squad chips, keys 1–3). */
   readonly squads = new Squads(PLAYER);
-  /**
-   * Orders drained but not applied yet, oldest first, each with the tick it
-   * was drained on, while an interactive feed (a sound duel) carries them:
-   * they land D ticks after the tap, or later while the link holds them up.
-   * Null where orders apply at the next tick (single player, replays). The
-   * build bar counts them as applied (view()), and so do the Controller's own
-   * reads (ahead()); the feed takes each off as the tick it lands in is
-   * stepped (landed()), and those it knows can no longer land (settled()).
-   */
-  private flights: { c: Command; at: number }[] | null = null;
   /** No new orders (a sound duel's resign is on its way). */
   locked = false;
-  private queue: Command[] = [];
-  /** Bumped whenever the orders not applied yet change: ahead() is rebuilt on the next read. */
-  private version = 0;
-  private aheadAt = "";
-  private aheadCache: OrdersAhead | null = null;
+
+  private readonly orders = new OrderQueue();
+  private readonly airlift = new Airlift(this);
 
   constructor(public world: World) {}
 
   drainCommands(): Command[] {
-    const cmds = this.queue;
-    this.queue = [];
-    if (this.flights) for (const c of cmds) this.flights.push({ c, at: this.world.tick });
-    this.version++;
-    return cmds;
+    return this.orders.drain(this.world.tick);
   }
 
   enqueue(cmd: Command): void {
     if (this.spectator || this.locked) return;
-    this.queue.push(cmd);
-    this.version++;
+    this.orders.push(cmd);
   }
 
-  /** Track orders in flight from now on (an interactive feed). */
   trackInFlight(): void {
-    this.flights ??= [];
+    this.orders.trackInFlight();
   }
 
-  /** The orders on their way, oldest first (null without an interactive feed). */
   get inFlight(): Command[] | null {
-    return this.flights?.map((f) => f.c) ?? null;
+    return this.orders.inFlight;
   }
 
-  /**
-   * This side's commands that a step just applied: their in-flight copies
-   * come off, the oldest of each that matches, as the lockstep keeps their
-   * order. The codec splits a long unit list into pieces the lockstep may
-   * seal into turns of their own: each piece takes just its units off.
-   */
   landed(applied: readonly Command[]): void {
-    const fl = this.flights;
-    if (!fl?.length) return;
-    for (const c of applied) {
-      if (!("unitIds" in c)) {
-        const i = fl.findIndex((f) => sameOrder(f.c, c));
-        if (i >= 0) fl.splice(i, 1);
-        continue;
-      }
-      let left: readonly number[] = c.unitIds;
-      for (let i = 0; i < fl.length && left.length > 0; i++) {
-        const f = fl[i]!.c;
-        if (!("unitIds" in f) || !sameOrder(f, c) || !f.unitIds.some((id) => left.includes(id))) continue;
-        const rest = f.unitIds.filter((id) => !left.includes(id));
-        left = left.filter((id) => !f.unitIds.includes(id));
-        if (rest.length > 0) fl[i] = { c: { ...f, unitIds: rest }, at: fl[i]!.at };
-        else fl.splice(i--, 1);
-      }
-    }
-    this.version++;
+    this.orders.landed(applied);
   }
 
-  /**
-   * Everything drained on tick `through` or before has landed or never will
-   * (the feed knows: the lockstep had none of it waiting, and its turn is
-   * stepped): what is still in flight from then was replaced in the
-   * lockstep's queue before it went out, and comes off.
-   */
   settled(through: number): void {
-    const fl = this.flights;
-    if (!fl?.length || fl[0]!.at > through) return;
-    this.flights = fl.filter((f) => f.at > through);
-    this.version++;
+    this.orders.settled(through);
   }
 
-  /** No order on its way will land (the match ended without a result). */
   dropInFlight(): void {
-    this.flights?.splice(0);
-    this.version++;
+    this.orders.dropInFlight();
   }
 
-  /** The orders not applied yet: those in flight, then those not drained yet (a stall drains nothing). */
-  private unapplied(): Command[] | null {
-    return this.flights && [...this.flights.map((f) => f.c), ...this.queue];
-  }
-
-  /** The player's construction, scrap and queues as the build bar shows them (BuildView). */
   view(): BuildView {
-    return buildView(this.world, PLAYER, this.unapplied());
+    return this.orders.view(this.world);
   }
 
-  /**
-   * The player's units as this Controller reads them (OrdersAhead): with an
-   * interactive feed, as the orders not applied yet leave them; else the
-   * world's. Built once per tick and change of orders.
-   */
   ahead(): OrdersAhead {
-    if (!this.flights) return ordersAhead(this.world, null);
-    const at = `${this.world.tick}/${this.version}`;
-    if (at !== this.aheadAt || !this.aheadCache) {
-      this.aheadCache = ordersAhead(this.world, this.unapplied());
-      this.aheadAt = at;
-    }
-    return this.aheadCache;
+    return this.orders.ahead(this.world);
+  }
+
+  onIsland(tx: number, ty: number): boolean {
+    return this.airlift.onIsland(tx, ty);
+  }
+
+  loadedSelected(): Unit[] {
+    return this.airlift.loadedSelected();
+  }
+
+  aboardSelected(): number {
+    return this.airlift.aboardSelected();
+  }
+
+  unloadSelected(): boolean {
+    return this.airlift.unloadSelected();
+  }
+
+  dropAt(wx: number, wy: number): boolean {
+    return this.airlift.dropAt(wx, wy);
+  }
+
+  liftsSelected(): Unit[] {
+    return this.airlift.liftsSelected();
+  }
+
+  liftMembers(): Set<number> {
+    return this.airlift.liftMembers();
+  }
+
+  boardTap(id: number): boolean {
+    return this.airlift.boardTap(id);
   }
 
   /**
@@ -185,8 +145,7 @@ export class Controller {
     }
     if (this.selectedBuilding !== null && !this.world.buildings.has(this.selectedBuilding))
       this.selectedBuilding = null;
-    this.firePendingDrop();
-    this.firePendingLifts();
+    this.airlift.firePending();
     if (this.placing && this.world.factions[PLAYER].pending?.kind !== this.placing)
       this.placing = null;
     if (!this.placing) this.placeAt = null;
@@ -295,7 +254,7 @@ export class Controller {
   tapWorld(wx: number, wy: number, hit: TapHit, toggle = false): void {
     const w = this.world;
     this.lastFeedback = null;
-    this.pendingDrop = null; // (a new order replaces a drop still waiting on boarders)
+    this.airlift.cancelPendingDrop();
     if (this.spectator) {
       // inspection only: selecting shows rings/health, orders are forbidden
       if (hit.kind === "ownUnit" || hit.kind === "enemy") this.selectUnits(w.units.has(hit.id) ? [hit.id] : []);
@@ -339,7 +298,7 @@ export class Controller {
         const drop = this.onIsland(Math.floor(wx), Math.floor(wy)) ? this.loadedSelected().map((u) => u.id) : [];
         if (drop.length > 0) this.enqueue({ type: "unload", faction: PLAYER, unitIds: drop, x: wx, y: wy });
         // a lift in the group flies along; an anchored Goliath that can't reach it stays dug in
-        this.orderLifts(wx, wy, false);
+        this.airlift.orderLifts(wx, wy, false);
         const others = [...this.selectedUnits].filter(
           (id) => !attackers.includes(id) && !drop.includes(id) && !lifting.has(id) && !this.rooted(id)
         );
@@ -364,21 +323,12 @@ export class Controller {
     // there (no hidden long-press for the island map's main move); anything else gets told why not
     if (this.selectedUnits.size > 0 && this.onIsland(tx, ty)) {
       if (this.dropAt(wx, wy)) return;
-      // squads still walking to a Condor: keep them boarding, and drop them there once aboard
-      const boarding = this.selectedOwn().filter((u) => u.order.type === "board");
-      if (boarding.length > 0) {
-        const carriers = new Set<number>();
-        for (const u of boarding) if (u.order.type === "board") carriers.add(u.order.carrierId);
-        this.pendingDrop = { carriers: [...carriers], x: wx, y: wy };
-        this.tip = "Boarding: they'll drop there once they're aboard";
-        this.lastFeedback = { kind: "drop", x: wx, y: wy };
-        return;
-      }
-      if (!this.someoneReaches(tx, ty)) this.islandTip();
+      if (this.airlift.promiseDrop(wx, wy)) return;
+      this.airlift.explainIsland(tx, ty);
     }
     if (this.selectedUnits.size > 0) {
       // a lift flies there and hovers (one still hooking on goes once it is up)
-      const lifting = this.orderLifts(wx, wy, false);
+      const lifting = this.airlift.orderLifts(wx, wy, false);
       const all = [...this.selectedUnits].filter((id) => w.units.has(id) && !lifting.has(id));
       // anchored Goliaths stay dug in (a move would pack them up): on their own they
       // take a rally point for the squads they train, in a group the rest go without them
@@ -422,7 +372,7 @@ export class Controller {
   /** ■ Stop: the selection halts (a lift hovers; one still hooking on is called off). */
   stopSelected(): void {
     if (this.selectedUnits.size === 0) return;
-    for (const g of this.liftsSelected()) this.pendingLifts.delete(g.id);
+    this.airlift.cancelPendingLifts();
     this.enqueue({ type: "stop", faction: PLAYER, unitIds: [...this.selectedUnits] });
   }
 
@@ -480,285 +430,8 @@ export class Controller {
     return what;
   }
 
-  // -------------------------------------------------------------- islands --
-
-  private tipped = -1e9;
-
-  /** Is tile (tx, ty) island ground, cut off from our base by the sea (an island map only)? */
-  onIsland(tx: number, ty: number): boolean {
-    const w = this.world;
-    return !!w.rules?.islands && regionAt(w, tx, ty, "foot") > 0 && !onHomeLand(w, PLAYER, tx, ty);
-  }
-
-  /** A tap on an island while squads were boarding: those Condors drop there once loaded (see prune). */
-  private pendingDrop: { carriers: number[]; x: number; y: number } | null = null;
-
-  /** Can any selected unit get to tile (tx, ty) itself (aircraft, or ground in its own region)? */
-  private someoneReaches(tx: number, ty: number): boolean {
-    const w = this.world;
-    return this.selectedOwn().some((u) => {
-      const mc = moveClassOf(u.kind);
-      if (mc === "air") return !isTransport(u.kind); // (an empty Condor gets there, but takes nothing)
-      const r = regionAt(w, Math.floor(u.x), Math.floor(u.y), mc);
-      return r > 0 && r === regionAt(w, tx, ty, mc);
-    });
-  }
-
-  /** Squads promised to a drop are aboard now: fly those Condors to it. */
-  private firePendingDrop(): void {
-    const p = this.pendingDrop;
-    if (!p) return;
-    const w = this.world;
-    const a = this.ahead();
-    const ready: number[] = [];
-    p.carriers = p.carriers.filter((id) => {
-      const c = w.units.get(id);
-      if (!c) return false;
-      // (squads still walking to it, or told to and the order still on its way)
-      const walking = [...w.units.values()].some((u) => {
-        const o = a.unit(u).order;
-        return o.type === "board" && o.carrierId === id;
-      });
-      if (walking) return true;
-      if (isLoaded(c)) ready.push(id);
-      return false;
-    });
-    if (ready.length > 0) {
-      this.enqueue({ type: "unload", faction: PLAYER, unitIds: ready, x: p.x, y: p.y });
-      this.lastFeedback = { kind: "drop", x: p.x, y: p.y };
-    }
-    if (p.carriers.length === 0) this.pendingDrop = null;
-  }
-
-  /** Sent at an island without a loaded Condor: say how islands are reached (now and then). */
-  private islandTip(): void {
-    const now = this.world.tick;
-    if (now - this.tipped < 80) return;
-    this.tipped = now;
-    const hasCondor = this.selectedOwn().some((u) => isTransport(u.kind));
-    const hasSquads = this.selectedOwn().some((u) => isInfantry(u.kind));
-    const hasGoliath = this.selectedOwn().some((u) => !!u.goliath);
-    this.tip = hasCondor
-      ? "That Condor is empty: tap your squads into it first"
-      : hasSquads
-        ? "Squads can't swim: tap a Condor to board, then tap the island"
-        : hasGoliath
-          ? "No way across: two empty Condors can lift a Goliath there"
-          : "No way across: only troops flown in by Condor can take islands";
-  }
-
-  // ------------------------------------------------------------ transport --
-
-  /** Selected Condors with squads aboard. */
-  loadedSelected(): Unit[] {
-    return this.selectedOwn().filter((u) => isLoaded(u));
-  }
-
-  /** Squads aboard the selected Condors (the Unload chip's count). */
-  aboardSelected(): number {
-    let n = 0;
-    for (const c of this.loadedSelected()) n += c.passengers!.length;
-    return n;
-  }
-
-  /**
-   * Unload chip / U key: the selected Condors put their squads down where
-   * they are, and selected lifts set their Goliaths down where they hover.
-   */
-  unloadSelected(): boolean {
-    if (this.spectator) return false;
-    const cs = this.loadedSelected();
-    const up = this.liftsSelected().filter((g) => g.goliath!.lift!.phase === "carrying");
-    if (cs.length === 0 && up.length === 0) return false;
-    for (const g of up) this.pendingLifts.delete(g.id);
-    this.enqueue({ type: "unload", faction: PLAYER, unitIds: [...cs, ...up].map((u) => u.id) });
-    const at = cs[0] ?? up[0]!;
-    this.lastFeedback = { kind: "drop", x: at.x, y: at.y };
-    return true;
-  }
-
-  /**
-   * Long-press on the map: the selected loaded Condors fly to (wx, wy) and
-   * drop their squads (the sim snaps the drop to the nearest ground a squad
-   * can stand on), and selected lifts fly there and set their Goliaths down
-   * (on the nearest ground one can stand on); the rest of the selection heads
-   * there too, anchored Goliaths aside. False (nothing done) when no loaded
-   * Condor or lift is selected.
-   */
-  dropAt(wx: number, wy: number): boolean {
-    if (this.spectator || this.placing) return false;
-    const cs = this.loadedSelected();
-    if (cs.length === 0 && this.liftsSelected().length === 0) return false;
-    const ids = cs.map((c) => c.id);
-    if (ids.length > 0) this.enqueue({ type: "unload", faction: PLAYER, unitIds: ids, x: wx, y: wy });
-    const lifting = this.orderLifts(wx, wy, true);
-    const rest = this.selectedOwn().filter((u) => !ids.includes(u.id) && !lifting.has(u.id) && !isRooted(u)).map((u) => u.id);
-    if (rest.length > 0) this.enqueue({ type: this.forceMove ? "move" : "attackMove", faction: PLAYER, unitIds: rest, x: wx, y: wy });
-    this.forceMove = false;
-    this.lastFeedback = { kind: "drop", x: wx, y: wy };
-    return true;
-  }
-
-  // ----------------------------------------------------------------- lift --
-
-  /** Orders for lifts still hooking on, by Goliath id: sent once they are up (see prune). */
-  private pendingLifts = new Map<number, { x: number; y: number; setDown: boolean }>();
-
-  /**
-   * The lifts (by their Goliaths, as ahead() has them) the selection takes
-   * part in: a Goliath on one, or a Condor of its pair. A lift still on its
-   * way is one hooking on.
-   */
-  liftsSelected(): Unit[] {
-    const a = this.ahead();
-    const out: Unit[] = [];
-    for (const u of this.selectedOwn()) {
-      const g = a.liftOf(u);
-      if (g && g.faction === PLAYER && !out.some((o) => o.id === g.id)) out.push(g);
-    }
-    return out;
-  }
-
-  /** Every unit of the selected lifts (the Goliaths and both Condors of each pair). */
-  liftMembers(): Set<number> {
-    const ids = new Set<number>();
-    for (const g of this.liftsSelected()) {
-      ids.add(g.id);
-      for (const c of g.goliath!.lift!.carriers) ids.add(c);
-    }
-    return ids;
-  }
-
-  /**
-   * Fly the selected lifts to (x, y), setting their Goliaths down there when
-   * `setDown`. An order goes to the carried Goliath (sim/lift.ts routes it to
-   * the pair): one still hooking on keeps it until it is up, since an order
-   * to its Condors would call the lift off. Returns every lift member, for
-   * the caller to leave out of its own orders.
-   */
-  private orderLifts(x: number, y: number, setDown: boolean): Set<number> {
-    const members = this.liftMembers();
-    const up: number[] = [];
-    for (const g of this.liftsSelected()) {
-      if (g.goliath!.lift!.phase === "carrying") {
-        up.push(g.id);
-        this.pendingLifts.delete(g.id);
-      } else this.pendingLifts.set(g.id, { x, y, setDown });
-    }
-    if (up.length > 0) this.enqueue({ type: setDown ? "unload" : "move", faction: PLAYER, unitIds: up, x, y });
-    return members;
-  }
-
-  /** Lifts that were given an order while hooking on (or while the lift was on its way) and are up now: send it. */
-  private firePendingLifts(): void {
-    if (this.pendingLifts.size === 0) return;
-    const a = this.ahead();
-    for (const [id, p] of this.pendingLifts) {
-      const g = this.world.units.get(id);
-      const lift = g && a.unit(g).goliath?.lift;
-      if (lift?.phase === "hooking") continue;
-      this.pendingLifts.delete(id);
-      if (!lift) continue; // (called off, or it fell)
-      this.enqueue({ type: p.setDown ? "unload" : "move", faction: PLAYER, unitIds: [id], x: p.x, y: p.y });
-    }
-  }
-
-  /**
-   * Condors selected and a tap on our own Goliath: two empty Condors hook
-   * onto a walking one (the two nearest; the sim lifts it once both are on),
-   * and the selection becomes the lift, so a long-press next flies it there
-   * and sets it down. Otherwise `tip` says why not (sim/lift.ts liftBlocker)
-   * and the tap selects the Goliath (false).
-   */
-  private liftTap(g: Unit, condors: Unit[]): boolean {
-    const why = liftBlocker(condors, g);
-    if (why) {
-      const free = condors.filter(canCarry).length;
-      const loaded = condors.filter((c) => isLoaded(c)).length;
-      if (why === "Needs two empty Condors") {
-        if (free + loaded >= 2) this.tip = "Unload the Condors first";
-        else if (!g.goliath?.lift) this.tip = "Two empty Condors lift a Goliath";
-      } else this.tip = why === "Pack up first" ? "Pack up first (G)" : why;
-      return false;
-    }
-    const pair = condors
-      .filter(canCarry)
-      .sort((a, b) => dist(a, g) - dist(b, g) || a.id - b.id)
-      .slice(0, 2);
-    this.enqueue({ type: "lift", faction: PLAYER, unitIds: pair.map((c) => c.id), goliathId: g.id });
-    this.selectUnits([...pair.map((c) => c.id), g.id]);
-    this.lastFeedback = { kind: "board", x: g.x, y: g.y };
-    return true;
-  }
-
-  /**
-   * A tap on one of our own units that loads a Condor instead of selecting:
-   * with squads selected, tapping a Condor sends them aboard it (as many as
-   * it has seats, nearest first); with Condors (and no squads) selected,
-   * tapping a squad sends it aboard the nearest selected Condor with a seat,
-   * and tapping a Goliath has two empty ones lift it (liftTap). A Condor
-   * that is flying somewhere stops to come and meet them. Returns false when
-   * the tap is an ordinary selection. (A right-click on our own unit loads
-   * the same way.)
-   */
-  boardTap(id: number): boolean {
-    if (this.spectator || this.placing) return false;
-    const w = this.world;
-    const unit = w.units.get(id);
-    if (!unit || unit.faction !== PLAYER) return false;
-    const tapped = this.ahead().unit(unit);
-    const sel = this.selectedOwn();
-    const squads = sel.filter((u) => isInfantry(u.kind));
-    // a loaded Condor over our own island garrison: the tap reinforces it, it doesn't pick the garrison up
-    if (isInfantry(tapped.kind) && squads.length === 0 && this.onIsland(Math.floor(tapped.x), Math.floor(tapped.y)) && this.dropAt(tapped.x, tapped.y))
-      return true;
-    let carrier: Unit | null = null;
-    let riders: Unit[] = [];
-    if (isTransport(tapped.kind) && squads.length > 0) {
-      const seats = this.openSeats(tapped, squads);
-      if (seats <= 0) {
-        this.tip = `${UNITS[tapped.kind].name} full: unload it first`;
-        return false; // (selects it, Unload chip and all)
-      }
-      riders = [...squads].sort((a, b) => dist(a, tapped) - dist(b, tapped) || a.id - b.id).slice(0, seats);
-      if (riders.length < squads.length) this.tip = `Room for ${seats} squad${seats === 1 ? "" : "s"} only`;
-      carrier = tapped;
-    } else if (isInfantry(tapped.kind) && squads.length === 0) {
-      const condors = sel.filter((u) => isTransport(u.kind));
-      if (condors.length === 0) return false;
-      const open = condors.filter((c) => this.openSeats(c, [tapped]) > 0);
-      if (open.length === 0) {
-        this.tip = condors.length > 1 ? "Those Condors are full" : `${UNITS[condors[0]!.kind].name} full: unload it first`;
-        return false;
-      }
-      carrier = open.sort((a, b) => dist(a, tapped) - dist(b, tapped) || a.id - b.id)[0]!;
-      riders = [tapped];
-    } else if (tapped.goliath) {
-      const condors = sel.filter((u) => isTransport(u.kind));
-      return condors.length > 0 && this.liftTap(tapped, condors);
-    } else return false;
-    this.enqueue({ type: "board", faction: PLAYER, unitIds: riders.map((u) => u.id), carrierId: carrier.id });
-    // a Condor on its way somewhere waits for them instead (idle, it flies over to meet them)
-    if (carrier.order.type === "move" || carrier.order.type === "attackMove")
-      this.enqueue({ type: "stop", faction: PLAYER, unitIds: [carrier.id] });
-    this.forceMove = false;
-    this.lastFeedback = { kind: "board", x: carrier.x, y: carrier.y };
-    return true;
-  }
-
-  /** Seats on Condor `c` (as ahead() has it) not already promised to squads walking to it, or told to (other than `riders`). */
-  private openSeats(c: Unit, riders: readonly Unit[]): number {
-    const a = this.ahead();
-    let promised = 0;
-    for (const u of this.world.units.values()) {
-      const o = a.unit(u).order;
-      if (o.type === "board" && o.carrierId === c.id && !riders.some((r) => r.id === u.id)) promised++;
-    }
-    return freeSeats(c) - promised;
-  }
-
   /** The player's own selected units on the field, as ahead() has them (the orders on their way applied). */
-  private selectedOwn(): Unit[] {
+  selectedOwn(): Unit[] {
     const a = this.ahead();
     const out: Unit[] = [];
     for (const id of this.selectedUnits) {
