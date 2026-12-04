@@ -1,9 +1,10 @@
 /* ============================================================
    Data: species, moods, seasons, difference kinds, names
    ============================================================ */
+import type { Species } from "./types.js";
 
 /* Crown shape: relative bough length by position up the trunk (u = 0 bottom .. 1 top) */
-export const SHAPES = {
+export const SHAPES: Record<string, (u: number) => number> = {
   round: (u) => 0.38 + 0.62 * Math.sin(Math.PI * (0.2 + 0.8 * u)),
   conical: (u) => 1.0 - 0.88 * u,
   flame: (u) => 0.3 + 0.7 * Math.sin(Math.PI * (0.12 + 0.82 * u)),
@@ -12,7 +13,7 @@ export const SHAPES = {
   irregular: (u) => 0.45 + 0.55 * Math.sin(Math.PI * (0.15 + 0.85 * u)),
 };
 
-export const SPECIES = {
+export const SPECIES: Record<string, Species> = {
   oak: {
     genus: "Quercus",
     common: "oak",

@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { SHAPES, SPECIES } from "./data.js";
+import type {
+  Branch,
+  FruitSpec,
+  Leaf,
+  Season,
+  Species,
+  Tree,
+  TreeOptions,
+} from "./types.js";
 import { DEG, RNG, TAU, UP, V3, clamp, lerp, smooth } from "./util.js";
 
 /* ============================================================
@@ -8,18 +17,30 @@ import { DEG, RNG, TAU, UP, V3, clamp, lerp, smooth } from "./util.js";
    both twins share is computed here, before any mutation.
    ============================================================ */
 const _t1 = new V3(),
-  _t2 = new V3(),
   _t3 = new V3();
 
-function seasonHasLeaves(spec, season) {
+function seasonHasLeaves(spec: Species, season: Season): boolean {
   if (season === "winter") return !!spec.evergreen;
   return true;
 }
 
-export function generateTree(specKey, season, seed, opts = {}) {
-  const spec = SPECIES[specKey];
+export function generateTree(
+  specKey: string,
+  season: Season,
+  seed: number,
+  opts: TreeOptions = {},
+): Tree {
+  const spec = SPECIES[specKey]!;
   const rng = new RNG(seed);
-  const T = {
+  const tr = spec.trunk;
+  const trunkLen = rng.rr(tr.len) * (opts.heightScale || 1);
+  const trunkRad = rng.rr(tr.radius) * (opts.girthScale || 1);
+  const lean = rng.rr(tr.lean) + (opts.leanExtra || 0);
+  const leanAz = opts.leanAz != null ? opts.leanAz : rng.range(0, TAU);
+  const expLen = [trunkLen];
+  for (let i = 0; i < spec.levels.length; i++)
+    expLen.push(expLen[i]! * spec.levels[i]!.len * 0.8);
+  const T: Tree = {
     specKey,
     spec,
     season,
@@ -27,25 +48,29 @@ export function generateTree(specKey, season, seed, opts = {}) {
     branches: [],
     leaves: [],
     fruits: [],
-    extras: [],
     maxLevel: spec.levels.length,
     opts,
+    trunkLen,
+    trunkRad,
+    leanAz,
+    windBias: new V3(Math.sin(leanAz), 0, Math.cos(leanAz)),
+    expLen,
+    leafy: seasonHasLeaves(spec, season),
+    canopyY: spec.canopyY ? rng.rr(spec.canopyY) * (opts.heightScale || 1) : 0,
+    bloom:
+      spec.blossom && spec.blossom.seasons.includes(season)
+        ? spec.blossom
+        : null,
+    // Measured by finalizeTree once every branch exists.
+    bounds: { min: new V3(), max: new V3() },
+    H: 0,
+    cx: 0,
+    cz: 0,
+    halfW: 0,
+    crownC: new V3(),
+    crownR: 0,
+    crownRv: 0,
   };
-  const tr = spec.trunk;
-  T.trunkLen = rng.rr(tr.len) * (opts.heightScale || 1);
-  T.trunkRad = rng.rr(tr.radius) * (opts.girthScale || 1);
-  const lean = rng.rr(tr.lean) + (opts.leanExtra || 0);
-  const leanAz = opts.leanAz != null ? opts.leanAz : rng.range(0, TAU);
-  T.leanAz = leanAz;
-  T.windBias = new V3(Math.sin(leanAz), 0, Math.cos(leanAz));
-  // expected branch lengths by level (for child counts)
-  T.expLen = [T.trunkLen];
-  for (let i = 0; i < spec.levels.length; i++)
-    T.expLen.push(T.expLen[i] * spec.levels[i].len * 0.8);
-  T.leafy = seasonHasLeaves(spec, season);
-  T.canopyY = spec.canopyY ? rng.rr(spec.canopyY) * (opts.heightScale || 1) : 0;
-  T.bloom =
-    spec.blossom && spec.blossom.seasons.includes(season) ? spec.blossom : null;
 
   const dir = new V3(
     Math.sin(lean) * Math.sin(leanAz),
@@ -65,12 +90,17 @@ export function generateTree(specKey, season, seed, opts = {}) {
     t0: 0,
   });
   if (spec.fruit && spec.fruit.seasons.includes(season))
-    placeFruit(T, rng.seed());
+    placeFruit(T, spec.fruit, rng.seed());
   finalizeTree(T, rng.seed());
   return T;
 }
 
-export function sampleSpine(pts, t, outP, outT) {
+export function sampleSpine(
+  pts: readonly THREE.Vector3[],
+  t: number,
+  outP: THREE.Vector3,
+  outT?: THREE.Vector3,
+): THREE.Vector3 {
   const n = pts.length - 1,
     f = clamp(t, 0, 1) * n,
     i = Math.min(n - 1, Math.floor(f)),
@@ -83,7 +113,7 @@ export function sampleSpine(pts, t, outP, outT) {
       .normalize();
   return outP;
 }
-export function sampleRad(rads, t) {
+export function sampleRad(rads: readonly number[], t: number): number {
   const n = rads.length - 1,
     f = clamp(t, 0, 1) * n,
     i = Math.min(n - 1, Math.floor(f)),
@@ -91,22 +121,38 @@ export function sampleRad(rads, t) {
   return lerp(rads[i], rads[i + 1], u);
 }
 
-export function perpBasis(tang, outN, outB) {
+export function perpBasis(
+  tang: THREE.Vector3,
+  outN: THREE.Vector3,
+  outB: THREE.Vector3,
+): void {
   const ref = Math.abs(tang.y) < 0.92 ? UP : _t3.set(1, 0, 0);
   outN.crossVectors(tang, ref).normalize();
   outB.crossVectors(tang, outN).normalize();
 }
 
-function growBranch(T, b) {
+/** Where and how one branch starts. */
+interface BranchPlan {
+  level: number;
+  origin: THREE.Vector3;
+  dir: THREE.Vector3;
+  length: number;
+  radius: number;
+  parent: number;
+  attachT: number;
+  seed: number;
+  forkDepth: number;
+  t0: number;
+}
+
+function growBranch(T: Tree, b: BranchPlan): Branch {
   const spec = T.spec,
     L = b.level,
     P = L === 0 ? spec.trunk : spec.levels[L - 1];
   const r = new RNG(b.seed);
+  const fork = L === 0 && b.forkDepth === 0 ? spec.fork : null;
   const forks =
-    L === 0 &&
-    b.forkDepth === 0 &&
-    spec.fork &&
-    (T.opts.forceFork || (!T.opts.noFork && r.chance(spec.fork.chance)));
+    !!fork && (T.opts.forceFork || (!T.opts.noFork && r.chance(fork.chance)));
   const n = P.sections || 6;
   const pts = [],
     rads = [];
@@ -115,15 +161,7 @@ function growBranch(T, b) {
     w = new V3();
   const seg = b.length / n;
   const tip =
-    L === 0
-      ? forks
-        ? P.forkTip
-        : b.forkDepth
-          ? 0.12
-          : P.tip
-      : P.tip != null
-        ? P.tip
-        : 0.3;
+    (L === 0 ? (forks ? P.forkTip : b.forkDepth ? 0.12 : P.tip) : P.tip) ?? 0.3;
   for (let i = 0; i <= n; i++) {
     pts.push(p.clone());
     const t = i / n;
@@ -192,7 +230,7 @@ function growBranch(T, b) {
           });
       }
     } else {
-      let count = r.ri(C.count);
+      let count = r.ri(C.count ?? 0);
       if (L === 0 && b.forkDepth === 1)
         count = Math.max(
           2,
@@ -265,8 +303,8 @@ function growBranch(T, b) {
       });
     }
   }
-  if (forks) {
-    const F = spec.fork,
+  if (fork && forks) {
+    const F = fork,
       k = r.ri(F.count),
       tipP = pts[n].clone();
     const Tg = pts[n]
@@ -306,7 +344,7 @@ function growBranch(T, b) {
   return br;
 }
 
-function addLeaves(T, br) {
+function addLeaves(T: Tree, br: Branch): void {
   const LV = T.spec.leaves,
     L = br.level;
   if (L < LV.minLevel && !(L === 0 && LV.trunkTip)) return;
@@ -346,25 +384,27 @@ function addLeaves(T, br) {
         flat = true;
       } else
         up = new V3(lr.range(-0.6, 0.6), 1, lr.range(-0.6, 0.6)).normalize();
-      T.leaves.push({
-        p,
-        up,
-        spin,
-        s: lr.rr(LV.size),
-        branch: br.id,
-        t: 1,
-        ci: lr.int(0, 9),
-        cj: lr.range(-1, 1),
-        tex: tex(),
-        flat,
-      });
+      T.leaves.push(
+        newLeaf({
+          p,
+          up,
+          spin,
+          s: lr.rr(LV.size),
+          branch: br.id,
+          t: 1,
+          ci: lr.int(0, 9),
+          cj: lr.range(-1, 1),
+          tex: tex(),
+          flat,
+        }),
+      );
     }
     br.leafy = true;
     return;
   }
   if (L === 0 && !LV.trunkTip) return;
   const tStart =
-    L === 0 ? LV.trunkTip : L >= T.maxLevel ? LV.start : LV.tipStart;
+    L === 0 ? (LV.trunkTip ?? 0) : L >= T.maxLevel ? LV.start : LV.tipStart;
   const cnt = Math.max(
     LV.minCount || 0,
     Math.round(
@@ -401,24 +441,25 @@ function addLeaves(T, br) {
       up.y += LV.upBias || 0;
       up.addScaledVector(lr.unit(_t1), 0.25).normalize();
     }
-    T.leaves.push({
-      p,
-      up,
-      spin,
-      s: lr.rr(LV.size),
-      branch: br.id,
-      t,
-      ci: lr.int(0, 9),
-      cj: lr.range(-1, 1),
-      tex: tex(),
-      flat,
-    });
+    T.leaves.push(
+      newLeaf({
+        p,
+        up,
+        spin,
+        s: lr.rr(LV.size),
+        branch: br.id,
+        t,
+        ci: lr.int(0, 9),
+        cj: lr.range(-1, 1),
+        tex: tex(),
+        flat,
+      }),
+    );
   }
 }
 
-function placeFruit(T, seed) {
-  const r = new RNG(seed),
-    F = T.spec.fruit;
+function placeFruit(T: Tree, F: FruitSpec, seed: number): void {
+  const r = new RNG(seed);
   const tips = T.branches.filter((b) => b.level === T.maxLevel && b.leafy);
   r.shuffle(tips);
   const want = r.ri(F.count),
@@ -442,7 +483,7 @@ function placeFruit(T, seed) {
   }
 }
 
-function finalizeTree(T, seed) {
+function finalizeTree(T: Tree, seed: number): void {
   const r = new RNG(seed);
   // bounds
   const min = new V3(1e9, 1e9, 1e9),
@@ -530,7 +571,12 @@ function finalizeTree(T, seed) {
   }
 }
 
-function computeFluff(T, l) {
+/** A leaf card with the fields only `finalizeTree` can measure left blank. */
+function newLeaf(card: Omit<Leaf, "lt" | "ao" | "fluff">): Leaf {
+  return { ...card, lt: 0, ao: 1, fluff: new V3(0, 1, 0) };
+}
+
+function computeFluff(T: Tree, l: Leaf): void {
   const fl = l.p.clone().sub(T.crownC);
   fl.y *= (0.8 * T.crownR) / T.crownRv;
   if (fl.lengthSq() < 1e-6) fl.set(0, 1, 0);
@@ -541,7 +587,7 @@ function computeFluff(T, l) {
 }
 
 /* ---------- cloning & mutation primitives ---------- */
-export function cloneTree(T) {
+export function cloneTree(T: Tree): Tree {
   const C = Object.assign({}, T);
   C.branches = T.branches.map((b) =>
     Object.assign({}, b, {
@@ -559,14 +605,13 @@ export function cloneTree(T) {
     }),
   );
   C.fruits = T.fruits.map((f) => Object.assign({}, f, { p: f.p.clone() }));
-  C.extras = T.extras.slice();
   return C;
 }
-export function subtreeIds(T, id) {
+export function subtreeIds(T: Tree, id: number): Set<number> {
   const out = new Set([id]),
     stack = [id];
   while (stack.length) {
-    const b = T.branches[stack.pop()];
+    const b = T.branches[stack.pop()!];
     for (const c of b.children)
       if (!out.has(c)) {
         out.add(c);
@@ -575,7 +620,10 @@ export function subtreeIds(T, id) {
   }
   return out;
 }
-export function subtreeCentroid(T, ids) {
+export function subtreeCentroid(
+  T: Tree,
+  ids: ReadonlySet<number>,
+): THREE.Vector3 {
   const c = new V3();
   let n = 0;
   for (const l of T.leaves)
@@ -593,7 +641,11 @@ export function subtreeCentroid(T, ids) {
     }
   return n ? c.multiplyScalar(1 / n) : c;
 }
-export function subtreeExtent(T, ids, center) {
+export function subtreeExtent(
+  T: Tree,
+  ids: ReadonlySet<number>,
+  center: THREE.Vector3,
+): number {
   const d = [];
   for (const l of T.leaves)
     if (ids.has(l.branch) && !l.gone) d.push(l.p.distanceTo(center));
@@ -604,25 +656,30 @@ export function subtreeExtent(T, ids, center) {
   d.sort((a, b) => a - b);
   return d.length ? d[Math.floor(d.length * 0.85)] : 0.5;
 }
-export function removeSubtree(T, id) {
+export function removeSubtree(T: Tree, id: number): Set<number> {
   const ids = subtreeIds(T, id);
   for (const i of ids) T.branches[i].gone = true;
   for (const l of T.leaves) if (ids.has(l.branch)) l.gone = true;
   for (const f of T.fruits) if (ids.has(f.branch)) f.gone = true;
   return ids;
 }
-export function stripLeaves(T, ids) {
+export function stripLeaves(T: Tree, ids: ReadonlySet<number>): void {
   for (const l of T.leaves) if (ids.has(l.branch)) l.gone = true;
   for (const f of T.fruits) if (ids.has(f.branch)) f.gone = true;
 }
-export function rotateSubtree(T, id, axis, angle) {
+export function rotateSubtree(
+  T: Tree,
+  id: number,
+  axis: THREE.Vector3,
+  angle: number,
+): Set<number> {
   const ids = subtreeIds(T, id),
     pivot = T.branches[id].pts[0].clone();
   const q = new THREE.Quaternion().setFromAxisAngle(
     axis.clone().normalize(),
     angle,
   );
-  const rot = (v) => v.sub(pivot).applyQuaternion(q).add(pivot);
+  const rot = (v: THREE.Vector3) => v.sub(pivot).applyQuaternion(q).add(pivot);
   for (const i of ids) for (const p of T.branches[i].pts) rot(p);
   for (const l of T.leaves)
     if (ids.has(l.branch)) {
@@ -633,7 +690,11 @@ export function rotateSubtree(T, id, axis, angle) {
   for (const f of T.fruits) if (ids.has(f.branch)) rot(f.p);
   return ids;
 }
-export function truncateBranch(T, id, frac) {
+export function truncateBranch(
+  T: Tree,
+  id: number,
+  frac: number,
+): { cut: THREE.Vector3; removed: Set<number> } {
   const b = T.branches[id];
   const n = b.pts.length - 1,
     f = frac * n,
@@ -641,7 +702,7 @@ export function truncateBranch(T, id, frac) {
     u = f - i;
   const cut = b.pts[i].clone().lerp(b.pts[Math.min(n, i + 1)], u),
     cr = lerp(b.rads[i], b.rads[Math.min(n, i + 1)], u);
-  const removed = new Set();
+  const removed = new Set<number>();
   for (const c of b.children) {
     const cb = T.branches[c];
     if (cb.attachT > frac - 0.02)
@@ -661,7 +722,11 @@ export function truncateBranch(T, id, frac) {
   b.snapped = true;
   return { cut, removed };
 }
-export function clearLeavesAround(Ts, center, radius) {
+export function clearLeavesAround(
+  Ts: readonly Tree[],
+  center: THREE.Vector3,
+  radius: number,
+): void {
   for (const T of Ts)
     for (const l of T.leaves)
       if (l.p.distanceTo(center) < radius) l.gone = true;
