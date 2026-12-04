@@ -93,7 +93,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 | `src/link/worklet-transport.ts` | `WorkletTransport`: the real `LinkTransport` |
 | `src/versus/codec.ts` | Bit I/O, Exp-Golomb, canonicalize/split, command codec |
 | `src/versus/lockstep.ts` | `Lockstep`: turns, sealing, frames, acks, stalls, hash trail, end protocol |
-| `src/versus/pairing.ts` | `Pairing`: the lobby protocol |
+| `src/versus/pairing/` | `Pairing`: the lobby protocol (frame, rules, state machine) |
 | `src/versus/session.ts` | Glue: transport + pairing, then lockstep, driven by a clock |
 | `src/versus/feed.ts` | `VersusFeed implements MatchFeed` |
 | `src/versus/lobby.ts` | The lobby sheet; exports `openRig`, `showLobby`, `reconnect` |
@@ -423,7 +423,7 @@ x, y   = the cell index k in ceil(log2(size × 16)) bits
   are explicit arrays, versioned by `CODEC_VERSION`. A test checks they cover
   the sim's types and balance tables.
 
-## Pairing (`src/versus/pairing.ts`)
+## Pairing (`src/versus/pairing/`)
 
 The phone that taps **Host** transmits in the host band of the chosen plan
 (Advanced settings; default high). **Join** listens for a host in both plans'
