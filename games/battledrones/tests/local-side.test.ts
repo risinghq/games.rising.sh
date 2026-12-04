@@ -13,7 +13,7 @@ import type { Command, Faction, World } from "../src/sim/types";
 import { hqOf } from "../src/sim/world";
 import { Controller, ENEMY, PLAYER, setLocalSide } from "../src/game/controller";
 import { applyOpenersCanonical, composeTick } from "../src/game/local-side";
-import { minimapDot } from "../src/ui/hud";
+import { minimapDot } from "../src/ui/minimap";
 
 // (vitest keeps the module between tests: every other test expects to play blue)
 afterEach(() => setLocalSide("blue"));

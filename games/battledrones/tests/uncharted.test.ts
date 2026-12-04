@@ -1,7 +1,7 @@
 /**
  * Uncharted, in the match: a generated map played blind. The engine-free
  * halves — the 3D shroud's fog texels (src/game/three/terrain.ts), the
- * minimap's solid shroud (src/ui/hud.ts shroudRects) and the end screen's
+ * minimap's solid shroud (src/ui/minimap.ts shroudRects) and the end screen's
  * reveal; the DOM and WebGL halves are checked in a browser.
  */
 import * as THREE from "three";
@@ -12,7 +12,8 @@ import { FOG_TARGET, Terrain3D } from "../src/game/three/terrain";
 import { fowUniforms } from "../src/game/three/materials";
 import { gameMode, unchartedMatch } from "../src/game/mode";
 import { mapThumbUrl } from "../src/game/assets";
-import { revealHtml, shroudRects } from "../src/ui/hud";
+import { shroudRects } from "../src/ui/minimap";
+import { revealHtml } from "../src/ui/hud";
 
 // The terrain builds headless (see terrain-art.test.ts): a do-nothing canvas stands in for the DOM.
 const noop: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop });
