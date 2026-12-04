@@ -153,171 +153,26 @@
  */
 import type { BandPlan, BandRole, LinkPacket } from "../../link/transport";
 import { MAPS, mapBansMutator } from "../../sim/maps";
-import { OPENER_IDS, allowedOpener, openerBlocked, type OpenerId } from "../../sim/openers";
-import { MUTATOR_IDS, isMutatorId, type MutatorId } from "../../sim/rules";
-import { setupWorld, type MatchSetup } from "../../sim/setup";
-import type { Faction, World } from "../../sim/types";
+import { OPENER_IDS, allowedOpener, type OpenerId } from "../../sim/openers";
+import { MUTATOR_IDS, isMutatorId } from "../../sim/rules";
+import type { MatchSetup } from "../../sim/setup";
+import type { Faction } from "../../sim/types";
 import { CodecError } from "../codec";
-import { HOLD_NONE, LOBBY_PROTO, SIDES, TYPE_LOBBY, checkField, mapCode, readLobbyFrame, readLobbyHeader, writeLobbyFrame, type DuelConfig, type LobbyFrame, type LobbyHeader } from "./frame";
-import { FAILED_MESSAGE, FAST_FRAMES, FAST_RXQ, NOTHING_HEARD_MESSAGE, NOTHING_HEARD_MS, PICK_TIMEOUT_MS, ROBUST_WAIT_FRAMES, RTT_KEPT, RTT_MIN, VERSION_MESSAGE, confHash, delayFor, matchSeed, packetMs } from "./rules";
+import { LOBBY_PROTO, SIDES, TYPE_LOBBY, checkField, mapCode, readLobbyFrame, readLobbyHeader, writeLobbyFrame, type DuelConfig, type LobbyFrame, type LobbyHeader } from "./frame";
+import { LinkQuality } from "./link-quality";
+import { LinkTiming } from "./link-timing";
+import { OpenerCache } from "./openers-offered";
+import { PeerSeat } from "./peer-seat";
+import { FAILED_MESSAGE, NOTHING_HEARD_MESSAGE, NOTHING_HEARD_MS, PICK_TIMEOUT_MS, RTT_MIN, VERSION_MESSAGE, confHash, delayFor, matchSeed, packetMs } from "./rules";
+import type { HostOffer, PairingError, PairingOptions, PairingPhase, PairingResult, PairingState } from "./types";
 
-/** The packet period assumed before two slots have been seen (a robust packet, high plan). */
-const PERIOD_GUESS_MS = 200;
-/** Slot starts kept, for the period. */
-const SLOTS_KEPT = 6;
-/**
- * An echo of a ping this phone sent longer ago than this is garbage. Up to it,
- * the newest packet stamped with that value is the right one unless a later
- * packet took the same value: at a steady 200 ms a packet that takes 12.8 s
- * (the ping advances 20 a packet); a superframe's sync can bring a value back
- * after 2.56 s, but round trips over the air are far shorter than that.
- */
-const ECHO_MAX_AGE_MS = 10_000;
-/** Ping values wrap after this long. */
-const PING_WRAP_MS = 2560;
-/** A frame is on time when its (arrival − ping) is within this of the median of the peer's last frames' (a superframe's sync makes one prediction in ten 50 ms early). */
-const ON_TIME_MS = 150;
-/** The peer's last frames whose (arrival − ping) set what "on time" is. */
-const OFFSETS_KEPT = 7;
 /** Offers the host remembers for the freeze. */
 const OFFERS_KEPT = 8;
-/** Retired peer nonces remembered. */
-const RETIRED_KEPT = 8;
-/** `hold`'s unit (ms): a round trip read this far below zero is rounding, not garbage. */
-const HOLD_UNIT_MS = 10;
-/** A phone that hears this phone takes over from the peer once this many of its packets (distinct pings) are heard with nothing live from the peer in between. */
-const TAKEOVER_FRAMES = 3;
-/** The peer counts as there while a newest frame of it that hears this phone came within this long; a nonce this phone left may come back only after the peer it took has been silent this long. */
-const PEER_LIVE_MS = 2000;
 /** A version mismatch takes this many frames of another version within MISMATCH_WINDOW_MS (and no peer there): one stray frame isn't a verdict. */
 const MISMATCH_FRAMES = 3;
 const MISMATCH_WINDOW_MS = 5000;
 
 const other = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
-
-const median = (xs: readonly number[]): number | null => {
-  if (!xs.length) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
-};
-
-/** x folded into (−1280, 1280] ms: a difference of two times known only mod the ping's wrap. */
-const wrapDiff = (x: number): number => {
-  const h = PING_WRAP_MS / 2;
-  return ((((x + h) % PING_WRAP_MS) + PING_WRAP_MS) % PING_WRAP_MS) - h;
-};
-
-const pushKept = (xs: number[], x: number, kept: number): void => {
-  xs.push(x);
-  if (xs.length > kept) xs.shift();
-};
-
-// ------------------------------------------------------------- Pairing ---
-
-/** What the host brings: the menu's map and mutators at the Duel tap, and its side. */
-export interface HostOffer {
-  /** shownMap(): a MAPS id or randomMapId(biome, seed). */
-  map: string;
-  mutators: readonly MutatorId[];
-  /** The side the host plays (a rematch flips it). Default blue. */
-  hostSide?: Faction;
-}
-
-export interface PairingOptions {
-  role: BandRole;
-  /** The first 16 bits of the duel build hash: parseInt(__DUEL_HASH__.slice(0, 4), 16). */
-  build: number;
-  /** The lobby protocol (default LOBBY_PROTO; tests play an older phone with another). */
-  proto?: number;
-  /** The band plan this phone transmits in (the guest: setPlan once detection settles). Default high. */
-  plan?: BandPlan;
-  /** Required for the host, ignored for the guest. */
-  host?: HostOffer;
-  /** The link's monotonic milliseconds (LinkTransport.now). */
-  now: () => number;
-  /** Uniform in [0, 1): the nonce draw. */
-  random: () => number;
-}
-
-export type PairingPhase =
-  /** Nothing heard from a phone of the other role yet (since the start or the last reset). */
-  | "listening"
-  /** A phone of the other role is heard; no agreed config yet. */
-  | "linking"
-  /** The config is agreed: the opener cards are up. */
-  | "picking"
-  /** Picked; waiting for the peer's pick. */
-  | "waiting"
-  /** This phone sent GO; waiting for the peer's. */
-  | "go"
-  /** Both GO: result() holds the match. */
-  | "started"
-  /** "Pairing failed: tap to retry" (reset() is the tap). */
-  | "failed"
-  /** The phones run different versions. */
-  | "error";
-
-export type PairingError =
-  | { kind: "version"; /** Which phone runs the older protocol (null: same protocol, other build). */ older: "this" | "friend" | null; message: string }
-  | { kind: "failed"; message: string };
-
-export interface PairingState {
-  phase: PairingPhase;
-  role: BandRole;
-  /** This phone's nonce (0 while failed). */
-  nonce: number;
-  /** A frame from a phone of the other role was heard since the start (or the last reset). */
-  heard: boolean;
-  /** Milliseconds since the last one (Infinity: none). */
-  sinceHeardMs: number;
-  /** The phone heard last: its header, and, once it's this phone's peer, its nonce and whether it hears this phone. */
-  peer: { role: BandRole; build: number; proto: number; nonce: number; hearsMe: boolean } | null;
-  /** Round trips (ms), oldest first, and their median. */
-  rtt: { median: number | null; samples: number[] };
-  /** This phone's receive quality of the peer, and the peer's of this phone (its newest frame). */
-  rxq: number;
-  peerRxq: number | null;
-  /** The config, once agreed. */
-  config: DuelConfig | null;
-  /** The side this phone plays, once agreed. */
-  side: Faction | null;
-  /** The openers this phone may pick (empty until agreed, and when the rules allow none). */
-  offered: OpenerId[];
-  /** This phone's pick (null: none) once `picked`. */
-  pick: OpenerId | null;
-  picked: boolean;
-  peerPicked: boolean;
-  /** Until the pick times out (null: not picking). */
-  pickLeftMs: number | null;
-  go: boolean;
-  peerGo: boolean;
-  /** Both nonces once known: at GO the session calls transport.setSessionKey(host, guest). */
-  nonces: { host: number; guest: number } | null;
-  error: PairingError | null;
-  /** After 8 s with nothing heard: one phone should tap Host, the other Join (the lobby offers a switch). */
-  hint: { kind: "switch-role"; message: string } | null;
-  /** Times pairing restarted because the peer changed its nonce or gave up. */
-  restarts: number;
-}
-
-export interface PairingResult {
-  role: BandRole;
-  /** The side this phone commands. */
-  local: Faction;
-  /** setupWorld(setup) is the same world on both phones. */
-  setup: MatchSetup;
-  /** Input delay D (ticks). */
-  delay: number;
-  /** Switch the link to fast mode for the match. */
-  fast: boolean;
-  hostNonce: number;
-  guestNonce: number;
-  plan: BandPlan;
-  /** The map as the game names it (gameMode.mapId). */
-  mapId: string;
-  config: DuelConfig;
-}
 
 interface Agreed {
   config: DuelConfig;
@@ -329,7 +184,7 @@ export class Pairing {
   readonly build: number;
   readonly proto: number;
   private plan: BandPlan;
-  private readonly host: { map: string; mutators: MutatorId[]; hostSide: Faction } | null;
+  private readonly host: Required<HostOffer> | null;
   private readonly now: () => number;
   private readonly random: () => number;
 
@@ -346,36 +201,17 @@ export class Pairing {
   /** While failed: the nonce of the phone this one gave up on (its frames' `heard`; 0: none). */
   private gaveUpOn = 0;
 
-  // the link: slots, pings and echoes, round trips, receive quality (round trips and rxq survive restarts)
-  private readonly slots: number[] = [];
-  /** When each ping value last went out (a slot's start), NaN: never. */
-  private readonly sentAt = new Float64Array(256).fill(NaN);
-  /** The newest frame built: its ping and rxq, whether it said GO, whether this phone had heard a peer then, and whether a slot has carried it yet. */
-  private built: { ping: number; rxq: number; go: boolean; heard: boolean; carried: boolean } | null = null;
-  /** The newest peer ping heard, and when (cleared with each new peer nonce). */
-  private echo: { ping: number; at: number } | null = null;
-  /** The (arrival − 10 × ping) of the peer's last pings, each at its first arrival, mod the ping's wrap. */
-  private readonly offsets: number[] = [];
-  /** When each peer ping value first arrived (NaN: not lately). */
-  private readonly seenAt = new Float64Array(256).fill(NaN);
-  private readonly rtts: number[] = [];
+  // the link (round trips and receive quality survive restarts)
+  private readonly timing = new LinkTiming();
+  private readonly quality = new LinkQuality();
+  /** The newest frame built: its rxq, whether it said GO, and whether this phone had heard a peer then. */
+  private built: { rxq: number; go: boolean; heard: boolean } | null = null;
   private rxq = 0;
   private peerRxq: number | null = null;
-  /** The rxq of this phone's last frames on the air (built since it first heard a peer), and the peer's last frames that heard this phone. */
-  private readonly ownRxqs: number[] = [];
-  private readonly peerRxqs: number[] = [];
-  /** This phone's frames in a row at which both windows were full and didn't qualify for fast. */
-  private slowRun = 0;
 
   // the pairing (a restart clears it)
-  /** The peer's nonce, from its HELLO (0: none). */
-  private peer = 0;
-  private readonly retired: number[] = [];
-  private hearsMe = false;
-  /** When the peer's newest frame that heard this phone arrived. */
-  private peerLiveAt = -Infinity;
-  /** A phone that hears this phone, not the peer, and the pings of its packets heard since the peer's last live frame. */
-  private challenger: { nonce: number; pings: number[] } | null = null;
+  private readonly seat = new PeerSeat();
+  private readonly openers = new OpenerCache();
   private restarts = 0;
   /** Host: the config of the newest frame, recent distinct offers, and the frozen one. */
   private offer: Agreed | null = null;
@@ -397,7 +233,6 @@ export class Pairing {
   private peerGo = false;
   private peerStarted = false;
   private done: PairingResult | null = null;
-  private offered: { key: string; blue: OpenerId[]; red: OpenerId[]; world: World } | null = null;
 
   constructor(o: PairingOptions) {
     checkField("build", o.build, 16);
@@ -408,15 +243,7 @@ export class Pairing {
     this.plan = o.plan ?? "high";
     this.now = o.now;
     this.random = o.random;
-    if (o.role === "host") {
-      if (!o.host) throw new RangeError("the host needs a map and mutators to offer");
-      for (const id of o.host.mutators) if (!isMutatorId(id)) throw new RangeError(`no mutator ${id}`);
-      mapCode(o.host.map); // (throws if no frame can name it)
-      // (as activeMutators() does: a mutator the map bans isn't played, so the config doesn't list it)
-      const def = MAPS.find((m) => m.id === o.host!.map);
-      const mutators = MUTATOR_IDS.filter((id) => o.host!.mutators.includes(id) && !(def && mapBansMutator(def, id)));
-      this.host = { map: o.host.map, mutators, hostSide: o.host.hostSide ?? "blue" };
-    } else this.host = null;
+    this.host = o.role === "host" ? hostOffer(o.host) : null;
     this.nonce = this.draw();
     this.startAt = o.now();
   }
@@ -425,18 +252,10 @@ export class Pairing {
 
   /** A packet started at `at` (link clock), carrying the newest frame built. */
   slot(at: number): void {
-    pushKept(this.slots, at, SLOTS_KEPT);
+    this.timing.slot(at);
     const b = this.built;
-    if (b && !b.carried) {
-      // (the first packet that carries a ping is the one the peer's echo times: a repeat doesn't move it)
-      b.carried = true;
-      this.sentAt[b.ping] = at;
-    }
     if (b) {
-      if (b.heard) {
-        pushKept(this.ownRxqs, b.rxq, FAST_FRAMES);
-        if (this.windowsFull()) this.slowRun = this.windowsFast() ? 0 : this.slowRun + 1;
-      }
+      if (b.heard) this.quality.sent(b.rxq);
       if (b.go && this.go) this.goSent = true;
     }
     this.update();
@@ -447,8 +266,7 @@ export class Pairing {
   frame(): { bits: Uint8Array; nbits: number } {
     this.update();
     this.tryGo();
-    const start = this.nextStart();
-    const ping = Math.floor(start / 10) & 255;
+    const stamp = this.timing.stampFrame(this.timing.nextStart(this.now()));
     const active = !this.failed;
     let config: DuelConfig | null = null;
     if (this.role === "host" && active) {
@@ -461,11 +279,9 @@ export class Pairing {
       build: this.build,
       nonce: this.nonce,
       // (a failed phone names the phone it gave up on: that pairing alone starts over)
-      heard: active ? this.peer : this.gaveUpOn,
+      heard: active ? this.seat.nonce : this.gaveUpOn,
       rxq: this.rxq,
-      ping,
-      echo: this.echo?.ping ?? 0,
-      hold: this.echo ? Math.max(0, Math.min(HOLD_NONE, Math.round((start - this.echo.at) / 10))) : HOLD_NONE,
+      ...stamp,
       config,
       confHash: active ? this.ownHash() : 0,
       pick: this.picked ? this.myPick : null,
@@ -473,7 +289,7 @@ export class Pairing {
       go: this.go,
       theirs: this.go ? this.theirs : null
     };
-    this.built = { ping, rxq: this.rxq, go: this.go, heard: this.heardAny, carried: false };
+    this.built = { rxq: this.rxq, go: this.go, heard: this.heardAny };
     return writeLobbyFrame(f);
   }
 
@@ -502,14 +318,7 @@ export class Pairing {
     this.heardAny = true;
     this.lastHeardAt = p.at;
     if (head.proto !== this.proto || head.build !== this.build) {
-      // (a phone of another version nearby, or a tape of one, can't end a pairing: while the peer is there it is
-      // ignored, and before that it takes three of its frames within 5 s)
-      if (this.peerLive(p.at)) return;
-      this.peerHead = head;
-      const ts = this.mismatches;
-      if (ts[ts.length - 1] !== p.at) ts.push(p.at);
-      while (p.at - ts[0]! > MISMATCH_WINDOW_MS) ts.shift();
-      if (ts.length >= MISMATCH_FRAMES) this.mismatch(head);
+      this.otherVersionHeard(head, p.at);
       return;
     }
     this.peerHead = head;
@@ -557,8 +366,7 @@ export class Pairing {
    */
   reset(): void {
     this.restart(false);
-    // (this phone's new nonce is what tells the peer's next incarnation apart now)
-    this.retired.length = 0;
+    this.seat.forgetRetired();
     this.failed = false;
     this.gaveUpOn = 0;
     this.versionError = null;
@@ -584,8 +392,8 @@ export class Pairing {
       nonce: this.nonce,
       heard: this.heardAny,
       sinceHeardMs: this.heardAny ? now - this.lastHeardAt : Infinity,
-      peer: head && { ...head, nonce: this.peer, hearsMe: this.hearsMe },
-      rtt: { median: median(this.rtts), samples: this.rtts.slice() },
+      peer: head && { ...head, nonce: this.seat.nonce, hearsMe: this.seat.hearsMe },
+      rtt: { median: this.timing.rttMedian(), samples: this.timing.rttSamples() },
       rxq: this.rxq,
       peerRxq: this.peerRxq,
       config: a ? { ...a.config, mutators: a.config.mutators.slice() } : null,
@@ -615,6 +423,20 @@ export class Pairing {
   // ---------------------------------------------------------- the frames ---
 
   /**
+   * A phone of another version nearby, or a tape of one, can't end a pairing:
+   * while the peer is there it is ignored, and before that it takes
+   * MISMATCH_FRAMES of its frames within MISMATCH_WINDOW_MS.
+   */
+  private otherVersionHeard(head: LobbyHeader, at: number): void {
+    if (this.seat.isLive(at)) return;
+    this.peerHead = head;
+    const ts = this.mismatches;
+    if (ts[ts.length - 1] !== at) ts.push(at);
+    while (at - ts[0]! > MISMATCH_WINDOW_MS) ts.shift();
+    if (ts.length >= MISMATCH_FRAMES) this.mismatch(head);
+  }
+
+  /**
    * A lobby frame from a phone of the other role, same version. Decides
    * whether its nonce is this phone's peer (adopting, taking over, starting
    * over or ignoring), takes the link measurements and where the peer stands
@@ -629,48 +451,32 @@ export class Pairing {
       if (f.heard === this.nonce) this.peerGaveUp();
       return;
     }
-    const was = this.peer;
-    let introduced = false;
-    if (f.nonce !== this.peer) {
-      const retired = this.retired.indexOf(f.nonce);
-      if (this.peer !== 0 && this.hearsMe) {
-        // once the peer hears this phone, only a phone that hears this phone can take over (the peer's next
-        // incarnation: it alone knows this phone's nonce); anything else is another phone, a recording, or old
-        if (f.heard !== this.nonce) return;
-        // (a nonce this phone left stays out while the peer it took is there)
-        if (retired >= 0 && at - this.peerLiveAt < PEER_LIVE_MS) return;
-        // a GO naming this phone from a nonce that isn't the peer's
-        if (f.go) return this.fail(was);
-        if (!this.challenge(f)) return;
-        if (retired >= 0) this.retired.splice(retired, 1);
-        pushKept(this.retired, this.peer, RETIRED_KEPT);
-        this.restart(true);
-      } else if (retired >= 0) return;
-      // (a peer that doesn't hear this phone yet has nothing agreed to lose: the newest voice takes over, so two
-      // phones that each first caught a recording still find each other)
-      this.peer = f.nonce;
-      introduced = true;
-      // (another nonce may be another phone, with another clock)
-      this.echo = null;
-      this.offsets.length = 0;
-      this.seenAt.fill(NaN);
+    const was = this.seat.nonce;
+    const meeting = this.seat.meet(f, this.nonce, at);
+    if (meeting === "ignore") return;
+    if (meeting === "fail") return this.fail(was);
+    const introduced = meeting !== "same";
+    if (meeting === "takeover") {
+      this.seat.leave(f.nonce);
+      this.restart(true);
+    }
+    if (introduced) {
+      this.seat.adopt(f.nonce);
+      this.timing.forgetPeerClock();
     }
     const me = f.heard === this.nonce;
-    if (me) this.hearsMe = true;
+    if (me) this.seat.hearsMe = true;
     // (before the hash is compared below: from here the host's own hash is the frozen one)
     if (this.role === "host" && !this.frozen && me && f.confHash !== 0) {
       const o = this.offers.find((x) => x.hash === f.confHash);
       if (o) this.frozen = o;
     }
-    if (this.newest(f, at)) {
-      this.echo = { ping: f.ping, at };
+    if (this.timing.hearPing(f.ping, at)) {
       this.peerRxq = f.rxq;
       if (me) {
-        pushKept(this.peerRxqs, f.rxq, FAST_FRAMES);
-        this.roundTrip(f, at);
-        // (the peer is there: a challenger's count starts over)
-        this.peerLiveAt = at;
-        this.challenger = null;
+        this.quality.heard(f.rxq);
+        this.timing.roundTrip(f.echo, f.hold, at);
+        this.seat.live(at);
       }
       if (this.role === "guest" && f.config && !this.locked) this.held = { config: f.config, hash: f.confHash };
       // where the peer stands now: a peer that started over under the same nonce says so here, and its next pick
@@ -705,62 +511,6 @@ export class Pairing {
     return f.pick === null ? allowed.length === 0 : allowed.includes(f.pick);
   }
 
-  /**
-   * A phone that hears this phone but isn't its peer: does it take over? Once
-   * TAKEOVER_FRAMES of its packets are heard with nothing live from the peer
-   * in between. The peer's next incarnation (a reset, a reload) does that
-   * within a few packets, as the old one has gone quiet; one damaged frame, or
-   * a third phone that hears this phone while the peer is still heard, never
-   * does.
-   */
-  private challenge(f: LobbyFrame): boolean {
-    let c = this.challenger;
-    if (c?.nonce !== f.nonce) c = this.challenger = { nonce: f.nonce, pings: [] };
-    if (!c.pings.includes(f.ping)) c.pings.push(f.ping);
-    return c.pings.length >= TAKEOVER_FRAMES;
-  }
-
-  /** The peer is there: a newest frame of it that hears this phone came within PEER_LIVE_MS. */
-  private peerLive(at: number): boolean {
-    return this.peer !== 0 && this.hearsMe && at - this.peerLiveAt < PEER_LIVE_MS;
-  }
-
-  /**
-   * Is this the newest frame heard from the peer? It must be on time: its
-   * arrival minus its ping (the sender's packet start) is within 150 ms of
-   * the median of the peer's last frames', which a frame replayed late, or
-   * one that rode a later packet than its stamp says, is not. And its ping
-   * must be ahead of the echo's, unwrapped by the time between their
-   * arrivals (so a long outage can't make a new frame look old): a duplicate
-   * or an older frame delivered late is not.
-   */
-  private newest(f: LobbyFrame, at: number): boolean {
-    const o = wrapDiff(at - 10 * f.ping);
-    const m = median(this.offsets.map((x) => wrapDiff(x - o)));
-    // (only a ping's first arrival says what on time is: replays and repeats of it would outvote the real frames)
-    const seen = this.seenAt[f.ping]!;
-    if (Number.isNaN(seen) || at - seen >= PING_WRAP_MS) {
-      this.seenAt[f.ping] = at;
-      pushKept(this.offsets, o, OFFSETS_KEPT);
-    }
-    if (m !== null && Math.abs(m) > ON_TIME_MS) return false;
-    const e = this.echo;
-    if (!e) return true;
-    const d = (f.ping - e.ping) & 255;
-    return d + 256 * Math.round(((at - e.at) / 10 - d) / 256) >= 1;
-  }
-
-  /** rtt = now − pingSentAt(echo) − hold, from a frame that hears this phone. */
-  private roundTrip(f: LobbyFrame, at: number): void {
-    if (f.hold >= HOLD_NONE) return;
-    const sent = this.sentAt[f.echo]!;
-    if (Number.isNaN(sent) || at - sent > ECHO_MAX_AGE_MS) return;
-    const rtt = at - sent - 10 * f.hold;
-    // (hold is rounded to 10 ms, so a round trip near zero — a relay, a loop with no latency — can read up to 5 ms
-    // below it: at some phases every one does, and the host would never get the round trips it needs)
-    if (rtt >= -HOLD_UNIT_MS) pushKept(this.rtts, Math.max(0, rtt), RTT_KEPT);
-  }
-
   private mismatch(head: LobbyHeader): void {
     if (this.versionError) return;
     this.restart(false);
@@ -783,18 +533,15 @@ export class Pairing {
    * replayed) names a nonce no longer in use and can't end the next pairing.
    */
   private peerGaveUp(): void {
-    if (this.peer) pushKept(this.retired, this.peer, RETIRED_KEPT);
+    this.seat.leave(null);
     this.restart(true);
     this.nonce = this.draw();
   }
 
   /** Forget the peer and everything agreed with it (`count`: a pairing under way restarted); the link measurements stay. */
   private restart(count: boolean): void {
-    if (count && this.peer !== 0 && this.hearsMe) this.restarts++;
-    this.peer = 0;
-    this.hearsMe = false;
-    this.peerLiveAt = -Infinity;
-    this.challenger = null;
+    if (count && this.seat.paired) this.restarts++;
+    this.seat.clear();
     this.offer = null;
     this.offers = [];
     this.frozen = null;
@@ -818,8 +565,8 @@ export class Pairing {
 
   /** [hostNonce, guestNonce] once both are known. */
   private nonces(): [number, number] | null {
-    if (!this.peer || !this.nonce) return null;
-    return this.role === "host" ? [this.nonce, this.peer] : [this.peer, this.nonce];
+    if (!this.seat.nonce || !this.nonce) return null;
+    return this.role === "host" ? [this.nonce, this.seat.nonce] : [this.seat.nonce, this.nonce];
   }
 
   private hashOf(c: DuelConfig): number {
@@ -844,16 +591,15 @@ export class Pairing {
     return mine !== 0 && mine === h.hash ? { config: h.config, hash: mine } : null;
   }
 
-  /** Host: the config to offer now, once the guest hears it and D and fast have their data (null before). */
+  /** Host: the config to offer now, once the guest hears it and D and fast have their data (nothing before). */
   private offerNow(): void {
     const h = this.host!;
-    const rtt = median(this.rtts);
-    if (!this.peer || !this.hearsMe || this.rtts.length < RTT_MIN || rtt === null || !this.windowsFull()) return;
-    const fast = this.windowsFast();
+    const rtt = this.timing.rttMedian();
     // (a receiver's first packets after lock read low: robust waits for them to leave the windows, see ROBUST_WAIT_FRAMES)
-    if (!fast && this.slowRun <= ROBUST_WAIT_FRAMES) return;
+    const mode = this.quality.verdict();
+    if (!this.seat.paired || this.timing.rttCount < RTT_MIN || rtt === null || mode === null) return;
     const config: DuelConfig = {
-      mapId: h.map, mutators: h.mutators.slice(), delay: delayFor(rtt, packetMs(this.plan, fast ? "fast" : "robust")), hostSide: h.hostSide, fast
+      mapId: h.map, mutators: h.mutators.slice(), delay: delayFor(rtt, packetMs(this.plan, mode)), hostSide: h.hostSide, fast: mode === "fast"
     };
     const hash = this.hashOf(config);
     this.offer = { config, hash };
@@ -863,36 +609,19 @@ export class Pairing {
     }
   }
 
-  /** Both rxq windows hold FAST_FRAMES frames. */
-  private windowsFull(): boolean {
-    return this.ownRxqs.length >= FAST_FRAMES && this.peerRxqs.length >= FAST_FRAMES;
-  }
-
-  /** Every frame in both windows reports FAST_RXQ or better. */
-  private windowsFast(): boolean {
-    return this.ownRxqs.every((q) => q >= FAST_RXQ) && this.peerRxqs.every((q) => q >= FAST_RXQ);
-  }
-
   private sideOf(c: DuelConfig): Faction {
     return this.role === "host" ? c.hostSide : other(c.hostSide);
   }
 
   /** The openers a side may pick under a config: those not blocked in setupWorld({ map, seed, mutators, openers: {} }). */
   private offeredFor(c: DuelConfig, side: Faction): OpenerId[] {
-    const o = this.offeredWorld(c);
+    const o = this.openersOf(c);
     return side === "red" ? o.red : o.blue; // (a duel: blue or red)
   }
 
-  private offeredWorld(c: DuelConfig): { blue: OpenerId[]; red: OpenerId[]; world: World } {
-    const n = this.nonces()!;
-    const seed = matchSeed(n[0], n[1]);
-    const key = `${c.mapId}|${seed}|${c.mutators.join(",")}`;
-    if (this.offered?.key !== key) {
-      const world = setupWorld({ map: c.mapId, seed, mutators: c.mutators.slice(), openers: {} });
-      const allowed = (side: Faction) => OPENER_IDS.filter((id) => !openerBlocked(world, side, id));
-      this.offered = { key, blue: allowed("blue"), red: allowed("red"), world };
-    }
-    return this.offered;
+  private openersOf(c: DuelConfig) {
+    const [hostNonce, guestNonce] = this.nonces()!;
+    return this.openers.offered(c, hostNonce, guestNonce);
   }
 
   /** The config is agreed on this phone: the opener cards go up (none allowed: "none" is picked at once). */
@@ -914,7 +643,7 @@ export class Pairing {
     if (!a) return;
     if (this.agreedAt === null) this.agree(a);
     if (this.picked || this.now() - this.agreedAt! < PICK_TIMEOUT_MS) return;
-    this.choose(allowedOpener(this.offeredWorld(a.config).world, this.sideOf(a.config), OPENER_IDS[0]!));
+    this.choose(allowedOpener(this.openersOf(a.config).world, this.sideOf(a.config), OPENER_IDS[0]!));
   }
 
   /** GO once this phone has picked and holds a peer frame with its own hash and a final pick the config allows. */
@@ -966,24 +695,19 @@ export class Pairing {
     return this.heardAny ? "linking" : "listening";
   }
 
-  // ------------------------------------------------------------ the link ---
-
-  /** The start of the packet the next frame rides: the last slot plus the period, or later if that has passed. */
-  private nextStart(): number {
-    const now = this.now();
-    const n = this.slots.length;
-    if (!n) return now;
-    const gaps: number[] = [];
-    for (let i = 1; i < n; i++) gaps.push(this.slots[i]! - this.slots[i - 1]!);
-    const m = median(gaps);
-    const period = m !== null && m > 0 ? m : PERIOD_GUESS_MS;
-    const last = this.slots[n - 1]!;
-    return last + period * Math.max(1, Math.ceil((now - last) / period));
-  }
-
   /** A nonce, uniform in 1…65535. */
   private draw(): number {
     const n = 1 + Math.floor(this.random() * 65535);
     return n >= 1 && n <= 65535 ? n : 1;
   }
+}
+
+/** The host's offer as the config will name it: the map's banned mutators dropped (as activeMutators() does), in the rules' order. */
+function hostOffer(offer: HostOffer | undefined): Required<HostOffer> {
+  if (!offer) throw new RangeError("the host needs a map and mutators to offer");
+  for (const id of offer.mutators) if (!isMutatorId(id)) throw new RangeError(`no mutator ${id}`);
+  mapCode(offer.map); // (throws if no frame can name it)
+  const def = MAPS.find((m) => m.id === offer.map);
+  const mutators = MUTATOR_IDS.filter((id) => offer.mutators.includes(id) && !(def && mapBansMutator(def, id)));
+  return { map: offer.map, mutators, hostSide: offer.hostSide ?? "blue" };
 }
