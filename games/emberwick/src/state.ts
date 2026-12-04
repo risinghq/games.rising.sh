@@ -9,7 +9,7 @@ import { CUT } from './systems/cutaway.js';
 import { CAM } from './systems/camera.js';
 import { UI } from './ui/compose.js';
 import { SCENE } from './dialog/scene.js';
-import { QUESTS } from './story/quests/catalogue.js';
+import { QUESTS } from './story/quests/book.js';
 
 export interface RulesSavePosition { x: number; y: number; z: number; face: number; }
 type RulesFlagValue = boolean | number | string;
