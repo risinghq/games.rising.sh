@@ -7,7 +7,7 @@ import { SPELLS, SPELL_ORDER } from '../magic/magic-types-config.js';
 import { QUESTS } from '../story/quests/catalogue.js';
 import { HATS, ITEMS, SPARK_NAMES } from '../story/quests/items.js';
 
-export const ui050journal = {
+export const journalUI = {
   // ---- journal ------------------------------------------------------------------------------------------
   modalOpen() { return [...qsaAll('.modal')].some((m) => !m.hidden); },
   closeModals() { for (const m of qsaAll('.modal')) m.hidden = true; UI.paused = false; renderer.domElement.focus?.({ preventScroll: true }); },

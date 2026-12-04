@@ -246,7 +246,7 @@ function announceBuildingEntry(): void {
   );
 }
 
-export const ui010Controls = {
+export const controlsUI = {
   init() {
     bindTimeAndViewControls();
     bindPlayControls();
