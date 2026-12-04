@@ -6,10 +6,10 @@ import { freeSeats, isLoaded } from "../../sim/transport";
 import type { Command, Unit } from "../../sim/types";
 import { isResource, tileIndex } from "../../sim/world";
 import { enemyTarget, idOf, point } from "./args";
-import { describe, plural } from "./names";
+import { countOf, describe } from "./names";
 import { refuse } from "./refusal";
 import { selectUnits } from "./select";
-import { canHit, stageUnitCommand } from "./stage";
+import { stageUnitCommand, unitCanHit } from "./stage";
 import type { Order } from "./types";
 
 export function moveOrder({ w, fr, side, verb, o, out }: Order): string {
@@ -29,8 +29,8 @@ export function attackOrder({ w, fr, side, o, out }: Order): string {
   if (targetId === null) refuse(`attack needs a "target": an enemy id`);
   const target = enemyTarget(w, side, targetId!);
   const domain = target.domain;
-  const able = units.filter((u) => canHit(u, domain));
-  const skipped = units.filter((u) => !canHit(u, domain));
+  const able = units.filter((u) => unitCanHit(u, domain));
+  const skipped = units.filter((u) => !unitCanHit(u, domain));
   if (able.length === 0 && units.some((u) => u.goliath?.lift)) refuse("carried Goliaths fire automatically: move or attack-move the lift, then unload to land before giving an attack order");
   if (able.length === 0) refuse(`none of ${describe(units)} can hit a ${domain === "air" ? "flying" : "ground"} target like ${target.label}`);
   const command: Command = { type: "attack", faction: side, unitIds: able.map((u) => u.id), targetId: targetId! };
@@ -62,7 +62,7 @@ export function harvestOrder({ w, fr, side, o, out }: Order): string {
   }
   out.commands.push({ type: "harvest", faction: side, unitIds: units.map((u) => u.id), x: tile[0] + 0.5, y: tile[1] + 0.5 });
   for (const u of units) u.order = { type: "harvest", fieldX: tile[0], fieldY: tile[1], phase: "toField" };
-  return `${plural(units.length, "harvester")} harvest at ${fr.tile(tile[0] + 0.5, tile[1] + 0.5).join(",")}`;
+  return `${countOf(units.length, "harvester")} harvest at ${fr.tile(tile[0] + 0.5, tile[1] + 0.5).join(",")}`;
 }
 
 export function boardOrder({ w, fr, side, o, out }: Order): string {

@@ -3,7 +3,7 @@ import { Terrain } from "../types";
 import { terrainAt } from "../world";
 import type { GrowContext } from "./context";
 import type { Crossings } from "./crossings";
-import { OPEN, S, passable, type Pt } from "./geometry";
+import { OPEN, S, isGround, type Pt } from "./geometry";
 import type { Reach } from "./reach";
 
 /** Roads from the HQ down the ground path to the two nearest bridgeheads. */
@@ -60,7 +60,7 @@ function pullTaut(w: GrowContext["w"], path: Pt[]): Pt[] {
     for (let k = 0; k <= l * 3; k++) {
       const x = a[0] + ((b[0] - a[0]) * k) / (l * 3 || 1);
       const y = a[1] + ((b[1] - a[1]) * k) / (l * 3 || 1);
-      for (const [ox, oy] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) if (!passable(terrainAt(w, Math.floor(x + ox!), Math.floor(y + oy!)))) return false;
+      for (const [ox, oy] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) if (!isGround(terrainAt(w, Math.floor(x + ox!), Math.floor(y + oy!)))) return false;
     }
     return true;
   };

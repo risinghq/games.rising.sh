@@ -4,7 +4,7 @@ import { hash32 } from "../rand";
 import { Terrain } from "../types";
 import { terrainAt } from "../world";
 import type { GrowContext } from "./context";
-import { C, S, band, passable, type Pt } from "./geometry";
+import { C, S, isGround, outsideBand, type Pt } from "./geometry";
 import type { Reach } from "./reach";
 
 export interface Sites {
@@ -17,7 +17,7 @@ export function placeSites(ctx: GrowContext, { blue, red, path }: Reach): Sites 
   const { w, rnd, sub, fromBase } = ctx;
   const g = w.terrain;
   const roomy = (x: number, y: number) => {
-    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) if (!passable(terrainAt(w, Math.floor(x) + ox, Math.floor(y) + oy))) return false;
+    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) if (!isGround(terrainAt(w, Math.floor(x) + ox, Math.floor(y) + oy))) return false;
     return true;
   };
   const spots: Pt[] = [];
@@ -25,7 +25,7 @@ export function placeSites(ctx: GrowContext, { blue, red, path }: Reach): Sites 
     let best: Pt | null = null;
     let bs = -Infinity;
     for (let i = 0; i < S * S; i++) {
-      if (blue[i]! < 0 || red[i]! < 0 || !passable(g[i]!) || g[i] === Terrain.Bridge) continue;
+      if (blue[i]! < 0 || red[i]! < 0 || !isGround(g[i]!) || g[i] === Terrain.Bridge) continue;
       const x = (i % S) + 0.5;
       const y = ((i / S) | 0) + 0.5;
       if (fromBase(x, y) < 13 || !roomy(x, y)) continue;
@@ -47,12 +47,12 @@ export function placeSites(ctx: GrowContext, { blue, red, path }: Reach): Sites 
   }
   const nUp = uplinks.length ? Math.floor(rnd() * 2) : 1 + Math.floor(rnd() * 2);
   for (let k = 0; k < nUp; k++) {
-    const u = spot((x, y, i) => band(Math.abs(red[i]! - blue[i]!), 0, 0.12 * path) * 2 + band(hypot(x - S + x, y - S + y), 24, 999) + band(blue[i]!, 0.3 * path, 0.7 * path) - hypot(x - C, y - C) / 30, 18);
+    const u = spot((x, y, i) => outsideBand(Math.abs(red[i]! - blue[i]!), 0, 0.12 * path) * 2 + outsideBand(hypot(x - S + x, y - S + y), 24, 999) + outsideBand(blue[i]!, 0.3 * path, 0.7 * path) - hypot(x - C, y - C) / 30, 18);
     if (u) uplinks.push(u);
   }
   const dropSites: Pt[] = [];
   for (const [lo, hi] of [[0.22, 0.34], [0.32, 0.44], [0.42, 0.52]] as const) {
-    const d = spot((_x, _y, i) => band(blue[i]!, lo * path, hi * path) * 2 + band(red[i]! - blue[i]!, 0, 999), 9);
+    const d = spot((_x, _y, i) => outsideBand(blue[i]!, lo * path, hi * path) * 2 + outsideBand(red[i]! - blue[i]!, 0, 999), 9);
     if (d) dropSites.push(d);
   }
   return { uplinks, dropSites };

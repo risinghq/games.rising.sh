@@ -102,7 +102,7 @@ export { parseRematch } from "./records";
 export type DuelRematch = RematchPlan;
 
 /** The stored rematch (`take`: and forget it, so a reload after it is a plain boot). */
-export function readRematch(take: boolean): DuelRematch | null {
+export function readDuelRematch(take: boolean): DuelRematch | null {
   try {
     const r = parseRematch(sessionStorage.getItem(DUEL_KEY));
     if (take) sessionStorage.removeItem(DUEL_KEY);
@@ -125,7 +125,7 @@ export interface DuelTap {
 /** For menu/duel-entry.ts's Duel tap (`rematch`: the rematch's reconnect tap). */
 export function tapPlan(rematch = false): DuelTap {
   const p = parseDuelParams(location.search);
-  const stored = rematch ? readRematch(false) : null;
+  const stored = rematch ? readDuelRematch(false) : null;
   const micMode = stored?.micMode ?? loadPrefs().micMode;
   return { micMode, practice: p.mode === "sound" ? null : p.mode, online: !!stored?.room };
 }

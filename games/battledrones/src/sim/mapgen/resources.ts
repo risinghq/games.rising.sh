@@ -3,7 +3,7 @@ import { Terrain } from "../types";
 import { terrainAt } from "../world";
 import type { GrowContext } from "./context";
 import type { Crossings } from "./crossings";
-import { C, OPEN, S, band, type Pt } from "./geometry";
+import { C, OPEN, S, outsideBand, type Pt } from "./geometry";
 import type { Reach } from "./reach";
 
 /**
@@ -49,14 +49,14 @@ export function placeResources(ctx: GrowContext, reach: Reach, { ends }: Crossin
     fields.push(at);
   };
   // home: 6–9 tiles from the HQ
-  field(pick((x, y) => band(hypot(x - bc[0], y - bc[1]), 6.5, 8.5) * 3 + openness(x, y, 2.8) * 4), 2.1, Terrain.Scrap);
+  field(pick((x, y) => outsideBand(hypot(x - bc[0], y - bc[1]), 6.5, 8.5) * 3 + openness(x, y, 2.8) * 4), 2.1, Terrain.Scrap);
   // the natural expansion: well inside blue's half
-  field(pick((x, y, i) => band(blue[i]!, 17, 30) + band(red[i]! - blue[i]!, 22, 999) * 2 + openness(x, y, 2.4) * 4 + (fromBase(x, y) < 13 ? -4 : 0)), 1.8, Terrain.Scrap);
+  field(pick((x, y, i) => outsideBand(blue[i]!, 17, 30) + outsideBand(red[i]! - blue[i]!, 22, 999) * 2 + openness(x, y, 2.4) * 4 + (fromBase(x, y) < 13 ? -4 : 0)), 1.8, Terrain.Scrap);
   // contested scrap: about as far from both HQs
   const nContest = 1 + Math.floor(rnd() * 2);
   for (let k = 0; k < nContest; k++)
     field(
-      pick((x, y, i) => band(blue[i]!, 0.3 * path, 0.55 * path) + band(red[i]! - blue[i]!, 0, 0.18 * path) * 2 + openness(x, y, 2) * 3 + (hypot(x - C, y - C) < 7 ? -3 : 0)),
+      pick((x, y, i) => outsideBand(blue[i]!, 0.3 * path, 0.55 * path) + outsideBand(red[i]! - blue[i]!, 0, 0.18 * path) * 2 + openness(x, y, 2) * 3 + (hypot(x - C, y - C) < 7 ? -3 : 0)),
       r(1.5, 1.9),
       Terrain.Scrap
     );
@@ -71,7 +71,7 @@ export function placeResources(ctx: GrowContext, reach: Reach, { ends }: Crossin
   const nCrystal = facts.crystals ? 1 : 1 + Math.floor(rnd() * 2);
   for (let k = 0; k < nCrystal; k++)
     field(
-      pick((x, y, i) => band(blue[i]!, 0.38 * path, 0.62 * path) + band(Math.abs(red[i]! - blue[i]!), 0, 0.2 * path) + band(nearBridge(x, y), 3, 9) * 0.8 + openness(x, y, 1.6) * 3),
+      pick((x, y, i) => outsideBand(blue[i]!, 0.38 * path, 0.62 * path) + outsideBand(Math.abs(red[i]! - blue[i]!), 0, 0.2 * path) + outsideBand(nearBridge(x, y), 3, 9) * 0.8 + openness(x, y, 1.6) * 3),
       r(1.2, 1.5),
       Terrain.Crystal
     );

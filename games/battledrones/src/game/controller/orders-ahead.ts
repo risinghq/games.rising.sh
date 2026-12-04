@@ -4,7 +4,7 @@ import { canCarry, liftBlocker } from "../../sim/lift";
 import { isLoaded } from "../../sim/transport";
 import type { Command, GoliathMode, PowerKind, Unit, UnitOrder, World } from "../../sim/types";
 import { isResource, tileIndex } from "../../sim/world";
-import { dist } from "./points";
+import { pointDist } from "./points";
 import { liftOf } from "./side";
 
 /**
@@ -152,7 +152,7 @@ export function ordersAhead(w: World, orders: readonly Command[] | null): Orders
         const condors = named(c).filter((u, i, all) => canCarry(u) && all.indexOf(u) === i);
         if (liftBlocker(condors, g)) break;
         // (the two nearest, ties to the earlier-built)
-        condors.sort((a, b) => dist(a, g) - dist(b, g) || a.id - b.id);
+        condors.sort((a, b) => pointDist(a, g) - pointDist(b, g) || a.id - b.id);
         const [a, b] = condors as [Unit, Unit];
         for (const k of [a, b]) edit(k).order = { type: "lift", goliathId: g.id };
         const e = edit(g);
