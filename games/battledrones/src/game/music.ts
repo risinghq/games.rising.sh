@@ -1,6 +1,6 @@
 /**
  * The adaptive procedural soundtrack. A lookahead scheduler on the
- * AudioContext clock (not setTimeout timing) asks the Composer (score.ts)
+ * AudioContext clock (not setTimeout timing) asks the Composer (score/)
  * for each 16th step and synthesises it: a voice-led pad that is always
  * there, a calm melody while you build, a bass pulse once units are in
  * contact, drums when a fight is on screen and an arpeggio when it gets
