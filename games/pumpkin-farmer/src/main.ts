@@ -3,7 +3,7 @@
 //   ?seed=123  deterministic new game      ?new        skip the title (quick new farm)
 //   ?jump=y1-oct3  headless bot to a target, then hand over      ?speed=4  start at a speed
 //   ?debug     overlay (phase, clock, events, FPS)      ?mute  no sound      ?render=stub  the dev test renderer
-import { createApp, loadSettings } from './ui/app.js';
+import { createApp, loadSettings } from './ui/app/index.js';
 import { jumpTo } from './sim/bots.js';
 import type { Action } from './sim/types.js';
 
