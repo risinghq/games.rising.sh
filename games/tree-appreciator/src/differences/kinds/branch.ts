@@ -19,7 +19,7 @@ import {
   subtreeExtent,
   subtreeIds,
   truncateBranch,
-} from "../../skeleton.js";
+} from "../../skeleton/index.js";
 import { DEG, UP, V3, clamp } from "../../util.js";
 import type { DiffCtx, DiffKind, Placement, Side } from "../types.js";
 

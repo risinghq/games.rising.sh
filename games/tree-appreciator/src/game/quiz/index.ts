@@ -4,7 +4,7 @@ import { sideWord } from "../../differences/placement.js";
 import type { Decor, DiffCtx, Side } from "../../differences/types.js";
 import { Env } from "../../environment/index.js";
 import { TU } from "../../geometry/uniforms.js";
-import { cloneTree, generateTree } from "../../skeleton.js";
+import { cloneTree, generateTree } from "../../skeleton/index.js";
 import { Sound } from "../../sound/index.js";
 import type { Tree } from "../../types.js";
 import { RNG, clamp, fmtInt, hashStr } from "../../util.js";
