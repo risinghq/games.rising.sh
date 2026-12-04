@@ -28,7 +28,7 @@ import {
   stage,
   view,
 } from "./state.js";
-import { Sound } from "../sound.js";
+import { Sound } from "../sound/index.js";
 import { fmtInt, pad3, store } from "../util.js";
 
 /* ============================================================

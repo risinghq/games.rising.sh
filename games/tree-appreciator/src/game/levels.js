@@ -23,7 +23,7 @@ import {
 } from "./trees.js";
 import { leafPaletteFor } from "../geometry/leaves.js";
 import { TU } from "../geometry/uniforms.js";
-import { Sound } from "../sound.js";
+import { Sound } from "../sound/index.js";
 import { V3, lin } from "../util.js";
 
 /* ---------------- levels ---------------- */

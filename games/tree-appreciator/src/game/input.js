@@ -18,7 +18,7 @@ import { beginPlay, nextPair, startLevel, transitionTo } from "./levels.js";
 import { tap, useHint } from "./noticing.js";
 import { $, Game, el, newSave, persist, stage, view } from "./state.js";
 import { setGrowTween } from "./trees.js";
-import { Sound } from "../sound.js";
+import { Sound } from "../sound/index.js";
 import { DEG, clamp } from "../util.js";
 
 /* ---------------- input ---------------- */
