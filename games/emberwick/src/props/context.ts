@@ -7,7 +7,7 @@ import { makeRng } from '../core/shared.js';
 import { PAT } from '../core/materials/pattern_ids_uniforms.js';
 import { B } from '../core/geometry/builder.js';
 import { box, cyl, sph } from '../core/geometry/primitives.js';
-import { terrainH } from '../core/terrain/height_cache.js';
+import { CTX } from '../core/geometry/build_context.js';
 import { FadeGroup } from '../core/fade_groups.js';
 import { addEmitter } from '../core/emitters.js';
 import { Building } from '../build/building_state.js';
@@ -19,13 +19,6 @@ export type GeomVec3 = [number, number, number];
 type GeomRng = () => number;
 type GeomAnim = (dt: number, t: number) => void;
 
-interface GeomCtx {
-  b: Building | null;
-  f: number;
-  grp: FadeGroup | null;
-  ug: boolean;
-  zone: string | null;
-}
 interface GeomEmitter {
   p: THREE.Vector3;
   color: THREE.Color;
@@ -132,15 +125,7 @@ interface GeomFestivalLight {
 
 export const WOOD: Record<'dark' | 'mid' | 'light' | 'red' | 'pale' | 'ash' | 'black', number> = { dark: 0x4a2f1f, mid: 0x7b5233, light: 0xa47a4c, red: 0x6b3a24, pale: 0xc4a073, ash: 0x8d7b62, black: 0x2c2018 };
 export const MET: Record<'iron' | 'brass' | 'copper' | 'steel' | 'gold', number> = { iron: 0x3c3d42, brass: 0xc79b3e, copper: 0xb0643a, steel: 0x9aa1a8, gold: 0xe0b44a };
-export const CTX: GeomCtx = { b: null, f: 0, grp: null, ug: false, zone: null };
-
-// outdoor props sit on the terrain: at the frame depth stored in B.ground a prop's local
-// origin is lifted to the ground under it (indoors and inside nested props this is 0)
-export function gy(x: number, z: number) {
-  if (B.ground < 0 || B.st.length !== B.ground) return 0;
-  const p= B.wp(x, 0, z);
-  return terrainH(p.x, p.z) - p.y;
-}
+export { CTX, gy } from '../core/geometry/build_context.js';
 export const FIRES: GeomFireSource[] = [];      // ember / flame particle sources
 export const SMOKES: GeomSmokeSource[] = [];     // chimney smoke sources
 export const BUBBLERS: GeomBubbler[] = [];   // cauldron bubble sources

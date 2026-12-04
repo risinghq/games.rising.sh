@@ -8,7 +8,7 @@ import { PAT } from '../materials/pattern_ids_uniforms.js';
 import { CoreEmitOpts, emit } from './emission.js';
 import { placeL } from './placement.js';
 import { CoreGeoSrc, boxSrc, geoArrays, geoSrc, jitterGeo } from './geometry_sources.js';
-import { gy } from '../../props/context.js';
+import { gy } from './build_context.js';
 
 
 function emitPlaced(
