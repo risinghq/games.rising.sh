@@ -96,7 +96,7 @@ export function savePrefs(p: LobbyPrefs): void {
  * literals tied to these by type), and DUEL_KEY holds the rematch, written
  * by records.ts writeRematch and read here with its parseRematch.
  */
-export { DUEL_KEY, REMATCH_DUEL, REMATCH_KEY, parseRematch } from "./records";
+export { parseRematch } from "./records";
 
 /** A rematch as the report's Rematch stored it: the same roles and band plan, the sides swapped (hostSide is already the new one). */
 export type DuelRematch = RematchPlan;

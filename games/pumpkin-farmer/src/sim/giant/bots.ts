@@ -13,7 +13,7 @@ import { dialOpen } from './tape.js';
 // Policy giant fields: { regime, feed, shade: 'forecast' | true | false, respond (ease to Light while she creaks),
 //   ease (also shade up and no fish while she creaks), stepUp (return one notch at a time; default true), measure (every
 //   n days), talk, rotate, treat }.
-export const shadeWant = (s: State, mode: string|boolean, ease: boolean) => {
+const shadeWant = (s: State, mode: string|boolean, ease: boolean) => {
   if (ease) return true;
   if (mode === true || mode === 'always') return true;
   if (mode === 'forecast') return !!s.weather.heat || !!s.weather.forecast?.[0]?.heat;

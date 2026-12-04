@@ -29,7 +29,7 @@ export function receiptSaid(s: State, text: string) {
   mem.push([text, s.clock.year]);
   if (mem.length > 40) mem.splice(0, mem.length - 40);
 }
-export const pair = (l: readonly string[] | undefined): [string, string] | null => (l?.[0] !== undefined && l[1] !== undefined ? [l[0], l[1]] : null);
+const pair = (l: readonly string[] | undefined): [string, string] | null => (l?.[0] !== undefined && l[1] !== undefined ? [l[0], l[1]] : null);
 export function receiptLine(s: State, data: GiantReceipt): [string, string] | null {
   const R = CL.receipts, g = s.giant;
   if (data.which === 'dawn') return pair(own(R.dawn, data.late ? 'late' : `${data.fog ? 'fog' : 'clear'}${data.how === 'bees' ? 'Bees' : 'Paws'}`));

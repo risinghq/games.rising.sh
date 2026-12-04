@@ -1,4 +1,4 @@
-import { BUILDINGS, GOLIATH, TERRAIN, TICK_RATE, UNITS } from "./balance";
+import { GOLIATH, TERRAIN, TICK_RATE, UNITS } from "./balance";
 import { blocksObjective } from "./objectives";
 import { isStunned } from "./powers";
 import { applySpawnRank, goliathBase, rulesOf } from "./rules";
@@ -32,12 +32,9 @@ import { FACTIONS, sidesOf } from "./sides";
 export const GOLIATH_WEAPONS: readonly GoliathWeapon[] = ["mg", "mortars", "laser", "cannons"];
 
 /** The systems damage can take offline, in the order it takes them. */
-export const LOSABLE_WEAPONS: readonly GoliathWeapon[] = ["mortars", "laser", "cannons"];
+const LOSABLE_WEAPONS: readonly GoliathWeapon[] = ["mortars", "laser", "cannons"];
 
 // ------------------------------------------------------------ queries ---
-
-/** Is this unit a Goliath (with its state)? */
-export const isGoliath = (u: Unit): u is Unit & { goliath: NonNullable<Unit["goliath"]> } => !!u.goliath;
 
 /** Settled in walking mode, on the ground and free to move (not digging in, packing up or on a lift). */
 export const canWalk = (u: Unit): boolean => !u.goliath || (u.goliath.mode === "walking" && !u.goliath.lift);
@@ -144,7 +141,7 @@ export function repairUrgency(u: Unit): number {
 // ---------------------------------------------------------- anchoring ---
 
 /** The footprint (top-left tile and edge) of ground a Goliath standing at (x, y) needs to anchor, in its side's frame. */
-export function anchorFootprint(w: World, faction: Faction, x: number, y: number): { tx: number; ty: number; size: number } {
+function anchorFootprint(w: World, faction: Faction, x: number, y: number): { tx: number; ty: number; size: number } {
   const size = GOLIATH.footprint;
   const fr = sideFrame(w, faction);
   const p = fr.toFrame({ x, y });
@@ -215,7 +212,7 @@ function setMode(w: World, u: Unit, mode: GoliathMode, ticks: number): void {
 }
 
 /** Dig in where it stands (anchorBlocker permitting): it settles onto the middle of its footprint and stops. */
-export function anchor(w: World, u: Unit): boolean {
+function anchor(w: World, u: Unit): boolean {
   if (anchorBlocker(w, u)) return false;
   plant(w, u);
   u.order = { type: "idle" };
@@ -257,7 +254,7 @@ export function unplant(w: World, u: Unit): void {
 }
 
 /** Start packing up (anchored or still digging in): it walks again GOLIATH.packTime later. */
-export function packUp(w: World, u: Unit): boolean {
+function packUp(w: World, u: Unit): boolean {
   if (packUpBlocker(u)) return false;
   setMode(w, u, "packing", Math.round(GOLIATH.packTime * TICK_RATE));
   return true;
@@ -319,7 +316,7 @@ export function goliathTrainer(w: World, id: number, faction: Faction): Unit | n
 }
 
 /** Can an anchored Goliath train this kind? (Robot infantry: what an Assembly Bay builds.) */
-export const trainable = (kind: UnitKind): boolean => UNITS[kind].builtAt === "assembly-bay";
+const trainable = (kind: UnitKind): boolean => UNITS[kind].builtAt === "assembly-bay";
 
 /** Can an anchored Goliath build this kind in this match? Robot infantry, and under Nomads or Goliath Armada Harvesters too (no HQ to build them). */
 export const trainableAt = (w: World, kind: UnitKind): boolean => trainable(kind) || (kind === "harvester" && goliathBase(w));
@@ -421,12 +418,6 @@ export function tickGoliaths(w: World): void {
     }
   }
 }
-
-/** Display name of a weapon system ("Mortars", "Eye laser"…). */
-export const weaponName = (k: GoliathWeapon): string => GOLIATH.weapons[k].name;
-
-/** Building kinds that can go up as outposts in a Goliath's build ring (anything but an HQ). */
-export const outpostable = (kind: keyof typeof BUILDINGS): boolean => kind !== "hq";
 
 // ------------------------------------------------- queries for planners ---
 

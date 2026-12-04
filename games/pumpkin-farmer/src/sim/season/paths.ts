@@ -13,13 +13,13 @@ import { ROAD_B0, ROAD_B1, S, r3 } from './ctx.js';
 // straight across the yard to the barn door (2.2 s), the wagon straight from the barn door to the end of a front row,
 // from the stand's corner over the lane and past the patch's corner to the giant (3 s), and over the lane at the main
 // gate (the cars stop for you).
-export const G: Record<string, PathNode> = { ...NODES };
+const G: Record<string, PathNode> = { ...NODES };
 G.standSE = { id: 'standSE', x: -3.0, z: -8.8 };                    // round the back of the stand
 G.fenceW = { id: 'fenceW', x: -9.95, z: -3.25 };                    // the patch fence's west end
-export const G_TEND = { id: 'g_tend', x: -12.7, z: 5.4 };
+const G_TEND = { id: 'g_tend', x: -12.7, z: 5.4 };
 G.g_tend = G_TEND;                      // where your farmer tends the giant
-export const EXTRA: [string, string][] = [['aw5', 'g_view'], ['l_patchW', 'g_view'], ['gate', 'x0']];
-export const FARMER_EXTRA: [string, string][] = [['corral', 'standSE'], ['standSE', 'barn'], ['corral', 'fenceW'], ['fenceW', 'g_tend'], ['g_tend', 'g_se'],
+const EXTRA: [string, string][] = [['aw5', 'g_view'], ['l_patchW', 'g_view'], ['gate', 'x0']];
+const FARMER_EXTRA: [string, string][] = [['corral', 'standSE'], ['standSE', 'barn'], ['corral', 'fenceW'], ['fenceW', 'g_tend'], ['g_tend', 'g_se'],
   ['g_tend', 'g_view'], ['corral', 'l_gate'], ['l_gate', 'gate'], ...[0, 1, 2, 3, 4].map((r): [string, string] => ['barn', `aw${r}`])];
 for (let r = 0; r < 7; r++) {
   G[`x${r}`] = { id: `x${r}`, x: nodeAt('gate').x, z: aisleZ(r) };
@@ -30,13 +30,13 @@ for (let r = 0; r < 7; r++) {
 // graphs: the folks' and your farmer's (theirs plus the short cuts).
 export type XZ = [number, number];
 export interface Graph { adj: number[][]; prev: (Int16Array | undefined)[]; routes: (XZ[] | undefined)[][]; live: boolean[]; nearest: Map<number, number> }
-export const NODE_IDS = Object.keys(G), NN = NODE_IDS.length;
-export const NODE_I: Record<string, number> = Object.fromEntries(NODE_IDS.map((id, i) => [id, i]));
-export const nodeOf = (id: string) => { const n = G[id]; if (!n) throw new Error(`season: no node ${id}`); return n; };
-export const nodeIndex = (id: string) => { const i = NODE_I[id]; if (i === undefined) throw new Error(`season: no node ${id}`); return i; };
-export const NX = Float64Array.from(NODE_IDS, (id) => nodeOf(id).x), NZ = Float64Array.from(NODE_IDS, (id) => nodeOf(id).z);
-export const nx = (i: number) => NX[i] ?? 0, nz = (i: number) => NZ[i] ?? 0;
-export function graph(edges: readonly (readonly [string, string])[]): Graph {
+const NODE_IDS = Object.keys(G), NN = NODE_IDS.length;
+const NODE_I: Record<string, number> = Object.fromEntries(NODE_IDS.map((id, i) => [id, i]));
+const nodeOf = (id: string) => { const n = G[id]; if (!n) throw new Error(`season: no node ${id}`); return n; };
+const nodeIndex = (id: string) => { const i = NODE_I[id]; if (i === undefined) throw new Error(`season: no node ${id}`); return i; };
+const NX = Float64Array.from(NODE_IDS, (id) => nodeOf(id).x), NZ = Float64Array.from(NODE_IDS, (id) => nodeOf(id).z);
+const nx = (i: number) => NX[i] ?? 0, nz = (i: number) => NZ[i] ?? 0;
+function graph(edges: readonly (readonly [string, string])[]): Graph {
   const adj: number[][] = NODE_IDS.map(() => []);
   for (const [a, b] of edges) {
     const ia = nodeIndex(a), ib = nodeIndex(b), d = Math.hypot(nx(ia) - nx(ib), nz(ia) - nz(ib));
@@ -44,8 +44,8 @@ export function graph(edges: readonly (readonly [string, string])[]): Graph {
   }
   return { adj, prev: new Array(NN), routes: NODE_IDS.map(() => new Array(NN)), live: adj.map((a) => a.length > 0), nearest: new Map() };
 }
-export const FOLK = graph([...EDGES, ...EXTRA]), FARM = graph([...EDGES, ...EXTRA, ...FARMER_EXTRA]);
-export function prevFrom(src: number, g: Graph) {
+const FOLK = graph([...EDGES, ...EXTRA]), FARM = graph([...EDGES, ...EXTRA, ...FARMER_EXTRA]);
+function prevFrom(src: number, g: Graph) {
   const dist = new Float64Array(NN).fill(Infinity), prev = new Int16Array(NN).fill(-1), done = new Uint8Array(NN);
   const dd = (i: number) => dist[i] ?? Infinity;
   dist[src] = 0;
@@ -60,7 +60,7 @@ export function prevFrom(src: number, g: Graph) {
   return prev;
 }
 // The route from node ia to node ib (indexes) as [x, z] points (cached; callers copy the outer array, never the points).
-export function routePts(ia: number, ib: number, g = FOLK): XZ[] {
+function routePts(ia: number, ib: number, g = FOLK): XZ[] {
   const cache = g.routes[ia];
   if (!cache) return [];
   const hit = cache[ib];
@@ -71,7 +71,7 @@ export function routePts(ia: number, ib: number, g = FOLK): XZ[] {
   return (cache[ib] = out);
 }
 // The node nearest a point (index) on a graph. Walkers stand on a few hundred distinct spots, so answers are remembered.
-export function nearestIdx(x: number, z: number, g = FOLK) {
+function nearestIdx(x: number, z: number, g = FOLK) {
   const key = Math.round(x * 1000) * 1e6 + Math.round(z * 1000);
   let best = g.nearest.get(key);
   if (best !== undefined) return best;
@@ -125,5 +125,5 @@ export const FARMER_SPOTS = {
 };
 export const rowSpot = (r: number) => ({ x: pickX(2), z: aisleZ(r) });
 export const PICK_NEAR = [0, 1, 1, 2, 2, 2, 3, 3];                          // pick-spot indexes, weighted between the two gates
-export const QUEUE_END = QUEUE.at(-1) ?? { x: 0, z: 0 };
+const QUEUE_END = QUEUE.at(-1) ?? { x: 0, z: 0 };
 export const queueSpot = (i: number) => QUEUE[i] ?? { x: QUEUE_END.x - 0.7 * (i - QUEUE.length + 1), z: QUEUE_END.z };

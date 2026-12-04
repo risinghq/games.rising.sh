@@ -29,7 +29,7 @@ const timerOf = (api: Api) => TH.timerS * (api.settings.simpleGestures ? TH.simp
 let hunt: { r: number; H: Hunt; hidden: number; said: boolean } | null = null;          // the open hunt
 
 // (only over bugs that are there: a pin tapped as its row clears opens nothing rather than an empty hunt)
-export const openHunt = (api: Api, r: number) => (api.s()?.patch.rows[r]?.bugs ?? 0) > 0 && openHands(api, 'hunt', r);
+const openHunt = (api: Api, r: number) => (api.s()?.patch.rows[r]?.bugs ?? 0) > 0 && openHands(api, 'hunt', r);
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
 registerHands({

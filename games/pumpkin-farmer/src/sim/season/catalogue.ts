@@ -22,9 +22,9 @@ import { nextRow } from './visit.js';
 // ------------------------------------------------------------ the catalogue (design §10)
 // Surprises keep their real-time pace (design §10 counts notables a minute at 1x): the catalogue's chances are per
 // 60-second selling day, and a day now runs (CLOSE - OPEN) / TPS seconds, so they are scaled by PACE (80 / 60).
-export const PACE = (CLOSE - OPEN) / TPS / 60;
-export const RATES = new Map();
-export const tickRate = (perDay: number, ticks = GATE_CLOSE - OPEN) => {
+const PACE = (CLOSE - OPEN) / TPS / 60;
+const RATES = new Map();
+const tickRate = (perDay: number, ticks = GATE_CLOSE - OPEN) => {
   const k = perDay * 1e4 + ticks;
   let p = RATES.get(k);
   if (p === undefined) RATES.set(k, (p = 1 - Math.pow(1 - Math.min(1, perDay * PACE), 1 / ticks)));
@@ -32,7 +32,7 @@ export const tickRate = (perDay: number, ticks = GATE_CLOSE - OPEN) => {
 };
 export const onSite = (s: State) => s.season.families.filter((f) => !LEAVING.has(f.state));
 export const browsing = (f: Family) => !LEAVING.has(f.state) && f.state !== 'queue' && f.state !== 'toQueue';
-export const someRowPrime = (s: State) => s.patch.rows.some((row) => row.stock.prime > 0);
+const someRowPrime = (s: State) => s.patch.rows.some((row) => row.stock.prime > 0);
 export const EVENTS: DirectorEvent[] = [
   { // goat (notable): Pamela from next door eats 1 pumpkin per 15 ticks from the nearest row until shooed (3 taps)
     id: 'goat', cls: 'notable', per: 'tick', cooldownDays: CAT.goat.cooldown, capSeason: CAT.goat.capSeason,

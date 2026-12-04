@@ -61,7 +61,7 @@ export function carsTick(s: State, ctx: Ctx) {
 // A pick-up car waiting in the fog comes in once its family is about as far from the pick-up as it is (S.car.call ticks):
 // the rest of their walk to the line and a turn at the till for each family ahead of them (quick with you behind the
 // counter, Gran's pace without), or the rest of their walk out. A car there too soon would hold up everyone behind it.
-export function carReady(s: State, f: Family | undefined) {
+function carReady(s: State, f: Family | undefined) {
   if (!f || f.state === 'curb') return true;
   if (f.state === 'out') return pathLeft(f) / f.spd <= S.car.call;
   if (f.state !== 'queue' && f.state !== 'toQueue') return false;
@@ -70,17 +70,17 @@ export function carReady(s: State, f: Family | undefined) {
   return (f.state === 'toQueue' ? pathLeft(f) / f.spd : 0) + ahead * turn <= S.car.call;
 }
 // ...and its family is right by its door, about to hop in (it stops for them)
-export function atDoor(f: Family | undefined, c: Car) {
+function atDoor(f: Family | undefined, c: Car) {
   if (!f || f.go !== 'door' || (f.state !== 'out' && f.state !== 'curb')) return false;
   const d = traffic.doorOf(c);
   return near(f, d.x, d.z, 1.2);
 }
-export function pathLeft(w: Walker) {
+function pathLeft(w: Walker) {
   let d = 0, x = w.x, z = w.z;
   for (let i = w.pi; i < w.path.length && d <= 99; i++) { const [px = x, pz = z] = w.path[i] ?? []; d += Math.hypot(px - x, pz - z); x = px; z = pz; }
   return d;
 }
-export function atStop(_s: State, _ctx: Ctx, c: Car, f: Family | undefined) {
+function atStop(_s: State, _ctx: Ctx, c: Car, f: Family | undefined) {
   const d = traffic.door(c.r, c.slot), x = r3(d.x), z = r3(d.z);
   if (c.k === 'drop') {
     // out of the door on the patch side and straight into the front row's aisle

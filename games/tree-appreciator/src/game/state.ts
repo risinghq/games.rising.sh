@@ -1,13 +1,12 @@
 import * as THREE from "three";
-import type { Diff, Level, Side } from "../differences/types.js";
+import type { Diff, Level } from "../differences/types.js";
 import { store } from "../util.js";
-import { el } from "./dom.js";
 import type { QuizRound } from "./quiz/questions.js";
 
 /* ============================================================
    Game: the state every part of the game reads and writes
    ============================================================ */
-export const SAVE_KEY = "tree-appreciator:v1";
+const SAVE_KEY = "tree-appreciator:v1";
 export const LETTERS = "abcdefghijk";
 export const QUIZ_EVERY = 3;
 export const SVGNS = "http://www.w3.org/2000/svg";
@@ -210,11 +209,6 @@ export const view = {
   tpx: 0,
   tpy: 0,
 };
-
-/** The panel that shows one of the two trees. */
-export function panelOf(side: Side): HTMLElement {
-  return side === "A" ? el.pA : el.pB;
-}
 
 export function persist(): void {
   if (store.set(SAVE_KEY, Game.save)) return;

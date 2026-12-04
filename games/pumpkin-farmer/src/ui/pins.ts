@@ -17,7 +17,7 @@ interface SafeRect { l: number; r: number; t: number; b: number }
 // instead of stacking 3-5 deep. A few passes of pairwise pushes, from the same projected points every frame (so the fan
 // is steady, not jittery); the earlier pin of a pair keeps its place where it can.
 const GAP = 52;
-export function spread(ps: PlacedPin[], rect: SafeRect) {
+function spread(ps: PlacedPin[], rect: SafeRect) {
   for (let it = 0; it < 6; it++) {
     let moved = false;
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {

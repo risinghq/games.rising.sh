@@ -8,7 +8,7 @@ import type { CameraRig } from "./camera";
  * snapped to whole device pixels so text stays sharp at any pixel ratio.
  */
 
-export const LABEL_FONT = '"Rajdhani", "Segoe UI", system-ui, -apple-system, sans-serif';
+const LABEL_FONT = '"Rajdhani", "Segoe UI", system-ui, -apple-system, sans-serif';
 
 export interface Label {
   /** Anchor (tiles) and height above the ground (world units). */
@@ -212,7 +212,7 @@ export class ScreenLayer {
   }
 }
 
-export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);

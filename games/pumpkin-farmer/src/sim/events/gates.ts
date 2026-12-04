@@ -15,7 +15,7 @@ export function cooledDown(s: State, ev: DirectorEvent) {
   return true;
 }
 // (a visitor's yearly cap may grow with the farm: capByYear [year 1, year 2, ...], capYear being its largest)
-export const capOf = (s: State, ev: DirectorEvent) => (ev.capByYear ? ev.capByYear[Math.min(s.clock.year, ev.capByYear.length) - 1] : ev.capYear);
+const capOf = (s: State, ev: DirectorEvent) => (ev.capByYear ? ev.capByYear[Math.min(s.clock.year, ev.capByYear.length) - 1] : ev.capYear);
 export function capped(s: State, ev: DirectorEvent) {
   const cap = capOf(s, ev);
   return (ev.capYear != null && cap != null && yearCount(s, ev.id) >= cap) || (ev.capSeason != null && (s.events.season[ev.id] || 0) >= ev.capSeason);

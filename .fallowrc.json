@@ -10,7 +10,12 @@
     "apps/index/src/style.css"
   ],
   "ignoreDependencies": ["wrangler"],
-  "ignorePatterns": ["**/*.d.ts", "**/dist/**", "**/public/**"],
+  "ignorePatterns": [
+    "**/*.d.ts",
+    "**/dist/**",
+    "**/public/**",
+    "!games/emberwick/src/build/**"
+  ],
   "rules": {
     "unused-exports": "warn",
     "unused-types": "warn",

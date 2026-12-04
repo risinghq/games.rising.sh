@@ -36,12 +36,12 @@ export interface GestureCallbacks {
 }
 
 export const TAP_SLOP_PX = 8;
-export const HOLD_DELAY_MS = 250;
-export const DOUBLE_TAP_MS = 300;
-export const DOUBLE_TAP_SLOP_PX = 24;
+const HOLD_DELAY_MS = 250;
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_SLOP_PX = 24;
 /** Finger distance must change this much before a pinch starts zooming —
  * otherwise two-finger pans wobble the zoom from natural finger jitter. */
-export const PINCH_ACTIVATE_PX = 16;
+const PINCH_ACTIVATE_PX = 16;
 /** A finger farther than this from where a pointer was last seen isn't that pointer's finger. */
 export const STRAND_PX = 64;
 

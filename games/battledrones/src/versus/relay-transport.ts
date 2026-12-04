@@ -73,7 +73,7 @@ export interface RelayOptions {
 }
 
 /** Packet period per mode (ms), as the modem's high plan. */
-export const RELAY_PERIOD_MS: Readonly<Record<ModemMode, number>> = { fast: 100, robust: 200 };
+const RELAY_PERIOD_MS: Readonly<Record<ModemMode, number>> = { fast: 100, robust: 200 };
 /** The packet clock's own timer (ms). */
 const TICK_MS = 20;
 /** No packet for this long: unlocked. */

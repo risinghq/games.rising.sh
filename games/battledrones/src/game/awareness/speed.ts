@@ -88,6 +88,3 @@ export class GameSpeed {
     return JSON.stringify(this.stored);
   }
 }
-
-/** "1×", "1.5×", "2×". */
-export const speedLabel = (s: number): string => `${s}×`;

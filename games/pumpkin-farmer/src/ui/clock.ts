@@ -11,7 +11,7 @@ import { T } from '../sim/tuning.js';
 import type { State } from '../sim/types.js';
 import type { Settings } from './types.js';
 
-export function planningOpen(s: State, sheetId: string|null, arg: unknown) {
+function planningOpen(s: State, sheetId: string|null, arg: unknown) {
   const when = sheetId && REG.planning.get(sheetId);
   if (!when) return false;
   try { return !!when(s, arg); } catch { return false; }

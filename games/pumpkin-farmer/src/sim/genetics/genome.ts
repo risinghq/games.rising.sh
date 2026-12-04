@@ -5,10 +5,10 @@ import type { Genome } from '../state.js';
 import { COLS, G, I, SIZE, type NumLocus } from './ctx.js';
 
 // ------------------------------------------------------------ genome basics
-export const sum2 = (g: Genome, i: NumLocus) => g.a[i] + g.b[i];
+const sum2 = (g: Genome, i: NumLocus) => g.a[i] + g.b[i];
 export const ri = (x: number, hi: number) => clamp(Math.round(x), 0, hi) || 0;     // an allele (never -0, so genomes round-trip JSON)
 export const sizeSum = (g: Genome) => SIZE.reduce<number>((t, i) => t + sum2(g, i), 0);
-export const rank = (c: string) => COLS.findIndex((x) => x === c);
+const rank = (c: string) => COLS.findIndex((x) => x === c);
 export const colourOf = (g: Genome): Colour => COLS[Math.min(rank(g.a[I.COL]), rank(g.b[I.COL]))] ?? 'W';
 export function shapeOf(g: Genome): Shape {
   const t = Number(g.a[I.SHP] === 't') + Number(g.b[I.SHP] === 't');

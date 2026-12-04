@@ -7,7 +7,7 @@ import type { Api } from '../types.js';
 import type { Family } from '../../sim/state.js';
 import { VT, NAMES, dot, unlocked, refusal } from './ctx.js';
 
-export const answering = (s: State, f: Family) => s.season.farmer.tasks.some((t) => t.fam === f.id && (t.k === 'fetch' || t.k === 'try'));
+const answering = (s: State, f: Family) => s.season.farmer.tasks.some((t) => t.fam === f.id && (t.k === 'fetch' || t.k === 'try'));
 export const askers = (s: State) => (unlocked(s, 'wants') ? s.season.families.filter((f) => f.state === 'want' && f.bubble?.kind === 'want' && !answering(s, f)) : []);
 
 let ask: { node: HTMLElement; api: Api; id: number | null } | null = null;

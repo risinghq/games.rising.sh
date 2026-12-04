@@ -9,15 +9,9 @@ export interface SpeciesTuning {
   haulOut?: number;
 }
 export type SpeciesId = (typeof T.species.list)[number];
-export const isSpecies = (id: string): id is SpeciesId => T.species.list.some((sp) => sp === id);
+const isSpecies = (id: string): id is SpeciesId => T.species.list.some((sp) => sp === id);
 /** The row for a species read from data (a save, a family); undefined for one the tuning does not know. */
 export const findSpecies = (id: string): SpeciesTuning | undefined => (isSpecies(id) ? T.species[id] : undefined);
-/** The row for a species the sim placed itself: an unknown one is a bug. */
-export function speciesOf(id: string): SpeciesTuning {
-  const row = findSpecies(id);
-  if (!row) throw new Error(`unknown species ${id}`);
-  return row;
-}
 
 export const RIVAL_IDS = ['vance', 'tom', 'mavis', 'hoot', 'vale', 'raccoons', 'lindqvist'] as const;
 /** Whether an id names a rival (not 'record' or a player entry). */

@@ -260,7 +260,7 @@ function reachFor(w: World, u: Unit, id: number): number {
 }
 
 /** Where to drive to reach a building: the nearest point of its footprint. */
-export function approachPoint(
+function approachPoint(
   w: World,
   u: Unit,
   targetId: number

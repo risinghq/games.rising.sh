@@ -77,7 +77,7 @@ export function rubbleGeometry(size: number, variant: number): THREE.BufferGeome
 }
 
 /** Scrap pile looks per side (a handful, picked by wreck id). */
-export const PILE_VARIANTS = 4;
+const PILE_VARIANTS = 4;
 
 /** A scrap pile (see scrapPileGeo) as a model: what render/wrecks.ts draws for a Goliath's scattered salvage. */
 export function pileDef(f: Faction, variant: number): ModelDef {

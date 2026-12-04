@@ -103,7 +103,7 @@ function besselI0(x: number): number {
 }
 
 /** Kaiser β for a stopband `atten` dB down (Kaiser's formula). */
-export function kaiserBeta(atten: number): number {
+function kaiserBeta(atten: number): number {
   if (atten > 50) return 0.1102 * (atten - 8.7);
   if (atten >= 21) return 0.5842 * Math.pow(atten - 21, 0.4) + 0.07886 * (atten - 21);
   return 0;

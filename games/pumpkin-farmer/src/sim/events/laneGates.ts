@@ -29,7 +29,7 @@ import { queueDelight } from './lane.js';
 // ({ [slot]: { id, d, fallback } | { skipped, d } | { pending: d } }); the ✦ pin is s.mischief.pin.
 // Dice are keyed (hash of seed, year, day and id): the lane never moves a stream, so every other system plays the same.
 export const L = T.lane;
-export const laneCache = new WeakMap<Modules, DirectorEvent[]>();
+const laneCache = new WeakMap<Modules, DirectorEvent[]>();
 export function laneList(modules: Modules) {
   let list = laneCache.get(modules);
   if (!list) { list = catalogue(modules).filter((ev) => ev.cls === 'delight'); laneCache.set(modules, list); }
@@ -38,7 +38,7 @@ export function laneList(modules: Modules) {
 export const delightOf = (ctx: Ctx, id: string | undefined) => laneList(ctx.modules).find((ev) => ev.id === id) || null;
 export const roll = (s: State, ...k: string[]) => next(makeRng(hash32(s.seed, s.clock.year, s.clock.day, 'lane', ...k)));
 export const lastSurprise = (s: State) => Math.max(s.events.lastDelight1x ?? -1e9, s.events.lastNotable1x ?? -1e9);
-export const SLOTS = entries(L.y1.slots).map(([k, [[a, b], ids]]) => ({ k, d0: dayOf(a), d1: dayOf(b), ids }));
+const SLOTS = entries(L.y1.slots).map(([k, [[a, b], ids]]) => ({ k, d0: dayOf(a), d1: dayOf(b), ids }));
 
 // Could the lane put up a delight today? slot: a year-1 slot's delight, which needs only the quiet window (12 s clear of
 // lessons and the last moment) and its own shorter gap: it goes before chatter that is waiting (rulings R2).
@@ -46,7 +46,7 @@ export const SLOTS = entries(L.y1.slots).map(([k, [[a, b], ids]]) => ({ k, d0: d
 // makes way for a sowing day, a First, a tape or a note; on the window's last day ('last') it goes first, whatever waits.
 // (a moment queued with the slot's own merge key, `slot${k}`, rides with it: Grandpa's first note on Biscuit's dig)
 export const slotKey = (k: SlotKey) => `slot${k}`;
-export const waitingAbove = (s: State, prio: number, rider: string | null = null) => s.story.moments.some((m) => m.kind !== 'toast' && m.prio >= prio && (!rider || m.merge !== rider));
+const waitingAbove = (s: State, prio: number, rider: string | null = null) => s.story.moments.some((m) => m.kind !== 'toast' && m.prio >= prio && (!rider || m.merge !== rider));
 export function laneOk(s: State, ctx: Ctx, slot: boolean | 'last' = false, anyGap = false, rider: string | null = null) {
   if (s.clock.phase !== 'grow' || s.clock.hands) return false;
   if (s.story.cards.length || s.story.dialog.some((d) => d.pause) || s.mischief?.pin) return false;
@@ -69,7 +69,7 @@ export const crowdOk = (s: State) => s.clock.year > 1 || s.events.log.reduce((n,
 // follows is its cause, not a rival surprise.
 export const chainGapOk = (s: State, ev: DirectorEvent) => !ev.chain || s.clock.clock1x - (s.events.lastDelight1x ?? -1e9) >= laneGap(s) - 1e-9;
 // "No id over 20% of a year's delights", judged against a full year (at least share.of), with a floor of share.floor.
-export function laneShareOk(s: State, id: string) {
+function laneShareOk(s: State, id: string) {
   const n = yearCount(s, id), S = L.share;
   return n + 1 <= Math.max(S.floor, Math.ceil(S.max * Math.max(S.of, s.events.delights.length + 1)));
 }
@@ -128,4 +128,4 @@ export function slotPass(s: State, ctx: Ctx) {
   }
   return false;
 }
-export function skipSlot(s: State, ctx: Ctx, k: SlotKey, d: number) { s.events.slots[k] = { skipped: true, d }; ctx.emit({ type: 'lane/skip', slot: k, day: d }); }
+function skipSlot(s: State, ctx: Ctx, k: SlotKey, d: number) { s.events.slots[k] = { skipped: true, d }; ctx.emit({ type: 'lane/skip', slot: k, day: d }); }

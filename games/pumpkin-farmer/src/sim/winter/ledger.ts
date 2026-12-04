@@ -9,7 +9,7 @@ import { LW } from './ctx.js';
 import { porchPlant } from './porch.js';
 
 // ------------------------------------------------------------ the ledger (one scrollable card)
-export const sumOf = (o: Record<string,number>) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+const sumOf = (o: Record<string,number>) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 export function ledgerSummary(s: State) {
   const H = s.ledger.history, L = H.at(-1) || { year: s.clock.year, income: s.ledger.year.income, expense: s.ledger.year.expense, net: 0 };
   const rows = (o: Record<string,number>) => Object.entries(o || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ cat: k, label: own(LW.cats, k) ?? k.charAt(0).toUpperCase() + k.slice(1), v }));

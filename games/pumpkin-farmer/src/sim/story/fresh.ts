@@ -33,4 +33,4 @@ export function fresh(s: State, rng: Rng, key: string, list: readonly FreshEntry
   return pickI[0].t;
 }
 export type FreshLine = Exclude<FreshEntry, string>;
-export const FRESH_KEYS = 400;
+const FRESH_KEYS = 400;

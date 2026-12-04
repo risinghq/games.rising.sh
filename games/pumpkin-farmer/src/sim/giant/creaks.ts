@@ -27,7 +27,7 @@ export function endCreak(p: GiantPlant, d: number, outcome: string) {
   const c = p.creaks.at(-1);
   if (c && !c.outcome) { c.end = d; c.outcome = outcome; }
 }
-export function heal(s: State, ctx: Ctx, p: GiantPlant, d: number) {
+function heal(s: State, ctx: Ctx, p: GiantPlant, d: number) {
   const practice = p.practice, g = s.giant;
   endCreak(p, d, 'healed');
   ctx.emit({ type: 'giant/heal', plot: p.plot });
@@ -36,7 +36,7 @@ export function heal(s: State, ctx: Ctx, p: GiantPlant, d: number) {
   ctx.emit({ type: 'toast', text: line(s, practice ? GL.practiceHealed : dial || GL.healed, { name: p.name || 'She' }), cls: 'good' });
   ctx.goalDone('creak');
 }
-export function split(s: State, ctx: Ctx, p: Fruiting, d: number) {
+function split(s: State, ctx: Ctx, p: Fruiting, d: number) {
   const rng = ctx.rng('giant'), blow = chance(rng, GT.split.blowout), t = d - p.setDay;
   endCreak(p, d, 'split');
   p.split = blow ? 'blowout' : 'crack'; p.splitDay = d;
@@ -72,7 +72,7 @@ export function creakStep(s: State, ctx: Ctx, p: GiantPlant, d: number, st: numb
 }
 
 // Tonight's creak would be explained tomorrow morning: is that an intro gap after the last intro, and clear of the kelp?
-export function creakLessonFits(s: State, d: number) {
+function creakLessonFits(s: State, d: number) {
   const last = s.story.lastIntro1x, chat = s.story.lastChatter1x, kelp = s.events.last.kelp, at = s.clock.clock1x + secondsPerDay(d);
   if (last != null && at - last < T.story.introGap1x - 1e-9) return false;
   if (chat != null && at - chat < T.story.chatterGap1x) return false;       // a tip or the honey toast just now

@@ -122,7 +122,7 @@ export function deserialize(str: string) {
   if (!s || typeof s !== 'object' || !s.clock || !s.meta) throw new Error('save: not a Quarter Sun Cove save');
   return migrate(s);
 }
-export function migrate(s: State) {
+function migrate(s: State) {
   if (s.v > SAVE_VERSION) throw new Error(`save: version ${s.v} is newer than this game (${SAVE_VERSION})`);
   while (s.v < SAVE_VERSION) {
     const up = MIGRATIONS[s.v];

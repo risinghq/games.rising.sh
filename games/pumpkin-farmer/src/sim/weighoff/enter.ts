@@ -121,7 +121,7 @@ export function enterWeigh(s: State, ctx: Ctx, st: WeighoffStepOf<'weigh'>) {
 }
 
 // one neighbour per 15 four- or five-star families this season, at least 6 (cosmetic)
-export function neighbours(s: State) {
+function neighbours(s: State) {
   const h = s.season?.totals?.starsHist, happy = h ? (h[3] ?? 0) + (h[4] ?? 0) : 0;   // the season's 4- and 5-star families
   return Math.max(LF.minNeighbours, Math.round(happy / LF.neighbourPer));
 }

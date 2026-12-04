@@ -16,18 +16,18 @@ import { frontRestockRow, restockRow } from './farmer.js';
 // attentive: instant and unlimited; realistic (the balanced bot): 1.5-4 s to react, <= 25 actions/min; novice: rings up
 // at half pace and answers 40% of bubbles late; lazy (idle): never taps on weekends. Decisions are keyed noise, never a
 // stream, and timings come from state, so a saved game replays exactly.
-export const modeOf = (P: Policy) => P.season || (P.name === 'novice' ? 'novice' : P.name === 'idle' ? 'lazy' : 'realistic');
+const modeOf = (P: Policy) => P.season || (P.name === 'novice' ? 'novice' : P.name === 'idle' ? 'lazy' : 'realistic');
 // keyed reaction time: has the player noticed something that started at `since`?
-export const REACT = { novice: S.bot.novice.react.map(sec), realistic: S.bot.realistic.react.map(sec) };
-export function reacted(s: State, mode: string, id: string, since: number) {
+const REACT = { novice: S.bot.novice.react.map(sec), realistic: S.bot.realistic.react.map(sec) };
+function reacted(s: State, mode: string, id: string, since: number) {
   if (mode === 'attentive') return true;
   const [a = 0, b = 0] = mode === 'novice' ? REACT.novice : REACT.realistic;
   return s.clock.minute - since >= a + u01(s.seed, s.clock.year, s.clock.day, id, 'react') * (b - a);
 }
-export function hasTask(F: SeasonFarmer, k: string) { for (const t of F.tasks) if (t.k === k) return true; return false; }
-export function hasTaskEv(F: SeasonFarmer, ev: string) { for (const t of F.tasks) if (t.ev === ev) return true; return false; }
-export function goingToStand(F: SeasonFarmer) { for (const t of F.tasks) if (t.k === 'go' && t.to === 'stand') return true; return false; }
-export function busyHands(s: State, mode: string) {                                       // the realistic player's <= 25 actions a minute
+function hasTask(F: SeasonFarmer, k: string) { for (const t of F.tasks) if (t.k === k) return true; return false; }
+function hasTaskEv(F: SeasonFarmer, ev: string) { for (const t of F.tasks) if (t.ev === ev) return true; return false; }
+function goingToStand(F: SeasonFarmer) { for (const t of F.tasks) if (t.k === 'go' && t.to === 'stand') return true; return false; }
+function busyHands(s: State, mode: string) {                                       // the realistic player's <= 25 actions a minute
   if (mode !== 'realistic') return false;
   const se = s.season, m = s.clock.minute, B = S.bot.realistic, win = sec(B.window);
   let recent = 0;
@@ -39,7 +39,7 @@ export function busyHands(s: State, mode: string) {                             
   return recent >= B.perWindow;
 }
 // 1. the line comes first: ring up, or hurry back when it builds
-export function botLine(s: State, mode: string): Action | null {
+function botLine(s: State, mode: string): Action | null {
   const se = s.season, F = se.farmer, m = s.clock.minute, B = S.bot, Q = se.queue.length, front = frontFamily(s);
   if (front && atStand(s) && queueReady(s)) {
     if (mode === 'attentive' && (Q >= 2 || front.wait >= B.attentive.serveWait)) return RING_UP;
@@ -52,7 +52,7 @@ export function botLine(s: State, mode: string): Action | null {
   return null;
 }
 // 3. a [?] bubble: fetch it from the barn, else suggest something that's in the field
-export function botBubble(s: State, mode: string): Action | null {
+function botBubble(s: State, mode: string): Action | null {
   const se = s.season;
   for (const f of se.families) {
     if (f.state !== 'want' || f.bubble?.kind !== 'want' || answering(s, f)) continue;
@@ -65,7 +65,7 @@ export function botBubble(s: State, mode: string): Action | null {
   return null;
 }
 // 4. traffic: open the beach when the road backs up (Gran too when it's bad; she comes back when it clears)
-export function botTraffic(s: State, mode: string): Action | null {
+function botTraffic(s: State, mode: string): Action | null {
   const se = s.season, B = S.bot, Q = se.queue.length;
   if (hasTask(se.farmer, 'lever')) return null;
   if (!se.parking.beachOpen && (se.road.q >= B.roadAt || (s.weather.heat && se.parking.used >= se.parking.cap - 2)) && reacted(s, mode, 'beach', s.clock.minute - se.road.q * 4)) return { type: 'season/lever', id: 'beach', on: true };
@@ -75,16 +75,16 @@ export function botTraffic(s: State, mode: string): Action | null {
   return null;
 }
 // the realistic player's restock slot for the day, keyed noise kept for the day: it was a hash every minute
-export const RS: { seed: number | null; y: number; d: number; slot: number } = { seed: null, y: 0, d: -1, slot: 0 };
-export const LOOK = Math.max(1, Math.round(TPS / 2));                       // a person looks up twice a second (bots.js tickStep)
-export const ROWS_A = sec(S.bot.attentive.rows), ROWS_R = Math.max(1, Math.round(sec(S.bot.realistic.rows) / LOOK));
-export function restockSlot(s: State) {
+const RS: { seed: number | null; y: number; d: number; slot: number } = { seed: null, y: 0, d: -1, slot: 0 };
+const LOOK = Math.max(1, Math.round(TPS / 2));                       // a person looks up twice a second (bots.js tickStep)
+const ROWS_A = sec(S.bot.attentive.rows), ROWS_R = Math.max(1, Math.round(sec(S.bot.realistic.rows) / LOOK));
+function restockSlot(s: State) {
   const y = s.clock.year, d = s.clock.day;
   if (RS.seed !== s.seed || RS.y !== y || RS.d !== d) Object.assign(RS, { seed: s.seed, y, d, slot: Math.floor(u01(s.seed, y, d, 'rs') * ROWS_R) });
   return RS.slot;
 }
 // 6.-8. the errands: Pamela, a thin front row, strays, events worth a trip
-export function botErrands(s: State, mode: string): Action | null {
+function botErrands(s: State, mode: string): Action | null {
   const se = s.season, F = se.farmer, m = s.clock.minute, B = S.bot;
   if (se.goat && !hasTaskEv(F, 'goat') && reacted(s, mode, 'goat', m - se.goat.t)) return { type: 'season/chase', id: 'goat' };
   // restock: the attentive player checks the rows every second, the realistic one every ~3 s (a keyed slot as wide as
@@ -101,9 +101,9 @@ export function botErrands(s: State, mode: string): Action | null {
   }
   return null;
 }
-export const RING_UP = Object.freeze({ type: 'season/ringUp' });
-export const BOT_SUBS = [...LARGE, 'mini'];
-export const BOT_TRIPS = ['toddler_giant', 'proposal', 'dez_wanders'];
+const RING_UP = Object.freeze({ type: 'season/ringUp' });
+const BOT_SUBS = [...LARGE, 'mini'];
+const BOT_TRIPS = ['toddler_giant', 'proposal', 'dez_wanders'];
 export function botAct(s: State, P: Policy): Action | null {
   const mode = modeOf(P), staff = !!P.delegate && hired(s, 'dez');   // the Operator leaves the till to Dez and works the floor
   if (mode === 'lazy' || !weekendNow(s)) return null;

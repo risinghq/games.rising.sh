@@ -11,7 +11,7 @@ import { mainAlive } from './plants.js';
 import { secretOf } from './rituals.js';
 
 // ------------------------------------------------------------ Old Moss's tips (from real hidden state)
-export function mistimedRow(s: State) {
+function mistimedRow(s: State) {
   const rows = s.patch?.rows || [], d = s.clock.day, w1 = D('Oct 3'), w4 = D('Oct 25');
   for (let r = 0; r < rows.length; r++) {
     const row = rows[r];
@@ -29,8 +29,8 @@ export function mistimedRow(s: State) {
 // again, across years. The hidden-state logic is unchanged: some tips are a week late, some are wrong.
 export type TipKey = 'tense' | 'easy' | 'tenseLate' | 'easyLate' | 'dense' | 'airy';
 export type Topic = 'stress' | 'rho' | 'ritual' | 'row' | 'lore' | 'notice' | 'mood';
-export const tipPool = (key: TipKey) => [...LINES.tips[key], ...MOSS[key]];
-export function tipText(s: State, rng: Rng, topic: Topic, mode: string, p: GiantPlant, row: { row: number; early: boolean; }|null) {
+const tipPool = (key: TipKey) => [...LINES.tips[key], ...MOSS[key]];
+function tipText(s: State, rng: Rng, topic: Topic, mode: string, p: GiantPlant, row: { row: number; early: boolean; }|null) {
   const TP = LINES.tips, sec = secretOf(s);
   const wrong = mode === 'wrong', pk = (key: string, list: readonly FreshEntry[]): string => fresh(s, rng, `moss.${key}`, list) ?? '';
   if (topic === 'stress') {

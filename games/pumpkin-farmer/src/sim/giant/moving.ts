@@ -55,7 +55,7 @@ export function rootingStep(s: State, ctx: Ctx, p: GiantPlant, d: number) {
 }
 // The card: this morning (its fog is known) and the next two (Hal's forecast, give or take). Each option says, in words,
 // how she'd likely root; the numbers come from the forecast and T, so the card can't promise what the weather won't give.
-export const normCdf = (z: number) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), e = Math.exp(-(z * z) / 2);
+const normCdf = (z: number) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), e = Math.exp(-(z * z) / 2);
   const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * e; return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
 export function rootOdds(f: number, sd = 0) {
   const R = GT.moving.rootDays, out: [number, number][] = [];
@@ -67,7 +67,7 @@ export function rootOdds(f: number, sd = 0) {
   return out;
 }
 export interface MovingOption { id: string; label: string; sub: string; day: number; f: number; sd: number }
-export function movingOptions(s: State) {
+function movingOptions(s: State) {
   const d = s.clock.day, fc = s.weather.forecast || [], M = CL.moving, out: MovingOption[] = [];
   for (let k = 0; k < GT.moving.offer; k++) {
     const x = k === 0 ? { day: d, f: s.weather.f, sd: 0 } : fc[k - 1];

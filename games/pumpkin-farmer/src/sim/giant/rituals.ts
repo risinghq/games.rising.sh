@@ -35,7 +35,7 @@ export function secretMul(s: State, p: GiantPlant, effect: Effect) {
   const sec = secretOf(s);
   return sec.effect === effect && ritualKept(s, p, sec.ritual) ? GT.secret[effect] : 1;
 }
-export const moonOffset = (s: State) => hash32(s.seed, s.clock.year, 'moon') % 30;
+const moonOffset = (s: State) => hash32(s.seed, s.clock.year, 'moon') % 30;
 export function moonInfo(s: State, d = s.clock.day) {
   const off = moonOffset(s), from = daysFromFull(d, off);
   return { phase: round3(moonPhase(d, off)), fromFull: Math.round(from * 10) / 10, full: from <= GT.rituals.moonWindow };

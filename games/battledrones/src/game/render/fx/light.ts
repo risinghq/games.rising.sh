@@ -6,7 +6,7 @@ import type { P3 } from "../../three/view";
 const scratch = new THREE.Color();
 
 /** A tint as the r, g, b a particle takes. */
-export function rgb(tint: number): { r: number; g: number; b: number } {
+function rgb(tint: number): { r: number; g: number; b: number } {
   scratch.setHex(tint);
   return { r: scratch.r, g: scratch.g, b: scratch.b };
 }

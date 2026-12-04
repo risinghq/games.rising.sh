@@ -12,7 +12,7 @@ import { plants } from './plants.js';
 // Starting the seed: three plain taps on her sheet in year 1 (lid, nick, mat), or Gran on Apr 8. `file` is the number of
 // strokes a filing close-up counted (a later wave's tin ritual): a good nick (T.giant.tinFile.good) is up a day early, an
 // over-filed seed (>= over) a day late; no count (the plain taps, Gran, a bot) is the usual germDays.
-export const fileShift = (file: number|null) => (file == null ? 0 : file >= GT.tinFile.over ? 1 : file >= GT.tinFile.good[0] && file <= GT.tinFile.good[1] ? -1 : 0);
+const fileShift = (file: number|null) => (file == null ? 0 : file >= GT.tinFile.over ? 1 : file >= GT.tinFile.good[0] && file <= GT.tinFile.good[1] ? -1 : 0);
 export function startSeeds(s: State, ctx: Ctx, file: number|null = null) {
   const d = s.clock.day, rng = ctx.rng('giant');
   for (const p of plants(s)) {

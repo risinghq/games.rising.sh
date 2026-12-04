@@ -117,4 +117,3 @@ export function play(name: string | undefined, opts: OutEvent | SoundOpts = {}) 
 }
 // (only after the player has touched the page: browsers refuse, and complain in the console, before that)
 export function haptic(ms = 8) { if (S.haptics && navigator.userActivation?.hasBeenActive !== false) { try { navigator.vibrate?.(ms); } catch { /* not supported */ } } }
-export const SOUND_NAMES = Object.keys(SOUNDS);

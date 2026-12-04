@@ -18,7 +18,7 @@ export function setPhase(s: State, ctx: Ctx, to: string) {
   ctx.emit({ type: 'phase', from, to });
 }
 
-export const runHooks = (list: Hook[], s: State, ctx: Ctx) => { for (const fn of list) fn(s, ctx); };
+const runHooks = (list: Hook[], s: State, ctx: Ctx) => { for (const fn of list) fn(s, ctx); };
 
 export function beginDay(s: State, ctx: Ctx) {
   const c = s.clock;

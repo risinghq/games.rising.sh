@@ -201,7 +201,7 @@ export class Chronicle {
 }
 
 /** More kills wins; then higher rank; then the survivor. */
-export function betterHero(a: HeroRec, b: HeroRec | null): boolean {
+function betterHero(a: HeroRec, b: HeroRec | null): boolean {
   if (!b) return true;
   if (a.kills !== b.kills) return a.kills > b.kills;
   if (a.rank !== b.rank) return a.rank > b.rank;

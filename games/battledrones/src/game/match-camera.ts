@@ -4,7 +4,7 @@ import { sfx } from "./audio";
 import { CINE_KEY, Director } from "./director";
 import type { CameraRig } from "./three/camera";
 
-export const MIN_ZOOM = 18;
+const MIN_ZOOM = 18;
 export const MAX_ZOOM = 110;
 export const DEFAULT_ZOOM = 42;
 

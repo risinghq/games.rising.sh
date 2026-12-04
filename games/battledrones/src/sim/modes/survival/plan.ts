@@ -31,7 +31,7 @@ export interface WavePlan {
 }
 
 /** Fill `budget` from a weighted pool, deterministically, up to `maxUnits` units in all. */
-export function fill(w: World, n: number, pool: Pool, budget: number, units: UnitKind[], salt: string, maxUnits = SURVIVAL.maxWaveUnits): number {
+function fill(w: World, n: number, pool: Pool, budget: number, units: UnitKind[], salt: string, maxUnits = SURVIVAL.maxWaveUnits): number {
   let left = budget;
   const spent = new Map<UnitKind, number>();
   for (const k of units) spent.set(k, (spent.get(k) ?? 0) + UNITS[k].cost);

@@ -267,7 +267,7 @@ export function spawnUnit(
 }
 
 /** A fresh Goliath: walking, every weapon system online (goliath.ts). */
-export function newGoliathState(): GoliathState {
+function newGoliathState(): GoliathState {
   const weapon = () => ({ online: true, reboot: -1, cooldown: 0, targetId: null, firedTick: -1000 });
   return {
     mode: "walking",

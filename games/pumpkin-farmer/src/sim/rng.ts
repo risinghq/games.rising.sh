@@ -20,7 +20,6 @@ export function next(r: Rng): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-export const range = (r: Rng, a: number, b: number) => a + (b - a) * next(r);
 export const int = (r: Rng, a: number, b: number) => a + Math.floor(next(r) * (b - a + 1)); // inclusive
 export const chance = (r: Rng, p: number) => next(r) < p;
 // An empty arr has nothing to pick: callers pass non-empty lists.
@@ -45,9 +44,4 @@ export function shuffle<T>(r: Rng, arr: readonly T[]): T[] {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(next(r) * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; }
   return a;
-}
-
-// Derive an independent child stream (e.g. for cosmetic layout) without disturbing the parent much.
-export function fork(r: Rng): Rng {
-  return makeRng(Math.floor(next(r) * 4294967296));
 }

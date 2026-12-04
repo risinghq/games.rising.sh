@@ -50,7 +50,7 @@ export function crierEffects(s: State) {
 export const heistInterest = (s: State) => crierEffects(s).heist + (fishIn(s.giant?.feed) ? GT.fishHeist : 0);
 // STAND-IN until the weigh-off slice publishes rivals' boasts (weighoff.crierBoasts(s)): design §8 W0 (1 + g)^(y-1) with
 // noise, Big Tom +20%, Vance accurate, Hoot +5%, Mavis won't say, Vale -5%.
-export const BOASTERS = ['tom', 'vance', 'hoot', 'mavis', 'vale'] as const;
+const BOASTERS = ['tom', 'vance', 'hoot', 'mavis', 'vale'] as const;
 export function rivalBoasts(s: State, ctx: Ctx) {
   const real = ctx?.mod?.('weighoff')?.crierBoasts?.(s);
   if (real) return real;

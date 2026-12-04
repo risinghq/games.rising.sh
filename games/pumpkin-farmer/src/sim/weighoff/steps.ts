@@ -33,7 +33,7 @@ export const say = (ctx: Ctx, who: string, lines: string | string[], opts?: SayO
 export const mainPlant = (s: State) => giant.entries(s)[0] ?? null;
 
 // What entering a step does: lines, the step's own data, the sim state it changes.
-export function enter(s: State, ctx: Ctx, st: WeighoffStep) {
+function enter(s: State, ctx: Ctx, st: WeighoffStep) {
   switch (st.k) {
     case 'eve':
       // year 1: Old Moss's foreshadow is beat #24 (BEATS below). Later years: a line, then (maybe) the Night Watch.

@@ -35,7 +35,6 @@ export function portraitEl(api: Api, key: string, s: State | null, cls = '') {
   else n.append(el('span.initial', { text: (sp?.name || own(SPECIES, key)?.one || key || '?').replace(/^(The|Mayor|Officer|Prof\.|Old)\s+/, '')[0]?.toUpperCase() ?? '?' }));
   return n;
 }
-export const clearPortraits = () => urlCache.clear();
 // The year's speakers, rendered a frame apart while the fog curtain hides the farm: a portrait's first render builds a
 // WebGL context, which can stall a phone for a frame or two, better in the fog than on Gran's first line. Gran first.
 // (Never the Weighmaster: he is nobody's business before the weigh-off.)

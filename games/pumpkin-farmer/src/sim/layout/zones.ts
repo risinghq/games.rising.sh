@@ -35,7 +35,7 @@ export const MISCHIEF_ENTRY = {
 // ---------------------------------------------------------------- tap zones (design §12)
 // Analytic hitboxes in XZ. Higher priority wins when several are within reach. (The Weighmaster's toy hitbox
 // is added by render/cast.js only while he is on the farm: weigh-off day.)
-export const rowZone = (r: number): Zone => ({ kind: 'row', id: r, rect: [ROWS.x0, rowZ(r) - ROWS.half, ROWS.x1, rowZ(r) + ROWS.half], priority: 1 });
+const rowZone = (r: number): Zone => ({ kind: 'row', id: r, rect: [ROWS.x0, rowZ(r) - ROWS.half, ROWS.x1, rowZ(r) + ROWS.half], priority: 1 });
 export const ZONES: Zone[] = [
   { kind: 'giant', id: 'giant', circle: [-15.5, 9, 3.4], priority: 3 },
   { kind: 'stand', id: 'stand', rect: [-6.8, -8.6, -3.2, -6.0], priority: 3 },

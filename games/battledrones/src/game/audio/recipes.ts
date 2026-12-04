@@ -2,7 +2,7 @@ import type { SfxName } from "./names";
 
 export type Recipe = (ctx: AudioContext, out: AudioNode, t: number, noise: AudioBuffer, pitch: number) => number;
 
-export function noiseBurst(
+function noiseBurst(
   ctx: AudioContext, out: AudioNode, t: number, noise: AudioBuffer,
   dur: number, filter: BiquadFilterType, freq: number, gain: number, freqEnd?: number
 ): void {
@@ -20,7 +20,7 @@ export function noiseBurst(
   src.start(t, Math.random() * 0.4, dur + 0.05);
 }
 
-export function tone(
+function tone(
   ctx: AudioContext, out: AudioNode, t: number, type: OscillatorType,
   f0: number, f1: number, dur: number, gain: number, delay = 0
 ): void {

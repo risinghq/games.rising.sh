@@ -12,13 +12,13 @@ import { planted, rowsOf } from './rows.js';
 // Expected growth on a future day: Hal's 3-day forecast, then climatology (the month's mean fog plus this year's bias) with
 // the month's share of heat-wave days. Real weather never leaks: the bar only knows what Hal and the Almanac know.
 // The year's mood is what Old Moss hinted in the Almanac (from year 3, right 70% of the time), never the truth.
-export const mood = (s: State) => {
+const mood = (s: State) => {
   const a = s.clock.year >= T.weather.archetypeFromYear ? T.weather.archetypes[s.weather.hint] : undefined;
   return { b: a?.b ?? 0, heatMul: a?.heatMul ?? 1 };
 };
 export const climF = (s: State, t: number) => clamp(T.weather.mu[monthOf(Math.min(t, LAST_DAY))] + mood(s).b, 0, 1);
-export const climate = new WeakMap<object, number[]>();   // per-year table of expected growth by day (keyed by that year's weather array)
-export function climateGrowth(s: State) {
+const climate = new WeakMap<object, number[]>();   // per-year table of expected growth by day (keyed by that year's weather array)
+function climateGrowth(s: State) {
   const cached = climate.get(s.weather.days);
   if (cached) return cached;
   const A = mood(s);
@@ -29,14 +29,14 @@ export function climateGrowth(s: State) {
   climate.set(s.weather.days, tab);
   return tab;
 }
-export function expectedGrowth(s: State, t: number, tab = climateGrowth(s)) {
+function expectedGrowth(s: State, t: number, tab = climateGrowth(s)) {
   if (t > s.clock.day && t <= s.clock.day + 3) { const fc = s.weather.forecast?.find((x) => x.day === t); if (fc) return growthOn(fc.f, fc.heat); }
   return tab[Math.min(t, LAST_DAY)] ?? 0;
 }
 // The days (from `from`, with progress p0 already done) on which progress first reaches each threshold. Today's own
 // growth is still to come, so it counts. Projects past Oct 31 on October's climate (the bar clips it).
 // [B] dry: the first `dry` of those days grow at the dry rate (a thirsty patch, if nobody waters it this week).
-export function crossDays(s: State, from: number, p0: number, ths: number[], dry = 0) {
+function crossDays(s: State, from: number, p0: number, ths: number[], dry = 0) {
   const out: (number | null)[] = ths.map(() => null);
   let p = p0, k = 0;
   const order = ths.map((th, i): [number, number] => [th, i]).sort((a, b) => a[0] - b[0]), tab = climateGrowth(s);
@@ -46,7 +46,7 @@ export function crossDays(s: State, from: number, p0: number, ths: number[], dry
   }
   return out;
 }
-export const whiskerFor = (rem: number) => (rem <= 0 ? 0 : P.ghostWhisker[0] * clamp(rem / P.ghostSettle, 0, 1) + P.ghostWhisker[1] * rem);
+const whiskerFor = (rem: number) => (rem <= 0 ? 0 : P.ghostWhisker[0] * clamp(rem / P.ghostSettle, 0, 1) + P.ghostWhisker[1] * rem);
 
 /** One cohort of a row's fruit on the projected timeline: prime from `ripe`, soft from `soft`, gone at `rot`. */
 export interface TimelineCohort { v: string; n: number; ripe: number; soft: number; rot: number; tr?: boolean }
@@ -56,7 +56,7 @@ export interface Projection {
 }
 
 // Timeline of a row's fruit: one entry per cohort, as day numbers.
-export function cohortTimeline(v: string, n: number[], crossings: (number|null)[], offs: number[], mildew = false): TimelineCohort[] {
+function cohortTimeline(v: string, n: number[], crossings: (number|null)[], offs: number[], mildew = false): TimelineCohort[] {
   const spec = specOf(v), L = (spec?.prime ?? 0) / (mildew ? P.aging.mildewLife : 1), S = spec?.soft ?? 0;
   return offs.map((_off, i) => {
     const c = crossings[i];
@@ -67,7 +67,7 @@ export function cohortTimeline(v: string, n: number[], crossings: (number|null)[
 export function expectedSet(s: State, v: string|null) {
   return Math.round(yieldOf(v) * (1 + P.bees.perHive * s.patch.hives * 0.6) * compost(s));
 }
-export function splitShares(n: number) { return P.cohorts.shares.map((k) => k * n); }
+function splitShares(n: number) { return P.cohorts.shares.map((k) => k * n); }
 
 /** Projection for one planted (or scheduled) row: { cohorts, mid, whisker, late, ripeFrom, primeTo } in sim days. */
 export function projectRow(s: State, r: number): Projection | null {
@@ -102,7 +102,7 @@ export function projectRow(s: State, r: number): Projection | null {
   const rem = planted(row) ? Math.max(0, spec.dtm - row.progress) : 0;
   return finishProjection(cohorts, mid, whiskerFor(rem), v, planted(row) && row.ripeDay == null);
 }
-export function finishProjection(cohorts: TimelineCohort[], mid: number|null, whisker: number, v: string|null, canBeLate = true): Projection {
+function finishProjection(cohorts: TimelineCohort[], mid: number|null, whisker: number, v: string|null, canBeLate = true): Projection {
   const live = cohorts.filter((c) => c.n > 0);
   const ripeFrom = Math.min(...live.map((c) => c.ripe).filter((x) => x >= 0), 999);
   const primeTo = Math.max(...live.map((c) => c.soft), -1);

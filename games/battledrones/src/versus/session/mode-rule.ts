@@ -5,7 +5,7 @@ import { FAST_RXQ } from "../pairing";
 /** Nothing heard for longer than this: this phone's receive quality reads 0. */
 export const RX_SILENT_MS = 1000;
 /** The friend's receive quality of this phone at or below this (under 6 dB) … */
-export const ROBUST_RXQ = 1;
+const ROBUST_RXQ = 1;
 /** … for this long sends this phone robust. */
 export const ROBUST_AFTER_MS = 2000;
 /** The friend's game frames arriving with no new acknowledgement for this long (or the round trip and ACK_RTT_SPARE_MS, if longer) sends this phone robust. */
@@ -17,11 +17,11 @@ export const FAST_AFTER_MS = 10_000;
 /** … or twice the last wait after a fallback the quality didn't explain, up to this … */
 export const FAST_AFTER_MAX_MS = 80_000;
 /** … until fast has held this long. */
-export const FAST_SETTLED_MS = 60_000;
+const FAST_SETTLED_MS = 60_000;
 /** A mode holds at least a superframe (41 symbols of 50 ms): the modem changes mode only at one. */
 export const SWITCH_HOLD_MS = 2050;
 /** The friend's game frames count as arriving while none is further apart than this (and the newest is within it). */
-export const PEER_GAP_MS = 1000;
+const PEER_GAP_MS = 1000;
 
 /** Why the transmit mode changed: the match began (the starting mode), the friend's receive quality, or no acknowledgements. */
 export type ModeReason = "start" | "rxq" | "acks";

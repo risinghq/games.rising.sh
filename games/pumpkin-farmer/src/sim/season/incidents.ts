@@ -94,7 +94,7 @@ export function goatLeaves(s: State, ctx: Ctx) {
 }
 // A hideout id as the toast says it: 'hayfort' -> 'hay fort', 'barnDoor' -> 'barn door'.
 export const spotName = (id: string) => (own({ hayfort: 'hay fort', sail: 'shade sail' }, id) || id.replace(/([A-Z])/g, ' $1').toLowerCase());
-export function joeyFound(s: State, ctx: Ctx, a: EventsActive) {
+function joeyFound(s: State, ctx: Ctx, a: EventsActive) {
   const C = CAT.lost_joey, f = famById(s, a.data?.fam);
   if (f) { mod(f, 'joey', C.family); f.joey = false; }
   for (const x of s.season.families) if (x !== f && !LEAVING.has(x.state)) mod(x, 'joey', C.everyone);
@@ -109,7 +109,7 @@ export function joeyFound(s: State, ctx: Ctx, a: EventsActive) {
   ctx.goalDone('pins');
   if (f) viralRoll(s, ctx, f, true);
 }
-export const nearestRow = (z: number) => clamp(Math.round((z + 1) / 2), 0, 6);
+const nearestRow = (z: number) => clamp(Math.round((z + 1) / 2), 0, 6);
 
 // viral (chain): a 5-star Photo Family at golden hour, with a displayed shiny, or a joey reunion. 30% (fox x2, golden x1.5).
 export function viralRoll(s: State, ctx: Ctx, f: Family, joey = false) {

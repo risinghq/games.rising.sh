@@ -49,9 +49,9 @@ import type { State, Tuning } from '../sim/types.js';
 import type { Settings } from '../ui/types.js';
 import type { FxEvent, HitHandler, Kit, PhotoOpts, Renderer, View } from './types.js';
 
-export const VIEWS = [createCast, createPatchView, createGiantView, createSeasonView, createWeighoffView, createMischiefView, createCrawlView, createHandsView];
+const VIEWS = [createCast, createPatchView, createGiantView, createSeasonView, createWeighoffView, createMischiefView, createCrawlView, createHandsView];
 
-export function detectPhone() {
+function detectPhone() {
   const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   return touch && Math.min(innerWidth, innerHeight) < 820;
 }

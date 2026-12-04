@@ -73,7 +73,7 @@ import { Stalls } from "./stalls";
 import type { DuelScene, DuelSetupConfig } from "./types";
 
 /** Menu and Rematch wait at most this long for the end frames to go out. */
-export const EXIT_WAIT_MS = 2500;
+const EXIT_WAIT_MS = 2500;
 /** The pending queue holds more than this many ticks of orders: "Orders queued". */
 const QUEUED_TICKS = 20;
 /** The fallback pump (ms): art loading blocks animation frames, and a hidden page gets none. */

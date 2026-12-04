@@ -1,7 +1,7 @@
 import type { Biome } from "../../sim/types";
 
 export type RGB = readonly [number, number, number];
-export const hex = (h: number): RGB => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+const hex = (h: number): RGB => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 
 export interface Palette {
   ground: RGB; ground2: RGB; cover: number;

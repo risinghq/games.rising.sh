@@ -88,7 +88,7 @@ export const XP = {
 };
 
 /** Stars per map × difficulty: win · win under 8:00 (a big map gives longer) · win without losing a building. */
-export const STAR_SECS = 8 * 60;
+const STAR_SECS = 8 * 60;
 export const STAR_LABELS = ["Win", "Win in under 8:00", "Win without losing a building"];
 
 /** The ★★ time on a map: 8:00, or the map's own (MapDef.starSecs). */

@@ -77,7 +77,7 @@ export function openerGives(id: OpenerId): string {
   return parts.join(" · ");
 }
 
-export function openerCard(id: OpenerId, side: Faction, picked: boolean): string {
+function openerCard(id: OpenerId, side: Faction, picked: boolean): string {
   const o = OPENERS[id];
   const unit = o.units[0] ?? "harvester";
   const n = o.units.length || o.harvesters;
@@ -273,14 +273,14 @@ function onlinePairingHtml(v: LobbyView, quiet: string, notes: string[], actions
 }
 
 /** A QR code of `text`, as an SVG that scales to its box (the Wi-Fi duel's way: origin/webrtc-duel's wifi-sheet.ts). */
-export function qrSvg(text: string): string {
+function qrSvg(text: string): string {
   const qr = qrcode(0, "M");
   qr.addData(text, "Byte");
   qr.make();
   return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
 }
 
-export const canShare = (): boolean => typeof navigator !== "undefined" && typeof navigator.share === "function";
+const canShare = (): boolean => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
 /** The share sheet with the invite (a dismissed sheet is no error). */
 export async function shareInvite(url: string, btn: HTMLElement): Promise<void> {
@@ -343,7 +343,7 @@ export function keepScreenOn(
   };
 }
 
-export function errorHtml(v: LobbyView): { body: string; actions: string } {
+function errorHtml(v: LobbyView): { body: string; actions: string } {
   const e = v.error;
   const close = `<button class="cta alt" data-act="cancel">Close</button>`;
   if (!e) return { body: "", actions: close };

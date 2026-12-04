@@ -13,8 +13,8 @@
  * come out carry the side's faction and true map coordinates; the arena
  * applies them at the first tick of the next stretch of play.
  */
-export { BUILDING_KINDS, UNIT_KINDS, buildingKindOf, isArmy, unitKindOf } from "./names";
+import "./names";
 export { parseOrders } from "./parse";
-export { selectUnits } from "./select";
+import "./select";
 export { suggestSpot } from "./spot";
 export type { BuildIntent, OrderBatch } from "./types";

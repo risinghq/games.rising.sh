@@ -103,7 +103,7 @@ const sideName = (f: Faction, ctx: ReportOpts) =>
  * out, last out first (World.out); sides still in at an undecided end share
  * the places after the winner's.
  */
-export function placings(w: World): { faction: Faction; place: number }[] {
+function placings(w: World): { faction: Faction; place: number }[] {
   const out = [...(w.out ?? [])].reverse().map((o) => o.faction);
   const left = sidesOf(w).filter((f) => !out.includes(f));
   const won = w.winner && w.winner !== "draw" ? [w.winner] : [];
@@ -328,7 +328,7 @@ export function mvpCard(w: World, h: HeroRec, tag: string, cls: string): string 
 }
 
 /** The MVP row (also used by the Last Stand end screen). */
-export function mvpRowHtml(w: World, mvp: Record<Faction, HeroRec | null>, pov: Faction, spectator: boolean): string | null {
+function mvpRowHtml(w: World, mvp: Record<Faction, HeroRec | null>, pov: Faction, spectator: boolean): string | null {
   if (isMulti(w)) {
     // a free-for-all: yours (a spectator: the winner's) and the best of everyone else's
     const me: Faction = spectator ? (w.winner && w.winner !== "draw" ? w.winner : "blue") : pov;

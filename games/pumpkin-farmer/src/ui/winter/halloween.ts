@@ -8,7 +8,7 @@ import type { Api } from '../types.js';
 import { carvePanel, restoreCarving } from './carving.js';
 import { LW, UI } from './ctx.js';
 
-export function lotRow(s: State) {
+function lotRow(s: State) {
   // (after a reload the lot comes from the save: the carving's own list is gone with the page)
   const ids = UI.lot?.length ? UI.lot : s.winter.lot || [], seeds = ids.flatMap((id) => { const x = s.genetics.seeds.find((y) => y.id === id); return x ? [x] : []; });
   if (!seeds.length) return el('p.wi-note', { text: LW.noSeeds });
@@ -16,7 +16,7 @@ export function lotRow(s: State) {
   return el('div', {}, el('p.wi-note', { html: `${icon('pumpkin', 's')} <span>${LW.seeds.replace('{short}', `<b>${seeds[0]?.short ?? ''}</b>`)}</span>` }), row);
 }
 export type Seed = Parameters<typeof seedCard>[0];
-export function seedTile(x: Seed, i: number) {
+function seedTile(x: Seed, i: number) {
   const c = seedCard(x);
   return el('div.wi-seed', { style: { animationDelay: `${i * 0.18}s` } }, el('b', { text: c.plump }), el('span', { text: c.colour }), el('i', { text: c.father === 'open' ? 'open' : c.father }));
 }

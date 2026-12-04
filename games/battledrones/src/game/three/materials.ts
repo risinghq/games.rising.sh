@@ -19,7 +19,7 @@ import { discTexture } from "./textures";
  *   share one shader program, so swapping is cheap.
  */
 
-export const FOW_COLOR = 0x0b1219;
+const FOW_COLOR = 0x0b1219;
 
 /**
  * Fog colours are display-space (the fog mixes in after tone mapping), so

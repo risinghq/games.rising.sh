@@ -64,7 +64,7 @@ export function botPlan(s: State, P_: Policy): Action[] {
 }
 // [B] One row of a plan made on the Table: random (the novice: Classics three times in four in year 1, any unlocked variety
 // after), careless (Classics on W1, every row) or chips (the variety and span that add the most to October, less the seed).
-export function tablePlan(s: State, mode: NonNullable<Policy['table']>, afford: (v: string, day: number) => boolean): Action[] {
+function tablePlan(s: State, mode: NonNullable<Policy['table']>, afford: (v: string, day: number) => boolean): Action[] {
   const y = s.clock.year, r = rowsOf(s).findIndex((row) => row.open && !isPlanned(row));
   if (r < 0) return [];
   let v = 'classic', span: [number, number] = [0, 0];
@@ -91,7 +91,7 @@ export function bestChip(s: State, r: number) {
 }
 // A diversified field in demand order (Classic, then the "weird ones", then the showpieces), minis second from the front;
 // a confident fad gets a row of its own if the mix lacks one.
-export function botMix(s: State) {
+function botMix(s: State) {
   const vs = new Set(unlockedVarieties(s)), f = s.patch.fad, n = rowsOf(s).filter((row) => row.open).length;
   const mix = ['classic', 'mini', 'warty', 'white', 'blue', 'cinderella', 'classic'].filter((v) => vs.has(v));
   while (mix.length < P.rows) mix.push(mix.length % 3 ? 'classic' : 'mini');

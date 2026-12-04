@@ -28,11 +28,11 @@
 export type RelayRole = "host" | "guest";
 
 /** The deployed relay (relay/fly.toml). */
-export const RELAY_URL = "wss://battledrones-relay.fly.dev";
+const RELAY_URL = "wss://battledrones-relay.fly.dev";
 
 /** Room codes: Crockford base32 (no I, L, O, U), as the relay accepts them. */
-export const ROOM_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-export const ROOM_CODE_LENGTH = 8;
+const ROOM_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const ROOM_CODE_LENGTH = 8;
 const ROOM_RE = /^[0-9A-HJKMNP-TV-Z]{6,16}$/;
 
 /** A new room code from the platform's CSPRNG (`bytes`: tests). 8 characters, 40 bits: the relay has no other guard against guessing. */

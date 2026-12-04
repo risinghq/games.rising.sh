@@ -17,7 +17,7 @@ import { type Seed } from './halloween.js';
 import { ownedKey } from './pages.js';
 
 // ------------------------------------------------------------ the hub: Seeds · Grange · Hardware · KQSC · Almanac
-export const TABS = ['seeds', 'grange', 'hardware', 'kqsc', 'almanac'];
+const TABS = ['seeds', 'grange', 'hardware', 'kqsc', 'almanac'];
 export function hubPage(s: State, api: Api, rerender: () => void) {
   const tab = UI.tab || 'seeds', fy = forYear(s);
   const tabs = el('div.seg.wi-tabs', { role: 'tablist' }, TABS.filter((t) => t !== 'grange' || fy >= T.genetics.grange.fromYear).map((t) => el('button', { class: t === tab ? 'on' : null, role: 'tab',
@@ -30,7 +30,7 @@ export function hubPage(s: State, api: Api, rerender: () => void) {
     el('div.wi-cash', { html: `${icon('coin')}<span>${fmt.money(s.cash)} in the tin</span>${s.loan.owed > 0 ? `<small>Gran's tin: ${fmt.money(s.loan.owed)} owed</small>` : ''}` }),
     tabs, el('div.wi-tab', {}, body)];
 }
-export function seedsTab(s: State, api: Api, rerender: () => void) {
+function seedsTab(s: State, api: Api, rerender: () => void) {
   const S = s.genetics, fy = forYear(s), two = !!s.owned.plot2;
   const latest = Math.max(0, ...S.seeds.filter((x) => x.source === 'own').map((x) => x.year));
   const groups: [string, Seed[]][] = [['This year\'s lot', S.seeds.filter((x) => x.source === 'own' && x.year === latest)], ['From the Grange', S.seeds.filter((x) => x.source === 'grange' || x.source === 'mystery')],
@@ -51,7 +51,7 @@ export function seedsTab(s: State, api: Api, rerender: () => void) {
           sell && x.source === 'own' && x.mother?.weight ? el('button.btn.ghost', { text: 'Sell', onclick: () => { const r = api.dispatch({ type: 'genetics/sell', id: x.id }); if (r.ok) { api.toast(`Sold for ${fmt.money(typeof r.value === 'number' ? r.value : 0)}`, 'good', 'coin'); rerender(); } } }) : null));
     })))];
 }
-export function grangeTab(s: State, api: Api, rerender: () => void) {
+function grangeTab(s: State, api: Api, rerender: () => void) {
   const offers = s.genetics.offers || [];
   const items = Object.values(CATALOGUE).filter((it) => it.tab === 'grange' && it.from <= forYear(s));
   return [el('p.wi-note', { text: 'Seed lots and pollen from the rival lines, named by their last official weights.' }),
@@ -61,14 +61,14 @@ export function grangeTab(s: State, api: Api, rerender: () => void) {
         onclick: (e) => { const r = api.dispatch({ type: 'genetics/buy', id: o.id }); if (r.ok) { if (e.currentTarget instanceof HTMLElement) bump(e.currentTarget); api.haptic(15); rerender(); } } })))),
     shopList(s, api, rerender, items)];
 }
-export function shopTab(s: State, api: Api, rerender: () => void, tab: string) {
+function shopTab(s: State, api: Api, rerender: () => void, tab: string) {
   const items = Object.values(CATALOGUE).filter((it) => it.tab === tab && it.from <= forYear(s) && it.where === 'winter');
   const later = Object.values(CATALOGUE).filter((it) => it.tab === tab && it.where !== 'winter' && it.from <= forYear(s));
   return [shopList(s, api, rerender, items), later.length ? el('div.wi-sec', {}, el('div.eyebrow', { text: 'Booked during the season' }),
     ...later.map((it) => el('div.wi-item.later', {}, el('div.grow', {}, el('b', { text: it.name }), el('span', { text: it.desc })), el('span.wi-price', { text: `${fmt.money(it.price)}/${it.per}` })))) : null,
     el('p.wi-note', { text: 'Coming later: ' + (Object.values(CATALOGUE).filter((it) => it.tab === tab && it.from > forYear(s)).map((it) => it.name).join(', ') || 'nothing. You have seen it all.') })];
 }
-export function shopList(s: State, api: Api, rerender: () => void, items: CatalogueItem[]) {
+function shopList(s: State, api: Api, rerender: () => void, items: CatalogueItem[]) {
   const fy = forYear(s);
   return el('div.wi-sec', {}, ...items.map((it) => {
     const id: ItemId = it.id;
@@ -89,7 +89,7 @@ export function shopList(s: State, api: Api, rerender: () => void, items: Catalo
         } }));
   }));
 }
-export function almanacTab(s: State) {
+function almanacTab(s: State) {
   const y = forYear(s), nf = s.patch?.nextFad, mood = y >= T.weather.archetypeFromYear ? own(LINES.moss.mood, genYear(s.seed, y).hint) : null;
   return [el('div.wi-sec', {}, el('div.eyebrow', { text: `Year ${y}` }),
     nf ? el('div.wi-item', {}, el('div.grow', {}, el('b', { text: 'The fad' }), el('span', { text: `${(PL.names ? own(PL.names, nf.variety ?? '') : undefined) || nf.variety}, ${Math.round(nf.confidence * 100)}% sure (Edna)` }))) : null,

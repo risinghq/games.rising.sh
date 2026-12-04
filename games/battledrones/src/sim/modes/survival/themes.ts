@@ -22,12 +22,12 @@ export const THEME_COUNTERS: Record<WaveTheme, string> = {
   boss: "everything you've got"
 };
 
-export const BOSS_NAMES = ["Mastodon Spearhead", "Bomber Wing", "Elite Strike Force"];
+const BOSS_NAMES = ["Mastodon Spearhead", "Bomber Wing", "Elite Strike Force"];
 /** The regular theme each boss grows out of: the four waves before it always include one. */
-export const BOSS_PREVIEW: RegularTheme[] = ["armour", "air", "mixed"];
+const BOSS_PREVIEW: RegularTheme[] = ["armour", "air", "mixed"];
 
 /** Seeded Fisher–Yates shuffle (a copy). */
-export function shuffled<T>(w: World, items: readonly T[], salt: string, ...keys: number[]): T[] {
+function shuffled<T>(w: World, items: readonly T[], salt: string, ...keys: number[]): T[] {
   const perm = [...items];
   for (let i = perm.length - 1; i > 0; i--) {
     const j = worldPick(w, i + 1, salt, ...keys, i);
@@ -50,7 +50,7 @@ const FIRST_BLOCK: ReadonlySet<WaveTheme> = new Set(["air", "swarm"]);
  * never benches a theme in the block before a boss it previews (BOSS_PREVIEW),
  * a FIRST_BLOCK theme in the first block, nor one theme twice running.
  */
-export function benchOrder(w: World, cycle: number): number[] {
+function benchOrder(w: World, cycle: number): number[] {
   const all = SURVIVAL.themes;
   const L = all.length;
   const prevLast = cycle > 0 ? benchOrder(w, cycle - 1)[L - 1] : -1;
@@ -72,7 +72,7 @@ export function benchOrder(w: World, cycle: number): number[] {
  * The four regular themes of block `block` (waves 5b+1 … 5b+4), in order.
  * With more themes than slots, one sits the block out (benchOrder).
  */
-export function blockThemes(w: World, block: number): RegularTheme[] {
+function blockThemes(w: World, block: number): RegularTheme[] {
   const all = SURVIVAL.themes;
   let pool = [...all];
   if (all.length > 4) {

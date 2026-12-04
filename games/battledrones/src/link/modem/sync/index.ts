@@ -40,6 +40,6 @@
  * itself split into parts, a few passes each, so no one job grows with the
  * rate faster than the audio block shrinks.
  */
-export { CorrBand, DECIM, RHO_DETECT, RHO_KEEP, RHO_MARGIN } from "./band";
+export { CorrBand, DECIM, RHO_DETECT, RHO_KEEP } from "./band";
 export type { Candidate, Recorr } from "./candidates";
 export { SyncSearch } from "./search";

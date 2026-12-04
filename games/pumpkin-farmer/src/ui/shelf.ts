@@ -13,7 +13,7 @@ import type { Crate } from '../sim/patch.js';
 const WK = weekends();
 const pct = (x: number) => `${Math.round(Math.max(0, Math.min(1, x)) * 100)}%`;
 const round5 = (n: number) => Math.max(0, Math.round(n / 5) * 5);
-export const crateDates = (i: number) => { const w = WK[i]; return w ? `${label(w.sat)}–${label(w.sun).split(' ')[1]}` : ''; };
+const crateDates = (i: number) => { const w = WK[i]; return w ? `${label(w.sat)}–${label(w.sun).split(' ')[1]}` : ''; };
 
 /** One crate's last-year shares: [big, small], when the year has them. */
 type LastShare = [big: number | null, small: number | null][];
@@ -61,7 +61,7 @@ export function fillCrates(row: HTMLElement, sh: Crate[], { sel = -1, pulse = []
   if (cap) cap.textContent = c ? crateCaption(c) : '';
 }
 // "W2 wants ~45 big, ~50 small · nothing yet", then "W2: 40 of ~45 big, 50 of ~50 small" (or "W2 · sold ..." once past)
-export function crateCaption(c: Crate) {
+function crateCaption(c: Crate) {
   if (c.stage === 'past') return `${c.id} · sold ${c.big} big, ${c.small} small`;
   // "W1: 25 of ~25 big, 0 of ~30 small" once anything is coming; before that, what the weekend wants
   if (!(round5(c.big) + round5(c.small))) return `${c.id} wants ~${round5(c.needBig)} big, ~${round5(c.needSmall)} small · nothing yet`;

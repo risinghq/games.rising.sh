@@ -31,7 +31,7 @@
 //   s: distance along the route ; v: distance last tick ; slot: its space on its side, or -1 ; wait: ticks standing ;
 //   t: ticks it has waited to join the road off the spur ('sand') ; q: >= 0 while waiting in the fog to come in (its
 //   place in that line) ; bx, bz: its space on the sand
-export { routeLen, pose } from './geometry.js';
+export { pose } from './geometry.js';
 export type { Walker } from './geometry.js';
 export { BAND0, BAND1, coming, tick } from './tick.js';
 export { addCar, carPos, holdsSpace, nearPickup, doorOf, door } from './cars.js';

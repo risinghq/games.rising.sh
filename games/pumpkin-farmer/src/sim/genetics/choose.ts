@@ -20,7 +20,7 @@ export function autoPick(s: State, exclude: (string | null)[] = []): GeneticsSee
   const bought = pool.filter((x) => x.source === 'grange' || x.source === 'mystery').sort((a, b) => (b.mother.weight || 0) - (a.mother.weight || 0));
   return latest[0] || bought[0] || pool.find((x) => x.source === 'tin') || own[0] || pool[0] || mossSeed(s);
 }
-export function mossSeed(s: State): GeneticsSeed {
+function mossSeed(s: State): GeneticsSeed {
   const r = makeRng(hash32(s.seed, s.clock.year, 'moss-seed')), genome = founderGenome('cove', r);
   const seed = seedOf(s, genome, r, { name: LINES.genetics.mossSeed, short: LINES.genetics.mossSeed, source: 'moss',
     mother: { short: LINES.genetics.mossSeed, seed: null, weight: null, est: null, pct: null, colour: colourOf(genome), shape: shapeOf(genome), stripe: false, dmg: false, name: 'unknown', year: s.clock.year },

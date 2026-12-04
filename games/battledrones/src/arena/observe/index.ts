@@ -12,9 +12,9 @@
  * nothing else goes into that text.
  */
 export { briefing } from "./briefing";
-export { TERRAIN_CHARS, TERRAIN_LEGEND, asciiMap } from "./ascii-map";
+import "./ascii-map";
 export { look } from "./look";
 export { observeState } from "./state";
-export { buildingTable, damageTable, unitTable } from "./tables";
+import "./tables";
 export { renderObservation } from "./text";
 export type * from "./types";

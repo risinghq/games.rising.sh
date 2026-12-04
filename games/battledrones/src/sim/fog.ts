@@ -1,5 +1,5 @@
 import { BUILDINGS, OBJECTIVES, UNITS } from "./balance";
-import type { Building, BuildingKind, Faction, World } from "./types";
+import type { BuildingKind, Faction, World } from "./types";
 import { rulesOf } from "./rules";
 import { inBounds } from "./world";
 import { perSide, sidesOf } from "./sides";
@@ -93,7 +93,3 @@ export function tickFog(w: World): void {
   }
 }
 
-export function buildingSightCenter(b: Building): { x: number; y: number } {
-  const size = BUILDINGS[b.kind].size;
-  return { x: b.tx + size / 2, y: b.ty + size / 2 };
-}

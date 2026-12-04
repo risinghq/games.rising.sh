@@ -13,8 +13,8 @@ import { hasFruit } from './plants.js';
 // weigh-off. It reads only the tape (est), the set day and T: never the hidden weight (a test greps for it). Give or take:
 // T.giant.pace.err x the share of her growth still to come, so it narrows as the season goes. Vance's usual is his line's
 // expected weight this year; kelp's share is the growth the kelp days added to this tape.
-export const curveCache = new Map();
-export function curve(setDay: number, t: number) {
+const curveCache = new Map();
+function curve(setDay: number, t: number) {
   const k = `${setDay}|${t}`;
   if (!curveCache.has(k)) { let c = 0; for (let u = 0; u < t; u++) c += (Lf(u + 1) - Lf(u)) * slowdown(setDay + u); curveCache.set(k, c); }
   return curveCache.get(k);

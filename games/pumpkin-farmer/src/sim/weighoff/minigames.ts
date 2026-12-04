@@ -24,7 +24,7 @@ export function resolveWatch(s: State, ctx: Ctx, st: WeighoffStepOf<'watch'>, hi
   ctx.emit({ type: 'weighoff/watched', misses, scratches, mustache });
   return result;
 }
-export const asGrade = (g: unknown): Grade => (g === 'perfect' || g === 'good' ? g : 'wobble');
+const asGrade = (g: unknown): Grade => (g === 'perfect' || g === 'good' ? g : 'wobble');
 export function resolveLift(s: State, ctx: Ctx, st: WeighoffStepOf<'lift'>, beats: readonly Grade[] | null): LiftResult {
   const p = giant.plantOf(s, st.plot), r = ctx.rng('misc');
   let grades: Grade[], scuff = false, crack = false, cavity = false;

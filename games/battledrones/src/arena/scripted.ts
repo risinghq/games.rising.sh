@@ -40,7 +40,7 @@ export const DEFAULT_SCRIPT: Script = {
 };
 
 /** The orders a script gives in round `r` (round 0: the opener). */
-export function scriptOrders(s: Script, r: number): unknown[] {
+function scriptOrders(s: Script, r: number): unknown[] {
   if (r === 0) return [{ opener: s.opener }];
   const out = [...(s.rounds?.[String(r)] ?? [])];
   for (const rep of s.repeat ?? []) {

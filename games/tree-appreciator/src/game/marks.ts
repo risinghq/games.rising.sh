@@ -20,7 +20,7 @@ const hintRings: Partial<Record<Side, SVGGElement>> = {};
 
 const svgOf = (side: Side): SVGSVGElement => (side === "A" ? el.mA : el.mB);
 
-export function svgEl<K extends keyof SVGElementTagNameMap>(
+function svgEl<K extends keyof SVGElementTagNameMap>(
   tag: K,
   attrs: Record<string, string>,
   parent?: Element,

@@ -71,7 +71,7 @@ export function scoopSeeds(s: State, ctx: Ctx | undefined, g: GiantPlant | undef
   ctx?.emit({ type: 'genetics/lot', n: seeds.length, name: seeds[0]?.short });
   return seeds;
 }
-export function trim(s: State) {
+function trim(s: State) {
   const S = s.genetics, keep = 36;
   if (S.seeds.length <= keep) return;
   const chosen = new Set(S.plant), drop = S.seeds.filter((x) => x.source === 'own' && !chosen.has(x.id)).sort((a, b) => a.year - b.year);

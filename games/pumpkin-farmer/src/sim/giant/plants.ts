@@ -13,7 +13,7 @@ export const hasFruit = (p: GiantPlant|null|undefined): p is Fruiting => p?.setD
 export const alive = (p: GiantPlant|null|undefined): p is Fruiting => hasFruit(p) && p.split !== 'blowout';
 export const mainAlive = (s: State) => (alive(s.giant) ? s.giant : null);
 
-export function plantFrom(seed: GeneticsSeed, plot: number): GiantPlant {
+function plantFrom(seed: GeneticsSeed, plot: number): GiantPlant {
   const ph = gen.phenotype(seed.genome);
   return {
     plot, stage: 'tin', seed: { id: seed.id, short: seed.short, name: seed.name, source: seed.source }, genome: seed.genome,
@@ -30,7 +30,7 @@ export function plantFrom(seed: GeneticsSeed, plot: number): GiantPlant {
 }
 // The corner's own fields. `hat` is the plant's field too: the corner's value (last year's) wins in the spread.
 export type Corner = Omit<Giant, Exclude<keyof GiantPlant, 'hat'> | 'plot2'>;
-export function corner(old: Giant|null, year = 1): Corner {
+function corner(old: Giant|null, year = 1): Corner {
   const wanted = old?.feedWanted || old?.feed;
   return {
     regime: old?.regime || 'normal', regimeDay: -99, feedWanted: null,

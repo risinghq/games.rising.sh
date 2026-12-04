@@ -521,7 +521,7 @@ function readEnum<T extends string>(rd: BitReader, table: readonly T[], n: numbe
 }
 
 /** Read one command, stamped with `faction` (the sender's side: never on the wire). */
-export function decodeCommand(
+function decodeCommand(
   rd: BitReader,
   map: MapSize,
   faction: Faction,

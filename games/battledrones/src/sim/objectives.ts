@@ -290,7 +290,7 @@ export function pickDropSite(w: World, k: number, last: number): number {
  * lands on the mirror of its twin's tile; `q`: in the frame that many quarter
  * turns round, for a four-player map's copies).
  */
-export function crateSpot(w: World, x: number, y: number, mirrored = false, q = mirrored ? 2 : 0): { x: number; y: number } | null {
+function crateSpot(w: World, x: number, y: number, mirrored = false, q = mirrored ? 2 : 0): { x: number; y: number } | null {
   const ok = (tx: number, ty: number) => inBounds(w, tx, ty) && passable(w, tx, ty, "ground");
   const tx = Math.floor(x);
   const ty = Math.floor(y);
@@ -465,17 +465,10 @@ export function blocksObjective(w: World, tx: number, ty: number, size: number):
 }
 
 /** The Uplink platform's footprint radius (tiles): no building may overlap it. */
-export const PAD_RADIUS = 1.2;
-
-/** Uplinks each side holds (HUD, AI). */
-export function uplinksHeld(w: World): Record<Faction, number> {
-  const n = perSide(() => 0);
-  for (const l of w.objectives.uplinks) if (l.owner) n[l.owner]++;
-  return n;
-}
+const PAD_RADIUS = 1.2;
 
 /** Is this Uplink paying its holder right now? (An island relay only while crewed.) */
-export const uplinkPaying = (l: Uplink): boolean => !!l.owner && (!l.infantryOnly || !!l.crewed);
+const uplinkPaying = (l: Uplink): boolean => !!l.owner && (!l.infantryOnly || !!l.crewed);
 
 /** Scrap per minute a side earns from its Uplinks right now (before income multipliers). */
 export function uplinkIncome(w: World, f: Faction): number {

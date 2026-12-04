@@ -15,20 +15,20 @@ import { pace } from './pace.js';
 // consequence(s, choice, option) -> one plain line for a choice's option, computed from T so a retune can't make it lie.
 // choice: 'moving' (option { f, sd }), 'feed', 'shade', 'dial', 'soak', 'dawn', 'cull', 'crier', 'tape' (the pace line).
 // Year 1's dawn and cull say no odds (rulings R5): the bee count and the flavour are the stakes.
-export const pct = (x: number) => Math.round(Math.abs(x) * 100);
+const pct = (x: number) => Math.round(Math.abs(x) * 100);
 export const commas = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-export const FRACTIONS: [number, string][] = [[2, 'a half'], [3, 'a third'], [4, 'a quarter'], [5, 'a fifth'], [10, 'a tenth'], [20, 'a twentieth']];
+const FRACTIONS: [number, string][] = [[2, 'a half'], [3, 'a third'], [4, 'a quarter'], [5, 'a fifth'], [10, 'a tenth'], [20, 'a twentieth']];
 export function fraction(x: number) {
   const n = 1 / Math.max(1e-9, x), hit = FRACTIONS.find(([k]) => Math.abs(n - k) / k < 0.12);
   return hit ? hit[1] : `${pct(x)}%`;
 }
-export const stressAt = (m: number) => { const st = GT.stress; return m < st.dry[0] ? st.dry[1] : m <= st.mid[0] ? st.mid[1] : st.mid[1] + st.wetSlope * (m - st.mid[0]); };
-export const timesWord = (r: number) => (r >= 0.4 && r <= 0.6 ? 'half as often' : r >= 0.25 && r < 0.4 ? 'a third as often' : r >= 1.8 && r <= 2.2 ? 'twice as often'
+const stressAt = (m: number) => { const st = GT.stress; return m < st.dry[0] ? st.dry[1] : m <= st.mid[0] ? st.mid[1] : st.mid[1] + st.wetSlope * (m - st.mid[0]); };
+const timesWord = (r: number) => (r >= 0.4 && r <= 0.6 ? 'half as often' : r >= 0.25 && r < 0.4 ? 'a third as often' : r >= 1.8 && r <= 2.2 ? 'twice as often'
   : r > 2.2 ? `${Math.round(r)} times as often` : `${pct(r)}% as often`);
 export const cullLabel = (choice: string) => own({ safe: GC.safe, stump: GC.stump, round: GC.round, twins: GC.twinsC }, choice);
 export type MovingPick = { f: number; sd: number };
-export const isMovingPick = (o: unknown): o is MovingPick => typeof o === 'object' && o !== null && 'sd' in o;
-export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const isMovingPick = (o: unknown): o is MovingPick => typeof o === 'object' && o !== null && 'sd' in o;
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export function consequence(s: State, choice: string, option: string|MovingPick|GiantPlant|null): string {
   const y1 = s.clock.year === 1, M = CL.moving;
   switch (choice) {

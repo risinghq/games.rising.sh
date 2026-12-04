@@ -34,7 +34,7 @@ const mapName = (id: string) => MAPS.find((m) => m.id === id)?.name ?? id;
 const STAR_KEYS = ["★", "★★", "★★★"];
 
 /** "vs Rush · Hard", "Last Stand waves", "no enemy commander". */
-export function enemyLine(op: OpDef): string {
+function enemyLine(op: OpDef): string {
   if (op.ai === "survival") return "Last Stand waves";
   if (!op.ai) return "a static garrison";
   const name = { balanced: "Balanced", rush: "Rush", airswarm: "Air Swarm", boom: "Boom", skyforce: "Skyforce", ironclad: "Ironclad" }[op.ai.strategy];

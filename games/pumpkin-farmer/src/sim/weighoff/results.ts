@@ -11,8 +11,8 @@ import { entryOf, plantOfEntry, rankOf } from './lookups.js';
 import { say } from './steps.js';
 
 // ------------------------------------------------------------ results, prizes and the record (design §8 prize table)
-export const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
-export const realRival = (id: string) => { const R = rivalOf(id); return !!R && !R.gag; };
+const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+const realRival = (id: string) => { const R = rivalOf(id); return !!R && !R.gag; };
 
 export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<'results'>) {
   const wo = s.weighoff, y = s.clock.year, ranked = rankOf(wo.entries), prizes: Prize[] = [];

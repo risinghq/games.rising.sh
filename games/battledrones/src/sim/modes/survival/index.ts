@@ -13,7 +13,7 @@ export { callWaveEarly, earlyCallBonus } from "./early-call";
 export { tickSurvival } from "./director";
 export { planWave, waveBudget, waveRank, type WavePlan } from "./plan";
 export { setupSurvival } from "./setup";
-export { groundReach, waveSite } from "./sites";
+import "./sites";
 export { waveUnitsLeft } from "./side";
 export { survivalHoldPoint, survivalStatus, wavesSurvived, type SurvivalStatus } from "./status";
 export { THEME_COUNTERS, THEME_NAMES, waveName, waveTheme } from "./themes";

@@ -29,7 +29,7 @@ export function overlap(A: Anc = {}, B: Anc = {}) {
   for (const [k, a] of Object.entries(A)) { const b = B[k]; if (b) o += Math.min(a, b); }
   return round3(Math.min(1, o));
 }
-export function mix(A: Anc = {}, B: Anc = {}) {
+function mix(A: Anc = {}, B: Anc = {}) {
   const out: Anc = {};
   for (const [k, v] of Object.entries(A)) out[k] = (out[k] || 0) + v / 2;
   for (const [k, v] of Object.entries(B)) out[k] = (out[k] || 0) + v / 2;

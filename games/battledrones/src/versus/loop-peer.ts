@@ -75,7 +75,7 @@ const PICK_AFTER_MS = 1200;
 export const lobbyLatencyFor = (delay: number): number => 100 * delay - 50 - packetMs("high", "fast") - DELAY_MARGIN_MS;
 
 /** Uniform in [0, 1) from a seed, a stream and a counter. */
-export function seededRandom(seed: number, stream: number): () => number {
+function seededRandom(seed: number, stream: number): () => number {
   let i = 0;
   return () => hash32(seed, stream, i++) / 4294967296;
 }

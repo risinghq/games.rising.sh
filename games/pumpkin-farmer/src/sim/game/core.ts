@@ -7,7 +7,7 @@ import type { OutEvent, State, ActionResult, SimModule } from '../types.js';
 
 // `chatter` is flavour only (Old Moss's tips): when a line lands moves with the dialogue's timing, and must never move the
 // giant's or the weather's dice
-export const STREAMS = ['weather', 'crowd', 'patch', 'giant', 'genetics', 'events', 'rivals', 'misc', 'chatter'];
+const STREAMS = ['weather', 'crowd', 'patch', 'giant', 'genetics', 'events', 'rivals', 'misc', 'chatter'];
 export const BEAT_PHASES = new Set(['newgame', 'weighoff', 'halloween', 'winter']);
 export const OCT1 = dayOf('Oct 1');
 export const EVE_MINUTE = 1260;                        // 9 pm on Sun Oct 25
@@ -18,7 +18,7 @@ export const fail = (reason: string): ActionResult => ({ ok: false, reason });
 export const clean = (x: unknown, n: number) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 // The modules' hooks of one kind, in list order. The clock calls these every day and every weekend minute: walking only
 // the modules that have the hook keeps each call site monomorphic (and skips ten optional calls a minute).
-export const hooks = <K extends 'dayStart' | 'dayEnd' | 'tick' | 'phase'>(h: K) =>
+const hooks = <K extends 'dayStart' | 'dayEnd' | 'tick' | 'phase'>(h: K) =>
   MODULES.flatMap((m) => { const fn = m[h]; return fn ? [fn] : []; }) as NonNullable<SimModule[K]>[];
 export const HOOKS = { dayStart: hooks('dayStart'), dayEnd: hooks('dayEnd'), tick: hooks('tick'), phase: hooks('phase') };
 // Out-events that end a Skip (plan §2.1): a Road stop reached (a planned row went in), a delight that puts up a ✦ pin, a BIG

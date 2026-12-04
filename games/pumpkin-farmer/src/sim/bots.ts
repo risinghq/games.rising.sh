@@ -4,7 +4,7 @@
 // array of actions, or nothing), then advances one day or policy.tickStep weekend minutes.
 //
 // Policy objects are plain data that slices read in their own bot hooks; add fields in your slice's section.
-import { dispatch, advanceDays, advanceTicks, makeCtx, startGame, isBlocked, type NewGameOpts } from './game.js';
+import { dispatch, advanceDays, advanceTicks, makeCtx, isBlocked, type NewGameOpts } from './game.js';
 import { MODULES } from './modules.js';
 import { dayOf, isWeekend, OPEN } from './calendar.js';
 import { T, rivalOf } from './tuning.js';
@@ -70,7 +70,7 @@ const openOnly = (c: Card) => (c.kind === 'pollinate' ? 'open' : undefined);
 // ones; an untapped pin's "left alone" outcome runs); pamela 'smart' | 'whistle' | 'graze' and possum 'smart' | 'rest' |
 // 'ask' answer their bubbles (smart reads only what the bubble shows). The tapper and the ignorer are the balanced farm
 // tapping every ✦, or none (the fun tests compare them).
-export const POLICIES = {
+const POLICIES = {
   idle, novice, balanced,
   attentive: watcher('attentive'), realistic: watcher('realistic'),
   // the Night Watch is a weekend night too (W4 Sunday): the lazy player sleeps through it
@@ -94,7 +94,7 @@ for (const P of Object.values<Policy>(POLICIES)) {
     return c.kind === 'mischief' ? botChoice(c, s, this) : mine?.call(this, c, s) ?? giantChoice(c, s, this) ?? crawlChoice(c, s, this);
   };
 }
-export const policyOf = (p: string | Policy | undefined): Policy => (typeof p === 'string' ? own<Policy>(POLICIES, p) : p) ?? POLICIES.idle;
+const policyOf = (p: string | Policy | undefined): Policy => (typeof p === 'string' ? own<Policy>(POLICIES, p) : p) ?? POLICIES.idle;
 
 /** opts: maxSteps, events (collects out-events), strict (throw on refused actions), game (startGame's options). */
 export interface BotOpts { maxSteps?: number; events?: OutEvent[]; strict?: boolean; game?: NewGameOpts }
@@ -109,7 +109,7 @@ function act(s: State, a: Action, opts: BotOpts) {
 const BOT_HOOKS = MODULES.flatMap((m) => (m.bot ? [m.bot] : []));   // hook order, without the modules that never act
 
 // Run until until(s) is true.
-export function runBot(s: State, policy: string | Policy = 'balanced', until: (s: State) => boolean = () => false, opts: BotOpts = {}) {
+function runBot(s: State, policy: string | Policy = 'balanced', until: (s: State) => boolean = () => false, opts: BotOpts = {}) {
   const P = policyOf(policy);
   const maxSteps = opts.maxSteps ?? 1e6;
   let steps = 0, idle = 0;
@@ -149,7 +149,7 @@ export function runBot(s: State, policy: string | Policy = 'balanced', until: (s
 // 'y1-winter', 'y2-jun1', 'y3-oct3' ... any 'y<N>-<mon><day>' or 'y<N>-<phase>'.
 const ORDER: Record<string, number> = { newgame: 0, grow: 1, october: 1, weighoff: 2, halloween: 3, winter: 4 };
 const orderOf = (phase: string) => own(ORDER, phase) ?? 0;
-export function targetFn(target: string) {
+function targetFn(target: string) {
   const m = /^y(\d+)-([a-z]+)(\d*)$/i.exec(String(target).trim());
   if (!m) throw new Error(`jump: bad target ${target}`);
   const [, y = '', w = '', num] = m, year = +y, word = w.toLowerCase();
@@ -172,11 +172,4 @@ export function targetFn(target: string) {
 export function jumpTo(s: State, target: string, policy: string | Policy = 'balanced') {
   if (s.clock.phase === 'newgame') dispatch(s, { type: 'newgame/start' });
   return runBot(s, policy, targetFn(target));
-}
-
-// Convenience for tools and tests: a fresh game run for N years.
-export function runYears(seed: number | string, years: number, policy: string | Policy = 'balanced', opts: BotOpts = {}) {
-  const s = startGame({ seed, ...opts.game });
-  runBot(s, policy, (x) => x.clock.year > years || (x.clock.year === years && x.clock.phase === 'winter'), opts);
-  return s;
 }

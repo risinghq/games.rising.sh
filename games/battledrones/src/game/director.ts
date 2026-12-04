@@ -95,7 +95,7 @@ export interface Subject {
 }
 
 /** How surprising an event is (≥ CINE.surpriseMin takes the camera), or 0. */
-export function surprise(ev: FxEvent, w: World, hqHitAt: Partial<Record<Faction, number>>, t: number): number {
+function surprise(ev: FxEvent, w: World, hqHitAt: Partial<Record<Faction, number>>, t: number): number {
   switch (ev.type) {
     case "calldown":
       return 5;

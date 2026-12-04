@@ -13,7 +13,7 @@ import { step } from './step';
 import { GOLIATH_AI } from './tuning';
 
 
-export function newPlan(w: World): Plan {
+function newPlan(w: World): Plan {
   return {
     phase: "muster", since: w.tick, site: null, next: "muster", escorts: [], harvesters: [], outposts: [], carriers: [], launchHp: [],
     waypoint: null, lifting: false, liftTick: 0, origin: null, landing: null, noLift: -1e9, tries: 0, moved: -1e9, checked: w.tick

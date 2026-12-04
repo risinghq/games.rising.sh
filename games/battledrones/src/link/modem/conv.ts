@@ -24,8 +24,8 @@
  * Bits are one per byte (0 or 1). Soft values are positive for bit 0.
  */
 
-export const G0 = 0o133;
-export const G1 = 0o171;
+const G0 = 0o133;
+const G1 = 0o171;
 /** Memory: the encoder state is the last six input bits. */
 const STATES = 64;
 /** The gate's limit on disagreeing coded bits. */

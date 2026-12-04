@@ -45,7 +45,7 @@ export function lastOctLine(s: State) {
   if (went) return fill(L.soft, { k: soft[1], n: soft[0] + 1 });
   return L.fine;
 }
-export function plantGrans(s: State, ctx: Ctx) {
+function plantGrans(s: State, ctx: Ctx) {
   for (const p of gransPlan(s)) ACTIONS['patch/plant'](s, { type: 'patch/plant', ...p, early: true, gran: true }, ctx);
 }
 // The last sowing day in year 1: an open row with nothing in it gets one question (rulings R14). Doing nothing leaves it empty.

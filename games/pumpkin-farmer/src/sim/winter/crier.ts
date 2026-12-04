@@ -20,7 +20,7 @@ export function baseVars(s: State) {
   const p = porchPlant(s) || s.giant;
   return { FARM: s.meta.farmName.toUpperCase(), NAME: (p?.name || 'HER').toUpperCase(), X: Math.round(inShare(s, HALLOWEEN) * 100) };
 }
-export function marleneYear(s: State) {
+function marleneYear(s: State) {
   const days = s.weather.days || [];
   const by: Record<string, number[]> = Object.fromEntries(MONTHS.map((m): [string, number[]] => [m, []]));
   days.forEach((d, i) => { const m = label(i).split(' ')[0] ?? ''; by[m]?.push(d.f); });

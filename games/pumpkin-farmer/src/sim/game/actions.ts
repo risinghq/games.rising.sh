@@ -13,9 +13,9 @@ import { beginDay, beginYear, setPhase } from './phases.js';
 import { speedRules, syncSub } from './speed.js';
 
 // ------------------------------------------------------------ actions
-export const isPref = (s: State, k: string | undefined): k is keyof Prefs => k != null && k in s.prefs;
+const isPref = (s: State, k: string | undefined): k is keyof Prefs => k != null && k in s.prefs;
 
-export const CORE = {
+const CORE = {
   'clock/speed': (s, a) => {
     if (a.speed == null || !speedRules(s).speeds.includes(a.speed)) return fail('that speed is not available now');
     s.clock.speed = a.speed;
@@ -76,21 +76,20 @@ export const CORE = {
     return ok;
   },
 } satisfies ActionHandlers;
-export const HANDLERS: ActionHandlers = { ...CORE };
-export function register<K extends ActionType>(type: K, h: ActionHandlers[K]) {
+const HANDLERS: ActionHandlers = { ...CORE };
+function register<K extends ActionType>(type: K, h: ActionHandlers[K]) {
   if (HANDLERS[type]) throw new Error(`game: action ${type} declared twice`);
   HANDLERS[type] = h;
 }
 for (const m of MODULES) for (const type of keys(m.actions ?? {})) register(type, m.actions?.[type]);
-export const ACTIONS = keys(HANDLERS);
 
 export type DispatchResult = ActionResult & { events: OutEvent[] };
 
-export function handle<K extends ActionType>(s: State, a: ActionOf<K>, ctx: Ctx) {
+function handle<K extends ActionType>(s: State, a: ActionOf<K>, ctx: Ctx) {
   const h: ActionHandlers[K] = HANDLERS[a.type];
   return h?.(s, a, ctx);
 }
-export function after<K extends ActionType>(s: State, a: ActionOf<K>, r: ActionResult, ctx: Ctx) {
+function after<K extends ActionType>(s: State, a: ActionOf<K>, r: ActionResult, ctx: Ctx) {
   // in module order (D's Firsts listen to card/answer and giant/measure, A's startle to world/poke)
   for (const m of MODULES) {
     const hook: AfterHooks[K] = m.after?.[a.type];

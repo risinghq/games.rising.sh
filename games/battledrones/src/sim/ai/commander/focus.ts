@@ -9,10 +9,10 @@ import type { AiState } from "./strategy";
 import type { Threat } from "./threats";
 
 /** A free-for-all's focus holds this long before it is looked at again (s), unless that side is knocked out. */
-export const FOCUS_SECS = 100;
+const FOCUS_SECS = 100;
 /** A raid at home this big (scrap value) turns the focus on whoever sent it, for at least this long (s). */
-export const GRUDGE_VALUE = 400;
-export const GRUDGE_SECS = 70;
+const GRUDGE_VALUE = 400;
+const GRUDGE_SECS = 70;
 
 /**
  * Where `rival`'s base is, from ours (`origin`, where our HQ stands or stood):

@@ -19,7 +19,7 @@ export const line = (s: State, str: string, extra?: Vars) => fill(str, vars(s, e
 // Set while a beat's run() executes: its dialogue is an intro (holds the clock, replayable).
 let inBeat: string | null = null;
 export function setInBeat(id: string | null) { inBeat = id; }
-export const MAX_CHATTER = 6;
+const MAX_CHATTER = 6;
 
 export function say(s: State, ctx: Ctx, speaker: string, lines: string | string[], opts: SayOpts = {}) {
   const L = (Array.isArray(lines) ? lines : [lines]).slice(0, T.story.linesPerCard).map((l) => line(s, l, opts.vars));

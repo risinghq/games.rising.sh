@@ -31,7 +31,7 @@ export const aiSeed = (salt: number): number =>
   gameMode.daily ? (gameMode.daily.seed + salt) | 0 : (Math.random() * 1e9) | 0;
 
 /** "💥 Glass Cannons · ⚡ Blitz" for the active rules ("" if classic). */
-export function mutatorLine(w: World, sep = " · "): string {
+function mutatorLine(w: World, sep = " · "): string {
   return rulesOf(w)
     .mutators.map((id) => `${MUTATORS[id].icon} ${MUTATORS[id].name}`)
     .join(sep);

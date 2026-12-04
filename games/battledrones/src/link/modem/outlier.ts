@@ -37,7 +37,7 @@
  */
 
 /** How far over its neighbourhood's median a tone may rise before it is treated as interfered. */
-export const OUTLIER = 2;
+const OUTLIER = 2;
 
 /**
  * Per-tone neighbourhood medians and weights, over arrays allocated once

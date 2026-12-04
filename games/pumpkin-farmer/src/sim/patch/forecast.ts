@@ -86,7 +86,7 @@ export function walkOctober(s: State, swap: { row: number; proj: Projection | nu
 // [B] Who wants which big pumpkin (season.js newFamily, in expectation): year 1 all Classics; from year 2 each species' taste
 // (a photo family weights the photogenic ones) times the fad's expected pull (its confidence, never whether it holds), and a
 // kid's "weird one" (per mini want) shared among the unlocked Warty and White. { large: [[v, share]], weird: { v: perMini } }
-export function wantMix(s: State): { large: [string, number][]; weird: Record<string, number> } {
+function wantMix(s: State): { large: [string, number][]; weird: Record<string, number> } {
   const y = s.clock.year, SPx = T.species, Wt = SPx.wants, F = SPx.fads, f = s.patch?.fad;
   if (y < Wt.weirdFromYear) return { large: [['classic', 1]], weird: {} };
   const large = VARIETIES.filter((v) => { const sp = specOf(v); return !!sp?.large && sp.unlock <= y; });

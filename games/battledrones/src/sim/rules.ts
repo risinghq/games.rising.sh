@@ -127,13 +127,13 @@ export const GROUND_COMBAT: UnitKind[] = ["stinger", "flak-crawler", "mortar", "
 export const NO_GROUND_COMBAT: UnitKind[] = [...GROUND_COMBAT, "condor"];
 
 /** Robot infantry: the squads an Assembly Bay builds. */
-export const INFANTRY_SQUADS: UnitKind[] = ["trooper", "rocket-squad", "sniper"];
+const INFANTRY_SQUADS: UnitKind[] = ["trooper", "rocket-squad", "sniper"];
 
 /**
  * What Infantry War bans: every combat vehicle and combat aircraft. Harvesters,
  * Scouts, Menders and the Condor stay (none of them fights).
  */
-export const NO_VEHICLES: UnitKind[] = [
+const NO_VEHICLES: UnitKind[] = [
   ...GROUND_COMBAT.filter((k) => !INFANTRY_SQUADS.includes(k)),
   "wasp",
   "raptor",

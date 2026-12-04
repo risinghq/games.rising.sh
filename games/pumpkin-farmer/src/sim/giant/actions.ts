@@ -18,8 +18,8 @@ import { checkSwing } from './steps.js';
 import { dialOpen, nextTapeDay, takeTape, tapeDayLabel } from './tape.js';
 
 // ------------------------------------------------------------ actions
-export const needFruit = (p: GiantPlant|null) => (alive(p) ? null : hasFruit(p) ? 'she split' : 'no fruit yet');
-export const setting = (ctx: Ctx, key: string, value: string|boolean|null) => ctx.emit({ type: 'giant/setting', key, value });
+const needFruit = (p: GiantPlant|null) => (alive(p) ? null : hasFruit(p) ? 'she split' : 'no fruit yet');
+const setting = (ctx: Ctx, key: string, value: string|boolean|null) => ctx.emit({ type: 'giant/setting', key, value });
 export const ACTIONS = {
   'giant/start': (s, a, ctx) => {
     if (s.clock.phase !== 'grow' || s.giant.stage !== 'tin') return fail('the seed is already started');

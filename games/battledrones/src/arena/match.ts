@@ -27,18 +27,18 @@ import { MAPS, createMapWorld, isKnownMapId, mapById } from "../sim/maps";
 import { tickFog } from "../sim/fog";
 import { applyOpener } from "../sim/openers";
 import { SideLog, type Urgent } from "./events";
-import { clock, enemyOf, frameOf } from "./frame";
+import { clock, frameOf } from "./frame";
 import { briefing, look, observeState, renderObservation } from "./observe";
 import { parseOrders, suggestSpot, type BuildIntent } from "./orders";
 import { HASH_EVERY, endOf, worldHash, type BattleRecord, type RoundLog, type SeatInfo, type Usage } from "./record";
 
-export const ROUND_TICKS = 50;
+const ROUND_TICKS = 50;
 /** 20:00 of game time: a battle nobody can finish is a draw. */
-export const MAX_TICKS = 20 * 60 * TICK_RATE;
-export const NOTES_MAX = 2000;
-export const RADIO_MAX = 120;
+const MAX_TICKS = 20 * 60 * TICK_RATE;
+const NOTES_MAX = 2000;
+const RADIO_MAX = 120;
 /** If an agent never picks, it gets this opener. */
-export const DEFAULT_OPENER: OpenerId = "industry";
+const DEFAULT_OPENER: OpenerId = "industry";
 
 export const SIDES: Faction[] = ["blue", "red"];
 
@@ -59,7 +59,7 @@ export function parseSeat(s: string): SeatSpec {
   return { kind: "agent", player: s };
 }
 
-export const seatName = (s: SeatSpec) => (s.kind === "ai" ? `ai:${s.strategy}:${s.difficulty}` : s.player ?? "agent");
+const seatName = (s: SeatSpec) => (s.kind === "ai" ? `ai:${s.strategy}:${s.difficulty}` : s.player ?? "agent");
 
 export interface ArenaOptions {
   map: string;
@@ -464,4 +464,3 @@ export class Arena {
 
 const urgentText = (u: Urgent) => ({ hq: "your HQ is under attack", goliath: "your Goliath is under attack", strike: "an enemy strike was called", inbound: "enemies are near your base" })[u];
 
-export { enemyOf };

@@ -2,7 +2,7 @@ import type { Flavour } from "./tuning";
 import { wrapPitchClass } from "./tuning";
 
 /** Semitones above the tonic of scale degree `d` (any integer, wraps octaves). */
-export function degreeOffset(f: Flavour, d: number): number {
+function degreeOffset(f: Flavour, d: number): number {
   const oct = Math.floor(d / 7);
   return f.mode[((d % 7) + 7) % 7]! + 12 * oct;
 }

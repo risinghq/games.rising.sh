@@ -16,7 +16,7 @@ import type { Faction, FxEvent, UnitKind, World } from "../sim/types";
 import { enemyOf, frameOf, type Frame } from "./frame";
 
 /** Visible armed enemies this close (tiles) to our buildings, harvesters or Goliaths are "near the base" (awareness.ts uses 12). */
-export const NEAR_BASE = 12;
+const NEAR_BASE = 12;
 
 interface Attacked {
   label: string;

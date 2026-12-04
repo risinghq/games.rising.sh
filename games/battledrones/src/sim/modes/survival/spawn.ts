@@ -10,7 +10,7 @@ import { waveTheme } from "./themes";
 import type { PendingSpawn, SpawnSite, SurvivalState } from "./types";
 
 /** Small reachable formation area around a site (BFS, radius 3) for one movement class. */
-export function formationSlots(w: World, site: SpawnSite, mc: MoveClass): { x: number; y: number }[] {
+function formationSlots(w: World, site: SpawnSite, mc: MoveClass): { x: number; y: number }[] {
   const sx = Math.floor(site.x);
   const sy = Math.floor(site.y);
   const out: { x: number; y: number }[] = [];

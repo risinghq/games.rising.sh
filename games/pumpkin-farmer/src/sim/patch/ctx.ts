@@ -6,7 +6,7 @@ import type { State } from '../types.js';
 
 export const P = T.patch, VT = T.varieties, G = P.growth, CAT = T.events.cat;
 export const TB = P.table, SH = P.shelf, FJ = P.fogJob, HV = P.hives;   // [B] the Table, the crates, the June fog job, honey
-export const dCache = new Map<string, number>();
+const dCache = new Map<string, number>();
 export const D = (x: string|number) => { if (typeof x === 'number') return x; let d = dCache.get(x); if (d === undefined) dCache.set(x, (d = dayOf(x))); return d; };
 export const SEP1 = D('Sep 1'), OCT1 = D('Oct 1'), JUN1 = D('Jun 1');
 export const VARIETIES = Object.keys(VT);

@@ -200,7 +200,7 @@ export function battleRecord(o: DuelRecordInput): BattleRecord {
 }
 
 /** battledrones-duel-<map>-<yyyy-mm-dd-hhmm>.json */
-export function recordFileName(r: Pick<BattleRecord, "map" | "created">): string {
+function recordFileName(r: Pick<BattleRecord, "map" | "created">): string {
   const when = r.created.slice(0, 16).replace(/[T:]/g, "-");
   return `battledrones-duel-${r.map.replace(/[^a-z0-9-]/gi, "")}-${when}.json`;
 }

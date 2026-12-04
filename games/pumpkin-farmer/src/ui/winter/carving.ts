@@ -9,9 +9,9 @@ import { CARVE_KEY, LW, UI, store } from './ctx.js';
 // ------------------------------------------------------------ the carving panel (Halloween, stage 'carve')
 // The face is a canvas with rib shading; strokes go to a second, hidden mask canvas (R = Shave, a soft glow; G = Punch,
 // a blaze) that the renderer projects onto her front hemisphere when you press Done.
-export const N = 256;
+const N = 256;
 export interface StencilShape { t: 'shave' | 'punch'; fill?: number[][]; dot?: number[]; line?: number[][] }
-export const STENCILS: Record<string, StencilShape[]> = {
+const STENCILS: Record<string, StencilShape[]> = {
   grin: [{ t: 'punch', fill: [[0.27, 0.42], [0.4, 0.42], [0.335, 0.3]] }, { t: 'punch', fill: [[0.6, 0.42], [0.73, 0.42], [0.665, 0.3]] },
     { t: 'punch', fill: [[0.46, 0.55], [0.54, 0.55], [0.5, 0.47]] },
     { t: 'punch', fill: [[0.24, 0.62], [0.32, 0.7], [0.4, 0.64], [0.5, 0.72], [0.6, 0.64], [0.68, 0.7], [0.76, 0.62], [0.68, 0.82], [0.5, 0.86], [0.32, 0.82]] }],
@@ -25,8 +25,8 @@ export const STENCILS: Record<string, StencilShape[]> = {
     { t: 'punch', fill: [[0.46, 0.56], [0.54, 0.56], [0.5, 0.64]] }, { t: 'shave', line: [[0.3, 0.6], [0.44, 0.62]] }, { t: 'shave', line: [[0.56, 0.62], [0.7, 0.6]] },
     { t: 'punch', line: [[0.4, 0.72], [0.5, 0.76], [0.6, 0.72]] }],
 };
-export const BRUSH = { shave: 15, punch: 9 };
-export function faceBg(g: CanvasRenderingContext2D, col = '#e39a52') {
+const BRUSH = { shave: 15, punch: 9 };
+function faceBg(g: CanvasRenderingContext2D, col = '#e39a52') {
   const gr = g.createRadialGradient(N * 0.45, N * 0.38, N * 0.1, N / 2, N / 2, N * 0.7);
   gr.addColorStop(0, '#f2b977'); gr.addColorStop(0.55, col); gr.addColorStop(1, '#a8571f');
   g.fillStyle = gr; g.fillRect(0, 0, N, N);

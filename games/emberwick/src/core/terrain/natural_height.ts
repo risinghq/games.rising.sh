@@ -55,7 +55,7 @@ function natNearRaw(x: number, z: number): number {
   return h;
 }
 // soft 0..1 mask for an ellipse with a wobbly edge
-export function regionW(R: CoreEllipse, x: number, z: number, edge = 0.3, wob = 0.18): number {
+function regionW(R: CoreEllipse, x: number, z: number, edge = 0.3, wob = 0.18): number {
   const d = Math.hypot((x - R.x) / R.rx, (z - R.z) / R.rz) + (fbm2(x * 0.05 + R.x, z * 0.05 - R.z, 2) - 0.5) * wob * 2;
   return 1 - sstep(1 - edge, 1, d);
 }

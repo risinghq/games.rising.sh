@@ -19,9 +19,9 @@ import { newShiny, startSwarm, swarmSpots, swarmText } from './shinies.js';
 // [A] the swarm's look mode (plan §3.2): in year 1, before the honey lesson, a swarm is a "bee day after a sulk" (the first
 // clear morning after days of pea soup) on the scarecrow's hat: a ✦ to look at, nothing to catch (swarm_look). After honey,
 // and in years 2+, it is the director's catchable swarm as before (its own task pin, ui/patch.js).
-export const MS = T.mischief.swarm;
-export const swarmLook = (s: State) => s.clock.year === 1 && !s.unlocks.hives;
-export const afterSulk = (s: State) => {
+const MS = T.mischief.swarm;
+const swarmLook = (s: State) => s.clock.year === 1 && !s.unlocks.hives;
+const afterSulk = (s: State) => {
   const d = s.clock.day, ds = s.weather.days;
   if (s.weather.f >= MS.clearF || d < MS.sulkDays) return false;
   for (let k = 1; k <= MS.sulkDays; k++) if ((ds[d - k]?.f ?? 0) < MS.sulkF) return false;

@@ -14,12 +14,12 @@ export const LOBBY_FRAME_MAX = 157;
 export const TYPE_LOBBY = 0b10;
 /** `hold` and `echo` saying nothing usable: no ping heard, or one heard too long ago. */
 export const HOLD_NONE = 127;
-export const HOLD_BITS = 7;
+const HOLD_BITS = 7;
 /** Map codes 8… are random maps, BIOMES order. */
-export const MAP_RANDOM = 8;
-export const MUTATOR_BITS = 12;
+const MAP_RANDOM = 8;
+const MUTATOR_BITS = 12;
 /** type, role, proto and build: the part every protocol version shares. */
-export const HEADER_BITS = 2 + 1 + 4 + 16;
+const HEADER_BITS = 2 + 1 + 4 + 16;
 /** The input delay's range (ticks): the frame's 3-bit `delay` field holds D − 3. */
 export const DELAY_MIN = 3;
 export const DELAY_MAX = 8;
@@ -65,14 +65,14 @@ export interface LobbyFrame extends LobbyHeader {
   theirs: OpenerId | null;
 }
 
-export const ROLES: readonly BandRole[] = ["host", "guest"];
+const ROLES: readonly BandRole[] = ["host", "guest"];
 export const SIDES: readonly Faction[] = ["blue", "red"];
 /** The maps a duel can be played on, in their frame codes' order: the 2-player ones (a four-player map is no duel). */
 export const DUEL_MAPS = MAPS.filter((m) => m.players !== 4);
-export const PICK_NONE = 3;
+const PICK_NONE = 3;
 
-export const pickCode = (p: OpenerId | null): number => (p === null ? PICK_NONE : OPENER_IDS.indexOf(p));
-export const pickOf = (code: number): OpenerId | null => OPENER_IDS[code] ?? null;
+const pickCode = (p: OpenerId | null): number => (p === null ? PICK_NONE : OPENER_IDS.indexOf(p));
+const pickOf = (code: number): OpenerId | null => OPENER_IDS[code] ?? null;
 
 /** A map's code in the frame (and a random map's seed). Throws RangeError for a map no frame can name (a ninth built-in map needs a wider field, and a new LOBBY_PROTO). */
 export function mapCode(mapId: string): { code: number; seed: number | null } {

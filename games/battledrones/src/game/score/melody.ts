@@ -19,7 +19,7 @@ function scaleNotes(f: Flavour, lo: number, hi: number): number[] {
   return out;
 }
 
-export function nearest(list: readonly number[], m: number, bias = 0): number {
+function nearest(list: readonly number[], m: number, bias = 0): number {
   let best = list[0]!;
   let bd = Infinity;
   for (const n of list) {

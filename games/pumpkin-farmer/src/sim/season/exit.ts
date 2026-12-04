@@ -35,7 +35,7 @@ export function atDetour(s: State, _ctx: Ctx, f: Family, dz: string) {
   } else mod(f, dz, dz === 'maze' ? S.detour.mazeKids : S.detour.fortKids);   // the kids' favourite part
 }
 // Walk to the back of the line; patience only starts counting once they're standing in it.
-export function toStand(s: State, ctx: Ctx, f: Family) {
+function toStand(s: State, ctx: Ctx, f: Family) {
   f.bubble = null;
   if (!f.cart.length) return leave(s, ctx, f);
   f.state = 'toQueue'; f.go = null;

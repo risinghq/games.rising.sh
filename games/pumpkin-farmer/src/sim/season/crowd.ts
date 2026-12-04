@@ -24,8 +24,8 @@ export function expectedFamilies(s: State, d = s.clock.day) {
   return baseY(s) * rep * weekendMult(d) * wx * buzz * mkt * riv * ev;
 }
 // Arrival minute: hourly weights spread over 9:00-16:00; owls only from 15:00.
-export let HOURLY_SUM: number | null = null;
-export function arrivalMinute(sp: string, u: number) {
+let HOURLY_SUM: number | null = null;
+function arrivalMinute(sp: string, u: number) {
   const owlFrom = SP.owl.from ?? 0;
   if (sp === 'owl') return owlFrom + Math.floor(u * (GATE_CLOSE - owlFrom));
   const w = S.hourly, slot = (GATE_CLOSE - OPEN) / w.length;
@@ -93,7 +93,7 @@ export function newFamily(s: State, d: number, i: number, sp: string, minute: nu
     car: null, go: null, row: -1, noticed: false, stars: 0, resume: null,
   };
 }
-export function adultVariety(s: State, r: Rng, sp: string, type: string, large: string[]): string {
+function adultVariety(s: State, r: Rng, sp: string, type: string, large: string[]): string {
   if (s.clock.year === 1) return 'classic';
   const pr = spec(sp).prefs, tw: Record<string, number> = type === 'photo' ? SP.types.photo.weights : {};
   return weighted(r, large.map((v): [string, number] => [v, (pr[v] ?? 1) * (tw[v] ?? 1) * patch.fadMul(s, v)])) ?? 'classic';

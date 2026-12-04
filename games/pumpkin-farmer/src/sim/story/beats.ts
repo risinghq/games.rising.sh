@@ -14,7 +14,7 @@ import { momentWaiting } from './moments.js';
 // gap: false beats (toast-only lessons) neither wait for nor reset the gap. An urgent(s) beat explains something that
 // is happening right now (a live creak), so it skips the wait but still resets the gap for the intros after it.
 export type Ordered = Beat & { k: number };
-export const beatCache = new WeakMap<readonly SimModule[], Ordered[]>();
+const beatCache = new WeakMap<readonly SimModule[], Ordered[]>();
 export function allBeats(modules: readonly SimModule[]) {
   let list = beatCache.get(modules);
   if (!list) {
@@ -26,10 +26,10 @@ export function allBeats(modules: readonly SimModule[]) {
   }
   return list;
 }
-export const yearOk = (b: Beat, y: number) => (b.years ? y >= b.years[0] && y <= b.years[1] : b.year === undefined || b.year === y);
-export const clocked = (s: State) => s.clock.phase === 'grow' || s.clock.phase === 'october';
+const yearOk = (b: Beat, y: number) => (b.years ? y >= b.years[0] && y <= b.years[1] : b.year === undefined || b.year === y);
+const clocked = (s: State) => s.clock.phase === 'grow' || s.clock.phase === 'october';
 // allBeats(modules) narrowed to one year, in the same order (runBeats walks it every weekend minute).
-export const yearBeatCache = new WeakMap<readonly SimModule[], Map<number, Beat[]>>();
+const yearBeatCache = new WeakMap<readonly SimModule[], Map<number, Beat[]>>();
 export function beatsOfYear(modules: readonly SimModule[], y: number) {
   let byYear = yearBeatCache.get(modules);
   if (!byYear) yearBeatCache.set(modules, (byYear = new Map()));
@@ -37,8 +37,8 @@ export function beatsOfYear(modules: readonly SimModule[], y: number) {
   if (!list) byYear.set(y, (list = allBeats(modules).filter((b) => yearOk(b, y))));
   return list;
 }
-export const pinCache = new WeakMap<readonly SimModule[], Map<number, Beat[]>>();
-export function pinsOfYear(modules: readonly SimModule[], y: number) {
+const pinCache = new WeakMap<readonly SimModule[], Map<number, Beat[]>>();
+function pinsOfYear(modules: readonly SimModule[], y: number) {
   let byYear = pinCache.get(modules);
   if (!byYear) pinCache.set(modules, (byYear = new Map()));
   let list = byYear.get(y);
@@ -71,7 +71,7 @@ export function runBeats(s: State, ctx: Ctx, beats?: readonly Beat[]) {
   }
   return null;
 }
-export function pinnedSoon(s: State, pins: readonly Beat[]) {
+function pinnedSoon(s: State, pins: readonly Beat[]) {
   if (!clocked(s) || !pins.length) return false;
   const d = s.clock.day;
   for (const b of pins) {
