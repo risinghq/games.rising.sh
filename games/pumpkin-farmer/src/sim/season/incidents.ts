@@ -7,11 +7,10 @@ import * as patch from '../patch.js';
 import type { State, Ctx } from '../types.js';
 import type { EventsActive, SeasonFarmerTask, Family } from '../state.js';
 import { LEAVING } from './cars.js';
-import { moment } from './checkout.js';
 import { mod } from './crowd.js';
-import { CAT, L, S, SP, r3, weekendIndex } from './ctx.js';
+import { CAT, L, S, SP, moment, r3, weekendIndex } from './ctx.js';
 import { FARMER_SPOTS } from './paths.js';
-import { syncParking } from './road.js';
+import { syncParking } from './parking.js';
 import { famById } from './state.js';
 
 // ------------------------------------------------------------ traffic levers

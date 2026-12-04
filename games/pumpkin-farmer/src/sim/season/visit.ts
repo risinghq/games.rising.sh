@@ -8,15 +8,13 @@ import { fireNow } from '../events.js';
 import * as patch from '../patch.js';
 import type { State, Ctx } from '../types.js';
 import type { Family, FamilyWant, CrowdEntry } from '../state.js';
-import { beachSpot } from './cars.js';
-import { browsing } from './catalogue.js';
-import { moment } from './checkout.js';
+import { beachSpot, browsing } from './cars.js';
 import { mod, needsWagon, newFamily, openWants } from './crowd.js';
-import { CAT, L, LARGE, S, SP, VT, r3, u01, unlockLarge } from './ctx.js';
+import { CAT, L, LARGE, S, SP, VT, moment, r3, u01, unlockLarge } from './ctx.js';
 import { fetchCar, nextDetour } from './exit.js';
 import { goldenFor } from './incidents.js';
 import { PICK_NEAR, near, pickX, walkTo } from './paths.js';
-import { park } from './road.js';
+import { park } from './parking.js';
 
 // ------------------------------------------------------------ a family's visit (design §7 state machine)
 export function spawn(s: State, ctx: Ctx, entry: CrowdEntry, park: string) {

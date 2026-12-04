@@ -4,13 +4,13 @@ import * as traffic from '../traffic.js';
 import { hired } from '../economy.js';
 import type { State, Ctx } from '../types.js';
 import type { Car, Season, Walker, Family } from '../state.js';
-import { atStand } from './checkout.js';
-import { ROAD_Z0, ROAD_Z1, S, r3 } from './ctx.js';
-import { freeSpace } from './exit.js';
+import { ROAD_Z0, ROAD_Z1, S, atStand, r3 } from './ctx.js';
+import { freeSpace } from './parking.js';
 import { near } from './paths.js';
 
 // families on their way home: in their car, walking to the curb, waiting there
 export const LEAVING = new Set(['car', 'out', 'curb']);
+export const browsing = (f: Family) => !LEAVING.has(f.state) && f.state !== 'queue' && f.state !== 'toQueue';
 export const atSea = (f: Family) => f.x > PLACES.sea.edge;                        // a seal in the water swims (quicker than a flump)
 export const carOf = (s: State, f: Family) => s.season.cars.find((c) => c.id === f.car) || null;
 export const beachSpot = (se: Season) => {
