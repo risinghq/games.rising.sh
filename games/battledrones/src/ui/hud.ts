@@ -58,7 +58,7 @@ export interface HudApi {
 
 /**
  * A sound duel's parts of the HUD (SOUND-DUEL.md "MatchFeed and GameScene"),
- * from its feed (src/versus/feed.ts): the pause menu's line and its ways out
+ * from its feed (src/versus/feed/): the pause menu's line and its ways out
  * in place of "Quit to menu", and the report's buttons.
  */
 export interface DuelHud {

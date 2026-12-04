@@ -108,7 +108,7 @@ const where = (from: string, r: Ref) => `${from.slice(3)}:${r.line} ${r.kind ===
 
 describe("the sound duel's import rules", () => {
   it("finds the modules it checks", () => {
-    for (const p of ["../src/main.ts", "../src/menu/duel-entry.ts", "../src/versus/lobby.ts", "../src/versus/feed.ts", "../src/link/worklet.ts", "../src/link/rig/index.ts", "../src/game/GameScene.ts", "../src/arena/record.ts"])
+    for (const p of ["../src/main.ts", "../src/menu/duel-entry.ts", "../src/versus/lobby.ts", "../src/versus/feed/index.ts", "../src/link/worklet.ts", "../src/link/rig/index.ts", "../src/game/GameScene.ts", "../src/arena/record.ts"])
       expect(all, p).toContain(p);
     // (the parser sees through comments: the lobby's header names the import it is reached by)
     expect(refsOf("../src/versus/lobby.ts").some((r) => r.spec === "../versus/lobby")).toBe(false);

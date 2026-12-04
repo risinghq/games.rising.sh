@@ -63,7 +63,7 @@ const EDGE_PAD = 2;
  * A match played from outside instead of by the AI commanders: the battle
  * viewer (src/game/replay.ts, AGENT-BATTLES.md "Watching") feeds a recorded
  * battle through this, and spectator rules apply. A sound duel's feed
- * (src/versus/feed.ts, SOUND-DUEL.md "MatchFeed and GameScene") is an
+ * (src/versus/feed/, SOUND-DUEL.md "MatchFeed and GameScene") is an
  * interactive one: it sets `local`, and this phone plays that side, its
  * orders and the friend's arriving through commands(). Every scene branch for
  * it tests `feed?.local !== undefined`, so watched matches run as before.
