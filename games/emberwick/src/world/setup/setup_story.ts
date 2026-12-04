@@ -9,12 +9,14 @@ import { placeOrrinInCocoon, spawnAdaEcho, spawnMotherHesk } from './characters.
 import { placeTrollHat, placeWorldHats } from './hats.js';
 import { buildBarrowSlab, buildOrrinCocoon, placeIsleCat, placeIsleToad } from './story_props.js';
 import { addStoryReveals, lightSquareWayfire, lockFires } from './locks_and_reveals.js';
+import { registerQuests } from '../../story/quests/catalogue.js';
 import { addWisp } from '../fen-wisps.js';
 import { buildHart } from '../hart.js';
 import { setupSpots } from '../interactive-spots.js';
 import { setupZones } from '../combat-zones.js';
 
 export function setupStory(): void {
+  registerQuests();
   storyMat.surf = worldMat({ rough: 0.8 });
   storyMat.free = worldMat({ rough: 0.8, layer: 0 });
   for (const c of CHARS) remember(c);

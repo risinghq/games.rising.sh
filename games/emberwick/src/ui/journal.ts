@@ -4,7 +4,7 @@ import { $, curly } from './shared.js';
 import { UI } from './compose.js';
 import { G, SPARK_TOTAL, q } from '../state.js';
 import { SPELLS, SPELL_ORDER } from '../magic/magic-types-config.js';
-import { QUESTS } from '../story/quests/catalogue.js';
+import { QUESTS } from '../story/quests/book.js';
 import { HATS, ITEMS, SPARK_NAMES } from '../story/quests/items.js';
 
 export const journalUI = {

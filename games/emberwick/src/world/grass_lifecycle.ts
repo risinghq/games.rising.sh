@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { R, makeRng, setR } from '../core/shared.js';
 import { worldMat } from '../core/materials/world_material.js';
 import { HC } from '../core/terrain/height_cache.js';
-import { GeomGrassState } from './types.js';
+import { GRASS } from './grass_state.js';
 import { scene } from './scene.js';
 import { grassGeometry } from './grass_geometry.js';
 import { setBbx } from './grass_rules.js';
@@ -10,7 +10,6 @@ import { flowerBlock, grassTile } from './grass_scatter.js';
 import { UG } from '../under/state.js';
 import { SURF } from '../systems/underground.js';
 
-export const GRASS: GeomGrassState = { n: 0, tiles: 0, scale: 1, geo: null, mat: null, fgeo: null, fmat: null, map: new Map(), fmap: new Map() };
 export function buildGrass(scale = 1) {
   GRASS.scale = scale; GRASS.geo = grassGeometry(); GRASS.mat = worldMat({ rough: 1 });
   const TS= 32, FS = 96;

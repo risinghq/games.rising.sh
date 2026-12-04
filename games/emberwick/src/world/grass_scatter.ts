@@ -4,7 +4,7 @@ import { WORLD, wFields } from '../core/terrain/layout.js';
 import { wDowns, wFen, wGloam } from '../core/terrain/natural_height.js';
 import { terrainH } from '../core/terrain/height_cache.js';
 import { grassBlocked, grassDensity, grassTint } from './grass_rules.js';
-import { GRASS } from './grass_lifecycle.js';
+import { GRASS } from './grass_state.js';
 
 const _gm4= new THREE.Matrix4(), _gq = new THREE.Quaternion(), _gs = new V3(), _gp = new V3(), _gc = new THREE.Color();
 export function grassTile(tx: number, tz: number) {

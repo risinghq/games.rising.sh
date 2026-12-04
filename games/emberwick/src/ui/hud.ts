@@ -3,7 +3,7 @@ import { $, SPELL_ICON, curly } from './shared.js';
 import { UI } from './compose.js';
 import { G, q } from '../state.js';
 import { MAGIC, SPELLS, SPELL_ORDER } from '../magic/magic-types-config.js';
-import { QUESTS } from '../story/quests/catalogue.js';
+import { QUESTS } from '../story/quests/book.js';
 
 export const hudUI = {
   // ---- spells -------------------------------------------------------------------------------------------

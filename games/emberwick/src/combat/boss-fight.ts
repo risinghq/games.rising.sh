@@ -14,7 +14,7 @@ import { COMBAT } from './enemy-core/state_stats.js';
 import { gloamMaterial } from './enemy-core/gloam_material.js';
 import { BOSS_EYE_MAT, EYE_MAT } from './enemy-core/gloam_mesh.js';
 import { killEnemy, spawnEnemy } from './enemy-core/enemy_lifecycle.js';
-import { shadowSlam } from './companion-combat.js';
+import { shadowSlam } from './shadow_slam.js';
 import { AUDIO } from '../audio/audio.js';
 
 
