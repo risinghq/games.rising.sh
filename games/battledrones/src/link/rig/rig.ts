@@ -147,11 +147,13 @@
 import type { ModemConfig } from "../modem/core";
 import { MIN_RATE, rateProblem } from "../modem/params";
 import type { BandPlan } from "../transport";
-import { browserEnvLazy, type RigEnv, type RigOptions, type RigTransport, type WakeLockLike } from "./env";
+import { DeviceWatch } from "./device-watch";
+import { browserEnvLazy, type RigEnv, type RigOptions, type RigTransport } from "./env";
 import { RIG_MESSAGES, RigError, asRigError, micError, type LostReason, type MicMode, type RigState } from "./errors";
 import { closeContext, micConstraints, micRate } from "./mic";
 import { MUTED_MS, NOT_RUNNING_MS, RECONNECT_WAIT_MS, RECOVERED_MS, RESUME_WAIT_MS, SWITCH_WAIT_MS, TICK_MS } from "./timing";
 import { RigLink, type LinkConfig } from "./rig-link";
+import { WakeLock } from "./wake-lock";
 
 /** Open the rig: call synchronously inside the tap. */
 export function openRig(opts: RigOptions): Rig {
@@ -167,10 +169,8 @@ export class Rig {
   private source: MediaStreamAudioSourceNode | null = null;
   private link: RigLink | null = null;
   private mic: Promise<void>;
-  private wake: WakeLockLike | null = null;
-  private wakeAsked = false;
-  /** The last wake lock request was refused. */
-  private wakeRefused = false;
+  private readonly wake: WakeLock;
+  private readonly devices: DeviceWatch;
   private lostFns = new Set<(reason: LostReason) => void>();
   private lostReason: LostReason | null = null;
   private fails = 0;
@@ -186,10 +186,6 @@ export class Rig {
   private switching: Promise<void> | null = null;
   /** When the switch under way let the old microphone go (the watch waits SWITCH_WAIT_MS for the new one), or null. */
   private switchedAt: number | null = null;
-  private deviceSnapshot: string | null = null;
-  private devicesChanged = false;
-  /** Counts the microphone requests that resolved: a devicechange from before the latest one is old news. */
-  private micEpoch = 0;
   /** The context a reconnect is rebuilding, until it is adopted or let go (close() closes it). */
   private rebuilding: AudioContext | null = null;
   private tick: unknown = null;
@@ -201,7 +197,6 @@ export class Rig {
   private notRunningSince: number | null = null;
   private readonly onTrackEvent = () => this.check();
   private readonly onVisibility = () => this.visibility();
-  private readonly onDeviceChange = () => this.deviceChange();
   /** Settles once the microphone is in: "running", or "tap-to-start" when the context still isn't running. */
   readonly ready: Promise<"running" | "tap-to-start">;
 
@@ -209,6 +204,8 @@ export class Rig {
     const env = { ...browserEnvLazy(opts.env), ...opts.env } as RigEnv;
     this.env = env;
     this.mode = opts.micMode;
+    this.wake = new WakeLock(env, () => this.st !== "closed" && this.st !== "failed");
+    this.devices = new DeviceWatch(env, () => this.shut(), () => this.check());
     // the gesture's part, in the gesture: context, session, resume, a silent sample, wake lock, microphone
     // (the context before the session: see "The rate" above)
     let problem: RigError | null = null;
@@ -222,10 +219,10 @@ export class Rig {
       // its state from the start: "tap-to-start" moves on by itself when the context runs
       this.watchContext(null, this.context);
     }
-    this.requestWakeLock();
+    this.wake.request();
     const req = problem ? null : this.requestMic(this.mode);
     env.document?.addEventListener("visibilitychange", this.onVisibility);
-    env.navigator.mediaDevices?.addEventListener("devicechange", this.onDeviceChange);
+    this.devices.listen();
     this.mic = problem
       ? Promise.reject(problem)
       : req!.then(async (s) => {
@@ -275,17 +272,12 @@ export class Rig {
 
   /** The screen is held awake. */
   get hasWakeLock(): boolean {
-    return !!this.wake && !this.wake.released;
+    return this.wake.held;
   }
 
-  /**
-   * The screen can be kept on: there is a wake lock that works (Safari before
-   * 16.4 has none, and an iOS Home Screen app before 18.4 one that does
-   * nothing: browserEnv leaves it out) and its last request wasn't refused.
-   * When not, the lobby says to set Auto-Lock to Never.
-   */
+  /** The screen can be kept on (WakeLock.supported). When not, the lobby says to set Auto-Lock to Never. */
   get wakeLockSupported(): boolean {
-    return !!this.env.navigator.wakeLock && !this.wakeRefused;
+    return this.wake.supported;
   }
 
   /** The current loss, while lost. */
@@ -416,9 +408,9 @@ export class Rig {
     this.wakeUp(ctx);
     // (a kept microphone the live link can't use is asked for again: the route may have moved back)
     const needMic =
-      !this.track || this.track.readyState !== "live" || this.track.muted || this.devicesChanged || this.linkMicProblem(this.stream) !== null;
+      !this.track || this.track.readyState !== "live" || this.track.muted || this.devices.changed || this.linkMicProblem(this.stream) !== null;
     const req = needMic ? this.requestMic(this.mode) : null;
-    if (!this.hasWakeLock) this.requestWakeLock();
+    this.wake.renew();
     const run = async (): Promise<boolean> => {
       let asked: MediaStream | null = null;
       try {
@@ -639,8 +631,7 @@ export class Rig {
     try {
       return md.getUserMedia({ audio: micConstraints(mode), video: false }).then(
         (s) => {
-          this.micEpoch++;
-          void this.snapshotDevices();
+          this.devices.micGranted();
           return s;
         },
         (e: unknown) => {
@@ -664,7 +655,7 @@ export class Rig {
     this.source?.disconnect();
     this.stream = s;
     // a new stream is on the route as it is now
-    if (s !== old) this.devicesChanged = false;
+    if (s !== old) this.devices.clear();
     this.track = s.getAudioTracks()[0] ?? null;
     this.track?.addEventListener("ended", this.onTrackEvent);
     this.track?.addEventListener("mute", this.onTrackEvent);
@@ -771,7 +762,7 @@ export class Rig {
       this.notRunningSince ??= now;
       if (now - this.notRunningSince > NOT_RUNNING_MS) return this.lose("context");
     } else this.notRunningSince = null;
-    if (this.devicesChanged) this.lose("devicechange");
+    if (this.devices.changed) this.lose("devicechange");
   }
 
   private lose(reason: LostReason): void {
@@ -800,78 +791,12 @@ export class Rig {
 
   private visibility(): void {
     if (this.env.document?.visibilityState !== "visible" || this.st === "closed") return;
-    if (!this.hasWakeLock) this.requestWakeLock();
+    this.wake.renew();
     if (this.st !== "running") return;
     // back from the background: a context that isn't running or a dead track needs the overlay now
     const ctx = this.context;
     if (!this.track || this.track.readyState === "ended") this.lose("track-ended");
     else if (!ctx || ctx.state !== "running") this.lose("context");
-  }
-
-  private requestWakeLock(): void {
-    const wl = this.env.navigator.wakeLock;
-    if (!wl || this.wakeAsked) return;
-    this.wakeAsked = true;
-    try {
-      void wl.request("screen").then(
-        (s) => {
-          this.wakeAsked = false;
-          if (this.st === "closed" || this.st === "failed") {
-            void s.release().catch(() => undefined);
-            return;
-          }
-          this.wake = s;
-          this.wakeRefused = false;
-        },
-        () => {
-          this.wakeAsked = false;
-          this.wakeRefused = true;
-        }
-      );
-    } catch {
-      this.wakeAsked = false;
-      this.wakeRefused = true;
-    }
-  }
-
-  private async snapshotDevices(): Promise<void> {
-    this.deviceSnapshot = await this.deviceKey();
-  }
-
-  /** The audio inputs and outputs, as one string (null: can't tell). */
-  private async deviceKey(): Promise<string | null> {
-    const md = this.env.navigator.mediaDevices;
-    if (!md?.enumerateDevices) return null;
-    try {
-      const list = await md.enumerateDevices();
-      return list
-        .filter((d) => d.kind === "audioinput" || d.kind === "audiooutput")
-        .map((d) => `${d.kind}:${d.deviceId}`)
-        .sort()
-        .join("|");
-    } catch {
-      return null;
-    }
-  }
-
-  private deviceChange(): void {
-    if (this.st === "closed") return;
-    const epoch = this.micEpoch;
-    void this.deviceKey().then((key) => {
-      // a microphone request resolved since: its stream is on the route as it is now
-      if (this.st === "closed" || epoch !== this.micEpoch) return;
-      if (key !== null) {
-        // no snapshot back yet (or none possible then): this is the first look, not a change
-        if (this.deviceSnapshot === null) {
-          this.deviceSnapshot = key;
-          return;
-        }
-        if (key === this.deviceSnapshot) return;
-        this.deviceSnapshot = key;
-      }
-      this.devicesChanged = true;
-      this.check();
-    });
   }
 
   /** The open failed: close everything, put the session back, and keep the reason. */
@@ -887,7 +812,7 @@ export class Rig {
     if (this.tick !== null) env.clearInterval(this.tick);
     this.tick = null;
     env.document?.removeEventListener("visibilitychange", this.onVisibility);
-    env.navigator.mediaDevices?.removeEventListener("devicechange", this.onDeviceChange);
+    this.devices.stop();
     if (this.track) {
       this.track.removeEventListener("ended", this.onTrackEvent);
       this.track.removeEventListener("mute", this.onTrackEvent);
@@ -909,9 +834,7 @@ export class Rig {
     const fresh = this.rebuilding;
     this.rebuilding = null;
     if (fresh) closeContext(fresh);
-    const w = this.wake;
-    this.wake = null;
-    if (w && !w.released) void w.release().catch(() => undefined);
+    this.wake.release();
     const session = env.navigator.audioSession;
     if (session) session.type = "auto";
   }
