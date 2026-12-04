@@ -4,7 +4,7 @@ import { discMat } from "../game/three/materials";
 import type { Faction } from "../sim/types";
 import type { Model } from "./model";
 
-// the objectives' colours (render/objectives.ts)
+// the objectives' colours (game/render/objectives/)
 const HOLDER: Record<Faction, number> = { blue: 0x4fa3ff, red: 0xff5a4a, green: 0x4fd86a, purple: 0xb070ff };
 const NEUTRAL = 0xe8c66a;
 const GOLD = 0xffd66e;
@@ -30,7 +30,7 @@ export function uplink(f: Faction): Model {
   root.add(m.root);
   const glow = groundGlow(NEUTRAL, 3.2);
   root.add(glow.mesh);
-  // the capture bar: a ring round the platform on a dark track (render/objectives.ts draws it on the ground)
+  // the capture bar: a ring round the platform on a dark track (game/render/objectives/ draws it on the ground)
   const track = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.46, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0b0f16, transparent: true, opacity: 0.62, depthWrite: false }));
   track.position.y = 0.03;
   const barMat = new THREE.MeshBasicMaterial({ color: HOLDER[f], transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
@@ -79,7 +79,7 @@ export function crate(): Model {
     neutral: true,
     anims: ["Drop", "Landed"],
     step(anim, t) {
-      // Drop: down from on high under a striped canopy, swaying, then it lands and glows (render/objectives.ts)
+      // Drop: down from on high under a striped canopy, swaying, then it lands and glows (game/render/objectives/)
       const d = anim === "Drop" ? t % 6 : 6;
       const e = Math.min(1, d / 3);
       const hgt = (1 - e) * (1 - e * 0.35);

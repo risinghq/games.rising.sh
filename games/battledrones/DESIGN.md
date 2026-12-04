@@ -202,7 +202,7 @@ broad headlands and coves, and which leaves the necks as they are.
   Island relays have their own ring (long dashes, a dotted inner ring); an
   empty one dims, its HUD pip goes hollow and the radio warns "Uplink
   unmanned". The opener picker marks Air Wing as the one that suits it.
-- **AI** (`ai/airlift.ts`): on a map with island relays the commander's
+- **AI** (`ai/airlift/`): on a map with island relays the commander's
   airlift owns every Condor (the harvester-raid planner stands down), for
   every personality and difficulty. It scores neutral, enemy-held and its
   own empty relays by pay, flight time, a per-personality caution and what
@@ -2716,7 +2716,7 @@ src/
     ai/objectives.ts # capture squads, Uplink garrisons, crate races
     ai/intel.ts     # what the commander sees (fog + concealment), anti-air in Flak, weapon effectiveness
     ai/condor.ts    # the commander's Condor drops on enemy harvesters (or behind its own wave)
-    ai/airlift.ts   # island maps: Condors fly squads out to the relays, hold and retake them, intercept the enemy's
+    ai/airlift/     # island maps: Condors fly squads out to the relays, hold and retake them, intercept the enemy's
   game/       # three.js: scene, camera, input, rendering
     three/          # the 3D layer: stage (renderer, lights, adaptive quality), camera rig, builder + models,
                     #   robot infantry rigs (infantry.ts), the Goliath's rig and the Gantry's stages (goliath.ts),

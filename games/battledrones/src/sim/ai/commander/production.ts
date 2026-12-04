@@ -54,7 +54,7 @@ export function planProduction(w: World, faction: Faction, s: AiState, sit: Situ
   // Rockets for armour (and Ironclad's Mastodon escorts), Snipers for enemy squads
   // (never on Easy), and the personality's share of Troopers. Under Infantry
   // War the Bays field the whole army: Rockets for the defences, more Snipers.
-  // Island relays (ai/airlift.ts): squads are what holds them, so the Bays
+  // Island relays (ai/airlift/): squads are what holds them, so the Bays
   // come first, keep a bigger share, and make what the airlift is waiting for.
   // (Airborne: the free Condor needs squads to fly, whatever the personality)
   const infantryShare = infantryWar

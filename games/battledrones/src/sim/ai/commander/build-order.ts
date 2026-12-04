@@ -37,7 +37,7 @@ export function nextBuilding(
   // Mastodons (or Hornets) seen, or a Condor to fill (Airborne): an Assembly Bay, early in the queue
   if (((s.strategy.bayVsArmour && s.seenHeavy >= 2) || flysGivenCondor(w, faction, s)) && !order.includes("assembly-bay"))
     order.splice(Math.min(order.length, 3), 0, "assembly-bay");
-  // island relays (ai/airlift.ts): squads hold them, so the Assembly Bay comes
+  // island relays (ai/airlift/): squads hold them, so the Assembly Bay comes
   // second; and an Airpad by third, for more Condors and the air that clears
   // islands — and a second one by sixth (the islands' war is fought in the air)
   if (airliftActive(w, faction, s)) {

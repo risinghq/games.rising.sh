@@ -11,7 +11,7 @@ import { memos, type Memo } from './memory';
 
 /**
  * Condors free to lift Goliath `g`: ours, empty, not on a drop (ai/condor.ts)
- * or an airlift trip (ai/airlift.ts), not held for another Goliath; nearest
+ * or an airlift trip (ai/airlift/), not held for another Goliath; nearest
  * it first.
  */
 export function freeCondors(w: World, faction: Faction, s: AiState, g: Unit, m: Memo): Unit[] {
