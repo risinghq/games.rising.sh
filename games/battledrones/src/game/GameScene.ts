@@ -615,7 +615,7 @@ export class GameScene {
     // (a four-player online battle runs on under the pause menu: the others are still playing)
     const frozen = this.ctrl.paused && !this.feed?.live;
     if (!frozen && !this.ending.over && !this.commanders.waitingForPick) {
-      // game speed (1–4×; a duel's slack trim), at most AWARE.maxTicksPerFrame ticks per frame
+      // game speed (1–4×; a duel's slack trim), at most SPEED.maxTicksPerFrame ticks per frame
       const plan = planTicks(this.acc, delta, this.interactive ? this.feed?.speed?.() ?? 1 : this.aware.value);
       this.acc = plan.acc;
       for (let i = 0; i < plan.ticks; i++) {

@@ -4,11 +4,13 @@ import { isVisible, tickFog } from "../src/sim/fog";
 import { Terrain, type Faction, type FxEvent, type World } from "../src/sim/types";
 import { createWorld, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 import {
-  AWARE,
   BattleMeter,
   GameSpeed,
   HeatMap,
+  INBOUND,
   InboundWatch,
+  METER,
+  SPEED,
   TEMPO,
   TempoGuard,
   calldownThreatens,
@@ -61,7 +63,7 @@ describe("game speed", () => {
     expect(planTicks(0, 1000, 1).acc).toBeCloseTo(50);
     // 4× a long frame would be 10 ticks: capped
     const p = planTicks(0, 250, 4);
-    expect(p.ticks).toBe(AWARE.maxTicksPerFrame);
+    expect(p.ticks).toBe(SPEED.maxTicksPerFrame);
     expect(p.acc).toBeLessThan(TICK_MS);
     expect(planTicks(0, -5, 2).ticks).toBe(0);
   });
@@ -214,7 +216,7 @@ describe("inbound warning", () => {
     expect(r.tick(10 * 15)).toEqual([]);
     // gone for longer than the throttle, then back: a fresh warning (no longer the first)
     for (const u of wasps) u.x = 55;
-    r.tick(10 * (AWARE.inbound.throttleS + 1));
+    r.tick(10 * (INBOUND.throttleS + 1));
     for (const u of wasps) u.x = 21;
     const again = r.tick();
     expect(again).toHaveLength(1);
@@ -244,7 +246,7 @@ describe("inbound warning", () => {
     expect(b).toMatchObject({ domain: "air", loud: false, first: false });
     expect(r.watch.hotspots(r.now()).map((h) => h.label).sort()).toEqual(["Air raid", "Raid"]);
     // the arrows expire
-    r.tick(10 * (AWARE.inbound.arrowS + 1));
+    r.tick(10 * (INBOUND.arrowS + 1));
     expect(r.watch.hotspots(r.now())).toEqual([]);
   });
 
@@ -404,7 +406,7 @@ describe("battle meter", () => {
     // the fight leaves the view: lingers, then hides
     const t0 = 6.4;
     expect(m.update(tally(0, 0, 0), 0, t0 + 1, 16).shown).toBe(true);
-    expect(m.update(tally(0, 0, 0), 0, t0 + AWARE.meter.lingerS + 0.5, 16).shown).toBe(false);
+    expect(m.update(tally(0, 0, 0), 0, t0 + METER.lingerS + 0.5, 16).shown).toBe(false);
   });
 
   it("flashes a turning point on a big swing, not on a pan", () => {
