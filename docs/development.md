@@ -29,7 +29,7 @@ bun run fix     # format everything with oxfmt
 ```
 
 The pull request check ([pr.yml](../.github/workflows/pr.yml)) runs `check`,
-`gate` and `bun run deploy --dry-run`.
+`gate` and `bun run deploy --dry-run` as three parallel jobs.
 
 A game's own README lists its other scripts, such as Chroma's `batch` and Battle
 Drones' `arena`, `balance` and art pipeline.
