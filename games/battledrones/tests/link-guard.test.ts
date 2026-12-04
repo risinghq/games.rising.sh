@@ -641,7 +641,7 @@ const RATES: Record<string, number> = {
   explosion: 3, bigExplosion: 0.5, kill: 1.2, stomp: 0.6, snipe: 0.4, crush: 0.4, clank: 1.5, emp: 0.1, hammer: 0.05
 };
 
-/** render/fx.ts's level per sound (sound(name, x, y, vol)), before earshot. */
+/** render/fx/fx.ts's level per sound (sound(name, x, y, vol)), before earshot. */
 const VOL: Record<string, number> = { cannon: 0.8, mg: 0.6, flak: 0.7, rocket: 0.7, missile: 0.7, laser: 0.7, rifle: 0.55, snipe: 0.8, clank: 0.5, crush: 0.75, explosion: 0.8, stomp: 0.8 };
 
 /** audio.ts's MASTER_GAIN and the music bus. */
@@ -685,7 +685,7 @@ function musicBed(sr: number, seconds: number, seed: number): Float64Array {
 /**
  * A big fight on screen, at the master's output (before the guard): the
  * battle recipes requested at RATES, thinned by audio.ts's per-sound gaps and
- * its voice cap (a new sound only while at most 14 play), each at fx.ts's
+ * its voice cap (a new sound only while at most 14 play), each at fx/fx.ts's
  * level times an earshot of 0.6–1; the battle score on the music bus; a
  * dropship's engine drone now and then. The gain structure is the game's, so
  * the level is too: about −19 dBFS RMS, peaks about −3.5 dBFS.
