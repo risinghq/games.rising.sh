@@ -10,19 +10,17 @@ The game is imported from the v11 build Simon Willison published at
 Upstream carries no licence. See [NOTICE](../../NOTICE).
 
 Upstream ships one page whose module script is the files in `src/`, joined in
-path order. The Vite plugin keeps that assembly for the upstream runtime.
-`index.html` is that page with the script replaced by `<script src="/game.js">`.
-Area data, builders, text parsing and world lifecycle live under
-`src/19_areas/`, inside the `EmberwickAreas` namespace. The in-game editor lives
-under `src/20_editor/`, inside the `EmberwickEditor` namespace. Each namespace
-keeps its implementation private and exposes a typed API to the other game
-systems. The plugin also points upstream's `'__THREE__'` placeholder at the
-`three` package, pinned to upstream's 0.170.0.
+path order. Here each file is an ES module that imports what it uses, and
+`src/entry.ts` is the page's script. It imports the modules nothing else
+imports; every other module loads through them. The folders name the parts of
+the game: `areas/` (area data, builders, text parsing), `editor/` (the in-game
+editor), `world/`, `village/`, `chars/`, `audio/` and so on. A `let` that other
+modules write is changed through an exported setter, because an import cannot be
+assigned to. Upstream's `'__THREE__'` placeholder is now a plain
+`import * as THREE from 'three'`, pinned to upstream's 0.170.0.
 
-The source is TypeScript checked with `strict`. `tools/typecheck.ts` writes the
-joined runtime to `.typecheck/game.ts` and `tsc` checks that compilation unit,
-including the editor namespace boundary. The page loads its fonts from Google
-Fonts.
+The source is TypeScript checked with `strict`; `tsc --noEmit` checks `src/`.
+The page loads its fonts from Google Fonts.
 
 `<meta charset="utf-8">` was added to the page: GitHub Pages names the charset
 in its response header, Cloudflare does not, and without it the browser garbles
