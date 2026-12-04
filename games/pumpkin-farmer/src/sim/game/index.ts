@@ -20,7 +20,6 @@ export { isBlocked, isHeld, advanceDays, advanceTicks } from './clock.js';
 export { dispatch } from './actions.js';
 export type { DispatchResult } from './actions.js';
 export { Game } from './wrapper.js';
-export type { GameListener } from './wrapper.js';
 
 
 

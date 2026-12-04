@@ -84,8 +84,4 @@ export class ShellsView {
       }
   }
 
-  destroy(): void {
-    for (const m of this.shells.values()) this.v.scene.remove(m);
-    this.shells.clear();
-  }
 }

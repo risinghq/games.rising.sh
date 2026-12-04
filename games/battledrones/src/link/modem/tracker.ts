@@ -307,11 +307,6 @@ export class Tracker {
     if (this.symbols >= this.maxSymbols) this.active = false;
   }
 
-  /** Where the next symbol's window will need input up to (for scheduling). */
-  windowEnd(): number {
-    return this.w0 + this.len;
-  }
-
   private setup(ring: InputRing): void {
     const t = this.t;
     const nominal = this.t0 - t.backoff;

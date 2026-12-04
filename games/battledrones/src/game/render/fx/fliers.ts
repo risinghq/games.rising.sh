@@ -132,8 +132,4 @@ export class Fliers {
     this.flying.length = kept;
   }
 
-  destroy(): void {
-    for (const f of this.flying) this.v.scene.remove(f.obj);
-    this.flying = [];
-  }
 }

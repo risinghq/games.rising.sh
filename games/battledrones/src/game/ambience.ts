@@ -31,10 +31,6 @@ export class Ambience {
     this.white = loopNoise(ctx, 3.7, false);
   }
 
-  get current(): Biome | null {
-    return this.biome;
-  }
-
   /** Fade in the bed for `biome` (replacing any other) at time `at`. */
   start(biome: Biome, at: number): void {
     if (this.biome === biome && this.bed) return;

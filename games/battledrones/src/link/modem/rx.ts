@@ -449,11 +449,6 @@ export class Receiver {
     this.qCount++;
   }
 
-  /** Whether a decode is waiting (the deferred job with priority). */
-  get pending(): boolean {
-    return this.qCount > 0;
-  }
-
   /** Run one deferred decode. False when none was waiting. */
   runDecode(): boolean {
     if (this.qCount === 0) return false;

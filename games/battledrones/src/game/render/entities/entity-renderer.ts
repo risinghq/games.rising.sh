@@ -5,7 +5,7 @@ import { eliteUniform } from "../../three/materials";
 import { type P3, type View } from "../../three/view";
 import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
-import { type GoliathHost, type GoliathView } from "../goliath";
+import { type GoliathHost } from "../goliath";
 import type { GroundGfx } from "../../three/ground-gfx";
 import { FlashClock, JUICE } from "../../juice";
 
@@ -116,11 +116,6 @@ export class EntityRenderer {
       const o = this.views.get(id);
       return o?.kind === "unit" && o.goliath && o.visible ? o.goliath.shellFrom() : null;
     };
-  }
-
-  /** Decide which enemy units are drawn (see the constructor's `unitShown`); null restores the tile check. */
-  setUnitShown(fn: ((u: Unit) => boolean) | null): void {
-    this.unitShown = fn;
   }
 
   markSold(id: number): void {
@@ -256,12 +251,6 @@ export class EntityRenderer {
    */
   love(ids: readonly number[], x: number, y: number): void {
     this.lovers = { ids, x, y };
-  }
-
-  /** A Goliath's rendered rig, if it has one on show (or toppling): its rings and lift, for the overlay. */
-  goliath(id: number): GoliathView | null {
-    const v = this.views.get(id);
-    return v?.kind === "unit" ? v.goliath : null;
   }
 
   /**
@@ -428,12 +417,4 @@ export class EntityRenderer {
     this.v.terrain.thinCanopy(pts, n, 1 / Math.tan(rig.pitchFor(rig.zoom)), dtMs);
   }
 
-  destroy(): void {
-    this.v.scene.remove(this.group);
-    for (const v of this.views.values()) this.departures.release(v);
-    this.departures.clear();
-    this.views.clear();
-    if (this.fx.squads) this.fx.squads = null;
-    this.fx.shellFrom = null;
-  }
 }

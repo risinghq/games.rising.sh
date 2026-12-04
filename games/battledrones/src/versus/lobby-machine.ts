@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import type { ModemStats } from "../link/modem/core";
 import { CAPTURE_OK_MS, RigError, type MicMode, type Rig, type RigErrorReason } from "../link/rig";
 import type { BandPlan, BandRole, LinkTransport } from "../link/transport";

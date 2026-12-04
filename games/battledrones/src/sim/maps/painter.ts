@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import { hypot } from "../fmath";
 import { turnTile } from "../sides";
 import { Terrain, type World } from "../types";

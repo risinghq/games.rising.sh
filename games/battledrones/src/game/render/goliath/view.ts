@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 import * as THREE from "three";
 import { GOLIATH, TICK_RATE, UNITS } from "../../../sim/balance";
 import { goliathReach } from "../../../sim/goliath";

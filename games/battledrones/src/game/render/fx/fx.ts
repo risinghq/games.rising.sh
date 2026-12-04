@@ -515,9 +515,4 @@ export class Fx {
     this.shells.draw(list, alpha, prev);
   }
 
-  destroy(): void {
-    this.fliers.destroy();
-    this.shells.destroy();
-    for (const r of this.rubbles) this.v.scene.remove(r);
-  }
 }

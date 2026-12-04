@@ -569,7 +569,4 @@ export class WreckRenderer {
     });
   }
 
-  destroyAll(): void {
-    this.v.scene.remove(this.group);
-  }
 }

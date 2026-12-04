@@ -90,26 +90,10 @@ export class Music {
     this.sync();
   }
 
-  setEnabled(on: boolean): void {
-    this.enabled = on;
-    this.sync();
-  }
-
-  /** Link mode (sfx.linkMode): bypass the reverb send while a sound duel runs. */
-  setLinkMode(on: boolean): void {
-    if (on === this.dry) return;
-    this.dry = on;
-    const g = this.rig?.g;
-    if (!g) return;
-    if (on) g.reverbSend.disconnect(g.reverb);
-    else g.reverbSend.connect(g.reverb);
-  }
-
-  setHidden(hidden: boolean): void {
-    this.hidden = hidden;
-    if (!this.running || this.manual) return;
-    if (hidden) this.clearTimer();
-    else this.startTimer();
+  /** The live mode, read by tools/duel-cancel-play.mjs through `__bd.music`. */
+  // fallow-ignore-next-line unused-class-member
+  get state(): { mode: string } {
+    return { mode: this.mode };
   }
 
   /** Play the menu or battle score for a biome (switches on the next bar line). */
@@ -178,31 +162,6 @@ export class Music {
       this.bumpUntil = this.e.ctx.currentTime + 8;
     }
     this.sting(kind);
-  }
-
-  /** Debug/test view of the live state. */
-  get state(): {
-    running: boolean;
-    mode: string;
-    biome: Biome;
-    bpm: number;
-    step: number;
-    intensity: number;
-    gates: Record<MusicLayer, boolean>;
-    voices: number;
-    noise: number;
-  } {
-    return {
-      running: this.running,
-      mode: this.mode,
-      biome: this.composer.flavour.biome,
-      bpm: this.composer.bpm,
-      step: this.composer.step,
-      intensity: this.effectiveIntensity(),
-      gates: { ...this.composer.gates },
-      voices: (this.rig?.voices.live ?? 0) + (this.rig?.g.ambience.live ?? 0),
-      noise: this.rig?.voices.liveNoise ?? 0
-    };
   }
 
   // ------------------------------------------------------------ control ---
