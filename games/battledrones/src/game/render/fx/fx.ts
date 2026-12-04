@@ -7,7 +7,7 @@ import type { P3, View } from "../../three/view";
 import { fireBeam } from "./beam";
 import { BURN_SMOKE, DAMAGE_SMOKE, DEBRIS, EMBERS, FIRE, GUNSMOKE, HEAL, HEARTS, RAIL_WAKE, SMOKE, SPARKS, STEAM, tintedSparks, WELD } from "./emitters";
 import { Fliers } from "./fliers";
-import { fogged } from "./fog";
+import { inFog } from "./fog";
 import { Ground } from "./ground";
 import { Light } from "./light";
 import { ShellsView } from "./shells";
@@ -417,7 +417,7 @@ export class Fx {
    */
   buildingSmoke(p: P3, burning: boolean, always = false): void {
     // (`always`: smoke off something the enemy always sees, a Goliath's or a Gantry's)
-    if (!always && fogged(p.x, p.y)) return;
+    if (!always && inFog(p.x, p.y)) return;
     const pt = this.v.particles;
     const cfg = burning ? BURN_SMOKE : DAMAGE_SMOKE;
     pt.emit(cfg, p.x, p.y, p.h + cfg.size[1] / 2, 1);

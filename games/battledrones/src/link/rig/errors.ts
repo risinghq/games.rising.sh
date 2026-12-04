@@ -33,7 +33,7 @@ export class RigError extends Error {
 /** Why the link's audio was lost ("modem": the modem stopped, WorkletTransport.stopped). */
 export type LostReason = "track-ended" | "track-muted" | "context" | "devicechange" | "modem";
 
-export type RigState = "opening" | "tap-to-start" | "running" | "lost" | "failed" | "closed";
+export type RigStatus = "opening" | "tap-to-start" | "running" | "lost" | "failed" | "closed";
 
 export function asRigError(e: unknown): RigError {
   return e instanceof RigError ? e : new RigError("no-mic");

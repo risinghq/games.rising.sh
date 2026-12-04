@@ -4,7 +4,7 @@ import { planTicks } from "../src/game/awareness";
 import { Controller, buildView } from "../src/game/controller";
 import { ReplayFeed, parseRecord } from "../src/game/replay";
 import { PacketAir } from "../src/link/packet-air";
-import { RigError, type LostReason, type MicMode, type RigState } from "../src/link/rig";
+import { RigError, type LostReason, type MicMode, type RigStatus } from "../src/link/rig";
 import type { BandRole } from "../src/link/transport";
 import { createAiState, tickAi, type AiState } from "../src/sim/ai/commander";
 import { BUILDINGS, POWERS, UNITS } from "../src/sim/balance";
@@ -1159,7 +1159,7 @@ describe("the duel's record when the worlds drift apart", () => {
 
 /** The rig as the feed reads it: lost on demand, its reconnects working or failing as told. */
 class FakeRig implements DuelRig {
-  state: RigState = "running";
+  state: RigStatus = "running";
   failures = 0;
   lastError: RigError | null = null;
   micMode: MicMode = "raw";

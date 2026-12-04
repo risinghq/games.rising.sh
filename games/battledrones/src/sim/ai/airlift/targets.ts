@@ -18,7 +18,7 @@ export const CONDOR_SEATS = UNITS.condor.capacity ?? 2;
 /** What one squad is worth, to size how many a relay still needs. */
 export const SQUAD_VALUE = 110;
 
-export interface Trip {
+export interface LiftTrip {
   it: Island;
   drop: Point;
   waypoint: Point | null;
@@ -35,7 +35,7 @@ export interface Targets {
    * target island's own squads aside: those are what the cargo is weighed
    * against). Null when nothing is worth the trip.
    */
-  pick(c: Unit, cargo: number, skip: number | null): Trip | null;
+  pick(c: Unit, cargo: number, skip: number | null): LiftTrip | null;
   /** Squad value headed for relay `id` aboard (or boarding) Condors other than `skip`. */
   inbound(id: number, skip: number | null): number;
 }
@@ -99,8 +99,8 @@ export function createTargets(
     return score;
   };
 
-  const pick = (c: Unit, cargo: number, skip: number | null): Trip | null => {
-    let best: (Trip & { score: number; key: Point }) | null = null;
+  const pick = (c: Unit, cargo: number, skip: number | null): LiftTrip | null => {
+    let best: (LiftTrip & { score: number; key: Point }) | null = null;
     for (const it of islands) {
       if (deficit(it, skip) <= 0) continue;
       const have = valueOf(it.ours) + inbound(it.l.id, skip);

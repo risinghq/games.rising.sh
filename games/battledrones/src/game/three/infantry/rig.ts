@@ -4,8 +4,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Faction } from "../../../sim/types";
 import { modelMat } from "../materials";
 import { lerp } from "../../../ease";
-import { backOut, hash } from "./math";
-import { partsOf, squadGeo } from "./parts";
+import { backOut, jitter } from "./math";
+import { botParts, squadGeo } from "./parts";
 import { groundLift, sidestep } from "./placement";
 import { airbornePose, fallPose, riseOf, seatedPose, walkPose, writeBones } from "./pose";
 import { J, JOINTS, parentOf, restAt, SPECS, type BotKind, type Spec } from "./spec";
@@ -54,11 +54,11 @@ export class SquadRig {
       const slot = s.slots[i]!;
       b[J.root]!.position.set(slot[0], 0, slot[1]);
       this.root.add(b[J.root]!);
-      const r = hash(seed * 13.7 + i * 3.1);
+      const r = jitter(seed * 13.7 + i * 3.1);
       this.bots.push({
-        b, slot, seat: null, phase: r * Math.PI * 2, rate: 0.94 + hash(seed + i * 7.3) * 0.12, seed: r,
+        b, slot, seat: null, phase: r * Math.PI * 2, rate: 0.94 + jitter(seed + i * 7.3) * 0.12, seed: r,
         up: true, fallT: -1, fallX: 0, fallZ: 0, landed: false, recoil: 0, aim: 0, look: 0,
-        yaw: (hash(seed * 3.3 + i) - 0.5) * 0.7, scale: s.size * (0.96 + hash(seed * 5.1 + i * 1.7) * 0.08), pop: 1, trip: null, gone: false, px: 0, pz: 0
+        yaw: (jitter(seed * 3.3 + i) - 0.5) * 0.7, scale: s.size * (0.96 + jitter(seed * 5.1 + i * 1.7) * 0.08), pop: 1, trip: null, gone: false, px: 0, pz: 0
       });
     }
     const mesh = new THREE.SkinnedMesh(squadGeo(kind, faction), modelMat("normal"));
@@ -120,8 +120,8 @@ export class SquadRig {
     this.bots.forEach((b, i) => {
       if (!b.up) return;
       const f = from.clone();
-      f.x += (hash(b.seed * 9 + i) - 0.5) * spread;
-      f.z += (hash(b.seed * 5 + i) - 0.5) * spread;
+      f.x += (jitter(b.seed * 9 + i) - 0.5) * spread;
+      f.z += (jitter(b.seed * 5 + i) - 0.5) * spread;
       b.trip = { from: f, to: null, t: -i * 70, dur: 420, arc: 0, away: false, s0 };
     });
   }
@@ -340,7 +340,7 @@ export class SquadRig {
    * gallery, a half-built robot on the Assembly Bay's cradle).
    */
   bake(robots?: number[], joints?: number[]): THREE.BufferGeometry {
-    const parts = partsOf(this.kind, this.faction);
+    const parts = botParts(this.kind, this.faction);
     this.root.updateMatrixWorld(true);
     const inv = this.root.matrixWorld.clone().invert();
     const list: THREE.BufferGeometry[] = [];

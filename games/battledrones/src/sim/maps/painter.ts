@@ -4,7 +4,7 @@ import { turnTile } from "../sides";
 import { Terrain, type World } from "../types";
 import { inBounds, setTerrain, terrainAt } from "../world";
 import type { Pt } from "./def";
-import { valueNoise, hash } from "./noise";
+import { seededHash, valueNoise } from "./noise";
 
 /** Paints terrain shapes, always mirrored through the map centre (on a four-player map, copied a quarter turn at a time). */
 export class Painter {
@@ -74,9 +74,9 @@ export class Painter {
   /** Scatter small blobs of `t` with the given density over a region. */
   scatter(x0: number, y0: number, x1: number, y1: number, count: number, r: number, t: Terrain, only?: Terrain[]): void {
     for (let i = 0; i < count; i++) {
-      const x = x0 + hash(i, 17, this.seed) * (x1 - x0);
-      const y = y0 + hash(i, 91, this.seed) * (y1 - y0);
-      this.blob(x, y, r * (0.6 + hash(i, 5, this.seed) * 0.8), t, 0.4, only);
+      const x = x0 + seededHash(i, 17, this.seed) * (x1 - x0);
+      const y = y0 + seededHash(i, 91, this.seed) * (y1 - y0);
+      this.blob(x, y, r * (0.6 + seededHash(i, 5, this.seed) * 0.8), t, 0.4, only);
     }
   }
 }
