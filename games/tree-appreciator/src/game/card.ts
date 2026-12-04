@@ -1,11 +1,16 @@
 import { KIND } from "../data.js";
-import { LEAF_SVG } from "./hud.js";
-import { Game, el } from "./state.js";
 import { fmtInt, fmtTime, pad3 } from "../util.js";
+import { el } from "./dom.js";
+import { leafRating } from "./hud.js";
+import { Game } from "./state.js";
 
 /* ---------------- results card ---------------- */
-export function showCard() {
-  const { L, secs, leaves } = Game.cardData;
+const STAMPS = ["Noted", "Noted", "Attentive", "Keen eye"];
+
+export function showCard(): void {
+  const data = Game.cardData;
+  if (!data) return;
+  const { L, secs, leaves } = data;
   el.cardNo.textContent = "No. " + pad3(L.no);
   el.cardName.innerHTML = `<i>${L.names.latin}</i> ‘${L.names.cultivar}’`;
   el.cardCommon.textContent = L.names.common;
@@ -23,16 +28,12 @@ export function showCard() {
   el.cardNotes.innerHTML = sorted
     .map(
       (d) =>
-        `<li><b>${d.letter}</b><span>${d.name || KIND[d.kind].name}</span></li>`,
+        `<li><b>${d.letter}</b><span>${d.name || KIND[d.kind]!.name}</span></li>`,
     )
     .join("");
-  el.cardRating.innerHTML = [0, 1, 2]
-    .map((i) => `<span class="${i < leaves ? "on" : ""}">${LEAF_SVG}</span>`)
-    .join("");
+  el.cardRating.innerHTML = leafRating(leaves);
   el.cardRating.setAttribute("aria-label", `${leaves} of 3 leaves`);
-  el.cardStamp.textContent = ["Noted", "Noted", "Attentive", "Keen eye"][
-    leaves
-  ];
+  el.cardStamp.textContent = STAMPS[leaves] ?? "Noted";
   el.cardPts.textContent = "+" + fmtInt(Game.levelScore);
   el.cardDate.textContent = new Date().toLocaleDateString("en-GB", {
     day: "numeric",
@@ -47,10 +48,13 @@ export function showCard() {
   }
   setTimeout(() => el.next.focus(), 50);
 }
-export function hideCard() {
+
+export function hideCard(): void {
   el.card.hidden = true;
 }
-export function linger() {
+
+/** Closes the card and lets the player keep looking at the finished pair. */
+export function linger(): void {
   hideCard();
   Game.mode = "admire";
   Game.lastInput = Game.time;

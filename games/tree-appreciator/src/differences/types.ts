@@ -47,6 +47,8 @@ export interface Diff extends Placement {
   front: boolean;
   /** Overrides the kind's name in the field guide. */
   name?: string;
+  /** The note letter shown on the mark; given when the difference is noticed. */
+  letter: string;
 }
 
 /** The tree as it was before any difference changed it. */
