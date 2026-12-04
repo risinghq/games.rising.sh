@@ -702,7 +702,7 @@ being hit), and kills, losses and income must each feel distinct. Rules in
   Losing a building buzzes the phone (`navigator.vibrate(20)`, Android).
 - **Economy:** each delivery pops a gold "+100" over the drop-off with a
   coin blip; deliveries within 2.5 s of each other climb a pentatonic
-  scale (retuned into each biome's music key, `coinKey` in score.ts), and
+  scale (retuned into each biome's music key, `coinKey` in score/coin.ts), and
   arrivals at one drop-off within 400 ms merge into one label.
   The scrap pill bumps on income and flashes red when you spend.
 - Spectators get the visuals for both sides but no kill/loss/coin cues.
@@ -710,7 +710,7 @@ being hit), and kills, losses and income must each feel distinct. Rules in
 ### Music & ambience (adaptive score)
 
 The battle used to be silent half the time. A procedural score
-(`src/game/music.ts`, rules in the engine-free, tested `src/game/score.ts`)
+(`src/game/music.ts`, rules in the engine-free, tested `src/game/score/`)
 now follows it, scheduled 200 ms ahead on the AudioContext clock at 96 BPM
 (menu 80), in 16th-note steps with one chord per two bars:
 
@@ -2726,7 +2726,7 @@ src/
                     #   goliath (the Goliath and Gantry views: walk, anchor, damage, lift, topple, love; build stages)
     juice.ts        # hit flash / damage trail / combat ring / cue rules (tested)
     audio.ts        # AudioContext, sfx/music/voice buses, settings, procedural SFX
-    score.ts        # music rules: harmony, patterns, stingers, battle mood (tested)
+    score/          # music rules: harmony, patterns, stingers, battle mood (tested)
     music.ts        # adaptive score: lookahead scheduler + synth voices
     ambience.ts     # biome ambience beds
     voices.ts       # unit chirp-voices: formant synth, line plans, rate limits
