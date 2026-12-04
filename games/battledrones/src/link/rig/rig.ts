@@ -150,8 +150,10 @@ import type { BandPlan } from "../transport";
 import { DeviceWatch } from "./device-watch";
 import { browserEnvLazy, type RigEnv, type RigOptions, type RigTransport } from "./env";
 import { RIG_MESSAGES, RigError, asRigError, micError, type LostReason, type MicMode, type RigState } from "./errors";
+import { Capture } from "./capture";
+import { LossWatch } from "./loss-watch";
 import { closeContext, micConstraints, micRate } from "./mic";
-import { MUTED_MS, NOT_RUNNING_MS, RECONNECT_WAIT_MS, RECOVERED_MS, RESUME_WAIT_MS, SWITCH_WAIT_MS, TICK_MS } from "./timing";
+import { RECONNECT_WAIT_MS, RESUME_WAIT_MS, SWITCH_WAIT_MS, TICK_MS } from "./timing";
 import { RigLink, type LinkConfig } from "./rig-link";
 import { WakeLock } from "./wake-lock";
 
@@ -171,11 +173,9 @@ export class Rig {
   private mic: Promise<void>;
   private readonly wake: WakeLock;
   private readonly devices: DeviceWatch;
-  private lostFns = new Set<(reason: LostReason) => void>();
-  private lostReason: LostReason | null = null;
+  private readonly loss = new LossWatch();
+  private readonly capture = new Capture();
   private fails = 0;
-  /** The last reconnect that worked, until the link has held RECOVERED_MS: when (rig clock), and the failures before it. */
-  private recovered: { at: number; fails: number } | null = null;
   private lastErr: RigError | null = null;
   /** The state a context stayed in when a reconnect's resume did not take: the next reconnect rebuilds it if it is still there. */
   private stuckIn: string | null = null;
@@ -189,12 +189,6 @@ export class Rig {
   /** The context a reconnect is rebuilding, until it is adopted or let go (close() closes it). */
   private rebuilding: AudioContext | null = null;
   private tick: unknown = null;
-  /** Capture: the earliest time (rig clock) gap-free capture counts from, or null (no capture). */
-  private okSince: number | null = null;
-  private inGap = false;
-  private runningSince: number | null = null;
-  private mutedSince: number | null = null;
-  private notRunningSince: number | null = null;
   private readonly onTrackEvent = () => this.check();
   private readonly onVisibility = () => this.visibility();
   /** Settles once the microphone is in: "running", or "tap-to-start" when the context still isn't running. */
@@ -282,7 +276,7 @@ export class Rig {
 
   /** The current loss, while lost. */
   get lost(): LostReason | null {
-    return this.lostReason;
+    return this.loss.reason;
   }
 
   /** Reconnects that failed in a row (the overlay offers Leave from LEAVE_AFTER_FAILURES on). */
@@ -326,7 +320,7 @@ export class Rig {
     link.onClose = () => {
       if (this.link === link) {
         this.source?.disconnect();
-        this.okSince = null;
+        this.capture.ended();
         this.modemStopped = false;
       }
     };
@@ -336,8 +330,7 @@ export class Rig {
       this.check();
     };
     this.link = link;
-    // a gap the old link left open was its worklet's: this one counts from its connection
-    this.inGap = false;
+    this.capture.linkReplaced();
     this.modemStopped = false;
     this.connectSource();
     return link;
@@ -368,18 +361,12 @@ export class Rig {
 
   /** Milliseconds of gap-free capture into the live link so far (0: none). */
   captureOkMs(): number {
-    this.pullGaps();
-    const ctx = this.context;
-    if (this.okSince === null || this.inGap || !ctx || ctx.state !== "running" || this.runningSince === null) return 0;
-    if (!this.track || this.track.readyState !== "live" || this.track.muted) return 0;
-    const now = this.env.now();
-    return Math.max(0, now - Math.max(this.okSince, this.runningSince));
+    return this.capture.okMs(this.env.now(), this.link, this.context, this.track);
   }
 
   /** Call `fn` when the link's audio is lost (once per loss). Returns the unsubscribe. */
   onLost(fn: (reason: LostReason) => void): () => void {
-    this.lostFns.add(fn);
-    return () => this.lostFns.delete(fn);
+    return this.loss.subscribe(fn);
   }
 
   /**
@@ -440,12 +427,9 @@ export class Rig {
           return false;
         }
         this.stuckIn = null;
-        this.recovered = { at: this.env.now(), fails: this.fails };
+        this.loss.recoveredAt(this.env.now(), this.fails);
         this.fails = 0;
         this.lastErr = null;
-        this.lostReason = null;
-        this.mutedSince = null;
-        this.notRunningSince = null;
         this.setRunning(true);
         return true;
       } catch (e) {
@@ -674,9 +658,8 @@ export class Rig {
   private connectSource(): void {
     const link = this.link;
     if (!this.source || !link || link.isClosed) return;
-    this.pullGaps();
     this.source.connect(link.node);
-    this.okSince = this.env.now();
+    this.capture.connected(link, this.env.now());
   }
 
   /**
@@ -708,8 +691,7 @@ export class Rig {
     this.watchContext(old, fresh);
     if (link && t) {
       link.replace(t);
-      // the old worklet's open gap went with it: the new one counts from its connection; and a stopped modem with it
-      this.inGap = false;
+      this.capture.linkReplaced();
       this.modemStopped = false;
     }
     const s = asked ?? this.stream;
@@ -725,7 +707,7 @@ export class Rig {
   private setRunning(running: boolean): void {
     if (this.st === "closed") return;
     if (running) {
-      if (this.st !== "running") this.runningSince = this.env.now();
+      if (this.st !== "running") this.capture.rigStarted(this.env.now());
       this.st = "running";
     } else if (this.st === "opening") this.st = "tap-to-start";
   }
@@ -736,11 +718,11 @@ export class Rig {
     const now = this.env.now();
     const ctx = this.context;
     const running = !!ctx && ctx.state === "running";
-    if (!running) this.runningSince = null;
+    if (!running) this.capture.contextStopped();
     else {
       // running again (iOS ending an interruption, or finishing a slow resume): it isn't stuck after all, so no rebuild
       this.stuckIn = null;
-      if (this.runningSince === null && this.st === "running") this.runningSince = now;
+      this.capture.contextRunning(now, this.st === "running");
     }
     if (running && this.st === "tap-to-start" && !this.reconnecting) {
       this.fails = 0;
@@ -749,54 +731,29 @@ export class Rig {
     // (a mic mode switch has let the old track go: its request gets a while before the track counts as ended)
     const switching = this.switchedAt !== null && now - this.switchedAt < SWITCH_WAIT_MS;
     if (this.st !== "running" || this.reconnecting || switching) return;
-    this.pullGaps();
-    // (a stopped modem hears and sends nothing: at once)
-    if (this.modemStopped) return this.lose("modem");
-    const track = this.track;
-    if (!track || track.readyState === "ended") return this.lose("track-ended");
-    if (track.muted) {
-      this.mutedSince ??= now;
-      if (now - this.mutedSince > MUTED_MS) return this.lose("track-muted");
-    } else this.mutedSince = null;
-    if (!running) {
-      this.notRunningSince ??= now;
-      if (now - this.notRunningSince > NOT_RUNNING_MS) return this.lose("context");
-    } else this.notRunningSince = null;
-    if (this.devices.changed) this.lose("devicechange");
+    this.capture.pull(this.link);
+    const reason = this.loss.verdict({
+      now,
+      modemStopped: this.modemStopped,
+      track: this.track,
+      contextRunning: running,
+      devicesChanged: this.devices.changed
+    });
+    if (reason) this.lose(reason);
   }
 
   private lose(reason: LostReason): void {
-    // (lost again right after a reconnect that seemed to work: that tap failed after all)
-    if (this.recovered && this.env.now() - this.recovered.at < RECOVERED_MS) this.fails = this.recovered.fails + 1;
-    this.recovered = null;
+    const failsKept = this.loss.lose(reason, this.env.now());
+    if (failsKept !== null) this.fails = failsKept;
     this.st = "lost";
-    this.lostReason = reason;
-    for (const fn of [...this.lostFns]) fn(reason);
-  }
-
-  private pullGaps(): void {
-    const link = this.link;
-    if (!link || link.isClosed) return;
-    const t0 = link.t0;
-    for (const g of link.takeGaps()) {
-      if (g.ms === 0) this.inGap = true;
-      else {
-        this.inGap = false;
-        // when the gap ended, on the rig's clock
-        const end = t0 + g.at + g.ms;
-        this.okSince = this.okSince === null ? end : Math.max(this.okSince, end);
-      }
-    }
   }
 
   private visibility(): void {
     if (this.env.document?.visibilityState !== "visible" || this.st === "closed") return;
     this.wake.renew();
     if (this.st !== "running") return;
-    // back from the background: a context that isn't running or a dead track needs the overlay now
-    const ctx = this.context;
-    if (!this.track || this.track.readyState === "ended") this.lose("track-ended");
-    else if (!ctx || ctx.state !== "running") this.lose("context");
+    const reason = this.loss.verdictOnVisible(this.track, this.context?.state === "running");
+    if (reason) this.lose(reason);
   }
 
   /** The open failed: close everything, put the session back, and keep the reason. */
@@ -824,7 +781,7 @@ export class Rig {
     this.link?.close();
     this.link = null;
     this.source = null;
-    this.okSince = null;
+    this.capture.ended();
     const ctx = this.context;
     if (ctx) {
       ctx.removeEventListener("statechange", this.onTrackEvent);
