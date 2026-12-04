@@ -42,3 +42,11 @@ export const SPRINT = perTick(S.farmer.speed), HAUL = perTick(S.farmer.speed * S
 export const ROAD_B0 = traffic.BAND0, ROAD_B1 = traffic.BAND1;          // the lane's width on the ground
 export const ROAD_Z0 = ROAD_B0 - 0.1, ROAD_Z1 = ROAD_B1 + 0.1;          // (walkers the cars look out for)
 export const WAIT_SPOTS = [[-4.2, -5.95], [-3.6, -5.85], [-3.0, -5.95], [-2.4, -5.85]] satisfies [number, number][];   // on the stand's verge, by the pick-up
+
+/** Your farmer is behind the counter with nothing else to do. */
+export const atStand = (s: State) => s.season?.farmer.at === 'stand' && !s.season.farmer.tasks.length;
+// A moment worth telling at the day's end: the day keeps the best one.
+export function moment(s: State, score: number, text: string) {
+  const d = s.season.day;
+  if (!d.best || score > d.best.score) d.best = { score, text };
+}

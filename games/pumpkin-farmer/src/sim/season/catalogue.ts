@@ -10,10 +10,8 @@ import { LINES } from '../story.js';
 import * as patch from '../patch.js';
 import * as giant from '../giant.js';
 import type { State, Ctx, DirectorEvent } from '../types.js';
-import type { Family } from '../state.js';
-import { LEAVING } from './cars.js';
-import { moment } from './checkout.js';
-import { CAT, D, L, S, SP, TPS, VT, pinsOk, r3, sec, u01, vname, weekendIndex, weekendNow } from './ctx.js';
+import { LEAVING, browsing } from './cars.js';
+import { CAT, D, L, S, SP, TPS, VT, moment, pinsOk, r3, sec, u01, vname, weekendIndex, weekendNow } from './ctx.js';
 import { HIDE, goldenFor, startle } from './incidents.js';
 import { near, pickX, walkTo } from './paths.js';
 import { famById } from './state.js';
@@ -31,7 +29,6 @@ const tickRate = (perDay: number, ticks = GATE_CLOSE - OPEN) => {
   return p;
 };
 export const onSite = (s: State) => s.season.families.filter((f) => !LEAVING.has(f.state));
-export const browsing = (f: Family) => !LEAVING.has(f.state) && f.state !== 'queue' && f.state !== 'toQueue';
 const someRowPrime = (s: State) => s.patch.rows.some((row) => row.stock.prime > 0);
 export const EVENTS: DirectorEvent[] = [
   { // goat (notable): Pamela from next door eats 1 pumpkin per 15 ticks from the nearest row until shooed (3 taps)

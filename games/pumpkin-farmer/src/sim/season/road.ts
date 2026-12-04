@@ -1,29 +1,13 @@
 // Parking and Route 46: the lot, the lane, the meter, and a family arriving by car.
 import { T } from '../tuning.js';
 import { clamp, round3 } from '../util.js';
-import { has, hired } from '../economy.js';
+import { hired } from '../economy.js';
 import type { State, Ctx } from '../types.js';
 import type { CrowdEntry } from '../state.js';
 import { L, S, SP, r3, u01 } from './ctx.js';
+import { park, parkSpace, roadMeter } from './parking.js';
 import { spawn } from './visit.js';
 
-// ------------------------------------------------------------ parking and Route 46
-export function parkingCap(s: State) {
-  const pk = S.parking;
-  const main = pk.y1 + (has(s, 'gravel') ? pk.gravel : 0) + (hired(s, 'howie') ? pk.howie : 0) + (s.season.gran.direct ? pk.gran : 0);
-  return { main, beach: s.season.parking.beachOpen ? pk.beach : 0 };
-}
-export function syncParking(s: State) {
-  const P = s.season.parking, c = parkingCap(s);
-  P.used = P.main + P.beach; P.cap = c.main + c.beach;
-}
-function parkSpace(s: State) {
-  const P = s.season.parking, c = parkingCap(s);
-  if (P.main < c.main) return 'lot';
-  if (P.beachOpen && P.beach < c.beach) return 'beach';
-  return null;
-}
-export const roadMeter = (s: State) => clamp((s.season?.road?.q || 0) / S.road.meterCars, 0, 1);
 const halActive = (s: State) => s.season.halUntil > s.clock.minute;
 
 export function arrive(s: State, ctx: Ctx, entry: CrowdEntry) {
@@ -43,12 +27,6 @@ export function arrive(s: State, ctx: Ctx, entry: CrowdEntry) {
   s.season.road.q = s.season.road.cars.length;
   s.season.day.queued++; s.season.totals.bind.parking++;
   ctx.emit({ type: 'season/car', kind: 'queue', lot: 'road' });
-}
-export function park(s: State, ctx: Ctx, lot: string) {
-  const P = s.season.parking;
-  if (lot === 'beach') P.beach++; else P.main++;
-  syncParking(s);
-  ctx.emit({ type: 'season/car', kind: 'park', lot });
 }
 export function roadTick(s: State, ctx: Ctx) {
   const R = s.season.road, day = s.season.day;
