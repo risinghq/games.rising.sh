@@ -9,7 +9,7 @@ import { AREAS } from '../areas/runtime/area-registry/registry.js';
 import { EDIT } from './types_state.js';
 import { edRebuildOv } from './overlay/rebuild.js';
 import { edPushHist } from './history.js';
-import { edAreaSelect } from './panels/top_bar.js';
+import { edAreaSelect, edBarState } from './panels/top_bar.js';
 import { edRenderInspector } from './inspector/index.js';
 import { edKeyHelp } from './dialogs/key_help.js';
 
@@ -27,6 +27,7 @@ export function edApplyText() {
   const a = EDIT.area, ta = ui.ta; if (!a || ta.value === a.text) return;
   AREAS.setText(a, ta.value);
   edPushHist(a);
+  edBarState();
   if (EDIT.sel >= a.objs.length) EDIT.sel = -1;
   edAreaSelect(); edRenderInspector(); edHighlight(); edRebuildOv();
 }

@@ -1,6 +1,7 @@
 import { EditorObject } from '../../areas/types.js';
 import { edFly } from '../camera_pick.js';
-import { edDeleteSel, edDuplicate, edSelHandle, edSnap } from '../objects.js';
+import { edDeleteSel, edDuplicate, edSnap } from '../objects.js';
+import { edSelHandle } from '../selection.js';
 import { edField } from '../inspector_controls/basic.js';
 import { EditorObjectUpdate } from './/index.js';
 

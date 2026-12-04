@@ -9,7 +9,7 @@ import { ED_MARKED } from '../camera_pick.js';
 import { edRibbon } from './ribbon.js';
 import { EditorOutline, edCircle, edOutline, padPoly } from './outline.js';
 import { capsule } from './capsule.js';
-import { edSelHandle } from '../objects.js';
+import { edSelHandle } from '../selection.js';
 
 
 const AREA_RING = { currentWidth: 0.32, otherWidth: 0.22, minSegments: 48, segmentsPerUnit: 3 };

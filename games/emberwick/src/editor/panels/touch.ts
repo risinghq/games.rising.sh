@@ -2,9 +2,7 @@
 import { $ } from '../../ui/shared.js';
 import { AK } from '../../areas/catalogue/kinds.js';
 import { EDIT, EditorUi } from '../types_state.js';
-import { edRebuildOv } from '../overlay/rebuild.js';
-import { edDeleteSel, edDuplicate, edFinishLine, edRotateSel, edSetTool } from '../objects.js';
-import { edHint } from './hint.js';
+import { edDeleteSel, edDuplicate, edFinishLine, edRotateSel, edSetTool, edUndoToolPoint } from '../objects.js';
 
 
 const COMPACT_LAYOUT_MAX_WIDTH_PX = 900;
@@ -39,12 +37,7 @@ export function edWireTouchControls(ui: EditorUi) {
 }
 
 function edRunFabAction(action: string | undefined) {
-  const tool = EDIT.tool;
-  if (action === "back" && tool && tool.pts.length) {
-    tool.pts.pop();
-    edRebuildOv();
-    edHint();
-  }
+  if (action === "back") edUndoToolPoint();
   if (action === "finish") edFinishLine();
   if (action === "stop") edSetTool(null);
   if (action === "turn") edRotateSel(TURN_STEP_DEGREES);

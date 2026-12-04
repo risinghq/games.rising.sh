@@ -1,25 +1,24 @@
 // ---- areas, selection, tools --------------------------------------------------------------------------------------------------
 import { qsaAll } from '../core/shared.js';
 import { renderer } from '../world/scene.js';
-import { IVEG } from '../reg_a/vegetation-types.js';
 import { UI } from '../ui/compose.js';
-import { EditorArea, EditorHandle, EditorPoint, EditorProps } from '../areas/types.js';
+import { EditorArea, EditorPoint } from '../areas/types.js';
 import { AK } from '../areas/catalogue/kinds.js';
 import { aheader, aserialize } from '../areas/text/write.js';
 import { AREAS } from '../areas/runtime/area-registry/registry.js';
 import { AREA_EXAMPLE, areaTemplate } from '../areas/runtime/area-templates.js';
-import { EDIT, EditorOpts, EditorTool } from './types_state.js';
+import { EDIT, EditorOpts } from './types_state.js';
+import { EditorDraft, edRollLooks, edToolLooks } from './tool_looks.js';
 import { ED_NAMES } from './ui_assets.js';
 import { edFly } from './camera_pick.js';
 import { edRebuildOv } from './overlay/rebuild.js';
 import { edGhostBuild, edGhostClear } from './ghost.js';
 import { edHist, edPushHist } from './history.js';
 import { edHint, edRefreshAll } from './panels/hint.js';
-import { edRenderInspector } from './inspector/index.js';
+import { renderInspectorSlot as edRenderInspector } from './inspector/render_slot.js';
 import { edCodeMarks, edFlushText, edLineTop, edRevealLine } from './text.js';
 import { edKeyHelp } from './dialogs/key_help.js';
 
-export function edSelHandle(): EditorHandle | null { const a = EDIT.area; if (!a || EDIT.sel < 0) return null; const o = a.objs[EDIT.sel]; return o ? a.handles.find((h) => h.obj === o) || null : null; }
 export function edSetArea(a: EditorArea | null | undefined, o: EditorOpts = {}) {
   edFlushText();
   EDIT.area = a ?? null; EDIT.sel = -1; EDIT.hover = null;
@@ -54,7 +53,6 @@ export function edCommit(text: string, o: EditorOpts = {}) {
   edRefreshAll(o);
 }
 export function edLines(a: EditorArea) { return a.text.split('\n'); }
-export interface EditorDraft { kind: string; variant: string | null; name: string; p: EditorProps; comment?: string; key?: string; line0?: number; line1?: number }
 export function edReplaceObj(i: number, obj: EditorDraft) {   // write one object back into its own lines, leaving the rest of the text alone
   const a = EDIT.area, old = a && a.objs[i]; if (!old) return;
   const L = edLines(a);
@@ -137,9 +135,13 @@ export function edPlaceAt(p: { x: number; z: number }) {
   if (!K.sticky) edSetTool(null);
   else { edRollLooks(T); edGhostClear(); }   // the next one comes out a little different
 }
-// trees and rocks come out with a random turn and shape (shown in the ghost, kept in the text)
-export function edRollLooks(T: EditorTool) { const K = AK[T.kind]; T.autoRot = K.cat === 'Nature' && K.rot ? Math.floor(Math.random() * 24) * 15 : 0; const n = K.plant ? IVEG.kinds.get(K.plant({ variant: (T.variant || K.def)! }))?.length || 1 : 1; T.shape = n > 1 ? 1 + Math.floor(Math.random() * n) : 0; }
-export function edToolLooks(T: EditorTool, obj: EditorDraft) { const r = T.rot || T.autoRot || 0; if (r) obj.p.rot = r; if (T.shape) obj.p.shape = T.shape; }
+export function edUndoToolPoint() {
+  const T = EDIT.tool;
+  if (!T || !T.pts.length) return;
+  T.pts.pop();
+  edRebuildOv();
+  edHint();
+}
 export function edFinishLine() {
   const T = EDIT.tool; if (!T || !T.multi) return;
   if (T.pts.length < 2) { UI.toast('Not yet', 'Click at least two points along the line, then press Enter.', 'info', 2.5); return; }

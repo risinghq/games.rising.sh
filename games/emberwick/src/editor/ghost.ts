@@ -5,7 +5,7 @@ import { EditorArea, EditorHandle, EditorHeader, EditorObject } from '../areas/t
 import { disposeGroup, release } from '../areas/runtime/capture-lifecycle.js';
 import { AREAS } from '../areas/runtime/area-registry/registry.js';
 import { EDIT, editorRuntime } from './types_state.js';
-import { edToolLooks } from './objects.js';
+import { edToolLooks } from './tool_looks.js';
 
 export function edGhostClear() {
   const g = EDIT.ghost; if (!g) return;
