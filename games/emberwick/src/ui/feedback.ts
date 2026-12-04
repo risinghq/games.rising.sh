@@ -3,7 +3,7 @@ import { $, curly } from './shared.js';
 import { UI } from './compose.js';
 import { AUDIO } from '../audio/audio.js';
 
-export const ui030feedback = {
+export const feedbackUI = {
   // ---- toasts, screen effects ------------------------------------------------------------------------------
   toast(title: string, text: string, kind = 'info', dur = 4) {
     const wrap = $('toasts');

@@ -14,7 +14,7 @@ const BANNER_SECONDS = 3.6;
 const QUICK_BANNER_SECONDS = 2.2;
 const TIME_OF_DAY_STOPS_HOURS = [6.3, 12, 18.1, 22.5];
 
-export const ui010Banners = {
+export const bannersUI = {
   toggleCutaway() {
     CUT.enabled = !CUT.enabled;
     $("tCut").setAttribute("aria-pressed", String(CUT.enabled));

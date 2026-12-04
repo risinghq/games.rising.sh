@@ -4,7 +4,7 @@ import { G, SPARK_TOTAL, hasFieldCheckpoint } from '../state.js';
 import { QUESTS } from '../story/quests/catalogue.js';
 import { HATS } from '../story/quests/items.js';
 
-export const ui070menuending = {
+export const menuEndingUI = {
   // ---- ending ---------------------------------------------------------------------------------------------
   showEnding(e: { eyebrow?: string; title: string; text: string[] }) {
     $('endEyebrow').textContent = e.eyebrow || 'An ending';
