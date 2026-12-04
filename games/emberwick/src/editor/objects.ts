@@ -14,7 +14,7 @@ import { edFly } from './camera_pick.js';
 import { edRebuildOv } from './overlay/rebuild.js';
 import { edGhostBuild, edGhostClear } from './ghost.js';
 import { edHist, edPushHist } from './history.js';
-import { edHint, edRefreshAll } from './panels/hint.js';
+import { edHint, edRefreshAll } from './view_slot.js';
 import { renderInspectorSlot as edRenderInspector } from './inspector/render_slot.js';
 import { edCodeMarks, edFlushText, edLineTop, edRevealLine } from './text.js';
 import { edKeyHelp } from './dialogs/key_help.js';

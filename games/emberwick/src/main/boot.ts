@@ -36,6 +36,7 @@ import { teleportParty } from '../systems/companions.js';
 import { $ } from '../ui/shared.js';
 import { UI } from '../ui/compose.js';
 import { assembleUI } from '../ui/assemble.js';
+import { assembleEditor } from '../editor/assemble.js';
 import { initFires } from '../magic/fires.js';
 import { initMagic } from '../magic/lantern.js';
 import { initMagicWorld } from '../magic/magic-world.js';
@@ -104,6 +105,7 @@ export async function boot(): Promise<void> {
   mountRenderer();
   applyTime(0);
   assembleUI();
+  assembleEditor();
   UI.init();
   await bootStage("laying foundations · raising walls");
   buildVillage();

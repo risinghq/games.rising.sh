@@ -13,7 +13,7 @@ import { edUndo } from '../undo.js';
 import { EDITOR_FIELD_TAGS, EDITOR_KEY_ZOOM_IN, EDITOR_KEY_ZOOM_OUT, EDITOR_SCROLL_KEYS, FOCUS_MIN_DIST, FOCUS_RADIUS_FACTOR, RESIZE_DEBOUNCE_MS, ROTATE_STEP_DEG, setEditorZoom } from './constants.js';
 import { bindPointer } from './pointer.js';
 import { edToggleView } from '../panels/top_bar.js';
-import { edHint } from '../panels/hint.js';
+import { edHint } from '../view_slot.js';
 import { edHighlight } from '../text.js';
 import { edCloseModal } from '../dialogs/modal.js';
 

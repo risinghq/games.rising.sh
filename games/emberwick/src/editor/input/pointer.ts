@@ -7,7 +7,7 @@ import { edRebuildOv } from '../overlay/rebuild.js';
 import { edFinishLine, edPlaceAt, edSelect, edSetArea, edSetTool } from '../objects.js';
 import { CLICK_MAX_PX, DRAG_START_PX, EDITOR_PITCH_MAX, EDITOR_PITCH_MIN, EDITOR_WHEEL_ZOOM_IN, EDITOR_WHEEL_ZOOM_OUT, MOUSE_BUTTON, ORBIT_PITCH_PER_PX, ORBIT_YAW_PER_PX, PINCH_MIN_SPAN_PX, PINCH_MOVED_PX, TOOL_CLICK_MAX_PX, setEditorZoom } from './constants.js';
 import { edDragEnd, edDragMove, edDragStart, edSnapW } from './drag.js';
-import { edHint } from '../panels/hint.js';
+import { edHint } from '../view_slot.js';
 
 export function bindPointer(el: HTMLCanvasElement) {
   el.addEventListener("wheel", onEditorWheel, { passive: false });
