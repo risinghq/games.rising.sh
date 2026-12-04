@@ -4,8 +4,6 @@ import { segmentsFor } from "./pacing";
 import type { LockstepOptions } from "./types";
 import { HEADER_MAX, headerBounds, minCapacity } from "./wire";
 
-export const otherSide = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
-
 /** What one match's frames are cut to: fixed when the lockstep is made. */
 export interface Limits {
   readonly local: Faction;

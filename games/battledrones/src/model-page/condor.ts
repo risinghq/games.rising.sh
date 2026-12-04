@@ -4,7 +4,8 @@ import { setVariant } from "../game/three/materials";
 import { baySeats, SquadRig, type BotKind } from "../game/three/infantry";
 import { UNITS } from "../sim/balance";
 import type { Faction } from "../sim/types";
-import { AIR_Y, lerp, smooth, type Model } from "./model";
+import { lerp } from "../ease";
+import { AIR_Y, smooth, type Model } from "./model";
 
 /** The Condor: two squads seated in its bay, coming down low to drop its ramp. */
 export function condor(f: Faction): Model {

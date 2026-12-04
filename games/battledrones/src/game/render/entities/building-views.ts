@@ -6,7 +6,7 @@ import type { P3, View } from "../../three/view";
 import type { Fx } from "../fx";
 import { GantryView, type GoliathHost } from "../goliath";
 import type * as THREE from "three";
-import { angleDelta } from "./angle";
+import { angleDelta } from "../../../ease";
 import { roofOf } from "./roofs";
 import { applyVariant, type BuildingView } from "./views";
 

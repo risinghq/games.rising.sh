@@ -1,8 +1,9 @@
 import type { BandPlan, BandRole } from "../../link/transport";
 import type { OpenerId } from "../../sim/openers";
 import type { MatchSetup } from "../../sim/setup";
+import { DUEL_SIDES } from "../../sim/sides";
 import type { Faction } from "../../sim/types";
-import { SIDES, type DuelConfig } from "./frame";
+import type { DuelConfig } from "./frame";
 import { matchSeed } from "./rules";
 import type { PairingResult } from "./types";
 
@@ -22,7 +23,7 @@ export interface StartInput {
 export function startResult(s: StartInput): PairingResult {
   // (blue's first on both phones, so anything that serializes the setup writes the same bytes)
   const openers: MatchSetup["openers"] = {};
-  for (const side of SIDES) {
+  for (const side of DUEL_SIDES) {
     const id = side === s.local ? s.mine : s.theirs;
     if (id) openers[side] = id;
   }

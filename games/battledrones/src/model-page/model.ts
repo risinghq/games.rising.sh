@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { smoothstep } from "../ease";
 import type { Faction } from "../sim/types";
 
 
@@ -24,11 +25,7 @@ export const FLASH = 0xffd27a;
 /** How high aircraft hover over the pad (the map's AIR_H, brought down so they stay in the frame with their shadow). */
 export const AIR_Y = 0.75;
 
-export const smooth = (x: number): number => {
-  const k = Math.min(1, Math.max(0, x));
-  return k * k * (3 - 2 * k);
-};
-export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
+export const smooth = (x: number): number => smoothstep(0, 1, x);
 export const v3 = new THREE.Vector3();
 export const fwd = new THREE.Vector3();
 export const quat = new THREE.Quaternion();

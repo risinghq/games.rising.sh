@@ -30,7 +30,9 @@ import { SideLog, type Urgent } from "./events";
 import { clock, frameOf } from "./frame";
 import { briefing, look, observeState, renderObservation } from "./observe";
 import { parseOrders, suggestSpot, type BuildIntent } from "./orders";
-import { HASH_EVERY, endOf, worldHash, type BattleRecord, type RoundLog, type SeatInfo, type Usage } from "./record";
+import { HASH_EVERY, worldHash } from "../sim/checksum";
+import { DUEL_SIDES } from "../sim/sides";
+import { endOf, type BattleRecord, type RoundLog, type SeatInfo, type Usage } from "./record";
 
 const ROUND_TICKS = 50;
 /** 20:00 of game time: a battle nobody can finish is a draw. */
@@ -39,8 +41,6 @@ const NOTES_MAX = 2000;
 const RADIO_MAX = 120;
 /** If an agent never picks, it gets this opener. */
 const DEFAULT_OPENER: OpenerId = "industry";
-
-export const SIDES: Faction[] = ["blue", "red"];
 
 export type SeatSpec =
   | { kind: "agent"; player?: string; settings?: Record<string, unknown> }
@@ -167,13 +167,13 @@ export class Arena {
       usage: {}
     };
     // the built-in AI's difficulty handicap (tickAi sets it every tick): in the record, so a replay without the AI matches
-    for (const s of SIDES) {
+    for (const s of DUEL_SIDES) {
       const spec = this.seats[s].spec;
       if (spec.kind !== "ai" || DIFFICULTY[spec.difficulty].incomeMult === 1) continue;
       this.w.factions[s].incomeMult = DIFFICULTY[spec.difficulty].incomeMult;
       (this.record.income ??= {})[s] = DIFFICULTY[spec.difficulty].incomeMult;
     }
-    for (const s of SIDES) this.briefings.set(s, briefing(this.w, s, { roundTicks: this.roundTicks, maxTicks: this.maxTicks }));
+    for (const s of DUEL_SIDES) this.briefings.set(s, briefing(this.w, s, { roundTicks: this.roundTicks, maxTicks: this.maxTicks }));
   }
 
   get over(): boolean {
@@ -191,7 +191,7 @@ export class Arena {
 
   /** Every seat has ended its turn: the round can be resolved. */
   allEnded(): boolean {
-    return SIDES.every((s) => this.seats[s].ended);
+    return DUEL_SIDES.every((s) => this.seats[s].ended);
   }
 
   /** Record a seat's model id and settings (the LLM driver sends them). */
@@ -335,10 +335,10 @@ export class Arena {
    */
   resolve(): void {
     if (this.over) return;
-    for (const side of SIDES) if (!this.seats[side].ended) this.endRound(side, undefined, undefined, "arena");
+    for (const side of DUEL_SIDES) if (!this.seats[side].ended) this.endRound(side, undefined, undefined, "arena");
     const w = this.w;
     if (this.round === 0) {
-      for (const side of SIDES) {
+      for (const side of DUEL_SIDES) {
         const s = this.seats[side];
         const pick = s.ai ? pickAiOpener(s.ai.strategy.name, w.seed, side) : s.opener ?? DEFAULT_OPENER;
         const o = allowedOpener(w, side, pick);
@@ -353,7 +353,7 @@ export class Arena {
       const start = w.tick;
       for (let i = 0; i < this.roundTicks && !w.winner && w.tick < this.maxTicks; i++) {
         const all: Command[] = [];
-        for (const side of SIDES) {
+        for (const side of DUEL_SIDES) {
           const s = this.seats[side];
           const cmds: Command[] = s.ai ? tickAi(w, side, s.ai) : i === 0 ? [...s.commands] : [];
           if (!s.ai) cmds.push(...this.autoPlace(s));
@@ -361,7 +361,7 @@ export class Arena {
           all.push(...cmds);
         }
         step(w, all);
-        for (const side of SIDES) this.seats[side].log.tick(w);
+        for (const side of DUEL_SIDES) this.seats[side].log.tick(w);
         if (w.tick % HASH_EVERY === 0) this.record.hashes.push([w.tick, worldHash(w)]);
       }
       this.logRound(start);
@@ -386,7 +386,7 @@ export class Arena {
   }
 
   private logRound(tick: number): void {
-    for (const side of SIDES) {
+    for (const side of DUEL_SIDES) {
       const s = this.seats[side];
       if (s.ai) continue;
       if (s.endedHow !== "waiting") {
@@ -400,7 +400,7 @@ export class Arena {
   /** Start round `r`: open each agent seat's turn, unless it's waiting and nothing urgent happened. */
   private open(r: number): void {
     this.round = r;
-    for (const side of SIDES) {
+    for (const side of DUEL_SIDES) {
       const s = this.seats[side];
       s.commands = [];
       s.orders = [];

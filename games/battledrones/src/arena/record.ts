@@ -16,9 +16,7 @@ import type { Command, Faction, World } from "../sim/types";
 export { setupWorld } from "../sim/setup";
 export { worldHash } from "../sim/checksum";
 import { setupWorld } from "../sim/setup";
-import { worldHash } from "../sim/checksum";
-
-export const HASH_EVERY = 100;
+import { HASH_EVERY, worldHash } from "../sim/checksum";
 
 export interface SeatInfo {
   /** "ai:rush:hard", "scripted", "openai:gpt-6-luna", "seat" (an outside agent)… */

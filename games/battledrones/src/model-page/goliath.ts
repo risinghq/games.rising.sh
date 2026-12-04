@@ -3,7 +3,8 @@ import { unitScale } from "../game/three/models";
 import { GOLIATH, UNITS } from "../sim/balance";
 import type { Faction } from "../sim/types";
 import type { Glows } from "./glows";
-import { fwd, lerp, LASER_TINT, quat, shots, smooth, v3, type Model } from "./model";
+import { lerp } from "../ease";
+import { fwd, LASER_TINT, quat, shots, smooth, v3, type Model } from "./model";
 
 export const REST: GoliathPose = { dt: 0, speed: 0, lower: 0, spikes: 0, unfold: 0, yaw: 0, pitch: 0, droop: 0, pods: 0, eye: 1, hang: 0, crane: 0, look: 0 };
 

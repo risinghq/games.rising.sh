@@ -12,15 +12,12 @@
  */
 import { DIFFICULTY, createAiState, tickAi, type AiState } from "../sim/ai/commander";
 import type { BattleRecord, SeatInfo } from "../arena/record";
-import { worldHash } from "../sim/checksum";
+import { BUILD_SIM } from "../game/build-id";
+import { HASH_EVERY, worldHash } from "../sim/checksum";
 import { setupWorld } from "../sim/setup";
 import { sidesOf } from "../sim/sides";
 import type { Command, Faction, World } from "../sim/types";
 import { isControl, isHash, isTickEnd, type FfaSetup, type LogEvent } from "./protocol";
-
-declare const __SIM_HASH__: string | undefined;
-/** A world hash every this many ticks: the record's trail (arena/record.ts HASH_EVERY, not imported: the arena loads on demand). */
-const HASH_EVERY = 100;
 
 /** Where a tick's events sit in the log: [start, end) and the index of its end marker. */
 interface TickSpan {
@@ -153,7 +150,7 @@ export class FfaMatch {
     return {
       v: 1,
       commit: null,
-      sim: typeof __SIM_HASH__ === "undefined" ? null : __SIM_HASH__,
+      sim: BUILD_SIM,
       created: this.created,
       map: this.setup.map,
       mutators: this.setup.mutators.slice(),

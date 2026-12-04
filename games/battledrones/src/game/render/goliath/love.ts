@@ -2,7 +2,8 @@ import * as THREE from "three";
 import type { GoliathRig } from "../../three/goliath";
 import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
-import { angleDelta, clamp01, lerp, p3 } from "./motion";
+import { angleDelta, clamp01, lerp } from "../../../ease";
+import { p3 } from "./motion";
 
 /**
  * Robot Love (ms): they turn to face each other, walk to meet, pause shyly,

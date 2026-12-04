@@ -9,7 +9,7 @@ import { AIR_H, HOVER_H } from "../../three/view";
 import type { Variant } from "../../three/materials";
 import { CARRY_CLEAR } from "../goliath";
 import type { FlashClock } from "../../juice";
-import { angleDelta } from "./angle";
+import { angleDelta } from "../../../ease";
 import { CONDOR_LOW, updateCondor, type CondorHost } from "./condor";
 import { walkCrawler } from "./gait";
 import { hullHalf } from "./hulls";

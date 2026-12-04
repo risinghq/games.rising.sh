@@ -171,8 +171,3 @@ export const FLAVOURS: Record<Biome, Flavour> = {
 
 export const mtof = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
 export const wrapPitchClass = (n: number) => ((n % 12) + 12) % 12;
-export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-export const smoothstep = (a: number, b: number, x: number): number => {
-  const t = clamp01((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};

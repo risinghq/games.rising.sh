@@ -14,7 +14,8 @@ import { LIFT_H, LiftCables } from "./cables";
 import type { GoliathHost } from "./host";
 import { LoveScript } from "./love";
 import { drawMarks, TEAM } from "./marks";
-import { angleDelta, clamp01, lerp, p3, smooth } from "./motion";
+import { angleDelta, clamp01, lerp, smoothstep } from "../../../ease";
+import { p3 } from "./motion";
 import { Topple } from "./topple";
 
 /**
@@ -384,15 +385,15 @@ export class GoliathView {
     let ts = 0;
     let tu = 0;
     if (g.mode === "anchoring") {
-      tl = smooth(0, 0.4, k);
-      ts = smooth(0.22, 0.62, k);
-      tu = smooth(0.55, 0.95, k);
+      tl = smoothstep(0, 0.4, k);
+      ts = smoothstep(0.22, 0.62, k);
+      tu = smoothstep(0.55, 0.95, k);
     } else if (g.mode === "anchored") tl = ts = tu = 1;
     else if (g.mode === "packing") {
       const f = this.packFrom;
-      tu = Math.min(f.unfold, 1 - smooth(0, 0.35, k));
-      ts = Math.min(f.spikes, 1 - smooth(0.3, 0.6, k));
-      tl = Math.min(f.lower, 1 - smooth(0.55, 0.97, k));
+      tu = Math.min(f.unfold, 1 - smoothstep(0, 0.35, k));
+      ts = Math.min(f.spikes, 1 - smoothstep(0.3, 0.6, k));
+      tl = Math.min(f.lower, 1 - smoothstep(0.55, 0.97, k));
     }
     const ease = 1 - Math.exp(-sec * 10);
     const spikesBefore = this.spikes;
@@ -404,7 +405,7 @@ export class GoliathView {
     // ---- weapons: limp cannons, a dark eye, sagging pods; a reboot brings each back as you watch
     const W = g.weapons;
     const cr = rebooted(u, "cannons", tickFrac);
-    const droopT = W.cannons.online ? 0 : cr >= 0 ? 1 - smooth(0.25, 1, cr) : 1;
+    const droopT = W.cannons.online ? 0 : cr >= 0 ? 1 - smoothstep(0.25, 1, cr) : 1;
     this.droop += (droopT - this.droop) * (1 - Math.exp(-sec * 4));
     const mr = rebooted(u, "mortars", tickFrac);
     const podsT = W.mortars.online ? 0 : mr >= 0 ? lerp(-0.45, 0, mr) + 0.3 * Math.sin(mr * Math.PI * 4) : -0.45;
@@ -452,7 +453,7 @@ export class GoliathView {
     const pitchT = Math.atan2(t.groundAt(gx + fx * L, gy + fz * L) - t.groundAt(gx - fx * L, gy - fz * L), L * 2) * 0.6;
     this.pitch += (pitchT - this.pitch) * (1 - Math.exp(-sec * 6));
     // (stepping down off the cradle)
-    const step = this.rollout ? this.rollout.dh * (1 - smooth(0, 900, this.rollout.t)) : 0;
+    const step = this.rollout ? this.rollout.dh * (1 - smoothstep(0, 900, this.rollout.t)) : 0;
     this.bh = ground + this.hangH + step;
     this.place(gx, gy);
     const body = this.rig.j.body;

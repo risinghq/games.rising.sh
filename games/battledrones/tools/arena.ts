@@ -20,7 +20,8 @@
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, symlinkSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
-import { Arena, SIDES, parseSeat, type SeatSpec } from "../src/arena/match";
+import { Arena, parseSeat, type SeatSpec } from "../src/arena/match";
+import { DUEL_SIDES } from "../src/sim/sides";
 import { replay, resimulate, type BattleEnd, type BattleRecord } from "../src/arena/record";
 import { DEFAULT_SCRIPT, playScripted, type Script } from "../src/arena/scripted";
 import { TICK_RATE, UNITS } from "../src/sim/balance";
@@ -95,7 +96,7 @@ function playLocal(o: ReturnType<typeof matchArgs>, blue: string, red: string, w
     }
   });
   while (!arena.over) {
-    for (const side of SIDES) {
+    for (const side of DUEL_SIDES) {
       const script = seats[side].script;
       if (script) playScripted(arena, side, script);
     }
@@ -138,11 +139,11 @@ async function serve() {
   if (flag("json")) console.log(JSON.stringify({ ...srv.urls, record: path }));
   else {
     console.log(`Battle Drones arena: ${o.map}, seed ${o.seed}, ${o.roundTicks / TICK_RATE} s rounds, record ${rel}`);
-    for (const s of SIDES) {
+    for (const s of DUEL_SIDES) {
       const spec = seats[s].spec;
       console.log(`  ${s}: ${spec.kind === "ai" ? `ai:${spec.strategy}:${spec.difficulty}` : seats[s].script ? "scripted" : srv.urls[s]}`);
     }
-    for (const s of SIDES) if (seats[s].spec.kind === "agent" && !seats[s].script) console.log(`  ${s} (MCP): ${srv.urls.mcp[s]}`);
+    for (const s of DUEL_SIDES) if (seats[s].spec.kind === "agent" && !seats[s].script) console.log(`  ${s} (MCP): ${srv.urls.mcp[s]}`);
     console.log(`  control: ${srv.urls.control}`);
   }
   const stop = async () => {
@@ -234,7 +235,7 @@ function stats() {
     console.log(`${basename(f)}: ${r.map} seed ${r.seed}: ${who(r, "blue")} [${r.openers.blue ?? "-"}] vs ${who(r, "red")} [${r.openers.red ?? "-"}]: ${verdict(r)}`);
     if (flag("detail")) detail(r);
     if (!r.end || r.end.reason === "aborted") continue;
-    for (const s of SIDES) {
+    for (const s of DUEL_SIDES) {
       const res = r.end.winner === null ? 2 : r.end.winner === s ? 0 : 1;
       for (const [m, k] of [[byPlayer, who(r, s)], [bySide, s], [byMap, `${r.map} ${s}`], [byOpener, r.openers[s] ?? "-"]] as const) {
         add(m, k, res);

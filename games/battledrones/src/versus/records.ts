@@ -55,8 +55,6 @@ import type { MatchSetup } from "../sim/setup";
 import type { Command, Faction, PerSide } from "../sim/types";
 import { isRoomCode } from "./net-transport";
 
-/** A world hash goes into the saved record every this many ticks (the arena's rate: the viewer checks them). */
-export const HASH_EVERY = 100;
 /** localStorage: the sound-duel record. */
 export const RECORD_KEY = "battledrones.soundduel";
 /**

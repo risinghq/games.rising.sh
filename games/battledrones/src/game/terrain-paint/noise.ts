@@ -37,11 +37,6 @@ export function vn(T: Float32Array, px: number, py: number): number {
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
 
-export const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
-export const smooth = (a: number, b: number, t: number) => {
-  const k = clamp01((t - a) / (b - a));
-  return k * k * (3 - 2 * k);
-};
 
 /** A tile-centred field, bilinear at tile point (u, v). */
 export function sample(f: Float32Array, S: number, u: number, v: number): number {

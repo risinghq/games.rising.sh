@@ -15,7 +15,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Arena } from "../../src/arena/match";
-import { SIDES } from "../../src/arena/match";
+import { DUEL_SIDES } from "../../src/sim/sides";
 import { playScripted, type Script } from "../../src/arena/scripted";
 import type { Faction } from "../../src/sim/types";
 
@@ -91,7 +91,7 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
   const log = opts.log ?? (() => {});
   const seatTokens: Record<Faction, string> = { blue: token(), red: token() };
   const controlToken = token();
-  const bySeatToken = new Map<string, Faction>(SIDES.map((s) => [seatTokens[s], s]));
+  const bySeatToken = new Map<string, Faction>(DUEL_SIDES.map((s) => [seatTokens[s], s]));
   let waiters: (() => void)[] = [];
   let finish!: () => void;
   const done = new Promise<void>((ok) => (finish = ok));
@@ -113,7 +113,7 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
   const pump = () => {
     let moved = false;
     for (;;) {
-      for (const side of SIDES) {
+      for (const side of DUEL_SIDES) {
         const script = opts.scripted?.[side];
         if (script && arena.turnOpen(side)) playScripted(arena, side, script);
       }
@@ -136,7 +136,7 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
     timer = setTimeout(() => {
       if (arena.round !== round || arena.over) return;
       log(`round ${round}: turn timeout, ending open turns`);
-      for (const s of SIDES) if (arena.turnOpen(s)) arena.endRound(s, undefined, undefined, "timeout");
+      for (const s of DUEL_SIDES) if (arena.turnOpen(s)) arena.endRound(s, undefined, undefined, "timeout");
       pump();
     }, opts.turnTimeout * 1000);
   };
