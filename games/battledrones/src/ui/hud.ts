@@ -1,29 +1,25 @@
-import { BUILDINGS, ECONOMY, GOLIATH, TICK_RATE, UNITS } from "../sim/balance";
-import { anchorBlocker, modeProgress } from "../sim/goliath";
-import { isTransport, squadAlive, squadSize } from "../sim/infantry";
-import { liftedBy } from "../sim/lift";
-import { goliathBase } from "../sim/rules";
-import type { BuildingKind, Faction, PerSide, QueueItem, Unit, UnitKind, World } from "../sim/types";
-import { hasBuilding } from "../sim/world";
+import { BUILDINGS, ECONOMY } from "../sim/balance";
+import { isTransport } from "../sim/infantry";
+import type { BuildingKind, Faction, PerSide, UnitKind, World } from "../sim/types";
 import { sfx } from "../game/audio";
 import type { Controller } from "../game/controller";
-import { PLAYER, isProducer, isRooted } from "../game/controller";
+import { PLAYER, isRooted } from "../game/controller";
 import { createBanners } from "./banners";
 import { createToasts } from "./toasts";
 import { createTutorial } from "./tutorial";
 import { createPauseMenu } from "./pause-menu";
 import { createInfoCard } from "./info-card";
 import { createBuildBar } from "./build-bar";
-import { GOLIATH_STRIP, goliathMode, weaponState } from "./goliath-state";
+import { createChips, type Chip } from "./chips";
+import { createSelectionPanel } from "./selection-panel";
 import { createSurvivalHud } from "./survival";
 import { createMinimap } from "./minimap";
 import { createEndScreen } from "./end-screen";
-import { NAMED_RANK, heroLine, killsLabel, stars } from "../game/heroes";
 import { createOpsHud } from "./ops";
 import { mountHudLayout } from "./layout";
 import { HINTS, type HintOffer } from "../game/hints";
 import { fullscreen } from "./fullscreen";
-import { SIDE_NAME, iconUrl } from "../game/side-style";
+import { SIDE_NAME } from "../game/side-style";
 import { sidesOf } from "../sim/sides";
 
 export interface HudApi {
@@ -129,9 +125,6 @@ export interface Hud {
   destroy(): void;
 }
 
-/** A portrait in a side's paint (ours unless told otherwise): red's units and buildings show red, whoever is looking. */
-const icon = (kind: string, f: Faction = PLAYER) => iconUrl(kind, f);
-
 export function createHud(api: HudApi): Hud {
   const root = document.getElementById("hud")!;
   root.innerHTML = `
@@ -215,250 +208,8 @@ export function createHud(api: HudApi): Hud {
   const ops = w.ops ? createOpsHud($("#opspill"), root, w, { rematch: relaunch }) : null;
 
   const buildBar = createBuildBar({ api, world: w, tabsEl, gridEl, toast, infoCard });
-
-  // --------------------------------------------------------------- chips ---
-  type Chip = { id: string; label: string; cls?: string; on: () => void; active?: boolean };
-  let lastChipKey = "";
-  let lastChipShape = "";
-  /** The class each chip was last given (so a refused tap's "nope" shake survives a label tick). */
-  let chipCls: string[] = [];
-  const chipClass = (c: Chip) => `chip ${c.cls ?? ""} ${c.active ? "active" : ""}`;
-  /** The chips as last rendered: a tap runs the current chip's action (one updated in place may now do something else). */
-  let chipList: Chip[] = [];
-  function renderChips(list: Chip[]): void {
-    chipList = list;
-    const key = list.map((c) => c.id + (c.active ? "*" : "") + (c.cls ?? "") + c.label).join("|");
-    if (key === lastChipKey) return;
-    lastChipKey = key;
-    // same chips, only a label or style ticked (the call-wave bonus, ✓ Place
-    // turning ⚠ Blocked): update in place so a tap in progress isn't lost to a rebuilt button
-    const shape = list.map((c) => c.id + (c.active ? "*" : "")).join("|");
-    if (shape === lastChipShape && chipsEl.children.length === list.length) {
-      list.forEach((c, i) => {
-        const el = chipsEl.children[i] as HTMLElement;
-        if (el.textContent !== c.label) el.textContent = c.label;
-        const cls = chipClass(c);
-        if (chipCls[i] !== cls) el.className = chipCls[i] = cls;
-      });
-      return;
-    }
-    lastChipShape = shape;
-    chipCls = list.map(chipClass);
-    chipsEl.innerHTML = "";
-    list.forEach((c, i) => {
-      const b = document.createElement("button");
-      b.className = chipClass(c);
-      b.dataset.id = c.id;
-      b.textContent = c.label;
-      b.addEventListener("click", () => {
-        sfx.play("click", 0.5);
-        chipList[i]?.on();
-      });
-      chipsEl.appendChild(b);
-    });
-  }
-
-  /** Shake chip `id` with a buzz: that tap was refused. */
-  function nope(id: string): void {
-    sfx.play("deny", 0.6);
-    const el = chipsEl.querySelector<HTMLElement>(`.chip[data-id="${id}"]`);
-    if (!el) return;
-    el.classList.remove("nope");
-    void el.offsetWidth;
-    el.classList.add("nope");
-  }
-
-  /**
-   * The selected Goliaths' chip, one id through every state so it updates in
-   * place: ⚓ Anchor (or ⚠ why it can't here, which says so and shakes), ⇡ Pack
-   * up once anchored, and a progress readout while digging in or packing up
-   * (the G key does the same). On a narrow phone the progress is short ("⚓
-   * 40%": the panel above says it in full) and a reason wraps onto two lines,
-   * so the row stays one row. Null with no Goliath on the ground selected.
-   */
-  function goliathChip(gs: Unit[], narrow: boolean): Chip | null {
-    if (gs.length === 0) return null;
-    const ctrl = api.ctrl;
-    const walking = gs.filter((g) => g.goliath!.mode === "walking");
-    if (walking.length > 0) {
-      // (any one that can dig in makes it ⚓ Anchor: those that can, do)
-      const why = walking.every((g) => anchorBlocker(w, g)) ? anchorBlocker(w, walking[0]!) : null;
-      if (why)
-        return { id: "anchor", label: `⚠ ${why}`, cls: "anchor bad", on: () => (ctrl.toggleAnchor(), nope("anchor")) };
-      return { id: "anchor", label: "⚓ Anchor", cls: "anchor go", on: () => ctrl.toggleAnchor() };
-    }
-    if (gs.some((g) => g.goliath!.mode === "anchored"))
-      return { id: "anchor", label: "⇡ Pack up", cls: "anchor", on: () => ctrl.toggleAnchor() };
-    // digging in or packing up: progress only (the one furthest from done)
-    const slow = gs.reduce((a, b) => (modeProgress(b) < modeProgress(a) ? b : a));
-    const short = `${slow.goliath!.mode === "packing" ? "⇡" : "⚓"} ${Math.floor(modeProgress(slow) * 20) * 5}%`;
-    return { id: "anchor", label: narrow ? short : goliathMode(slow), cls: "info", on: () => {} };
-  }
-
-  // ------------------------------------------------------ selection panel ---
-  let lastSelKey = "";
-  /**
-   * What ticks between rebuilds, updated in place: a building's or a
-   * Goliath's HP, its head queue item's progress bar, a Goliath digging in
-   * or packing up.
-   */
-  let selHpEl: HTMLElement | null = null;
-  let selHeadEl: HTMLElement | null = null;
-  let selModeEl: HTMLElement | null = null;
-  type Live = { hp: string; head: string; mode?: string };
-
-  /** A producer's queue as cancel buttons (`p`: the building's or anchored Goliath's id, on side `f`). */
-  const queueHtml = (p: number, q: readonly QueueItem[], f: Faction) =>
-    `<div class="queue">${q
-      .map((it) => `<button class="qi" data-p="${p}" data-kind="${it.kind}"><img src="${icon(it.kind, f)}" alt=""/><span class="qp" style="height:0%"></span></button>`)
-      .join("")}</div>`;
-  /** How far the head of a queue is (a CSS height). */
-  const headShare = (q: readonly QueueItem[]) => {
-    const head = q[0];
-    return `${Math.round((head ? 1 - head.remaining / (UNITS[head.kind].buildTime * TICK_RATE) : 0) * 100)}%`;
-  };
-
-  /**
-   * One Goliath's panel: its mode (and progress), its weapon systems (firing,
-   * held on a lift, rebooting or offline), HP and, ours and anchored, its
-   * training queue with cancel buttons. Rebuilt only when that structure
-   * changes (HP and progress tick in place), so a tap on the queue isn't lost.
-   * The enemy's, or any to a spectator: information only.
-   */
-  function goliathPanel(u: Unit): { key: string; html: string; live: Live } {
-    const g = u.goliath!;
-    const st = UNITS[u.kind];
-    const own = u.faction === PLAYER && !api.ctrl.spectator;
-    const states = GOLIATH_STRIP.map(({ k }) => weaponState(u, k));
-    const mode = g.lift ? g.lift.phase : g.mode;
-    const key = `g${u.id}:${mode}:${states.join(",")}:${g.queue.map((q) => q.kind).join(",")}:${u.rank}:${u.kills}:${own}`;
-    const title = `${st.name}${u.rank ? ` <span class="rank">${stars(u.rank)}</span>` : ""}${u.kills ? ` · ${killsLabel(u.kills)}` : ""}`;
-    const said = { on: "firing", held: "held on the lift", boot: "rebooting", off: "offline" };
-    const strip = GOLIATH_STRIP.map(
-      ({ k, short }, i) => `<span class="gw ${states[i]}" title="${GOLIATH.weapons[k].name}: ${said[states[i]!]}">${short}</span>`
-    ).join("");
-    // ours, anchored: it trains squads, and under Nomads or Goliath Armada Harvesters too (a queue that
-    // stopped when it packed up stays cancellable)
-    const train = !own
-      ? ""
-      : g.queue.length > 0
-        ? queueHtml(u.id, g.queue, u.faction)
-        : g.mode === "anchored" && !g.lift
-          ? `<span class="hint">${goliathBase(w) ? "Trains Harvesters and squads" : "Trains squads"} · tap the map to rally</span>`
-          : "";
-    const live: Live = { hp: `${Math.ceil(u.hp)} / ${st.hp}`, head: headShare(g.queue), mode: goliathMode(u) };
-    // (short landscape screens put the name and the HP line side by side: style.css)
-    const html = `<img class="pi" src="${icon(u.kind, u.faction)}" alt=""/><div class="pt"><div class="ghead"><b>${title}</b>
-      <span class="gline"><span class="hp">${live.hp}</span><span class="gmode">${live.mode}</span></span></div>
-      <span class="gweap">${strip}</span>${train}</div>`;
-    return { key, html, live };
-  }
-
-  function renderSelection(): void {
-    const ctrl = api.ctrl;
-    let html = "";
-    let key = "";
-    let live: Live | null = null;
-    if (ctrl.selectedBuilding !== null) {
-      const b = w.buildings.get(ctrl.selectedBuilding);
-      if (b) {
-        const st = BUILDINGS[b.kind];
-        // rebuilt only when the queue itself changes: HP and progress tick in
-        // place below, so a tap on a queue button (cancel) isn't lost to a rebuild
-        key = `b${b.id}:${b.queue.map((x) => x.kind).join(",")}`;
-        live = { hp: `${Math.ceil(b.hp)} / ${st.hp}`, head: headShare(b.queue) };
-        // producers say how to set a rally point here (it used to be a chip; the row needs the room);
-        // an outpost (built in a Goliath's ring) that it doesn't count as base
-        const rally = isProducer(b.kind);
-        const note = b.outpost
-          ? "Outpost: doesn't extend build range"
-          : rally && !ctrl.spectator ? "Tap the map to set a rally point" : st.role;
-        html = `<img class="pi" src="${icon(b.kind, b.faction)}" alt=""/><div class="pt"><b>${st.name}${b.outpost ? ' <span class="outpost">· Outpost</span>' : ""}</b>
-          <span class="hp">${Math.ceil(b.hp)} / ${st.hp}</span>
-          ${b.queue.length ? queueHtml(b.id, b.queue, b.faction) : `<span class="hint">${note}</span>`}</div>`;
-      }
-    } else if (ctrl.selectedUnits.size > 0) {
-      const counts = new Map<UnitKind, number>();
-      /** Squads riding in the selected Condors, by kind. */
-      const aboard = new Map<UnitKind, number>();
-      /** Whose they are (a selection is one side's). */
-      let side: Faction = PLAYER;
-      for (const id of ctrl.selectedUnits) {
-        const u = w.units.get(id);
-        if (!u) continue;
-        side = u.faction;
-        counts.set(u.kind, (counts.get(u.kind) ?? 0) + 1);
-        for (const p of u.passengers ?? []) aboard.set(p.kind, (aboard.get(p.kind) ?? 0) + 1);
-      }
-      key = `u:${side}:${[...counts].map(([k, n]) => k + n).join(",")}|${[...aboard].map(([k, n]) => k + n).join(",")}`;
-      if (ctrl.selectedUnits.size === 1) {
-        const u = w.units.get([...ctrl.selectedUnits][0]!);
-        if (u?.goliath) ({ key, html, live } = goliathPanel(u));
-        else if (u) {
-          // a Condor on a lift shows the Goliath it carries
-          const lifting = liftedBy(w, u);
-          key += `:${Math.round(u.hp)}:${u.rank}:${u.kills}:${(u.passengers ?? []).map((p) => `${p.id}/${squadAlive(p)}`).join(",")}:${lifting?.goliath!.lift!.phase ?? ""}`;
-          const st = UNITS[u.kind];
-          // veterans earn a callsign: "★★ Viper · Lancer · 9 kills"
-          const title =
-            u.rank >= NAMED_RANK
-              ? heroLine(w, u).replace(/^(★+)/, '<span class="rank">$1</span>')
-              : `${st.name}${u.rank ? ` <span class="rank">${stars(u.rank)}</span>` : ""}${u.kills ? ` · ${killsLabel(u.kills)}` : ""}`;
-          // a squad counts its robots still standing ("4/5 robots")
-          const n = squadSize(u.kind);
-          const robots = n > 1 ? `<span class="robots"> · ${squadAlive(u)}/${n} robots</span>` : "";
-          // a Condor shows who is aboard, seat by seat, instead of its role line (or the Goliath it lifts)
-          const transport = isTransport(u.kind);
-          const empty =
-            hasBuilding(w, PLAYER, "gantry") || [...w.units.values()].some((o) => o.goliath && o.faction === PLAYER)
-              ? `<span class="hint">Empty: tap a squad to load it</span><span class="hint">Select two and tap a Goliath to lift it</span>`
-              : `<span class="hint">Empty: tap a squad to load it</span>`;
-          const how = u.faction === PLAYER && !ctrl.spectator;
-          const hint = lifting
-            ? lifting.goliath!.lift!.phase === "hooking"
-              ? `<span class="hint">Hooking onto a Goliath</span>`
-              : `<span class="hint">Carrying a Goliath</span>${how ? `<span class="hint">Long-press the map to set it down</span>` : ""}`
-            : transport
-              ? (u.passengers?.length ?? 0) > 0 || ctrl.spectator ? "" : empty
-              : `<span class="hint">${st.role}</span>`;
-          const hold = lifting
-            ? `<div class="cargo"><span class="seat lift" title="Goliath"><img src="${icon("goliath", u.faction)}" alt=""/></span></div>`
-            : transport ? cargoHtml(u) : "";
-          html = `<img class="pi" src="${icon(u.kind, u.faction)}" alt=""/><div class="pt"><b class="${u.rank >= NAMED_RANK ? "hero" : ""}">${title}</b>
-            <span class="hp">${Math.ceil(u.hp)} / ${st.hp}${robots}</span>${hint}</div>${hold}`;
-        }
-      } else {
-        html = `<div class="group">${[...counts]
-          .map(([k, n]) => `<span class="gi"><img src="${icon(k, side)}" alt=""/><b>${n}</b></span>`)
-          .join("")}${[...aboard]
-          .map(([k, n]) => `<span class="gi aboard" title="Aboard a Condor"><img src="${icon(k, side)}" alt=""/><b>${n}</b></span>`)
-          .join("")}</div>`;
-      }
-    }
-    if (key !== lastSelKey) {
-      lastSelKey = key;
-      selEl.hidden = html === "";
-      selEl.innerHTML = html;
-      selHpEl = live ? selEl.querySelector<HTMLElement>(".hp") : null;
-      selHeadEl = live ? selEl.querySelector<HTMLElement>(".qi .qp") : null;
-      selModeEl = live?.mode !== undefined ? selEl.querySelector<HTMLElement>(".gmode") : null;
-      // (each button names its producer: a building, or an anchored Goliath)
-      selEl.querySelectorAll<HTMLButtonElement>(".qi").forEach((el) =>
-        el.addEventListener("click", () => {
-          if (ctrl.spectator) return;
-          ctrl.enqueue({
-            type: "cancelProduce", faction: PLAYER, buildingId: Number(el.dataset.p), unit: el.dataset.kind as UnitKind
-          });
-          sfx.play("sell", 0.5);
-        })
-      );
-    }
-    if (live) {
-      if (selHpEl && selHpEl.textContent !== live.hp) selHpEl.textContent = live.hp;
-      if (selHeadEl && selHeadEl.style.height !== live.head) selHeadEl.style.height = live.head;
-      if (selModeEl && live.mode !== undefined && selModeEl.textContent !== live.mode) selModeEl.textContent = live.mode;
-    }
-  }
+  const chipRow = createChips(chipsEl, api, w);
+  const selection = createSelectionPanel(selEl, api, w);
   shield(selEl);
 
   // --------------------------------------------------------- top buttons ---
@@ -582,7 +333,7 @@ export function createHud(api: HudApi): Hud {
       const aboard = ctrl.aboardSelected();
       const lifts = ctrl.liftsSelected();
       const setDown = lifts.some((g) => g.goliath!.lift!.phase === "carrying");
-      const anchor = goliathChip(ctrl.goliathsSelected(), narrow);
+      const anchor = chipRow.goliathChip(ctrl.goliathsSelected(), narrow);
       const unload = aboard > 0 || setDown;
       chips.push({ id: "stop", label: narrow && (unload || anchor) ? "■" : "■ Stop", on: () => ctrl.stopSelected() });
       if (unload)
@@ -624,8 +375,8 @@ export function createHud(api: HudApi): Hud {
         chips.push({ id: "idle", label: `💤 Idle ${idle.length}`, cls: "idle", on: () => ctrl.selectUnits(ctrl.idleArmy()) });
       if (call) chips.push(call);
     }
-    renderChips(chips);
-    renderSelection();
+    chipRow.render(chips);
+    selection.render();
     buildBar.update(view);
     minimap.update(performance.now());
   }
@@ -689,13 +440,4 @@ export function createHud(api: HudApi): Hud {
       root.innerHTML = "";
     }
   };
-}
-
-/** A Condor's seats for the selection panel: a portrait (and robots standing) per squad aboard, dashed empty seats. */
-function cargoHtml(c: Unit): string {
-  const seats = (c.passengers ?? []).map(
-    (p) => `<span class="seat" title="${UNITS[p.kind].name}"><img src="${icon(p.kind, c.faction)}" alt=""/><b>${squadAlive(p)}</b></span>`
-  );
-  for (let i = seats.length; i < (UNITS[c.kind].capacity ?? 0); i++) seats.push(`<span class="seat empty"></span>`);
-  return `<div class="cargo">${seats.join("")}</div>`;
 }
