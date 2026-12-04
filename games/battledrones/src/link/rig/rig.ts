@@ -147,13 +147,15 @@
 import type { ModemConfig } from "../modem/core";
 import { MIN_RATE, rateProblem } from "../modem/params";
 import type { BandPlan } from "../transport";
+import { higherRate, makeContext, settleResume, wakeUp } from "./audio-context";
 import { DeviceWatch } from "./device-watch";
 import { browserEnvLazy, type RigEnv, type RigOptions, type RigTransport } from "./env";
-import { RIG_MESSAGES, RigError, asRigError, micError, type LostReason, type MicMode, type RigState } from "./errors";
+import { RIG_MESSAGES, RigError, asRigError, type LostReason, type MicMode, type RigState } from "./errors";
 import { Capture } from "./capture";
 import { LossWatch } from "./loss-watch";
-import { closeContext, micConstraints, micRate } from "./mic";
-import { RECONNECT_WAIT_MS, RESUME_WAIT_MS, SWITCH_WAIT_MS, TICK_MS } from "./timing";
+import { closeContext, micRate, micRateProblem } from "./mic";
+import { MicSession, stopStream } from "./mic-session";
+import { RECONNECT_WAIT_MS, SWITCH_WAIT_MS, TICK_MS } from "./timing";
 import { RigLink, type LinkConfig } from "./rig-link";
 import { WakeLock } from "./wake-lock";
 
@@ -166,13 +168,12 @@ export class Rig {
   private context: AudioContext | null = null;
   private mode: MicMode;
   private st: RigState = "opening";
-  private stream: MediaStream | null = null;
-  private track: MediaStreamTrack | null = null;
-  private source: MediaStreamAudioSourceNode | null = null;
   private link: RigLink | null = null;
-  private mic: Promise<void>;
+  /** Settles once the first microphone is in the rig (rejects with the RigError that stopped the open). */
+  private micOpen: Promise<void>;
   private readonly wake: WakeLock;
   private readonly devices: DeviceWatch;
+  private readonly mics: MicSession;
   private readonly loss = new LossWatch();
   private readonly capture = new Capture();
   private fails = 0;
@@ -200,40 +201,41 @@ export class Rig {
     this.mode = opts.micMode;
     this.wake = new WakeLock(env, () => this.st !== "closed" && this.st !== "failed");
     this.devices = new DeviceWatch(env, () => this.shut(), () => this.check());
+    this.mics = new MicSession(env, this.devices, this.onTrackEvent);
     // the gesture's part, in the gesture: context, session, resume, a silent sample, wake lock, microphone
     // (the context before the session: see "The rate" above)
     let problem: RigError | null = null;
-    this.context = this.makeContext();
+    this.context = makeContext(env);
     const session = env.navigator.audioSession;
     if (session) session.type = "play-and-record";
     if (!this.context) problem = new RigError("no-audio");
     else if (!this.context.audioWorklet) problem = new RigError("no-worklet");
     if (this.context) {
-      this.wakeUp(this.context);
+      wakeUp(this.context);
       // its state from the start: "tap-to-start" moves on by itself when the context runs
       this.watchContext(null, this.context);
     }
     this.wake.request();
-    const req = problem ? null : this.requestMic(this.mode);
+    const req = problem ? null : this.mics.request(this.mode);
     env.document?.addEventListener("visibilitychange", this.onVisibility);
     this.devices.listen();
-    this.mic = problem
+    this.micOpen = problem
       ? Promise.reject(problem)
       : req!.then(async (s) => {
           if (this.st === "closed") {
-            for (const t of s.getTracks()) t.stop();
+            stopStream(s);
             throw new RigError("no-audio", "The rig was closed");
           }
           s = await this.settleRate(s);
           if (this.shut()) {
-            for (const t of s.getTracks()) t.stop();
+            stopStream(s);
             throw new RigError("no-audio", "The rig was closed");
           }
           this.useStream(s);
         });
-    this.ready = this.mic.then(
+    this.ready = this.micOpen.then(
       async () => {
-        const running = await this.settleResume(this.ctx);
+        const running = await settleResume(env, this.ctx);
         if (this.shut()) return "tap-to-start";
         this.setRunning(running);
         this.tick = env.setInterval(() => this.check(), TICK_MS);
@@ -246,7 +248,7 @@ export class Rig {
       }
     );
     // nobody may be listening yet: the rejections reach whoever awaits these
-    this.mic.catch(() => undefined);
+    this.micOpen.catch(() => undefined);
     this.ready.catch(() => undefined);
   }
 
@@ -300,11 +302,11 @@ export class Rig {
    * (the worklet failed to load), "no-worklet", or the microphone's.
    */
   async createLink(cfg: LinkConfig): Promise<RigLink> {
-    await this.mic;
+    await this.micOpen;
     if (this.shut()) throw new RigError("no-audio", "The rig was closed");
     const ctx = this.ctx;
     const full: ModemConfig = { ...cfg, sampleRate: ctx.sampleRate };
-    const problem = rateProblem(ctx.sampleRate, full.plan) ?? this.micRateProblem(full.plan);
+    const problem = rateProblem(ctx.sampleRate, full.plan) ?? micRateProblem(full.plan, this.mics.stream);
     if (problem) throw new RigError("rate", problem);
     if (!ctx.audioWorklet) throw new RigError("no-worklet");
     try {
@@ -319,7 +321,7 @@ export class Rig {
     const link = new RigLink(t, full);
     link.onClose = () => {
       if (this.link === link) {
-        this.source?.disconnect();
+        this.mics.disconnect();
         this.capture.ended();
         this.modemStopped = false;
       }
@@ -346,7 +348,7 @@ export class Rig {
   setMicMode(mode: MicMode): Promise<void> {
     const before = this.switching;
     const run = (async () => {
-      await this.mic;
+      await this.micOpen;
       // one at a time: two requests open together would decide Chrome's mode between them
       if (before) await before.catch(() => undefined);
       await this.switchMic(mode);
@@ -361,7 +363,7 @@ export class Rig {
 
   /** Milliseconds of gap-free capture into the live link so far (0: none). */
   captureOkMs(): number {
-    return this.capture.okMs(this.env.now(), this.link, this.context, this.track);
+    return this.capture.okMs(this.env.now(), this.link, this.context, this.mics.track);
   }
 
   /** Call `fn` when the link's audio is lost (once per loss). Returns the unsubscribe. */
@@ -388,15 +390,16 @@ export class Rig {
     const rebuild = ctx.state === "closed" || ctx.state === this.stuckIn || this.modemStopped;
     let fresh: AudioContext | null = null;
     if (rebuild) {
-      fresh = this.makeContext();
+      fresh = makeContext(this.env);
       if (fresh) ctx = fresh;
     }
     this.rebuilding = fresh;
-    this.wakeUp(ctx);
+    wakeUp(ctx);
     // (a kept microphone the live link can't use is asked for again: the route may have moved back)
+    const track = this.mics.track;
     const needMic =
-      !this.track || this.track.readyState !== "live" || this.track.muted || this.devices.changed || this.linkMicProblem(this.stream) !== null;
-    const req = needMic ? this.requestMic(this.mode) : null;
+      !track || track.readyState !== "live" || track.muted || this.devices.changed || this.linkMicProblem(this.mics.stream) !== null;
+    const req = needMic ? this.mics.request(this.mode) : null;
     this.wake.renew();
     const run = async (): Promise<boolean> => {
       let asked: MediaStream | null = null;
@@ -408,7 +411,7 @@ export class Rig {
         if (micProblem) throw new RigError("rate", micProblem);
         if (fresh) {
           // settleRate's second try: made in the tap, the context may hold the session's stale rate
-          const better = rateProblem(fresh.sampleRate, this.linkPlan()) ? this.higherRate(fresh) : null;
+          const better = rateProblem(fresh.sampleRate, this.linkPlan()) ? higherRate(this.env, fresh) : null;
           if (better) {
             closeContext(fresh);
             fresh = this.rebuilding = better;
@@ -416,7 +419,7 @@ export class Rig {
           await this.swapContext(fresh, asked);
           if (this.shut()) return false;
         } else if (asked) this.useStream(asked);
-        const running = await this.settleResume(this.ctx, RECONNECT_WAIT_MS);
+        const running = await settleResume(this.env, this.ctx, RECONNECT_WAIT_MS);
         if (this.shut()) return false;
         // (a modem still stopped: no context could be made for a new one, or the new one stopped already)
         if (!running || this.modemStopped) {
@@ -440,7 +443,7 @@ export class Rig {
         // what this tap made and the rig didn't take: the rebuilt context, the new microphone
         if (this.rebuilding === fresh) this.rebuilding = null;
         if (fresh && this.context !== fresh) closeContext(fresh);
-        if (asked && asked !== this.stream) for (const t of asked.getTracks()) t.stop();
+        if (asked && asked !== this.mics.stream) stopStream(asked);
         this.reconnecting = null;
       }
     };
@@ -462,15 +465,6 @@ export class Rig {
     return this.st === "closed";
   }
 
-  /** A new link context (null: none could be made). */
-  private makeContext(): AudioContext | null {
-    try {
-      return this.env.createContext();
-    } catch {
-      return null;
-    }
-  }
-
   /**
    * Once the microphone is in (the session is active, so its rate has been
    * read afresh): when the context's rate can't carry the high plan, make
@@ -483,59 +477,31 @@ export class Rig {
   private async settleRate(s: MediaStream): Promise<MediaStream> {
     const old = this.context;
     if (!old || old.sampleRate >= MIN_RATE.high) return s;
-    const fresh = this.higherRate(old);
+    const fresh = higherRate(this.env, old);
     if (!fresh) return s;
     this.context = fresh;
     this.watchContext(old, fresh);
     closeContext(old);
     if (micRate(s) === null || micRate(s)! >= MIN_RATE.high) return s;
     try {
-      const again = await this.requestMic(this.mode);
-      for (const t of s.getTracks()) t.stop();
+      const again = await this.mics.request(this.mode);
+      stopStream(s);
       return again;
     } catch {
       return s;
     }
   }
 
-  /**
-   * The microphone's own rate, when the browser reports one, can't carry
-   * `plan`: the hardware captures at it whatever the context's rate (a
-   * Bluetooth headset holds an iPhone at 16 kHz), so the friend's band
-   * never reaches the modem.
-   */
-  private micRateProblem(plan: BandPlan, s: MediaStream | null = this.stream): string | null {
-    const sr = s ? micRate(s) : null;
-    if (sr === null || sr >= MIN_RATE[plan]) return null;
-    return `This phone's microphone runs at ${sr} Hz, which the sound link can't use`;
-  }
-
   /** micRateProblem for the live link's plan (null when there is no live link). */
   private linkMicProblem(s: MediaStream | null): string | null {
     const link = this.link;
-    return link && !link.isClosed ? this.micRateProblem(link.config.plan, s) : null;
+    return link && !link.isClosed ? micRateProblem(link.config.plan, s) : null;
   }
 
   /** The plan a context must carry: the live link's, or the high one while there is none (as settleRate). */
   private linkPlan(): BandPlan {
     const link = this.link;
     return link && !link.isClosed ? link.config.plan : "high";
-  }
-
-  /**
-   * A context made now, woken, when its rate is higher than `ctx`'s (else
-   * null, and it is closed): once capture has activated the session, Safari
-   * reads the session's rate afresh for a new context, and a page that is
-   * capturing may start one without a tap.
-   */
-  private higherRate(ctx: AudioContext): AudioContext | null {
-    const again = this.makeContext();
-    if (again && again.sampleRate > ctx.sampleRate && again.audioWorklet) {
-      this.wakeUp(again);
-      return again;
-    }
-    if (again) closeContext(again);
-    return null;
   }
 
   /**
@@ -547,21 +513,21 @@ export class Rig {
    * microphone the watch reports the track ended once the switch is over.
    */
   private async switchMic(mode: MicMode): Promise<void> {
-    if (this.shut() || (mode === this.mode && this.track?.readyState === "live")) return;
+    if (this.shut() || (mode === this.mode && this.mics.track?.readyState === "live")) return;
     this.switchedAt = this.env.now();
     try {
-      for (const t of this.stream?.getTracks() ?? []) t.stop();
+      stopStream(this.mics.stream);
       let s: MediaStream;
       try {
         s = await this.requestUsableMic(mode);
       } catch (e) {
         const back = this.shut() ? null : await this.requestUsableMic(this.mode).catch(() => null);
         if (back && !this.shut()) this.useStream(back);
-        else if (back) for (const t of back.getTracks()) t.stop();
+        else stopStream(back);
         throw e;
       }
       if (this.shut()) {
-        for (const t of s.getTracks()) t.stop();
+        stopStream(s);
         return;
       }
       this.mode = mode;
@@ -573,80 +539,17 @@ export class Rig {
 
   /** The microphone in `mode`, when the live link's plan can use its rate (else a "rate" RigError, the stream stopped). */
   private async requestUsableMic(mode: MicMode): Promise<MediaStream> {
-    const s = await this.requestMic(mode);
+    const s = await this.mics.request(mode);
     const problem = this.linkMicProblem(s);
     if (!problem) return s;
-    for (const t of s.getTracks()) t.stop();
+    stopStream(s);
     throw new RigError("rate", problem);
-  }
-
-  /** resume() and a 1-sample silent buffer: what a gesture must do for sound to start on a phone. */
-  private wakeUp(ctx: AudioContext): void {
-    try {
-      void ctx.resume().catch(() => undefined);
-      const b = ctx.createBuffer(1, 1, ctx.sampleRate);
-      const s = ctx.createBufferSource();
-      s.buffer = b;
-      s.connect(ctx.destination);
-      s.start();
-    } catch {
-      /* a closed context: the caller sees its state */
-    }
-  }
-
-  /** Resume again and wait (at most `ms`) for it to take. */
-  private async settleResume(ctx: AudioContext, ms = RESUME_WAIT_MS): Promise<boolean> {
-    if (ctx.state === "running") return true;
-    let timer: unknown = null;
-    await Promise.race([
-      ctx.resume().then(
-        () => undefined,
-        () => undefined
-      ),
-      new Promise<void>((r) => (timer = this.env.setTimeout(r, ms)))
-    ]);
-    this.env.clearTimeout(timer);
-    return (ctx.state as string) === "running";
-  }
-
-  private requestMic(mode: MicMode): Promise<MediaStream> {
-    const md = this.env.navigator.mediaDevices;
-    if (!md?.getUserMedia) return Promise.reject(new RigError("no-mic"));
-    try {
-      return md.getUserMedia({ audio: micConstraints(mode), video: false }).then(
-        (s) => {
-          this.devices.micGranted();
-          return s;
-        },
-        (e: unknown) => {
-          throw micError(e);
-        }
-      );
-    } catch (e) {
-      return Promise.reject(micError(e));
-    }
   }
 
   /** Take a new stream: the source moves to it, the old tracks stop. */
   private useStream(s: MediaStream): void {
-    const old = this.stream;
-    const oldTrack = this.track;
-    if (oldTrack) {
-      oldTrack.removeEventListener("ended", this.onTrackEvent);
-      oldTrack.removeEventListener("mute", this.onTrackEvent);
-      oldTrack.removeEventListener("unmute", this.onTrackEvent);
-    }
-    this.source?.disconnect();
-    this.stream = s;
-    // a new stream is on the route as it is now
-    if (s !== old) this.devices.clear();
-    this.track = s.getAudioTracks()[0] ?? null;
-    this.track?.addEventListener("ended", this.onTrackEvent);
-    this.track?.addEventListener("mute", this.onTrackEvent);
-    this.track?.addEventListener("unmute", this.onTrackEvent);
-    this.source = this.ctx.createMediaStreamSource(s);
+    this.mics.take(s, this.ctx);
     this.connectSource();
-    if (old && old !== s) for (const t of old.getTracks()) t.stop();
   }
 
   /**
@@ -657,9 +560,8 @@ export class Rig {
    */
   private connectSource(): void {
     const link = this.link;
-    if (!this.source || !link || link.isClosed) return;
-    this.source.connect(link.node);
-    this.capture.connected(link, this.env.now());
+    if (!link || link.isClosed) return;
+    if (this.mics.connect(link.node)) this.capture.connected(link, this.env.now());
   }
 
   /**
@@ -685,8 +587,7 @@ export class Rig {
       if (!link.isClosed) t = this.env.createTransport(fresh, { ...link.config, sampleRate: fresh.sampleRate }, { clock: this.env.now, t0: link.t0 });
     }
     const old = this.context;
-    this.source?.disconnect();
-    this.source = null;
+    this.mics.dropSource();
     this.context = fresh;
     this.watchContext(old, fresh);
     if (link && t) {
@@ -694,7 +595,7 @@ export class Rig {
       this.capture.linkReplaced();
       this.modemStopped = false;
     }
-    const s = asked ?? this.stream;
+    const s = asked ?? this.mics.stream;
     if (s) this.useStream(s);
     if (old && old !== fresh) closeContext(old);
   }
@@ -735,7 +636,7 @@ export class Rig {
     const reason = this.loss.verdict({
       now,
       modemStopped: this.modemStopped,
-      track: this.track,
+      track: this.mics.track,
       contextRunning: running,
       devicesChanged: this.devices.changed
     });
@@ -752,7 +653,7 @@ export class Rig {
     if (this.env.document?.visibilityState !== "visible" || this.st === "closed") return;
     this.wake.renew();
     if (this.st !== "running") return;
-    const reason = this.loss.verdictOnVisible(this.track, this.context?.state === "running");
+    const reason = this.loss.verdictOnVisible(this.mics.track,this.context?.state === "running");
     if (reason) this.lose(reason);
   }
 
@@ -770,17 +671,9 @@ export class Rig {
     this.tick = null;
     env.document?.removeEventListener("visibilitychange", this.onVisibility);
     this.devices.stop();
-    if (this.track) {
-      this.track.removeEventListener("ended", this.onTrackEvent);
-      this.track.removeEventListener("mute", this.onTrackEvent);
-      this.track.removeEventListener("unmute", this.onTrackEvent);
-    }
-    for (const t of this.stream?.getTracks() ?? []) t.stop();
-    this.stream = null;
-    this.track = null;
+    this.mics.release();
     this.link?.close();
     this.link = null;
-    this.source = null;
     this.capture.ended();
     const ctx = this.context;
     if (ctx) {
