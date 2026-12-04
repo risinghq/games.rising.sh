@@ -10,7 +10,7 @@ import { DLG } from '../dialog/dialogue.js';
 import { startTalk } from '../dialog/conversation.js';
 import { SCENE } from '../dialog/scene.js';
 
-export const ui080touchdebug = {
+export const touchDebugUI = {
   // ---- touch, debug ------------------------------------------------------------------------------------------
   joyShow(x: number, y: number) { const j = $('joy'); j.style.left = x + 'px'; j.style.top = y + 'px'; j.classList.add('on'); (j.firstElementChild as HTMLElement).style.transform = ''; },
   joyMove(dx: number, dy: number) { const l = Math.hypot(dx, dy), m = Math.min(l, 40) / (l || 1); ($('joy').firstElementChild as HTMLElement).style.transform = `translate(${dx * m}px, ${dy * m}px)`; },

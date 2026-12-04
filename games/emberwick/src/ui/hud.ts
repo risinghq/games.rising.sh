@@ -5,7 +5,7 @@ import { G, q } from '../state.js';
 import { MAGIC, SPELLS, SPELL_ORDER } from '../magic/magic-types-config.js';
 import { QUESTS } from '../story/quests/catalogue.js';
 
-export const ui040hud = {
+export const hudUI = {
   // ---- spells -------------------------------------------------------------------------------------------
   buildSpellbar() {
     const wrap = $('spells'); wrap.innerHTML = '';

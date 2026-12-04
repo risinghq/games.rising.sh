@@ -10,7 +10,7 @@ import { frameUpdateBossBar, frameUpdateIdleChatter, frameUpdateMap, frameUpdate
 import { frameUpdateStats } from './stats.js';
 import { UI } from '../compose.js';
 
-export const ui090frame = {
+export const frameUI = {
   update(dt: number, _t: number) {
     frameUpdateClock();
     frameUpdatePartyPortraits();

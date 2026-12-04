@@ -3,7 +3,7 @@ import { UI } from './compose.js';
 import { RulesDialogChoice, RulesDialogueSpeaker } from '../dialog/types.js';
 import { DLG, pickChoice, speakerOf } from '../dialog/dialogue.js';
 
-export const ui020dialogue = {
+export const dialogueUI = {
   // ---- dialogue ---------------------------------------------------------------------------------------
   dlgLine(who: RulesDialogueSpeaker, text: string, o = {} as Record<string, unknown>) {
     const sp = speakerOf(who), d = $('dialog');

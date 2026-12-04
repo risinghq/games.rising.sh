@@ -48,7 +48,7 @@ function tuckHelpAfterDelay(): void {
   }, HELP_TUCK_DELAY_MS);
 }
 
-export const ui010Title = {
+export const titleUI = {
   status(message: string) {
     $("status").textContent = message;
   },

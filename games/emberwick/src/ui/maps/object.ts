@@ -1,4 +1,4 @@
-// ---- the maps and menu entry points, merged into UI by 110_compose.ts ------------------------------
+// ---- the maps and menu entry points, merged into UI by assemble.ts ------------------------------
 import { mapPaintSurface, mapPaintUnderground } from './base_maps.js';
 import { mapDrawMinimap } from './minimap.js';
 import { mapCanTravel, mapClickWayfire, mapDrawWorldMap, mapHoverWayfire, mapOpenWorldMap, mapPickWayfire, mapTravelSpots } from './world_map.js';
@@ -6,7 +6,7 @@ import { mapOpenMenu, mapOpenSaveCode, mapParseSaveCode, mapSaveCodeOf } from '.
 import { UI } from '../compose.js';
 
 
-export const ui060maps = {
+export const mapsUI = {
   buildMap() {
     UI.mapBase = mapPaintSurface();
     UI.mapUG = mapPaintUnderground();
