@@ -25,7 +25,8 @@
 // squad kind shows one of its robots, weapon up.
 import * as THREE from "three";
 import { Stage } from "../src/game/three/stage";
-import { buildingDef, crateDef, instance, pileDef, podDef, uplinkDef, unitDef, unitScale, chuteGeometry, modelMesh, rubbleGeometry, TRACK } from "../src/game/three/models";
+import { buildingDef, crateDef, instance, pileDef, podDef, uplinkDef, unitDef, unitScale, chuteGeometry, modelMesh, rubbleGeometry } from "../src/game/three/models";
+import { TRACK } from "../src/game/three/model-kit";
 import { GoliathRig, type GoliathPose } from "../src/game/three/goliath";
 import { J, baySeats, SquadRig, type BotKind } from "../src/game/three/infantry";
 import { setVariant } from "../src/game/three/materials";

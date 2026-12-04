@@ -345,3 +345,12 @@ export function discMat(color: number, opacity = 1): THREE.MeshBasicMaterial {
   m.map = discTexture();
   return m;
 }
+
+/** A mesh using the shared model material (swappable variants). */
+export function modelMesh(geo: THREE.BufferGeometry, shadows = true): THREE.Mesh {
+  const m = new THREE.Mesh(geo, modelMat("normal"));
+  m.userData.model = true;
+  m.castShadow = shadows;
+  m.receiveShadow = shadows;
+  return m;
+}

@@ -3,7 +3,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Faction } from "../../sim/types";
 import { ModelBuilder, type Vec3 } from "./builder";
 import { ik } from "./infantry";
-import { AMBER, BARREL, GM, GM_D, GM_L, HAZ, HAZ_D, TEAMS, TRACK, modelMesh } from "./models";
+import { modelMesh } from "./materials";
+import { AMBER, BARREL, GM, GM_D, GM_L, HAZ, HAZ_D, TEAMS, TRACK } from "./model-kit";
 
 /**
  * The Goliath: a giant two-legged walking mech in the vehicles' painted
