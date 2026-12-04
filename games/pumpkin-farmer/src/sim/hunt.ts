@@ -18,7 +18,8 @@ import { T } from './tuning.js';
 import { makeRng, next, gauss, type Rng } from './rng.js';
 import { clamp, lerp } from './util.js';
 
-export const CRAWL = 0, FLEE = 1, HID = 2, DEAD = 3;
+const CRAWL = 0;
+export const FLEE = 1, HID = 2, DEAD = 3;
 export type BugState = typeof CRAWL | typeof FLEE | typeof HID | typeof DEAD;
 const TH = () => T.hands;
 

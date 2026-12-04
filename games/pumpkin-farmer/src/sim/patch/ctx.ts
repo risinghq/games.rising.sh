@@ -4,7 +4,8 @@ import { dayOf } from '../calendar.js';
 import { hash32, own } from '../util.js';
 import type { State } from '../types.js';
 
-export const P = T.patch, VT = T.varieties, G = P.growth, CAT = T.events.cat;
+export const P = T.patch, G = P.growth, CAT = T.events.cat;
+const VT = T.varieties;
 export const TB = P.table, SH = P.shelf, FJ = P.fogJob, HV = P.hives;   // [B] the Table, the crates, the June fog job, honey
 const dCache = new Map<string, number>();
 export const D = (x: string|number) => { if (typeof x === 'number') return x; let d = dCache.get(x); if (d === undefined) dCache.set(x, (d = dayOf(x))); return d; };

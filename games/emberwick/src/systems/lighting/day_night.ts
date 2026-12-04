@@ -29,8 +29,8 @@ const DAY_START_HOUR = 5.6,
   EDITOR_HAZE_PUSH = 1.3,
   UNDERGROUND_VISIBLE_AT = 0.001;
 
-export const SUNDIR: THREE.Vector3 = new V3(),
-  INTERIOR_EX = { v: 0 };
+export const SUNDIR: THREE.Vector3 = new V3();
+const INTERIOR_EX = { v: 0 };
 
 // Angle along the sun's arc: 0 at sunrise, PI at sunset.
 function sunArc(h: number): number {

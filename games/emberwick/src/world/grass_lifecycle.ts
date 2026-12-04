@@ -5,7 +5,7 @@ import { HC } from '../core/terrain/height_cache.js';
 import { GeomGrassState } from './types.js';
 import { scene } from './scene.js';
 import { grassGeometry } from './grass_geometry.js';
-import { _bbx, setBbx } from './grass_rules.js';
+import { setBbx } from './grass_rules.js';
 import { flowerBlock, grassTile } from './grass_scatter.js';
 import { UG } from '../under/state.js';
 import { SURF } from '../systems/underground.js';

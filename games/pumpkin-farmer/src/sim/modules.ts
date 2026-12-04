@@ -24,4 +24,3 @@ import type { SimModule } from './types.js';
 export const NS = { weather, economy, patch, genetics, giant, season, weighoff, winter, firsts, mischief, pokes, crawl, story, events };
 export const MODULES: readonly SimModule[] = Object.values(NS).map((ns) => ns.default);
 for (const [id, ns] of Object.entries(NS)) if (ns.default.id !== id) throw new Error(`modules: ${id} exports id ${ns.default.id}`);
-export default MODULES;

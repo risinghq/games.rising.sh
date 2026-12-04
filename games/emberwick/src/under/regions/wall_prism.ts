@@ -9,9 +9,9 @@ import { RegionPoint } from '../../reg_a/vegetation-types.js';
 import { RegionUnderRegion, RegionUnderStyle, UGP } from '../state.js';
 import { ugFloorAt } from './shapes.js';
 
-export const UG_WALL_FOOT = 0.45,
-  UG_WALL_COLLIDER_FOOT = 0.5,
-  UG_WALL_MIN_HEIGHT = 0.05;
+export const UG_WALL_FOOT = 0.45;
+const UG_WALL_COLLIDER_FOOT = 0.5;
+export const UG_WALL_MIN_HEIGHT = 0.05;
 
 // A wall slab along a→b, `T` thick, going outwards from the inner face (normal nix, niz).
 // The bottom runs `UG_WALL_FOOT` below the lower end; ta and tb are the tops at a and b.

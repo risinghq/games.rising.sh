@@ -4,7 +4,6 @@ import { MODULES } from '../modules.js';
 import * as story from '../story.js';
 import { SAVE_VERSION } from '../save.js';
 import type { State } from '../types.js';
-import { dispatch } from './actions.js';
 import { clean, reseed } from './core.js';
 import { makeCtx } from './ctx.js';
 
@@ -30,5 +29,3 @@ export function createGame({ seed: seedIn = 1, species = 'possum', surname, farm
   for (const m of MODULES) m.init?.(s, ctx);
   return s;
 }
-// createGame + the new-farm flow's "start" in one go (tests, bots, ?new).
-export function startGame(opts?: NewGameOpts) { const s = createGame(opts); dispatch(s, { type: 'newgame/start' }); return s; }
