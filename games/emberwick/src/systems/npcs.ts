@@ -7,7 +7,7 @@ import { ANIMALS, CHARS } from '../chars/models/parts.js';
 import { Character } from '../chars/character.js';
 import { PARTY, player } from '../chars/population/placement.js';
 import { CUT } from './cutaway.js';
-import { TRAIL, trailAt } from './player.js';
+import { TRAIL, trailAt } from './trail.js';
 import { UI } from '../ui/compose.js';
 import { SCENE } from '../dialog/scene.js';
 import { isMoving } from '../dialog/movers.js';

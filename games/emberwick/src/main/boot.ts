@@ -41,8 +41,7 @@ import { initMagicWorld } from '../magic/magic-world.js';
 import { setupStory } from '../world/setup/setup_story.js';
 import { AREAS } from '../areas/runtime/area-registry/registry.js';
 import { BOOT_PIXEL_RATIO_CAP, MAX_DPR, nextFrame, resize } from './renderer.js';
-
-export let READY: boolean = false;
+import { markReady } from './ready.js';
 
 const BOOT_T0: number = performance.now();
 const btime = (label: string): void =>
@@ -177,6 +176,6 @@ export async function boot(): Promise<void> {
   btime("UI.buildMap");
   await bootStage("compiling shaders");
   await compileShaders();
-  READY = true;
+  markReady();
   UI.ready();
 }

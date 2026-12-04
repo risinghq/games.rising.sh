@@ -14,7 +14,6 @@ import { bUnion, boundsAround, boundsPts } from '../../catalogue/bounds.js';
 import { flushPlants } from '../../catalogue/plants.js';
 import { aprops } from '../../text/write.js';
 import { capture, errorMessage } from '../capture-lifecycle.js';
-import { AREAS } from './registry.js';
 
 const AREA_PICK_BOUNDS_PAD = 0.5,
   AREA_PATH_BOUNDS_PAD = 1,
@@ -69,7 +68,7 @@ export function runGroundPass(handle: EditorHandle) {
   const kind = AK[handle.obj.kind];
   handle.gcap = withSeededRandom(handle.fid + ":g", () =>
     capture(() => {
-      const resolved = AREAS.resolve(handle);
+      const resolved = resolveHandle(handle);
       if (kind.ground) kind.ground(handle, resolved);
       if (kind.clearGrass) {
         NO_GRASS.push({ x: resolved.x, z: resolved.z, r: kind.clearGrass });
@@ -117,7 +116,7 @@ function runBuildPass(handle: EditorHandle, batch: Batch): EditorResolved | unde
   let resolved: EditorResolved | undefined;
   withSeededRandom(handle.fid, () => {
     handle.cap = capture(() => {
-      resolved = AREAS.resolve(handle);
+      resolved = resolveHandle(handle);
       handle.o = resolved;
       beginAreaBuilder(batch);
       if (kind.build) kind.build(handle, resolved);
@@ -130,11 +129,11 @@ function runBuildPass(handle: EditorHandle, batch: Batch): EditorResolved | unde
 }
 
 // What the builders made becomes scene content: merged geometry, building pieces, live flames, instanced plants, folk.
-function attachBuiltContent(handle: EditorHandle, batch: Batch) {
+function attachBuiltContent(handle: EditorHandle, batch: Batch, material: THREE.Material) {
   const group = handle.group!,
     captured = handle.cap!;
   if (batch.count) {
-    const mesh = new THREE.Mesh(batch.toGeometry(), AREAS.mat!);
+    const mesh = new THREE.Mesh(batch.toGeometry(), material);
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
   }
@@ -169,15 +168,15 @@ function recordHandleBounds(handle: EditorHandle, resolved: EditorResolved) {
   handle.bb = bounds;
 }
 
-export function runFullBuild(handle: EditorHandle) {
+export function runFullBuild(handle: EditorHandle, root: THREE.Group, material: THREE.Material) {
   handle.group = new THREE.Group();
   handle.group.userData.h = handle;
-  AREAS.root!.add(handle.group);
+  root.add(handle.group);
   const batch = new Batch(),
     resolved = runBuildPass(handle, batch),
     captured = handle.cap!;
   handle.err = captured.err ? errorMessage(captured.err) : null;
   if (captured.err) console.error("area build", handle.obj.kind, captured.err);
-  attachBuiltContent(handle, batch);
+  attachBuiltContent(handle, batch, material);
   if (resolved) recordHandleBounds(handle, resolved);
 }

@@ -30,7 +30,7 @@ import { storyUpdate } from '../scenes/update.js';
 import { DARK } from '../finale/midnight-field/state.js';
 import { EDITOR } from '../editor/api.js';
 import { adaptResolution } from './renderer.js';
-import { READY } from './boot.js';
+import { READY } from './ready.js';
 
 const MAX_FRAME_SECONDS = 0.05;
 const MIN_FRAME_SECONDS = 0.0005;

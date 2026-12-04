@@ -55,8 +55,8 @@ export const AREAS: EditorAreaManager = {
   },
   save(now?: boolean) {
     if (this.saveT !== null) clearTimeout(this.saveT);
-    if (now) writeAreasNow();
-    else this.saveT = setTimeout(writeAreasNow, AREA_SAVE_DELAY_MS);
+    if (now) writeAreasNow(this);
+    else this.saveT = setTimeout(() => writeAreasNow(this), AREA_SAVE_DELAY_MS);
   },
   byId(id: string) {
     return this.list.find((area) => area.id === id);
@@ -157,7 +157,9 @@ export const AREAS: EditorAreaManager = {
   },
   resolve: resolveHandle,
   groundPass: runGroundPass,
-  buildPass: runFullBuild,
+  buildPass(handle: EditorHandle) {
+    runFullBuild(handle, this.root!, this.mat!);
+  },
   unbuild(handle: EditorHandle) {
     if (handle.cap) {
       release(handle.cap);

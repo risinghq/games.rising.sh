@@ -2,7 +2,7 @@ import { R } from '../core/shared.js';
 import { G, giveSpark, q, qSet } from '../state.js';
 import { say } from '../dialog/dialogue.js';
 import { EL, StoryCharacter, StoryConversationFactory, fireLit } from './types-and-helpers.js';
-import { giveHat } from './quests/items.js';
+import { giveHat } from '../world/collectibles.js';
 import { oneOf } from './conversation-primitives.js';
 import { elowenHint } from './character-conversation-logic.js';
 import { carryShow, placeToadHome } from '../world/carryables.js';

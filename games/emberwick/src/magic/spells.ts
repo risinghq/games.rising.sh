@@ -15,7 +15,7 @@ import { _lp } from './lantern.js';
 import { flash, ring } from './effects.js';
 import { breakIt, burnThorns, lightLamp, raiseStones } from './magic-world.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
-import { hurtEnemiesAround } from '../combat/enemy-core/enemy_lifecycle.js';
+import { hurtEnemiesAround } from '../combat/enemy-core/enemy_damage.js';
 import { AUDIO } from '../audio/audio.js';
 
 

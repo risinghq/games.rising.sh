@@ -7,10 +7,11 @@ import { scene } from './scene.js';
 import { UG } from '../under/state.js';
 import { CUT } from '../systems/cutaway.js';
 import { SPOTS } from '../systems/interaction.js';
-import { G } from '../state.js';
+import { UI } from '../ui/compose.js';
+import { G, saveGame } from '../state.js';
 import { AUDIO } from '../audio/audio.js';
 import { StoryID, StoryXYZ } from '../story/types-and-helpers.js';
-import { HATS, giveHat } from '../story/quests/items.js';
+import { HATS } from '../story/quests/items.js';
 import { HAT_OBJ, StoryHatOpts, hatMesh, storyMat } from './shared-types-helpers.js';
 
 export function toadGeo(): void {
@@ -35,6 +36,25 @@ export function addHat(id: StoryID, p: StoryXYZ | null | undefined, o: StoryHatO
 export function hideHat(id: StoryID): void {
   const h = HAT_OBJ[id]; if (!h) return;
   if (h.mesh.parent) h.mesh.parent.remove(h.mesh);
+}
+
+const HAT_FLAME_BONUS = 1;
+
+// Each hat is a one-time find that stretches the lantern's flame.
+export function giveHat(id: StoryID): void {
+  if (G.hats.includes(id)) return;
+  G.hats.push(id);
+  G.flameMax += HAT_FLAME_BONUS;
+  G.flame = Math.min(G.flameMax, G.flame + HAT_FLAME_BONUS);
+  const hat = HATS.find((candidate) => candidate.id === id);
+  if (!hat) return;
+  UI.toast(
+    `Orrin’s hat (${G.hats.length}/${HATS.length})`,
+    `${hat.name} — ${hat.note}. Your lantern holds a little more flame.`,
+    "spark",
+  );
+  hideHat(id);
+  saveGame();
 }
 export function updateHats(t: number): void {
   for (const id in HAT_OBJ) {

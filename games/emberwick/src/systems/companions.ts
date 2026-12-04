@@ -10,7 +10,8 @@ import { CUT } from './cutaway.js';
 import { ugSnap } from './underground.js';
 import { CAM } from './camera.js';
 import { INPUT } from './input/state.js';
-import { PV, TRAIL, trailAt, trailPush } from './player.js';
+import { PV } from './player.js';
+import { TRAIL, trailAt, trailPush } from './trail.js';
 
 export function teleportParty(x: number, z: number, face = PI, y: number | null = null) {
   player.x = x; player.z = z; player.y = y ?? groundAt(x, z, 60).h; player.vy = 0; player.smoothY = player.y; player.face = face;

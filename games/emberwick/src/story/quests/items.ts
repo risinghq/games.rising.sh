@@ -1,8 +1,5 @@
 // ---- spark names, hats and carried items ------------------------------------------------------------
-import { UI } from '../../ui/compose.js';
-import { G, saveGame } from '../../state.js';
-import { StoryID, StoryItem } from '../types-and-helpers.js';
-import { hideHat } from '../../world/collectibles.js';
+import { StoryItem } from '../types-and-helpers.js';
 
 
 export const SPARK_NAMES: Record<string, string> = {
@@ -46,21 +43,3 @@ export const ITEMS: Record<string, StoryItem> = {
   heart: { name: "The heart of the Wood", note: "it beats, very slowly, in your lantern" },
 };
 
-const HAT_FLAME_BONUS = 1;
-
-// Each hat is a one-time find that stretches the lantern's flame.
-export function giveHat(id: StoryID): void {
-  if (G.hats.includes(id)) return;
-  G.hats.push(id);
-  G.flameMax += HAT_FLAME_BONUS;
-  G.flame = Math.min(G.flameMax, G.flame + HAT_FLAME_BONUS);
-  const hat = HATS.find((candidate) => candidate.id === id);
-  if (!hat) return;
-  UI.toast(
-    `Orrin’s hat (${G.hats.length}/${HATS.length})`,
-    `${hat.name} — ${hat.note}. Your lantern holds a little more flame.`,
-    "spark",
-  );
-  hideHat(id);
-  saveGame();
-}
