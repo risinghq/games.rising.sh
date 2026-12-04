@@ -13,7 +13,7 @@ interface Shown {
   opts: EndOpts | undefined;
 }
 
-/** A GameScene as far as abort() goes: its gestures, Controller, power panel and HUD, recorded. */
+/** A GameScene as far as abort() goes: its camera, input, Controller, power panel and HUD, recorded. */
 function scene(): { s: GameScene; shown: Shown[] } {
   const shown: Shown[] = [];
   const s = Object.create(GameScene.prototype) as GameScene;
@@ -21,10 +21,10 @@ function scene(): { s: GameScene; shown: Shown[] } {
     aborted: null,
     ended: false,
     finale: null,
-    glide: null,
+    camera: { stopGlide: () => undefined },
     overlay: { boxRect: null },
     powerUi: null,
-    gest: { reset: () => undefined },
+    input: { reset: () => undefined },
     ctrl: { clearSelection: () => undefined, placing: null, locked: false },
     hud: { showEnd: (winner: unknown, opts?: EndOpts) => shown.push({ winner, opts }), notify: () => undefined }
   });
