@@ -2,7 +2,7 @@ import { MOODS } from "../data.js";
 import { Game, REDUCED, stage } from "./state.js";
 import { buildTreeObject, disposeObject } from "../geometry/tree.js";
 import { TU } from "../geometry/uniforms.js";
-import { makeDecor } from "../models.js";
+import { makeDecor } from "../decor/index.js";
 
 /* ---------------- trees in the scene ---------------- */
 export function removeTrees() {

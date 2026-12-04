@@ -5,7 +5,7 @@ import { pointers } from "./input.js";
 import { quizAnswer } from "./quiz.js";
 import { Game, REDUCED, el, persist, stage, view } from "./state.js";
 import { TU } from "../geometry/uniforms.js";
-import { updateDecor } from "../models.js";
+import { updateDecor } from "../decor/index.js";
 import { DEG, clamp, lerp } from "../util.js";
 
 /* ---------------- frame loop ---------------- */
