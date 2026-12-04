@@ -1,5 +1,5 @@
-import { BARREL, GM, GM_D, GM_L, HAZ, HAZ_D } from "../model-kit";
-import { type AddPart, lamp, pb, type Team } from "./kit";
+import { BARREL, GM, GM_D, GM_L, HAZ, HAZ_D, type Team } from "../model-kit";
+import { type AddPart, lamp, pb } from "./kit";
 import { GOLIATH_RIG, type GoliathJoint } from "./skeleton";
 
 const HALF = Math.PI / 2;

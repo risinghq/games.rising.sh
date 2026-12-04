@@ -4,7 +4,7 @@ export type BotKind = "trooper" | "rocket-squad" | "sniper";
 
 /** A robot's joints, one bone each, in this order. */
 export const J = { root: 0, hips: 1, torso: 2, head: 3, armL: 4, armR: 5, gun: 6, thighL: 7, shinL: 8, thighR: 9, shinR: 10 } as const;
-export const JOINTS = 11;
+export const INFANTRY_JOINTS = 11;
 
 /** An upper-body pose (radians; arms swing forward on +x and across the body toward the other arm on ±z). */
 interface Upper {

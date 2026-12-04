@@ -6,7 +6,7 @@ import { setVariant } from "../game/three/materials";
 import { Ease } from "../game/three/tween";
 import { BUILDINGS, TICK_RATE, UNITS } from "../sim/balance";
 import type { Building, BuildingKind, Faction } from "../sim/types";
-import { REST } from "./goliath";
+import { IDLE_POSE } from "./goliath";
 import type { Glows } from "./glows";
 import { shots, smooth, v3, type Model } from "./model";
 
@@ -142,7 +142,7 @@ export function building(kind: BuildingKind, f: Faction, glows: Glows): Model {
           const z = Math.min(2.9, Math.max(0, roll - 0.7) * UNITS.goliath.speed);
           g.rig.root.visible = true;
           g.rig.root.position.set(0, CRADLE_H * (1 - smooth((z - 1.1) / 0.5)), z);
-          g.rig.update({ ...REST, dt: dt * 1000, speed: walking ? UNITS.goliath.speed : 0 });
+          g.rig.update({ ...IDLE_POSE, dt: dt * 1000, speed: walking ? UNITS.goliath.speed : 0 });
         } else if (anim !== "Build Goliath") g.rig.root.visible = false;
         g.view.update(g.b as unknown as Building, dt * 1000, 0, true);
       }

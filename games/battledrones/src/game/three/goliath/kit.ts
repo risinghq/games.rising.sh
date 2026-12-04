@@ -1,10 +1,7 @@
 import type * as THREE from "three";
-import type { Faction } from "../../../sim/types";
 import { ModelBuilder, type Vec3 } from "../builder";
-import { AMBER, TEAMS } from "../model-kit";
+import { AMBER } from "../model-kit";
 import type { GoliathJoint, GoliathPart } from "./skeleton";
-
-export type Team = (typeof TEAMS)[Faction];
 
 export interface Part {
   joint: GoliathJoint;

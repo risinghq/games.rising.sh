@@ -6,7 +6,7 @@ import type { Glows } from "./glows";
 import { lerp } from "../ease";
 import { fwd, LASER_TINT, quat, shots, smooth, v3, type Model } from "./model";
 
-export const REST: GoliathPose = { dt: 0, speed: 0, lower: 0, spikes: 0, unfold: 0, yaw: 0, pitch: 0, droop: 0, pods: 0, eye: 1, hang: 0, crane: 0, look: 0 };
+export const IDLE_POSE: GoliathPose = { dt: 0, speed: 0, lower: 0, spikes: 0, unfold: 0, yaw: 0, pitch: 0, droop: 0, pods: 0, eye: 1, hang: 0, crane: 0, look: 0 };
 
 /** The Goliath: walking, anchoring, every weapon firing, knocked offline and rebooting, and in love. */
 export function goliath(f: Faction, glows: Glows): Model {
@@ -29,7 +29,7 @@ export function goliath(f: Faction, glows: Glows): Model {
     root: rig.root,
     anims: ["Walk", "Stand", "Anchor", "Fire", "Damaged", "Reboot", "Love"],
     step(anim, t, dt) {
-      const p: GoliathPose = { ...REST, dt: dt * 1000 };
+      const p: GoliathPose = { ...IDLE_POSE, dt: dt * 1000 };
       let speed = 0;
       if (anim === "Walk") speed = p.speed = UNITS.goliath.speed;
       if (anim === "Stand") p.look = Math.sin(t * 0.5) * 0.45;

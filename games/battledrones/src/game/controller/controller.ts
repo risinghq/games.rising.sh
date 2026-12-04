@@ -10,7 +10,7 @@ import { Squads } from "../squads";
 import { PLAYER, isArmyUnit, isRooted, inReachFromHere } from "./side";
 import { isProducer, type BuildView } from "./build-view";
 import { Airlift } from "./airlift";
-import { OrderQueue } from "./order-queue";
+import { PlayerOrders } from "./order-queue";
 import type { OrdersAhead } from "./orders-ahead";
 import type { TapHit } from "./hit-test";
 
@@ -56,7 +56,7 @@ export class Controller {
   /** No new orders (a sound duel's resign is on its way). */
   locked = false;
 
-  private readonly orders = new OrderQueue();
+  private readonly orders = new PlayerOrders();
   private readonly airlift = new Airlift(this);
 
   constructor(public world: World) {}

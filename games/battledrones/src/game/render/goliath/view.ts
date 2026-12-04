@@ -13,7 +13,7 @@ import type { P3 } from "../../three/view";
 import { LIFT_H, LiftCables } from "./cables";
 import type { GoliathHost } from "./host";
 import { LoveScript } from "./love";
-import { drawMarks, TEAM } from "./marks";
+import { drawMarks, MARK_COLOUR } from "./marks";
 import { angleDelta, clamp01, lerp, smoothstep } from "../../../ease";
 import { p3 } from "./motion";
 import { Topple } from "./topple";
@@ -210,8 +210,8 @@ export class GoliathView {
       if (ev.mode === "anchored") {
         // the build ring pulses out across the ground in team colour
         const R = GOLIATH.buildRing;
-        fx.ring(x, y, TEAM[this.faction], 0.6, R + 0.4, 900);
-        this.host.v.tweens.after(160, () => fx.ring(x, y, TEAM[this.faction], 0.4, R, 1100, 0.7));
+        fx.ring(x, y, MARK_COLOUR[this.faction], 0.6, R + 0.4, 900);
+        this.host.v.tweens.after(160, () => fx.ring(x, y, MARK_COLOUR[this.faction], 0.4, R, 1100, 0.7));
         this.ringFlash = 1;
       } else if (ev.mode === "packing") {
         // a blast of steam off its hydraulics, a clank as it unlocks

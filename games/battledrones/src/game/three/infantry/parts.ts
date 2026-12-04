@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Faction } from "../../../sim/types";
 import { ModelBuilder, type Vec3 } from "../builder";
 import { AMBER, BARREL, GM, GM_D, GM_L, TEAMS, WHITE } from "../model-kit";
-import { J, JOINTS, SPECS, type BotKind, type Spec } from "./spec";
+import { J, INFANTRY_JOINTS, SPECS, type BotKind, type Spec } from "./spec";
 
 type Team = (typeof TEAMS)[Faction];
 // --------------------------------------------------------------- parts ---
@@ -58,7 +58,7 @@ function arms(P: Parts, s: Spec, w: number): void {
 const PARTS: Record<BotKind, (t: Team) => Parts> = {
   trooper: (t) => {
     const s = SPECS.trooper;
-    const P: Parts = new Array(JOINTS).fill(null);
+    const P: Parts = new Array(INFANTRY_JOINTS).fill(null);
     let b = pb();
     b.block(0.084, 0.034, 0.05, [0, 0.004, 0.002], R_DARK, { bevel: 0.008 });
     b.box(0.062, 0.012, 0.054, [0, 0.02, 0.002], R_JOINT);
@@ -103,7 +103,7 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
 
   "rocket-squad": (t) => {
     const s = SPECS["rocket-squad"];
-    const P: Parts = new Array(JOINTS).fill(null);
+    const P: Parts = new Array(INFANTRY_JOINTS).fill(null);
     let b = pb();
     b.block(0.1, 0.038, 0.058, [0, 0.004, 0.002], R_DARK, { bevel: 0.009 });
     b.box(0.08, 0.014, 0.062, [0, 0.022, 0.002], R_JOINT);
@@ -147,7 +147,7 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
 
   sniper: (t) => {
     const s = SPECS.sniper;
-    const P: Parts = new Array(JOINTS).fill(null);
+    const P: Parts = new Array(INFANTRY_JOINTS).fill(null);
     let b = pb();
     b.block(0.07, 0.03, 0.044, [0, 0.004, 0.002], R_DARK, { bevel: 0.007 });
     P[J.hips] = b.build();
@@ -204,7 +204,7 @@ export function botParts(kind: BotKind, f: Faction): Parts {
   return p;
 }
 
-/** A squad's robots as one rigidly skinned geometry (bone = robot × JOINTS + joint), shared per kind and side. */
+/** A squad's robots as one rigidly skinned geometry (bone = robot × INFANTRY_JOINTS + joint), shared per kind and side. */
 const squadGeos = new Map<string, THREE.BufferGeometry>();
 export function squadGeo(kind: BotKind, f: Faction): THREE.BufferGeometry {
   const key = `${kind}/${f}`;
@@ -213,7 +213,7 @@ export function squadGeo(kind: BotKind, f: Faction): THREE.BufferGeometry {
   const parts = botParts(kind, f);
   const list: THREE.BufferGeometry[] = [];
   for (let i = 0; i < SPECS[kind].n; i++)
-    for (let j = 0; j < JOINTS; j++) {
+    for (let j = 0; j < INFANTRY_JOINTS; j++) {
       const p = parts[j];
       if (!p) continue;
       const g = p.clone();
@@ -221,7 +221,7 @@ export function squadGeo(kind: BotKind, f: Faction): THREE.BufferGeometry {
       const idx = new Uint16Array(n * 4);
       const wt = new Float32Array(n * 4);
       for (let v = 0; v < n; v++) {
-        idx[v * 4] = i * JOINTS + j;
+        idx[v * 4] = i * INFANTRY_JOINTS + j;
         wt[v * 4] = 1;
       }
       g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(idx, 4));

@@ -8,7 +8,7 @@ import { Ease } from "../../three/tween";
 import { announceDrop } from "./announcements";
 import { beamTexture, pillarGeo } from "./beam";
 import type { ObjectiveEnv } from "./env";
-import { FALL, FALL_H, GOLD, TEAM_CSS, TRACK, discGeo } from "./look";
+import { FALL, FALL_H, GOLD, TEAM_CSS, RING_DARK, discGeo } from "./look";
 
 interface CrateView {
   c: Crate;
@@ -303,7 +303,7 @@ export class CrateViews {
     v.glowMat.opacity = 0.32 + 0.25 * blink;
     v.glow.scale.setScalar(1.5 + 0.3 * blink);
     const rr = 0.78;
-    g.lineStyle(6, TRACK, 0.6, 0).strokeCircle(x, y, rr);
+    g.lineStyle(6, RING_DARK, 0.6, 0).strokeCircle(x, y, rr);
     g.lineStyle(3.5, hurry ? 0xff7a4a : GOLD, 0.95, 0).arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ttl);
     if (this.env.opts.visibleAt(x, y)) return;
     const d = this.env.px(x, y, 8 + 2 * blink);

@@ -2,7 +2,8 @@ import { atan2, cos, hypot, sin } from "../fmath";
 import { Terrain } from "../types";
 import { terrainAt } from "../world";
 import type { GrowContext } from "./context";
-import { C, G, OPEN, S, WET, tangent, type Pt } from "./geometry";
+import { C, G, OPEN, S, WET, tangent } from "./geometry";
+import type { Pt } from "../maps/def";
 import type { Water } from "./layout";
 import { numWord } from "./naming";
 

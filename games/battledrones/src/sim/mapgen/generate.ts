@@ -1,8 +1,9 @@
 import type { MapDef } from "../maps/def";
 import { hash32, saltOf } from "../rand";
 import type { Biome } from "../types";
-import { FLAVOURS } from "./flavour";
-import { stream, type Pt } from "./geometry";
+import { BIOME_FLAVOURS } from "./flavour";
+import { stream } from "./geometry";
+import type { Pt } from "../maps/def";
 import { grow, type Grown } from "./grow";
 import { RANDOM_MAP_SIZE, randomMapId, seedCode } from "./ids";
 import { LAYOUTS } from "./layout";
@@ -12,7 +13,7 @@ import { NOUNS, blurbOf } from "./naming";
 export function generate(biome: Biome, seed: number): MapDef {
   const top = stream(hash32(seed, saltOf("map")));
   const layout = LAYOUTS[Math.floor(top() * LAYOUTS.length)]!;
-  const fl = FLAVOURS[biome];
+  const fl = BIOME_FLAVOURS[biome];
   const name = `${fl.names[Math.floor(top() * fl.names.length)]} ${NOUNS[layout][Math.floor(top() * 4)]}`;
   const hq: Pt = [12 + Math.floor(top() * 7), 84 + Math.floor(top() * 7)];
   const def: MapDef = {

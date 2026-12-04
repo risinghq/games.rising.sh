@@ -3,7 +3,8 @@ import { Terrain } from "../types";
 import { terrainAt } from "../world";
 import type { GrowContext } from "./context";
 import type { Crossings } from "./crossings";
-import { OPEN, S, isGround, type Pt } from "./geometry";
+import { OPEN, S, isGround } from "./geometry";
+import type { Pt } from "../maps/def";
 import type { Reach } from "./reach";
 
 /** Roads from the HQ down the ground path to the two nearest bridgeheads. */

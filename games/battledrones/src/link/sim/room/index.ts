@@ -41,7 +41,7 @@
  *
  * Nothing here reads a clock or Math.random: one seed decides the room.
  */
-import { DIRECT_10CM, SPEED, ownPath, peerPath } from "./paths";
+import { DIRECT_10CM, SOUND_SPEED, ownPath, peerPath } from "./paths";
 import { Phone, type RoomEndpoint, type RoomSide } from "./phone";
 import { BLOCK, MASK } from "./ring";
 import { NOISE, gaussTable, mulberry } from "./random";
@@ -78,7 +78,7 @@ export class Room {
     this.distanceCm = o.distanceCm ?? 20;
     this.rt60 = o.rt60 ?? 0.3 + 0.2 * r();
     this.phones = [new Phone(o.a ?? {}, seed * 2 + 11, a), new Phone(o.b ?? {}, seed * 2 + 12, b)];
-    this.direct = this.distanceCm / 100 / SPEED;
+    this.direct = this.distanceCm / 100 / SOUND_SPEED;
     const sides = [o.a ?? {}, o.b ?? {}];
     for (const i of [0, 1] as const) {
       const p = this.phones[i];

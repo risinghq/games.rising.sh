@@ -1,5 +1,5 @@
 import type { Facts } from "./context";
-import type { Flavour } from "./flavour";
+import type { BiomeFlavour } from "./flavour";
 import type { Layout } from "./layout";
 
 export const NOUNS: Record<Layout, string[]> = {
@@ -18,7 +18,7 @@ const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 
 export const numWord = (n: number): string => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"][n] ?? String(n);
 
-const LEADS: Record<Layout, (f: Flavour) => string> = {
+const LEADS: Record<Layout, (f: BiomeFlavour) => string> = {
   crossing: (f) => `${cap(an(f.water))} cuts the map in two`,
   "twin-rivers": (f) => `Twin ${f.water}s moat each base off a central heartland`,
   lake: (f) => `${cap(an(f.lake))} fills the centre and drains to the corners`,
@@ -27,7 +27,7 @@ const LEADS: Record<Layout, (f: Flavour) => string> = {
   badlands: (f) => `Mesas break the plain, ${an(f.water)} winds between`
 };
 
-export function blurbOf(layout: Layout, fl: Flavour, f: Facts): string {
+export function blurbOf(layout: Layout, fl: BiomeFlavour, f: Facts): string {
   const fords = f.fords ? `, ${numWord(f.fords)} ford${f.fords > 1 ? "s" : ""}` : "";
   return `${LEADS[layout](fl)}: ${numWord(f.bridges)} ${fl.bridge} bridge${f.bridges === 1 ? "" : "s"}${fords}${f.extra}; crystals ${f.crystals}.`;
 }

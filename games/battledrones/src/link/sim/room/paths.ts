@@ -8,7 +8,7 @@ export const DIRECT_10CM = 0.01;
 const DIFFUSE_DB = -25;
 const CLUSTER_DB = -22;
 /** Speed of sound (m/s). */
-export const SPEED = 343;
+export const SOUND_SPEED = 343;
 
 /** What a speaker's sound goes through to reach the other phone. */
 export interface PeerPath {

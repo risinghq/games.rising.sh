@@ -2,9 +2,9 @@ import { TERRAIN } from "../balance";
 import { hypot } from "../fmath";
 import { valueNoise } from "../maps/noise";
 import { Terrain } from "../types";
+import type { Pt } from "../maps/def";
 import { RANDOM_MAP_SIZE } from "./ids";
 
-export type Pt = [number, number];
 export const S = RANDOM_MAP_SIZE;
 export const C = S / 2;
 export const G = Terrain.Ground;

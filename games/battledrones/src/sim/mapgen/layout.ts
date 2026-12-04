@@ -1,7 +1,8 @@
 import { cos, hypot, sin } from "../fmath";
 import { Terrain } from "../types";
 import type { GrowContext } from "./context";
-import { C, G, S, curve, type Pt } from "./geometry";
+import { C, G, S, curve } from "./geometry";
+import type { Pt } from "../maps/def";
 
 /** The layout archetypes (RandomMapInfo.layout). */
 export const LAYOUTS = ["crossing", "twin-rivers", "lake", "canyon", "fork", "badlands"] as const;

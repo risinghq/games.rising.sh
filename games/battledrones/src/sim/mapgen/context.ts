@@ -4,8 +4,9 @@ import type { MapDef } from "../maps/def";
 import { Painter } from "../maps/painter";
 import { createWorld } from "../create-world";
 import type { World } from "../types";
-import { FLAVOURS, type Flavour } from "./flavour";
-import { S, stream, type Pt } from "./geometry";
+import { BIOME_FLAVOURS, type BiomeFlavour } from "./flavour";
+import { S, stream } from "./geometry";
+import type { Pt } from "../maps/def";
 
 /** What the blurb reports about a grown map. */
 export interface Facts {
@@ -18,7 +19,7 @@ export interface Facts {
 /** The state every growth phase shares: the scratch world, its Painter and the pass's random stream. */
 export interface GrowContext {
   def: MapDef;
-  fl: Flavour;
+  fl: BiomeFlavour;
   w: World;
   p: Painter;
   rnd: () => number;
@@ -41,7 +42,7 @@ export function newContext(def: MapDef, sub: number): GrowContext {
   const rc: Pt = [S - bc[0], S - bc[1]];
   return {
     def,
-    fl: FLAVOURS[def.biome],
+    fl: BIOME_FLAVOURS[def.biome],
     w,
     p: new Painter(w, sub),
     rnd,

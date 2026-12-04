@@ -14,7 +14,7 @@ import { ordersAhead, sameOrder, type OrdersAhead } from "./orders-ahead";
  * takes each off as the tick it lands in is stepped (landed()), and those it
  * knows can no longer land (settled()).
  */
-export class OrderQueue {
+export class PlayerOrders {
   private queue: Command[] = [];
   private flights: { c: Command; at: number }[] | null = null;
   /** Bumped whenever the orders not applied yet change: ahead() is rebuilt on the next read. */
