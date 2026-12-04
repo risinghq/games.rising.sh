@@ -1,6 +1,7 @@
 import { BUILDINGS } from "../balance";
 import { hypot } from "../fmath";
-import { Painter, type MapDef } from "../maps";
+import type { MapDef } from "../maps/def";
+import { Painter } from "../maps/painter";
 import { createWorld } from "../create-world";
 import type { World } from "../types";
 import { FLAVOURS, type Flavour } from "./flavour";

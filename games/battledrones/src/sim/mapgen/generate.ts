@@ -1,4 +1,4 @@
-import type { MapDef } from "../maps";
+import type { MapDef } from "../maps/def";
 import { hash32, saltOf } from "../rand";
 import type { Biome } from "../types";
 import { FLAVOURS } from "./flavour";

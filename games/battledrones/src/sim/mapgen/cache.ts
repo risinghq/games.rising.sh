@@ -1,4 +1,4 @@
-import type { MapDef } from "../maps";
+import type { MapDef } from "../maps/def";
 import { generate } from "./generate";
 import { parseRandomMapId } from "./ids";
 

@@ -1,4 +1,5 @@
-import { clearBase, type MapDef } from "../maps";
+import type { MapDef } from "../maps/def";
+import { clearBase } from "../maps/terrain";
 import type { UplinkDef } from "../objectives";
 import { Terrain, type World } from "../types";
 import { newContext, type Facts } from "./context";

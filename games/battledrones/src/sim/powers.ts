@@ -1,6 +1,6 @@
 import { POWERS, TICK_RATE } from "./balance";
 import { hasGoliath } from "./goliath";
-import { areaBlast, strikeDamage } from "./combat";
+import { areaBlast, strikeDamage } from "./combat/blast";
 import { isExplored, isVisible } from "./fog";
 import { worldRandom } from "./rand";
 import { applySpawnRank, bannedBy, rulesOf } from "./rules";

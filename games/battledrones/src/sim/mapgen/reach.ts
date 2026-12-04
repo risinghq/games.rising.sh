@@ -1,4 +1,4 @@
-import { clearBase } from "../maps";
+import { clearBase } from "../maps/terrain";
 import { Terrain } from "../types";
 import type { GrowContext } from "./context";
 import { C, G, S, WET, passable } from "./geometry";

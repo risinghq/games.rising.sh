@@ -1,6 +1,6 @@
 import { TERRAIN } from "../balance";
 import { hypot } from "../fmath";
-import { valueNoise } from "../maps";
+import { valueNoise } from "../maps/noise";
 import { Terrain } from "../types";
 import { RANDOM_MAP_SIZE } from "./ids";
 

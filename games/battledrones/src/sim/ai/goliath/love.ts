@@ -6,9 +6,9 @@ import { dist } from '../../world';
 import { inMap } from '../condor';
 import { threatValue, value } from './measures';
 import { type Plan } from './memory';
-import { setPhase } from './plan';
+import { setPhase } from './phase';
 import { type GoliathContext } from './sites';
-import { walkable } from './step';
+import { walkable } from './measures';
 import { GOLIATH_AI } from './tuning';
 
 

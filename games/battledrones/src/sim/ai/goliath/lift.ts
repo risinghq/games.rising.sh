@@ -2,34 +2,18 @@
 import { TICK_RATE, UNITS } from '../../balance';
 import { canWalk } from '../../goliath';
 import { canCarry } from '../../lift';
-import { rulesOf } from '../../rules';
 import { isLoaded } from '../../transport';
 import { type Command, type Faction, type Unit, type World } from '../../types';
 import { dist, passable, sideFrame } from '../../world';
 import type { AiState } from '../commander';
 import { route } from '../condor';
-import { aaSources, aaStrengthAt, type Sighting } from '../intel';
+import { liftAirspace } from './airspace';
 import { freeCondors } from './condors';
 import { type Memo, type P, type Plan } from './memory';
-import { avoidSite, setPhase } from './plan';
+import { avoidSite, setPhase } from './phase';
 import { chooseSite, type GoliathContext } from './sites';
 import { GOLIATH_AI } from './tuning';
 
-
-/** Anti-air (Flak-weighted) the lift reckons with along a straight leg: clear when nothing above GOLIATH_AI.liftAa covers it. */
-export function liftAirspace(w: World, faction: Faction, seen: readonly Sighting[]) {
-  const sources = aaSources(w, faction, seen);
-  // (under Robot Love a lift never flies within loveGap of an enemy Goliath: a meeting is a draw)
-  const love = rulesOf(w).robotLove ? seen.filter((e) => e.kind === "goliath") : [];
-  const covered = (x: number, y: number) =>
-    aaStrengthAt(sources, x, y) > GOLIATH_AI.liftAa || love.some((e) => dist(e.x, e.y, x, y) < GOLIATH_AI.loveGap);
-  const clear = (ax: number, ay: number, bx: number, by: number) => {
-    const n = Math.max(1, Math.ceil(dist(ax, ay, bx, by)));
-    for (let i = 1; i <= n; i++) if (covered(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n)) return false;
-    return true;
-  };
-  return { covered, clear };
-}
 
 /** The nearest ground a Goliath can stand on to (x, y), within 12 tiles (frame order for ties), or null. */
 function nearestLand(w: World, faction: Faction, p: P): P | null {
