@@ -25,7 +25,8 @@ import { pickAiOpener } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
 import { rulesOf } from "../src/sim/rules";
 import type { Faction, UnitKind, World } from "../src/sim/types";
-import { createWorld, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnUnit } from "../src/sim/world";
 
 const COMBAT: UnitKind[] = [
   "stinger", "flak-crawler", "mortar", "mastodon", "lancer", "wasp", "raptor", "hornet", "trooper", "rocket-squad", "sniper"

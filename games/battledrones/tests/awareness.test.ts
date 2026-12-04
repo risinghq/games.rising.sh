@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { TICK_RATE, UNITS } from "../src/sim/balance";
 import { isVisible, tickFog } from "../src/sim/fog";
 import { Terrain, type Faction, type FxEvent, type World } from "../src/sim/types";
-import { createWorld, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 import {
   BattleMeter,
   GameSpeed,

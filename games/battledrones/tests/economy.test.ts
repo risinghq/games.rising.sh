@@ -3,7 +3,8 @@ import { BUILDINGS, ECONOMY, TICK_RATE, UNITS } from "../src/sim/balance";
 import { createSkirmishWorld } from "../src/sim/map";
 import { step } from "../src/sim/sim";
 import { Terrain } from "../src/sim/types";
-import { createWorld, hqOf, spawnBuilding, terrainAt } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { hqOf, spawnBuilding, terrainAt } from "../src/sim/world";
 
 describe("skirmish map", () => {
   it("has an HQ and a starting harvester per faction, and stocked scrap fields", () => {

@@ -1,6 +1,6 @@
 import { BUILDINGS, GOLIATH, TICK_RATE, UNITS } from "../balance";
 import { isAnchored } from "../goliath";
-import { isStunned } from "../powers";
+import { isStunned } from "../stun";
 import { type Building, type Unit, type World } from "../types";
 import { buildingCenter, hasBuilding, isResource, spawnUnit, tileIndex } from "../world";
 import { applySpawnRank, rulesOf } from "../rules";

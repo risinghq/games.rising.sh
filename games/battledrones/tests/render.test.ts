@@ -9,7 +9,8 @@ import type { SquadRig } from "../src/game/three/infantry";
 import { UNITS } from "../src/sim/balance";
 import { step } from "../src/sim/sim";
 import type { Faction, FxEvent, Unit, World } from "../src/sim/types";
-import { createWorld, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnUnit } from "../src/sim/world";
 
 // The entity renderer headless: a real scene graph, a stubbed view (flat ground), no WebGL. Its light
 // pools want a canvas texture: a do-nothing canvas stands in for the DOM.

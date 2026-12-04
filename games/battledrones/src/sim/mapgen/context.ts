@@ -1,7 +1,7 @@
 import { BUILDINGS } from "../balance";
 import { hypot } from "../fmath";
 import { Painter, type MapDef } from "../maps";
-import { createWorld } from "../world";
+import { createWorld } from "../create-world";
 import type { World } from "../types";
 import { FLAVOURS, type Flavour } from "./flavour";
 import { S, stream, type Pt } from "./geometry";

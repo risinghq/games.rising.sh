@@ -9,7 +9,8 @@ import { powerBlocker } from "../src/sim/powers";
 import { MUTATORS, MUTATOR_IDS, makeRules, mutatorsCompatible, toggleMutator } from "../src/sim/rules";
 import { step } from "../src/sim/sim";
 import type { Command, World } from "../src/sim/types";
-import { createWorld, domainOf, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { domainOf, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
 
 /** Step `n` ticks, `cmds` on the first. */
 function run(w: World, n: number, cmds: Command[] = []): void {

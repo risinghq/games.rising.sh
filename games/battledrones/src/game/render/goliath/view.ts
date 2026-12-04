@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GOLIATH, TICK_RATE, UNITS } from "../../../sim/balance";
 import { goliathReach } from "../../../sim/goliath";
-import { isStunned } from "../../../sim/powers";
+import { isStunned } from "../../../sim/stun";
 import type { Faction, FxEvent, GoliathMode, GoliathWeapon, Unit, WeaponFx } from "../../../sim/types";
 import { GoliathRig, type GoliathGun, type GoliathPose } from "../../three/goliath";
 import { clearOfFog } from "../../three/materials";

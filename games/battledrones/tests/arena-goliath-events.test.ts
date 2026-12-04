@@ -3,7 +3,8 @@ import { nearBase, SideLog } from "../src/arena/events";
 import { Arena, parseSeat } from "../src/arena/match";
 import { createMapWorld } from "../src/sim/maps";
 import type { Unit, World } from "../src/sim/types";
-import { createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnBuilding, spawnUnit } from "../src/sim/world";
 
 function hit(w: World, u: Unit, attackerId: number): void {
   w.fx.push({ type: "hit", faction: u.faction, id: u.id, x: u.x, y: u.y, building: false, attackerId });

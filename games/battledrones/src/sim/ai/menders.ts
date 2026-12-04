@@ -1,6 +1,6 @@
 import { BUILDINGS, UNITS } from "../balance";
 import { isLifted, repairUrgency } from "../goliath";
-import { isStunned } from "../powers";
+import { isStunned } from "../stun";
 import type { Building, Command, Faction, Unit, World } from "../types";
 import { buildingCenter, dist } from "../world";
 

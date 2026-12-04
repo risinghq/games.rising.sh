@@ -3,7 +3,8 @@ import { createMapWorld } from "../src/sim/maps";
 import { hash32, worldPick, worldRandom } from "../src/sim/rand";
 import { step } from "../src/sim/sim";
 import type { FxEvent } from "../src/sim/types";
-import { createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnBuilding, spawnUnit } from "../src/sim/world";
 
 describe("deterministic randomness", () => {
   it("is a pure function of the seed and keys", () => {

@@ -10,7 +10,8 @@ import { pickAiOpener } from "../src/sim/openers";
 import { wreckRestingSpot, wreckValue } from "../src/sim/salvage";
 import { step } from "../src/sim/sim";
 import { Terrain, type FxEvent, type Unit, type UnitKind, type World } from "../src/sim/types";
-import { createWorld, hqOf, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { hqOf, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 
 /** Kill a unit outright and advance one tick (it dies in cleanupDeaths). */
 function kill(w: World, u: Unit): FxEvent[] {

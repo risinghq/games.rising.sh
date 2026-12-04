@@ -8,9 +8,9 @@ import { applyOpener } from "../src/sim/openers";
 import { tickSalvage } from "../src/sim/salvage";
 import { step } from "../src/sim/sim";
 import type { Command, FxEvent, World } from "../src/sim/types";
+import { createWorld } from "../src/sim/create-world";
 import {
   buildingCenter,
-  createWorld,
   dist,
   groundPassable,
   hqOf,

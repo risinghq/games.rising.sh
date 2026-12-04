@@ -6,7 +6,8 @@ import type { GoliathView } from "../src/game/render/goliath";
 import { clearMat, modelMat } from "../src/game/three/materials";
 import { GOLIATH, TICK_RATE, UNITS } from "../src/sim/balance";
 import type { Building, FxEvent, Unit, World } from "../src/sim/types";
-import { createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnBuilding, spawnUnit } from "../src/sim/world";
 
 // The Goliath and Gantry views headless: a real scene graph, a stubbed view (flat ground), no WebGL
 // (as in render.test.ts). Effects are counted by name.

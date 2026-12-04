@@ -8,10 +8,21 @@
  */
 import type { GameScene } from "../game/GameScene";
 import type { ReplayFeed } from "../game/replay";
-import { clock, pinnedLink } from "../game/replay";
+import { clock } from "../arena/frame";
 import type { Faction } from "../sim/types";
 import { FACTIONS, isFaction } from "../sim/sides";
 import { SIDE_CSS, SIDE_NAME } from "../game/side-style";
+import { BUILD_TAG } from "../game/build-id";
+
+/** The replay's link in the version of the game its record is pinned to (null: not pinned, it's this one, or no link). */
+function pinnedLink(feed: ReplayFeed): string | null {
+  const v = feed.record.version;
+  // (the record's own word: only a version tag, as upstream's Pages archive published them)
+  if (!v || v === BUILD_TAG || !feed.url || !/^v[0-9][A-Za-z0-9.+-]*$/.test(v)) return null;
+  // the site's root: a version's build is a folder in it (/battledrones/v11/)
+  const root = new URL(BUILD_TAG ? "../" : "./", new URL(import.meta.env.BASE_URL, location.href));
+  return `${new URL(`${v}/`, root).href}?replay=${encodeURIComponent(feed.url)}`;
+}
 
 export interface ReplayPanel {
   update(): void;

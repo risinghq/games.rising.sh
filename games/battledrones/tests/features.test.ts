@@ -5,7 +5,8 @@ import { MAPS, createMapWorld } from "../src/sim/maps";
 import { findPath } from "../src/sim/movement";
 import { step } from "../src/sim/sim";
 import { Terrain, type World } from "../src/sim/types";
-import { createWorld, hqOf, setTerrain, spawnBuilding, spawnUnit, terrainAt } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { hqOf, setTerrain, spawnBuilding, spawnUnit, terrainAt } from "../src/sim/world";
 
 const runTicks = (w: World, n: number) => {
   for (let i = 0; i < n; i++) step(w, []);

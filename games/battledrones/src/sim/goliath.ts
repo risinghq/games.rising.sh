@@ -1,6 +1,6 @@
 import { GOLIATH, TERRAIN, TICK_RATE, UNITS } from "./balance";
 import { blocksObjective } from "./objectives";
-import { isStunned } from "./powers";
+import { isStunned } from "./stun";
 import { applySpawnRank, goliathBase, rulesOf } from "./rules";
 import type { Command, Faction, GoliathMode, GoliathWeapon, Unit, UnitKind, World } from "./types";
 import { buildingCenter, hqOf, inBounds, removeBuilding, sideFrame, spawnUnit, terrainAt } from "./world";

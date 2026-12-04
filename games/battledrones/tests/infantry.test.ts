@@ -3,7 +3,8 @@ import { createAiState, tickAi } from "../src/sim/ai/commander";
 import { DAMAGE_VS, INFANTRY, OBJECTIVES, TERRAIN, TICK_RATE, UNITS, shotDamage } from "../src/sim/balance";
 import { areaBlast, findTarget } from "../src/sim/combat";
 import { tickFog } from "../src/sim/fog";
-import { concealedFrom, isInfantry, squadAlive, squadFirepower, tickCrush, unitSeenBy } from "../src/sim/infantry";
+import { tickCrush } from "../src/sim/combat/crush";
+import { concealedFrom, isInfantry, squadAlive, squadFirepower, unitSeenBy } from "../src/sim/infantry";
 import { MAPS, createMapWorld } from "../src/sim/maps";
 import { findPath, unitStepSpeed } from "../src/sim/movement";
 import { presence, setupObjectives } from "../src/sim/objectives";
@@ -12,7 +13,8 @@ import { wreckValue } from "../src/sim/salvage";
 import { step } from "../src/sim/sim";
 import { carrierOf, dropPoint, findUnit, freeSeats, isLoaded } from "../src/sim/transport";
 import { Terrain, type Command, type Faction, type FxEvent, type Unit, type World } from "../src/sim/types";
-import { createWorld, distToBuilding, hqOf, passable, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { distToBuilding, hqOf, passable, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 
 /** Step with these commands on the first tick, then `n - 1` empty ticks; returns every fx event. */
 function run(w: World, n: number, cmds: Command[] = []): FxEvent[] {

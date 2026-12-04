@@ -14,7 +14,8 @@ import {
 } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
 import { Terrain, type Faction, type UnitKind, type World } from "../src/sim/types";
-import { buildingCenter, createWorld, distToBuilding, hqOf, isResource, spawnUnit, terrainAt } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { buildingCenter, distToBuilding, hqOf, isResource, spawnUnit, terrainAt } from "../src/sim/world";
 import { fitZoom, frameCentre, startBox } from "../src/game/framing";
 
 const units = (w: World, f: Faction, kind?: UnitKind) =>

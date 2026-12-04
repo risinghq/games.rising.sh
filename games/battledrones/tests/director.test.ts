@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Faction, FxEvent, World } from "../src/sim/types";
-import { createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnBuilding, spawnUnit } from "../src/sim/world";
 import { CINE, Director, zoomForSpread } from "../src/game/director";
 
 const hit = (faction: Faction, id: number, x: number, y: number, building = false): FxEvent => ({

@@ -16,7 +16,8 @@ import {
 import { createMapWorld } from "../src/sim/maps";
 import { step } from "../src/sim/sim";
 import type { FxEvent } from "../src/sim/types";
-import { buildingCenter, createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { buildingCenter, spawnBuilding, spawnUnit } from "../src/sim/world";
 
 type Death = Extract<FxEvent, { type: "death" }>;
 const death = (over: Partial<Death>): Death => ({

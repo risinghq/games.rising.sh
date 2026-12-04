@@ -4,7 +4,8 @@ import { planCalldowns } from "../src/sim/ai/powers";
 import { OBJECTIVES, POWERS, TICK_RATE, UNITS } from "../src/sim/balance";
 import { tickFog } from "../src/sim/fog";
 import type { Command, Faction, World } from "../src/sim/types";
-import { buildingCenter, createWorld, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { buildingCenter, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { playMatch } from "../tools/pacing-match";
 
 /**

@@ -27,23 +27,13 @@ import { replayPanel, type ReplayPanel } from "../ui/replay";
 import type { GameScene, MatchFeed } from "./GameScene";
 import { FACTIONS } from "../sim/sides";
 import { SIDE_NAME } from "./side-style";
-
-declare const __SIM_HASH__: string | undefined;
-/** The sim this build plays (vite.config.ts; tools/arena/files.ts simHash), or null outside a Vite build. */
-const BUILD_SIM: string | null = typeof __SIM_HASH__ === "undefined" ? null : __SIM_HASH__;
-declare const __VERSION_TAG__: string | null | undefined;
-/** The version tag this build is (v11: the VERSION_TAG env at build time), or null (untagged builds, as on games.rising.sh). */
-const BUILD_TAG: string | null = typeof __VERSION_TAG__ === "undefined" ? null : __VERSION_TAG__;
+import { BUILD_SIM, BUILD_TAG } from "./build-id";
+import { clock } from "../arena/frame";
 
 /** A keyframe every 30 s of game time. */
 const KEYFRAME_TICKS = 30 * TICK_RATE;
 /** A saved sound duel's seat (src/versus/records.ts, which the viewer may not import): which phone played it. */
 const SOUND_DUEL_SEAT = /^sound-duel:(host|guest)$/;
-
-export const clock = (tick: number) => {
-  const s = Math.floor(tick / TICK_RATE);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-};
 
 export class ReplayFeed implements MatchFeed {
   readonly world: World;
@@ -183,16 +173,6 @@ export class ReplayFeed implements MatchFeed {
 
 /** Is this record known to replay exactly in this build: played by its sim, or pinned to its version? (If not, checkAhead looks.) */
 const knownToMatch = (r: BattleRecord): boolean => r.sim === BUILD_SIM || (!!r.version && r.version === BUILD_TAG);
-
-/** The replay's link in the version of the game its record is pinned to (null: not pinned, it's this one, or no link). */
-export function pinnedLink(feed: ReplayFeed): string | null {
-  const v = feed.record.version;
-  // (the record's own word: only a version tag, as upstream's Pages archive published them)
-  if (!v || v === BUILD_TAG || !feed.url || !/^v[0-9][A-Za-z0-9.+-]*$/.test(v)) return null;
-  // the site's root: a version's build is a folder in it (/battledrones/v11/)
-  const root = new URL(BUILD_TAG ? "../" : "./", new URL(import.meta.env.BASE_URL, location.href));
-  return `${new URL(`${v}/`, root).href}?replay=${encodeURIComponent(feed.url)}`;
-}
 
 /** A battle record from its JSON, checked enough to play: throws a message a person can act on. */
 export function parseRecord(text: string): BattleRecord {
