@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sfx } from "../src/game/audio";
-import { GameScene, type AbortReason } from "../src/game/GameScene";
+import { MatchEnding, type AbortReason, type EndingDeps } from "../src/game/ending";
 import { music } from "../src/game/music";
 import type { EndOpts } from "../src/ui/hud";
 
-// GameScene.abort (SOUND-DUEL.md "Hash trail and the end of the match", "Leaving"): a duel that ends with no result
-// gets no finale, so nothing else resolves the battle score. The scene is the real class with only what abort reads
+// MatchEnding.abort (SOUND-DUEL.md "Hash trail and the end of the match", "Leaving"): a duel that ends with no result
+// gets no finale, so nothing else resolves the battle score. The ending is the real class with only what abort reads
 // (no renderer: three.js and the HUD stay out), and the music engine is the game's own, watched.
 
 interface Shown {
@@ -13,22 +13,18 @@ interface Shown {
   opts: EndOpts | undefined;
 }
 
-/** A GameScene as far as abort() goes: its camera, input, Controller, power panel and HUD, recorded. */
-function scene(): { s: GameScene; shown: Shown[] } {
+/** A MatchEnding as far as abort() goes: its camera, input, Controller, power panel and HUD, recorded. */
+function scene(): { s: MatchEnding; shown: Shown[] } {
   const shown: Shown[] = [];
-  const s = Object.create(GameScene.prototype) as GameScene;
-  Object.assign(s, {
-    aborted: null,
-    ended: false,
-    finale: null,
+  const deps = {
     camera: { stopGlide: () => undefined },
     overlay: { boxRect: null },
-    powerUi: null,
-    input: { reset: () => undefined },
+    powerUi: () => undefined,
+    input: () => ({ reset: () => undefined }),
     ctrl: { clearSelection: () => undefined, placing: null, locked: false },
-    hud: { showEnd: (winner: unknown, opts?: EndOpts) => shown.push({ winner, opts }), notify: () => undefined }
-  });
-  return { s, shown };
+    hud: () => ({ showEnd: (winner: unknown, opts?: EndOpts) => shown.push({ winner, opts }), notify: () => undefined })
+  };
+  return { s: new MatchEnding(deps as unknown as EndingDeps), shown };
 }
 
 afterEach(() => vi.restoreAllMocks());
