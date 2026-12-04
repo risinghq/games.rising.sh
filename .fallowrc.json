@@ -41,11 +41,11 @@
   "rules": {
     "unused-exports": "error",
     "unused-types": "off",
-    "unused-files": "warn",
+    "unused-files": "error",
     "unused-class-members": "error",
-    "duplicate-exports": "warn",
-    "duplicate-export-aliases": "warn",
-    "circular-dependencies": "warn"
+    "duplicate-exports": "error",
+    "duplicate-export-aliases": "error",
+    "circular-dependencies": "error"
   },
   "boundaries": {
     "zones": [
