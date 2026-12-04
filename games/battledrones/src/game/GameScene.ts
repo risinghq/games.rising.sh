@@ -47,11 +47,9 @@ import { showOpenerPicker } from "../ui/openers";
 import { createPowerPanel, type PowerPanel } from "../ui/powers";
 import { createObjectivePill, type ObjectivePill } from "../ui/objectives";
 import { fitZoom, homeBox, hudInsets, startBox } from "./framing";
-import { Stage } from "./three/stage";
-import { Terrain3D, type TerrainArt } from "./three/terrain";
-import { Particles } from "./three/particles";
-import { GroundGfx } from "./three/ground-gfx";
-import { Tweens } from "./three/tween";
+import { createView } from "./three/create-view";
+import type { Stage } from "./three/stage";
+import type { Terrain3D, TerrainArt } from "./three/terrain";
 import type { View } from "./three/view";
 import { SIDE_NAME } from "./side-style";
 
@@ -187,22 +185,10 @@ export class GameScene {
     const uncharted = !feed && unchartedMatch();
 
     // ---- the 3D view
-    this.stage = new Stage(parent, dpr);
-    this.stage.setBiome(this.world.biome);
-    this.terrain = new Terrain3D(this.world, PLAYER, art, { uncharted });
-    this.stage.scene.add(this.terrain.group);
-    const particles = new Particles();
-    this.stage.scene.add(particles.group);
-    const heightAt = (x: number, y: number) => this.terrain.surfaceAt(x, y);
-    const rig = this.stage.rig;
-    const ground = new GroundGfx(rig, heightAt, { fog: true });
-    const over = new GroundGfx(rig, heightAt, { order: 9 });
-    const top = new GroundGfx(rig, heightAt, { onTop: true });
-    this.stage.scene.add(ground.mesh, over.mesh, top.mesh);
-    this.view = {
-      stage: this.stage, scene: this.stage.scene, rig, tweens: new Tweens(), particles,
-      terrain: this.terrain, screen: this.stage.screen, ground, over, top, dpr
-    };
+    this.view = createView(parent, dpr, this.world, art, uncharted);
+    this.stage = this.view.stage;
+    this.terrain = this.view.terrain;
+    const { rig, over } = this.view;
 
     if (this.world.survival)
       this.survival = new SurvivalPresenter(this.world, {
