@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { texBark } from "../textures.js";
+import { texBark } from "../textures/bark.js";
 import { patchBark, patchLeaf } from "./shaders.js";
 
 /** Every material is built once and shared: the twin views and every tree reuse it. */

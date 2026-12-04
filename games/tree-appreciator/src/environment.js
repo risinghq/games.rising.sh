@@ -2,16 +2,15 @@ import * as THREE from "three";
 import { MOODS, SEASONS } from "./data.js";
 import { MATS } from "./geometry/materials.js";
 import { TU, useU } from "./geometry/uniforms.js";
+import { makeCanvas, toTex } from "./textures/canvas.js";
 import {
-  makeCanvas,
   texGrass,
   texGround,
   texLeafSprite,
   texPetal,
   texSoftDot,
   texSparkle,
-  toTex,
-} from "./textures.js";
+} from "./textures/scenery.js";
 import { DEG, RNG, TAU, UP, V3, easeInOut, fbm1, lerp, lin } from "./util.js";
 
 /* ============================================================
@@ -262,8 +261,7 @@ export const Env = {
     this.ground.receiveShadow = true;
     scene.add(this.ground);
     // contact shadow under the tree
-    const ao = makeCanvas(128, 128),
-      g = ao.getContext("2d");
+    const { canvas: ao, g } = makeCanvas(128, 128);
     const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     grd.addColorStop(0, "rgba(0,0,0,.75)");
     grd.addColorStop(0.45, "rgba(0,0,0,.32)");
