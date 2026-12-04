@@ -1,16 +1,15 @@
 import * as THREE from "three";
-import { DIFFICULTY, createAiState, tickAi, type AiState } from "../sim/ai/commander";
+import { DIFFICULTY } from "../sim/ai/commander";
 import { BUILDINGS, TICK_RATE } from "../sim/balance";
 import { canPlaceBuilding, nearestReachableResource } from "../sim/economy";
 import { isExplored, tickFog } from "../sim/fog";
 import { createMapWorld, mapById } from "../sim/maps";
-import { OPENERS, OPENER_IDS, allowedOpener, applyOpener, openerBlocked, pickAiOpener, type OpenerId } from "../sim/openers";
+import { OPENERS, openerBlocked, type OpenerId } from "../sim/openers";
 import { step } from "../sim/sim";
 import type { Command, Faction, FxEvent, PerSide, World } from "../sim/types";
 import { buildingCenter } from "../sim/world";
 import { sfx } from "./audio";
-import { Controller, ENEMY, PLAYER } from "./controller";
-import { applyOpenersCanonical, composeTick } from "./local-side";
+import { Controller, PLAYER } from "./controller";
 import { restoreWorld } from "./restore";
 import { MatchCamera, DEFAULT_ZOOM } from "./match-camera";
 import { MatchInput } from "./input";
@@ -30,9 +29,9 @@ import { SurvivalPresenter } from "./survival";
 import { chronicleOf, type Chronicle, type ChronicleSnapshot } from "./chronicle";
 import { MatchEnding, type AbortReason } from "./ending";
 import { HeroPresenter } from "./hero-fx";
-import { aiSeed, aiStrategy, announceRules, opEnemyAi } from "./meta";
+import { announceRules } from "./meta";
 import { OpsPresenter } from "./ops";
-import { MatchRecorder } from "./recorder";
+import { Commanders } from "./commanders";
 import type { BattleRecord } from "../arena/record";
 import { EntityRenderer } from "./render/entities";
 import { Fx } from "./render/fx";
@@ -54,11 +53,7 @@ import { Particles } from "./three/particles";
 import { GroundGfx } from "./three/ground-gfx";
 import { Tweens } from "./three/tween";
 import type { View } from "./three/view";
-import { isMulti, sidesOf } from "../sim/sides";
 import { SIDE_NAME } from "./side-style";
-
-/** "Rush", "Rush and Boom", "Rush, Boom and Skyforce". */
-const listNames = (xs: readonly string[]): string => (xs.length <= 1 ? xs[0] ?? "" : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 const TICK_MS = 1000 / TICK_RATE;
 /** A watched match keeps its chronicle every this many ticks, as the replay viewer keeps the world (game/replay.ts KEYFRAME_TICKS). */
@@ -117,15 +112,8 @@ export type { AbortReason, DuelAbortReason } from "./ending";
 export class GameScene {
   world!: World;
   ctrl!: Controller;
-  /** The enemy commander, playing ENEMY (null in Last Stand and survival ops: the waves have none). */
-  private ai: AiState | null = null;
-  private blueAi: AiState | null = null;
-  /**
-   * Every side a commander plays, keyed by side: a duel's ENEMY (and blue's
-   * when spectating); on a four-player map every side but the player's (all
-   * four, spectating). Each tick's orders are stepped in canonical side order.
-   */
-  private ais = new Map<Faction, AiState>();
+  /** The AI commanders, the quick-start openers, and the record of a match set up here. */
+  private commanders!: Commanders;
   /** A free-for-all: the player's side was knocked out and the match goes on (watching now). */
   private knockedOut = false;
   /** Whose fog of war the view shows when it's on (the player's; the battle viewer switches it). */
@@ -144,8 +132,6 @@ export class GameScene {
   private readonly chronicleAt = new Map<number, ChronicleSnapshot>();
   /** Ops: briefing banner, countdowns and star notices (null outside ops). */
   private ops: OpsPresenter | null = null;
-  /** A match set up here (not fed): its battle record as it is played (Copy replay JSON). */
-  private recorder: MatchRecorder | null = null;
   private acc = 0;
   private prev = new Map<number, { x: number; y: number }>();
   readonly stage: Stage;
@@ -178,8 +164,6 @@ export class GameScene {
   private ending!: MatchEnding;
   /** An interactive feed (a sound duel): this phone plays feed.local against a friend, not an AI. */
   private readonly interactive: boolean;
-  /** The clock waits for the player's opener pick. */
-  private holdStart = false;
   private simSeconds = 0;
   private vision!: Vision;
   private fxView!: FxView;
@@ -228,65 +212,11 @@ export class GameScene {
         ping: (x, y) => this.hud?.ping(x, y),
         gfx: over
       });
-    // spectating pits two Normal commanders against each other
-    // mutators / the Daily Op decide which personalities can play (meta.ts)
-    const aiDiff = gameMode.spectator ? "normal" : gameMode.difficulty;
-    const multi = isMulti(this.world);
-    if (multi) {
-      // a four-player map: a commander for every side the player doesn't play (all four, watching)
-      if (!feed)
-        sidesOf(this.world).forEach((f, i) => {
-          if (f !== PLAYER || gameMode.spectator) this.ais.set(f, createAiState(aiStrategy(aiDiff), aiDiff, aiSeed(1 + i)));
-        });
-    } else {
-      this.ai = this.world.survival || feed ? null : opEnemyAi() ?? createAiState(aiStrategy(aiDiff), aiDiff, aiSeed(1));
-      if (this.ai) this.ais.set(ENEMY, this.ai);
-    }
     if (gameMode.spectator) {
-      if (!multi) {
-        this.blueAi = feed ? null : createAiState(aiStrategy("normal"), "normal", aiSeed(2));
-        if (this.blueAi) this.ais.set("blue", this.blueAi);
-      }
       this.ctrl.spectator = true;
       this.ctrl.showFog = false; // watch the whole battle by default
     }
-    if (opts) {
-      const commander = (s: AiState) => `ai:${s.strategy.name}:${s.difficulty}`;
-      if (multi)
-        this.recorder = new MatchRecorder(
-          this.world.mapId,
-          opts,
-          Object.fromEntries(sidesOf(this.world).map((f) => [f, { player: this.ais.has(f) ? commander(this.ais.get(f)!) : "player" }]))
-        );
-      else {
-        const enemy = this.ai ? commander(this.ai) : this.world.survival ? `waves:${this.world.survival.difficulty}` : opts.op ? `op:${opts.op}` : "none";
-        this.recorder = new MatchRecorder(this.world.mapId, opts, {
-          [PLAYER]: { player: this.blueAi ? commander(this.blueAi) : "player" },
-          [ENEMY]: { player: enemy }
-        });
-      }
-    }
-    // quick-start openers: spectated AIs take theirs at once; the player picks first
-    // (skirmish and the Daily Op only: Last Stand and Ops set up their own starts)
-    const openers: Partial<Record<Faction, OpenerId>> = {};
-    if (this.world.survival || this.world.ops || feed) {
-      /* no opener cards (a fed match was dealt its own) */
-    } else if (multi && gameMode.spectator) {
-      // four commanders: each picks its own, in canonical side order (they take ids from the shared counter)
-      for (const [f, ai] of this.ais) {
-        const o = allowedOpener(this.world, f, pickAiOpener(ai.strategy.name, this.world.seed, f));
-        if (o) openers[f] = o;
-      }
-      applyOpenersCanonical(this.world, openers);
-      this.recorder?.setOpeners(openers);
-    } else if (this.blueAi && this.ai) {
-      // (match rules may ban a pick, e.g. no Fab Plants under Air War: take an allowed one)
-      openers.blue = allowedOpener(this.world, "blue", pickAiOpener(this.blueAi.strategy.name, this.world.seed, "blue")) ?? undefined;
-      openers.red = allowedOpener(this.world, "red", pickAiOpener(this.ai.strategy.name, this.world.seed, "red")) ?? undefined;
-      if (openers.blue) applyOpener(this.world, "blue", openers.blue);
-      if (openers.red) applyOpener(this.world, "red", openers.red);
-      this.recorder?.setOpeners(openers);
-    } else this.holdStart = OPENER_IDS.some((id) => !openerBlocked(this.world, PLAYER, id));
+    this.commanders = new Commanders({ world: this.world, ctrl: this.ctrl, opts, fed: !!feed, interactive });
     tickFog(this.world); // the base shows through the opener cards
 
     rig.bounds = { x0: -EDGE_PAD, y0: -EDGE_PAD, x1: this.world.width + EDGE_PAD, y1: this.world.height + EDGE_PAD };
@@ -432,27 +362,10 @@ export class GameScene {
       targetChip: () => this.powerUi?.chip() ?? null,
       calldowns: () => this.powerFx.rings(),
       minimapOverlay: (ctx, k) => this.objFx.minimap(ctx, k),
-      strategies: interactive
-        ? null
-        : feed
-        ? feed.labels
-        : multi && gameMode.spectator
-        ? (Object.fromEntries(
-            [...this.ais].map(([f, ai]) => [f, `${ai.strategy.label}${openers[f] ? ` · ${OPENERS[openers[f]!].name}` : ""}`])
-          ) as PerSide<string>)
-        : this.blueAi
-        ? {
-            blue: `${this.blueAi.strategy.label}${openers.blue ? ` · ${OPENERS[openers.blue].name}` : ""}`,
-            red: !this.ai ? "the waves" : `${this.ai.strategy.label}${openers.red ? ` · ${OPENERS[openers.red].name}` : ""}`
-          }
-        : null,
-      // (a free-for-all's rivals: their personalities, "Rush, Boom and Skyforce")
-      enemy: {
-        strategy: multi ? listNames([...this.ais.values()].map((a) => a.strategy.label)) : this.ai?.strategy.label ?? "Last Stand",
-        difficulty: gameMode.difficulty
-      },
+      strategies: interactive ? null : feed ? feed.labels : this.commanders.strategyLabels(),
+      enemy: { strategy: this.commanders.enemyLabel, difficulty: gameMode.difficulty },
       cardNote: (k) => this.command?.cardNote(k) ?? null,
-      busy: () => this.holdStart || this.ending.active,
+      busy: () => this.commanders.waitingForPick || this.ending.active,
       battleRecord: () => this.battleRecord(),
       uncharted,
       ...(interactive && feed?.duel ? { duel: feed.duel } : {})
@@ -494,7 +407,7 @@ export class GameScene {
       aware: this.aware, command: this.command, interactive,
       pick: (sx, sy) => pickAt(this.pickScene, sx, sy),
       cinematic: () => this.ending.active,
-      waitingForOpener: () => this.holdStart
+      waitingForOpener: () => this.commanders.waitingForPick
     });
     this.ending = new MatchEnding({
       world: this.world, view: this.view, fx: this.fx, entities: this.entities, rig,
@@ -516,13 +429,12 @@ export class GameScene {
       this.radio.destroy();
     });
     // Daily Op / mutators banner (with opener cards up it waits for the pick: the cards would hide it)
-    if (!this.holdStart) window.setTimeout(() => announceRules(this.world), 1200);
+    if (!this.commanders.waitingForPick) window.setTimeout(() => announceRules(this.world), 1200);
     if (this.world.ops) this.ops = new OpsPresenter(this.world, { notify: (m, t, x, y) => this.hud.notice(m, t, x, y) });
     if (focus && !gameMode.op) this.frameStart(); // an op opens on its own focus point
-    if (this.holdStart) {
-      const rivals = multi ? `${this.ais.size} AIs` : this.ai ? `${this.ai.strategy.label} AI` : "the waves";
+    if (this.commanders.waitingForPick) {
       const picker = showOpenerPicker({
-        context: `${uncharted ? "Uncharted" : mapById(gameMode.mapId).name} · vs ${rivals} (${DIFFICULTY[gameMode.difficulty].label})`,
+        context: `${uncharted ? "Uncharted" : mapById(gameMode.mapId).name} · vs ${this.commanders.rivals} (${DIFFICULTY[gameMode.difficulty].label})`,
         onPick: (id) => this.startWithOpener(id),
         blocked: (id) => openerBlocked(this.world, PLAYER, id),
         // islands are taken by troops and defended from the air: the Airpad matters most there
@@ -585,7 +497,7 @@ export class GameScene {
 
   /** The match as a battle record (Copy replay JSON): one played here, a duel's, or the replay being watched (null: none). */
   battleRecord(): BattleRecord | null {
-    return this.recorder?.record(this.world) ?? this.feed?.battleRecord?.() ?? null;
+    return this.commanders.recorder?.record(this.world) ?? this.feed?.battleRecord?.() ?? null;
   }
 
   /** The tick the fed match has reached. */
@@ -672,16 +584,8 @@ export class GameScene {
 
   /** The player picked an opener: every side gets theirs (in canonical order, blue's first, as in a duel) and the clock starts. */
   private startWithOpener(id: OpenerId): void {
-    if (!this.holdStart) return;
-    const picks: Partial<Record<Faction, OpenerId>> = { [PLAYER]: id };
-    // (the rules alone decide what's allowed, so the AI's pick is the same before or after ours lands)
-    for (const [f, ai] of this.ais) {
-      const theirs = allowedOpener(this.world, f, pickAiOpener(ai.strategy.name, this.world.seed, f));
-      if (theirs) picks[f] = theirs;
-    }
-    const mine = applyOpenersCanonical(this.world, picks)[PLAYER]!;
-    this.recorder?.setOpeners(picks);
-    this.holdStart = false;
+    if (!this.commanders.waitingForPick) return;
+    const mine = this.commanders.dealPick(id);
     // roll-out flourish on everything that just arrived
     const b = mine.buildingId !== null ? this.world.buildings.get(mine.buildingId) : null;
     if (b) {
@@ -724,7 +628,7 @@ export class GameScene {
 
     // (a four-player online battle runs on under the pause menu: the others are still playing)
     const frozen = this.ctrl.paused && !this.feed?.live;
-    if (!frozen && !this.ending.over && !this.holdStart) {
+    if (!frozen && !this.ending.over && !this.commanders.waitingForPick) {
       // game speed (1–4×; a duel's slack trim), at most AWARE.maxTicksPerFrame ticks per frame
       const plan = planTicks(this.acc, delta, this.interactive ? this.feed?.speed?.() ?? 1 : this.aware.value);
       this.acc = plan.acc;
@@ -740,9 +644,9 @@ export class GameScene {
         this.snapshotPrev();
         // our orders (a spectator's: blue's commander; a duel's: drained by its feed) and the enemy commander's, stepped blue's first
         // (a four-player map: every side's in canonical order, each from its commander or the player)
-        const cmds = fed ?? (isMulti(this.world) ? this.multiTick() : this.duelTick());
+        const cmds = fed ?? this.commanders.tick();
         step(this.world, cmds);
-        if (!fed) this.recorder?.stepped(this.world, cmds);
+        if (!fed) this.commanders.recorder?.stepped(this.world, cmds);
         this.simSeconds += 1 / TICK_RATE;
         this.afterTick();
         this.keepChronicle();
@@ -827,24 +731,6 @@ export class GameScene {
   }
 
   // ------------------------------------------------------------- sim glue --
-
-  /** A duel's (or Last Stand's, or an op's) tick: the player's orders and the enemy commander's, blue's first. */
-  private duelTick(): Command[] {
-    const mine = this.blueAi ? tickAi(this.world, "blue", this.blueAi) : this.interactive ? [] : this.ctrl.drainCommands();
-    const theirs = this.ai ? tickAi(this.world, ENEMY, this.ai) : []; // (Last Stand: the waves have no commander)
-    return composeTick(PLAYER, mine, theirs);
-  }
-
-  /** A four-player map's tick: each side's orders, in canonical side order, from its commander or (ours) the player. */
-  private multiTick(): Command[] {
-    const cmds: Command[] = [];
-    for (const f of sidesOf(this.world)) {
-      const ai = this.ais.get(f);
-      if (ai) cmds.push(...tickAi(this.world, f, ai));
-      else if (f === PLAYER && !this.interactive) cmds.push(...this.ctrl.drainCommands());
-    }
-    return cmds;
-  }
 
   /**
    * A free-for-all: our side was knocked out with the match still going.
