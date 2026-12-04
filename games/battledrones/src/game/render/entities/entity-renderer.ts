@@ -1,48 +1,23 @@
 import * as THREE from "three";
-import { BUILDINGS, ECONOMY, TICK_RATE, UNITS } from "../../../sim/balance";
-import { isInfantry, squadAlive } from "../../../sim/infantry";
-import { liftedBy } from "../../../sim/lift";
-import type { Building, FxEvent, Unit, UnitKind, WeaponFx, World } from "../../../sim/types";
-import { RIDER_SCALE, SquadRig, type BotKind, type Footprint } from "../../three/infantry";
-import { discMat, eliteUniform } from "../../three/materials";
-import { CRAWLER_LEGS } from "../../three/model-kit";
-import { instance, unitDef, unitScale, type ModelInstance } from "../../three/models";
-import { AIR_H, HOVER_H, type P3, type View } from "../../three/view";
+import { BUILDINGS } from "../../../sim/balance";
+import type { Building, FxEvent, Unit, WeaponFx, World } from "../../../sim/types";
+import { eliteUniform } from "../../three/materials";
+import { type P3, type View } from "../../three/view";
 import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
-import { CARRY_CLEAR, GoliathView, type GoliathHost } from "../goliath";
+import { type GoliathHost, type GoliathView } from "../goliath";
 import type { GroundGfx } from "../../three/ground-gfx";
 import { FlashClock, JUICE } from "../../juice";
 
 import { BuildingViews } from "./building-views";
-import { angleDelta } from "./angle";
-import { rampLip, updateCondor, type CondorHost } from "./condor";
-import { walkCrawler } from "./gait";
-import { applyVariant, type BuildingView, type UnitView, type View3 } from "./views";
-
+import { type CondorHost } from "./condor";
+import { Departures } from "./departures";
+import type { Drop, Stage } from "./stage";
+import { UnitFactory } from "./unit-factory";
+import { UnitMotion, type Lovers } from "./unit-motion";
+import { type BuildingView, type UnitView, type View3 } from "./views";
 
 const tmp = new THREE.Vector3();
-const tmp2 = new THREE.Vector3();
-/** The Condor's ramp light on the ground (a soft disc). */
-const poolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-
-/** A vehicle's hull half-length and half-width on the ground (tiles, its model's bounds), plus a robot's girth. */
-const hulls = new Map<UnitKind, [number, number]>();
-function hullHalf(kind: UnitKind): [number, number] {
-  let h = hulls.get(kind);
-  if (!h) {
-    const b = unitDef(kind, "blue").hull.boundingBox!;
-    const s = unitScale(kind);
-    h = [Math.max(-b.min.z, b.max.z) * s + 0.06, Math.max(-b.min.x, b.max.x) * s + 0.07];
-    hulls.set(kind, h);
-  }
-  return h;
-}
-/**
- * A Condor hovering to drop or pick up sits this high over the ground (it
- * flies at AIR_H): its belly clears the robots standing under it.
- */
-const CONDOR_LOW = 0.78;
 
 /**
  * Units and buildings as 3D models: hulls that turn and tilt over the
@@ -73,30 +48,22 @@ export class EntityRenderer {
   private rankRec = { x: 0, y: 0, h: 0, rank: 0, pop: 1 };
   /** Squads that climbed into a Condor (unit → carrier) or were dropped out of one, since the last sync. */
   private boarded = new Map<number, number>();
-  private dropped = new Map<number, { carrierId: number; x: number; y: number; bailout: boolean }>();
+  private dropped = new Map<number, Drop>();
   /** Condors with a squad coming aboard close by (they come down and open up). */
   private boarders = new Set<number>();
-  /** Squads off the field still on show: robots toppling (wiped out) or hopping aboard. */
-  private leaving: { rig: SquadRig; alive: number }[] = [];
-  /** Goliaths destroyed, still on show as they topple and sink away. */
-  private toppling: GoliathView[] = [];
-  /** Robot Love: the two Goliaths in love and where they meet (they walk to meet once their views are up). */
-  private lovers: { ids: readonly number[]; x: number; y: number } | null = null;
+  private lovers: Lovers | null = null;
   /** The world tick at the last sync (a replay seek back rewinds it). */
   private lastTick = 0;
   /** Goliaths that just walked off a Gantry since the last sync (unit → its Gantry). */
   private rolledOut = new Map<number, number>();
   private host: GoliathHost;
-  private condorHost: CondorHost;
   private buildings: BuildingViews;
+  private factory: UnitFactory;
+  private motion: UnitMotion;
+  private departures: Departures;
   private snipeTurn = 0;
-  /** This frame's fraction of a tick (sim timers run at world.tick - 1 + alpha). */
-  private alpha = 1;
-  /** Vehicle footprints near the squad being updated (reused). */
-  private avoid: Footprint[] = [];
   /** Squads on show this frame, x, y pairs: the trees thin over them (reused). */
   private inWoods: number[] = [];
-  private groundFn = (x: number, z: number) => this.v.terrain.groundAt(x, z);
   readonly group = new THREE.Group();
 
   constructor(
@@ -120,6 +87,7 @@ export class EntityRenderer {
       fire: (id, i) => this.squadFire(id, i),
       diedAt: (x, y) => this.squadDiedAt(x, y)
     };
+    const stage: Stage = { v, world, fx, group: this.group, views: this.views };
     this.host = {
       v, world, fx, group: this.group,
       unitPose: (id) => {
@@ -127,7 +95,7 @@ export class EntityRenderer {
         return o?.kind === "unit" ? o : null;
       }
     };
-    this.condorHost = {
+    const condors: CondorHost = {
       v, fx, isFriendly,
       traffic: { boarders: this.boarders, dropped: this.dropped, boarded: this.boarded }
     };
@@ -136,6 +104,13 @@ export class EntityRenderer {
       shown: buildingShown,
       isFriendly
     });
+    this.factory = new UnitFactory(stage, this.host, { dropped: this.dropped, rolledOut: this.rolledOut }, visibleAt);
+    this.motion = new UnitMotion(stage, {
+      isFriendly, visibleAt, condors, flashes: this.flashes,
+      unitShown: () => this.unitShown,
+      lovers: () => this.lovers
+    });
+    this.departures = new Departures(stage, this.boarded);
     // (a Goliath's mortar shells leave its shoulder pods)
     fx.shellFrom = (id) => {
       const o = this.views.get(id);
@@ -348,31 +323,43 @@ export class EntityRenderer {
     this.lastTick = w.tick;
     if (this.lovers && w.winner !== "draw") this.lovers = null;
     this.time += dtMs;
-    this.alpha = alpha;
+    this.motion.beginFrame(this.time, alpha);
     eliteUniform.value = 0.1 + 0.06 * Math.sin(this.time / 260);
-    const seen = this.seen;
-    seen.clear();
     const turnK = 1 - Math.pow(0.0005, dtMs / 1000); // fast but smooth turning
-    // Condors with squads walking up to board them come down to meet them
+    this.findBoarders();
+    this.seen.clear();
+    this.syncUnits(prev, alpha, dtMs, turnK);
+    this.syncBuildings(alpha, dtMs, turnK);
+    this.retireMissing(rewound);
+    this.thinWoodsOverSquads(dtMs);
+    this.departures.tick(dtMs);
+    this.boarded.clear();
+    this.dropped.clear();
+    this.rolledOut.clear();
+  }
+
+  /** Condors with squads walking up to board them come down to meet them. */
+  private findBoarders(): void {
     this.boarders.clear();
-    for (const u of w.units.values())
+    for (const u of this.world.units.values())
       if (u.order.type === "board") {
-        const c = w.units.get(u.order.carrierId);
+        const c = this.world.units.get(u.order.carrierId);
         if (c && Math.hypot(c.x - u.x, c.y - u.y) < 2.5) this.boarders.add(c.id);
       }
+  }
 
-    for (const u of w.units.values()) {
-      seen.add(u.id);
-      let v = this.views.get(u.id) as UnitView | undefined;
-      if (!v) v = this.createUnit(u);
+  private syncUnits(prev: Map<number, { x: number; y: number }>, alpha: number, dtMs: number, turnK: number): void {
+    for (const u of this.world.units.values()) {
+      this.seen.add(u.id);
+      const v = (this.views.get(u.id) as UnitView | undefined) ?? this.factory.create(u);
       const p = prev.get(u.id) ?? u;
-      const gx = p.x + (u.x - p.x) * alpha;
-      const gy = p.y + (u.y - p.y) * alpha;
-      this.updateUnit(u, v, gx, gy, dtMs, turnK);
+      this.motion.update(u, v, p.x + (u.x - p.x) * alpha, p.y + (u.y - p.y) * alpha, dtMs, turnK);
     }
+  }
 
-    for (const b of w.buildings.values()) {
-      seen.add(b.id);
+  private syncBuildings(alpha: number, dtMs: number, turnK: number): void {
+    for (const b of this.world.buildings.values()) {
+      this.seen.add(b.id);
       let v = this.views.get(b.id) as BuildingView | undefined;
       if (!v) {
         v = this.buildings.create(b);
@@ -380,45 +367,55 @@ export class EntityRenderer {
       }
       this.buildings.update(b, v, dtMs, turnK, alpha);
     }
+  }
 
+  /** Views whose entity is gone from the world: buildings crumble or pack up, units leave by their own way. */
+  private retireMissing(rewound: boolean): void {
     for (const [id, v] of this.views) {
-      if (seen.has(id)) continue;
-      const root = v.m.root;
-      // an enemy building destroyed out of sight stays standing, as remembered (the minimap's
-      // memory too), until we see its footprint again — or the match is decided
-      // (not one the enemy always sees, a Gantry: we see it die wherever it stands)
-      if (
-        v.kind === "building" && v.visible && !this.sold.has(id) && !this.isFriendly(v.faction) && !w.winner &&
-        !BUILDINGS[v.bkind].alwaysVisible && !this.buildings.footprintSeen(v)
-      )
-        continue;
+      if (this.seen.has(id)) continue;
       if (v.kind === "building") {
-        if (!this.sold.has(id) && v.visible) this.fx.rubble(v.cx, v.cy, v.size);
-        if (this.sold.has(id)) {
-          // packed up: it sinks back into the ground
-          const y0 = root.position.y;
-          this.v.tweens.add({
-            dur: 380, ease: Ease.quadIn,
-            update: (k) => {
-              root.position.y = y0 - k * v.top * 0.9;
-              root.scale.setScalar(1 - k * 0.15);
-            },
-            done: () => this.group.remove(root)
-          });
-          for (let i = 0; i < 5; i++) this.fx.dust(v.cx + (Math.random() - 0.5) * v.size, v.cy + (Math.random() - 0.5) * v.size);
-        } else this.group.remove(root);
-      } else if (v.squad && v.visible) this.leave(id, v);
-      else if (v.goliath && !rewound) {
-        // a Goliath topples, slams down and sinks away before it goes
-        v.goliath.startFall();
-        this.toppling.push(v.goliath);
-      } else {
-        this.group.remove(root);
-        this.release(v);
-      }
+        if (this.remembered(id, v)) continue;
+        this.retireBuilding(id, v);
+      } else this.departures.retire(id, v, rewound);
       this.views.delete(id);
     }
-    // the woods thin over squads on show (ours, and enemies we can see), so they aren't lost under the trees
+  }
+
+  /**
+   * An enemy building destroyed out of sight stays standing, as remembered (the
+   * minimap's memory too), until we see its footprint again — or the match is
+   * decided. (Not one the enemy always sees, a Gantry: we see it die wherever
+   * it stands.)
+   */
+  private remembered(id: number, v: BuildingView): boolean {
+    return (
+      v.visible && !this.sold.has(id) && !this.isFriendly(v.faction) && !this.world.winner &&
+      !BUILDINGS[v.bkind].alwaysVisible && !this.buildings.footprintSeen(v)
+    );
+  }
+
+  private retireBuilding(id: number, v: BuildingView): void {
+    const root = v.m.root;
+    if (!this.sold.has(id)) {
+      if (v.visible) this.fx.rubble(v.cx, v.cy, v.size);
+      this.group.remove(root);
+      return;
+    }
+    // packed up: it sinks back into the ground
+    const y0 = root.position.y;
+    this.v.tweens.add({
+      dur: 380, ease: Ease.quadIn,
+      update: (k) => {
+        root.position.y = y0 - k * v.top * 0.9;
+        root.scale.setScalar(1 - k * 0.15);
+      },
+      done: () => this.group.remove(root)
+    });
+    for (let i = 0; i < 5; i++) this.fx.dust(v.cx + (Math.random() - 0.5) * v.size, v.cy + (Math.random() - 0.5) * v.size);
+  }
+
+  /** The woods thin over squads on show (ours, and enemies we can see), so they aren't lost under the trees. */
+  private thinWoodsOverSquads(dtMs: number): void {
     const pts = this.inWoods;
     let n = 0;
     for (const v of this.views.values())
@@ -429,364 +426,13 @@ export class EntityRenderer {
       }
     const rig = this.v.rig;
     this.v.terrain.thinCanopy(pts, n, 1 / Math.tan(rig.pitchFor(rig.zoom)), dtMs);
-    // squads off the field: the wiped-out toppling, the boarding hopping up into the bay
-    for (let i = this.leaving.length - 1; i >= 0; i--) {
-      const l = this.leaving[i]!;
-      l.rig.update({ dt: dtMs, speed: 0, aim: 0, pitch: 0, alive: l.alive });
-      if (l.rig.done) {
-        this.group.remove(l.rig.root);
-        l.rig.dispose();
-        this.leaving.splice(i, 1);
-      }
-    }
-    for (let i = this.toppling.length - 1; i >= 0; i--) {
-      const g = this.toppling[i]!;
-      if (!g.updateFall(dtMs)) continue;
-      this.group.remove(g.root);
-      g.dispose();
-      this.toppling.splice(i, 1);
-    }
-    this.boarded.clear();
-    this.dropped.clear();
-    this.rolledOut.clear();
-  }
-
-  /** A squad left the field: aboard a Condor (its robots hop up into the bay), or wiped out (the last fall). */
-  private leave(id: number, v: UnitView): void {
-    const rig = v.squad!;
-    const carrierId = this.boarded.get(id) ?? this.carrierOf(id);
-    const c = carrierId !== undefined ? this.views.get(carrierId) : undefined;
-    if (c?.kind === "unit") {
-      // (counted before they set off: robots hopping aboard aren't "standing", and must not fall)
-      const alive = rig.bots.filter((b) => b.up).length;
-      rig.root.updateMatrixWorld(true);
-      // (a Condor out of sight isn't drawn where it is: they hop up to where it's hovering)
-      const to = c.m.ramp && c.visible ? rampLip(c, tmp2) : tmp2.set(c.gx, this.v.terrain.groundAt(c.gx, c.gy) + CONDOR_LOW - 0.1, c.gy);
-      rig.board(rig.root.worldToLocal(to));
-      this.leaving.push({ rig, alive });
-    } else {
-      rig.fallAll();
-      this.leaving.push({ rig, alive: 0 });
-    }
-  }
-
-  /**
-   * Free a removed view's own GPU resources: a squad rig's bone texture, a
-   * Condor's light-pool material and its riders' rigs. (Models share their
-   * geometry and materials: nothing else is per view.)
-   */
-  private release(v: View3): void {
-    if (v.kind !== "unit") return;
-    v.squad?.dispose();
-    v.goliath?.dispose();
-    if (v.condor) {
-      v.condor.poolMat.dispose();
-      for (const r of v.condor.riders.values()) r.rig.dispose();
-      v.condor.riders.clear();
-    }
-  }
-
-  /** The Condor carrying squad `id`, if any. */
-  private carrierOf(id: number): number | undefined {
-    for (const u of this.world.units.values()) if (u.passengers?.some((p) => p.id === id)) return u.id;
-    return undefined;
-  }
-
-  private createUnit(u: Unit): UnitView {
-    if (isInfantry(u.kind)) return this.createSquad(u);
-    if (u.goliath) return this.createGoliath(u);
-    const stats = UNITS[u.kind];
-    const m = instance(unitDef(u.kind, u.faction));
-    m.body.rotation.order = "YXZ";
-    this.group.add(m.root);
-    const scale = unitScale(u.kind);
-    m.root.scale.setScalar(scale);
-    const v: UnitView = {
-      kind: "unit", m, air: stats.domain === "air", hover: !!stats.hover,
-      face: u.facing, aim: u.aim, recoil: 0, lastFired: u.firedTick, phase: (u.id * 1.37) % (Math.PI * 2), dustT: 0,
-      gx: u.x, gy: u.y, bh: 0, pitch: 0, roll: 0, bank: 0, visible: true, variant: "normal",
-      // units that arrive ranked (Last Stand waves) don't pop their chevrons
-      rank: u.rank, chevronPop: 1, top: m.def.height * scale, scale,
-      squad: null, condor: null, goliath: null, sx: u.x, sy: u.y
-    };
-    if (m.ramp) {
-      const bay = new THREE.Group();
-      bay.scale.setScalar(1 / scale);
-      m.body.add(bay);
-      const poolMat = discMat(0xffb04a, 0);
-      const pool = new THREE.Mesh(poolGeo, poolMat);
-      pool.renderOrder = 3;
-      pool.visible = false;
-      m.root.add(pool);
-      v.condor = { bay, riders: new Map(), ramp: 0, low: 0, washT: 0, hold: 0, pool, poolMat, lift: 0 };
-    }
-    // units roll out of the factory with a quick pop-in
-    if (this.world.tick > 1) {
-      m.root.scale.setScalar(scale * 0.5);
-      this.v.tweens.add({ dur: 320, ease: Ease.backOut, update: (k) => m.root.scale.setScalar(scale * (0.5 + 0.5 * k)) });
-    }
-    this.views.set(u.id, v);
-    return v;
-  }
-
-  /** A robot squad: its rig stands in for a model instance (root and body are the rig's root). */
-  private createSquad(u: Unit): UnitView {
-    const rig = new SquadRig(u.kind as BotKind, u.faction, u.id, squadAlive(u));
-    rig.onImpact = (p, kind) => {
-      if (!this.visibleAt(p.x, p.z)) return;
-      const at = { x: p.x, y: p.z, h: p.y };
-      if (kind === "fall") this.fx.robotDown(at);
-      else this.fx.landing(at);
-    };
-    const def = unitDef(u.kind, u.faction);
-    const m: ModelInstance = { root: rig.root, body: rig.root, turret: null, rotors: [], cargo: null, ramp: null, parts: {}, def };
-    this.group.add(rig.root);
-    const v: UnitView = {
-      kind: "unit", m, air: false, hover: false,
-      face: u.facing, aim: u.facing, recoil: 0, lastFired: u.firedTick, phase: 0, dustT: 0,
-      gx: u.x, gy: u.y, bh: this.v.terrain.groundAt(u.x, u.y), pitch: 0, roll: 0, bank: 0, visible: true, variant: "normal",
-      rank: u.rank, chevronPop: 1, top: def.height, scale: 1, squad: rig, condor: null, goliath: null, sx: u.x, sy: u.y
-    };
-    rig.root.position.set(u.x, v.bh, u.y);
-    rig.root.rotation.set(0, -u.facing, 0);
-    const drop = this.dropped.get(u.id);
-    if (drop) {
-      // out of a Condor: the robots jump down off its ramp (bailing out of a falling one, from higher).
-      // (Only a Condor on show: one out of sight is drawn where it was last seen, or never placed at all.)
-      const c = this.views.get(drop.carrierId);
-      const lip = c?.kind === "unit" && c.m.ramp && c.visible ? c : null;
-      const from = lip ? rampLip(lip, tmp2) : tmp2.set(drop.x, v.bh + (drop.bailout ? 1.1 : 0.6), drop.y);
-      rig.root.updateMatrixWorld(true);
-      rig.dropFrom(rig.root.worldToLocal(from), drop.bailout ? 0.5 : 0.14, lip ? RIDER_SCALE : 1);
-    } else if (this.world.tick > 1) rig.popIn();
-    this.views.set(u.id, v);
-    return v;
-  }
-
-  /**
-   * A Goliath: its posed rig stands in for a model instance. One that just
-   * rolled out of a Gantry starts on the cradle and walks off it (no pop-in).
-   */
-  private createGoliath(u: Unit): UnitView {
-    const gantryId = this.rolledOut.get(u.id);
-    const gantry = gantryId !== undefined ? this.views.get(gantryId) : undefined;
-    const from = gantry?.kind === "building" && gantry.gantry ? gantry.gantry.cradle : null;
-    const gv = new GoliathView(this.host, u, from);
-    const def = unitDef(u.kind, u.faction);
-    const m: ModelInstance = { root: gv.root, body: gv.rig.j.body, turret: null, rotors: [], cargo: null, ramp: null, parts: {}, def };
-    this.group.add(gv.root);
-    const v: UnitView = {
-      kind: "unit", m, air: false, hover: false,
-      face: gv.face, aim: u.aim, recoil: 0, lastFired: u.firedTick, phase: 0, dustT: 0,
-      gx: gv.gx, gy: gv.gy, bh: gv.bh, pitch: 0, roll: 0, bank: 0, visible: true, variant: "normal",
-      rank: u.rank, chevronPop: 1, top: gv.top, scale: gv.root.scale.x, squad: null, condor: null, goliath: gv, sx: u.x, sy: u.y
-    };
-    this.views.set(u.id, v);
-    return v;
-  }
-
-  private updateUnit(u: Unit, v: UnitView, gx: number, gy: number, dtMs: number, turnK: number): void {
-    const stats = UNITS[u.kind];
-    const visible = this.isFriendly(u.faction) || (this.unitShown ? this.unitShown(u) : this.visibleAt(u.x, u.y));
-    v.visible = visible;
-    v.m.root.visible = visible;
-    v.sx = u.x;
-    v.sy = u.y;
-    if (v.squad) {
-      this.updateSquad(u, v, gx, gy, dtMs, turnK);
-      return;
-    }
-    if (v.goliath) {
-      const g = v.goliath;
-      const love = this.lovers;
-      if (!love && g.inLove) g.endLove();
-      if (love && !g.inLove && love.ids.includes(u.id)) {
-        const other = this.world.units.get(love.ids.find((id) => id !== u.id) ?? -1);
-        if (other) g.love(love.x, love.y, other.x, other.y);
-      }
-      if (visible) applyVariant(v, this.flashes.active(u.id, performance.now()) ? "flash" : u.rank >= 3 ? "elite" : "normal");
-      g.update(u, gx, gy, dtMs, turnK, this.alpha, visible);
-      v.gx = g.gx;
-      v.gy = g.gy;
-      v.bh = g.bh;
-      v.face = g.face;
-      this.promote(u, v);
-      return;
-    }
-    const moved = Math.hypot(gx - v.gx, gy - v.gy);
-    v.gx = gx;
-    v.gy = gy;
-    if (!visible) return;
-    const t = this.v.terrain;
-    const flashing = this.flashes.active(u.id, performance.now());
-    applyVariant(v, flashing ? "flash" : u.rank >= 3 ? "elite" : "normal");
-
-    const prevFace = v.face;
-    v.face += angleDelta(v.face, u.facing) * turnK;
-    if (stats.turret) {
-      // turrets track their target, then settle back over the hull
-      const aimTarget = this.world.tick - u.firedTick > 25 ? u.facing : u.aim;
-      v.aim += angleDelta(v.aim, aimTarget) * turnK * 0.7;
-    } else {
-      v.aim = v.face; // the sim turns the whole body to shoot
-    }
-    if (u.firedTick !== v.lastFired) {
-      v.lastFired = u.firedTick;
-      v.recoil = 1;
-    }
-    v.recoil = Math.max(0, v.recoil - dtMs / 160);
-
-    const sk = 1 - Math.pow(0.002, dtMs / 1000);
-    const root = v.m.root;
-    const body = v.m.body;
-    if (v.air) {
-      const bob = Math.sin(this.time / 380 + v.phase) * 0.06;
-      const g = t.surfaceAt(gx, gy);
-      v.bh = g * 0.3 + AIR_H + bob;
-      // a Condor dropping or picking up squads comes down low over the ground; carrying a Goliath, it climbs over it
-      if (v.condor) {
-        v.bh += (g + CONDOR_LOW - (g * 0.3 + AIR_H)) * v.condor.low;
-        v.condor.lift += (this.carryHeight(u, g * 0.3 + AIR_H) - v.condor.lift) * (1 - Math.exp(-(dtMs / 1000) * 1.8));
-        v.bh += v.condor.lift;
-      }
-      // bank into turns, nose down when moving fast
-      const turnRate = dtMs > 0 ? angleDelta(prevFace, v.face) / (dtMs / 1000) : 0;
-      v.bank += (Math.max(-0.6, Math.min(0.6, -turnRate * 0.35)) - v.bank) * sk;
-      const speed = dtMs > 0 ? moved / (dtMs / 1000) : 0;
-      v.pitch += (Math.max(-0.25, -speed * 0.05) - v.pitch) * sk;
-      body.rotation.set(v.pitch, -v.face, v.bank);
-    } else {
-      const f = v.face;
-      const fx = Math.sin(f);
-      const fz = -Math.cos(f);
-      const hover = v.hover;
-      const at = (x: number, y: number) => t.groundAt(x, y, hover);
-      const L = 0.3;
-      const hF = at(gx + fx * L, gy + fz * L);
-      const hB = at(gx - fx * L, gy - fz * L);
-      const hR = at(gx - fz * 0.22, gy + fx * 0.22);
-      const hL = at(gx + fz * 0.22, gy - fx * 0.22);
-      v.pitch += (Math.atan2(hF - hB, L * 2) - v.pitch) * sk;
-      v.roll += (Math.atan2(hR - hL, 0.44) - v.roll) * sk;
-      const base = (hF + hB + hR + hL) / 4;
-      v.bh = hover ? base + HOVER_H + Math.sin(this.time / 300 + v.phase) * 0.02 : base;
-      body.rotation.set(v.pitch, -v.face, v.roll);
-      if (v.m.parts[CRAWLER_LEGS[0]!.name]) walkCrawler(v, moved, angleDelta(prevFace, v.face), dtMs);
-    }
-    root.position.set(gx, v.bh, gy);
-
-    if (v.m.turret) {
-      const rel = v.aim - v.face;
-      v.m.turret.rotation.y = -rel;
-      const kick = v.recoil * (u.kind === "mastodon" ? 0.08 : 0.05);
-      const mount = v.m.def.mount;
-      v.m.turret.position.set(mount[0] + Math.sin(-rel) * kick, mount[1], mount[2] + Math.cos(-rel) * kick);
-    }
-    for (const r of v.m.rotors) r.obj.rotation[r.axis] += (r.speed * dtMs) / 1000;
-    if (v.m.cargo) v.m.cargo.visible = u.kind === "harvester" && u.cargo >= ECONOMY.harvesterCapacity / 2;
-    if (v.condor) updateCondor(this.condorHost, u, v, v.condor, gx, gy, dtMs, this.time);
-
-    this.promote(u, v);
-
-    // ground vehicles kick up dust when moving
-    if (!v.air && !v.hover && moved > 0.006) {
-      v.dustT -= dtMs;
-      if (v.dustT <= 0) {
-        v.dustT = 90 + Math.random() * 80;
-        this.fx.dust(gx - Math.sin(v.face) * 0.25, gy + Math.cos(v.face) * 0.25);
-      }
-    }
-    // hover tanks stir a faint spray over water
-    if (v.hover && moved > 0.006 && t.heightAt(gx, gy) < -0.1 && Math.random() < 0.3) this.fx.dust(gx, gy);
-  }
-
-  /** Veterancy: a promotion pops the new chevron in. */
-  private promote(u: Unit, v: UnitView): void {
-    if (u.rank > v.rank) {
-      v.rank = u.rank;
-      v.chevronPop = 0;
-      this.v.tweens.add({ dur: 450, ease: Ease.backOut, update: (k) => (v.chevronPop = k) });
-    }
-    v.rank = u.rank;
-  }
-
-  /**
-   * How far above its flying height a Condor on a lift climbs: to clear the
-   * top of the Goliath it carries (or is closing in to hook onto), 0 for any
-   * other Condor.
-   */
-  private carryHeight(c: Unit, flying: number): number {
-    const g = c.order.type === "lift" ? liftedBy(this.world, c) : null;
-    if (!g?.goliath?.lift) return 0;
-    const gv = this.views.get(g.id);
-    if (gv?.kind !== "unit" || !gv.goliath) return 0;
-    if (g.goliath.lift.phase !== "carrying" && Math.hypot(c.x - g.x, c.y - g.y) > 2.2) return 0;
-    return Math.max(0, gv.goliath.bh + gv.goliath.top + CARRY_CLEAR - flying);
-  }
-
-  /** A squad: it turns and marches (cadence from its ground speed), raises its weapons while fighting. */
-  private updateSquad(u: Unit, v: UnitView, gx: number, gy: number, dtMs: number, turnK: number): void {
-    const rig = v.squad!;
-    const moved = Math.hypot(gx - v.gx, gy - v.gy);
-    v.gx = gx;
-    v.gy = gy;
-    if (!v.visible) {
-      // out of sight its animations don't wait for us: first seen, it's simply standing there, as it is now
-      // (and with no sparks: a Sniper Team hidden in woods in our sight must not give itself away)
-      v.face = v.aim = u.facing;
-      v.bh = this.v.terrain.groundAt(gx, gy);
-      rig.root.position.set(gx, v.bh, gy);
-      rig.root.rotation.set(0, -v.face, 0);
-      rig.settle(squadAlive(u));
-      return;
-    }
-    const flashing = this.flashes.active(u.id, performance.now());
-    applyVariant(v, flashing ? "flash" : u.rank >= 3 ? "elite" : "normal");
-    const prevFace = v.face;
-    v.face += angleDelta(v.face, u.facing) * turnK;
-    v.aim = v.face;
-    // (wheeling round on the spot is footwork too)
-    const sec = dtMs / 1000;
-    const speed = sec > 0 ? moved / sec + (Math.abs(angleDelta(prevFace, v.face)) / sec) * 0.12 : 0;
-    v.bh = this.v.terrain.groundAt(gx, gy);
-    rig.root.position.set(gx, v.bh, gy);
-    rig.root.rotation.set(0, -v.face, 0);
-    // weapons up while it is fighting (it shot within an interval or so); rifles point up at aircraft
-    const stats = UNITS[u.kind];
-    const fighting = this.world.tick - u.firedTick <= ((stats.shotInterval ?? 1) + 0.8) * TICK_RATE;
-    let pitch = 0;
-    if (fighting) {
-      const tid = u.order.type === "attack" ? u.order.targetId : u.autoTargetId;
-      const tg = tid !== null ? this.world.units.get(tid) : undefined;
-      if (tg && UNITS[tg.kind].domain === "air") pitch = Math.min(0.9, Math.atan2(AIR_H - 0.2, Math.max(0.6, Math.hypot(tg.x - u.x, tg.y - u.y))));
-    }
-    // vehicles rolling through (or parked on) the squad: its robots step out of their hulls
-    const avoid = this.avoid;
-    avoid.length = 0;
-    for (const o of this.world.units.values()) {
-      if (o === u || isInfantry(o.kind) || UNITS[o.kind].domain === "air") continue;
-      const ov = this.views.get(o.id);
-      const ox = ov?.kind === "unit" ? ov.gx : o.x;
-      const oy = ov?.kind === "unit" ? ov.gy : o.y;
-      const [hl, hw] = hullHalf(o.kind);
-      // (a Goliath's feet reach further than a tank's hull)
-      const near = Math.max(1.6, Math.max(hl, hw) + 0.4);
-      if (Math.abs(ox - gx) > near || Math.abs(oy - gy) > near) continue;
-      const face = ov?.kind === "unit" ? ov.face : o.facing;
-      avoid.push({ x: ox, z: oy, fx: Math.sin(face), fz: -Math.cos(face), hl, hw });
-    }
-    rig.update({ dt: dtMs, speed, aim: fighting ? 1 : 0, pitch, alive: squadAlive(u), ground: this.groundFn, avoid });
-    this.promote(u, v);
   }
 
   destroy(): void {
     this.v.scene.remove(this.group);
-    for (const v of this.views.values()) this.release(v);
-    for (const l of this.leaving) l.rig.dispose();
-    for (const g of this.toppling) g.dispose();
+    for (const v of this.views.values()) this.departures.release(v);
+    this.departures.clear();
     this.views.clear();
-    this.leaving = [];
-    this.toppling = [];
     if (this.fx.squads) this.fx.squads = null;
     this.fx.shellFrom = null;
   }

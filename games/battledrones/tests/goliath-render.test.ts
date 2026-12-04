@@ -49,7 +49,7 @@ function setup(o: { shown?: (u: Unit) => boolean } = {}): Rig {
 }
 
 const views = (r: EntityRenderer) => (r as unknown as { views: Map<number, { goliath: GoliathView | null; m: { root: THREE.Object3D; parts: Record<string, THREE.Object3D> } }> }).views;
-const toppling = (r: EntityRenderer) => (r as unknown as { toppling: GoliathView[] }).toppling;
+const toppling = (r: EntityRenderer) => (r as unknown as { departures: { toppling: GoliathView[] } }).departures.toppling;
 /** Every model mesh under `o`. */
 function meshes(o: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
