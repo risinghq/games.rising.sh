@@ -1,5 +1,5 @@
-import { GM, GM_D, GM_L, HAZ, HAZ_D, TRACK } from "../model-kit";
-import { type AddPart, lamp, pb, type Team } from "./kit";
+import { GM, GM_D, GM_L, HAZ, HAZ_D, TRACK, type Team } from "../model-kit";
+import { type AddPart, lamp, pb } from "./kit";
 
 /** Scrap in the hopper (the harvester's and Depot's lumps). */
 const LUMPS = [0x8a6a3a, 0xb08a4a, 0x6e5a40, 0x9a7a44, 0xc9a65a, 0x7a6448];

@@ -1,5 +1,5 @@
-import { AMBER, GM, GM_D, GM_L, TRACK } from "../model-kit";
-import { type AddPart, lamp, pb, type Team } from "./kit";
+import { AMBER, GM, GM_D, GM_L, TRACK, type Team } from "../model-kit";
+import { type AddPart, lamp, pb } from "./kit";
 
 const HALF = Math.PI / 2;
 

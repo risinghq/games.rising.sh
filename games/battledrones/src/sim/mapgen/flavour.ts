@@ -1,7 +1,7 @@
 import { Terrain, type Biome } from "../types";
 
 /** How each biome dresses the same bones. */
-export interface Flavour {
+export interface BiomeFlavour {
   /** River width range (tiles). */
   river: [number, number];
   /** What lines the banks (null: bare), and how much wider than the water. */
@@ -21,7 +21,7 @@ export interface Flavour {
   bridge: string;
 }
 
-export const FLAVOURS: Record<Biome, Flavour> = {
+export const BIOME_FLAVOURS: Record<Biome, BiomeFlavour> = {
   temperate: {
     river: [3.6, 4.8], bank: Terrain.Rough, bankW: 2.6, rim: 0, fords: true, forest: 1, rough: 0.6, rock: 0.8,
     names: ["Willow", "Bracken", "Thornfield", "Greenwater", "Meadow", "Hawthorn", "Elder", "Foxglove"],

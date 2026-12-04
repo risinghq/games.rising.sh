@@ -4,7 +4,8 @@ import { hash32 } from "../rand";
 import { Terrain } from "../types";
 import { terrainAt } from "../world";
 import type { GrowContext } from "./context";
-import { C, S, isGround, outsideBand, type Pt } from "./geometry";
+import { C, S, isGround, outsideBand } from "./geometry";
+import type { Pt } from "../maps/def";
 import type { Reach } from "./reach";
 
 export interface Sites {

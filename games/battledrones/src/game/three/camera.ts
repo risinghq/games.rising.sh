@@ -15,7 +15,7 @@ const PITCH_NEAR = 47;
 const ZOOM_FAR = 18;
 const ZOOM_NEAR = 110;
 
-export interface Pt {
+export interface GroundPoint {
   x: number;
   y: number;
 }
@@ -93,8 +93,8 @@ export class CameraRig {
    * the screen on the ground line from (sx, sy) towards it. project() mirrors
    * such a point up past the horizon, i.e. north of the view.
    */
-  toward(x: number, y: number, sx: number, sy: number): Pt {
-    const p = this.project(x, y);
+  toward(x: number, y: number, sx: number, sy: number): GroundPoint {
+const p = this.project(x, y);
     if (!p.behind) return { x: p.x, y: p.y };
     const g = this.ground(sx, sy);
     const c = this.camera;
@@ -112,7 +112,7 @@ export class CameraRig {
   }
 
   /** CSS px → the ground point (tiles) under it, on the plane at height h. */
-  ground(sx: number, sy: number, h = 0): Pt {
+  ground(sx: number, sy: number, h = 0): GroundPoint {
     const c = this.camera;
     ndc.set((sx / this.width) * 2 - 1, -(sy / this.height) * 2 + 1, 0.5).unproject(c);
     dir.copy(ndc).sub(c.position).normalize();
@@ -136,7 +136,7 @@ export class CameraRig {
   }
 
   /** The ground under the four screen corners (tiles): TL, TR, BR, BL. */
-  viewQuad(): Pt[] {
+  viewQuad(): GroundPoint[] {
     return [
       this.ground(0, 0),
       this.ground(this.width, 0),
@@ -165,8 +165,8 @@ export class CameraRig {
   }
 
   /** The look-at point that would put tile (x, y) under screen point (sx, sy). */
-  targetFor(x: number, y: number, sx: number, sy: number): Pt {
-    const keep = { x: this.x, y: this.y };
+  targetFor(x: number, y: number, sx: number, sy: number): GroundPoint {
+const keep = { x: this.x, y: this.y };
     this.x = x;
     this.y = y;
     this.apply();

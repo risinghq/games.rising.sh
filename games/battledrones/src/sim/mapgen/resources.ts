@@ -3,7 +3,8 @@ import { Terrain } from "../types";
 import { terrainAt } from "../world";
 import type { GrowContext } from "./context";
 import type { Crossings } from "./crossings";
-import { C, OPEN, S, outsideBand, type Pt } from "./geometry";
+import { C, OPEN, S, outsideBand } from "./geometry";
+import type { Pt } from "../maps/def";
 import type { Reach } from "./reach";
 
 /**

@@ -8,7 +8,7 @@ import { backOut, jitter } from "./math";
 import { botParts, squadGeo } from "./parts";
 import { groundLift, sidestep } from "./placement";
 import { airbornePose, fallPose, riseOf, seatedPose, walkPose, writeBones } from "./pose";
-import { J, JOINTS, parentOf, restAt, SPECS, type BotKind, type Spec } from "./spec";
+import { J, INFANTRY_JOINTS, parentOf, restAt, SPECS, type BotKind, type Spec } from "./spec";
 import type { Bot, RigState, Trip } from "./types";
 
 const tmpV = new THREE.Vector3();
@@ -43,14 +43,14 @@ export class SquadRig {
     const bones: THREE.Bone[] = [];
     for (let i = 0; i < s.n; i++) {
       const b: THREE.Bone[] = [];
-      for (let j = 0; j < JOINTS; j++) {
+      for (let j = 0; j < INFANTRY_JOINTS; j++) {
         const bone = new THREE.Bone();
         bone.position.set(...restAt(s, j));
         if (j === J.gun) bone.rotation.order = "ZYX";
         b.push(bone);
         bones.push(bone);
       }
-      for (let j = 1; j < JOINTS; j++) b[parentOf(s, j)]!.add(b[j]!);
+      for (let j = 1; j < INFANTRY_JOINTS; j++) b[parentOf(s, j)]!.add(b[j]!);
       const slot = s.slots[i]!;
       b[J.root]!.position.set(slot[0], 0, slot[1]);
       this.root.add(b[J.root]!);
@@ -345,7 +345,7 @@ export class SquadRig {
     const inv = this.root.matrixWorld.clone().invert();
     const list: THREE.BufferGeometry[] = [];
     for (const i of robots ?? this.bots.map((_, i) => i))
-      for (const j of joints ?? [...Array(JOINTS).keys()]) {
+      for (const j of joints ?? [...Array(INFANTRY_JOINTS).keys()]) {
         const p = parts[j];
         const bone = this.bots[i]?.b[j];
         if (!p || !bone) continue;

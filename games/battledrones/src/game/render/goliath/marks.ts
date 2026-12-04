@@ -3,7 +3,7 @@ import type { Faction, GoliathMode } from "../../../sim/types";
 import type { GroundGfx } from "../../three/ground-gfx";
 
 /** Team colours of rings on the ground. */
-export const TEAM: Record<Faction, number> = { blue: 0x3d8bff, red: 0xff4a3a, green: 0x34d058, purple: 0xa860ff };
+export const MARK_COLOUR: Record<Faction, number> = { blue: 0x3d8bff, red: 0xff4a3a, green: 0x34d058, purple: 0xa860ff };
 
 /** What the rings need to know about a Goliath as drawn. */
 export interface MarkState {
@@ -33,7 +33,7 @@ export interface MarkState {
  */
 export function drawMarks(g: GroundGfx, s: MarkState, selected: boolean, ours: boolean): void {
   const { x, y } = s;
-  const team = TEAM[s.faction];
+  const team = MARK_COLOUR[s.faction];
   // the build ring: where outposts may go up
   const dug = s.lower * s.spikes;
   if (dug > 0.02) {
