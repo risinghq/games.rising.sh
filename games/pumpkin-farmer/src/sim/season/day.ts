@@ -9,12 +9,12 @@ import * as giant from '../giant.js';
 import type { State, Ctx } from '../types.js';
 import { eveningCard, morningCard } from './cards.js';
 import { LEAVING } from './cars.js';
-import { finish, moment, serve, tierMul } from './checkout.js';
+import { finish, serve, tierMul } from './checkout.js';
 import { expectedFamilies, mod, newFamily, openWants, planDay } from './crowd.js';
-import { CAT, L, S, SPECIES, VT, u01, vt } from './ctx.js';
+import { CAT, L, S, SPECIES, VT, moment, u01, vt } from './ctx.js';
 import { goatLeaves } from './incidents.js';
 import { FARMER_SPOTS } from './paths.js';
-import { syncParking } from './road.js';
+import { syncParking } from './parking.js';
 import { freshDay } from './state.js';
 import { buy, settleWants } from './visit.js';
 

@@ -6,9 +6,9 @@ import * as patch from '../patch.js';
 import type { State, Policy } from '../types.js';
 import type { Action } from '../action.js';
 import type { SeasonFarmer } from '../state.js';
-import { atStand, frontFamily, queueReady } from './checkout.js';
+import { frontFamily, queueReady } from './checkout.js';
 import { openWants } from './crowd.js';
-import { CAT, LARGE, S, TPS, isWeekend, sec, u01, vt, weekendIndex, weekendNow } from './ctx.js';
+import { CAT, LARGE, S, TPS, atStand, isWeekend, sec, u01, vt, weekendIndex, weekendNow } from './ctx.js';
 import { answering } from './family.js';
 import { frontRestockRow, restockRow } from './farmer.js';
 

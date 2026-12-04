@@ -8,7 +8,7 @@ import * as patch from '../patch.js';
 import type { State, Ctx } from '../types.js';
 import type { Family } from '../state.js';
 import { mod } from './crowd.js';
-import { CAT, L, S, SP, VT } from './ctx.js';
+import { CAT, L, S, SP, VT, atStand, moment } from './ctx.js';
 import { leave } from './exit.js';
 import { viralRoll } from './incidents.js';
 import { near } from './paths.js';
@@ -24,8 +24,6 @@ export function queueReady(s: State) {
   const head = QUEUE[0];
   return !!f && !!head && f.state === 'queue' && near(f, head.x, head.z, S.queueReady);
 }
-/** Your farmer is behind the counter with nothing else to do. */
-export const atStand = (s: State) => s.season?.farmer.at === 'stand' && !s.season.farmer.tasks.length;
 
 export function serve(s: State, ctx: Ctx, f: Family | null | undefined, by: string) {
   if (!f) return;
@@ -120,10 +118,6 @@ function review(s: State, ctx: Ctx, f: Family, stars: number) {
   if (s.season.reviews.length > S.review.keep) s.season.reviews.length = S.review.keep;
   ctx.emit({ type: 'season/review', ...rv });
   if (stars === 5) moment(s, 8, `“${text}”`);
-}
-export function moment(s: State, score: number, text: string) {
-  const d = s.season.day;
-  if (!d.best || score > d.best.score) d.best = { score, text };
 }
 export function checkoutTick(s: State, ctx: Ctx) {
   if (s.season.whale || !s.season.queue.length) return;                                       // checkout freezes while everybody watches the whale

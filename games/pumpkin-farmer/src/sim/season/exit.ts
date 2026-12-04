@@ -11,7 +11,6 @@ import { carOf } from './cars.js';
 import { mod } from './crowd.js';
 import { S, SP, WAIT_SPOTS, r3, spec } from './ctx.js';
 import { queueSpot, walkTo } from './paths.js';
-import { syncParking } from './road.js';
 
 export const DETOUR: Record<string, { node: string; state: string; ticks: () => number }> = {
   giant: { node: 'g_view', state: 'gawk', ticks: () => S.giantTicks },
@@ -74,15 +73,6 @@ export function leave(s: State, _ctx: Ctx, f: Family) {
   const w = WAIT_SPOTS[f.id % WAIT_SPOTS.length];
   if (w) walkTo(f, w[0], w[1]);
   fetchCar(s, f); f.go = 'wait';
-}
-// Their car has picked them up: their space in the lot (or on the sand) is free as it pulls away. (A beach-lot car
-// leaves its space on the sand earlier, to come round for them; the space counts as theirs until they're in.)
-export function freeSpace(s: State, ctx: Ctx, f: Family) {
-  const P = s.season.parking;
-  if (f.park === 'lot') P.main = Math.max(0, P.main - 1);
-  else if (f.park === 'beach') P.beach = Math.max(0, P.beach - 1);
-  syncParking(s);
-  if (f.park !== 'shuttle') ctx.emit({ type: 'season/car', kind: 'leave', lot: f.park });
 }
 // Their car gets ready to fetch them, once: when they head for the line at the till (a beach-lot car backs off the sand
 // and goes round through Marlene as soon as they're done browsing), or as they leave without paying. It waits in the
