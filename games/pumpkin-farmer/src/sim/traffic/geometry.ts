@@ -128,3 +128,6 @@ export function place(c: Pick<Car, 'r' | 's' | 't' | 'bz'>): Place {
 }
 // the spur takes one car at a time: one on its way down it (from short of the last crossing) or coming out of it
 export const onSpur = (c: Car) => (c.r === 'beach' && c.k !== 'parked' && c.q < 0 && c.s > TOK_G) || (c.r === 'sand' && c.s > 0 && c.s < joinS(c) + JOIN.L);
+export const CROSS = ROAD.crossings.map(([a, b]): Pt => [stopG(a) - HALF, stopG(b) + HALF]);
+// the lane's width on the ground: anyone on foot between these is on it
+export const BAND0 = ROAD.zStand - 0.55, BAND1 = ROAD.z + 0.5;

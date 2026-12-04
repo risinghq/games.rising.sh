@@ -11,16 +11,12 @@ import type { GiantPlant } from '../state.js';
 import type { Genome } from '../state.js';
 import { consequence } from './consequence.js';
 import { CAT, GC, GL, GT } from './ctx.js';
+import { beesOut, setChanceOf } from './odds.js';
 import { mainAlive } from './plants.js';
 import { moonInfo } from './rituals.js';
 import { rivalBoasts, tape } from './weight.js';
 
 // ------------------------------------------------------------ cards
-// [C] The dawn (plan §3.12, rulings R5): the bees come out by the fog, and the card shows how many. Let the bees (open), your
-// own paws (self; a cross or a sib in years 2+ is by paw too) or not today (wait). Year 1 says no odds: the bee count is the
-// stakes. Years 2+ add the odds and the father (bees bring fresh blood, paws keep the line).
-export const beesOut = (f: number) => (f < GT.set.beesOutF ? GT.set.beesShown[0] : Math.max(1, Math.round(GT.set.beesShown[0] * GT.set.beesShown[1])));
-export const setChanceOf = (f: number, choice: string) => (choice === 'open' ? (f < GT.set.beesOutF ? GT.set.bees.clear : GT.set.bees.fog) : GT.set.paws);
 export interface Father { id: string; label: string; sub: string; W?: number }
 function fathers(s: State, p: GiantPlant) {
   const DL = CL.dawn, out: Father[] = [{ id: 'open', label: DL.bees, sub: consequence(s, 'dawn', 'open') }, { id: 'self', label: DL.paws, sub: consequence(s, 'dawn', 'self') }];

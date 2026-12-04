@@ -3,7 +3,8 @@ import { LINES as ML } from '../lines-mischief.js';
 import type { State, Card, Policy } from '../types.js';
 import type { WeatherForecast } from '../state.js';
 import { M, PM, bugsOf } from './ctx.js';
-import { ML_LUMPS } from './pamela.js';
+
+export const ML_LUMPS = 18;                                 // render/patch.js BRAM: a bramble row's lumps
 
 // ------------------------------------------------------------ helpers other tracks read
 // lumps of bramble row r Pamela has eaten (render/patch.js hides them, east end first)

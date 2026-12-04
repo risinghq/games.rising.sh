@@ -10,7 +10,7 @@ import { LINES as ML, FRACTIONS } from '../lines-mischief.js';
 import type { State, Ctx } from '../types.js';
 import type { MischiefPamelaVisit } from '../state.js';
 import { M, PM, SPOT, at, growingRow, grows, keyed, rowsOf, say, toast, u, yr } from './ctx.js';
-import { brambleGrazed } from './reads.js';
+import { ML_LUMPS, brambleGrazed } from './reads.js';
 import { skunkStartle } from './skunks.js';
 
 // ------------------------------------------------------------ Pamela
@@ -119,7 +119,6 @@ function grazeDay(s: State, ctx: Ctx, now = false) {
   }
   if (v.days >= PM.maxDays) pamelaHome(s, ctx, 'full');
 }
-export const ML_LUMPS = 18;                                 // render/patch.js BRAM: a bramble row's lumps
 // She goes home (Biscuit walks her, she's full, the bees or a foghorn sent her): the cooldown is longer after a feast.
 export function pamelaHome(s: State, ctx: Ctx, why: string) {
   const P = s.mischief.pamela, v = P.visit;

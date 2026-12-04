@@ -33,7 +33,8 @@
 //   place in that line) ; bx, bz: its space on the sand
 export { pose } from './geometry.js';
 export type { Walker } from './geometry.js';
-export { BAND0, BAND1, coming, tick } from './tick.js';
+export { BAND0, BAND1 } from './geometry.js';
+export { coming, tick } from './tick.js';
 export { addCar, carPos, holdsSpace, nearPickup, doorOf, door } from './cars.js';
 
 

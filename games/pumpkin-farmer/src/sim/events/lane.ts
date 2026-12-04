@@ -1,10 +1,9 @@
 // The delight lane: running it, queueing and firing a delight, the pin.
 import { own } from '../util.js';
 import type { State, Ctx, DirectorEvent, FireData, DelightShown } from '../types.js';
-import type { SlotKey } from '../state.js';
-import { eventText } from './fire.js';
 import { record, seenRecent } from './gates.js';
-import { L, chainGapOk, crowdOk, delightOf, eligible, laneGap, laneList, laneOk, lastSurprise, roll, slotKey, slotPass, slotSoon } from './laneGates.js';
+import { L, chainGapOk, crowdOk, delightOf, eligible, laneGap, laneList, laneOk, lastSurprise, queueDelight, roll, slotPass, slotSoon } from './laneGates.js';
+import { eventText } from './text.js';
 
 // One lane pass a growing morning, after the notables (game.beginDay: then the moments queue shows what it queued).
 export function runLane(s: State, ctx: Ctx) {
@@ -29,21 +28,6 @@ export function runLane(s: State, ctx: Ctx) {
   if (pick) queueDelight(s, ctx, pick, {});
 }
 
-// A delight goes through the moments queue (rulings R2) at the highest prio: the window is open, so it shows this morning.
-export function queueDelight(s: State, ctx: Ctx, ev: DirectorEvent, { slot = null, fallback = false }: { slot?: SlotKey | null; fallback?: boolean }) {
-  // (a fallback carries its cause only if its own cause() holds today: each cause() checks its weather or farm state)
-  const cause = ev.cause?.(s) ?? null;
-  const m = ctx.moment({ id: `delight:${ev.id}`, kind: 'delight', handler: 'delight', maxWaitDays: 0, stop: true,
-    merge: slot ? slotKey(slot) : null, data: { id: ev.id, slot, fallback, cause } });
-  if (m && slot) {
-    s.events.slots[slot] = { pending: s.clock.day };
-    // its riders queued on an earlier day of the window join its beat (moments merge only within a day)
-    const q = s.story.moments, key = slotKey(slot);
-    for (const r of q.filter((x) => x !== m && x.merge === key)) { m.with.push(r, ...r.with); r.with = []; m.prio = Math.max(m.prio, r.prio); }
-    s.story.moments = q.filter((x) => x === m || x.merge !== key);
-  }
-  return m;
-}
 // The delight arrives: logged (cadence, novelty, the share cap, the year's caused share), its owner sets the scene (a visitor
 // walks on), and its ✦ pin goes up for T.lane.pinLife1x of 1x clock. Skip stops on the out-event (pin: true).
 export function fireDelight(s: State, ctx: Ctx, ev: DirectorEvent, data: FireData = {}) {

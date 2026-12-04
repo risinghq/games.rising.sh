@@ -4,7 +4,7 @@ import { fill, own } from '../util.js';
 import type { State, Ctx, Card, CardIn, SayOpts, Vars } from '../types.js';
 import type { StoryDialog } from '../state.js';
 import { SPECIES } from './cast.js';
-import { goal } from './goals.js';
+import { currentBeat } from './beatScope.js';
 
 // Template variables every line can use.
 export function vars(s: State, extra?: Vars): Vars {
@@ -15,15 +15,14 @@ export function vars(s: State, extra?: Vars): Vars {
 }
 export const line = (s: State, str: string, extra?: Vars) => fill(str, vars(s, extra));
 
-// ------------------------------------------------------------ dialogue, cards, goals, log
-// Set while a beat's run() executes: its dialogue is an intro (holds the clock, replayable).
-let inBeat: string | null = null;
-export function setInBeat(id: string | null) { inBeat = id; }
+// ------------------------------------------------------------ dialogue and cards
 const MAX_CHATTER = 6;
 
-export function say(s: State, ctx: Ctx, speaker: string, lines: string | string[], opts: SayOpts = {}) {
+/** Queue a line of dialogue. Inside a beat it is an intro; `say` adds the goal an opts.goal names. */
+export function speak(s: State, ctx: Ctx, speaker: string, lines: string | string[], opts: SayOpts = {}) {
   const L = (Array.isArray(lines) ? lines : [lines]).slice(0, T.story.linesPerCard).map((l) => line(s, l, opts.vars));
   const item: StoryDialog = { id: 'd' + ++s.story.seq, speaker, lines: L };
+  const inBeat = currentBeat();
   if (inBeat) {
     item.beat = inBeat; item.pause = true; s.story.replay[inBeat] = { speaker, lines: L };
     // a lesson takes the stage: chatter still waiting its turn (a tip, a lapse line queued under fast-forward) is old news
@@ -34,7 +33,6 @@ export function say(s: State, ctx: Ctx, speaker: string, lines: string | string[
   s.story.dialog.push(item);
   // Chatter that nobody reads must not pile up forever (intros are kept).
   while (s.story.dialog.filter((d) => !d.pause).length > MAX_CHATTER) s.story.dialog.splice(s.story.dialog.findIndex((d) => !d.pause), 1);
-  if (opts.goal) goal(s, ctx, opts.goal.id, opts.goal.text, opts.goal.target, opts.goal);
   ctx.emit({ type: 'dialog', id: item.id, speaker });
   return item.id;
 }

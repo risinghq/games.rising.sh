@@ -1,4 +1,4 @@
-// The delight lane (plan §3.1): what may fire, and when a year-1 slot is near.
+// The delight lane (plan §3.1): what may fire, when a year-1 slot is near, and queueing a delight.
 import { T } from '../tuning.js';
 import { dayOf, realSeconds, secondsPerDay } from '../calendar.js';
 import { next, makeRng } from '../rng.js';
@@ -8,7 +8,6 @@ import type { State, Ctx, DirectorEvent } from '../types.js';
 import type { SlotKey } from '../state.js';
 import { catalogue, type Modules } from './catalogue.js';
 import { capped, cooledDown, yearCount } from './gates.js';
-import { queueDelight } from './lane.js';
 
 // ------------------------------------------------------------ [A] the delight lane (plan §3.1; rulings R2, R4, R10, R19)
 // What the player should feel: the Cove notices the farm. Something charming turns up every minute or so of 1x clock in
@@ -45,7 +44,7 @@ const SLOTS = entries(L.y1.slots).map(([k, [[a, b], ids]]) => ({ k, d0: dayOf(a)
 // A slot's delight goes before chatter that is waiting (Old Moss's tips, tallies, receipts: prio below T.lane.slotYield) but
 // makes way for a sowing day, a First, a tape or a note; on the window's last day ('last') it goes first, whatever waits.
 // (a moment queued with the slot's own merge key, `slot${k}`, rides with it: Grandpa's first note on Biscuit's dig)
-export const slotKey = (k: SlotKey) => `slot${k}`;
+const slotKey =(k: SlotKey) => `slot${k}`;
 const waitingAbove = (s: State, prio: number, rider: string | null = null) => s.story.moments.some((m) => m.kind !== 'toast' && m.prio >= prio && (!rider || m.merge !== rider));
 export function laneOk(s: State, ctx: Ctx, slot: boolean | 'last' = false, anyGap = false, rider: string | null = null) {
   if (s.clock.phase !== 'grow' || s.clock.hands) return false;
@@ -127,5 +126,20 @@ export function slotPass(s: State, ctx: Ctx) {
     return true;
   }
   return false;
+}
+// A delight goes through the moments queue (rulings R2) at the highest prio: the window is open, so it shows this morning.
+export function queueDelight(s: State, ctx: Ctx, ev: DirectorEvent, { slot = null, fallback = false }: { slot?: SlotKey | null; fallback?: boolean }) {
+  // (a fallback carries its cause only if its own cause() holds today: each cause() checks its weather or farm state)
+  const cause = ev.cause?.(s) ?? null;
+  const m = ctx.moment({ id: `delight:${ev.id}`, kind: 'delight', handler: 'delight', maxWaitDays: 0, stop: true,
+    merge: slot ? slotKey(slot) : null, data: { id: ev.id, slot, fallback, cause } });
+  if (m && slot) {
+    s.events.slots[slot] = { pending: s.clock.day };
+    // its riders queued on an earlier day of the window join its beat (moments merge only within a day)
+    const q = s.story.moments, key = slotKey(slot);
+    for (const r of q.filter((x) => x !== m && x.merge === key)) { m.with.push(r, ...r.with); r.with = []; m.prio = Math.max(m.prio, r.prio); }
+    s.story.moments = q.filter((x) => x === m || x.merge !== key);
+  }
+  return m;
 }
 function skipSlot(s: State, ctx: Ctx, k: SlotKey, d: number) { s.events.slots[k] = { skipped: true, d }; ctx.emit({ type: 'lane/skip', slot: k, day: d }); }

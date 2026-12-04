@@ -1,7 +1,6 @@
 // Following: speed limits, who stops where, and room to join and pull in.
 import type { Car } from '../state.js';
-import { ASK, BAYV, BENDV, C, CRUISE, DEC, G_J0, G_JOIN, G_SPUR, HALF, JOIN, SANDV, SPACE, joinS, laneOf, pose, side, spaceX, spaces, stopG, type Place, type Walker } from './geometry.js';
-import { BAND0, BAND1, CROSS } from './tick.js';
+import { ASK, BAND0, BAND1, BAYV, BENDV, C, CROSS, CRUISE, DEC, G_J0, G_JOIN, G_SPUR, HALF, JOIN, SANDV, SPACE, joinS, laneOf, pose, side, spaceX, spaces, stopG, type Place, type Walker } from './geometry.js';
 
 // The fastest step this tick from which a car can still brake to a stop within `free` (this step plus v²/2DEC after it).
 export const brakeV = (free: number) => (free > 0 ? -DEC / 2 + Math.sqrt((DEC * DEC) / 4 + 2 * DEC * free) : 0);

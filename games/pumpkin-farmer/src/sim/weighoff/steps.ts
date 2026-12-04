@@ -1,12 +1,12 @@
 // Stepping through the day: go, advance, finish, and what entering a step does.
 import { pick } from '../rng.js';
 import { deactivate, isActive } from '../events.js';
-import * as giant from '../giant.js';
-import type { State, Ctx, SayOpts } from '../types.js';
+import type { State, Ctx } from '../types.js';
 import type { WeighoffStep } from '../state.js';
 import { L, STAGE_OF, hrng } from './ctx.js';
 import { enterDawn, enterInspect, enterLift, enterPretty, enterWatch, enterWeigh } from './enter.js';
 import { settle } from './results.js';
+import { say } from './speech.js';
 
 // ------------------------------------------------------------ stepping through the day
 export function go(s: State, ctx: Ctx, i: number) {
@@ -29,8 +29,6 @@ export function finish(s: State, ctx: Ctx) {
   if (isActive(s, 'swarm') && s.patch?.swarm?.spot === 'weighmasterHat') { deactivate(s, 'swarm'); s.patch.swarm = null; ctx.emit({ type: 'patch/swarm', state: 'gone' }); }
 }
 
-export const say = (ctx: Ctx, who: string, lines: string | string[], opts?: SayOpts) => ctx.say(who, Array.isArray(lines) ? lines : [lines], opts);
-export const mainPlant = (s: State) => giant.entries(s)[0] ?? null;
 
 // What entering a step does: lines, the step's own data, the sim state it changes.
 function enter(s: State, ctx: Ctx, st: WeighoffStep) {

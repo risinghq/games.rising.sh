@@ -3,7 +3,7 @@ import { T } from '../tuning.js';
 import { own } from '../util.js';
 import type { ActionOf, ActionResult, SimModule, State, Ctx, MomentItem, CardKind, CardOf, MomentHandlerId, MomentHandlers, MomentRun, MomentIn } from '../types.js';
 import { introNear, markChatter, quietWindow } from './beats.js';
-import { line, say } from './dialogue.js';
+import { line, speak } from './dialogue.js';
 
 // ------------------------------------------------------------ [foundation] the moments queue (plan §2.1, rulings R2)
 // Every chatter-class moment from every track goes through ctx.moment(m): a delight's arrival, a First, a sowing day, a
@@ -97,7 +97,7 @@ function runGroup(s: State, ctx: Ctx, lead: MomentItem, group: MomentItem[], min
     if (m.toast) { const o = typeof m.toast === 'string' ? { text: m.toast } : m.toast; ctx.emit({ type: 'toast', text: line(s, o.text), cls: o.cls || '', icon: o.icon || 'sparkle' }); }
     if (m.kind === 'receipt') s.story.receiptDay = d;
   }
-  for (const [who, lines] of Object.entries(said)) say(s, ctx, who, lines.slice(0, T.story.linesPerCard));
+  for (const [who, lines] of Object.entries(said)) speak(s, ctx, who, lines.slice(0, T.story.linesPerCard));
   ctx.emit({ type: 'moment', id: lead.id, kind: lead.kind, group: order.map((m) => m.id), kinds: order.map((m) => m.kind),
     waited: d - Math.min(...order.map((m) => m.day)), data: lead.data, stop: order.some((m) => m.stop), mine });
 }

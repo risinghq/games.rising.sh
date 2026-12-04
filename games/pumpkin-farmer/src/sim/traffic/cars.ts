@@ -2,8 +2,7 @@
 import { ROAD } from '../layout.js';
 import type { Car, Family, Season } from '../state.js';
 import { round3 } from '../util.js';
-import { BACK, W, pose, side, spaceX, spaces, stopG } from './geometry.js';
-import { BAND0, BAND1 } from './tick.js';
+import { BACK, BAND0, BAND1, W, pose, side, spaceX, spaces, stopG } from './geometry.js';
 
 // ------------------------------------------------------------ making cars
 /**

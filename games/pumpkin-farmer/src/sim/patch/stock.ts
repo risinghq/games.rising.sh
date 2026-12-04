@@ -122,8 +122,6 @@ export function cutToBarn(s: State, r: number|undefined, n = Infinity) {
 }
 /** Recompute every row's stock and stage (after a test or another slice edits cohorts directly). */
 export function refreshRows(s: State) { for (const row of rowsOf(s)) refresh(s, row); barnSummary(s); }
-/** Where a row's squash-bug cluster sits (x): the renderer draws it there and the bug pin points at it. */
-export const bugSpot = (r: number) => -7 + ((r * 5) % 7) * 2;
 /** Distinct varieties with prime fruit anywhere in the field. @returns {string[]} */
 export function varietiesInPrime(s: State) {
   const out = new Set<string>();

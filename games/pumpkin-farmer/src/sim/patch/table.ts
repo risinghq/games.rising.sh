@@ -1,12 +1,9 @@
 // The Table: from weekends to a sowing day.
 import { weekends } from '../calendar.js';
-import { fill } from '../util.js';
 import type { State } from '../types.js';
-import { shelf } from './crates.js';
 import { D, P, TB } from './ctx.js';
 import { compost } from './growth.js';
 import { allPlanned, isPlanned, y1 } from './lessonState.js';
-import { LINES } from './lines.js';
 import { expectedSet, ghost, projectRow, stateOn, type Projection } from './projection.js';
 import { rowsOf } from './rows.js';
 
@@ -115,14 +112,6 @@ export function lessonStep(s: State) {
   if (!isPlanned(rows[0])) return 'row1';
   if (!isPlanned(rows[1])) return 'row2';
   return allPlanned(s) ? null : 'handover';
-}
-/** Ask Gran (behind Details): one line about the weakest crate and the chip she'd tap. Never plants. */
-export function askGran(s: State): { line: string; variety: string | null; span: [number, number] | null } {
-  const sh = shelf(s).filter((c) => c.stage !== 'past');
-  const weak = sh.slice().sort((a, b) => a.met - b.met || b.i - a.i)[0];
-  if (!weak || weak.level >= 2) return { line: LINES.table.askNone, variety: null, span: null };
-  const small = weak.needSmall - weak.small > weak.needBig - weak.big;
-  return { line: fill(small ? LINES.table.askSmall : LINES.table.askBig, { n: weak.i + 1 }), variety: small ? 'mini' : 'classic', span: [weak.i, weak.i] };
 }
 /** A plan's gestures on the Table (a DOM-free model, rulings R3): the variety if it isn't the row's default, one drag, Plant. */
 export const gesturesFor = (s: State, r: number, v: string | null | undefined) => (v === tableDefault(s, r) ? 0 : 1) + 2;

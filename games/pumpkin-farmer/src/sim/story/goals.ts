@@ -4,8 +4,9 @@ import { own } from '../util.js';
 import { dayOf } from '../calendar.js';
 import type { SimModule, State, Ctx, GoalOpts, Lapse, Target, Vars } from '../types.js';
 import type { StoryGoal } from '../state.js';
-import { markChatter, quietForChatter } from './beats.js';
-import { line, say } from './dialogue.js';
+import { markChatter } from './beats.js';
+import { quietForChatter } from './chatter.js';
+import { line, speak } from './dialogue.js';
 import { LINES } from './lines.js';
 
 // opts: { until (the last sim day it is worth doing), lapse: [speaker, line] or a toast line, quiet (re-targeting the
@@ -36,7 +37,7 @@ export function goalLapse(s: State, ctx: Ctx, id: string, ln?: Lapse) {
   // the kind word is chatter: said only when it keeps clear of a lesson (else the lesson itself takes over the chip)
   const L = ln === undefined ? g.lapse : ln;
   if (!L || !quietForChatter(s, ctx)) return true;
-  if (Array.isArray(L)) say(s, ctx, L[0], [L[1]]);
+  if (Array.isArray(L)) speak(s, ctx, L[0], [L[1]]);
   else ctx.emit({ type: 'toast', text: line(s, L), cls: '', icon: 'next' });
   markChatter(s);
   return true;
