@@ -81,6 +81,14 @@ function causeOf(s: State, rowsFed: Iterable<number>, at: number[][] | undefined
   if (df > 0) return { cause: 'fog', row: rf };
   return { cause: 'weather', row: rd };
 }
+/** Ask Gran (behind Details): one line about the weakest crate and the chip she'd tap. Never plants. */
+export function askGran(s: State): { line: string; variety: string | null; span: [number, number] | null } {
+  const sh = shelf(s).filter((c) => c.stage !== 'past');
+  const weak = sh.slice().sort((a, b) => a.met - b.met || b.i - a.i)[0];
+  if (!weak || weak.level >= 2) return { line: LINES.table.askNone, variety: null, span: null };
+  const small = weak.needSmall - weak.small > weak.needBig - weak.big;
+  return { line: fill(small ? LINES.table.askSmall : LINES.table.askBig, { n: weak.i + 1 }), variety: small ? 'mini' : 'classic', span: [weak.i, weak.i] };
+}
 const lostSnap = (s: State) => rowsOf(s).map((row) => [row.lost?.dry || 0, row.lost?.fog || 0, row.health]);
 // Slips are armed in year 1 by Hal's watering lesson: nothing slips before watering has been taught.
 const armed = (s: State) => s.clock.year > 1 || !!s.unlocks.patchWater;

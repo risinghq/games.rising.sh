@@ -29,6 +29,7 @@ import '../firsts.js';
 import '../pokes.js';
 import '../road.js';
 import '../hands.js';
+import '../hands-bugs.js';
 import { T } from '../../sim/tuning.js';
 import type { State } from '../../sim/types.js';
 import type { Renderer } from '../../render/types.js';

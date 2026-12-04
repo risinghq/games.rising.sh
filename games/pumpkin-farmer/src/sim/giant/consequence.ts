@@ -5,10 +5,9 @@ import { CL } from '../lines-giant.js';
 import { word as fogWord } from '../weather.js';
 import type { State } from '../types.js';
 import type { GiantPlant } from '../state.js';
-import { beesOut, setChanceOf } from './cards.js';
+import { beesOut, rootOdds, setChanceOf } from './odds.js';
 import { GC, GT } from './ctx.js';
 import { cWater, target } from './model.js';
-import { rootOdds } from './moving.js';
 import { pace } from './pace.js';
 
 // ------------------------------------------------------------ [C] consequence lines (plan §3.12)

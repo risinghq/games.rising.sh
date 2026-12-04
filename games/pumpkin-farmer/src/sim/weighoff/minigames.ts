@@ -6,7 +6,7 @@ import * as giant from '../giant.js';
 import type { State, Ctx } from '../types.js';
 import type { Grade, LiftResult, WatchResult, WeighoffStepOf } from '../state.js';
 import { L, LF, NW } from './ctx.js';
-import { mainPlant, say } from './steps.js';
+import { mainPlant, say } from './speech.js';
 
 // ------------------------------------------------------------ the minigames' results (the UI plays them; bots pass skill)
 export function resolveWatch(s: State, ctx: Ctx, st: WeighoffStepOf<'watch'>, hits: Set<number>): WatchResult {

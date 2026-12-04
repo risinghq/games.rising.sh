@@ -12,7 +12,7 @@ import type { WatchPair, WeighoffStepOf } from '../state.js';
 import { L, LF, NW, PZ, WO, gagLine, hrng } from './ctx.js';
 import { chartWords, entryOf, places, plantOfEntry } from './lookups.js';
 import { scorePretty } from './pretty.js';
-import { mainPlant, say } from './steps.js';
+import { mainPlant, say } from './speech.js';
 
 // 8 pairs of eyes, one at a time, around her corner; the UI plays the 15 s and reports which it flashed
 export function enterWatch(s: State, st: WeighoffStepOf<'watch'>) {

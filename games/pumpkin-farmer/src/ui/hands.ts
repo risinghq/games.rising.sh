@@ -16,7 +16,6 @@
 import { el, icon, bump } from './dom.js';
 import { REG } from './registry.js';
 import { portraitEl } from './dialog.js';
-import './hands-bugs.js';
 import type { Api, HandsDef, HandsKit } from './types.js';
 import type { ActionResult, OutEvent } from '../sim/types.js';
 

@@ -1,7 +1,6 @@
 // The June fog job (rulings R8).
 import type { State, Ctx } from '../types.js';
-import { rowCentre } from './beats.js';
-import { FJ, TB, grows } from './ctx.js';
+import { FJ, TB, grows, rowCentre } from './ctx.js';
 import { bState, y1 } from './lessonState.js';
 import { rowsOf } from './rows.js';
 import { ghostTargets } from './table.js';

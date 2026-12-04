@@ -3,7 +3,7 @@ import { T } from '../tuning.js';
 import { dayOf, weekends, weekendIndex, LAST_DAY, EVE } from '../calendar.js';
 import type { State } from '../types.js';
 import { OCT1, P, SEP1, SH, VARIETIES, specOf } from './ctx.js';
-import { ghost, projectDemand, projectRow, projectSeason, type Projection } from './projection.js';
+import { ghost, projectDemand, projectRow, type Projection } from './projection.js';
 import { displayVariety, planted, rowsOf } from './rows.js';
 
 export interface WantWeights { w: number[]; large: number; mini: number }
@@ -104,6 +104,20 @@ function wantMix(s: State): { large: [string, number][]; weird: Record<string, n
   const odd = ['warty', 'white'].filter((v) => (specOf(v)?.unlock ?? Infinity) <= y), weird: Record<string, number> = {};
   for (const v of odd) weird[v] = Wt.weird / (1 - Wt.weird) / odd.length;   // per mini want (projectDemand's mini has the weird ones out)
   return { large: large.map((v): [string, number] => [v, share[v] ?? 0]), weird };
+}
+
+/**
+ * Walk October with the projected supply (every row's timeline plus the barn) against projected demand, oldest
+ * fruit first, and report how many wants each weekend would meet. `swap` replaces one row's projection (the ghost).
+ * @returns {{ weekends: [{ i, met, large, mini }], largeMet, miniMet }}
+ */
+export function projectSeason(s: State, swap?: { row: number; proj: Projection } | null) {
+  const W = walkOctober(s, swap ?? null);
+  return {
+    weekends: W.wk.map((w) => ({ i: w.i, past: w.past, met: w.needL + w.needM ? (w.gotL + w.gotM) / (w.needL + w.needM) : 0,
+      large: w.needL ? w.gotL / w.needL : 0, mini: w.needM ? w.gotM / w.needM : 0 })),
+    largeMet: W.needL ? W.gotL / W.needL : 0, miniMet: W.needM ? W.gotM / W.needM : 0,
+  };
 }
 
 /** Everything the Row sheet's ripeness forecast bar draws (Sep 1 - Oct 31), with the ghost for (variety, day). */

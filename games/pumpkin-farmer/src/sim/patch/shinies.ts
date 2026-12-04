@@ -9,7 +9,9 @@ import type { PatchRow, PatchRowFruit, PatchShiny } from '../state.js';
 import { CAT, specOf } from './ctx.js';
 import { LINES, vname } from './lines.js';
 import { rowsOf } from './rows.js';
-import { bugSpot } from './stock.js';
+
+/** Where a row's squash-bug cluster sits (x): the renderer draws it there and the bug pin points at it. */
+export const bugSpot = (r: number) => -7 + ((r * 5) % 7) * 2;
 
 // ------------------------------------------------------------ shinies, swarm, volunteer vine, the parking lot (§10)
 export function maybeShiny(s: State, ctx: Ctx, r: number, row: PatchRow, c: PatchRowFruit) {

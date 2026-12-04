@@ -13,7 +13,7 @@ import { barnFree } from './barn.js';
 import { CAT, D, grows } from './ctx.js';
 import { syncHives } from './hives.js';
 import { LINES } from './lines.js';
-import { projectSeason } from './projection.js';
+import { projectSeason } from './forecast.js';
 import { newShiny, startSwarm, swarmSpots, swarmText } from './shinies.js';
 
 // [A] the swarm's look mode (plan §3.2): in year 1, before the honey lesson, a swarm is a "bee day after a sulk" (the first

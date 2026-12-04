@@ -2,8 +2,7 @@
 import { T } from '../tuning.js';
 import { dayOf, realSeconds } from '../calendar.js';
 import type { Beat, SimModule, State, Ctx } from '../types.js';
-import { setInBeat } from './dialogue.js';
-import { momentWaiting } from './moments.js';
+import { setInBeat } from './beatScope.js';
 
 // ------------------------------------------------------------ onboarding beats
 // Beats: { id, year?, years?: [a, b], order?, gap?: false, urgent?(s), at?, pin?, when(s, ctx), run(s, ctx) }, declared by
@@ -104,14 +103,8 @@ export function introNear(s: State, ctx: Ctx, ahead = T.story.chatterGap1x, self
   }
   return false;
 }
-// Old Moss's tips and other unprompted chatter keep clear of the lessons (design §3: one new thing at a time): not in
-// the chatterGap1x after an intro, nor in the chatterGap1x before a dated one, nor while one waits for its slot, nor
-// while a lesson that waits on the farm (the first dry week) says it may come any day now (its `soon(s)`).
-// A moment waiting in the queue has the next window: chatter that isn't queued (a tip, a lapse line) makes way for it.
-export function quietForChatter(s: State, ctx: Ctx, self: string | null = null) {
-  return quietWindow(s, ctx, self) && !momentWaiting(s);
-}
-// (exported for the delight lane: a year-1 slot's delight takes the next window even while lower-prio moments wait)
+// No lesson near and no soon-due lesson: the window chatter and moments need (a year-1 slot's delight takes the next window
+// even while lower-prio moments wait, so the delight lane uses this without the moments check in chatter.ts).
 export function quietWindow(s: State, ctx: Ctx, self: string | null = null) {
   const last = s.story.lastIntro1x, chat = s.story.lastChatter1x, gap = T.story.chatterGap1x, now = s.clock.clock1x;
   if ((last != null && now - last < gap) || (chat != null && now - chat < gap)) return false;

@@ -1,21 +1,12 @@
 // Firing an event and running the director.
 import { next } from '../rng.js';
-import { own } from '../util.js';
-import { LINES } from '../story.js';
 import type { State, Ctx, DirectorEvent, FireData } from '../types.js';
 import { getActive } from './active.js';
 import { catalogue, passList, type Pass } from './catalogue.js';
 import { E } from './ctx.js';
 import { capped, cooledDown, pityOn, record, seenRecent, shareOk, spacingOk } from './gates.js';
 import { fireDelight, runLane } from './lane.js';
-
-// The UI toasts this: the entry's text(s), else its LINES.events line. An entry with quiet: true announces itself.
-export function eventText(s: State, ev: DirectorEvent) {
-  if (ev.quiet) return null;
-  if (ev.text) return ev.text(s);
-  const t = own(LINES.events, ev.id);
-  return typeof t === 'string' ? t : null;
-}
+import { eventText } from './text.js';
 
 function fire(s: State, ctx: Ctx, ev: DirectorEvent, data: FireData = {}) {
   record(s, ev);

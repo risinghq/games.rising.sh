@@ -6,7 +6,7 @@ import * as giant from '../giant.js';
 import type { SimModule } from '../types.js';
 import { L, RV, WO, gagLine } from './ctx.js';
 import { heistInterest } from './rivals.js';
-import { mainPlant } from './steps.js';
+import { mainPlant } from './speech.js';
 
 // ------------------------------------------------------------ events owned here (design §10)
 export const EVENTS: NonNullable<SimModule['events']> = [

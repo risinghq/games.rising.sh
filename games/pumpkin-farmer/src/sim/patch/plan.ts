@@ -5,32 +5,13 @@ import { fill } from '../util.js';
 import type { State, Ctx } from '../types.js';
 import type { PatchReportOct } from '../state.js';
 import { ACTIONS } from './actions.js';
-import { rowCentre } from './beats.js';
-import { crateDay, shelf } from './crates.js';
-import { D, JUN1, P, SH, TB, specOf } from './ctx.js';
+import { crateDay } from './crates.js';
+import { D, JUN1, P, SH, TB, rowCentre, specOf } from './ctx.js';
 import { allPlanned, bState, isPlanned, y1 } from './lessonState.js';
 import { LINES, vname } from './lines.js';
 import { gransPlan } from './planting.js';
 import { rowsOf } from './rows.js';
 import { ghostTargets, spanText } from './table.js';
-
-// ------------------------------------------------------------ the plan is made (patch/plant, patch/gran)
-// Gran hands over the chalk once rows 1 and 2 are planned; the goal ends when every open row has a plan, with the planned
-// First (Gran's line when every crate is good) or, in year 1, her nag about the barest crate.
-export function planned(s: State, ctx: Ctx, mine: boolean) {
-  const b = bState(s), g = s.story.goal;
-  if (y1(s) && !b.handover && isPlanned(rowsOf(s)[0]) && isPlanned(rowsOf(s)[1])) {
-    b.handover = true;
-    if (g?.id === 'plan' && !allPlanned(s)) ctx.goal('plan', LINES.goalCrates, g.target, { quiet: true, until: g.until, lapse: false });
-  }
-  if (!allPlanned(s) || b.planned) return;
-  b.planned = true;                                       // (once a year: unplanning a row and planting it again is no news)
-  ctx.goalDone('plan'); ctx.goalDone('plan2');
-  const sh = shelf(s).filter((c) => c.stage !== 'past'), good = sh.every((c) => c.level >= 2);
-  ctx.mod('firsts')?.mark?.(s, ctx, 'planned', { mine, good });
-  const bare = sh.slice().sort((a, c) => a.met - c.met)[0];
-  if (y1(s) && !good && bare && bare.level <= 1) ctx.moment({ id: `bare:${s.clock.year}`, kind: 'tally', mine, say: ['gran', fill(LINES.table.bare, { n: bare.i + 1 })] });
-}
 
 // ------------------------------------------------------------ years 2+: Gran's prompt (rulings R13), her usual on Jun 1
 /** Gran's line about last October: the weekend that ran out (the most unmet wants) and the one fruit went soft before. */

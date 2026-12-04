@@ -1,66 +1,25 @@
 // Onboarding beats (design §3).
 import { T } from '../tuning.js';
 import { realSeconds } from '../calendar.js';
-import { ROWS, rowZ } from '../layout.js';
 import { round3, fill } from '../util.js';
 import { LINES as STORY } from '../story.js';
 import type { SimModule, State, Ctx } from '../types.js';
-import { barnFree } from './barn.js';
-import { nextSaleDay, softCuts } from './bots.js';
-import { D, P, TB, grows, specOf } from './ctx.js';
+import { setBarnGoal } from './barnGoal.js';
+import { D, P, SY, TB, grows, rowCentre } from './ctx.js';
 import { revealFad } from './fads.js';
 import { allPlanned, bState } from './lessonState.js';
 import { LINES, vname } from './lines.js';
 import { emptyRow, lastOctLine, safetyNet } from './plan.js';
 import { repOf } from './report.js';
-import { displayVariety, growing, planted, plantedRows, rowsOf } from './rows.js';
+import { growing, plantedRows, rowsOf } from './rows.js';
 
 // ------------------------------------------------------------ onboarding beats (§3)
-export const SY = T.story.y1;
 // [B] the watering lesson follows the first sowing: any dry morning from afterSow days after it, Hal's "dry week" at forceAfterSow,
 // and never before the first sowing's own beat has been seen (12 s after it: the first row going in is its own moment)
 const waterFrom = (s: State) => (s.patch.firstPlant ?? 0) + SY.patchWater.afterSow;
 const waterForced = (s: State) => (s.patch.firstPlant ?? 0) + SY.patchWater.forceAfterSow;
 const sowSeen = (s: State) => s.patch.b?.sowAt ?? null;
 const waterFrom1x = (s: State) => Math.max(realSeconds(0, waterFrom(s)), (sowSeen(s) ?? 0) + T.story.chatterGap1x);
-// earlier lessons (patch, Marlene, giant) the barn goal may replace; never an urgent one like a creak
-export const STALE_GOALS = new Set(['plant', 'plan', 'plan2', 'patchWater', 'bugs', 'honey', 'marlene', 'water', 'kelp', 'measure', 'shade', 'rituals']);
-export const rowCentre = (r: number) => ({ x: (ROWS.x0 + ROWS.x1) / 2, z: rowZ(r) });
-/**
- * The barn habit that pays (design §4, §13 "Prudence"): cut what would go soft before it can sell, big fruit first. A
- * barn spot holds an $8 Classic or a $2 Mini, and Minis keep 16 days in the field, so while a big row is still to ripen
- * a Mini row may only take half the room left. @returns {{ n: number, sale: number } | null} for row r: how many to cut
- * and the selling day they would miss (null: nothing in row r goes soft before it sells)
- */
-export function cutAdvice(s: State, r: number) {
-  const c = softCuts(s).find((x) => x.row === r);
-  if (!c) return null;
-  const row = rowsOf(s)[r], v = displayVariety(row), bigLater = rowsOf(s).some((x) => planted(x) && specOf(x.variety)?.large && x.stock.green > 0 && x !== row);
-  const n = specOf(v)?.large || !bigLater ? c.n : Math.min(c.n, Math.floor(barnFree(s) / 2));
-  return n > 0 ? { n, sale: nextSaleDay(s.clock.day) } : null;
-}
-// The barn lesson's target: the row whose softening fruit is worth the most per barn spot (then the most of it).
-function barnPick(s: State) {
-  let best: { k: number; n: number; r: number; v: string }|null = null;
-  for (const [r, row] of rowsOf(s).entries()) {
-    const a = row.open && cutAdvice(s, r), v = displayVariety(row);
-    if (!a || !v) continue;
-    const k = specOf(v)?.price ?? 0;
-    if (!best || k > best.k || (k === best.k && a.n > best.n)) best = { r, v, n: a.n, k };
-  }
-  return best;
-}
-export function setBarnGoal(s: State, ctx: Ctx, quiet = false) {
-  const b = barnPick(s);
-  if (!b) return false;
-  const text = fill(STORY.goals.barn, { n: b.n, Variety: vname(b.v) + (b.n === 1 ? '' : 's'), row: b.r + 1 });
-  if (quiet && s.story.goal?.text === text) return true;
-  // worth doing until the end of September, or in October until the eve of the weekend it would miss
-  const until = grows(s) ? D(P.barn.lessonUntil) : nextSaleDay(s.clock.day) - 1;
-  ctx.goal('barn', text, { kind: 'row', id: b.r, ...rowCentre(b.r), zoom: T.ui.zoom.patch }, { quiet, until });
-  s.patch.barnGoal = 'set';
-  return true;
-}
 export const BEATS: NonNullable<SimModule['beats']> = [
   { // #5 [B] Plan October (May 20, Gran): the Planting Table, before the sowing window opens (Jun 1). Pinned: the Next-stop
     // chip has promised "May 20 · Plan October" since April, so the other lessons make way for it.

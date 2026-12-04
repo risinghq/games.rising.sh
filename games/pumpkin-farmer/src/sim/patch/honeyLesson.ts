@@ -1,8 +1,7 @@
 // The honey lesson and the honey week.
 import { round3, fill } from '../util.js';
 import type { State, Ctx } from '../types.js';
-import { STALE_GOALS, SY } from './beats.js';
-import { D, HV, P, grows } from './ctx.js';
+import { D, HV, P, STALE_GOALS, SY, grows } from './ctx.js';
 import { bState, y1 } from './lessonState.js';
 import { LINES } from './lines.js';
 

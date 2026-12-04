@@ -20,9 +20,11 @@
 //   road { id, day } (a non-beat stop on the Road was reached: a planned row went in), stamp { id }.
 export { SPEAKERS, SPECIES, SURNAMES, DEFAULT_FARM } from './cast.js';
 export { LINES } from './lines.js';
-export { vars, line, say, card } from './dialogue.js';
+export { vars, line, card } from './dialogue.js';
+export { say } from './say.js';
 export { goal, goalDone, goalLapse, log, yearLog } from './goals.js';
-export { allBeats, runBeats, markIntro, markChatter, introNear, quietForChatter, quietWindow } from './beats.js';
+export { allBeats, runBeats, markIntro, markChatter, introNear, quietWindow } from './beats.js';
+export { quietForChatter } from './chatter.js';
 export { moment, momentWaiting, runMoments, dropMoments } from './moments.js';
 export { receipt } from './receipts.js';
 export { fresh } from './fresh.js';

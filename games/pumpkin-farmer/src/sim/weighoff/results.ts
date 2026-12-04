@@ -8,7 +8,7 @@ import type { State, Ctx } from '../types.js';
 import type { Prize, WeighoffEntry, WeighoffStepOf } from '../state.js';
 import { L, PZ, RV, commas, isWeighed, type Weighed } from './ctx.js';
 import { entryOf, plantOfEntry, rankOf } from './lookups.js';
-import { say } from './steps.js';
+import { say } from './speech.js';
 
 // ------------------------------------------------------------ results, prizes and the record (design §8 prize table)
 const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;

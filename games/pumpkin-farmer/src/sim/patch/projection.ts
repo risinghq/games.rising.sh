@@ -4,19 +4,13 @@ import { monthOf, weekendMult, LAST_DAY, EVE } from '../calendar.js';
 import { clamp } from '../util.js';
 import type { State } from '../types.js';
 import { G, P, SH, grows, specOf, yieldOf } from './ctx.js';
-import { walkOctober } from './forecast.js';
+import { climF, mood } from './climate.js';
 import { compost, frozen, growthOn } from './growth.js';
 import { planted, rowsOf } from './rows.js';
 
 // ------------------------------------------------------------ the forecast bar and projections (pure, for the UI and bots)
 // Expected growth on a future day: Hal's 3-day forecast, then climatology (the month's mean fog plus this year's bias) with
 // the month's share of heat-wave days. Real weather never leaks: the bar only knows what Hal and the Almanac know.
-// The year's mood is what Old Moss hinted in the Almanac (from year 3, right 70% of the time), never the truth.
-const mood = (s: State) => {
-  const a = s.clock.year >= T.weather.archetypeFromYear ? T.weather.archetypes[s.weather.hint] : undefined;
-  return { b: a?.b ?? 0, heatMul: a?.heatMul ?? 1 };
-};
-export const climF = (s: State, t: number) => clamp(T.weather.mu[monthOf(Math.min(t, LAST_DAY))] + mood(s).b, 0, 1);
 const climate = new WeakMap<object, number[]>();   // per-year table of expected growth by day (keyed by that year's weather array)
 function climateGrowth(s: State) {
   const cached = climate.get(s.weather.days);
@@ -146,19 +140,6 @@ export function projectDemand(s: State, d: number) {
   return { families: fam, large: fam * W.adultLarge * (1 + W.two), mini: fam * kid };
 }
 
-/**
- * Walk October with the projected supply (every row's timeline plus the barn) against projected demand, oldest
- * fruit first, and report how many wants each weekend would meet. `swap` replaces one row's projection (the ghost).
- * @returns {{ weekends: [{ i, met, large, mini }], largeMet, miniMet }}
- */
-export function projectSeason(s: State, swap?: { row: number; proj: Projection } | null) {
-  const W = walkOctober(s, swap ?? null);
-  return {
-    weekends: W.wk.map((w) => ({ i: w.i, past: w.past, met: w.needL + w.needM ? (w.gotL + w.gotM) / (w.needL + w.needM) : 0,
-      large: w.needL ? w.gotL / w.needL : 0, mini: w.needM ? w.gotM / w.needM : 0 })),
-    largeMet: W.needL ? W.gotL / W.needL : 0, miniMet: W.needM ? W.gotM / W.needM : 0,
-  };
-}
 // The October walk shared by projectSeason (the forecast bar's weekends, the Sep 15 offer) and the crates (shelf): every
 // row's projected fruit and the barn's against the projected wants (x kL big, x kM small), oldest fruit first. Per weekend:
 // the wants and what was found for them, in fruit, and which rows found it (by: { [row]: n }, the barn is row -1); val: what
