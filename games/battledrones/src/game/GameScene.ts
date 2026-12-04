@@ -1,13 +1,12 @@
 import * as THREE from "three";
 import { DIFFICULTY, createAiState, tickAi, type AiState } from "../sim/ai/commander";
-import { BUILDINGS, TICK_RATE, UNITS } from "../sim/balance";
+import { BUILDINGS, TICK_RATE } from "../sim/balance";
 import { canPlaceBuilding, nearestReachableResource } from "../sim/economy";
-import { isExplored, isVisible, tickFog } from "../sim/fog";
-import { unitSeenBy } from "../sim/infantry";
+import { isExplored, tickFog } from "../sim/fog";
 import { createMapWorld, mapById } from "../sim/maps";
 import { OPENERS, OPENER_IDS, allowedOpener, applyOpener, openerBlocked, pickAiOpener, type OpenerId } from "../sim/openers";
 import { step } from "../sim/sim";
-import type { Building, Command, Faction, FxEvent, PerSide, Unit, World } from "../sim/types";
+import type { Command, Faction, FxEvent, PerSide, World } from "../sim/types";
 import { buildingCenter, hqOf } from "../sim/world";
 import { sfx } from "./audio";
 import { Controller, ENEMY, PLAYER } from "./controller";
@@ -16,6 +15,8 @@ import { restoreWorld } from "./restore";
 import { MatchCamera, DEFAULT_ZOOM, MAX_ZOOM } from "./match-camera";
 import { MatchInput } from "./input";
 import { pickAt, type PickScene } from "./pick";
+import { Vision } from "./vision";
+import { FxView } from "./fx-view";
 import { announce } from "./announce";
 import { gameMode, matchOptions, unchartedMatch } from "./mode";
 import { music } from "./music";
@@ -52,7 +53,7 @@ import { Terrain3D, type TerrainArt } from "./three/terrain";
 import { Particles } from "./three/particles";
 import { GroundGfx } from "./three/ground-gfx";
 import { Tweens } from "./three/tween";
-import { AIR_H, type P3, type View } from "./three/view";
+import type { View } from "./three/view";
 import { isMulti, sidesOf } from "../sim/sides";
 import { SIDE_NAME } from "./side-style";
 
@@ -197,7 +198,8 @@ export class GameScene {
   /** The clock waits for the player's opener pick. */
   private holdStart = false;
   private simSeconds = 0;
-  private lastAlert = -1e9;
+  private vision!: Vision;
+  private fxView!: FxView;
   private camera!: MatchCamera;
   private input!: MatchInput;
   private teardown: (() => void)[] = [];
@@ -306,26 +308,27 @@ export class GameScene {
 
     rig.bounds = { x0: -EDGE_PAD, y0: -EDGE_PAD, x1: this.world.width + EDGE_PAD, y1: this.world.height + EDGE_PAD };
     const v = this.view;
+    this.vision = new Vision(this.world, { fogOn: () => this.ctrl.showFog, side: () => this.fogSide });
     this.fx = new Fx(v, this.world.biome, (x, y) => this.earshot(x, y));
     this.entities = new EntityRenderer(
       v,
       this.world,
       this.fx,
-      (x, y) => this.tileVisible(x, y),
-      (b) => this.buildingShown(b),
-      (f) => f === this.fogSide || !this.ctrl.showFog,
+      (x, y) => this.vision.tileVisible(x, y),
+      (b) => this.vision.buildingShown(b),
+      (f) => this.vision.isOwn(f),
       // (a Sniper Team hidden in the woods isn't drawn, though its tile is in sight)
-      (u) => this.unitVisible(u)
+      (u) => this.vision.unitVisible(u)
     );
     this.juice = new CombatJuice(v, {
       world: this.world, entities: this.entities, player: PLAYER, spectator: gameMode.spectator,
-      sees: (x, y) => this.seesPoint(x, y),
+      sees: (x, y) => this.vision.tileVisible(x, y),
       earshot: (x, y) => this.earshot(x, y)
     });
     this.mood = new BattleMood({
       player: PLAYER, spectator: gameMode.spectator,
       earshot: (x, y) => this.earshot(x, y),
-      sees: (x, y) => this.seesPoint(x, y),
+      sees: (x, y) => this.vision.tileVisible(x, y),
       factionOf: (id) => (this.world.units.get(id) ?? this.world.buildings.get(id))?.faction ?? null,
       // (the siren's rule: a strike that would catch our units or buildings)
       threatened: (x, y, r) => calldownThreatens(this.world, PLAYER, x, y, r),
@@ -343,10 +346,18 @@ export class GameScene {
     });
     this.voiceHooks = {
       world: this.world, player: PLAYER, spectator: gameMode.spectator,
-      inView: (x, y) => this.seesPoint(x, y) && inView(x, y)
+      inView: (x, y) => this.vision.tileVisible(x, y) && inView(x, y)
     };
+    this.fxView = new FxView({
+      world: this.world, vision: this.vision, fx: this.fx, entities: this.entities, terrain: this.terrain, rig,
+      spectator: gameMode.spectator,
+      simSeconds: () => this.simSeconds,
+      hud: () => this.hud,
+      aware: () => this.aware,
+      voiceHooks: () => this.voiceHooks
+    });
     this.wrecks = new WreckRenderer(v, this.world, this.fx, {
-      visibleAt: (x, y) => this.tileVisible(x, y),
+      visibleAt: (x, y) => this.vision.tileVisible(x, y),
       pose: (id) => this.entities.pose(id),
       player: PLAYER,
       spectator: gameMode.spectator,
@@ -356,14 +367,14 @@ export class GameScene {
     this.powerFx = new PowerRenderer(v, this.world, this.fx, {
       player: PLAYER,
       spectator: gameMode.spectator,
-      visibleAt: (x, y) => this.tileVisible(x, y),
+      visibleAt: (x, y) => this.vision.tileVisible(x, y),
       earshot: (x, y) => this.earshot(x, y),
       pos: (id) => this.entities.pos(id),
       isShown: (id) => this.entities.isShown(id),
       // (when the game just dropped to 1× for this strike, that note already says it)
       alert: (msg, x, y) => {
         // (its shells landing are the same event: no "Units under attack!" line right after it)
-        this.lastAlert = this.simSeconds;
+        this.fxView.noteAlert();
         if (!this.aware.slowedFor("calldown")) this.hud.alert(msg, x, y);
       },
       ping: (x, y) => this.hud.ping(x, y)
@@ -371,9 +382,9 @@ export class GameScene {
     this.objFx = new ObjectiveRenderer(v, this.world, this.fx, {
       player: PLAYER,
       spectator: gameMode.spectator,
-      visibleAt: (x, y) => this.tileVisible(x, y),
+      visibleAt: (x, y) => this.vision.tileVisible(x, y),
       ...(uncharted ? { charted: (x: number, y: number) => isExplored(this.world, PLAYER, Math.floor(x), Math.floor(y)) } : {}),
-      seesUnit: (u) => this.unitVisible(u),
+      seesUnit: (u) => this.vision.unitVisible(u),
       earshot: (x, y) => this.earshot(x, y),
       alert: (msg, x, y) => this.hud.alert(msg, x, y),
       notify: (msg, tone) => this.hud.notify(msg, tone),
@@ -398,8 +409,8 @@ export class GameScene {
     this.heroes = new HeroPresenter(v, this.world, {
       player: PLAYER,
       spectator: gameMode.spectator,
-      seesPoint: (x, y) => this.seesPoint(x, y),
-      seesUnit: (u) => this.unitVisible(u),
+      seesPoint: (x, y) => this.vision.tileVisible(x, y),
+      seesUnit: (u) => this.vision.unitVisible(u),
       unitPos: (id) => this.entities.pos(id),
       notify: (msg, tone, x, y) => this.hud?.notice(msg, tone, x, y)
     });
@@ -467,8 +478,8 @@ export class GameScene {
     this.aware = new Awareness({
       rig, canvas: this.stage.canvas, world: this.world, player: PLAYER, spectator: gameMode.spectator,
       hud: this.hud, radio: this.radio,
-      sees: (x, y) => this.seesPoint(x, y),
-      seesUnit: (u) => this.unitVisible(u),
+      sees: (x, y) => this.vision.tileVisible(x, y),
+      seesUnit: (u) => this.vision.unitVisible(u),
       cinematic: () => !!this.finale,
       pulse: (x, y, col) => this.fx.pulse(x, y, col, 1.4),
       // (a duel: both phones at 1×, the feed's slack trim aside)
@@ -997,11 +1008,6 @@ export class GameScene {
     for (const p of this.world.projectiles) this.prev.set(p.id, { x: p.x, y: p.y });
   }
 
-  /** Is the entity (or point) something the local player may see? */
-  private seesPoint(x: number, y: number): boolean {
-    return !this.ctrl.showFog || this.tileVisible(x, y);
-  }
-
   private afterTick(): void {
     // first: game-speed safety may drop to 1× and say why, so the alerts below can stay quiet
     this.aware.events(this.world.fx, this.simSeconds);
@@ -1035,12 +1041,6 @@ export class GameScene {
     }
   }
 
-  /** A point at height `lift` above the ground (or at flying height). */
-  private at(x: number, y: number, air: boolean, lift = 0.25): P3 {
-    const g = this.terrain.surfaceAt(x, y);
-    return { x, y, h: air ? g * 0.3 + AIR_H : g + lift };
-  }
-
   /**
    * The finale looks at the death that decided the match: the loser's HQ, or its last Goliath (in one
    * tick unit deaths come before building deaths, and an HQ that falls with them is what decides it).
@@ -1072,138 +1072,9 @@ export class GameScene {
         this.finaleAt = { x: c.x, y: c.y, size: hq ? BUILDINGS.hq.size : 2, cause: "resign" };
         break;
       }
-      case "shot": {
-        const src = w.units.get(ev.sourceId) ?? w.buildings.get(ev.sourceId);
-        // (a Goliath is always seen: its guns flash even in the fog)
-        const always = !!src && "goliath" in src && !!src.goliath;
-        if (!always && !this.seesPoint(ev.x, ev.y) && !this.seesPoint(ev.tx, ev.ty)) return;
-        const faction = src?.faction ?? PLAYER;
-        this.entities.fired(ev.sourceId, Math.atan2(ev.tx - ev.x, -(ev.ty - ev.y)), ev.fx);
-        const from = this.entities.muzzle(ev.sourceId, ev.fx) ?? this.at(ev.x, ev.y, ev.fromAir);
-        const jitter = () => (Math.random() - 0.5) * 0.22;
-        const to = this.at(ev.tx + jitter(), ev.ty + jitter(), ev.air, 0.22);
-        this.fx.shot(ev, from, to, faction);
-        break;
-      }
-      case "explosion": {
-        // a Goliath's death: no hull fireball, its reactor goes and it topples (render/goliath.ts), seen through any fog
-        const goliath = ev.kind === "unit" ? this.goliathDeathAt(ev.x, ev.y) : null;
-        if (goliath) {
-          const p = this.entities.pos(goliath);
-          this.fx.goliathBlast(p ? { x: p.x, y: p.y, h: p.h + p.top * 0.6 } : this.at(ev.x, ev.y, false, 1.6));
-          break;
-        }
-        if (ev.kind === "building" ? !this.buildingBlastShown(ev.x, ev.y, ev.size) : !this.seesPoint(ev.x, ev.y)) return;
-        this.fx.explosion(ev, this.at(ev.x, ev.y, ev.air, ev.kind === "building" ? 0.4 : 0.2));
-        break;
-      }
-      case "heal": {
-        if (!this.seesPoint(ev.x, ev.y)) return;
-        // (no beam into the fog, or onto a Sniper Team hidden in the woods: it would mark the spot)
-        const target = w.units.get(ev.targetId);
-        if (target ? !this.unitVisible(target) : !this.seesPoint(ev.tx, ev.ty)) return;
-        const from = this.entities.pos(ev.sourceId);
-        const to = this.entities.pos(ev.targetId);
-        if (from && to) this.fx.heal({ x: from.x, y: from.y, h: from.h - 0.05 }, { x: to.x, y: to.y, h: (to.h + to.top) / 2 });
-        break;
-      }
-      case "built": {
-        if (ev.faction !== PLAYER || gameMode.spectator) return;
-        const b = w.buildings.get(ev.id);
-        const u = w.units.get(ev.id);
-        if (b) {
-          sfx.play("build");
-          const c = buildingCenter(b);
-          this.fx.pulse(c.x, c.y, 0x7ef29b, BUILDINGS[b.kind].size);
-        } else if (u) {
-          if (!voices.active) sfx.play("ready", 0.5); // else the unit reports in (voices.ts)
-          this.fx.pulse(u.x, u.y, 0x7ec1ff, 0.8);
-        }
-        break;
-      }
-      case "sold":
-        this.entities.markSold(ev.id);
-        sfx.play("sell");
-        break;
-      case "hit":
-        if (ev.faction !== PLAYER || gameMode.spectator) return;
-        if (this.simSeconds - this.lastAlert > 12) {
-          if (!this.stage.rig.onScreen(ev.x, ev.y)) {
-            this.lastAlert = this.simSeconds;
-            sfx.play("alert", 0.8);
-            const hq = ev.building && w.buildings.get(ev.id)?.kind === "hq";
-            const goliath = !ev.building && !!w.units.get(ev.id)?.goliath;
-            // (a drop to 1× for this attack already put "Speed 1× — HQ under attack" in the ticker)
-            if (!(hq && this.aware.slowedFor("hq")) && !(goliath && this.aware.slowedFor("goliath")))
-              this.hud.alert(hq ? "HQ under attack!" : goliath ? "Goliath under attack!" : ev.building ? "Base under attack!" : "Units under attack!", ev.x, ev.y);
-          }
-        }
-        this.hud.ping(ev.x, ev.y);
-        break;
-      case "rankUp": {
-        const u = w.units.get(ev.id);
-        // (a Veterans crate promotes a hidden Sniper Team too: no gold ring on its spot)
-        if (!u || !this.unitVisible(u)) return;
-        const p = this.entities.pos(u.id);
-        this.fx.pulse(u.x, u.y, 0xffd66e, 1, UNITS[u.kind].domain === "air" && p ? p.h - 0.1 : undefined);
-        if (u.faction === PLAYER && !voices.answers(this.voiceHooks)) sfx.play("rank", 0.7); // else a voiced sparkle
-        break;
-      }
+      default:
+        this.fxView.play(ev);
     }
-  }
-
-  // -------------------------------------------------------------- render ---
-
-  private tileVisible(x: number, y: number): boolean {
-    if (!this.ctrl.showFog) return true; // debug: reveal everything
-    return isVisible(this.world, this.fogSide, Math.floor(x), Math.floor(y));
-  }
-
-  /**
-   * May the local player see this unit? Ours always; an enemy when its tile
-   * is in sight and it isn't a Sniper Team hidden in the woods (unitSeenBy).
-   */
-  private unitVisible(u: Unit): boolean {
-    if (u.faction === this.fogSide || !this.ctrl.showFog) return true;
-    return unitSeenBy(this.world, this.fogSide, u);
-  }
-
-  private buildingShown(b: Building): boolean {
-    if (!this.ctrl.showFog) return true;
-    if (b.faction === this.fogSide || this.world.fog[this.fogSide].known.has(b.id)) return true;
-    const c = buildingCenter(b);
-    return this.tileVisible(c.x, c.y);
-  }
-
-  /**
-   * Does the blast of a building dying at (x, y) go off on screen? Its own
-   * sight dies with it (the fog may already be recomputed without it: every
-   * third tick, at the end of the step), so ours always do. So does every
-   * blast in the tick that decides the match, the HQ's among them: the finale
-   * glides onto it and the match is over (render/entities.ts drops its
-   * ghosts then too). Otherwise an enemy's goes off only where we can see
-   * part of its footprint — one that falls in the fog stays standing, as
-   * remembered, until we look again (render/entities.ts).
-   */
-  private buildingBlastShown(x: number, y: number, size: number): boolean {
-    if (!this.ctrl.showFog || this.world.winner) return true;
-    // (the death event right after the explosion says whose it was; a Gantry is always in sight)
-    for (const e of this.world.fx)
-      if (e.type === "death" && e.buildingKind !== null && e.x === x && e.y === y) {
-        if (e.faction === this.fogSide || BUILDINGS[e.buildingKind].alwaysVisible) return true;
-        break;
-      }
-    const x0 = x - size / 2;
-    const y0 = y - size / 2;
-    for (let dy = 0; dy < size; dy++)
-      for (let dx = 0; dx < size; dx++) if (this.tileVisible(x0 + dx + 0.5, y0 + dy + 0.5)) return true;
-    return false;
-  }
-
-  /** The Goliath that died at (x, y) this tick, if the unit blast there is a Goliath's (its death event says so). */
-  private goliathDeathAt(x: number, y: number): number | null {
-    for (const e of this.world.fx) if (e.type === "death" && e.unitKind === "goliath" && e.x === x && e.y === y) return e.id;
-    return null;
   }
 
   private get pickScene(): PickScene {
@@ -1212,7 +1083,7 @@ export class GameScene {
       world: this.world,
       entities: this.entities,
       seen: (id) => this.entities.isShown(id),
-      unitVisible: (u) => this.unitVisible(u)
+      unitVisible: (u) => this.vision.unitVisible(u)
     };
   }
 
