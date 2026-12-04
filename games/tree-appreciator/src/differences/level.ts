@@ -149,6 +149,7 @@ function makeLevelOnce(
           kind,
           side,
           found: false,
+          letter: "",
           front: ctx.front,
         });
         usedKinds.add(kind);
