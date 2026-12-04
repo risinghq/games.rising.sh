@@ -22,7 +22,7 @@ function scene(): { s: GameScene; shown: Shown[] } {
     ended: false,
     finale: null,
     glide: null,
-    boxRect: null,
+    overlay: { boxRect: null },
     powerUi: null,
     gest: { reset: () => undefined },
     ctrl: { clearSelection: () => undefined, placing: null, locked: false },
