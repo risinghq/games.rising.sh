@@ -13,9 +13,10 @@ import { worldHash } from "../src/sim/checksum";
 import type { World } from "../src/sim/types";
 import {
   GAIN_MIN, GAIN_QUIET_MS, GAIN_RISE, GAIN_RISE_MS, GAIN_START, GAIN_STEP, GAIN_STEP_MS, LOUD_MS, LOUD_OWN_SNR_DB, LobbyMachine, QUIET_MS, REMATCH_FALLBACK_MS,
-  ROUTE_GRACE_MS, ROUTE_MS, ROUTE_SNR_DB, TIPS_MS, openerGives, parseDuelParams, parsePrefs, parseRematch, routeText, rttLine, tipsText, type DuelRematch,
-  type LobbyEnd, type LobbyEnv, type LobbyLink, type LobbyRig
-} from "../src/versus/lobby";
+  ROUTE_GRACE_MS, ROUTE_MS, ROUTE_SNR_DB, TIPS_MS, type LobbyEnd, type LobbyEnv, type LobbyLink, type LobbyRig
+} from "../src/versus/lobby-machine";
+import { parseDuelParams, parsePrefs, parseRematch, type DuelRematch } from "../src/versus/lobby-settings";
+import { openerGives, routeText, rttLine, tipsText } from "../src/versus/lobby-sheet";
 import { OPENERS, OPENER_IDS } from "../src/sim/openers";
 import { UNITS } from "../src/sim/balance";
 import { HeldEnd, LoopFriend, LoopLink, lobbyLatencyFor } from "../src/versus/loop-peer";
