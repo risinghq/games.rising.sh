@@ -18,7 +18,7 @@ import '../almanac.js';
 // slice UIs register themselves on import (stubs until the slices land)
 import '../patch/index.js';
 import '../giant/index.js';
-import '../season.js';
+import '../season/index.js';
 import '../weighoff/index.js';
 import '../winter.js';
 // the growing-year tracks' UIs (plan §6.0; stubs from the foundation until each track lands)
