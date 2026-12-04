@@ -33,7 +33,7 @@ export function tape(s: State, p: GiantPlant, d = s.clock.day) {
   return { ott, est: Math.round(chartOf(ott)) };
 }
 // ---- the weigh-off slice's view of her (see header)
-export const entries = (s: State) => plants(s).filter((p) => alive(p));
+export const enterable = (s: State) => plants(s).filter((p) => alive(p));
 export const publishedEstimate = (s: State, p: GiantPlant = s.giant) => p.est || tape(s, p).est;
 export const chartEstimate = (s: State, p: GiantPlant = s.giant) => tape(s, p, WEIGHOFF).est;
 export const trueWeight = (s: State, p: GiantPlant = s.giant) => Math.round(p.secret.wTrue);

@@ -4,7 +4,7 @@ import { clamp, fill, entries } from '../util.js';
 import type { State } from '../types.js';
 import type { PatchReportOct, PatchRow } from '../state.js';
 import { D, OCT1, P, specOf } from './ctx.js';
-import { LINES, vname } from './lines.js';
+import { PATCH_LINES as LINES, vname } from './lines.js';
 import { rowsOf } from './rows.js';
 
 // ------------------------------------------------------------ the ledger's row report cards (§9)

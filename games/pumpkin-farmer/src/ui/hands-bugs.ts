@@ -17,7 +17,7 @@ import { openHands } from './hands.js';
 import { T } from '../sim/tuning.js';
 import { rowZ } from '../sim/layout.js';
 import { bugSpot } from '../sim/patch.js';
-import { createHunt, stepHunt, squish, flip, live, left, bugsShown, LINES } from '../sim/hunt.js';
+import { createHunt, stepHunt, squish, flip, bugAlive, left, bugsShown, HUNT_LINES as LINES } from '../sim/hunt.js';
 import type { Hunt } from '../sim/hunt.js';
 import { fill } from '../sim/util.js';
 import type { State } from '../sim/types.js';
@@ -50,7 +50,7 @@ registerHands({
     const h = hunt; if (!h) return;
     const H = h.H;
     let bi = -1, bd = TH.reachPx;
-    H.bugs.forEach((b, i) => { if (live(b)) { const d = dist(K.project(b.x, BUG_Y, b.z), pt); if (d <= bd) { bd = d; bi = i; } } });
+    H.bugs.forEach((b, i) => { if (bugAlive(b)) { const d = dist(K.project(b.x, BUG_Y, b.z), pt); if (d <= bd) { bd = d; bi = i; } } });
     if (bi >= 0) { squished(K, squish(H, bi), pt); return; }
     const k = H.leaves.findIndex((L) => L.hid && !L.open && dist(K.project(L.x, LEAF_Y, L.z), pt) <= TH.leafReachPx);
     if (k >= 0) {

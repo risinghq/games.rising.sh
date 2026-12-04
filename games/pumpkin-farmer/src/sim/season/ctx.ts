@@ -1,7 +1,7 @@
 // Season constants and small helpers shared by every part: tuning rows, calendar weekends, tick maths, the lane geometry.
 import { T } from '../tuning.js';
 import type { SpeciesRow } from '../tuning.js';
-import { dayOf, weekendIndex as calWeekendIndex } from '../calendar.js';
+import { dayOf, isWeekend, weekendIndex } from '../calendar.js';
 import * as traffic from '../traffic.js';
 import { round3, hash32, own, entries } from '../util.js';
 import { LINES } from '../story.js';
@@ -20,13 +20,10 @@ export const unlockYear = (v: string) => own(VT, v)?.unlock ?? Infinity;
 export const LARGE = entries(VT).filter(([, sp]) => sp.large).map(([v]) => v);
 export const fail = (reason: string) => ({ ok: false, reason });
 export const u01 = (...k: (string|number)[]) => hash32(...k) / 4294967296;            // stable keyed noise: crowd draws never depend on the player
-export const vname = (v: string) => own(patch.LINES.names, v) || v;
+export const vname = (v: string) => own(patch.PATCH_LINES.names, v) || v;
 export const r3 = round3;
 export const vt = (v: string) => own(VT, v) ?? VT.classic;
-// selling-weekend lookups by day (calendar's are a search; these run every minute for every family)
-const WK_INDEX = Array.from({ length: 400 }, (_, d) => calWeekendIndex(d));
-export const weekendIndex = (d: number) => (d >= 0 && d < WK_INDEX.length ? WK_INDEX[d] ?? calWeekendIndex(d) : calWeekendIndex(d));
-export const isWeekend = (d: number) => weekendIndex(d) >= 0;
+export { weekendIndex, isWeekend };
 export const weekendNow = (s: State) => s.clock.phase === 'october' && isWeekend(s.clock.day) && !s.season?.offstage;
 export const pinsOk = (s: State) => !!s.unlocks.pins || s.clock.year > 1;   // year 1: event pins wait for the W3 Sunday lesson
 // Motion (design §7): T.season speeds are what the eye sees at 1x, in world units per real second; each tick moves a

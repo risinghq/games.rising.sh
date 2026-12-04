@@ -40,7 +40,7 @@
 //   enforces it). The sign shows "est. 1,2?? lb". Only the weigh-off slice reads the scale through trueWeight().
 //
 // For the weigh-off slice (next wave) — everything the inspection, Prettiest and the reveal need:
-//   entries(s) -> [plant] that can be entered (not blown out); plant fields above; publishedEstimate(s, p) (yours: the
+//   enterable(s) -> [plant] that can be entered (not blown out); plant fields above; publishedEstimate(s, p) (yours: the
 //   latest chart estimate); chartEstimate(s, p) (the Weighmaster's own tape on the day); trueWeight(s, p) (the scale);
 //   hiddenCavity(p) (a surface crack that secretly reached the cavity: EXHIBITION ONLY at inspection);
 //   genetics.prettyFeatures(s, p) (colour, evenness, shape, symmetry, stem, scars, mustache); ritualsKept(s, p);
@@ -57,7 +57,7 @@ export type { Fruiting } from './ctx.js';
 export { plants, plantOf, hasFruit, alive } from './plants.js';
 export { ottOf, chartOf, cWater, cLight, slowdown, target, stressOf } from './model.js';
 export { secretOf, ritualKept, ritualsKept, moonInfo } from './rituals.js';
-export { tape, entries, publishedEstimate, chartEstimate, trueWeight, hiddenCavity, addScar, markMustache, recordResult, crierEffects, heistInterest, rivalBoasts } from './weight.js';
+export { tape, enterable,publishedEstimate, chartEstimate, trueWeight, hiddenCavity, addScar, markMustache, recordResult, crierEffects, heistInterest, rivalBoasts } from './weight.js';
 export { rootDaysFor } from './moving.js';
 export { beesOut, rootOdds, setChanceOf } from './odds.js';
 export { estText } from './cards.js';

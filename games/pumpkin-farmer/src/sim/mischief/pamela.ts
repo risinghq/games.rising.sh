@@ -6,7 +6,7 @@ import { weighted } from '../rng.js';
 import { fill, own } from '../util.js';
 import { hurt, yieldOf } from '../patch.js';
 import { addScar, alive } from '../giant.js';
-import { LINES as ML, FRACTIONS } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML, FRACTIONS } from '../lines-mischief.js';
 import type { State, Ctx } from '../types.js';
 import type { MischiefPamelaVisit } from '../state.js';
 import { M, PM, SPOT, at, growingRow, grows, keyed, rowsOf, say, toast, u, yr } from './ctx.js';

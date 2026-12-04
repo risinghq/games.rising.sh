@@ -36,7 +36,7 @@ import { catalogue, fireNow, slotNear } from '../events.js';
 import { quietForChatter } from '../story.js';
 import { tipDue, tipDoze } from '../giant.js';
 import { find } from '../pokes.js';
-import { LINES as ML } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML } from '../lines-mischief.js';
 import type { SimModule, State, Ctx, DelightLook } from '../types.js';
 import type { Mischief } from '../state.js';
 import { M, endVisit, grows, toast, u } from './ctx.js';

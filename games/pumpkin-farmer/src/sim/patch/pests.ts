@@ -8,7 +8,7 @@ import type { State, Ctx, Policy, Action } from '../types.js';
 import type { PatchRow } from '../state.js';
 import { D, P, specOf, u01 } from './ctx.js';
 import { hurt } from './growth.js';
-import { LINES } from './lines.js';
+import { PATCH_LINES as LINES } from './lines.js';
 import { repOf } from './report.js';
 import { growing, planted, rowsOf } from './rows.js';
 

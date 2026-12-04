@@ -5,7 +5,7 @@ import { has, spend } from '../economy.js';
 import type { State, Ctx } from '../types.js';
 import { D, P } from './ctx.js';
 import { frozen } from './growth.js';
-import { LINES } from './lines.js';
+import { PATCH_LINES as LINES } from './lines.js';
 import { plantedRows } from './rows.js';
 
 // ------------------------------------------------------------ water (§4)

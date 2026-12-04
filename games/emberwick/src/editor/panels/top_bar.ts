@@ -33,7 +33,7 @@ export function edWireTopBar(ui: EditorUi) {
   for (const button of qsaAll("[data-edtime]")) {
     button.addEventListener("click", () => {
       TIME.h = Number(button.dataset.edtime);
-      edBarState();
+      syncBar();
       button.blur();
     });
   }
@@ -84,14 +84,14 @@ function edAreaOptions(): string {
   );
 }
 
-export function edAreaSelect() {
+export function selectArea() {
   const ui = EDIT.ui;
   if (!ui) return;
   ui.areaSel.innerHTML = edAreaOptions();
   ui.areaSel.value = EDIT.area ? EDIT.area.id : "";
 }
 
-export function edBarState() {
+export function syncBar() {
   const area = EDIT.area;
   const history = area && edHist(area);
   ($("edUndo") as HTMLButtonElement).disabled = !history || history.i <= 0;
@@ -111,5 +111,5 @@ const ANGLED_VIEW_PITCH = 0.95;
 export function edToggleView() {
   EDIT.view = EDIT.view === "top" ? "angled" : "top";
   EDIT.cam.pitchT = EDIT.view === "top" ? TOP_VIEW_PITCH : ANGLED_VIEW_PITCH;
-  edBarState();
+  syncBar();
 }

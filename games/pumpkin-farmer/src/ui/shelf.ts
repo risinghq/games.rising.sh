@@ -7,7 +7,7 @@
 // is the selected crate's line. sh is patch.shelf(s, swap?).
 import { el } from './dom.js';
 import { label, weekends } from '../sim/calendar.js';
-import { LINES } from '../sim/patch.js';
+import { PATCH_LINES } from '../sim/patch.js';
 import type { Crate } from '../sim/patch.js';
 
 const WK = weekends();
@@ -46,7 +46,7 @@ export function fillCrates(row: HTMLElement, sh: Crate[], { sel = -1, pulse = []
       const m = n.querySelector<HTMLElement>(cls);
       if (m) { m.hidden = f == null; if (f != null) m.style.bottom = pct(f); }
     }
-    const lv = c.stage === 'past' ? 'sold' : LINES.level[c.level] ?? '';
+    const lv = c.stage === 'past' ? 'sold' : PATCH_LINES.level[c.level] ?? '';
     const was = n.dataset.lv;
     n.dataset.lv = String(c.level);
     n.className = n.className.replace(/\blv\d\b|\bsel\b|\bpast\b|\bpulse\b|\bplunk\b/g, '').trim() + ` lv${c.level}${c.i === sel ? ' sel' : ''}${c.stage === 'past' ? ' past' : ''}${pulse.includes(c.i) ? ' pulse' : ''}`;

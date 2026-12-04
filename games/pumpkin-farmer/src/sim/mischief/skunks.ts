@@ -1,5 +1,5 @@
 // The skunks.
-import { LINES as ML } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML } from '../lines-mischief.js';
 import type { State, Ctx } from '../types.js';
 import { M, endVisit, toast } from './ctx.js';
 

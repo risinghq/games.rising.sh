@@ -3,7 +3,7 @@ import { T } from '../tuning.js';
 import { dayOf } from '../calendar.js';
 import { fill } from '../util.js';
 import { find } from '../pokes.js';
-import { LINES as ML } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML } from '../lines-mischief.js';
 import type { State, Ctx } from '../types.js';
 import type { MischiefVisit } from '../state.js';
 import { M, at, bugsOf, endVisit, growingIdx, rowsOf, say, toast, u } from './ctx.js';

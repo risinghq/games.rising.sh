@@ -4,7 +4,7 @@ import { dayOf } from '../calendar.js';
 import { own } from '../util.js';
 import type { State, Ctx } from '../types.js';
 import { TP } from './ctx.js';
-import { LINES } from './lines.js';
+import { POKES_LINES as LINES } from './lines.js';
 import type { PokeFind } from './targets.js';
 
 // ------------------------------------------------------------ Grandpa's notes

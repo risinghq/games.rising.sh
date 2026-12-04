@@ -1,7 +1,7 @@
 import { lerp, damp } from '../kit.js';
 import type { State } from '../../sim/types.js';
 import type { WeighoffStep } from '../../sim/state.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import type { FruitFactory } from './fruit.js';
 import type { createLift } from './lift.js';
 import { LIFT, PALLET, SC, TOP, YAW } from './constants.js';
@@ -10,7 +10,7 @@ const FRUITS = 2;                      // a second plot grows a second entry
 const AT_LIFT = ['dawn', 'arrive', 'welcome', 'lift'];
 
 /** Your own giants: waiting at the lift spot, carried to the scale, weighed, then back on their pallets. */
-export function createYourEntries({ K }: Ctx, fruit: FruitFactory, lift: ReturnType<typeof createLift>) {
+export function createYourEntries({ K }: WeighoffCtx, fruit: FruitFactory, lift: ReturnType<typeof createLift>) {
   const fruits = Array.from({ length: FRUITS }, () => fruit.make());
 
   function sync(s: State, st: WeighoffStep, dt: number, t: number) {

@@ -5,7 +5,7 @@ import { hash32 } from '../util.js';
 import { PLACES } from '../layout.js';
 import { LINES, line, fresh } from '../story.js';
 import { isActive, activate } from '../events.js';
-import { EDNA, LINES as ML } from '../lines-mischief.js';
+import { EDNA, MISCHIEF_LINES as ML } from '../lines-mischief.js';
 import type { SimModule, State, Ctx } from '../types.js';
 import { CAT, GL } from './ctx.js';
 import { mainAlive } from './plants.js';

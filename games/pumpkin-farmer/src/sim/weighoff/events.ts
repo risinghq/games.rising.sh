@@ -18,7 +18,7 @@ export const EVENTS: NonNullable<SimModule['events']> = [
   { // October weekdays, Y2+: raccoon kits caught measuring your giant "for school" (foreshadows the Night Watch)
     id: 'heist_scouts', cls: 'minor', per: 'day', capYear: 1,
     when: (s) => s.clock.phase === 'october' && !isWeekend(s.clock.day) && s.clock.year >= T.events.cat.heist_scouts.fromYear
-      && giant.entries(s).length > 0 && heistInterest(s) >= T.events.cat.heist_scouts.interest,
+      && giant.enterable(s).length > 0 && heistInterest(s) >= T.events.cat.heist_scouts.interest,
     rate: () => WO.scouts.rate,
     text: (s) => line(s, LINES.events.heist_scouts, { name: mainPlant(s)?.name || 'your giant' }),
     fire(_s, ctx) { ctx.story('scouts', 6, {}); },

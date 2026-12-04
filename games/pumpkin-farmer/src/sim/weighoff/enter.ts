@@ -36,12 +36,12 @@ export function enterWatch(s: State, st: WeighoffStepOf<'watch'>) {
 export function enterDawn(s: State, ctx: Ctx) {
   s.clock.day = WEIGHOFF; s.clock.minute = WO.dawnMinute; s.clock.dayFrac = 0;
   // her giants were trucked to the scale at first light: the giant corner is empty, the weigh-off draws her now
-  for (const p of giant.entries(s)) p.stage = 'weighed';
+  for (const p of giant.enterable(s)) p.stage = 'weighed';
   const msgs: string[] = [], main = mainPlant(s), R = s.weighoff.rivals;
   if (s.clock.year === 1 && main) msgs.push(line(s, L.footprints, { name: main.name || 'her' }));
   if (!R.mavis.show) msgs.push(L.noShow);
   if (R.lindqvist.show) msgs.push(L.lindqvist);
-  if (!giant.entries(s).length) msgs.push(L.noEntry);
+  if (!giant.enterable(s).length) msgs.push(L.noEntry);
   for (const t of msgs) ctx.emit({ type: 'toast', text: t, cls: 'event', icon: 'scale' });
 }
 

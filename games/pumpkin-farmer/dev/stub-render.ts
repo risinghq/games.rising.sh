@@ -15,7 +15,7 @@ const WHO: Record<string, string | null> = { gran: null, farmer: null, moss: 'po
   mavis: 'possum', ladybug: 'fox', vale: 'fox', hoot: 'owl', bigtom: 'coyote', lindqvist: 'skunk', possumMom: 'possum', weighmaster: 'beaver' };
 const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
 
-export async function createRenderer({ container, phone, settings }: { container: HTMLElement; phone: boolean; settings?: Settings }): Promise<Renderer> {
+export async function createStubRenderer({ container, phone, settings }: { container: HTMLElement; phone: boolean; settings?: Settings }): Promise<Renderer> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2));
   container.append(renderer.domElement);

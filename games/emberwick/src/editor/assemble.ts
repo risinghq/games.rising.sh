@@ -7,19 +7,19 @@ import { edUndo } from './undo.js';
 import { updateEditor } from './frame.js';
 import { drawAreasOnMap } from './map.js';
 import { bindEditorView } from './view_slot.js';
-import { edInit } from './panels/init.js';
-import { edHint, edRefreshAll } from './panels/hint.js';
-import { edAreaSelect, edBarState } from './panels/top_bar.js';
+import { initPanels } from './panels/init.js';
+import { renderHint, refreshPanels } from './panels/hint.js';
+import { selectArea, syncBar } from './panels/top_bar.js';
 
 // Fills EDITOR and binds the editor's panels at boot. Property descriptors are copied so the
 // getters stay live.
 export function assembleEditor(): void {
   bindEditorView({
-    init: edInit,
-    hint: edHint,
-    refreshAll: edRefreshAll,
-    barState: edBarState,
-    areaSelect: edAreaSelect,
+    init: initPanels,
+    hint: renderHint,
+    refreshAll: refreshPanels,
+    barState: syncBar,
+    areaSelect: selectArea,
   });
   const parts = {
     get active() { return EDIT.on; },

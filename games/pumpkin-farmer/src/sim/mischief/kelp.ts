@@ -2,7 +2,7 @@
 import { fireNow } from '../events.js';
 import { alive } from '../giant.js';
 import { find } from '../pokes.js';
-import { LINES as ML } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML } from '../lines-mischief.js';
 import type { State, Ctx } from '../types.js';
 import { toast } from './ctx.js';
 

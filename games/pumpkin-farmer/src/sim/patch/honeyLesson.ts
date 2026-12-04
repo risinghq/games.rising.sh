@@ -3,7 +3,7 @@ import { round3, fill } from '../util.js';
 import type { State, Ctx } from '../types.js';
 import { D, HV, P, STALE_GOALS, SY, grows } from './ctx.js';
 import { bState, y1 } from './lessonState.js';
-import { LINES } from './lines.js';
+import { PATCH_LINES as LINES } from './lines.js';
 
 export function honeyLesson(s: State, ctx: Ctx) {
   if (s.unlocks.hives) return;

@@ -6,7 +6,7 @@ import { hash32, fill, own, round3 } from '../util.js';
 import { LINES, SPEAKERS, yearLog } from '../story.js';
 import { CATALOGUE, count, forYear } from '../economy.js';
 import { genYear, inShare } from '../weather.js';
-import { LINES as PL } from '../patch.js';
+import { PATCH_LINES as PL } from '../patch.js';
 import { judgesFor } from '../weighoff.js';
 import type { State, Vars } from '../types.js';
 import type { WinterEdition } from '../state.js';

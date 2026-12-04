@@ -1,7 +1,7 @@
 // What the tapped things say.
 
 
-export const LINES = {
+export const POKES_LINES = {
   // Grandpa's notes, in his hand (speaker 'grandpa': a note, never a face). Note 3 says what fog does to bees and never what
   // to do about it (rulings R5: the dawn card's only hint is "Count the bees").
   notes: [

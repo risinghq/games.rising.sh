@@ -5,7 +5,7 @@ import { has } from '../economy.js';
 import type { State, Ctx } from '../types.js';
 import type { PatchReportRowLost, PatchRow } from '../state.js';
 import { D, FJ, G, P, SH, specOf, yieldOf } from './ctx.js';
-import { LINES, vname } from './lines.js';
+import { PATCH_LINES as LINES, vname } from './lines.js';
 import { climF } from './climate.js';
 import { octOf, repOf } from './report.js';
 import { cohortL } from './rows.js';

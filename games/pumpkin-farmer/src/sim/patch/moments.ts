@@ -6,7 +6,7 @@ import type { SimModule, State, Ctx } from '../types.js';
 import { SH, rowCentre, specOf } from './ctx.js';
 import { honeyLesson } from './honeyLesson.js';
 import { bState } from './lessonState.js';
-import { LINES, vname } from './lines.js';
+import { PATCH_LINES as LINES, vname } from './lines.js';
 import { rowsOf } from './rows.js';
 import { rowTargets, spanText } from './table.js';
 

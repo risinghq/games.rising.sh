@@ -5,7 +5,7 @@ import { hash32, fill } from '../util.js';
 import type { State, Ctx } from '../types.js';
 import type { PatchFad } from '../state.js';
 import { VARIETIES, specOf } from './ctx.js';
-import { LINES, vname } from './lines.js';
+import { PATCH_LINES as LINES, vname } from './lines.js';
 
 // ------------------------------------------------------------ fads (§7, Y2+)
 export function makeFad(s: State, year: number): PatchFad | null {

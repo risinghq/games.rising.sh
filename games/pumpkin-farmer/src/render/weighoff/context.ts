@@ -3,7 +3,7 @@ import { pumpkinGeo } from '../kit.js';
 import type { Kit } from '../types.js';
 
 /** What every part of the view shares: the kit, the group everything hangs from, and the fruit's geometry. */
-export interface Ctx {
+export interface WeighoffCtx {
   K: Kit;
   root: THREE.Group;
   fruitGeo: ReturnType<typeof pumpkinGeo>;
@@ -13,7 +13,7 @@ export interface Ctx {
 /** One piece of the view. hide() runs outside its phases; dispose() frees what the root's tree does not hold. */
 export interface Part { hide(): void; dispose?(): void; [own: string]: unknown }
 
-export function createContext(K: Kit): Ctx {
+export function createContext(K: Kit): WeighoffCtx {
   const root = new THREE.Group(); root.name = 'weighoff'; K.scene.add(root);
   return {
     K, root,

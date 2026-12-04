@@ -8,7 +8,7 @@ import { setBarnGoal } from './barnGoal.js';
 import { D, P, SY, TB, grows, rowCentre } from './ctx.js';
 import { revealFad } from './fads.js';
 import { allPlanned, bState } from './lessonState.js';
-import { LINES, vname } from './lines.js';
+import { PATCH_LINES as LINES, vname } from './lines.js';
 import { emptyRow, lastOctLine, safetyNet } from './plan.js';
 import { repOf } from './report.js';
 import { growing, plantedRows, rowsOf } from './rows.js';

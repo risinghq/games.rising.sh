@@ -17,14 +17,14 @@
 //   waiting on the porch), digNext } (noticed and finds stay empty in Wave 1: the wider finds pool is Wave 2, rulings R1).
 // Actions: world/poke { id, row?, burst? } -> { ok, text, fx, burst?, note? }; pokes/read -> reads the oldest note on the porch.
 // Exports: find(s, ctx, source, { merge, mine }) (the seam: track A's dig and bottle, track B's sowing days), notesDue(s),
-//   LINES, TARGETS.
+//   POKES_LINES, TARGETS.
 // Out-events: { type: 'note', n, via, mine } when a note is read; { type: 'notePorch', n } when one is left on the porch.
-export { LINES } from './lines.js';
+export { POKES_LINES } from './lines.js';
 export { TARGETS } from './targets.js';
 export { find, notesDue } from './notes.js';
 import type { SimModule, State } from '../types.js';
 import { fail } from './ctx.js';
-import { LINES } from './lines.js';
+import { POKES_LINES as LINES } from './lines.js';
 import { find, morning } from './notes.js';
 import { poke } from './poke.js';
 

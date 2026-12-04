@@ -9,7 +9,7 @@ import type { PatchRow } from '../../sim/state.js';
 export const VT = T.varieties, TP = T.patch, B = TP.bugs;
 export const SEP1 = dayOf('Sep 1'), OCT1 = dayOf('Oct 1');
 
-const NAMES = P.LINES.names;
+const NAMES = P.PATCH_LINES.names;
 export const nameOf = (v: string | null | undefined) => (v ? String(own(NAMES, v) ?? v) : '');
 const COLORS = { classic: '#d8762c', mini: '#eaa04a', white: '#e8e1cf', warty: '#c8a24c', cinderella: '#c4532a', blue: '#93a7a6' };
 export const varietyColor = (v: string | null | undefined) => (v ? own(COLORS, v) : undefined);

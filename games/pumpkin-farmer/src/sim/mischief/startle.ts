@@ -1,5 +1,5 @@
 // Startles: the after hooks and the foghorn poke.
-import { LINES as ML } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML } from '../lines-mischief.js';
 import type { State, Ctx } from '../types.js';
 import { endVisit } from './ctx.js';
 import { pamelaHome } from './pamela.js';

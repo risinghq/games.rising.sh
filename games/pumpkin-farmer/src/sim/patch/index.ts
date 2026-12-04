@@ -40,7 +40,7 @@
 //   truckedShare, firstImpressionBad, varietyBonus, noteUnmet, honeyTake, fadMul, fadTolerance, shinyAt, shinyGrab,
 //   displayVariety, yieldOf, projectDemand.
 export { VARIETIES, yieldOf } from './ctx.js';
-export { LINES } from './lines.js';
+export { PATCH_LINES } from './lines.js';
 export { displayVariety } from './rows.js';
 export { hurt } from './growth.js';
 export { barnCap, barnFree } from './barn.js';
@@ -79,7 +79,7 @@ import { ageRow, frozen, growRow, hurt } from './growth.js';
 import { honeyDay, syncHives } from './hives.js';
 import { honeyWeek } from './honeyLesson.js';
 import { freshB, isPlanned } from './lessonState.js';
-import { LINES } from './lines.js';
+import { PATCH_LINES as LINES } from './lines.js';
 import { MOMENTS, sowing } from './moments.js';
 import { bugsDay, infectMildew, mildewDay } from './pests.js';
 import { planMorning } from './plan.js';

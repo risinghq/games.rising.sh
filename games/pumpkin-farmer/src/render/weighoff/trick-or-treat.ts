@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PI, clamp, lerp, PM, prepGeo, mergeGeometries, CYL, ICO0, ICO1, CONE, pool, hideAt, dummy } from '../kit.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import { PORCH } from './constants.js';
 
 const GHOST_TYPES = ['raccoon', 'possum', 'owl'];
@@ -32,7 +32,7 @@ function ghostGeo(type: string, candyGeo: THREE.BufferGeometry) {
 }
 
 /** Halloween: trick-or-treaters in sheets walk up the barn path, wait by the porch for candy, hop, and wander back into the fog. */
-export function createTrickOrTreat({ root, K, fruitGeo }: Ctx) {
+export function createTrickOrTreat({ root, K, fruitGeo }: WeighoffCtx) {
   // the sheets glow a little so the kids read against the night
   const ghostMat = PM(0xffffff, { vertexColors: true, emissive: 0x6b675e, emissiveIntensity: 0.6 });
   const ghosts = GHOST_TYPES.map((tp) => { const im = pool(ghostGeo(tp, fruitGeo), ghostMat, 3, true, root); im.visible = false; return im; });

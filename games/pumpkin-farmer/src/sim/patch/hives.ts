@@ -3,7 +3,7 @@ import { round3 } from '../util.js';
 import { count } from '../economy.js';
 import type { State, Ctx } from '../types.js';
 import { P } from './ctx.js';
-import { LINES } from './lines.js';
+import { PATCH_LINES as LINES } from './lines.js';
 
 // ------------------------------------------------------------ hives and honey (§1, §5)
 export function syncHives(s: State) { s.patch.hives = Math.min(P.hives.max, P.hives.start + count(s, 'hive') + (s.patch.freeHives || 0)); }
