@@ -90,6 +90,12 @@ export class Music {
     this.sync();
   }
 
+  /** The live mode, read by tools/duel-cancel-play.mjs through `__bd.music`. */
+  // fallow-ignore-next-line unused-class-member
+  get state(): { mode: string } {
+    return { mode: this.mode };
+  }
+
   /** Play the menu or battle score for a biome (switches on the next bar line). */
   play(mode: "menu" | "battle", biome: Biome): void {
     this.mode = mode;
