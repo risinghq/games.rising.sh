@@ -1,6 +1,6 @@
 /**
  * Uncharted, in the match: a generated map played blind. The engine-free
- * halves — the 3D shroud's fog texels (src/game/three/terrain.ts), the
+ * halves — the 3D shroud's fog texels (src/game/three/terrain/fog.ts), the
  * minimap's solid shroud (src/ui/minimap.ts shroudRects) and the end screen's
  * reveal; the DOM and WebGL halves are checked in a browser.
  */

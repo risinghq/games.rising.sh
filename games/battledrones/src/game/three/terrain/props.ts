@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Biome } from "../../sim/types";
-import { ModelBuilder, type Vec3 } from "./builder";
+import type { Biome } from "../../../sim/types";
+import { ModelBuilder, type Vec3 } from "../builder";
 
 /**
  * Prop geometry for the battlefield: trees per biome, rock crags and loose

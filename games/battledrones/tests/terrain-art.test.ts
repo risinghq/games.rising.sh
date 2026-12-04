@@ -1,6 +1,6 @@
 /**
  * The painted terrain: where its chunks are fetched from (and cached), and how
- * the 3D ground lays them on (src/game/map-art.ts, src/game/three/terrain.ts).
+ * the 3D ground lays them on (src/game/map-art.ts, src/game/three/terrain/).
  */
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
