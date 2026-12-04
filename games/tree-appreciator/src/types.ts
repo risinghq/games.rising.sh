@@ -147,6 +147,8 @@ export interface Branch {
   snapped?: boolean;
   /** A cut-off branch grown again as a free-standing root. */
   isRoot?: boolean;
+  /** Keeps the snow off this branch. */
+  noSnow?: boolean;
 }
 
 export interface Leaf {
@@ -167,6 +169,9 @@ export interface Leaf {
   ao: number;
   fluff: THREE.Vector3;
   gone?: boolean;
+  noSnow?: boolean;
+  /** Colours that replace the species palette for this leaf. */
+  override?: readonly string[];
 }
 
 export interface Fruit {
@@ -177,6 +182,7 @@ export interface Fruit {
   /** Time the fruit appears while the tree grows. */
   t: number;
   gone?: boolean;
+  color?: string;
 }
 
 /** A generated tree: branches, leaf cards and fruit, plus the measures taken once it is grown. */
@@ -199,6 +205,8 @@ export interface Tree {
   leafy: boolean;
   canopyY: number;
   bloom: BlossomSpec | null;
+  /** Blooms the tree although its season does not. */
+  forceBloom?: BlossomSpec;
   fruitPalette?: readonly string[];
   bounds: { min: THREE.Vector3; max: THREE.Vector3 };
   /** Height of the tree's top. */

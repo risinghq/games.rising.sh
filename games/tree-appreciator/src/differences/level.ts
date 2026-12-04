@@ -10,7 +10,9 @@ import {
 import { DIFF } from "./kinds.js";
 import { lowestBoughY } from "./placement.js";
 import { cloneTree, generateTree } from "../skeleton.js";
+import type { Season } from "../types.js";
 import { RNG, clamp, hashStr } from "../util.js";
+import type { Diff, DiffCtx, Level, LevelNames, Side } from "./types.js";
 
 /* ----- level construction ----- */
 const SLOT_PLAN = [
@@ -26,10 +28,17 @@ const SLOT_PLAN = [
   [1.5, 1.9, 2.2, 2.4, 2.6, 2.8, 3.0],
 ];
 
-function levelRecipe(no, runSeed) {
+interface Recipe {
+  sp: string;
+  season: Season;
+  mood: string;
+  seed: number;
+}
+
+function levelRecipe(no: number, runSeed: number): Recipe {
   const rng = new RNG(hashStr("recipe:" + runSeed + ":" + no));
   if (no <= OPENING.length) {
-    const [sp, season, mood] = OPENING[no - 1];
+    const [sp, season, mood] = OPENING[no - 1]!;
     return { sp, season, mood, seed: rng.seed() };
   }
   const prev = no > 1 ? levelRecipe(no - 1, runSeed).sp : null;
@@ -40,17 +49,34 @@ function levelRecipe(no, runSeed) {
   return { sp, season, mood, seed: rng.seed() };
 }
 
-const CAT_W = { wood: 1.45, leaf: 1.45, visitor: 1.0, human: 0.8, root: 0.85 };
-export function makeLevel(no, runSeed, guide, recent) {
-  let best = null;
+const CAT_W: Record<string, number> = {
+  wood: 1.45,
+  leaf: 1.45,
+  visitor: 1.0,
+  human: 0.8,
+  root: 0.85,
+};
+export function makeLevel(
+  no: number,
+  runSeed: number,
+  guide: Record<string, number>,
+  recent?: readonly string[],
+): Level {
+  let best: Level | null = null;
   for (let attempt = 0; attempt < 4; attempt++) {
     const L = makeLevelOnce(no, runSeed, guide, attempt, recent || []);
     if (!best || L.diffs.length > best.diffs.length) best = L;
     if (L.diffs.length >= L.planned) break;
   }
-  return best;
+  return best!;
 }
-function makeLevelOnce(no, runSeed, guide, attempt, recent) {
+function makeLevelOnce(
+  no: number,
+  runSeed: number,
+  guide: Record<string, number>,
+  attempt: number,
+  recent: readonly string[],
+): Level {
   const rec = levelRecipe(no, runSeed);
   if (attempt) rec.seed = (rec.seed + Math.imul(attempt, 0x9e3779b1)) >>> 0;
   const rng = new RNG(rec.seed ^ 0x2545f491);
@@ -63,7 +89,7 @@ function makeLevelOnce(no, runSeed, guide, attempt, recent) {
     fruits: base.fruits.slice(),
     H: base.H,
   };
-  const ctx = {
+  const ctx: DiffCtx = {
     A,
     B,
     T0,
@@ -82,14 +108,15 @@ function makeLevelOnce(no, runSeed, guide, attempt, recent) {
     front: true,
     easy: no <= 2,
     S: clamp(base.H / 9, 0.75, 1.25) * (no <= 2 ? 1.4 : no <= 5 ? 1.18 : 1.0),
+    visTrunk: 0,
   };
   ctx.visTrunk = Math.min(lowestBoughY(ctx), base.trunkLen);
   const plan = SLOT_PLAN[Math.min(SLOT_PLAN.length - 1, no - 1)];
   const frontP = no <= 2 ? 1 : no <= 5 ? 0.8 : 0.62;
-  const diffs = [],
-    usedKinds = new Set();
+  const diffs: Diff[] = [],
+    usedKinds = new Set<string>();
   plan.forEach((target, slot) => {
-    let placed = null;
+    let placed: Diff | null = null;
     for (let attempt = 0; attempt < 30 && !placed; attempt++) {
       ctx.front = rng.chance(frontP);
       // the first slot of most pairs is a change in the tree itself
@@ -115,7 +142,7 @@ function makeLevelOnce(no, runSeed, guide, attempt, recent) {
         );
       });
       if (!kind) break;
-      const side = rng.chance(0.5) ? "A" : "B";
+      const side: Side = rng.chance(0.5) ? "A" : "B";
       const res = DIFF[kind].apply(ctx, side);
       if (res) {
         placed = Object.assign(res, {
@@ -133,7 +160,7 @@ function makeLevelOnce(no, runSeed, guide, attempt, recent) {
   const nameR = new RNG(rec.seed ^ 0x9e37);
   const M = MOODS[rec.mood],
     spec = SPECIES[rec.sp];
-  const names = {
+  const names: LevelNames = {
     latin: spec.genus + " " + nameR.pick(M.epithets),
     cultivar: nameR.pick(NAME_ADJ) + " " + nameR.pick(NAME_NOUN),
     common: M.adj + " " + spec.common,
