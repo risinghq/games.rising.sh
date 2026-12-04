@@ -329,7 +329,7 @@ describe("an Uplink's capture bar", () => {
     restoreWorld(w, saved);
     r.resync();
     expect(frame()[0]).toBe(TEAM.green);
-    const crates = (r as unknown as { crates: Map<number, { landed: boolean }> }).crates;
+    const crates = (r as unknown as { crates: { crates: Map<number, { landed: boolean }> } }).crates.crates;
     expect([...crates.keys()]).toEqual([900]);
     expect(crates.get(900)!.landed).toBe(true);
     // (and back again: the crate goes, the Uplink is neutral)
