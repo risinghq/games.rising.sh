@@ -18,7 +18,7 @@ import { nextPair } from "./levels.js";
 import { quizAnswer } from "./quiz.js";
 import { Game, LETTERS, el, persist, view } from "./state.js";
 import { leafPaletteFor } from "../geometry/leaves.js";
-import { Sound } from "../sound.js";
+import { Sound } from "../sound/index.js";
 import { TAU, V3, angDiff, clamp, lin } from "../util.js";
 
 /* ---------------- noticing ---------------- */

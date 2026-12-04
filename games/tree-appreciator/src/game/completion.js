@@ -4,7 +4,7 @@ import { showCard } from "./card.js";
 import { addScore } from "./hud.js";
 import { Game, persist } from "./state.js";
 import { gust } from "./trees.js";
-import { Sound } from "../sound.js";
+import { Sound } from "../sound/index.js";
 import { V3 } from "../util.js";
 
 /* ---------------- completion ---------------- */

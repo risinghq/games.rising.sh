@@ -1,7 +1,7 @@
 import { KINDS, KIND_CATS } from "../data.js";
 import { LEAF_SVG } from "./hud.js";
 import { Game, el, persist } from "./state.js";
-import { Sound } from "../sound.js";
+import { Sound } from "../sound/index.js";
 import { pad3 } from "../util.js";
 
 /* ---------------- field guide ---------------- */

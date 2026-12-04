@@ -9,7 +9,7 @@ import { Game, el, persist } from "./state.js";
 import { installTrees, setGrowTween } from "./trees.js";
 import { TU } from "../geometry/uniforms.js";
 import { cloneTree, generateTree } from "../skeleton.js";
-import { Sound } from "../sound.js";
+import { Sound } from "../sound/index.js";
 import { DEG, RNG, clamp, fmtInt, hashStr } from "../util.js";
 
 /* ---------------- connoisseur's round ---------------- */
