@@ -14,7 +14,8 @@
 import * as THREE from "three";
 import { Stage } from "../src/game/three/stage";
 import { ModelBuilder, type Vec3 } from "../src/game/three/builder";
-import { instance, unitDef, unitScale, TEAMS, GM, GM_D, GM_L, AMBER, WHITE, TRACK, BARREL, HAZ, type ModelDef } from "../src/game/three/models";
+import { TEAMS, GM, GM_D, GM_L, AMBER, WHITE, TRACK, BARREL, HAZ, type ModelDef } from "../src/game/three/model-kit";
+import { instance, unitDef, unitScale } from "../src/game/three/models";
 import type { UnitKind } from "../src/sim/types";
 import { UNITS } from "../src/sim/balance";
 

@@ -12,8 +12,9 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GantryView, type GoliathHost } from "./game/render/goliath";
 import {
-  buildingDef, chuteGeometry, CRAWLER_LEGS, crateDef, instance, modelMesh, rubbleGeometry, unitDef, unitScale, uplinkDef
+  buildingDef, chuteGeometry, crateDef, instance, modelMesh, rubbleGeometry, unitDef, unitScale, uplinkDef
 } from "./game/three/models";
+import { CRAWLER_LEGS } from "./game/three/model-kit";
 import { GoliathRig, type GoliathGun, type GoliathPose } from "./game/three/goliath";
 import { baySeats, SquadRig, type BotKind } from "./game/three/infantry";
 import { discMat, fowUniforms, glowMat, setVariant } from "./game/three/materials";

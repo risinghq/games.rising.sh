@@ -7,7 +7,8 @@ import type { Building, Faction, FxEvent, GoliathMode, GoliathWeapon, Unit, Weap
 import { ModelBuilder } from "../three/builder";
 import { GoliathRig, type GoliathGun, type GoliathPose } from "../three/goliath";
 import { clearMat, clearOfFog, setVariant } from "../three/materials";
-import { modelMesh, TRACK, unitScale, type ModelInstance } from "../three/models";
+import { TRACK } from "../three/model-kit";
+import { modelMesh, unitScale, type ModelInstance } from "../three/models";
 import type { GroundGfx } from "../three/ground-gfx";
 import { Ease } from "../three/tween";
 import type { P3, View } from "../three/view";
