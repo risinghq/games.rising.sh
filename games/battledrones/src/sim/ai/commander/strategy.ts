@@ -1,4 +1,4 @@
-import type { BuildingKind, Faction } from "../types";
+import type { BuildingKind, Faction } from "../../types";
 
 export type AiMode = "buildup" | "harass" | "assault";
 export type Difficulty = "easy" | "normal" | "hard";

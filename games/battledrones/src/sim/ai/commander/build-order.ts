@@ -1,12 +1,12 @@
-import { BUILDINGS, ECONOMY, GOLIATH } from "../balance";
-import { buildingBlocker, canPlaceBuilding } from "../economy";
-import { findPath } from "../movement";
-import { bannedBy, infantryArmy } from "../rules";
-import { flysGivenCondor } from "./condor";
-import { airliftActive } from "./airlift";
-import { distToFootprint, goliathsOf, isAnchored } from "../goliath";
-import type { Building, BuildingKind, Faction, World } from "../types";
-import { buildingCenter, dist, hqOf, isResource, nearestDropOff, sideFrame, tileIndex } from "../world";
+import { BUILDINGS, ECONOMY, GOLIATH } from "../../balance";
+import { buildingBlocker, canPlaceBuilding } from "../../economy";
+import { findPath } from "../../movement";
+import { bannedBy, infantryArmy } from "../../rules";
+import { flysGivenCondor } from "../condor";
+import { airliftActive } from "../airlift";
+import { distToFootprint, goliathsOf, isAnchored } from "../../goliath";
+import type { Building, BuildingKind, Faction, World } from "../../types";
+import { buildingCenter, dist, hqOf, isResource, nearestDropOff, sideFrame, tileIndex } from "../../world";
 import type { AiState } from "./strategy";
 
 /**
