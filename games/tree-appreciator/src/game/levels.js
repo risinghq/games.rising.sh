@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeLevel } from "../differences/level.js";
-import { Env, PARTICLE_MODES } from "../environment.js";
+import { Env } from "../environment/index.js";
 import { resetView } from "./camera.js";
 import { hideCard } from "./card.js";
 import {
@@ -44,14 +44,13 @@ export function startLevel(no, opts = {}) {
     .filter((d) => d.anchor.y < 0.9)
     .map((d) => ({ x: d.anchor.x, z: d.anchor.z, r: d.radius + 0.4 }));
   Env.fitToTree(L.A, L.seed, clear, L.mood);
-  if (L.season === "autumn") Env.setLeafParticleColors(leafPaletteFor(L.A));
+  if (L.season === "autumn") Env.setLeafColors(leafPaletteFor(L.A));
   if (L.A.bloom && L.season === "spring") {
-    PARTICLE_MODES.petals.a =
-      L.A.bloom.tex === "jacaranda" ? "#a58ae6" : "#f7c3d2";
-    PARTICLE_MODES.petals.b =
-      L.A.bloom.tex === "jacaranda" ? "#c9b6f2" : "#fff1f5";
-    Env.setPetals(true);
-    if (Env.partName === "petals") Env.applyParticles("petals");
+    const jacaranda = L.A.bloom.tex === "jacaranda";
+    Env.setBlossomPetals(
+      jacaranda ? "#a58ae6" : "#f7c3d2",
+      jacaranda ? "#c9b6f2" : "#fff1f5",
+    );
   }
   setSceneColors(L.mood, L.season);
   Sound.setScene(L.mood);
@@ -97,7 +96,7 @@ export function transitionTo(cb, fromTree) {
     const bloom = !!(T.bloom && T.bloom.share > 0.5);
     for (let i = 0; i < n; i++) {
       const l = live[Math.floor(Math.random() * live.length)];
-      Env.emit(bloom ? 2 : 1, l.p, {
+      Env.emit(bloom ? "petal" : "leaf", l.p, {
         count: 1,
         speed: 1.2,
         up: 0.4,

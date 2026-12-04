@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Env } from "../environment.js";
+import { Env } from "../environment/index.js";
 import { TU } from "../geometry/uniforms.js";
 import { makeLevel } from "../differences/level.js";
 import { computeLayout, panelRects, project, titleFraming } from "./camera.js";
@@ -62,8 +62,7 @@ export function boot() {
   stage.renderer.setClearColor(0x000000, 0);
   stage.scene = new THREE.Scene();
   stage.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 1500);
-  Env.init(stage.scene);
-  Env.renderer = stage.renderer;
+  Env.init(stage.scene, stage.renderer);
 
   const saved = store.get(SAVE_KEY, null);
   Game.save =
