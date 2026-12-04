@@ -6,7 +6,6 @@ import { terrainH } from '../../core/terrain/height_cache.js';
 import { CANOPIES } from '../../world/scene.js';
 import { IVEG } from '../../reg_a/vegetation-types.js';
 import { EditorHandle } from '../types.js';
-import { AREAS } from '../runtime/area-registry/registry.js';
 
 
 const PLANT_SINK = -0.05;
@@ -63,7 +62,7 @@ export function aPlant(
   }
 }
 
-export function flushPlants(h: EditorHandle): void {
+export function flushPlants(h: EditorHandle, material: THREE.Material): void {
   const matrix = new THREE.Matrix4();
   const rotation = new THREE.Quaternion();
   const scale = new V3();
@@ -72,7 +71,7 @@ export function flushPlants(h: EditorHandle): void {
   for (const [key, list] of h.plants) {
     const [kind, variant] = key.split(":");
     const geometry = IVEG.kinds.get(kind)![+variant];
-    const mesh = new THREE.InstancedMesh(geometry, AREAS.vegMat!, list.length);
+    const mesh = new THREE.InstancedMesh(geometry, material, list.length);
     list.forEach((item, i) => {
       rotation.setFromAxisAngle(UPV, item.ry);
       scale.set(item.s, item.s, item.s);

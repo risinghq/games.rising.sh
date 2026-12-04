@@ -27,7 +27,7 @@ import { CANOPIES, NO_GRASS, PATHS } from '../world/scene.js';
 import { KFIRES } from '../reg_b/region-types-paths.js';
 import { ANIMALS, CHARS } from '../chars/models/parts.js';
 import { Character } from '../chars/character.js';
-import { SPOTS } from '../systems/interaction.js';
+import { SPOTS } from '../systems/interaction_state.js';
 import { MAPDOTS } from '../ui/shared.js';
 import { BREAKABLES, REVEALS } from '../magic/magic-types-config.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
