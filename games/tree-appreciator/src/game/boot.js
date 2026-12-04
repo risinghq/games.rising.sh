@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Env } from "../environment.js";
-import { TU } from "../geometry.js";
+import { TU } from "../geometry/uniforms.js";
 import { makeLevel } from "../differences/level.js";
 import { computeLayout, panelRects, project, titleFraming } from "./camera.js";
 import { completeLevel } from "./completion.js";

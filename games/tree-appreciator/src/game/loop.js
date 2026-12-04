@@ -4,7 +4,7 @@ import { toastPlain, updateMarks } from "./hud.js";
 import { pointers } from "./input.js";
 import { quizAnswer } from "./quiz.js";
 import { Game, REDUCED, el, persist, stage, view } from "./state.js";
-import { TU } from "../geometry.js";
+import { TU } from "../geometry/uniforms.js";
 import { updateDecor } from "../models.js";
 import { DEG, clamp, lerp } from "../util.js";
 
