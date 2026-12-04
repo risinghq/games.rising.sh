@@ -89,7 +89,7 @@ setupPageZoomRescue();
 // iOS's audio session back to "auto" before any audio context exists, on every boot: a sound duel's page that
 // went without letting it go (its rig sets play-and-record) left it so for this one, as Safari keeps the type
 // in the tab while this page reads "auto" (ui/fullscreen.ts resetAudioSession). A context made under it can
-// take a low rate (src/link/rig.ts "The rate"); the rig sets play-and-record again only after making its own.
+// take a low rate (src/link/rig/rig.ts "The rate"); the rig sets play-and-record again only after making its own.
 resetAudioSession();
 // a rematch or Menu reload dropped full screen: ask again on the first tap
 fullscreen.restoreOnGesture();
@@ -259,7 +259,7 @@ function showMenu(linkedMap?: string | null): void {
   }
   // a sound duel's Rematch (SOUND-DUEL.md "Rematch"): before any audio context exists, link mode (the boot has
   // put the audio session back to "auto" already: Safari keeps a page's session type across a reload, and a
-  // context made while it is play-and-record can take its rate from a snapshot of 16 kHz, src/link/rig.ts "The
+  // context made while it is play-and-record can take its rate from a snapshot of 16 kHz, src/link/rig/rig.ts "The
   // rate"). The menu's sound waits for the reconnect tap. (A practice link opens no rig and no guard, so no
   // link mode.)
   const duelRematch = token === DUEL_REMATCH;
@@ -753,7 +753,7 @@ function showMenu(linkedMap?: string | null): void {
     syncDuelBtn();
     const tap = d.tapPlan(rematch);
     const silent = !!tap.practice || tap.online || !!online;
-    // the game's context before the rig's play-and-record, as the rig's own (src/link/rig.ts "The rate"): from
+    // the game's context before the rig's play-and-record, as the rig's own (src/link/rig/rig.ts "The rate"): from
     // the menu the first touch has made it already and this only resumes it, but the rematch boot makes none
     // until this tap, and after the rig it would be born under play-and-record
     sfx.unlock();
