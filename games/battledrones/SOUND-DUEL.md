@@ -92,7 +92,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 | `src/link/rig/` | Opening, recovering and closing the audio |
 | `src/link/worklet-transport.ts` | `WorkletTransport`: the real `LinkTransport` |
 | `src/versus/codec.ts` | Bit I/O, Exp-Golomb, canonicalize/split, command codec |
-| `src/versus/lockstep.ts` | `Lockstep`: turns, sealing, frames, acks, stalls, hash trail, end protocol |
+| `src/versus/lockstep/` | `Lockstep`: turns, sealing, frames, acks, stalls. Beside it: `wire.ts` (frame codec), `order-queue.ts`, `order-stats.ts`, `trail.ts` (hash trail), `outcome.ts` (end protocol), `pacing.ts` (slack gate, speed trim) |
 | `src/versus/pairing/` | `Pairing`: the lobby protocol (frame, rules, state machine) |
 | `src/versus/session.ts` | Glue: transport + pairing, then lockstep, driven by a clock |
 | `src/versus/feed.ts` | `VersusFeed implements MatchFeed` |
@@ -113,7 +113,7 @@ Import rules (enforced by a test like arena.test.ts):
 filter design in the pure `src/game/guard-fir.ts` (the room model uses it
 too). `src/game` imports nothing from `src/link` or `src/versus` except types.
 
-## Lockstep (`src/versus/lockstep.ts`)
+## Lockstep (`src/versus/lockstep/`)
 
 ### Turns
 
