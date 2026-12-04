@@ -3,8 +3,8 @@ import { AREA_KEY, EditorArea, EditorSavedData, parseEditorSavedData } from '../
 import { AREAS } from './registry.js';
 import { EDITOR } from '../../../editor/api.js';
 
-export const AREA_STORAGE_VERSION = 1,
-  AREA_SAVE_DELAY_MS = 350;
+const AREA_STORAGE_VERSION = 1;
+export const AREA_SAVE_DELAY_MS = 350;
 
 export function newEditorArea(id: string, text: string): EditorArea {
   return { id, text, hdr: null, objs: [], errs: [], handles: [] };

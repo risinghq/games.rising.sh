@@ -9,7 +9,7 @@ import { GeomBuildingBounds } from './types.js';
 import { NO_GRASS, PLAZA } from './scene.js';
 import { inMouth, pathInfo, rockiness, slopeAt } from './ground.js';
 
-export let _bbx: GeomBuildingBounds | null = null;
+let _bbx: GeomBuildingBounds | null = null;
 export function inBuilding(x: number, z: number) {
   if (!_bbx || _bbx.n !== BUILDINGS.length) {
     const list: GeomBuildingBounds['list'] = [];

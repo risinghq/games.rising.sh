@@ -41,11 +41,13 @@ bun run fallow   # unused files and exports, import cycles, boundaries
 [Fallow](https://fallow.tools) reads the import graph.
 [.fallowrc.json](../.fallowrc.json) lists the entry points (each game's tools
 and tests) and the boundaries: a game and `apps/index` import only from
-`packages/*`, never from each other. Unused exports, unused files and import
-cycles are warnings, so they show the debt without failing `check`. A boundary
-violation fails the run. Fix a warning by deleting the code, dropping the
-`export`, or pointing an import at the module that owns the name instead of at a
-barrel.
+`packages/*`, never from each other. An unused export or a boundary violation
+fails the run, and `check:ci` runs it. Import cycles, duplicate exports and
+unused class members are warnings for now: they show the debt without failing.
+Fix a finding by deleting the code, dropping the `export`, or pointing an import
+at the module that owns the name instead of at a barrel. Unused type exports are
+off: a module's exported types are its vocabulary, even before anything imports
+them.
 
 A game's own README lists its other scripts, such as Chroma's `batch` and Battle
 Drones' `arena`, `balance` and art pipeline.

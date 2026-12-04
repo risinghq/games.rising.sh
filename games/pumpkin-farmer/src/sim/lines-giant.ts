@@ -157,4 +157,3 @@ export const CL = {
   ],
   sundayFirst: "I'll tape her every Sunday for the Crier, rookie. You tape her whenever you can't wait.",
 };
-export default CL;

@@ -13,7 +13,7 @@
 //   - clock/skip { to } skips at most to that day (the Next-stop chip's target)
 import './core.js';
 export { makeCtx } from './ctx.js';
-export { createGame, startGame } from './create.js';
+export { createGame } from './create.js';
 export type { NewGameOpts } from './create.js';
 export { speedRules } from './speed.js';
 export { isBlocked, isHeld, advanceDays, advanceTicks } from './clock.js';

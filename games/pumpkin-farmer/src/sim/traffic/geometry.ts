@@ -4,11 +4,13 @@ import type { Car } from '../state.js';
 import { T } from '../tuning.js';
 import { round3 } from '../util.js';
 
-export const C = T.season.car, TPS = T.calendar.weekend.ticksPerSecond;
+export const C = T.season.car;
+const TPS = T.calendar.weekend.ticksPerSecond;
 export const CRUISE = C.speed / TPS, ACC = C.accel / TPS / TPS, DEC = C.brake / TPS / TPS;
 export const BENDV = C.bend / TPS, SANDV = C.sand / TPS, BAYV = C.bay / TPS, BACKV = C.back / TPS;
 export const HALF = C.length / 2, SPACE = C.length + C.gap, ASK = Math.round(C.ask * TPS);
-export const { west: W, north: ZN } = ROAD;
+export const W = ROAD.west;
+const ZN = ROAD.north;
 const SPACES = [ROAD.stops.patch, ROAD.stops.stand];   // the spaces on each side, front (east) first
 export const spaces = (sd: number): number[] => SPACES[sd] ?? [];
 export const spaceX = (S: number[], i: number) => S[i] ?? 0;
@@ -28,7 +30,8 @@ const mkLane = (z0: number, [E, R]: Pt) => {
   const L1 = E - W, A = (Math.PI * R) / 2;
   return { z0, E, R, L1, A, X: E + R, ZB: z0 - R, MAIN: L1 + A + (z0 - R - ZN) };
 };
-export const PATCH = mkLane(ROAD.z, ROAD.bend.patch), STAND = mkLane(ROAD.zStand, ROAD.bend.stand);
+const PATCH = mkLane(ROAD.z, ROAD.bend.patch);
+export const STAND = mkLane(ROAD.zStand, ROAD.bend.stand);
 export const laneOf = (sd: number) => (sd === 1 ? STAND : PATCH);
 function lanePose(sd: number, g: number) {
   const L = laneOf(sd);
@@ -40,8 +43,10 @@ function lanePose(sd: number, g: number) {
 // BR) into a space, nose to the sea at x SX. Out: back out (tail to the south) until facing north on the spur, up it to
 // JZ, then a curve onto the patch's side partway round its bend (at angle JT).
 const SD = ROAD.sand, AT = SD.at, TS = SD.turn, SPX = AT + TS, BR = SD.bay, SX = SD.x, JZ = SD.join, JT = SD.joinAt;
-export const P0 = PATCH, G_SPUR = AT - W, TURN = (Math.PI * TS) / 2, SPZ = P0.z0 + TS;     // where the spur's straight starts
-export const BAYARC = (Math.PI * BR) / 2, BAYIN = SX - SPX - BR, BACK = BAYIN + BAYARC;
+export const P0 = PATCH, G_SPUR = AT - W;
+const TURN = (Math.PI * TS) / 2, SPZ = P0.z0 + TS;     // where the spur's straight starts
+const BAYARC = (Math.PI * BR) / 2, BAYIN = SX - SPX - BR;
+export const BACK = BAYIN + BAYARC;
 export const G_JOIN = P0.L1 + P0.R * JT;                      // where a car off the spur joins the patch's side
 // while it's waiting to join (once it has asked) and joining, the patch's side stops short of the spur's mouth
 export const G_J0 = SPX - 0.55 - HALF - W + SPACE;
