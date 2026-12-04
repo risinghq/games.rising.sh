@@ -2564,7 +2564,7 @@ y up.
   robot's own muzzle a beat apart: a crackle of rifle tracers, a ripple of
   shoulder rockets with backblast, or one white-hot rail streak with a
   glowing wake and a crack.
-- **The Condor** (`three/models.ts`, `render/entities.ts`): a ducted-fan
+- **The Condor** (`three/models.ts`, `render/entities/`): a ducted-fan
   dropship about a Mastodon's length but much slimmer (the Hornet's size, 1.5):
   an armoured nose tapering to a point under an amber canopy, an
   open-roofed troop bay amidships with benches and team rims (you can see

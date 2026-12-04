@@ -176,7 +176,7 @@ export function shell(b: ModelBuilder, at: Vec3, r = 0.016): void {
 
 /**
  * The Flak Crawler's six legs (its ModelDef.parts, each pivoting at its hip),
- * as the walk needs them (render/entities.ts): the side (+1 right), which
+ * as the walk needs them (render/entities/): the side (+1 right), which
  * tripod it steps with (front and back on one side, the middle on the other)
  * and its angle out from the side (front legs negative, toward -Z).
  */

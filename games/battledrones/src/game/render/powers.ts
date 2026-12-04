@@ -113,7 +113,7 @@ export class PowerRenderer {
   /**
    * Is the entity drawn as it is now? An enemy building we only remember (its
    * footprint out of sight, or fallen in the fog and still standing) is drawn
-   * as last seen (render/entities.ts): a crackle on it would show it stunned,
+   * as last seen (render/entities/): a crackle on it would show it stunned,
    * and one that cut off as it died would give that away.
    */
   private seenNow(id: number): boolean {
