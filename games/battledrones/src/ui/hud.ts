@@ -1,8 +1,7 @@
-import { BUILDINGS, ECONOMY, GOLIATH, INFANTRY as INF, LIFELINE, OBJECTIVES, POWERS, TICK_RATE, UNITS } from "../sim/balance";
+import { BUILDINGS, ECONOMY, GOLIATH, TICK_RATE, UNITS } from "../sim/balance";
 import { buildingBlocker, queuesOf, unitBlocker } from "../sim/economy";
-import { Vis } from "../sim/fog";
 import { anchorBlocker, modeProgress, unitCost, weaponReady } from "../sim/goliath";
-import { isTransport, squadAlive, squadSize, unitSeenBy } from "../sim/infantry";
+import { isTransport, squadAlive, squadSize } from "../sim/infantry";
 import { liftedBy } from "../sim/lift";
 import { goliathBase } from "../sim/rules";
 import type { BuildingKind, Faction, GoliathWeapon, PerSide, QueueItem, Unit, UnitKind, World } from "../sim/types";
@@ -15,6 +14,8 @@ import { onAnnounce, type Announcement } from "../game/announce";
 import { radioCue } from "../game/announcer";
 import { mountAudioToggles } from "./audio-panel";
 import { createSurvivalHud } from "./survival";
+import { createMinimap } from "./minimap";
+import { HELP_HTML } from "./help";
 import { NAMED_RANK, heroLine, killsLabel, stars } from "../game/heroes";
 import { addReportSection, showReport } from "./report";
 import { markBanned, pauseRulesHtml } from "./career";
@@ -212,59 +213,6 @@ const SHORT: Partial<Record<UnitKind | BuildingKind, string>> = {
   "assembly-bay": "Bay", trooper: "Troopers", "rocket-squad": "Rockets", sniper: "Snipers"
 };
 
-const MINIMAP_PX = 256;
-/** Under Uncharted, unscouted ground on the minimap: solid (the usual shroud's colour, opaque). */
-const MINIMAP_SHROUD = "rgb(5,7,12)";
-/**
- * Minimap marks in side colours, not friend and foe: blue is blue on both
- * phones of a sound duel. Unit blips come in two tints of each side's colour,
- * the brighter one for our own army so it still stands out. Blue's own tint
- * and red's foe tint are the two the minimap always used, so blue's player
- * sees it exactly as before; a red player sees red lifted a step and blue
- * dimmed by about the same step (7 L*), still clear of blue's building fill.
- */
-const MINIMAP_SIDE: Record<Faction, { building: string; own: string; foe: string; ring: string; goliath: string; goliathRim: string }> = {
-  blue: { building: "#3d8bff", own: "#9fd0ff", foe: "#78bcff", ring: "rgba(159,208,255,0.6)", goliath: "#cfe8ff", goliathRim: "#1d4f8f" },
-  red: { building: "#ff4a3a", own: "#ffccc2", foe: "#ffb0a0", ring: "rgba(255,140,120,0.6)", goliath: "#ff7a66", goliathRim: "#5a0f08" },
-  green: { building: "#2fbf55", own: "#c2f7cf", foe: "#8ee6a4", ring: "rgba(150,240,170,0.6)", goliath: "#c8ffd6", goliathRim: "#0f4d22" },
-  purple: { building: "#9a55ff", own: "#e3ccff", foe: "#c9a8ff", ring: "rgba(200,160,255,0.6)", goliath: "#e6d4ff", goliathRim: "#3a1270" }
-};
-
-/**
- * The minimap blip of one of side `f`'s units, as `pov`'s player sees it. A
- * spectator (null) has no army of its own and sees what blue's player sees,
- * which is what spectators have always seen.
- */
-export function minimapDot(f: Faction, pov: Faction | null): string {
-  const side = MINIMAP_SIDE[f];
-  return f === (pov ?? "blue") ? side.own : side.foe;
-}
-
-/**
- * Under Uncharted, the minimap's unexplored tiles as solid rects (x, y, w, h, … in px of an S-px
- * minimap): a run per row, on whole pixels, covering every pixel an unexplored tile touches —
- * translucent tiles meeting mid-pixel would let the map's thumbnail through at their seams.
- */
-export function shroudRects(vis: ArrayLike<number>, W: number, H: number, S: number): number[] {
-  const k = S / W;
-  const out: number[] = [];
-  for (let ty = 0; ty < H; ty++) {
-    const y0 = Math.floor(ty * k);
-    const y1 = Math.ceil((ty + 1) * k);
-    for (let tx = 0; tx < W; ) {
-      if (vis[ty * W + tx] !== Vis.Unexplored) {
-        tx++;
-        continue;
-      }
-      const run = tx;
-      while (tx < W && vis[ty * W + tx] === Vis.Unexplored) tx++;
-      const x0 = Math.floor(run * k);
-      out.push(x0, y0, Math.ceil(tx * k) - x0, y1 - y0);
-    }
-  }
-  return out;
-}
-
 const escHtml = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 
 /** Uncharted's end-screen reveal: the map played blind, its name, share code and whole thumbnail. */
@@ -330,14 +278,7 @@ export function createHud(api: HudApi): Hud {
   const endEl = $("#endscreen");
   const toastsEl = $("#toasts");
   const bannerEl = $("#banner");
-  const minimap = $<HTMLCanvasElement>("#minimap");
-  minimap.width = MINIMAP_PX;
-  minimap.height = MINIMAP_PX;
-  const mctx = minimap.getContext("2d")!;
   const uncharted = !!api.uncharted;
-  // (under Uncharted it only ever shows through scouted tiles: drawMinimap)
-  const thumb = new Image();
-  thumb.src = mapThumbUrl(api.world.mapId);
   // the ticker and banner sit under whatever the top band really occupies (src/ui/layout.ts)
   const layout = mountHudLayout(root);
 
@@ -352,6 +293,7 @@ export function createHud(api: HudApi): Hud {
   const surv = w.survival
     ? createSurvivalHud($("#wavepill"), w, { ctrl: api.ctrl, spectator: api.ctrl.spectator, centerCamera: api.centerCamera })
     : null;
+  const minimap = createMinimap($<HTMLCanvasElement>("#minimap"), { ...api, world: w, uncharted, survival: surv });
   /** Reload straight into another match ("1", "spectate", "daily", "op:<id>"). */
   const relaunch = (token: string) => {
     try {
@@ -935,7 +877,6 @@ export function createHud(api: HudApi): Hud {
     });
   }
 
-  const pings: { x: number; y: number; t: number; kind?: "hit" | "inbound" }[] = [];
   let lastReady: BuildingKind | null = null;
   /** The anchored Goliaths selected last frame (ids), to open the Infantry tab when one turns up. */
   let lastTrainers = "";
@@ -1060,22 +1001,6 @@ export function createHud(api: HudApi): Hud {
     box.querySelector("#p-leave")?.addEventListener("click", () => renderDuelExits(duel, "leave"));
   }
 
-  // ------------------------------------------------------------- minimap ---
-  const miniMove = (e: PointerEvent) => {
-    const r = minimap.getBoundingClientRect();
-    api.centerCamera(((e.clientX - r.left) / r.width) * w.width, ((e.clientY - r.top) / r.height) * w.height);
-  };
-  let miniDown = false;
-  minimap.addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
-    miniDown = true;
-    minimap.setPointerCapture(e.pointerId);
-    miniMove(e);
-  });
-  minimap.addEventListener("pointermove", (e) => miniDown && miniMove(e));
-  minimap.addEventListener("pointerup", () => (miniDown = false));
-
-  let lastMinimapAt = 0;
   let lastScrap = -1;
   let lastClock = "";
   const incomeWindow: { t: number; v: number }[] = [];
@@ -1281,142 +1206,7 @@ export function createHud(api: HudApi): Hud {
       badge.classList.toggle("hot", t === "build" && !!p?.ready);
     }
 
-    const now = performance.now();
-    if (now - lastMinimapAt > 250) {
-      lastMinimapAt = now;
-      drawMinimap();
-    }
-  }
-
-  function drawMinimap(): void {
-    const S = MINIMAP_PX;
-    const k = S / w.width;
-    const fogOn = api.ctrl.showFog;
-    const vis = w.fog[PLAYER].vis;
-    mctx.clearRect(0, 0, S, S);
-    if (thumb.complete && thumb.naturalWidth > 0) mctx.drawImage(thumb, 0, 0, S, S);
-    else {
-      mctx.fillStyle = "#26301f";
-      mctx.fillRect(0, 0, S, S);
-    }
-    if (fogOn) {
-      for (let ty = 0; ty < w.height; ty++)
-        for (let tx = 0; tx < w.width; tx++) {
-          const v = vis[ty * w.width + tx];
-          if (v === Vis.Visible || (uncharted && v === Vis.Unexplored)) continue;
-          mctx.fillStyle = v === Vis.Unexplored ? "rgba(5,7,12,0.96)" : "rgba(5,7,12,0.5)";
-          mctx.fillRect(tx * k, ty * k, k + 0.5, k + 0.5);
-        }
-      if (uncharted) {
-        mctx.fillStyle = MINIMAP_SHROUD;
-        const r = shroudRects(vis, w.width, w.height, S);
-        for (let i = 0; i < r.length; i += 4) mctx.fillRect(r[i]!, r[i + 1]!, r[i + 2]!, r[i + 3]!);
-      }
-    }
-    // resource fields that still hold anything
-    mctx.fillStyle = "rgba(255,214,110,0.55)";
-    for (let i = 0; i < w.terrain.length; i++) {
-      if (w.scrap[i]! <= 0) continue;
-      const tx = i % w.width;
-      const ty = (i - tx) / w.width;
-      if (fogOn && vis[i] === Vis.Unexplored) continue;
-      mctx.fillRect(tx * k + k * 0.25, ty * k + k * 0.25, k * 0.5, k * 0.5);
-    }
-    // wrecks worth salvaging (fog-respecting: the renderer only lists ones we've seen)
-    mctx.fillStyle = "#ffd66e";
-    for (const r of api.wrecks?.() ?? []) mctx.fillRect(r.x * k - 2, r.y * k - 2, 4, 4);
-    const enemyBuildings = fogOn
-      ? [...w.fog[PLAYER].known.values()]
-      : [...w.buildings.values()].filter((b) => b.faction !== PLAYER);
-    for (const kb of enemyBuildings) {
-      const size = BUILDINGS[kb.kind].size;
-      mctx.fillStyle = MINIMAP_SIDE[kb.faction].building;
-      mctx.fillRect(kb.tx * k, kb.ty * k, size * k, size * k);
-    }
-    for (const b of w.buildings.values()) {
-      if (b.faction !== PLAYER) continue;
-      const size = BUILDINGS[b.kind].size;
-      mctx.fillStyle = MINIMAP_SIDE[b.faction].building;
-      mctx.fillRect(b.tx * k, b.ty * k, size * k, size * k);
-    }
-    const goliaths: Unit[] = [];
-    for (const u of w.units.values()) {
-      // (in sight, and not a Sniper Team hidden in the woods; an enemy Goliath can't hide)
-      if (u.faction !== PLAYER && fogOn && !unitSeenBy(w, PLAYER, u)) continue;
-      mctx.fillStyle = minimapDot(u.faction, api.ctrl.spectator ? null : PLAYER);
-      if (u.goliath) goliaths.push(u);
-      else mctx.fillRect(u.x * k - 2, u.y * k - 2, 4, 4);
-    }
-    // Goliaths on top: a big outlined diamond (anchored ones ringed with their build ring)
-    for (const u of goliaths) {
-      const side = MINIMAP_SIDE[u.faction];
-      const x = u.x * k;
-      const y = u.y * k;
-      if (isRooted(u)) {
-        mctx.strokeStyle = side.ring;
-        mctx.lineWidth = 1;
-        mctx.beginPath();
-        mctx.arc(x, y, Math.max(7, (GOLIATH.buildRing + GOLIATH.footprint / 2) * k), 0, Math.PI * 2);
-        mctx.stroke();
-      }
-      // (the minimap shows at under half its canvas size on a phone: a unit blip is ~2 px there, this ~8)
-      const r = 9;
-      mctx.beginPath();
-      mctx.moveTo(x, y - r);
-      mctx.lineTo(x + r, y);
-      mctx.lineTo(x, y + r);
-      mctx.lineTo(x - r, y);
-      mctx.closePath();
-      mctx.fillStyle = side.goliath;
-      mctx.fill();
-      mctx.strokeStyle = side.goliathRim;
-      mctx.lineWidth = 2.5;
-      mctx.stroke();
-    }
-    api.minimapOverlay?.(mctx, k); // Uplinks and supply crates (render/objectives.ts)
-    // calldown reticles in flight (public: shown through the fog)
-    for (const c of api.calldowns?.() ?? []) {
-      mctx.strokeStyle = c.enemy ? "#ff3b30" : "#ffd23f";
-      mctx.lineWidth = 2;
-      mctx.beginPath();
-      mctx.arc(c.x * k, c.y * k, Math.max(4, c.r * k), 0, Math.PI * 2);
-      mctx.stroke();
-    }
-    // alert pings
-    const now = api.matchSeconds();
-    for (let i = pings.length - 1; i >= 0; i--) {
-      const p = pings[i]!;
-      const age = now - p.t;
-      if (age > 3) {
-        pings.splice(i, 1);
-        continue;
-      }
-      if (p.kind === "inbound") {
-        // a raid on its way: two amber rings, bigger and slower
-        for (const off of [0, 0.6]) {
-          const a = Math.max(0, age - off);
-          mctx.strokeStyle = `rgba(255,190,70,${Math.max(0, 1 - a / 3)})`;
-          mctx.lineWidth = 3;
-          mctx.beginPath();
-          mctx.arc(p.x * k, p.y * k, 6 + a * 14, 0, Math.PI * 2);
-          mctx.stroke();
-        }
-        continue;
-      }
-      mctx.strokeStyle = `rgba(255,80,60,${1 - age / 3})`;
-      mctx.lineWidth = 2;
-      mctx.beginPath();
-      mctx.arc(p.x * k, p.y * k, 4 + age * 8, 0, Math.PI * 2);
-      mctx.stroke();
-    }
-    surv?.drawMinimap(mctx, k, performance.now());
-    const quad = api.viewQuad();
-    mctx.strokeStyle = "rgba(255,255,255,0.85)";
-    mctx.lineWidth = 1.5;
-    mctx.beginPath();
-    quad.forEach((p, i) => (i === 0 ? mctx.moveTo(p.x * k, p.y * k) : mctx.lineTo(p.x * k, p.y * k)));
-    mctx.closePath();
-    mctx.stroke();
+    minimap.update(performance.now());
   }
 
   /** Copy replay JSON: the record on the clipboard, and the button says how it went for a moment. */
@@ -1513,7 +1303,7 @@ export function createHud(api: HudApi): Hud {
       toast(`${msg}${jump ? " ›" : ""}`, jump, `radio ${tone}`, 2400);
     },
     ping(x, y, kind) {
-      if (pings.length < 12 || kind === "inbound") pings.push({ x, y, t: api.matchSeconds(), kind });
+      minimap.ping(x, y, kind);
     },
     hint(msg, ms = 7000, x, y) {
       toast(`💡 ${msg}`, x !== undefined && y !== undefined ? () => api.centerCamera(x, y) : undefined, "hint", ms);
@@ -1550,26 +1340,3 @@ function cargoHtml(c: Unit): string {
   for (let i = seats.length; i < (UNITS[c.kind].capacity ?? 0); i++) seats.push(`<span class="seat empty"></span>`);
   return `<div class="cargo">${seats.join("")}</div>`;
 }
-
-export const HELP_HTML = `
-  <h3>Goal</h3><p>Destroy the enemy HQ and every Goliath it has. Protect yours: while a Goliath stands you aren't beaten, even with your HQ gone.</p>
-  <h3>Openers</h3><p>Every skirmish starts with a pick: <b>Blitz</b> (Fab Plant + 3 Stingers), <b>Industry</b> (Fab Plant, a third harvester, +200 scrap) or <b>Air Wing</b> (Airpad + 3 Wasps). The enemy picks one too.</p>
-  <h3>Commander powers</h3><p>The ⚡ meter on the right fills slowly, and faster when you lose units. Spend it on <b>Barrage</b> (3 shells), <b>EMP</b> (freezes enemies for 4 s) or <b>Drop Pod</b> (3 units land where you can see): tap the button, then the map. At 6:00 the <b>Sky Hammer</b> comes online for both sides, an orbital strike every ${POWERS.hammer.cooldown / 60} minutes. Every strike shows a warning circle first: red ones are the enemy's, so move out!</p>
-  <h3>Objectives</h3><p>📡 <b>Uplinks</b> sit in the contested middle of every map: park units in the ring to fill its bar (aircraft count half, harvesters not at all; with both sides inside it freezes). Holding one pays ${OBJECTIVES.uplink.income} scrap/s, lights up the fog around it and charges your ⚡ meter. 📦 <b>Supply drops</b> land in pairs from 1:30, every 75 s, announced 10 s ahead to both sides: the first unit to reach a crate takes it (scrap, Veterans, Field Repair, ⚡ charge, or a rare free Lancer). Unclaimed crates burn out after 45 s.</p>
-  <h3>Archipelago</h3><p>Every 📡 Uplink sits on an island only a <b>Condor</b> can reach, and only robot infantry count there: aircraft, the Condor itself and vehicles neither take nor contest them. An island Uplink pays only while your troops stand on it (a hollow pip means it's held but empty). Tap your Condor, then tap an island to drop the squads aboard. You start with a Condor and a squad aboard; lose your last Condor and a free one flies in ${LIFELINE.delay} s later from the map edge by your HQ, or your Goliath if the HQ is gone (with a free squad if you're short of infantry). The open sea stops everything but aircraft — hover tanks included — so the two bridges are the only way across by land.</p>
-  <h3>Last Stand</h3><p>No enemy base: hold out against endless waves. The top bar shows the next wave's theme (four of Air Raid, Armour Column, Artillery, Mixed and Bot Swarm, then a Boss every 5th) and the minimap arrow where it will enter. Clearing a wave pays scrap; with the field clear, <b>Call wave</b> brings the next one early for a bonus.</p>
-  <h3>Ops</h3><p>A short campaign of handcrafted missions with a twist — hold a bridge, deliver scrap under air raids, decapitate a base with a strike group, fight with no income. Each has a goal pill under the clock (tap it for the objectives) and three stars: complete it, plus two harder conditions. The first three are open; every op you complete opens the next.</p>
-  <h3>Career, Daily Op and mutators</h3><p>Wins, Last Stand waves and medals earn XP toward ten ranks; each map and difficulty has three stars (win, win under 8:00 — 12:00 on the Archipelago — and win without losing a building). The <b>Daily Op</b> is one seeded match a day, the same for everyone, and keeps a win streak. <b>Mutators</b> twist a skirmish's rules for both sides (no stars). Tap your rank on the menu for medals and records.</p>
-  <h3>Economy</h3><p>Harvesters mine scrap piles and glowing crystals (worth more) and haul them to your HQ, a Depot or an anchored Goliath. More harvesters, more scrap. Destroyed units leave glinting <b>wrecks</b> worth 30% of their cost (a Last Stand wave's only 5%) for a minute: roll any ground unit over one to salvage it.</p>
-  <h3>Building</h3><p>Open <b>Base</b> and tap a structure to construct it. When it's ready, tap it again: a ghost appears on a free spot near your base. Tap the map (or drag the ghost) to move it, then tap the ghost or <b>✓ Place</b> to build. With a mouse, just click the spot. Build buttons marked ⚔ counter enemies you've seen; a tab marked <b>idle</b> has a factory doing nothing.</p>
-  <h3>Army</h3><p>Tap a unit to select it, drag-hold (long-press) to box-select, double-tap to grab all of that type on screen. With a mouse, Shift+click adds a unit to the selection or takes it out. Tap the ground to attack-move, tap an enemy to attack. <b>Move only</b> retreats without stopping to fight. <b>💤 Idle</b> grabs units with no orders.</p>
-  <h3>Squads</h3><p>Hold a squad chip (<b>1</b>, <b>2</b>, <b>3</b>) to save the selected units into it. Tap it to select them again, double-tap to fly the camera there. It flashes red when a member is hit. Keys: 1–3 select, Ctrl+1–3 (or Shift+1–3) save.</p>
-  <h3>Infantry</h3><p>You start every battle with a <b>Trooper Squad</b> by your HQ. The <b>Assembly Bay</b> trains more: <b>Troopers</b> (cheap rifles that hit air too), <b>Rocket Squads</b> (kill Mastodons and Hornets) and, with a Tech Lab, <b>Sniper Teams</b> (delete other infantry, and stay hidden in woods unless they fire or you come within ${INF.concealRadius} tiles). A squad is one unit of several robots: they fall as it takes damage, and it shoots weaker with each one lost. Squads walk through woods and rough ground at full speed, take half damage in woods and capture Uplinks twice as fast, but Mastodons crush them.</p>
-  <h3>Condor</h3><p>The Airpad's dropship carries two squads over water, rock and anything else. Select squads and tap the Condor (or select the Condor and tap a squad) to load them; then <b>long-press</b> the map to fly there and drop them, or tap <b>⇣ Unload</b> (key U) to drop them where it is. Shot down over land, its squads bail out hurt; over water or rock they go down with it.</p>
-  <h3>Gantry and Goliath</h3><p>With a Fab Plant, an Airpad, a Tech Lab and an Assembly Bay standing you can build the <b>Gantry</b> (one per side, and the enemy always sees it). It builds the <b>Goliath</b>: a giant walking mech and a base on legs. Each one costs ${Math.round(GOLIATH.costStep * 100)}% more for every Goliath you already have. Select it and tap <b>⚓ Anchor</b> (key G) to dig in where it stands (${GOLIATH.anchorTime} s): anchored, harvesters unload at it, it trains squads (Infantry tab, no Assembly Bay needed; tap the map to set their rally point) and you can build within ${GOLIATH.buildRing} tiles of it, even far from base. Those <b>outposts</b> keep working after it leaves, but never extend your build range. <b>⇡ Pack up</b> (G again, ${GOLIATH.packTime} s) before it can walk. It fires mortars, an eye laser, arm cannons and machine guns, and loses them as it is hurt: mortars below ${Math.round(GOLIATH.weapons.mortars.lostBelow * 100)}%, the laser below ${Math.round(GOLIATH.weapons.laser.lostBelow * 100)}%, the cannons below ${Math.round(GOLIATH.weapons.cannons.lostBelow * 100)}% (the machine guns never). Only <b>Menders</b> repair it, and brought back up its weapons reboot. The enemy can always see it.</p>
-  <h3>Lift</h3><p>Two empty Condors can carry a walking Goliath: select both and tap it to hook on, then <b>long-press</b> where to set it down (a tap flies it there and hovers; <b>⇣ Set down</b> or U puts it down where it is). In the air it fires only its machine guns, and if either Condor is shot down it falls: hurt over land, lost over water, sea, lava or rock.</p>
-  <h3>Counters</h3><p>Stingers beat Flak · Flak beats aircraft · Wasps beat tanks · Raptors hunt aircraft · Mastodons crush ground armies · Mortars and Hornets smash bases and squads · Rocket Squads beat Mastodons · Snipers beat infantry · Rocket Squads, Wasps, Lancers and Hornets bring down Goliaths. Long-press any build button for details.</p>
-  <h3>Terrain</h3><p>Roads are fast, mud and woods are slow, woods give cover. Water blocks tanks — Lancers hover across, aircraft fly over everything; the open sea round the Archipelago's islands stops Lancers too. Infantry walk through woods and mud at full speed but can't cross water or rock.</p>
-  <h3>Camera</h3><p>Drag to pan, pinch to zoom, tap the minimap to jump. Pulsing arrows at the screen edge point at fights you can't see (red: you're being hit) — tap one to fly there, or tap ⚡ to cycle through them. Watching AI vs AI, the 🎥 cinematic camera (key C) follows the action by itself; pan or zoom and it hands the camera to you, taking it back a few seconds later.</p>
-  <h3>Speed</h3><p>Tap the <b>1×</b> chip by the clock for 1.5× or 2×; hold the clock to fast-forward at 3×.</p>`;
-
