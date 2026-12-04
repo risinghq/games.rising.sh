@@ -202,30 +202,17 @@
 import { composeTick } from "../../game/local-side";
 import type { OutFrame } from "../../link/transport";
 import type { Command, Faction } from "../../sim/types";
-import { BitReader, BitWriter, CodecError, canonicalize, commandBits, decodeCommands, encodeCommand, seBits, ueBits, type MapSize } from "../codec";
-import { OrderQueue } from "./order-queue";
+import { CodecError } from "../codec";
+import { FrameWriter, ackOf, lagOf } from "./frame-writer";
+import { Inbox } from "./inbox";
+import { limitsOf, otherSide, type Limits } from "./limits";
+import { Outbox } from "./outbox";
 import { OrderStats } from "./order-stats";
 import { Outcome } from "./outcome";
-import { Pacing, ROBUST_PERIOD, segmentsFor } from "./pacing";
+import { Pacing, ROBUST_PERIOD } from "./pacing";
 import { HashTrail } from "./trail";
 import type { Decision, DesyncReason, LockstepOptions, LockstepStatus } from "./types";
-import {
-  CHECKPOINT_BITS, CHECKPOINT_EVERY, END_CODES, END_REPORT_BITS, FIXED_BITS, HEADER_MAX, SPAN_MAX, TURN_COMMANDS_MAX,
-  headerBounds, minCapacity, readGameFrame, AHEAD_MAX,
-  type EndState, type GameFrame
-} from "./wire";
-
-interface Sealed {
-  /** The decoded form: what both phones step. */
-  cmds: Command[];
-  /** Its encoding, copied into every frame that describes the turn. */
-  bits: Uint8Array;
-  nbits: number;
-  /** When each of its commands was drained (the link's clock), as the order wait counts from: see LockstepStatus.orderWait. */
-  drainedAt?: number[];
-}
-
-const other = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
+import { AHEAD_MAX, readGameFrame, type GameFrame } from "./wire";
 
 export class Lockstep {
   readonly local: Faction;
@@ -236,39 +223,17 @@ export class Lockstep {
   readonly turnMax: number;
   /** K: segments with unacknowledged turns at most (frames in the rotation). */
   readonly segmentsMax: number;
-  private readonly map: MapSize;
+  private readonly limits: Limits;
   private readonly now: () => number;
-  /** tickLag's and ack's bounds (SOUND-DUEL.md "Bounds"): frames write them clamped, and the window rule counts their widest codes. */
-  private readonly lag: { min: number; max: number; bits: number };
-  private readonly ackBound: { min: number; max: number; bits: number };
-  /** The widest span a segment's frame reaches with an honest peer: 2D + 1 (headerBounds). */
-  private readonly spanBound: number;
-
-  private tick = 0;
-  private newestSealed: number;
-  private ackThrough: number;
-  private peerAck: number;
+  private readonly outbox: Outbox;
+  private readonly inbox: Inbox;
+  private readonly writer: FrameWriter;
   private readonly hashTrail: HashTrail;
   private readonly outcome: Outcome;
   private readonly stats: OrderStats;
   private readonly pacing = new Pacing();
-  /** Own sealed turns (turns 0 … D−1 are empty and never stored). */
-  private readonly mine = new Map<number, Sealed>();
-  /** Everything below this has been pruned from `mine`. */
-  private pruned = 0;
-  /**
-   * The segments' start turns, ascending: each is one frame, keyed by it. A
-   * segment runs to the next one's start − 1, the newest to newestSealed.
-   * Cut when turns are sealed; acks only drop whole segments from the front
-   * (trim), and frames start at peerAck + 1 within the oldest.
-   */
-  private readonly segs: number[];
-  /** The peer's non-empty turns not yet stepped (past ackThrough too, from frames that came out of order). */
-  private readonly theirs = new Map<number, Command[]>();
-  /** Peer turns past ackThrough this phone holds already, empty or not: ackThrough runs through them once the gap fills. */
-  private readonly ahead = new Set<number>();
-  private readonly queue = new OrderQueue();
 
+  private tick = 0;
   private paused = false;
   private rxq = 0;
   private peerFrame: { paused: boolean; rxq: number; slack: number } | null = null;
@@ -283,7 +248,6 @@ export class Lockstep {
   private stalled = false;
   private stallStart = 0;
   private stallMs = 0;
-  private lastNewTurnAt: number;
   private peerResumedAt = -Infinity;
   private framesIn = 0;
   private framesBad = 0;
@@ -294,27 +258,22 @@ export class Lockstep {
   private current: { frames: OutFrame[]; version: number } = { frames: [], version: 0 };
 
   constructor(o: LockstepOptions) {
-    if (!Number.isInteger(o.delay) || o.delay < 3 || o.delay > 8) throw new RangeError(`input delay ${o.delay}: 3–8 ticks`);
-    if (o.capacity < minCapacity(o.delay)) throw new RangeError(`capacity ${o.capacity}: at least ${minCapacity(o.delay)} bits at input delay ${o.delay}`);
-    const k = o.segmentsMax ?? segmentsFor(o.delay);
-    if (!Number.isInteger(k) || k < 1) throw new RangeError(`segmentsMax ${k}: a whole number, at least 1`);
+    const limits = limitsOf(o);
+    this.limits = limits;
     this.local = o.local;
-    this.peer = other(o.local);
-    this.delay = o.delay;
-    this.capacity = o.capacity;
-    this.turnMax = o.capacity - HEADER_MAX;
-    this.segmentsMax = k;
-    this.map = { width: o.mapWidth, height: o.mapHeight };
+    this.peer = otherSide(o.local);
+    this.delay = limits.delay;
+    this.capacity = limits.capacity;
+    this.turnMax = limits.turnMax;
+    this.segmentsMax = limits.segmentsMax;
     this.now = o.now;
-    const D = o.delay;
-    ({ lag: this.lag, ack: this.ackBound, span: this.spanBound } = headerBounds(D));
-    // both phones hold turns 0 … D−1 (empty) from the start
-    this.newestSealed = this.ackThrough = this.peerAck = D - 1;
-    this.segs = [D - 1];
     this.hashTrail = new HashTrail(o.setupHash);
     this.outcome = new Outcome(o.now);
     this.stats = new OrderStats(o.now);
-    this.lastNewTurnAt = this.peerAckAt = o.now();
+    this.outbox = new Outbox(limits, this.stats);
+    this.inbox = new Inbox(limits.delay, o.now());
+    this.writer = new FrameWriter(limits, this.outbox, this.outcome, this.hashTrail);
+    this.peerAckAt = o.now();
   }
 
   // ------------------------------------------------------------ stepping ---
@@ -332,8 +291,12 @@ export class Lockstep {
       this.endStall();
       return null;
     }
-    if (this.newestSealed < tick + this.delay) this.seal(tick + this.delay, drain());
-    if (this.ackThrough < tick) {
+    const sealing = tick + this.delay;
+    if (this.outbox.newestSealed < sealing) {
+      this.outbox.seal(sealing, drain(), this.tick, (k) => this.pacing.affordable(k));
+      this.dirty = true;
+    }
+    if (this.inbox.ackThrough < tick) {
       if (!this.stalled) {
         this.stalled = true;
         this.stallStart = this.now();
@@ -344,20 +307,20 @@ export class Lockstep {
     }
     this.endStall();
     // blue's, then red's: the sim applies them in array order, and ids come from one shared counter
-    return composeTick(this.local, this.mine.get(tick)?.cmds ?? [], this.theirs.get(tick) ?? []);
+    return composeTick(this.local, this.outbox.turn(tick)?.cmds ?? [], this.inbox.turn(tick));
   }
 
   /** After stepping `tick` with commandsFor's commands: fold the world hash into the trail; `decided` if the world now has a winner. */
   afterStep(tick: number, worldHash32: number, decided: Decision | null): void {
     if (tick !== this.tick) throw new Error(`lockstep is at tick ${this.tick}, not ${tick}`);
     const step = this.hashTrail.step(tick, worldHash32);
-    const sealed = this.mine.get(tick);
+    const sealed = this.outbox.turn(tick);
     if (sealed?.drainedAt) this.stats.stepped(sealed.drainedAt);
     const mine = sealed?.cmds ?? [];
-    const theirs = this.theirs.get(tick) ?? [];
+    const theirs = this.inbox.turn(tick);
     for (const [side, cmds] of this.local === "blue" ? ([["blue", mine], ["red", theirs]] as const) : ([["blue", theirs], ["red", mine]] as const))
       if (cmds.length) this.stepped.push([tick, side, cmds]);
-    this.theirs.delete(tick);
+    this.inbox.release(tick);
     this.tick = tick + 1;
     if (step.checkpoint) this.dirty = true;
     if (step.mismatch) this.markDesync("checkpoint");
@@ -365,7 +328,7 @@ export class Lockstep {
       this.endStall();
       this.dirty = true;
     }
-    this.prune();
+    this.outbox.prune(this.tick);
     this.verifyEnd();
   }
 
@@ -381,99 +344,10 @@ export class Lockstep {
     this.dirty = true;
   }
 
-  /**
-   * Seal turn T: canonicalize what was drained onto the queue, then move
-   * commands from its front while the window rule allows, and place T in the
-   * newest segment or a new one.
-   */
-  private seal(T: number, drained: readonly Command[]): void {
-    const ctx = { local: this.local, width: this.map.width, height: this.map.height };
-    if (drained.length) this.stats.drained(this.tick);
-    for (const c of drained) this.queue.add(canonicalize(c, ctx), this.tick);
-    this.trim();
-    // the newest segment's frame as it stands: from its oldest unacknowledged turn (T when it has none) to T − 1
-    const from = Math.max(this.segs[this.segs.length - 1]!, this.peerAck + 1);
-    /** Segments with unacknowledged turns before T: after trim, all but perhaps the newest. */
-    const open = this.segs.length - (from >= T ? 1 : 0);
-    let nonEmpty = 0;
-    let body = 0;
-    let last = from - 1;
-    for (let u = from; u < T; u++) {
-      const s = this.mine.get(u);
-      if (!s?.cmds.length) continue;
-      nonEmpty++;
-      body += ueBits(u - last - 1) + ueBits(s.cmds.length - 1) + s.nbits;
-      last = u;
-    }
-    /**
-     * Where T goes holding `count` commands of `bits` bits: into the newest
-     * segment's frame, a frame of its own, or neither. The span field is
-     * counted at its widest too (spanBound), so the empty turns that join the
-     * newest segment later always fit it.
-     */
-    const place = (count: number, bits: number): "joins" | "starts" | null => {
-      const turn = count ? 1 : 0;
-      const span = Math.max(T - from, this.spanBound);
-      if (T - from <= SPAN_MAX && this.boundBits(span, nonEmpty + turn, body + (turn && ueBits(T - last - 1) + ueBits(count - 1) + bits)) <= this.capacity)
-        return "joins";
-      return this.boundBits(this.spanBound, turn, turn && 1 + ueBits(count - 1) + bits) <= this.capacity ? "starts" : null;
-    };
-    // (a new segment adds a packet to the rotation: the slack gate says how many the peer can afford)
-    const afford = open ? this.pacing.affordable(this.segmentsMax) : 1;
-    const wr = new BitWriter();
-    let prev: readonly number[] | null = null;
-    let count = 0;
-    const drainedAt: number[] = [];
-    while (this.queue.length && count < TURN_COMMANDS_MAX) {
-      const q = this.queue.front()!;
-      const turnBits = wr.nbits + commandBits(q.command, this.map, prev);
-      if (turnBits > this.turnMax) break;
-      // the window: peerAck + 1 … T in at most K segments, T in the newest one or in one more
-      const where = place(count + 1, turnBits);
-      if (!where || (where === "joins" ? Math.max(open, 1) > this.segmentsMax : open + 1 > afford)) break;
-      prev = encodeCommand(wr, q.command, this.map, prev);
-      drainedAt.push(this.stats.sealed(T, q.at));
-      this.queue.shift();
-      count++;
-    }
-    this.stats.forgetBefore(this.queue.oldestAt(Infinity));
-    const bits = wr.bytes();
-    // the decoded form, as the peer will read it: both phones step exactly this
-    const cmds = count ? decodeCommands(new BitReader(bits, wr.nbits), count, this.map, this.local) : [];
-    this.mine.set(T, { cmds, bits, nbits: wr.nbits, ...(count ? { drainedAt } : {}) });
-    // (an empty T always joins, unless a garbage frame stretched the window past its bound: then it starts a segment
-    // even past K, since a turn can't be refused)
-    if (place(count, wr.nbits) !== "joins") this.segs.push(T);
-    this.newestSealed = T;
-    this.dirty = true;
-  }
-
-  /**
-   * The most bits a segment's frame describing `span + 1` turns, `nonEmpty` of
-   * them with commands taking `body` bits (gaps and counts included), can ever
-   * take: tickLag and ack at their widest, with the checkpoint reserve. The
-   * window rule cuts segments by it, so their frames always fit.
-   */
-  private boundBits(span: number, nonEmpty: number, body: number): number {
-    return FIXED_BITS + ueBits(span) + this.lag.bits + this.ackBound.bits + ueBits(nonEmpty) + body + CHECKPOINT_BITS;
-  }
-
-  /** Segments with turns the peer doesn't hold (at least 1: the frames always describe newestSealed). */
-  private openSegments(): number {
-    let n = 0;
-    for (let i = 0; i < this.segs.length; i++) if ((i + 1 < this.segs.length ? this.segs[i + 1]! - 1 : this.newestSealed) > this.peerAck) n++;
-    return Math.max(1, n);
-  }
-
-  /** Drop the segments the peer holds entirely. The newest stays: frames always describe at least newestSealed. */
-  private trim(): void {
-    while (this.segs.length > 1 && this.segs[1]! - 1 <= this.peerAck) this.segs.shift();
-  }
-
-  private prune(): void {
-    // frames start at min(peerAck + 1, newestSealed), and the next step needs `tick`
-    const keep = Math.min(this.peerAck + 1, this.tick);
-    while (this.pruned < keep) this.mine.delete(this.pruned++);
+  private endStall(): void {
+    if (!this.stalled) return;
+    this.stallMs += this.now() - this.stallStart;
+    this.stalled = false;
   }
 
   // -------------------------------------------------------------- frames ---
@@ -494,10 +368,12 @@ export class Lockstep {
     }
     if (this.dirty) {
       this.dirty = false;
-      this.current = { frames: this.build(), version: ++this.version };
+      const { ackThrough } = this.inbox;
+      const inputs = { tick: this.tick, ackThrough, paused: this.paused, rxq: this.rxq, focused: this.focused };
+      this.current = { frames: this.writer.build(inputs), version: ++this.version };
       // (every segment's frame says the same slack: tickLag and ack of its `to` add up to ackThrough − tick)
-      const to = this.newestSealed;
-      this.pacing.handedOut(this.now(), this.lagOf(to) + this.ackOf(to));
+      const to = this.outbox.newestSealed;
+      this.pacing.handedOut(this.now(), lagOf(this.limits, to, this.tick) + ackOf(this.limits, to, ackThrough));
     }
     return this.current;
   }
@@ -512,56 +388,6 @@ export class Lockstep {
   }
 
   /**
-   * Own turn u as frames describe it, if it has commands. Past this phone's
-   * decision every turn is described as empty: no phone steps one, and the
-   * end report then always fits.
-   */
-  private described(u: number): Sealed | undefined {
-    const s = this.mine.get(u);
-    return s?.cmds.length && !(this.outcome.decision && u > this.outcome.decision.tick) ? s : undefined;
-  }
-
-  /** tickLag and ack as a frame ending at `to` writes them: clamped to their bounds (see the header). */
-  private lagOf(to: number): number {
-    return Math.max(this.lag.min, Math.min(this.lag.max, to - this.tick));
-  }
-
-  private ackOf(to: number): number {
-    return Math.max(this.ackBound.min, Math.min(this.ackBound.max, this.ackThrough - to));
-  }
-
-  private frameBits(from: number, to: number, checkpoint: boolean, end: EndState): number {
-    let n = 0;
-    let body = 0;
-    let last = from - 1;
-    for (let u = from; u <= to; u++) {
-      const s = this.described(u);
-      if (!s) continue;
-      n++;
-      body += ueBits(u - last - 1) + ueBits(s.cmds.length - 1) + s.nbits;
-      last = u;
-    }
-    return (
-      FIXED_BITS + ueBits(to - from) + seBits(this.lagOf(to)) + seBits(this.ackOf(to)) + ueBits(n) + body +
-      (checkpoint ? CHECKPOINT_BITS : 1) + (end === "decided" ? END_REPORT_BITS : 0)
-    );
-  }
-
-  private build(): OutFrame[] {
-    this.trim();
-    // frames describe min(peerAck + 1, newestSealed) … newestSealed, each segment from its oldest unacknowledged turn
-    const lo = Math.min(this.peerAck + 1, this.newestSealed);
-    const out: OutFrame[] = [];
-    for (let i = 0; i < this.segs.length; i++) {
-      const key = this.segs[i]!;
-      const newest = i === this.segs.length - 1;
-      const f = this.frame(Math.max(key, lo), newest ? this.newestSealed : this.segs[i + 1]! - 1, newest);
-      out.push({ ...f, key });
-    }
-    return this.focused ? out.slice(0, 1) : out;
-  }
-
-  /**
    * The peer starves for the oldest segment: its newest frame says it is
    * stalled on peerAck + 1, which the oldest segment's frame carries, and
    * peerAck hasn't moved for longer than a rotation, a round trip and a
@@ -573,71 +399,9 @@ export class Lockstep {
    * packet, as with K = 1, until the peer holds it.
    */
   private starving(): boolean {
-    const open = this.peerStalled ? this.openSegments() : 1;
+    const open = this.peerStalled ? this.outbox.openSegments() : 1;
     if (open < 2) return false;
     return this.now() - this.peerAckAt >= (open + 1) * (this.pacing.period() ?? ROBUST_PERIOD) + 2 * this.delay * 100;
-  }
-
-  /** One segment's frame, from … to. Only the newest carries the end report. */
-  private frame(from: number, to: number, newest: boolean): { bits: Uint8Array; nbits: number } {
-    const cp = this.hashTrail.latest();
-    let end: EndState = this.outcome.state === "decided" && !newest ? "playing" : this.outcome.state;
-    let checkpoint = cp !== null;
-    if (end === "decided") {
-      // room for the report: the checkpoint goes first, then the newest turns (they go out once acks arrive);
-      // with no room even for the oldest unacknowledged turn, end = 0 for the moment: the turns come first (only
-      // while the peer still lacks a turn up to the decision: once it holds them all, the frame describes only
-      // empty turns and the report fits)
-      let t = to;
-      while (this.frameBits(from, t, checkpoint, end) > this.capacity) {
-        if (checkpoint) checkpoint = false;
-        else if (t > from) t--;
-        else break;
-      }
-      if (this.frameBits(from, t, checkpoint, end) <= this.capacity) return this.write(from, t, checkpoint, end);
-      end = "playing";
-      checkpoint = cp !== null;
-    }
-    // (the window rule cut the segment so that its frame fits with the checkpoint, at the header's bounds)
-    if (checkpoint && this.frameBits(from, to, true, end) > this.capacity) checkpoint = false;
-    if (this.frameBits(from, to, checkpoint, end) > this.capacity) throw new Error(`lockstep: the frame for turns ${from}–${to} doesn't fit`);
-    return this.write(from, to, checkpoint, end);
-  }
-
-  private write(from: number, to: number, checkpoint: boolean, end: EndState): { bits: Uint8Array; nbits: number } {
-    const wr = new BitWriter();
-    wr.bits(0b01, 2);
-    wr.bit(this.paused ? 1 : 0);
-    wr.bits(END_CODES.indexOf(end), 2);
-    wr.bits(this.rxq, 3);
-    wr.bits(to & 0xffff, 16);
-    wr.ue(to - from);
-    wr.se(this.lagOf(to));
-    wr.se(this.ackOf(to));
-    const turns: [number, Sealed][] = [];
-    for (let u = from; u <= to; u++) {
-      const s = this.described(u);
-      if (s) turns.push([u, s]);
-    }
-    wr.ue(turns.length);
-    let last = from - 1;
-    for (const [u, s] of turns) {
-      wr.ue(u - last - 1);
-      wr.ue(s.cmds.length - 1);
-      wr.append(s.bits, s.nbits);
-      last = u;
-    }
-    const cp = this.hashTrail.latest();
-    if (checkpoint && cp) {
-      wr.bit(1);
-      wr.bits((cp.tick / CHECKPOINT_EVERY) & 15, 4);
-      wr.bits(cp.trail & 0xffff, 16);
-    } else wr.bit(0);
-    if (end === "decided") {
-      wr.bits(this.outcome.decision!.tick & 0xffff, 16);
-      wr.bits(this.outcome.decision!.trail & 0xffff, 16);
-    }
-    return { bits: wr.bytes(), nbits: wr.nbits };
   }
 
   // ------------------------------------------------------------- receive ---
@@ -657,7 +421,7 @@ export class Lockstep {
     let f: GameFrame;
     try {
       // (expected near ackThrough: only turns taken move it, so neither a stale frame nor a garbage one can)
-      f = readGameFrame(bits, nbits, this.map, this.peer, this.ackThrough);
+      f = readGameFrame(bits, nbits, this.limits.map, this.peer, this.inbox.ackThrough);
     } catch (e) {
       if (!(e instanceof CodecError)) throw e;
       this.framesBad++;
@@ -668,17 +432,14 @@ export class Lockstep {
     if (this.peerFrame?.paused && !f.paused) this.peerResumedAt = at;
     this.peerFrame = { paused: f.paused, rxq: f.rxq, slack: f.ack + f.tickLag };
     this.pacing.hear(f.ack + f.tickLag, f.paused, at);
-    // (the peer can't hold a turn this phone hasn't sealed: a bad value never skips one)
-    const holds = Math.min(f.ack + f.to, this.newestSealed);
-    if (holds > this.peerAck) {
-      this.peerAck = holds;
+    if (this.outbox.acknowledge(f.ack + f.to)) {
       this.peerAckAt = at;
       this.dirty = true;
     }
     // (while this phone is paused the peer stalls for that, which must not end rotation)
     this.peerStalled = !f.paused && f.ack + f.tickLag < 0;
-    this.pacing.watchRotation(this.openSegments() > 1, this.peerStalled && !this.paused, at, this.delay);
-    if (f.to > this.ackThrough && f.from <= this.ackThrough + AHEAD_MAX) this.take(f, at);
+    this.pacing.watchRotation(this.outbox.openSegments() > 1, this.peerStalled && !this.paused, at, this.delay);
+    if (f.to > this.inbox.ackThrough && f.from <= this.inbox.ackThrough + AHEAD_MAX && this.inbox.take(f, at)) this.dirty = true;
     if (f.checkpoint && this.hashTrail.hear(f.checkpoint.idx, f.checkpoint.trail16, this.tick)) this.markDesync("checkpoint");
     if (f.end === "left" || f.end === "desync") {
       this.outcome.peerEnded(f.end);
@@ -689,28 +450,6 @@ export class Lockstep {
       this.verifyEnd();
     }
     return "game";
-  }
-
-  /**
-   * Keep the turns a frame describes that this phone doesn't hold yet, empty
-   * or not (each is taken once), and run ackThrough through every turn now held
-   * in a row. Segments arrive in rotation, and after a lost packet a later one
-   * first: its turns wait in `ahead` until the gap fills.
-   */
-  private take(f: GameFrame, at: number): void {
-    let i = 0;
-    for (let u = Math.max(f.from, this.ackThrough + 1); u <= f.to; u++) {
-      while (i < f.turns.length && f.turns[i]![0] < u) i++;
-      if (this.ahead.has(u)) continue;
-      this.ahead.add(u);
-      const t = f.turns[i];
-      if (t && t[0] === u) this.theirs.set(u, t[1]);
-    }
-    const before = this.ackThrough;
-    while (this.ahead.delete(this.ackThrough + 1)) this.ackThrough++;
-    if (this.ackThrough === before) return;
-    this.lastNewTurnAt = at;
-    this.dirty = true;
   }
 
   // ------------------------------------------------------------- control ---
@@ -768,18 +507,12 @@ export class Lockstep {
    */
   speed(): number {
     if (!this.peerFrame) return 1;
-    return this.pacing.speed(this.ackThrough - this.tick, this.peerFrame.slack);
+    return this.pacing.speed(this.inbox.ackThrough - this.tick, this.peerFrame.slack);
   }
 
   /** The match is over here: this phone's world is decided, it left or desynced, or the peer left or desynced. */
   over(): boolean {
     return this.outcome.over();
-  }
-
-  private endStall(): void {
-    if (!this.stalled) return;
-    this.stallMs += this.now() - this.stallStart;
-    this.stalled = false;
   }
 
   // -------------------------------------------------------------- status ---
@@ -788,25 +521,25 @@ export class Lockstep {
     this.outcome.expire();
     const { outcome } = this;
     // (the oldest drain tick: pieces that took over replaced orders keep theirs, so it isn't always the front's)
-    const oldest = this.queue.oldestAt(this.tick);
+    const oldest = this.outbox.queue.oldestAt(this.tick);
     return {
       tick: this.tick,
       delay: this.delay,
       stalled: this.stalled,
       stallMs: this.stallMs + (this.stalled ? this.now() - this.stallStart : 0),
-      slack: this.ackThrough - this.tick,
+      slack: this.inbox.ackThrough - this.tick,
       peerSlack: this.peerFrame?.slack ?? null,
       paused: this.paused,
       peerPaused: this.peerFrame?.paused ?? false,
       peerInLobby: this.peerInLobby,
       end: outcome.state,
       peerEnd: outcome.peerState,
-      queued: this.queue.length,
+      queued: this.outbox.queue.length,
       queuedTicks: this.tick - oldest,
-      newestSealed: this.newestSealed,
-      ackThrough: this.ackThrough,
-      peerAck: this.peerAck,
-      lastNewTurnAt: this.lastNewTurnAt,
+      newestSealed: this.outbox.newestSealed,
+      ackThrough: this.inbox.ackThrough,
+      peerAck: this.outbox.peerAck,
+      lastNewTurnAt: this.inbox.lastNewTurnAt,
       peerResumedAt: this.peerResumedAt,
       desync: outcome.state === "desync",
       desyncReason: outcome.desyncReason,
@@ -817,7 +550,7 @@ export class Lockstep {
       framesBad: this.framesBad,
       orderDelay: this.stats.meanDelay(),
       orderWait: this.stats.wait(),
-      segments: this.openSegments()
+      segments: this.outbox.openSegments()
     };
   }
 
