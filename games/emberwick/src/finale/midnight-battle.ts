@@ -7,7 +7,7 @@ import { TIME } from '../systems/lighting/time_keys.js';
 import { SCENE } from '../dialog/scene.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
 import { spawnEnemy } from '../combat/enemy-core/enemy_lifecycle.js';
-import { shadowSlam } from '../combat/companion-combat.js';
+import { shadowSlam } from '../combat/shadow_slam.js';
 import { AUDIO } from '../audio/audio.js';
 import { StoryEnemy } from '../world/shared-types-helpers.js';
 import { FIELD } from '../world/npc-state.js';

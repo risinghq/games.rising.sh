@@ -1,6 +1,4 @@
-import * as THREE from 'three';
-import { PI, clamp, pick, rnd } from '../core/shared.js';
-import { groundAt } from '../core/terrain/ground.js';
+import { clamp, pick, rnd } from '../core/shared.js';
 import { scene } from '../world/scene.js';
 import { UG } from '../under/state.js';
 import { Character } from '../chars/character.js';
@@ -73,11 +71,4 @@ export function updateDecals(dt: number): void {
       if (d.t > d.warn + 0.4) { scene.remove(d.mesh); d.mesh.material.dispose(); COMBAT.decals.splice(i, 1); }
     }
   }
-}
-const DECAL_GEO = new THREE.CircleGeometry(1, 32).rotateX(-PI / 2);
-export function shadowSlam(x: number, z: number, r = 2.2, warn = 1.2, dmg = 2): void {
-  const y = groundAt(x, z, player.y + 2).h + 0.05;
-  const m = new THREE.Mesh(DECAL_GEO, new THREE.MeshBasicMaterial({ color: 0x1a0a2a, transparent: true, opacity: 0.3, depthWrite: false }));
-  m.position.set(x, y, z); m.renderOrder = 4; scene.add(m);
-  COMBAT.decals.push({ mesh: m, x, y, z, r, warn, dmg, t: 0 });
 }
