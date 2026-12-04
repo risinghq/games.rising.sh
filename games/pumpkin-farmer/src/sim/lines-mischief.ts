@@ -15,7 +15,7 @@ export const COATS = ['silver', 'sandy', 'charcoal', 'grey', 'cocoa'];
 export const COAT_WORDS = { silver: 'Silver, with dark spots', sandy: 'Sandy, not a spot on her', charcoal: 'Charcoal, freckled white',
   grey: 'Grey and dappled', cocoa: 'Cocoa, faintly spotted' };
 
-export const LINES = {
+export const MISCHIEF_LINES = {
   // Biscuit's dig (slot A): Grandpa's old biscuit tin of notes (rulings R15: never "Grandpa's tin", that is the seed tin)
   dig: {
     arrive: 'Biscuit dug something up in the bramble.',

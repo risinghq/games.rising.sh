@@ -84,7 +84,7 @@ function statusPanel(s: State, api: Api, row: PatchRow) {
 }
 
 async function replantFlow(api: Api, s: State) {
-  if (!(await api.confirm(P.LINES.gran.replant, { yes: 'Pull it up', no: 'Keep it', title: 'Gran says' }))) return;
+  if (!(await api.confirm(P.PATCH_LINES.gran.replant, { yes: 'Pull it up', no: 'Keep it', title: 'Gran says' }))) return;
   api.dispatch({ type: 'patch/plant', row: ui.row, variety: ui.variety, day: s.clock.day, early: true, replant: true });
   ui.sig = '';
 }

@@ -3,7 +3,7 @@ import { own } from '../util.js';
 import type { Said } from '../types.js';
 
 // ------------------------------------------------------------ line pool (voices from design §11)
-export const LINES = {
+export const PATCH_LINES = {
   names: { classic: 'Classic', mini: 'Mini', white: 'White', warty: 'Warty', cinderella: 'Cinderella', blue: 'Blue' },
   full: { classic: 'Cove Classic', mini: 'Jack Be Little', white: 'Lumina', warty: 'Knucklehead', cinderella: 'Cinderella', blue: 'Jarrahdale' },
   loved: { classic: 'Everyone. Pelicans adore them.', mini: 'Every kid. Possum joeys, always.', white: 'Foxes, raccoons and photo families.',
@@ -148,4 +148,4 @@ export const LINES = {
   safety: { title: 'Last sowing day', text: "Row {r}'s empty. {Variety}s in it? One tap.", yes: '{Variety}s in it · ${seed}',
     yesSub: 'Sown this morning, ripe for {targets}', no: 'Leave it empty', noSub: 'It rests till next year' },
 };
-export const vname = (v: string|null|undefined) => (v ? own(LINES.names, v) ?? v : '');
+export const vname = (v: string|null|undefined) => (v ? own(PATCH_LINES.names, v) ?? v : '');

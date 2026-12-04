@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { M, canvasTex, prepGeo, mergeGeometries } from '../kit.js';
 import type { WeighoffEntry } from '../../sim/state.js';
-import type { Ctx } from './context.js';
+import type { WeighoffCtx } from './context.js';
 import { PALLET, YAW } from './constants.js';
 
 const ATLAS_W = 512, ATLAS_H = 256, CELL_W = 128, CELL_H = 85, PER_ROW = 4;
@@ -13,7 +13,7 @@ function estShort(est: number) {
 }
 
 /** One placard per entry, all on a single texture atlas and a single merged mesh. */
-export function createPlacards({ root }: Ctx) {
+export function createPlacards({ root }: WeighoffCtx) {
   const atlas = canvasTex(ATLAS_W, ATLAS_H, () => {});
   const material = M(0xffffff, { map: atlas, flatShading: false });
   let mesh: THREE.Mesh | null = null;

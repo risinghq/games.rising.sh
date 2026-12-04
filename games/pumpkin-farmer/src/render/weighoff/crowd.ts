@@ -2,7 +2,7 @@ import { PI, clamp, rng } from '../kit.js';
 import { createCrowd, SPECIES_KEYS } from '../folk/index.js';
 import type { WeighoffStep } from '../../sim/state.js';
 import type { State } from '../../sim/types.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import type { Fruit } from './fruit.js';
 import { SC } from './constants.js';
 
@@ -10,7 +10,7 @@ const WATCHING = ['dawn', 'arrive', 'welcome', 'lift', 'inspect', 'pretty', 'wei
 const KIDS_AT_FRONT = 6;
 
 /** The neighbours: a ring round the giant while she is lifted by hand, otherwise a loose crowd watching the scale from the path. */
-export function createCrowdView({ K }: Ctx) {
+export function createCrowdView({ K }: WeighoffCtx) {
   let crowd: ReturnType<typeof createCrowd> | null = null;
   let species: string[] = [], size = 0, year = 0, cheering = 0;
 

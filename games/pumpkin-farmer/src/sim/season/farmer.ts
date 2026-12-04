@@ -127,7 +127,7 @@ function act(s: State, ctx: Ctx, t: SeasonFarmerTask, leg: string) {
     }
     case 'cut': {
       const row = t.row, n = row === null ? 0 : patch.cutToBarn(s, row);
-      if (row !== null && n) { ctx.emit({ type: 'patch/cut', row, n }); ctx.emit({ type: 'toast', text: fill(patch.LINES.toast.cut, { n }), cls: 'good', icon: 'barn' }); }
+      if (row !== null && n) { ctx.emit({ type: 'patch/cut', row, n }); ctx.emit({ type: 'toast', text: fill(patch.PATCH_LINES.toast.cut, { n }), cls: 'good', icon: 'barn' }); }
       F.at = 'patch';
       break;
     }

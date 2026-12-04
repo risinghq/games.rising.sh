@@ -4,7 +4,7 @@ import { EditorHandle } from '../../areas/types.js';
 import { AK } from '../../areas/catalogue/kinds.js';
 import { EDIT, EditorOpts, EditorTool } from '../types_state.js';
 import { edRebuildOv } from '../overlay/rebuild.js';
-import { edAreaSelect, edBarState } from './top_bar.js';
+import { selectArea, syncBar } from './top_bar.js';
 import { edFab, edIsCoarsePointer } from './touch.js';
 import { edRenderInspector } from '../inspector/index.js';
 import { edCodeMarks, edSetTextarea } from '../text.js';
@@ -14,18 +14,18 @@ const TOOLTIP_RIGHT_MARGIN_PX = 220;
 const TOOLTIP_OFFSET_X_PX = 16;
 const TOOLTIP_OFFSET_Y_PX = 14;
 
-export function edRefreshAll(o: EditorOpts = {}) {
+export function refreshPanels(o: EditorOpts = {}) {
   const ui = EDIT.ui;
   if (!ui) return;
   const active = document.activeElement;
   const typingInInspector = active && active.tagName === "INPUT" && ui.insp.contains(active);
-  edAreaSelect();
-  edBarState();
+  selectArea();
+  syncBar();
   if (!typingInInspector) edRenderInspector();
   if (!o.keepText) edSetTextarea();
   edCodeMarks();
   edRebuildOv();
-  edHint();
+  renderHint();
 }
 
 const pointCount = (n: number) => `${n} point${n > 1 ? "s" : ""}`;
@@ -66,7 +66,7 @@ function edKeyboardHint(): string {
     : "Click a thing to select it · drag the ground to look around · right-drag to turn";
 }
 
-export function edHint() {
+export function renderHint() {
   const ui = EDIT.ui;
   if (!ui) return;
   edFab();

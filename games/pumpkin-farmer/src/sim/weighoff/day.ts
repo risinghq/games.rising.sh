@@ -12,7 +12,7 @@ const rankKey = (e: WeighoffEntry) => (e.id === 'raccoons' ? 0 : rivalOf(e.id)?.
 
 function makeEntries(s: State) {
   const wo = s.weighoff, out: WeighoffEntry[] = [];
-  for (const p of giant.entries(s)) {
+  for (const p of giant.enterable(s)) {
     const est = giant.publishedEstimate(s, p);
     out.push({ id: `you${p.plot}`, you: true, plot: p.plot, name: p.name || 'Your giant', grower: s.meta.surname, farm: s.meta.farmName,
       species: s.meta.species, est, sortEst: est, dq: false, weighed: false, pallet: -1 });
@@ -54,7 +54,7 @@ export function start(s: State, ctx: Ctx) {
   const wo = s.weighoff;
   wo.year = s.clock.year;
   makeEntries(s);
-  wo.heist = s.clock.year >= T.events.cat.heist_scouts.fromYear && giant.entries(s).length > 0 && wo.rolls.heist < heistInterest(s);
+  wo.heist = s.clock.year >= T.events.cat.heist_scouts.fromYear && giant.enterable(s).length > 0 && wo.rolls.heist < heistInterest(s);
   wo.pretty = null; wo.results = null;
   wo.steps = buildSteps(s);
   wo.i = -1;

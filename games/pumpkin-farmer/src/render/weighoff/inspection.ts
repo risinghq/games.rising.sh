@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { PI, clamp, lerp, damp, M, part, billboards, glowTex, BOX } from '../kit.js';
 import type { WeighoffStep } from '../../sim/state.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import { SC, WM_HOME, smoothK } from './constants.js';
 
 const CIRCLE_SECONDS = 2.6;       // the Weighmaster's lap round the scale
 const LIGHT_LINGER = 0.4;         // the beam fades out over this long after the lap
 
 /** The Weighmaster's inspection: he circles the scale once with the flashlight, then stops facing her and the eyebrow does the talking. */
-export function createInspection({ root, K }: Ctx) {
+export function createInspection({ root, K }: WeighoffCtx) {
   const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.7, 1, 12, 1, true).translate(0, -0.5, 0), beamMat);
   beam.visible = false; root.add(beam);

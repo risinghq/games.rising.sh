@@ -13,7 +13,7 @@ export const BEATS: NonNullable<SimModule['beats']> = [
     run(s, ctx) {
       ctx.unlock('weighoff');
       ctx.say('mayor', [LINES.mayor.weighoff]);
-      ctx.say('weighmaster', [LINES.weighmaster.intro], giant.entries(s).length ? { goal: { id: 'heave' } } : {});
+      ctx.say('weighmaster', [LINES.weighmaster.intro], giant.enterable(s).length ? { goal: { id: 'heave' } } : {});
     } },
   { id: 'weighoff.watch', years: [2, 999], order: 60, when: (s) => s.clock.phase === 'weighoff' && current(s)?.k === 'watch',
     run(_s, ctx) { ctx.say('moss', L.watch.intro, { goal: { id: 'watch', text: L.watch.goal } }); } },

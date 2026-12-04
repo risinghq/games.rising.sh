@@ -11,7 +11,7 @@ import { ui, tableMode, select } from './state.js';
 /** Gran's chalk: her lesson, Ask Gran, or last October in years 2+. */
 function coachLine(s: State) {
   if (ui.ask) return ui.ask.line;
-  const step = P.lessonStep(s), T_ = P.LINES.table;
+  const step = P.lessonStep(s), T_ = P.PATCH_LINES.table;
   if (step === 'row1') return ui.row === 0 && ui.span?.[0] === 0 ? T_.row1b : T_.row1;
   if (step === 'row2') return T_.row2;
   if (step === 'handover') return T_.handover;
@@ -23,7 +23,7 @@ export function renderTop(n: HTMLElement | null, s: State, api: Api) {
   if (!n) return;
   n.innerHTML = '';
   if (!tableMode(s)) return;
-  n.append(clockStrip(P.LINES.table.clock));
+  n.append(clockStrip(P.PATCH_LINES.table.clock));
   const line = coachLine(s);
   if (line) n.append(el('div.tb-coach', {}, portraitEl(api, 'gran', s, 'small'), el('span', { text: line })));
 }

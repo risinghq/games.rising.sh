@@ -48,7 +48,7 @@ export function crierBoasts(s: State) {
 }
 // Heist interest (design §8): 0.3 + 0.3 told the Crier + 0.2 fish + 0.2 your estimate is top 2. The chance the crew comes.
 export function heistInterest(s: State) {
-  const I = NW.interest, mine = giant.entries(s).map((p) => giant.publishedEstimate(s, p));
+  const I = NW.interest, mine = giant.enterable(s).map((p) => giant.publishedEstimate(s, p));
   const theirs = rivalField(s).filter((x) => !x.gag).flatMap((x) => (x.est !== null && x.est > 0 ? [x.est] : []));
   const best = Math.max(0, ...mine), top2 = mine.length > 0 && theirs.filter((e) => e > best).length < 2;
   return round3(I.base + giant.heistInterest(s) + (top2 ? I.top2 : 0));

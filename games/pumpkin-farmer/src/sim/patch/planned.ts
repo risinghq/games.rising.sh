@@ -3,7 +3,7 @@ import { fill } from '../util.js';
 import type { State, Ctx } from '../types.js';
 import { shelf } from './crates.js';
 import { allPlanned, bState, isPlanned, y1 } from './lessonState.js';
-import { LINES } from './lines.js';
+import { PATCH_LINES as LINES } from './lines.js';
 import { rowsOf } from './rows.js';
 
 // Gran hands over the chalk once rows 1 and 2 are planned; the goal ends when every open row has a plan, with the planned

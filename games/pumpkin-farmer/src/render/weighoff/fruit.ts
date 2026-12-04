@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PI, clamp, lerp, rng, M, C, PM, part, ICO0, dummy } from '../kit.js';
 import type { GiantPlant } from '../../sim/state.js';
-import type { Ctx } from './context.js';
+import type { WeighoffCtx } from './context.js';
 import { COLORS, COLORS_BY_KEY, SHAPES, SHAPES_BY_KEY, sizeOf } from './constants.js';
 
 /** A giant on display: a tiltable body, a stem, the scars its year earned and, optionally, a mustache. */
@@ -21,7 +21,7 @@ export interface Fruit {
 
 export type FruitFactory = ReturnType<typeof createFruitFactory>;
 
-export function createFruitFactory({ root, fruitGeo, stemGeo }: Ctx) {
+export function createFruitFactory({ root, fruitGeo, stemGeo }: WeighoffCtx) {
   const r = rng(7700);
 
   const scatterScars = (color: number, n: number, sx: number, sy: number, parent: THREE.Object3D) => {

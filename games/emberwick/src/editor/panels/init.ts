@@ -10,7 +10,7 @@ import { edWireTouchControls } from './touch.js';
 import { edDownloads } from '../dialogs/export.js';
 
 
-export function edInit() {
+export function initPanels() {
   if (EDIT.ui) return;
   edDownloads();
   EDIT.ov = new THREE.Group();

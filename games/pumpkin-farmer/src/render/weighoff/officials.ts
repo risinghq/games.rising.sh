@@ -1,13 +1,13 @@
 import { makeTownsfolk } from '../folk/index.js';
 import type { Folk } from '../folk/index.js';
 import type { WeighoffStep } from '../../sim/state.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import { JUDGES, MAYOR, YAW } from './constants.js';
 
 const MAYOR_ON = ['arrive', 'welcome', 'lift', 'pretty', 'weigh', 'results'];
 
 /** The Mayor, who emcees from beside the scale, and the judges, who hold up their cards for the Prettiest. */
-export function createOfficials({ root }: Ctx) {
+export function createOfficials({ root }: WeighoffCtx) {
   const folks = new Map<string, Folk>();
   const townie = (key: string) => {
     const had = folks.get(key);

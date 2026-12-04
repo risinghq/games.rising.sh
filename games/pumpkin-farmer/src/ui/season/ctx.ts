@@ -7,7 +7,7 @@ import { own } from '../../sim/util.js';
 import type { State } from '../../sim/types.js';
 import type { Api } from '../types.js';
 
-export const S = T.season, VT = T.varieties, L = LINES.season, NAMES = P.LINES.names;
+export const S = T.season, VT = T.varieties, L = LINES.season, NAMES = P.PATCH_LINES.names;
 export const COL: Record<string, string> = { classic: '#d8762c', mini: '#eaa04a', white: '#e8e1cf', warty: '#c8a24c', cinderella: '#c4532a', blue: '#93a7a6' };
 export const dot = (v: string | undefined) => el('span.vdot', { style: { background: COL[v ?? ''] || 'var(--line)' } });
 export const money = (n: number) => fmt.money(n);

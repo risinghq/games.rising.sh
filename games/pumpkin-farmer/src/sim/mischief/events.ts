@@ -3,7 +3,7 @@ import { aisleZ } from '../layout.js';
 import { fill, own } from '../util.js';
 import { bugSpot } from '../patch.js';
 import { find } from '../pokes.js';
-import { LINES as ML, COAT_WORDS } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML, COAT_WORDS } from '../lines-mischief.js';
 import type { DirectorEvent } from '../types.js';
 import { M, PM, SPOT, at, endVisit, grows, inMonths, meet, rowsOf, say } from './ctx.js';
 import { digCause } from './dig.js';

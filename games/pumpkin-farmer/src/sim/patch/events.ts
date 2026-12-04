@@ -6,13 +6,13 @@ import { chance, pick } from '../rng.js';
 import { clamp, fill, own } from '../util.js';
 import { isActive } from '../events.js';
 import { LINES as STORY } from '../story.js';
-import { LINES as T_MS } from '../lines-mischief.js';
+import { MISCHIEF_LINES as T_MS } from '../lines-mischief.js';
 import type { SimModule, State } from '../types.js';
 import type { CardChoice } from '../cards.js';
 import { barnFree } from './barn.js';
 import { CAT, D, grows } from './ctx.js';
 import { syncHives } from './hives.js';
-import { LINES } from './lines.js';
+import { PATCH_LINES as LINES } from './lines.js';
 import { projectSeason } from './forecast.js';
 import { newShiny, startSwarm, swarmSpots, swarmText } from './shinies.js';
 

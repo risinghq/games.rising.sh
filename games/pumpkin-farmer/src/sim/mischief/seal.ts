@@ -3,7 +3,7 @@ import { aisleZ } from '../layout.js';
 import { weighted } from '../rng.js';
 import { fill } from '../util.js';
 import { alive } from '../giant.js';
-import { LINES as ML, COATS } from '../lines-mischief.js';
+import { MISCHIEF_LINES as ML, COATS } from '../lines-mischief.js';
 import type { State, Ctx } from '../types.js';
 import type { MischiefVisit } from '../state.js';
 import { M, SPOT, endVisit, growingIdx, keyed, u } from './ctx.js';

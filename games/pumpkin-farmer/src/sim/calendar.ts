@@ -32,7 +32,10 @@ export const dowName = (d: number, long = false): string => (long ? DOW_LONG : D
 // October weekends W1-W4 (Halloween Saturday is not a selling weekend).
 const WEEKENDS = C.weekends.map((w, i) => ({ ...w, i, sat: dayOf(w.sat), sun: dayOf(w.sat) + 1 }));
 export const weekends = () => WEEKENDS;
-export const weekendIndex = (d: number) => WEEKENDS.findIndex((w) => d === w.sat || d === w.sun);
+const findWeekend = (d: number) => WEEKENDS.findIndex((w) => d === w.sat || d === w.sun);
+// The season slice asks every tick, so each day of the year is looked up once.
+const WEEKEND_OF_DAY = Array.from({ length: 400 }, (_, d) => findWeekend(d));
+export const weekendIndex = (d: number) => WEEKEND_OF_DAY[d] ?? findWeekend(d);
 export const isWeekend = (d: number) => weekendIndex(d) >= 0;
 export const isSaturday = (d: number) => isWeekend(d) && dow(d) === 6;
 export const weekendMult = (d: number) => { const w = WEEKENDS[weekendIndex(d)]; return !w ? 0 : w.mult * (dow(d) === 6 ? C.dayMult.sat : C.dayMult.sun); };

@@ -42,7 +42,7 @@ const dist = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // The hunt's words: Gran's in the hint strip (the start, a hide, the combo, the two endings: patch/hunt picks the ending's
 // line with fresh()), the floaters, and the Row sheet's bug panel.
-export const LINES = {
+export const HUNT_LINES = {
   hint: 'Squish them! Quick, they scatter.',
   hid: "One's under that leaf. Flip it!",
   combo: 'Ooh, paws!',
@@ -98,7 +98,7 @@ export function seatBugs(H: Hunt, pts: readonly Spot[]) {
 
 // every squish makes the rest a little quicker (the last bug is the hardest)
 const speedOf = (H: Hunt) => H.fast * (1 + Math.min(TH().speedCap, TH().speedUp * H.hits));
-export const live = (b: Bug) => b.st === CRAWL || b.st === FLEE;
+export const bugAlive = (b: Bug) => b.st === CRAWL || b.st === FLEE;
 export const left = (H: Hunt) => H.n - H.hits;
 
 // the leaf a running bug can make it under before its legs give out (open, not full), else -1
@@ -115,7 +115,7 @@ export function stepHunt(H: Hunt, dt: number) {
   H.time += dt;
   for (const L of H.leaves) L.wig = L.hid ? 1 : Math.max(0, L.wig - dt * 3);
   for (const b of H.bugs) {
-    if (!live(b)) continue;
+    if (!bugAlive(b)) continue;
     if (b.st === FLEE) {
       const L = H.leaves[b.leaf], step = h.flee.speed * sp * dt;
       if (L && !L.open && L.hid < h.leafCap) {
@@ -140,13 +140,13 @@ export function stepHunt(H: Hunt, dt: number) {
 // A squish: the bug's done, the combo counts on, and the near ones run: for a leaf they can reach, else away from it.
 export function squish(H: Hunt, i: number) {
   const b = H.bugs[i], h = TH();
-  if (H.over || !b || !live(b)) return null;
+  if (H.over || !b || !bugAlive(b)) return null;
   b.st = DEAD; b.at = H.time;
   H.hits++;
   H.combo = H.time - H.lastHit <= h.comboS ? H.combo + 1 : 1;
   H.lastHit = H.time; H.best = Math.max(H.best, H.combo);
   for (const o of H.bugs) {
-    if (!live(o) || dist(o, b) > h.flee.r) continue;
+    if (!bugAlive(o) || dist(o, b) > h.flee.r) continue;
     o.st = FLEE; o.t = h.flee.ms / 1000; o.leaf = coverFor(H, o);
     if (o.leaf < 0) o.h = Math.atan2(o.z - b.z, o.x - b.x) + (next(H.r) - 0.5) * 0.8;
   }
@@ -173,7 +173,7 @@ export function flip(H: Hunt, k: number) {
 function pickAt(H: Hunt, x: number, z: number, ppu = TH().ppu): Pick | null {
   const h = TH(), sd = (p: Spot) => Math.hypot(p.x - x, (p.z - z) * h.squashZ) * ppu;
   let bi = -1, bd = h.reachPx;
-  H.bugs.forEach((b, i) => { if (live(b)) { const d = sd(b); if (d <= bd) { bd = d; bi = i; } } });
+  H.bugs.forEach((b, i) => { if (bugAlive(b)) { const d = sd(b); if (d <= bd) { bd = d; bi = i; } } });
   if (bi >= 0) return { bug: bi };
   const k = H.leaves.findIndex((L) => L.hid && !L.open && sd(L) <= h.leafReachPx);
   return k >= 0 ? { leaf: k } : null;
@@ -199,7 +199,7 @@ export function playHunt({ n, skill = 0.5, seed = 1, dt = 1 / 30, fast = 1, time
     if (H.over || H.time < at) continue;
     at = H.time + p.gap * (0.75 + 0.5 * next(pr));
     let tgt: Spot | undefined, td = Infinity;
-    H.bugs.forEach((b, i) => { const s = seen[i]; if (s && live(b)) { const d = dist(s, last); if (d < td) { td = d; tgt = s; } } });
+    H.bugs.forEach((b, i) => { const s = seen[i]; if (s && bugAlive(b)) { const d = dist(s, last); if (d < td) { td = d; tgt = s; } } });
     tgt ??= H.leaves.find((L) => L.hid && !L.open);
     if (!tgt) continue;
     const x = tgt.x + (gauss(pr) * p.aim) / ppu, z = tgt.z + (gauss(pr) * p.aim) / ppu / TH().squashZ;

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { C, PM, part, mergeLocal, rng, disposeTree, BOX, CYL8, ICO1 } from '../kit.js';
-import type { Ctx } from './context.js';
+import type { WeighoffCtx } from './context.js';
 
 /** The raccoons' disguise of the year: a tarp, a beach ball, a trench coat, a hollow pumpkin; from year 5, the real thing. */
-export function createGag({ root, fruitGeo }: Ctx) {
+export function createGag({ root, fruitGeo }: WeighoffCtx) {
   const r = rng(7701);
   let gag: THREE.Group | null = null;
 

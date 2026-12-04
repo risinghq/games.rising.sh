@@ -6,7 +6,7 @@ import { CATALOGUE, blocker, count, forYear, hired, priceOf, goatCut } from '../
 import { seedCard, commas } from '../../sim/genetics.js';
 import { judgesFor } from '../../sim/weighoff.js';
 import { genYear } from '../../sim/weather.js';
-import { LINES as PL } from '../../sim/patch.js';
+import { PATCH_LINES as PL } from '../../sim/patch.js';
 import { own } from '../../sim/util.js';
 import type { State } from '../../sim/types.js';
 import type { Api } from '../types.js';

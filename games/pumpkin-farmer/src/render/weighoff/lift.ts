@@ -3,12 +3,12 @@ import { PI, lerp, clamp, damp, M, C, part, mergeLocal, BOX, CYL8 } from '../kit
 import type { WeighoffStep } from '../../sim/state.js';
 import type { State } from '../../sim/types.js';
 import type { FxEvent } from '../types.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import type { Fruit } from './fruit.js';
 import { LIFT, SC, TOP, YAW, smoothK } from './constants.js';
 
 /** Carrying your giant from the lift spot to the scale: the neighbours' ring or the forklift, and how far along she is. */
-export function createLift({ root }: Ctx) {
+export function createLift({ root }: WeighoffCtx) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 36).rotateX(PI / 2), M(0xc9a75e, { roughness: 0.6 }));
   ring.visible = false; root.add(ring);
   const fork = new THREE.Group(); fork.visible = false; root.add(fork);

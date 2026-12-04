@@ -22,7 +22,7 @@ if (touch) document.body.classList.add('touch');
 async function makeRenderer() {
   const container = document.getElementById('stage');
   if (!container) throw new Error('#stage is missing');
-  const stub = async () => (await import('../dev/stub-render.js')).createRenderer({ container, phone, settings });
+  const stub = async () => (await import('../dev/stub-render.js')).createStubRenderer({ container, phone, settings });
   if (params.render === 'stub') return stub();
   try {
     return await (await import('./render/index.js')).createRenderer({ container, phone, settings });

@@ -4,7 +4,7 @@ import { makeTownsfolk, makeFolk } from '../folk/index.js';
 import type { Folk } from '../folk/index.js';
 import type { WeighoffStep } from '../../sim/state.js';
 import type { State } from '../../sim/types.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import { createPlacards } from './placards.js';
 import { createGag } from './gag.js';
 import { GROWER_BY_KEY, PALLET, RIVAL_LOOK_BY_KEY, SC, SHAPES, SHAPES_BY_KEY, TOP, YAW, sizeOf } from './constants.js';
@@ -12,7 +12,7 @@ import { GROWER_BY_KEY, PALLET, RIVAL_LOOK_BY_KEY, SC, SHAPES, SHAPES_BY_KEY, TO
 const SLOTS = 9;
 
 /** The other growers' side of the field: pallets, their giants and placards, the raccoons' disguise, each grower by their pallet. */
-export function createRivals(ctx: Ctx) {
+export function createRivals(ctx: WeighoffCtx) {
   const { root, fruitGeo, stemGeo } = ctx;
   const pallets = pool(new THREE.BoxGeometry(1.9, 0.18, 1.9).translate(0, 0.09, 0), C(0x9b7a52), SLOTS, true, root);
   const fruitPool = pool(fruitGeo, PM(0xffffff, { roughness: 0.7 }), SLOTS, true, root);

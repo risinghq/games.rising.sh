@@ -3,7 +3,7 @@ import { PI, lerp, rng, M, billboards, glowTex, dotTex, pool, dummy } from '../k
 import { makeFolk } from '../folk/index.js';
 import type { WeighoffStep } from '../../sim/state.js';
 import type { FxEvent } from '../types.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import { GX, GZ, LIFT } from './constants.js';
 
 const MAX_EYES = 16;
@@ -17,7 +17,7 @@ const GLINT_AT = { x: -11.9, z: 11.2 };
 interface Eyes { x: number; y: number; z: number; t: number }
 
 /** The Night Watch: glowing eyes in the dark, the camera flash that catches a pair, the kit that scampers off, and the footprints left behind. */
-export function createNight({ root, K }: Ctx) {
+export function createNight({ root, K }: WeighoffCtx) {
   const eyes = billboards(MAX_EYES, { map: dotTex(), blending: THREE.AdditiveBlending, toneMapped: false });
   eyes.mesh.visible = false; root.add(eyes.mesh);
   const flash = billboards(2, { map: glowTex(), blending: THREE.AdditiveBlending, toneMapped: false });

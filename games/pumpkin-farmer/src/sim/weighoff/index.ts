@@ -78,7 +78,7 @@ export default {
     // September prep (Y2+): the forklift rental, once a year, if she is alive and there is no lifting ring
     const y = s.clock.year;
     if (s.clock.phase === 'grow' && y >= LF.forkliftFrom && s.clock.day >= dayOf(WO.forkliftCard) && s.weighoff.forklift !== y
-      && giant.entries(s).length && !has(s, 'ring')) {
+      && giant.enterable(s).length && !has(s, 'ring')) {
       s.weighoff.forklift = y;
       forkliftCard(s, ctx);
     }

@@ -8,7 +8,7 @@ import { ACTIONS } from './actions.js';
 import { crateDay } from './crates.js';
 import { D, JUN1, P, SH, TB, rowCentre, specOf } from './ctx.js';
 import { allPlanned, bState, isPlanned, y1 } from './lessonState.js';
-import { LINES, vname } from './lines.js';
+import { PATCH_LINES as LINES, vname } from './lines.js';
 import { gransPlan } from './planting.js';
 import { rowsOf } from './rows.js';
 import { ghostTargets, spanText } from './table.js';

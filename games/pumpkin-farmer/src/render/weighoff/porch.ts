@@ -3,14 +3,14 @@ import { lerp, damp, PM, billboards, glowTex } from '../kit.js';
 import { fogPatch } from '../fog.js';
 import type { State } from '../../sim/types.js';
 import type { GiantPlant } from '../../sim/state.js';
-import type { Ctx, Part } from './context.js';
+import type { WeighoffCtx, Part } from './context.js';
 import type { FruitFactory } from './fruit.js';
 import { COLORS, PORCH, YAW } from './constants.js';
 
 const CARVE_SIZE = 256;
 
 /** Halloween's giant by the barn door. Her front hemisphere takes the carving as an emissive map (planar UVs from object space). */
-export function createPorch({ root }: Ctx, fruit: FruitFactory) {
+export function createPorch({ root }: WeighoffCtx, fruit: FruitFactory) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = CARVE_SIZE;
   const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.NoColorSpace;
   const carveU = { uCarve: { value: tex }, uCarveOn: { value: 0 }, uGlow: { value: 0 } };

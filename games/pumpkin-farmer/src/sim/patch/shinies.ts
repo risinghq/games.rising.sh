@@ -7,7 +7,7 @@ import { activate, deactivate, fireNow } from '../events.js';
 import type { State, Ctx } from '../types.js';
 import type { PatchRow, PatchRowFruit, PatchShiny } from '../state.js';
 import { CAT, specOf } from './ctx.js';
-import { LINES, vname } from './lines.js';
+import { PATCH_LINES as LINES, vname } from './lines.js';
 import { rowsOf } from './rows.js';
 
 /** Where a row's squash-bug cluster sits (x): the renderer draws it there and the bug pin points at it. */
