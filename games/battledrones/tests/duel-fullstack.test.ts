@@ -5,7 +5,7 @@ import { Controller } from "../src/game/controller";
 import type { AbortReason } from "../src/game/GameScene";
 import { parseRecord } from "../src/game/replay";
 import { rateProblem } from "../src/link/modem/params";
-import type { LostReason, MicMode, RigState } from "../src/link/rig";
+import type { LostReason, MicMode, RigStatus } from "../src/link/rig";
 import { RoomLink, type RoomLinkOptions } from "../src/link/room-transport";
 import type { RoomEndpoint } from "../src/link/sim/room";
 import type { BandPlan, BandRole, LinkTransport, ModemMode } from "../src/link/transport";
@@ -104,7 +104,7 @@ class Mem {
 
 /** The audio rig as the lobby and the feed read it: running, capturing gap-free since its link started (0 before), never lost. */
 class QuietRig implements LobbyRig, DuelRig {
-  state: RigState = "running";
+  state: RigStatus = "running";
   readonly ready = Promise.resolve("running" as const);
   readonly wakeLockSupported = true;
   readonly failures = 0;

@@ -7,7 +7,7 @@ import type { AirliftContext } from "./context";
 import { valueOf, type Island } from "./islands";
 import { newLift, type Lift, type AirliftMemo, type LiftPhase, type Point } from "./memo";
 import type { Recruits } from "./recruits";
-import { CONDOR_SEATS, SQUAD_VALUE, type Targets, type Trip } from "./targets";
+import { CONDOR_SEATS, SQUAD_VALUE, type Targets, type LiftTrip } from "./targets";
 import { noteLiftThreats } from "./threats";
 import { AIRLIFT } from "./tuning";
 
@@ -83,7 +83,7 @@ class CondorTrip {
       e.cmds.push({ type: "move", faction: e.faction, unitIds: [c.id], x: e.home.x, y: e.home.y });
   }
 
-  launch(trip: Trip): void {
+  launch(trip: LiftTrip): void {
     const { c, e, L } = this;
     L.target = trip.it.l.id;
     L.drop = trip.drop;

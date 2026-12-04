@@ -4,7 +4,7 @@ import type { Faction } from "../../../sim/types";
 import type { Vec3 } from "../builder";
 import { ik } from "../infantry";
 import { modelMesh } from "../materials";
-import { partsOf } from "./parts";
+import { goliathParts } from "./parts";
 import { type GoliathPose, REST } from "./pose";
 import { AT, GOLIATH_RIG, type GoliathGun, type GoliathJoint, type GoliathPart, GUNS, JOINTS, MUZZLE } from "./skeleton";
 
@@ -59,7 +59,7 @@ export class GoliathRig {
     J.boom.rotation.order = "YZX";
     this.legs = [[J.thighL, J.shinL, J.footL], [J.thighR, J.shinR, J.footR]];
     this.spikes = [[J.spikeFL, J.rodFL, -1, -1], [J.spikeFR, J.rodFR, 1, -1], [J.spikeBL, J.rodBL, -1, 1], [J.spikeBR, J.rodBR, 1, 1]];
-    for (const p of partsOf(faction)) {
+    for (const p of goliathParts(faction)) {
       const mesh = modelMesh(p.geo, shadows);
       J[p.joint].add(mesh);
       this.meshes.push({ mesh, part: p.part });

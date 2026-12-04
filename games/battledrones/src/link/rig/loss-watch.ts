@@ -2,7 +2,7 @@ import type { LostReason } from "./errors";
 import { MUTED_MS, NOT_RUNNING_MS, RECOVERED_MS } from "./timing";
 
 /** What the watch sees at one look. */
-export interface Sighting {
+export interface RigSighting {
   now: number;
   modemStopped: boolean;
   track: MediaStreamTrack | null;
@@ -35,7 +35,7 @@ export class LossWatch {
   }
 
   /** The loss at this look, or null. A stopped modem hears and sends nothing: it counts at once. */
-  verdict(s: Sighting): LostReason | null {
+  verdict(s: RigSighting): LostReason | null {
     if (s.modemStopped) return "modem";
     const track = s.track;
     if (!track || track.readyState === "ended") return "track-ended";

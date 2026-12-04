@@ -194,7 +194,7 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
 };
 
 const partsCache = new Map<string, Parts>();
-export function partsOf(kind: BotKind, f: Faction): Parts {
+export function botParts(kind: BotKind, f: Faction): Parts {
   const key = `${kind}/${f}`;
   let p = partsCache.get(key);
   if (!p) {
@@ -210,7 +210,7 @@ export function squadGeo(kind: BotKind, f: Faction): THREE.BufferGeometry {
   const key = `${kind}/${f}`;
   let geo = squadGeos.get(key);
   if (geo) return geo;
-  const parts = partsOf(kind, f);
+  const parts = botParts(kind, f);
   const list: THREE.BufferGeometry[] = [];
   for (let i = 0; i < SPECS[kind].n; i++)
     for (let j = 0; j < JOINTS; j++) {

@@ -150,7 +150,7 @@ import type { BandPlan } from "../transport";
 import { higherRate, makeContext, settleResume, wakeUp } from "./audio-context";
 import { DeviceWatch } from "./device-watch";
 import { browserEnvLazy, type RigEnv, type RigOptions, type RigTransport } from "./env";
-import { RIG_MESSAGES, RigError, asRigError, type LostReason, type MicMode, type RigState } from "./errors";
+import { RIG_MESSAGES, RigError, asRigError, type LostReason, type MicMode, type RigStatus } from "./errors";
 import { Capture } from "./capture";
 import { LossWatch } from "./loss-watch";
 import { closeContext, micRate, micRateProblem } from "./mic";
@@ -167,7 +167,7 @@ export class Rig {
   private readonly env: RigEnv;
   private context: AudioContext | null = null;
   private mode: MicMode;
-  private st: RigState = "opening";
+  private st: RigStatus = "opening";
   private link: RigLink | null = null;
   /** Settles once the first microphone is in the rig (rejects with the RigError that stopped the open). */
   private micOpen: Promise<void>;
@@ -258,7 +258,7 @@ export class Rig {
     return this.context;
   }
 
-  get state(): RigState {
+  get state(): RigStatus {
     return this.st;
   }
 

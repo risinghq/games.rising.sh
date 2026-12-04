@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { fowUniforms } from "../../three/materials";
 
 /** Is tile point (x, y) out of the player's sight? Read from the fog texture the terrain keeps (a texel per tile, plus a border). */
-export function fogged(x: number, y: number): boolean {
+export function inFog(x: number, y: number): boolean {
   const tex = fowUniforms.uFowMap.value as THREE.DataTexture | null;
   if (!tex || fowUniforms.uFowOn.value === 0) return false;
   const { data, width, height } = tex.image as { data: Uint8Array; width: number; height: number };

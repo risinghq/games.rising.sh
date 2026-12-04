@@ -29,7 +29,7 @@ function buildParts(faction: Faction): Part[] {
 const partsCache = new Map<Faction, Part[]>();
 
 /** A side's meshes' geometry, built once. */
-export function partsOf(faction: Faction): Part[] {
+export function goliathParts(faction: Faction): Part[] {
   let p = partsCache.get(faction);
   if (!p) partsCache.set(faction, (p = buildParts(faction)));
   return p;
