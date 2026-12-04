@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { prng } from "./terrain-props";
+import { prng } from "./props";
 
 /**
  * Textures the terrain shaders share, made once on the CPU:

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Terrain, type Biome } from "../sim/types";
 import type { MapDef } from "../sim/maps";
 import type { TerrainArt } from "./three/terrain";
-import { bridgeRuns, type BridgeRun } from "./three/terrain-bridges";
+import { bridgeRuns, type BridgeRun } from "./three/terrain/bridges";
 
 /**
  * Ground art for generated maps, painted at runtime: they have no pre-painted

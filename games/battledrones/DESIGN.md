@@ -2482,8 +2482,9 @@ y up.
   the point under the anchor, and every screen↔ground conversion (taps,
   edge arrows, the minimap's view trapezoid, earshot) goes through it.
   Shake is an offset in the camera plane.
-- **Terrain** (`three/terrain.ts`, with `terrain-glsl.ts`, `terrain-props.ts`,
-  `terrain-tex.ts` and `terrain-bridges.ts`): the map grid becomes a
+- **Terrain** (the `three/terrain/` folder: `terrain3d.ts` composes `heights`,
+  `ground`, `water`, `stone`, `scatter`, `piles`, `fog`, `bridges`, `glsl`,
+  `props` and `tex`): the map grid becomes a
   heightfield (3 samples per tile): each terrain type has a base height
   (rock +0.95, water and lava −0.55, fords −0.2) blended over about a tile,
   plus terrain-weighted fractal noise (craggy rock, lumpy rough ground). The

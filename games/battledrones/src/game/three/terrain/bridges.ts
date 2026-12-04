@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { Terrain, type World } from "../../sim/types";
-import { ModelBuilder, type Vec3 } from "./builder";
-import { hash } from "./terrain-props";
+import { Terrain, type World } from "../../../sim/types";
+import { ModelBuilder, type Vec3 } from "../builder";
+import { hash } from "./props";
 
 /**
  * Bridges. Each connected run of bridge tiles becomes one bridge laid along

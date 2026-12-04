@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMapWorld } from "../src/sim/maps";
 import { Terrain } from "../src/sim/types";
-import { bridgeRuns } from "../src/game/three/terrain-bridges";
+import { bridgeRuns } from "../src/game/three/terrain/bridges";
 
 /** Every bridge run on a map, with how much of it its straight deck (if slanted) covers. */
 function runsOf(id: string) {
