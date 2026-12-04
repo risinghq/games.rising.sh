@@ -4,7 +4,7 @@
  * who has joined, the opener picks, Start), and a friend's join screen for
  * an invite link (`#ffa=<code>-<seat>`): their name, Join, the lobby as the
  * host shows it, their own opener pick. When the battle starts, each page
- * hands its feed to `start` (main.ts begins the match with it). Loaded with
+ * hands its feed to `start` (menu/launcher.ts begins the match with it). Loaded with
  * the four-player chunk.
  */
 import qrcode from "qrcode-generator";

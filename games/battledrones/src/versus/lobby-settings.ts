@@ -92,7 +92,7 @@ export function savePrefs(p: LobbyPrefs): void {
 
 /**
  * The rematch's storage (SOUND-DUEL.md "Rematch"): sessionStorage REMATCH_KEY
- * = REMATCH_DUEL makes the next boot a duel rematch (main.ts takes it, its
+ * = REMATCH_DUEL makes the next boot a duel rematch (menu/rematch.ts takes it, its
  * literals tied to these by type), and DUEL_KEY holds the rematch, written
  * by records.ts writeRematch and read here with its parseRematch.
  */
@@ -122,7 +122,7 @@ export interface DuelTap {
   online: boolean;
 }
 
-/** For main.ts's Duel tap (`rematch`: the rematch's reconnect tap). */
+/** For menu/duel-entry.ts's Duel tap (`rematch`: the rematch's reconnect tap). */
 export function tapPlan(rematch = false): DuelTap {
   const p = parseDuelParams(location.search);
   const stored = rematch ? readRematch(false) : null;

@@ -798,7 +798,7 @@ limits.
 
 `src/arena` reads the sim and changes nothing in it. In the browser only the
 viewer imports it (`record.ts`), and nothing imports the viewer statically:
-`main.ts` loads it when a replay is chosen (a test checks the imports). Each
+`boot/match.ts` and `menu/menu.ts` load it when a replay is chosen (a test checks the imports). Each
 build carries its sim hash (`__SIM_HASH__`, from `vite.config.ts`) and, a
 version tag's build, its tag (`__VERSION_TAG__`); the viewer checks a record
 from other sim code ahead, unless it's pinned to this build's tag.
