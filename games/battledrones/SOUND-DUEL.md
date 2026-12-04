@@ -89,7 +89,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 | `src/link/room-transport.ts` | `RoomLink`: two `ModemCore`s in a `Room`, exposing two `LinkTransport`s |
 | `src/link/worklet.ts` | The AudioWorkletProcessor wrapping `ModemCore` |
 | `src/link/worklet-protocol.ts` | The processor's name and the worklet message types (no worklet code) |
-| `src/link/rig.ts` | Opening, recovering and closing the audio |
+| `src/link/rig/` | Opening, recovering and closing the audio |
 | `src/link/worklet-transport.ts` | `WorkletTransport`: the real `LinkTransport` |
 | `src/versus/codec.ts` | Bit I/O, Exp-Golomb, canonicalize/split, command codec |
 | `src/versus/lockstep.ts` | `Lockstep`: turns, sealing, frames, acks, stalls, hash trail, end protocol |
@@ -973,7 +973,7 @@ export interface LinkTransport {
   loud, peer path quiet), and asserts payloads decode both ways. It should
   also be run once in WebKit or on an iPhone.
 
-### Rig (`src/link/rig.ts`)
+### Rig (`src/link/rig/`)
 
 The rig never imports game code: the lobby turns the guard on and off. It
 reports failures as a `RigError` with a reason (`no-audio`, `no-worklet`,

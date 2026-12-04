@@ -4,7 +4,7 @@
 // setting it sets the tab's override (here sessionStorage), which outlives
 // the page; every AudioContext made logs the override it was made under.
 // A context made under play-and-record can take a 16 kHz rate on an iPhone
-// (src/link/rig.ts "The rate"), so none may be:
+// (src/link/rig/rig.ts "The rate"), so none may be:
 //
 //   1. the menu, its first touch (the game's context), Duel (the rig: its
 //      context, then play-and-record), Host; then the player reloads with the

@@ -203,7 +203,7 @@ function browserEnv(): FeedEnv {
   };
 }
 
-/** What the feed reads of the audio rig (src/link/rig.ts Rig; tests pass a stand-in). */
+/** What the feed reads of the audio rig (src/link/rig/rig.ts Rig; tests pass a stand-in). */
 export type DuelRig = Pick<Rig, "state" | "failures" | "lastError" | "micMode" | "onLost" | "reconnect" | "captureOkMs">;
 
 /** A `lift` this phone sent that hasn't been stepped yet: the Goliath, and the Condors it named. */

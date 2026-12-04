@@ -107,7 +107,7 @@ const where = (from: string, r: Ref) => `${from.slice(3)}:${r.line} ${r.kind ===
 
 describe("the sound duel's import rules", () => {
   it("finds the modules it checks", () => {
-    for (const p of ["../src/main.ts", "../src/versus/lobby.ts", "../src/versus/feed.ts", "../src/link/worklet.ts", "../src/link/rig.ts", "../src/game/GameScene.ts", "../src/arena/record.ts"])
+    for (const p of ["../src/main.ts", "../src/versus/lobby.ts", "../src/versus/feed.ts", "../src/link/worklet.ts", "../src/link/rig/index.ts", "../src/game/GameScene.ts", "../src/arena/record.ts"])
       expect(all, p).toContain(p);
     // (the parser sees through comments: the lobby's header names the import it is reached by)
     expect(refsOf("../src/versus/lobby.ts").some((r) => r.spec === "./versus/lobby")).toBe(false);
@@ -154,7 +154,7 @@ describe("the sound duel's import rules", () => {
   });
 
   it("the rig never imports game code: its value imports stay in src/link and src/sim", () => {
-    const graph = valueGraph("../src/link/rig.ts");
+    const graph = valueGraph("../src/link/rig/index.ts");
     expect(graph.problems).toEqual([]);
     expect([...graph.files].filter((f) => !/^\.\.\/src\/(link|sim)\//.test(f))).toEqual([]);
   });
@@ -231,7 +231,7 @@ describe("the worklet's import graph", () => {
     expect(files).toContain("../src/link/worklet-protocol.ts");
     expect(files.filter((f) => !/^\.\.\/src\/(link|sim)\//.test(f))).toEqual([]);
     expect(files).not.toContain("../src/link/worklet-transport.ts");
-    expect(files).not.toContain("../src/link/rig.ts");
+    expect(files).not.toContain("../src/link/rig/index.ts");
   });
 
   it("uses only the AudioWorklet's globals, declared module-local in worklet.ts", () => {

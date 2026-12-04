@@ -46,7 +46,7 @@ function browserAudioSession(): AudioSessionLike | null {
  * every boot (main.ts). Safari keeps the type a page set across a reload or a
  * navigation in the same tab: WebKit holds it as an override of the whole web
  * process's audio category, and a new document resets only the type it reads
- * back. So after a sound duel's page left play-and-record (src/link/rig.ts),
+ * back. So after a sound duel's page left play-and-record (src/link/rig/rig.ts),
  * the next page reads "auto" while its audio still runs as a call, and its
  * contexts may take the low rate rig.ts "The rate" describes; only a write
  * clears it. Writing "auto" where nothing else was set changes nothing.

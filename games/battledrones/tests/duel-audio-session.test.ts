@@ -3,7 +3,7 @@
 // the web process's audio category override, which a new document doesn't
 // reset, while the new page's navigator.audioSession.type reads "auto". So a
 // duel's page that goes while its rig holds play-and-record hands the next
-// page a voice-chat session (and, by src/link/rig.ts "The rate", contexts
+// page a voice-chat session (and, by src/link/rig/rig.ts "The rate", contexts
 // made under it can take a 16 kHz snapshot). Every way out puts it back
 // (ui/fullscreen.ts's reload, the lobby's pagehide), and so does every boot
 // (main.ts). Tests against a fake tab that keeps the override as WebKit does.
