@@ -1,15 +1,17 @@
-import { escH } from '../../core/shared.js';
 import { $ } from '../../ui/shared.js';
 import { EditorArea, EditorKind, EditorObject } from '../../areas/types.js';
 import { AK } from '../../areas/catalogue/kinds.js';
 import { AREAS } from '../../areas/runtime/area-registry/registry.js';
 import { EDIT } from '../types_state.js';
-import { edIcon } from '../ui_assets.js';
-import { EditorDraft, edNewArea, edObjCopy, edReplaceObj } from '../objects.js';
+import { edNewArea, edObjCopy, edReplaceObj } from '../objects.js';
+import { EditorDraft } from '../tool_looks.js';
+import { edAppendKindHeader } from './kind_header.js';
 import { edAreaInspector } from '../inspector_area.js';
 import { edToolInspector } from '../inspector_views.js';
 import { edAppendObjectNameFields, edAppendObjectPlacementFields, edAppendObjectPropertyFields } from './object_fields.js';
 import { edAppendMultiPointControls, edAppendObjectActions } from './object_actions.js';
+
+import { bindInspectorRender } from './render_slot.js';
 
 export type EditorObjectUpdate = (update: (draft: EditorDraft) => void, delay?: number) => void;
 
@@ -38,6 +40,8 @@ export function edRenderInspector(): void {
   edObjectInspector(box, area, selectedObject);
 }
 
+bindInspectorRender(edRenderInspector);
+
 function edEmptyInspector(box: HTMLElement): void {
   const hasAreas = AREAS.list.length > 0;
   box.innerHTML = hasAreas
@@ -56,13 +60,6 @@ function edObjectInspector(box: HTMLElement, area: EditorArea, object: EditorObj
   if (handle?.err) edAppendObjectBuildError(box, handle.err);
   edAppendObjectFields(box, object, kind, updateObject);
   edAppendObjectActions(box);
-}
-
-export function edAppendKindHeader(box: HTMLElement, kind: EditorKind): void {
-  const header = document.createElement("div");
-  header.className = "ed-ihead";
-  header.innerHTML = `<span class="ed-iicon">${edIcon(kind.icon)}</span><div><div class="ed-ikind">${escH(kind.label)}</div><div class="ed-idesc">${escH(kind.desc)}</div></div>`;
-  box.appendChild(header);
 }
 
 function edAppendObjectBuildError(box: HTMLElement, message: string): void {
