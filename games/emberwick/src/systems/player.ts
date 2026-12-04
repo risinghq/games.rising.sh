@@ -12,7 +12,7 @@ import { INPUT, KEYS, marker } from './input/state.js';
 import { UI } from '../ui/compose.js';
 import { G } from '../state.js';
 import { DLG } from '../dialog/dialogue.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { isMoving } from '../dialog/movers.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
 import { AUDIO } from '../audio/audio.js';

@@ -3,7 +3,7 @@ import { WOOD } from '../../props/context.js';
 import { GeomOpenType, planeHere } from '../building_state.js';
 import { buildWall } from '../walls/wall.js';
 import { railing, stairs } from '../stairs_fixtures.js';
-import { RectPlan, rectStyle } from './plan.js';
+import { RectPlan, rectStyle } from './model.js';
 import { UPPER_SLAB_THICKNESS } from './floors.js';
 
 const PARTITION_THICKNESS = 0.16;

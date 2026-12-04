@@ -8,7 +8,7 @@ import { colBox } from '../../core/physics.js';
 import { GeomColor, MET, WOOD } from '../../props/context.js';
 import { flowerBox } from '../../props/lights_plants.js';
 import { DOORS, GeomOpening, withLocal } from '../building_state.js';
-import { WallPlan, addWallPiece } from './wall.js';
+import { WallPlan, addWallPiece } from './wall_plan.js';
 
 const OPENING_FRAME_WIDTH = 0.09;
 

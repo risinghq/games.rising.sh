@@ -3,7 +3,7 @@ import { B } from '../../core/geometry/builder.js';
 import { box } from '../../core/geometry/primitives.js';
 import { GeomWallSide, planeHere } from '../building_state.js';
 import { buildWall } from '../walls/wall.js';
-import { RectPlan, WALL_SIDES, rectStyle } from './plan.js';
+import { RectPlan, WALL_SIDES, rectStyle } from './model.js';
 
 const TIMBER_POST = { inset: 0.08, width: 0.18, depth: 0.07, outset: 0.03 };
 const WALL_GHOST_FADE = 0.12;

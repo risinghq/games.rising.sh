@@ -6,7 +6,7 @@ import { castSpellKey, clickAt } from './actions.js';
 import { UI } from '../../ui/compose.js';
 import { G } from '../../state.js';
 import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/cutscene.js';
+import { SCENE } from '../../dialog/scene.js';
 import { EDITOR } from '../../editor/api.js';
 
 const WHEEL_ZOOM_OUT = 1.1;

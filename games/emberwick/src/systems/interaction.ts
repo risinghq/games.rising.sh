@@ -12,7 +12,7 @@ import { UI } from '../ui/compose.js';
 import { G } from '../state.js';
 import { DLG, dlgAdvance } from '../dialog/dialogue.js';
 import { startTalk } from '../dialog/conversation.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { MAGIC } from '../magic/magic-types-config.js';
 import { kindleAction } from '../magic/kindling.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';

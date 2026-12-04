@@ -7,7 +7,7 @@ import { PS, _pc } from '../systems/particles.js';
 import { UI } from '../ui/compose.js';
 import { HOOK } from '../state.js';
 import { DLG } from '../dialog/dialogue.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { setFireLit } from '../magic/fires.js';
 import { RulesEnemy } from './enemy-core/types.js';
 import { COMBAT } from './enemy-core/state_stats.js';

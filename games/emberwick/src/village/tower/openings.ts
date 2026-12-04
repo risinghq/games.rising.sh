@@ -6,7 +6,7 @@ import { cyl, sph, torus } from '../../core/geometry/primitives.js';
 import { MET, SPARKLES, light } from '../../props/context.js';
 import { Building, GeomOpening } from '../../build/building_state.js';
 import { dr, wn } from '../state.js';
-import { TOWER_ROOF_HEIGHT, TOWER_TRIM_COLOR, TOWER_WALL_TOP } from './tower.js';
+import { TOWER_ROOF_HEIGHT, TOWER_TRIM_COLOR, TOWER_WALL_TOP } from './dimensions.js';
 
 export function towerOpenings(): Record<number, [number, GeomOpening][]> {
   const window = (o = {}) => wn(0, { w: 0.7, h: 1.4, b: 1.0, frame: TOWER_TRIM_COLOR, ...o });

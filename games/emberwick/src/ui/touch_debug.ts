@@ -8,7 +8,7 @@ import { $ } from './shared.js';
 import { UI } from './compose.js';
 import { DLG } from '../dialog/dialogue.js';
 import { startTalk } from '../dialog/conversation.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 
 export const ui080touchdebug = {
   // ---- touch, debug ------------------------------------------------------------------------------------------

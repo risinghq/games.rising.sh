@@ -36,7 +36,7 @@ import { UI } from '../ui/compose.js';
 import { CLOCK, G, flag, giveSpark, learn, q, qSet, setFlag } from '../state.js';
 import { DLG, dlgAdvance, pickChoice } from '../dialog/dialogue.js';
 import { startTalk } from '../dialog/conversation.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { BREAKABLES, MAGIC, REVEALS } from '../magic/magic-types-config.js';
 import { fireById, setFireLit } from '../magic/fires.js';
 import { drawFlame, kindleFire } from '../magic/kindling.js';

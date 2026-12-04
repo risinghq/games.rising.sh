@@ -6,7 +6,7 @@ import { addCarve } from '../../core/terrain/carves.js';
 import { GeomColor, GeomVec2, WOOD } from '../../props/context.js';
 import { GeomCellar, GeomRectSpec } from '../building_state.js';
 import { railing } from '../stairs_fixtures.js';
-import { DEFAULT_FOUNDATION_DEPTH, FOUNDATION_STONE, RectPlan, WALL_SIDES } from './plan.js';
+import { DEFAULT_FOUNDATION_DEPTH, FOUNDATION_STONE, RectPlan, WALL_SIDES } from './model.js';
 
 const FLOOR_BOARD_THICKNESS = 0.06;
 const FOUNDATION_RING_OVERHANG = 0.06;

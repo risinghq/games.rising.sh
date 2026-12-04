@@ -1,23 +1,11 @@
-import { CHARS } from '../chars/models/parts.js';
 import { CAM } from '../systems/camera.js';
-import { INPUT } from '../systems/input/state.js';
-import { PV } from '../systems/player.js';
 import { UI } from '../ui/compose.js';
 import { RulesConversation, RulesDialogueActor } from './types.js';
 import { DLG, dlgAdvance, say } from './dialogue.js';
-import { SCENE } from './cutscene.js';
+import { SCENE } from './scene.js';
+import { quietTalkers, stopPlayerMovement } from './stage.js';
 import { StoryCharacter } from '../story/types-and-helpers.js';
 import { TALK } from '../story/conversation-registry.js';
-
-export function stopPlayerMovement(): void {
-  INPUT.target = null;
-  INPUT.goal = null;
-  PV.vx = PV.vz = 0;
-}
-
-export function quietTalkers(): void {
-  for (const ch of CHARS) if (ch.talking && !ch.fixedTalk) ch.talking = false;
-}
 
 export async function converse(c: RulesDialogueActor | null, fn: RulesConversation): Promise<boolean> {
   if (DLG.active || !fn) return false;

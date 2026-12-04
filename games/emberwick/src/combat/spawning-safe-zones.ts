@@ -7,7 +7,7 @@ import { player } from '../chars/population/placement.js';
 import { PS, _pc } from '../systems/particles.js';
 import { CUT } from '../systems/cutaway.js';
 import { DLG } from '../dialog/dialogue.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { RulesSafeCircle } from './enemy-core/types.js';
 import { COMBAT } from './enemy-core/state_stats.js';
 import { spawnEnemy } from './enemy-core/enemy_lifecycle.js';

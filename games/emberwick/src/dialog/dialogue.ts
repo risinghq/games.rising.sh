@@ -3,7 +3,7 @@ import { PARTY } from '../chars/population/placement.js';
 import { CAM } from '../systems/camera.js';
 import { UI } from '../ui/compose.js';
 import { RulesDialogChoice, RulesDialogChoiceInput, RulesDialogState, RulesDialogueActor, RulesDialogueSpeaker, RulesSpeaker } from './types.js';
-import { SCENE } from './cutscene.js';
+import { SCENE } from './scene.js';
 import { camKeep } from './camera.js';
 import { AUDIO } from '../audio/audio.js';
 
