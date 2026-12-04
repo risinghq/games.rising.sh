@@ -1,37 +1,16 @@
 import Phaser from "phaser";
-import { HEIGHT, LANES, SURFACE_OFFSET, WIDTH } from "./run";
-
-export { HEIGHT, WIDTH };
-// Ducks hang from this point at the water line; the rest sits below the strip.
-export const DUCK_ORIGIN_Y = 0.9;
-export const FONT = '"Kenney Future", "Trebuchet MS", sans-serif';
-
-// Draw order from the back of the booth to the player. Lane k's layers sit at
-// laneDepth(k) + offset: its ducks' shadows on the strip behind, the ducks, then
-// the strip, whose texture carries its own shadow onto those ducks.
-export const DEPTH = {
-  backdrop: 0,
-  clouds: 1,
-  counter: 20,
-  curtains: 21,
-  bulbs: 22,
-  paint: 40,
-  tray: 48,
-  hud: 50,
-  crosshair: 60,
-  float: 65,
-  banner: 70,
-  panel: 90,
-  panelContent: 95,
-  button: 100,
-} as const;
-export const LANE = { duckShadow: 0, duck: 1, sign: 1.2, strip: 2 } as const;
-const laneDepth = (k: number) => 10 + 3 * k;
-
-// One warm lamp hangs above the counter, in front and to the left, so every
-// cut-out casts its shadow down and to the right onto whatever stands behind it.
-export const SHADOW = { color: 0x0b0d24, alpha: 0.45, dx: 9, dy: 7 } as const;
-const SHADOW_CSS = `rgba(11,13,36,${SHADOW.alpha})`;
+import { LANES, SURFACE_OFFSET, HEIGHT, WIDTH } from "../run";
+import {
+  cutOut,
+  framed,
+  newCanvas,
+  sideFalloff,
+  texture,
+  topLit,
+  withShadow,
+  type Grade,
+} from "./compositing";
+import { DEPTH, LANE, laneDepth } from "./layout";
 
 export interface Lane {
   // Water line the duck sits in; anything below it is hidden by the strip.
@@ -45,14 +24,6 @@ export interface Lane {
 export interface Stage {
   lanes: Lane[];
   update(dt: number): void;
-}
-
-// A colour grade: keep `sat` of the saturation, then multiply by the light that
-// reaches the layer. Far layers are greyer, darker and bluer, so the paint
-// colours of the ducks stay the brightest thing on screen.
-interface Grade {
-  sat: number;
-  light: [number, number, number];
 }
 
 const GRADES = {
@@ -81,126 +52,6 @@ const TREES: [string, number, number][] = [
   ["tree_pine.png", 620, 0.7],
 ];
 
-// Every layer is composited once into a canvas texture: grade, shading and
-// shadow included. Play then draws a handful of large images instead of
-// stacking overlays, which keeps fill rate low on weak school GPUs.
-
-function newCanvas(
-  w: number,
-  h: number,
-): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  return [canvas, canvas.getContext("2d", { willReadFrequently: true })!];
-}
-
-function grade(ctx: CanvasRenderingContext2D, g: Grade): void {
-  const { width, height } = ctx.canvas;
-  const img = ctx.getImageData(0, 0, width, height);
-  const d = img.data;
-  const [lr, lg, lb] = g.light;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] === 0) continue;
-    const r = d[i]!;
-    const gr = d[i + 1]!;
-    const b = d[i + 2]!;
-    const l = 0.3 * r + 0.59 * gr + 0.11 * b;
-    d[i] = (l + (r - l) * g.sat) * lr;
-    d[i + 1] = (l + (gr - l) * g.sat) * lg;
-    d[i + 2] = (l + (b - l) * g.sat) * lb;
-  }
-  ctx.putImageData(img, 0, 0);
-}
-
-// An atlas frame, tiled to `w` by `h` when given, then graded. Tiling into a
-// canvas avoids the seam a TileSprite over an atlas frame shows at each repeat.
-function framed(
-  scene: Phaser.Scene,
-  frameName: string,
-  g: Grade,
-  w?: number,
-  h?: number,
-) {
-  const frame = scene.textures.getFrame("stall", frameName);
-  const [canvas, ctx] = newCanvas(w ?? frame.cutWidth, h ?? frame.cutHeight);
-  const image = frame.source.image as CanvasImageSource;
-  for (let y = 0; y < canvas.height; y += frame.cutHeight) {
-    for (let x = 0; x < canvas.width; x += frame.cutWidth) {
-      ctx.drawImage(
-        image,
-        frame.cutX,
-        frame.cutY,
-        frame.cutWidth,
-        frame.cutHeight,
-        x,
-        y,
-        frame.cutWidth,
-        frame.cutHeight,
-      );
-    }
-  }
-  grade(ctx, g);
-  return canvas;
-}
-
-// Darkens the drawn pixels from `top` to `bottom` alpha: the lamp is above, so
-// each layer is brighter at its top edge.
-function topLit(
-  ctx: CanvasRenderingContext2D,
-  top: number,
-  bottom: number,
-): void {
-  const { width, height } = ctx.canvas;
-  const gradient = ctx.createLinearGradient(0, 0, 0, height);
-  gradient.addColorStop(0, `rgba(8,8,24,${top})`);
-  gradient.addColorStop(1, `rgba(8,8,24,${bottom})`);
-  ctx.save();
-  ctx.globalCompositeOperation = "source-atop";
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
-  ctx.restore();
-}
-
-// Darkens the drawn pixels towards the screen's side edges, where the lamp
-// reaches least. `left` is the screen x of the canvas's left edge.
-function sideFalloff(ctx: CanvasRenderingContext2D, left: number): void {
-  const { width, height } = ctx.canvas;
-  const gradient = ctx.createLinearGradient(-left, 0, WIDTH - left, 0);
-  gradient.addColorStop(0, "rgba(8,8,24,0.55)");
-  gradient.addColorStop(0.25, "rgba(8,8,24,0)");
-  gradient.addColorStop(0.75, "rgba(8,8,24,0)");
-  gradient.addColorStop(1, "rgba(8,8,24,0.55)");
-  ctx.save();
-  ctx.globalCompositeOperation = "source-atop";
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
-  ctx.restore();
-}
-
-// Draws a cut-out with its flat shadow, offset away from the lamp by `reach`.
-function withShadow(
-  ctx: CanvasRenderingContext2D,
-  reach: number,
-  draw: () => void,
-): void {
-  ctx.save();
-  ctx.shadowColor = SHADOW_CSS;
-  ctx.shadowOffsetX = SHADOW.dx * reach;
-  ctx.shadowOffsetY = SHADOW.dy * reach;
-  draw();
-  ctx.restore();
-}
-
-function texture(
-  scene: Phaser.Scene,
-  key: string,
-  build: () => HTMLCanvasElement,
-): string {
-  if (!scene.textures.exists(key)) scene.textures.addCanvas(key, build());
-  return key;
-}
-
 // The back wall: striped backdrop, the lamp's pool of light, painted trees and
 // their shadows, darkening towards the edges. Static, so it is one image.
 function backdrop(scene: Phaser.Scene): HTMLCanvasElement {
@@ -228,23 +79,6 @@ function backdrop(scene: Phaser.Scene): HTMLCanvasElement {
   }
   sideFalloff(ctx, 0);
   return canvas;
-}
-
-// A cut-out frame with room for its shadow baked in.
-function cutOut(
-  scene: Phaser.Scene,
-  frameName: string,
-  g: Grade,
-  reach: number,
-  w?: number,
-) {
-  const art = framed(scene, frameName, g, w);
-  const [canvas, ctx] = newCanvas(
-    art.width + SHADOW.dx * reach,
-    art.height + SHADOW.dy * reach,
-  );
-  withShadow(ctx, reach, () => ctx.drawImage(art, 0, 0));
-  return { canvas, ctx };
 }
 
 // The fairground booth at dusk: backdrop, painted clouds and trees, three lanes,
@@ -413,26 +247,4 @@ function stringOfBulbs(scene: Phaser.Scene): Phaser.GameObjects.Image[] {
       .setDepth(DEPTH.bulbs);
   }
   return glows;
-}
-
-// A flat dark copy of a moving cut-out, offset away from the lamp.
-export function castShadow(
-  scene: Phaser.Scene,
-  source: Phaser.GameObjects.Image,
-  depth: number,
-): Phaser.GameObjects.Image {
-  return scene.add
-    .image(
-      source.x + SHADOW.dx,
-      source.y + SHADOW.dy,
-      source.texture.key,
-      source.frame.name,
-    )
-    .setOrigin(source.originX, source.originY)
-    .setScale(source.scaleX, source.scaleY)
-    .setFlip(source.flipX, source.flipY)
-    .setTint(SHADOW.color)
-    .setTintMode(Phaser.TintModes.FILL)
-    .setAlpha(SHADOW.alpha)
-    .setDepth(depth);
 }
