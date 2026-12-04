@@ -13,7 +13,7 @@
 import { chromium } from "playwright-core";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 
-// (src/game/assets.ts UNIT_KINDS and BUILDING_KINDS, then the two map objectives)
+// (src/game/assets.ts PORTRAIT_UNITS and PORTRAIT_BUILDINGS, then the two map objectives)
 const UNITS = [
   "harvester", "scout", "stinger", "flak-crawler", "mortar", "mastodon", "lancer",
   "wasp", "raptor", "hornet", "mender", "trooper", "rocket-squad", "sniper", "condor", "goliath"

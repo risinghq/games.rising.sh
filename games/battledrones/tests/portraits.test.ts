@@ -3,7 +3,7 @@
  * and building, all made by tools/model-portraits.mjs --all.
  */
 import { describe, expect, it } from "vitest";
-import { BUILDING_KINDS, UNIT_KINDS } from "../src/game/assets";
+import { PORTRAIT_BUILDINGS, PORTRAIT_UNITS } from "../src/game/assets";
 
 const OBJECTIVES = ["uplink", "supply-crate"];
 const blue = Object.keys(import.meta.glob("../public/assets/icons/*.webp")).map((p) => p.slice(p.lastIndexOf("/") + 1, -5));
@@ -36,18 +36,18 @@ function scriptList(name: string): string[] {
 
 describe("HUD portraits", () => {
   it("are shot for every kind: the script's lists are the game's", () => {
-    expect(scriptList("UNITS")).toEqual(UNIT_KINDS);
-    expect(scriptList("BUILDINGS")).toEqual(BUILDING_KINDS);
+    expect(scriptList("UNITS")).toEqual(PORTRAIT_UNITS);
+    expect(scriptList("BUILDINGS")).toEqual(PORTRAIT_BUILDINGS);
     expect(scriptList("OBJECTIVES")).toEqual(OBJECTIVES);
   });
 
   it("exist for every unit, building and objective, 256 px square", () => {
-    expect(blue.sort()).toEqual([...UNIT_KINDS, ...BUILDING_KINDS, ...OBJECTIVES].sort());
+    expect(blue.sort()).toEqual([...PORTRAIT_UNITS, ...PORTRAIT_BUILDINGS, ...OBJECTIVES].sort());
     for (const k of blue) expect(webpSize(`public/assets/icons/${k}.webp`), k).toEqual([256, 256]);
   });
 
   it("exist in red for every unit and building (the objectives belong to no side)", () => {
-    expect(red.sort()).toEqual([...UNIT_KINDS, ...BUILDING_KINDS].sort());
+    expect(red.sort()).toEqual([...PORTRAIT_UNITS, ...PORTRAIT_BUILDINGS].sort());
     for (const k of red) expect(webpSize(`public/assets/icons/red/${k}.webp`), k).toEqual([256, 256]);
   });
 });

@@ -12,11 +12,11 @@ export { mapAssetBase } from "./map-art";
 export const TERRAIN_PX = 48;
 export const TERRAIN_CHUNK = 1024;
 
-export const UNIT_KINDS: UnitKind[] = [
+export const PORTRAIT_UNITS: UnitKind[] = [
   "harvester", "scout", "stinger", "flak-crawler", "mortar", "mastodon", "lancer",
   "wasp", "raptor", "hornet", "mender", "trooper", "rocket-squad", "sniper", "condor", "goliath"
 ];
-export const BUILDING_KINDS: BuildingKind[] = [
+export const PORTRAIT_BUILDINGS: BuildingKind[] = [
   "hq", "fab-plant", "airpad", "tech-lab", "depot", "turret", "sam-site", "radar", "assembly-bay", "gantry"
 ];
 
