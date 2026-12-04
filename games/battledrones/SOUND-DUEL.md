@@ -94,7 +94,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 | `src/versus/codec.ts` | Bit I/O, Exp-Golomb, canonicalize/split, command codec |
 | `src/versus/lockstep/` | `Lockstep`: turns, sealing, frames, acks, stalls. Beside it: `wire.ts` (frame codec), `order-queue.ts`, `order-stats.ts`, `trail.ts` (hash trail), `outcome.ts` (end protocol), `pacing.ts` (slack gate, speed trim) |
 | `src/versus/pairing/` | `Pairing`: the lobby protocol (frame, rules, state machine) |
-| `src/versus/session.ts` | Glue: transport + pairing, then lockstep, driven by a clock |
+| `src/versus/session/` | Glue: transport + pairing, then lockstep, driven by a clock; the transmit mode rule and the friend's early frames |
 | `src/versus/feed.ts` | `VersusFeed implements MatchFeed` |
 | `src/versus/lobby.ts` | The lobby sheet; exports `openRig`, `showLobby`, `reconnect` |
 | `src/versus/hud.ts` | In-match overlays |
@@ -541,7 +541,7 @@ The longest frame is 157 bits, which fits a packet. (`hold` is 7 bits: with
   hear nothing. After 8 s with nothing heard, the lobby says "Nothing heard
   yet. One phone taps Host, the other Join" and offers a one-tap switch.
 
-## Session (`src/versus/session.ts`)
+## Session (`src/versus/session/`)
 
 The glue between one `LinkTransport` and the two protocols that take turns on
 it: the Pairing until the match starts, then the Lockstep. Engine-free; it
