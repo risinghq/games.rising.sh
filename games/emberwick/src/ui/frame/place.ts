@@ -6,7 +6,7 @@ import { CUT } from '../../systems/cutaway.js';
 import { CAM } from '../../systems/camera.js';
 import { $, REGION_NAMES, regionAt } from '../shared.js';
 import { UI } from '../compose.js';
-import { SCENE } from '../../dialog/cutscene.js';
+import { SCENE } from '../../dialog/scene.js';
 import { AREAS } from '../../areas/runtime/area-registry/registry.js';
 import { EDITOR } from '../../editor/api.js';
 

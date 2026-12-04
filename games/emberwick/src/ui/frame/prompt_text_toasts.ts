@@ -4,7 +4,7 @@ import { INTERACT } from '../../systems/interaction.js';
 import { $ } from '../shared.js';
 import { UI } from '../compose.js';
 import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/cutscene.js';
+import { SCENE } from '../../dialog/scene.js';
 import { COMBAT } from '../../combat/enemy-core/state_stats.js';
 
 const FRAME_TYPEWRITER_CHARS_PER_SECOND = 72,

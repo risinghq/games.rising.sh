@@ -8,7 +8,7 @@ import { PS, _pc } from '../systems/particles.js';
 import { UI } from '../ui/compose.js';
 import { G, HOOK, flag } from '../state.js';
 import { DLG } from '../dialog/dialogue.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { BREAKABLES, MAGIC, RulesWisp, SPELLS } from './magic-types-config.js';
 import { setFireLit } from './fires.js';
 import { _lp } from './lantern.js';

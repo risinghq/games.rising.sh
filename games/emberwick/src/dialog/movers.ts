@@ -6,7 +6,7 @@ import { Character } from '../chars/character.js';
 import { PARTY, player } from '../chars/population/placement.js';
 import { trailPush } from '../systems/player.js';
 import { RulesDialogueActor, RulesMover } from './types.js';
-import { SCENE } from './cutscene.js';
+import { SCENE } from './scene.js';
 
 const MOVER_DEFAULT_SPEED = 1.6;
 const MOVER_TIMEOUT_FACTOR = 1.8;

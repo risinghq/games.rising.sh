@@ -8,7 +8,7 @@ import { $ } from '../shared.js';
 import { _pv2 } from '../support.js';
 import { UI } from '../compose.js';
 import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/cutscene.js';
+import { SCENE } from '../../dialog/scene.js';
 
 const FRAME_POINTER_RADIUS_PX = 46,
   FRAME_POINTER_MIN_DISTANCE = 9,

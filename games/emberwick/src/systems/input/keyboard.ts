@@ -5,7 +5,7 @@ import { interact } from '../interaction.js';
 import { $ } from '../../ui/shared.js';
 import { UI } from '../../ui/compose.js';
 import { DLG, dlgAdvance, pickChoice } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/cutscene.js';
+import { SCENE } from '../../dialog/scene.js';
 import { EDITOR } from '../../editor/api.js';
 
 const ARROW_AND_SPACE_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];

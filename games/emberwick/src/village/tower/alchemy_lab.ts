@@ -10,7 +10,7 @@ import { lanternHang } from '../../props/lights_plants.js';
 import { cauldron } from '../../props/specialty_fixtures.js';
 import { Building } from '../../build/building_state.js';
 import { hangingHerbs } from '../room_props.js';
-import { TOWER_FLOOR, towerWallPos } from './tower.js';
+import { TOWER_FLOOR, towerWallPos } from './dimensions.js';
 
 export function furnishAlchemyLab(b: Building) {
   cauldron(0.35, -0.45, { c: 0x5ae07a, kf: "cauldron", label: "the fire under the cauldron" });

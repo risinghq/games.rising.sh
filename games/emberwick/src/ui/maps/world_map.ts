@@ -8,7 +8,7 @@ import { MAP_COLD_FIRE_BIG, MAP_FOLK_DOT, MAP_LIT_FIRE, MAP_PLAYER_OUTLINE, mapP
 import { UI } from '../compose.js';
 import { G } from '../../state.js';
 import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/cutscene.js';
+import { SCENE } from '../../dialog/scene.js';
 import { COMBAT } from '../../combat/enemy-core/state_stats.js';
 import { fastTravel } from '../../scenes/lifecycle.js';
 import { EDITOR } from '../../editor/api.js';

@@ -9,7 +9,7 @@ import { rug } from '../../props/interior_fixtures.js';
 import { lanternHang } from '../../props/lights_plants.js';
 import { globe } from '../../props/specialty_fixtures.js';
 import { Building } from '../../build/building_state.js';
-import { TOWER_FLOOR, towerWallPos } from './tower.js';
+import { TOWER_FLOOR, towerWallPos } from './dimensions.js';
 
 export function furnishLibrary(b: Building) {
   for (const k of [0, 3, 4, 5]) {

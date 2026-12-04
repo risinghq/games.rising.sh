@@ -14,7 +14,7 @@ import { fixPartyY } from '../ui/support.js';
 import { UI } from '../ui/compose.js';
 import { G } from '../state.js';
 import { DLG } from '../dialog/dialogue.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
 import { killEnemy } from '../combat/enemy-core/enemy_lifecycle.js';
 import { AREAS } from '../areas/runtime/area-registry/registry.js';

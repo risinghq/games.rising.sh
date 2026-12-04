@@ -9,7 +9,7 @@ import { PARTY, player } from '../chars/population/placement.js';
 import { CUT } from './cutaway.js';
 import { TRAIL, trailAt } from './player.js';
 import { UI } from '../ui/compose.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { isMoving } from '../dialog/movers.js';
 
 export function updateNPCs(dt: number, t: number) {

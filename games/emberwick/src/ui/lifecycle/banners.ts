@@ -8,7 +8,7 @@ import { $, curly } from '../shared.js';
 import { BANTER } from '../support.js';
 import { UI } from '../compose.js';
 import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/cutscene.js';
+import { SCENE } from '../../dialog/scene.js';
 
 const BANNER_SECONDS = 3.6;
 const QUICK_BANNER_SECONDS = 2.2;

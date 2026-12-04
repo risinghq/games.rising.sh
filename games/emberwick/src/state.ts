@@ -8,7 +8,7 @@ import { TIME } from './systems/lighting/time_keys.js';
 import { CUT } from './systems/cutaway.js';
 import { CAM } from './systems/camera.js';
 import { UI } from './ui/compose.js';
-import { SCENE } from './dialog/cutscene.js';
+import { SCENE } from './dialog/scene.js';
 import { QUESTS } from './story/quests/catalogue.js';
 
 export interface RulesSavePosition { x: number; y: number; z: number; face: number; }

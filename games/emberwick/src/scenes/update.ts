@@ -5,7 +5,7 @@ import { player } from '../chars/population/placement.js';
 import { UI } from '../ui/compose.js';
 import { G, q, qSet, saveGame } from '../state.js';
 import { DLG } from '../dialog/dialogue.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
 import { killEnemy, spawnEnemy } from '../combat/enemy-core/enemy_lifecycle.js';
 import { BR, EL, N, StoryCharacter, fireLit } from '../story/types-and-helpers.js';

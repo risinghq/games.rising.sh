@@ -2,7 +2,7 @@ import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
 import { box } from '../../core/geometry/primitives.js';
 import { GeomColor } from '../../props/context.js';
 import { GeomWallStyle } from '../building_state.js';
-import { WallPlan, wallRunsBetweenDoors } from './wall.js';
+import { WallPlan, wallRunsBetweenDoors } from './wall_plan.js';
 
 const TIMBER_FACE_OFFSET = 0.025;
 

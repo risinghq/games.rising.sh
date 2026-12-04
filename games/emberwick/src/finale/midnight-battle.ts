@@ -4,7 +4,7 @@
 import { TAU, clamp, lerp, rnd } from '../core/shared.js';
 import { player } from '../chars/population/placement.js';
 import { TIME } from '../systems/lighting/time_keys.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
 import { spawnEnemy } from '../combat/enemy-core/enemy_lifecycle.js';
 import { shadowSlam } from '../combat/companion-combat.js';

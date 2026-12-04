@@ -1,6 +1,6 @@
 import { UI } from '../ui/compose.js';
 import { G, saveGame } from '../state.js';
-import { SCENE } from '../dialog/cutscene.js';
+import { SCENE } from '../dialog/scene.js';
 import { boot } from './boot.js';
 import { frame } from './loop.js';
 

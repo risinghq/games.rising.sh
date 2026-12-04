@@ -1,5 +1,13 @@
 // ---- Orrin's Tower: three floors of wizard's rooms under a slate cone ----
 import { PI } from '../../core/shared.js';
+import {
+  TOWER_FLOOR,
+  TOWER_RADIUS,
+  TOWER_ROOF_HEIGHT,
+  TOWER_TRIM_COLOR,
+  TOWER_WALL_THICKNESS,
+  TOWER_WALL_TOP,
+} from './dimensions.js';
 import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
 import { Building } from '../../build/building_state.js';
 import { buildOct } from '../../build/octagonal.js';
@@ -11,16 +19,9 @@ import { furnishObservatory } from './observatory.js';
 import { dressTowerGrounds } from './grounds.js';
 
 
-const TOWER_RADIUS = 4.6;
-const TOWER_WALL_THICKNESS = 0.38;
-export const TOWER_WALL_TOP = 10.4;
-export const TOWER_ROOF_HEIGHT = 7.6;
 const TOWER_ROOF_OVERHANG = 0.6;
 const TOWER_STONE_COLOR = 0x8e95a2;
-export const TOWER_TRIM_COLOR = 0x3a3040;
 const TOWER_ARCANE_COLOR = 0x4b4a78;
-
-export const TOWER_FLOOR = { alchemyLab: 0, library: 1, observatory: 2 } as const;
 
 export function buildTower() {
   V.tower = buildOct({
@@ -96,11 +97,4 @@ function furnishTowerFloor(b: Building, floor: number) {
   if (floor === TOWER_FLOOR.alchemyLab) furnishAlchemyLab(b);
   else if (floor === TOWER_FLOOR.library) furnishLibrary(b);
   else furnishObservatory(b);
-}
-
-// A point against the inner face of octagon wall `k`, and the angle that faces the room.
-export function towerWallPos(k: number, inset = 0.25): [number, number, number] {
-  const a = (k * PI) / 4;
-  const d = TOWER_RADIUS * Math.cos(PI / 8) - TOWER_WALL_THICKNESS - inset;
-  return [Math.sin(a) * d, Math.cos(a) * d, a + PI];
 }

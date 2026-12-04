@@ -1,10 +1,8 @@
 import { CAM } from '../systems/camera.js';
 import { UI } from '../ui/compose.js';
-import { RulesSceneState } from './types.js';
 import { DLG } from './dialogue.js';
-import { quietTalkers, stopPlayerMovement } from './conversation.js';
-
-export const SCENE: RulesSceneState = { active: false, name: "", movers: [], skip: false };
+import { SCENE } from './scene.js';
+import { quietTalkers, stopPlayerMovement } from './stage.js';
 
 // A cutscene borrows the dialogue state. A conversation that was already open is left open when it ends.
 export async function cutscene(
