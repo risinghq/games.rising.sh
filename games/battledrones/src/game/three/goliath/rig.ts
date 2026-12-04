@@ -87,11 +87,6 @@ export class GoliathRig {
     return this.point(gun, MUZZLE[kind], out);
   }
 
-  /** Where a lift cable hooks on: the top of a pauldron (0 left, 1 right), world, into `out`. */
-  hookPoint(side: number, out: THREE.Vector3): THREE.Vector3 {
-    return this.point(side ? "shoulderR" : "shoulderL", [side ? 0.1 : -0.1, 0.26, 0], out);
-  }
-
   /** Pose every joint for this frame. */
   update(p: GoliathPose): void {
     const sec = p.dt / 1000;

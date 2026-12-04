@@ -5,11 +5,11 @@ import { CoreWalkSurface } from '../core/physics.js';
 import { groundAt } from '../core/terrain/ground.js';
 import { Building } from '../build/building_state.js';
 import { scene } from '../world/scene.js';
-import { ActorCircle, ActorHome, ActorNpcSpec, ActorRig, ActorSpawn } from './types.js';
+import { ActorCircle, ActorEntity, ActorHome, ActorNpcSpec, ActorRig, ActorSpawn } from './types.js';
 import { CHARS, PART_MAT, charMatFree, setPART_MAT } from './models/parts.js';
 import { makeHumanoid } from './models/humanoid.js';
 
-export class Character {
+export class Character implements ActorEntity {
   id: string; name: string; title: string; ug: boolean;
   rig: ActorRig; root: THREE.Group;
   x: number; z: number; y: number; vy = 0;
@@ -22,7 +22,7 @@ export class Character {
   home: ActorHome; circle: ActorCircle | null; yaw0: number; lookYaw = 0; talking = false;
   seed: number; smoothY: number;
   castT = 0; swingT = 0; flinch = 0;
-  atkT?: number; boltT?: number; tD = 0; vx = 0; vz = 0; stuck = 0; stepD?: number;
+  atkT?: number; boltT?: number; tD = 0; vx = 0; vz = 0; stuck = 0;
   follow?: number; followD?: number; carryItem?: unknown; floorSurf?: CoreWalkSurface | null;
   fixed?: boolean; fixedTalk?: boolean; away?: boolean; gone?: boolean; ghost?: boolean;
   echo?: boolean; down?: boolean; hidden?: boolean; spawn?: ActorSpawn | null; verb?: string;

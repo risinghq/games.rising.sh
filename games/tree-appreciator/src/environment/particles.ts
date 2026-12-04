@@ -219,10 +219,6 @@ export class AmbientParticles {
     if (this.shown === kind) this.show(kind);
   }
 
-  isShowing(kind: AmbientKind): boolean {
-    return this.shown === kind;
-  }
-
   setPointScale(scale: number): void {
     this.u.uScale.value = scale;
   }

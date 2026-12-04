@@ -181,11 +181,6 @@ export class RelaySocket {
     return this.stateNow;
   }
 
-  /** Milliseconds since the last message arrived (Infinity: none on this connection yet). */
-  sinceIn(): number {
-    return this.lastInAt === null ? Infinity : this.clock() - this.lastInAt;
-  }
-
   /** One message. Lost while there is no open socket, as a packet on the air would be. */
   send(data: string): void {
     const ws = this.ws;

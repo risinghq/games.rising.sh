@@ -202,10 +202,6 @@ export class ScreenLayer {
     }
   }
 
-  clearLabels(): void {
-    this.labels.clear();
-  }
-
   destroy(): void {
     this.labels.clear();
     this.canvas.remove();

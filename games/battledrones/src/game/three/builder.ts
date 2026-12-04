@@ -247,19 +247,6 @@ export class ModelBuilder {
     return this.add(loft(SQUARE, rings, shades), at, hex, o);
   }
 
-  /** A box whose top face is narrower (a sloped-armour slab). */
-  slab(w: number, h: number, d: number, at: Vec3, hex: number, inset = 0.2, o?: PartOpts): this {
-    const g = new THREE.BoxGeometry(w, h, d);
-    const p = g.attributes.position!;
-    for (let i = 0; i < p.count; i++)
-      if (p.getY(i) > 0) {
-        p.setX(i, p.getX(i) * (1 - inset));
-        p.setZ(i, p.getZ(i) * (1 - inset * 0.6));
-      }
-    g.computeVertexNormals();
-    return this.add(g, at, hex, o);
-  }
-
   cyl(rTop: number, rBot: number, h: number, seg: number, at: Vec3, hex: number, o?: PartOpts): this {
     return this.add(new THREE.CylinderGeometry(rTop, rBot, h, seg), at, hex, o);
   }

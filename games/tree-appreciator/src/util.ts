@@ -56,11 +56,6 @@ export class RNG {
   seed(): number {
     return (this.f() * 4294967296) >>> 0;
   }
-  gauss(): number {
-    let u = 0;
-    while (u === 0) u = this.f();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * this.f());
-  }
   shuffle<T>(arr: T[]): T[] {
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(this.f() * (i + 1));

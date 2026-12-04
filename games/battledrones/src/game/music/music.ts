@@ -90,21 +90,6 @@ export class Music {
     this.sync();
   }
 
-  setEnabled(on: boolean): void {
-    this.enabled = on;
-    this.sync();
-  }
-
-  /** Link mode (sfx.linkMode): bypass the reverb send while a sound duel runs. */
-  setLinkMode(on: boolean): void {
-    if (on === this.dry) return;
-    this.dry = on;
-    const g = this.rig?.g;
-    if (!g) return;
-    if (on) g.reverbSend.disconnect(g.reverb);
-    else g.reverbSend.connect(g.reverb);
-  }
-
   setHidden(hidden: boolean): void {
     this.hidden = hidden;
     if (!this.running || this.manual) return;

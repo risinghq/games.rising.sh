@@ -295,11 +295,6 @@ export class Stage {
     });
   }
 
-  /** Current 3D pixel ratio (adaptive). */
-  get pixelRatio(): number {
-    return this.ratio;
-  }
-
   /** Keep the sun's shadow box over what the camera sees. */
   private fitShadow(): void {
     const v = this.rig.viewRect();

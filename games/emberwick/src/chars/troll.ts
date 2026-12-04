@@ -6,7 +6,7 @@ import { ball, box, cyl, lathe, torus } from '../core/geometry/primitives.js';
 import { addCircW, addColW } from '../core/physics.js';
 import { Building } from '../build/building_state.js';
 import { scene } from '../world/scene.js';
-import { ActorCircle, ActorHome, ActorSpawn } from './types.js';
+import { ActorCircle, ActorEntity, ActorHome, ActorSpawn } from './types.js';
 import { CHARS, PART_MAT, charMatFree, cone, partMesh, setPART_MAT } from './models/parts.js';
 import { player } from './population/placement.js';
 import { PS, _pc } from '../systems/particles.js';
@@ -18,7 +18,7 @@ function limb(a: number[], b: number[], r0: number, r1: number, c: THREE.ColorRe
   cyl(a[0], a[1], a[2], r1, r0, L, seg, c, pat, { rx: e.x, ry: e.y, rz: e.z, smooth: true });
   ball(b[0], b[1], b[2], r1 * 1.02, c, pat, { ws: 10, hs: 7 });
 }
-export class Troll {
+export class Troll implements ActorEntity {
   id!: string; name!: string; title!: string; ug!: boolean; fixed!: boolean; talkable!: boolean;
   talking!: boolean; pose!: string; speed!: number; r!: number; b!: Building | null; f!: number;
   lineIdx!: number; mode!: string; t!: number; seed!: number; face!: number; _ph!: number;

@@ -116,11 +116,6 @@ export class SyncSearch {
     this.candidates.clear();
   }
 
-  /** Where ρ is known up to for this band (decimated, exclusive). */
-  doneUntil(c: CorrBand): number {
-    return c.done;
-  }
-
   /** Ask for the monitor band's ρ over input frames [from, to). */
   wantMonitor(from: number, to: number): void {
     let slot = 0;

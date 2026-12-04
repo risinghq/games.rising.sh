@@ -118,11 +118,6 @@ export class EntityRenderer {
     };
   }
 
-  /** Decide which enemy units are drawn (see the constructor's `unitShown`); null restores the tile check. */
-  setUnitShown(fn: ((u: Unit) => boolean) | null): void {
-    this.unitShown = fn;
-  }
-
   markSold(id: number): void {
     this.sold.add(id);
   }

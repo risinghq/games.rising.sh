@@ -184,10 +184,6 @@ export class Arena {
     return Math.ceil(this.maxTicks / this.roundTicks);
   }
 
-  seatSpec(side: Faction): SeatSpec {
-    return this.seats[side].spec;
-  }
-
   /** Is this agent seat's turn open (it should play this round)? */
   turnOpen(side: Faction): boolean {
     return !this.over && !this.seats[side].ended;

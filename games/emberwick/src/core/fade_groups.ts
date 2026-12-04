@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member
 // ============================================================================
 //  Fade groups: every building is split into groups (walls per side & floor,
 //  interior partitions, slabs, furniture, roof). The cutaway system animates
