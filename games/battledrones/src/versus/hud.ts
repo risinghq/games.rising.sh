@@ -1,7 +1,7 @@
 /**
  * A sound duel's in-match overlays and its report section (SOUND-DUEL.md
  * "Pause, resign, leave, background", "Rig > Lifecycle", "MatchFeed and
- * GameScene"). The feed decides what shows (src/versus/feed.ts); this only
+ * GameScene"). The feed decides what shows (src/versus/feed/); this only
  * draws it, mounted into the HUD root next to the game's own widgets.
  *
  * - One pill for a stall: "Waiting for your friend…", "…to load", "Friend

@@ -95,7 +95,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 | `src/versus/lockstep/` | `Lockstep`: turns, sealing, frames, acks, stalls. Beside it: `wire.ts` (frame codec), `order-queue.ts`, `order-stats.ts`, `trail.ts` (hash trail), `outcome.ts` (end protocol), `pacing.ts` (slack gate, speed trim) |
 | `src/versus/pairing/` | `Pairing`: the lobby protocol (frame, rules, state machine) |
 | `src/versus/session.ts` | Glue: transport + pairing, then lockstep, driven by a clock |
-| `src/versus/feed.ts` | `VersusFeed implements MatchFeed` |
+| `src/versus/feed/` | `VersusFeed implements MatchFeed` |
 | `src/versus/lobby.ts` | The lobby sheet; exports `openRig`, `showLobby`, `reconnect` |
 | `src/versus/hud.ts` | In-match overlays |
 | `src/versus/records.ts` | Sound-duel win/loss record; the saved battle record |
