@@ -764,7 +764,7 @@ Changes to existing code:
   fast-forward, the fog toggle and the difficulty line. The pause sheet gets
   the pause budget, **Resign**, and "vs Simon · Riverlands" in place of the
   AI line.
-- **`announcer.ts` / `callouts.ts`**: a few lines, such as "Enemy commander
+- **`announcer.ts` / `callouts/`**: a few lines, such as "Enemy commander
   has joined the field" and "Enemy commander has left the battle".
 - **`report.ts` / `career.ts`**: the report from your point of view, with
   the opponent's name in place of the AI personality.

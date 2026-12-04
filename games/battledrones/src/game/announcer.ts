@@ -2,7 +2,7 @@
  * The radio announcer: a commander's voice for the moments that matter
  * ("Warning: our HQ is under attack", "Enemy aircraft detected", "Double
  * kill"). It reads out every announce() banner and the radio-only lines that
- * BattleCallouts (callouts.ts) detects in the fx stream, one at a time
+ * BattleCallouts (callouts/) detects in the fx stream, one at a time
  * through RadioQueue: most important first, ≥ 2.5 s apart, stale lines
  * dropped.
  *

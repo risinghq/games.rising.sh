@@ -795,7 +795,7 @@ out without eating screen space (C&C's EVA, arena-shooter streaks).
   1.5 s, death 2.5 s) and stay 600 ms clear of the player's chirps. Lines
   are balanced to about −30 dBFS RMS.
 - **Radio announcer** (`announcer.ts`, rules in the engine-free, tested
-  `callouts.ts`): a squelch and key-up beep on the voice bus, then
+  `callouts/`): a squelch and key-up beep on the voice bus, then
   `speechSynthesis` (pitch 0.6, rate 1.08, an English, preferably male,
   on-device voice), then an "over" click. The music ducks 5 dB under it.
   It reads every `announce()` banner (`Announcement.say` overrides the
@@ -2729,7 +2729,7 @@ src/
     music.ts        # adaptive score: lookahead scheduler + synth voices
     ambience.ts     # biome ambience beds
     voices.ts       # unit chirp-voices: formant synth, line plans, rate limits
-    callouts.ts     # announcer moments, kill streaks, radio queue (tested)
+    callouts/       # announcer moments, kill streaks, radio queue (tested)
     announcer.ts    # radio announcer: squelch + speechSynthesis / radio code
     awareness.ts    # game speed + tempo safety, hotspots, inbound warnings, battle meter rules (tested)
     awareness-view.ts # wires them to the camera, HUD, radio; camera glide
