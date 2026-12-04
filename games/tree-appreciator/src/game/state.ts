@@ -3,7 +3,7 @@ import { store } from "../util.js";
 /* ============================================================
    Game: the state every part of the game reads and writes
    ============================================================ */
-export const $ = (id) => document.getElementById(id);
+export const $ = (id: string) => document.getElementById(id);
 export const SAVE_KEY = "tree-appreciator:v1";
 export const LETTERS = "abcdefghijk";
 export const QUIZ_EVERY = 3;
@@ -20,7 +20,7 @@ export const stage = {
   pixelRatio: 1,
 };
 export const Game = {
-  save: null,
+  save: newSave(),
   level: null,
   mode: "boot",
   layout: "landscape",
@@ -63,7 +63,26 @@ export const view = {
 };
 export const el = {};
 
-export function newSave() {
+export interface HerbEntry {
+  thumb: string | null;
+  [field: string]: unknown;
+}
+
+export interface Save {
+  v: 1;
+  runSeed: number;
+  level: number;
+  score: number;
+  best: number;
+  hints: number;
+  guide: Record<string, number>;
+  herb: HerbEntry[];
+  muted: boolean;
+  played: number;
+  quizzes: Record<number, 1>;
+}
+
+export function newSave(): Save {
   return {
     v: 1,
     runSeed: (Math.random() * 1e9) >>> 0,
