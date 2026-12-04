@@ -1,5 +1,5 @@
 import { SPECIES } from "../../data.js";
-import { DIFF } from "../../differences/kinds.js";
+import { DIFF } from "../../differences/kinds/index.js";
 import { sideWord } from "../../differences/placement.js";
 import type { Decor, DiffCtx, Side } from "../../differences/types.js";
 import { Env } from "../../environment/index.js";
