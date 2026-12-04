@@ -8,7 +8,7 @@ import { loveMood, loveStep } from './love';
 import { byId } from './measures';
 import { memo, type Plan } from './memory';
 import { type GoliathContext } from './sites';
-import { step } from './step';
+import { goliathStep } from './step';
 
 
 function newPlan(w: World): Plan {
@@ -44,7 +44,7 @@ export function planGoliaths(w: World, faction: Faction, s: AiState, ctx: Goliat
       keepEscorts(w, faction, s, g, plan, gctx, cmds);
       continue; // (dodging a reticle)
     }
-    if (!(love && loveStep(w, faction, g, plan, gctx, love, cmds))) step(w, faction, s, g, plan, gctx, m, cmds);
+    if (!(love && loveStep(w, faction, g, plan, gctx, love, cmds))) goliathStep(w, faction, s, g, plan, gctx, m, cmds);
     ctx.used.add(g.id);
     keepEscorts(w, faction, s, g, plan, gctx, cmds);
   }

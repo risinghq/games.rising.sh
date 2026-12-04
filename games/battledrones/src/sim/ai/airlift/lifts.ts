@@ -5,10 +5,10 @@ import { dist } from "../../world";
 import type { AiState } from "../commander";
 import type { AirliftContext } from "./context";
 import { valueOf, type Island } from "./islands";
-import { newLift, type Lift, type Memo, type Phase, type Point } from "./memo";
+import { newLift, type Lift, type AirliftMemo, type LiftPhase, type Point } from "./memo";
 import type { Recruits } from "./recruits";
 import { CONDOR_SEATS, SQUAD_VALUE, type Targets, type Trip } from "./targets";
-import { noteThreats } from "./threats";
+import { noteLiftThreats } from "./threats";
 import { AIRLIFT } from "./tuning";
 
 /** Everything a Condor's lift reads or writes in one pass. */
@@ -16,7 +16,7 @@ export interface LiftEnv {
   w: World;
   faction: Faction;
   s: AiState;
-  m: Memo;
+  m: AirliftMemo;
   ctx: AirliftContext;
   home: Point;
   islands: readonly Island[];
@@ -62,7 +62,7 @@ export function flyLifts(env: LiftEnv, condors: readonly Unit[]): void {
 class CondorTrip {
   constructor(readonly e: LiftEnv, readonly c: Unit, readonly L: Lift) {}
 
-  setPhase(p: Phase): void {
+  setPhase(p: LiftPhase): void {
     if (this.L.phase !== p) this.L.since = this.e.w.tick;
     this.L.phase = p;
   }
@@ -98,7 +98,7 @@ class CondorTrip {
 
   turnBack(threat: boolean): void {
     const { c, e, L } = this;
-    if (threat) noteThreats(e.w, e.m, c, L.drop, e.ctx.seen);
+    if (threat) noteLiftThreats(e.w, e.m, c, L.drop, e.ctx.seen);
     L.turnedBack = e.w.tick;
     L.target = null;
     e.cmds.push({ type: "move", faction: e.faction, unitIds: [c.id], x: e.home.x, y: e.home.y });
@@ -227,7 +227,7 @@ function outbound(t: CondorTrip): void {
   }
   const it = e.islands.find((x) => x.l.id === L.target);
   if (!it || notWorthIt(t, it)) {
-    if (it && it.theirs.length > 0) noteThreats(e.w, e.m, c, L.drop, e.ctx.seen);
+    if (it && it.theirs.length > 0) noteLiftThreats(e.w, e.m, c, L.drop, e.ctx.seen);
     const trip = e.targets.pick(c, t.cargo(), c.id);
     if (trip) t.launch(trip);
     else t.turnBack(false);

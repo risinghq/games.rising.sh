@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import type { World } from "../../../sim/types";
 import { fogged } from "../materials";
-import { patchLiquid, type LiquidUniforms } from "./glsl";
+import { patchLiquid, type EdgeUniforms, type LiquidUniforms } from "./glsl";
 import type { Heightfield } from "./heights";
-import { FLAT, WATER_LEVEL, type BiomeLook, type EdgeUniforms } from "./look";
+import { FLAT, WATER_LEVEL, type BiomeLook } from "./look";
 
 /** Cell size of the water mesh (tiles). */
 const STEP = 0.5;

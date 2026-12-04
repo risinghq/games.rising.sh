@@ -6,7 +6,7 @@ import { otherSide } from "../../sides";
 import type { Command, Faction, Unit, Uplink, World } from "../../types";
 import { dist, regionAt, sideFrame } from "../../world";
 import type { AirliftContext } from "./context";
-import type { Memo, Point } from "./memo";
+import type { AirliftMemo, Point } from "./memo";
 import { AIRLIFT } from "./tuning";
 
 export interface Island {
@@ -31,7 +31,7 @@ export const footRegion = (w: World, p: Point): number => regionAt(w, Math.floor
 export const valueOf = (us: readonly { kind: Unit["kind"] }[]) => us.reduce((v, u) => v + UNITS[u.kind].cost, 0);
 
 /** Who is on each island: our squads, and what we see or saw of theirs. Updates what the memo remembers. */
-export function readIslands(w: World, faction: Faction, m: Memo, ctx: AirliftContext): Island[] {
+export function readIslands(w: World, faction: Faction, m: AirliftMemo, ctx: AirliftContext): Island[] {
   const enemy = otherSide(faction); // (island maps are duels)
   return islandRelays(w).map((l) => {
     const region = footRegion(w, l);

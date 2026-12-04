@@ -2,7 +2,7 @@ import { TICK_RATE } from "../../balance";
 import { bannedBy, infantryArmy, rulesOf } from "../../rules";
 import type { Faction, World } from "../../types";
 import type { AiState } from "../commander";
-import { memo, noteLoss } from "./memo";
+import { condorMemo, noteLoss } from "./memo";
 import { CONDOR_AI } from "./tuning";
 
 /**
@@ -38,7 +38,7 @@ export function flysGivenCondor(w: World, faction: Faction, s: AiState): boolean
  */
 export function wantCondor(w: World, faction: Faction, s: AiState, have: number, squads: number): boolean {
   if (have > 0 || !dropsCondors(w, faction, s)) return false;
-  const m = memo(s);
+  const m = condorMemo(s);
   noteLoss(w, m); // (production runs before the tactics: a Condor lost since the last pass counts already)
   if (m.built >= CONDOR_AI.maxBuilt || w.tick - m.lostTick < CONDOR_AI.rebuild * TICK_RATE) return false;
   return w.tick >= (CONDOR_AI.from - 20) * TICK_RATE && squads >= 2;
