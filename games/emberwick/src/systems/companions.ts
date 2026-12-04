@@ -1,0 +1,96 @@
+// ---- companions --------------------------------------------------------------------------------
+import { PI, R, clamp, dampA, dampf, rnd } from '../core/shared.js';
+import { groundAt, pushOut } from '../core/terrain/ground.js';
+import { moveChar } from '../core/terrain/movement.js';
+import { UG } from '../under/state.js';
+import { PARTY, player } from '../chars/population/placement.js';
+import { PS, _pc } from './particles.js';
+import { NIGHT, ORB } from './lighting/light_pool.js';
+import { CUT } from './cutaway.js';
+import { ugSnap } from './underground.js';
+import { CAM } from './camera.js';
+import { INPUT } from './input/state.js';
+import { PV, TRAIL, trailAt, trailPush } from './player.js';
+
+export function teleportParty(x: number, z: number, face = PI, y: number | null = null) {
+  player.x = x; player.z = z; player.y = y ?? groundAt(x, z, 60).h; player.vy = 0; player.smoothY = player.y; player.face = face;
+  TRAIL.length = 0;
+  trailPush(x, player.y, z);
+  const bx = -Math.sin(face), bz = -Math.cos(face), sx = Math.cos(face), sz = -Math.sin(face);
+  PARTY.slice(1).forEach((c, i) => {
+    const s = i ? -1 : 1;
+    const p = { x: x + sx * 0.9 * s + bx * (0.6 + i * 0.5), z: z + sz * 0.9 * s + bz * (0.6 + i * 0.5) };
+    pushOut(p, c.r, player.y + 0.3, player.y + 1.5);
+    const g = groundAt(p.x, p.z, player.y + 0.2);
+    if (g.blocked || Math.abs(g.h - player.y) > 0.6) { p.x = x; p.z = z; }
+    c.x = p.x; c.z = p.z; c.y = player.y; c.vy = 0; c.smoothY = c.y; c.face = face; c.vx = c.vz = 0; c.stuck = 0; c.tD = 0;
+  });
+  CAM.tgt.set(x, player.y + 1, z);
+  INPUT.target = null; INPUT.goal = null; PV.vx = PV.vz = 0;
+  ugSnap();
+}
+export function updateCompanions(dt: number) {
+  if (!TRAIL.length) return;
+  const total = TRAIL[TRAIL.length - 1].d;
+  const lo = Math.max(0, TRAIL.length - 160);
+  for (const c of PARTY.slice(1)) {
+    // where along your trail this companion has got to. Progress only ever goes forward, so when you
+    // double back past them they don't flicker between the old stretch of trail and the new one
+    if (!(c.tD <= total)) c.tD = 0;   // the trail was cleared (a teleport)
+    let bi = -1, bd = Infinity;
+    for (let i = TRAIL.length - 1; i >= lo; i--) {
+      const p = TRAIL[i];
+      if (p.d < c.tD - 0.6) break;
+      const d = (p.x - c.x) ** 2 + (p.z - c.z) ** 2 + ((p.y - c.y) * 2) ** 2;
+      if (d < bd) { bd = d; bi = i; }
+    }
+    if (bi < 0) bi = TRAIL.length - 1;
+    // a later pass of the trail right beside them (you came back this way): skip ahead to it
+    for (let i = TRAIL.length - 1; i > bi && TRAIL[i].d > TRAIL[bi].d + 2.5; i--) {
+      const p = TRAIL[i];
+      if ((p.x - c.x) ** 2 + (p.z - c.z) ** 2 + ((p.y - c.y) * 2) ** 2 < 1.44) { bi = i; break; }
+    }
+    c.tD = Math.max(c.tD, TRAIL[bi].d);
+    const remaining = total - TRAIL[bi].d;
+    const pd = Math.hypot(player.x - c.x, player.z - c.z);
+    let dx = 0, dz = 0, sp = 0;
+    if (remaining > c.follow! + 0.25 && pd > 1.3) {
+      const tgt = trailAt(Math.min(TRAIL[bi].d + 1.3, total - c.follow! * 0.9));
+      dx = tgt.x - c.x; dz = tgt.z - c.z;
+      const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+      sp = clamp((remaining - c.follow!) * 2.4, 1.2, 7.2);
+    }
+    // personal space: keep off you, and whoever walks further back steps aside for whoever walks in front
+    // (sideways, never forward: after you double back they swap places instead of shoving each other along)
+    for (const o of PARTY) {
+      if (o === c || (o !== player && (o.follow ?? 0) > (c.follow ?? 0))) continue;
+      const ox = c.x - o.x, oz = c.z - o.z, od = Math.hypot(ox, oz);
+      if (od >= 0.85 || od < 1e-3) continue;
+      let px = ox / od, pz = oz / od;
+      if (o !== player) {
+        const tx = player.x - c.x, tz = player.z - c.z, tl = Math.hypot(tx, tz) || 1, f = (px * tx + pz * tz) / tl;
+        if (f > 0) { px -= f * tx / tl; pz -= f * tz / tl; const l = Math.hypot(px, pz); if (l < 0.25) { px = -tz / tl; pz = tx / tl; } else { px /= l; pz /= l; } }
+      }
+      dx += px * 0.9; dz += pz * 0.9; sp = Math.max(sp, 1.2);
+    }
+    c.vx = dampf(c.vx || 0, dx * sp, 9, dt); c.vz = dampf(c.vz || 0, dz * sp, 9, dt);
+    const ox = c.x, oz = c.z;
+    moveChar(c, c.vx * dt, c.vz * dt, dt);
+    const moved = Math.hypot(c.x - ox, c.z - oz);
+    c.speed = dampf(c.speed, moved / Math.max(dt, 1e-4), 12, dt);
+    if (sp > 1.5 && moved < sp * dt * 0.15) c.stuck = (c.stuck || 0) + dt; else c.stuck = 0;
+    if (Math.hypot(c.vx, c.vz) > 0.4) c.face = dampA(c.face, Math.atan2(c.vx, c.vz), 9, dt);
+    else c.face = dampA(c.face, Math.atan2(player.x - c.x, player.z - c.z), 3, dt);
+    if (pd > 18 || c.stuck > 1.6 || Math.abs(c.y - player.y) > 2.5) {
+      const p = trailAt(Math.max(0, total - c.follow!)); c.x = p.x; c.z = p.z; c.y = p.y; c.vy = 0; c.smoothY = c.y; c.stuck = 0; c.tD = Math.max(0, total - c.follow!);
+    }
+    if (c.rig.orb) {
+      c.rig.item!.updateWorldMatrix(true, false);
+      const w = c.rig.orb.clone().applyMatrix4(c.rig.item!.matrixWorld);
+      ORB.e.p.copy(w);
+      ORB.e.int = 0.6 + Math.max(NIGHT, UG.k) * 1.6;
+      ORB.e.b = CUT.b; ORB.e.f = CUT.f;
+      if (R() < dt * (2 + NIGHT * 6)) PS.a.spawn(w.x, w.y, w.z, rnd(-0.2, 0.2), rnd(0.1, 0.4), rnd(-0.2, 0.2), rnd(0.6, 1.2), 0.12, 0.02, _pc.set(0x9ae8ff), 1.0, 0, { shape: 2 });
+    }
+  }
+}

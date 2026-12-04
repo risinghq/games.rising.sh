@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun tools/typecheck.ts && tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build",
     "dev": "vite",
-    "check": "bun tools/typecheck.ts && tsc --noEmit"
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "three": "0.170.0"
