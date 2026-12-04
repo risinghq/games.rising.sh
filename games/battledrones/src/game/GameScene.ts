@@ -8,12 +8,14 @@ import { createMapWorld, mapById } from "../sim/maps";
 import { OPENERS, OPENER_IDS, allowedOpener, applyOpener, openerBlocked, pickAiOpener, type OpenerId } from "../sim/openers";
 import { step } from "../sim/sim";
 import type { Building, Command, Faction, FxEvent, PerSide, Unit, World } from "../sim/types";
-import { buildingCenter, domainOf, hqOf } from "../sim/world";
+import { buildingCenter, hqOf } from "../sim/world";
 import { sfx } from "./audio";
-import { Controller, ENEMY, PLAYER, type TapHit } from "./controller";
+import { Controller, ENEMY, PLAYER } from "./controller";
 import { applyOpenersCanonical, composeTick } from "./local-side";
 import { restoreWorld } from "./restore";
-import { GestureRecognizer, isHoldRelease, strandedPointers, type GesturePointer } from "./gestures";
+import { MatchCamera, DEFAULT_ZOOM, MAX_ZOOM } from "./match-camera";
+import { MatchInput } from "./input";
+import { pickAt, type PickScene } from "./pick";
 import { announce } from "./announce";
 import { gameMode, matchOptions, unchartedMatch } from "./mode";
 import { music } from "./music";
@@ -25,7 +27,6 @@ import { baseGoliath, calldownThreatens, planTicks } from "./awareness";
 import { HINTS } from "./hints";
 import { SurvivalPresenter, finishRun } from "./survival";
 import { chronicleOf, type Chronicle, type ChronicleSnapshot } from "./chronicle";
-import { CINE_KEY, Director } from "./director";
 import { FINALE, Finale, LOVE_FINALE, finaleBanner, finaleOutcome, finaleZoom, freeAreaOffset, type FinaleCause } from "./finale";
 import { HeroPresenter } from "./hero-fx";
 import { aiSeed, aiStrategy, announceRules, opEnemyAi, settleCareer } from "./meta";
@@ -45,7 +46,6 @@ import { CommandUi } from "../ui/command";
 import { showOpenerPicker } from "../ui/openers";
 import { createPowerPanel, type PowerPanel } from "../ui/powers";
 import { createObjectivePill, type ObjectivePill } from "../ui/objectives";
-import { mountCineToggle, type CineToggle } from "../ui/cinecam";
 import { fitZoom, homeBox, hudInsets, startBox } from "./framing";
 import { Stage } from "./three/stage";
 import { Terrain3D, type TerrainArt } from "./three/terrain";
@@ -62,10 +62,6 @@ const listNames = (xs: readonly string[]): string => (xs.length <= 1 ? xs[0] ?? 
 const TICK_MS = 1000 / TICK_RATE;
 /** A watched match keeps its chronicle every this many ticks, as the replay viewer keeps the world (game/replay.ts KEYFRAME_TICKS). */
 const CHRONICLE_EVERY = 30 * TICK_RATE;
-/** Zoom range in CSS px per tile at the look-at point. */
-const MIN_ZOOM = 18;
-const MAX_ZOOM = 110;
-const DEFAULT_ZOOM = 42;
 /** The look-at point may wander this far past the map edge (tiles). */
 const EDGE_PAD = 2;
 
@@ -191,7 +187,6 @@ export class GameScene {
   /** Map objectives: Uplinks and supply crates (world view + the top-bar pill). */
   private objFx!: ObjectiveRenderer;
   private objPill: ObjectivePill | null = null;
-  private gest!: GestureRecognizer;
   private overlay!: MatchOverlay;
   private hud!: Hud;
   private ended = false;
@@ -203,17 +198,8 @@ export class GameScene {
   private holdStart = false;
   private simSeconds = 0;
   private lastAlert = -1e9;
-  /** Smooth-zoom target and its screen anchor point (CSS px). */
-  private targetZoom = DEFAULT_ZOOM;
-  private zoomAnchor: { x: number; y: number } | null = null;
-  /** AI vs AI: the cinematic camera's director (null when playing), whether it's switched on, and its 🎥 button. */
-  private cine: Director | null = null;
-  private cineOn = true;
-  private cineUi: CineToggle | null = null;
-  /** Pan momentum: CSS-px/frame velocity that decays after release. */
-  private glide: { x: number; y: number } | null = null;
-  private lastPan = { x: 0, y: 0 };
-  private keys = new Set<string>();
+  private camera!: MatchCamera;
+  private input!: MatchInput;
   private teardown: (() => void)[] = [];
   private raf = 0;
   private lastFrame = 0;
@@ -401,7 +387,7 @@ export class GameScene {
       inView: (x, y) => this.aware.inPlay(x, y, 40),
       glideTo: (x, y) => this.aware.glideTo(x, y),
       hint: (id, msg) => this.command.hint(id, msg),
-      handoff: (p) => this.gest.down(p, performance.now())
+      handoff: (p) => this.input.handoff(p)
     });
     this.overlay = new MatchOverlay({
       world: this.world, ctrl: this.ctrl, stage: this.stage, view: v, entities: this.entities,
@@ -421,11 +407,15 @@ export class GameScene {
     // (the HQ, or under Nomads the anchored Goliath: framing.ts homeBox)
     const focus = gameMode.spectator ? null : homeBox(this.world, PLAYER);
     const c = gameMode.op?.focus ?? (focus ? { x: (focus.x0 + focus.x1) / 2, y: (focus.y0 + focus.y1) / 2 } : { x: this.world.width / 2, y: this.world.height / 2 });
-    rig.zoom = this.clampedZoom(DEFAULT_ZOOM);
+    this.camera = new MatchCamera(rig, this.world, {
+      cinematic: () => !!this.finale,
+      viewCentre: () => this.aware.viewCentre(),
+      playCentre: () => this.aware.playCentre(),
+      notify: (text) => this.hud.notify(text)
+    });
+    this.camera.setZoom(DEFAULT_ZOOM);
     rig.centerOn(c.x, c.y);
-    this.targetZoom = rig.zoom;
 
-    this.setupInput();
     // the starting harvester gets to work immediately (a duel's openers set every harvester mining already)
     for (const u of this.world.units.values())
       if (u.faction === PLAYER && u.kind === "harvester" && !gameMode.spectator && !interactive) {
@@ -438,13 +428,10 @@ export class GameScene {
       viewQuad: () => rig.viewQuad(),
       // (the HQ-kill cinematic owns the camera: minimap, toasts, banners and zoom buttons wait)
       centerCamera: (wx, wy) => {
-        if (this.finale) return;
-        this.cine?.hold();
-        this.glide = null;
-        rig.centerOn(wx, wy);
+        if (!this.finale) this.camera.centerOn(wx, wy);
       },
       zoomBy: (f) => {
-        if (!this.finale) this.zoomBy(f);
+        if (!this.finale) this.camera.zoomBy(f);
       },
       matchSeconds: () => this.simSeconds,
       wrecks: () => this.wrecks.dots(),
@@ -486,20 +473,10 @@ export class GameScene {
       pulse: (x, y, col) => this.fx.pulse(x, y, col, 1.4),
       // (a duel: both phones at 1×, the feed's slack trim aside)
       fixedSpeed: interactive,
-      took: () => this.cine?.hold()
+      took: () => this.camera.take()
     });
-    if (gameMode.spectator) {
-      // AI vs AI: the cinematic camera follows the action (on unless switched off before)
-      this.cine = new Director(this.world);
-      try {
-        this.cineOn = localStorage.getItem(CINE_KEY) !== "0";
-      } catch {
-        /* storage blocked: on */
-      }
-      const cineUi = mountCineToggle(document.getElementById("hud")!, () => this.toggleCine());
-      this.cineUi = cineUi;
-      this.teardown.push(() => cineUi.destroy());
-    }
+    // AI vs AI: the cinematic camera follows the action
+    if (gameMode.spectator) this.camera.enableDirector(document.getElementById("hud")!);
     this.command = new CommandUi({
       root: document.getElementById("hud")!, world: this.world, ctrl: this.ctrl, spectator: gameMode.spectator,
       glideTo: (x, y) => this.aware.glideTo(x, y),
@@ -517,7 +494,17 @@ export class GameScene {
       viewCentre: () => rig.ground(rig.width / 2, rig.height / 2)
     });
     this.powerUi = powerUi;
+    this.input = new MatchInput({
+      canvas: this.stage.canvas, rig, world: this.world, entities: this.entities, ctrl: this.ctrl,
+      place: this.place, overlay: this.overlay, camera: this.camera, power: powerUi, hud: this.hud,
+      aware: this.aware, command: this.command, interactive,
+      pick: (sx, sy) => pickAt(this.pickScene, sx, sy),
+      cinematic: () => !!this.finale,
+      waitingForOpener: () => this.holdStart
+    });
     this.teardown.push(() => {
+      this.input.destroy();
+      this.camera.destroy();
       this.objPill?.destroy();
       this.objFx.destroy();
       this.command.destroy();
@@ -665,7 +652,7 @@ export class GameScene {
   /** The window changed size or orientation. */
   resize(): void {
     this.stage.resize();
-    this.clampZoom();
+    this.camera.refit();
   }
 
   /** Open on the player's HQ, home field and factory site, framed clear of the HUD. */
@@ -679,8 +666,7 @@ export class GameScene {
     // (the tilted view shortens the box's north-south extent on screen)
     const flat = { ...box, y1: box.y0 + (box.y1 - box.y0) * 0.85 };
     const fit = Math.min(48, Math.max(26, fitZoom(flat, vw, vh, ins, 1)));
-    rig.zoom = this.clampedZoom(fit);
-    this.targetZoom = rig.zoom;
+    this.camera.setZoom(fit);
     const sx = ins.left + (vw - ins.left - ins.right) / 2;
     const sy = ins.top + (vh - ins.top - ins.bottom) / 2;
     rig.placeAt((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, sx, sy);
@@ -714,13 +700,6 @@ export class GameScene {
     announceRules(this.world); // (queued behind the roll-out)
   }
 
-  /** Nudge the smooth-zoom target (zoom buttons, +/- keys, wheel). */
-  zoomBy(factor: number, anchorX?: number, anchorY?: number): void {
-    this.cine?.hold(); // (the player zooming takes the camera from the director for a while)
-    this.targetZoom = this.clampedZoom(this.targetZoom * factor);
-    this.zoomAnchor = anchorX !== undefined && anchorY !== undefined ? { x: anchorX, y: anchorY } : null;
-  }
-
   /** Volume for a sound at tile point (x, y): full on screen, fading off it. */
   private earshot(x: number, y: number): number {
     const v = this.viewBox;
@@ -729,77 +708,6 @@ export class GameScene {
     const d = Math.hypot(dx, dy);
     const zoomOut = Math.min(1.2, Math.max(0.5, this.stage.rig.zoom / DEFAULT_ZOOM));
     return Math.max(0, 1 - d / 8) * zoomOut;
-  }
-
-  /** AI vs AI: switch the cinematic camera on or off (the 🎥 button, C). */
-  toggleCine(): void {
-    if (!this.cine) return;
-    this.cineOn = !this.cineOn;
-    try {
-      localStorage.setItem(CINE_KEY, this.cineOn ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
-    if (this.cineOn) this.cine.reset({ ...this.aware.viewCentre(), zoom: this.stage.rig.zoom });
-    this.cineUi?.set(this.cineOn, false);
-    sfx.play("click", 0.5);
-    this.hud.notify(this.cineOn ? "🎥 Cinematic camera on" : "🎥 Cinematic camera off — the camera is yours");
-  }
-
-  /**
-   * AI vs AI with the cinematic camera on: put the camera where the director
-   * says. False when it isn't driving this frame (off, the player has the
-   * camera for a moment, or the finale owns it).
-   */
-  private directCamera(delta: number): boolean {
-    const cine = this.cine;
-    if (!cine) return false;
-    this.cineUi?.set(this.cineOn, cine.held);
-    if (!this.cineOn || this.finale) return false;
-    const rig = this.stage.rig;
-    const shot = cine.update(delta / 1000, { ...this.aware.viewCentre(), zoom: rig.zoom });
-    this.cineUi?.set(true, !shot);
-    if (!shot) return false;
-    rig.zoom = this.clampedZoom(shot.zoom);
-    this.targetZoom = rig.zoom;
-    this.zoomAnchor = null;
-    this.glide = null;
-    const c = this.aware.playCentre();
-    rig.placeAt(shot.x, shot.y, c.x, c.y);
-    return true;
-  }
-
-  private updateCamera(delta: number): void {
-    const rig = this.stage.rig;
-    if (this.directCamera(delta)) return;
-    if (Math.abs(rig.zoom - this.targetZoom) > 0.01) {
-      const t = 1 - Math.pow(0.0025, delta / 1000);
-      const next = rig.zoom + (this.targetZoom - rig.zoom) * t;
-      const a = this.zoomAnchor ?? { x: rig.width / 2, y: rig.height / 2 };
-      rig.zoomAround(this.clampedZoom(next), a.x, a.y);
-    }
-    if (this.finale) return; // the cinematic owns the camera (its pan and push-in): no keys, no momentum
-    // keyboard panning (arrows / WASD), speed in CSS px/s
-    const pan = (700 * delta) / 1000;
-    let kx = 0;
-    let ky = 0;
-    const k = this.keys;
-    if (k.has("ArrowLeft") || k.has("KeyA")) kx -= 1;
-    if (k.has("ArrowRight") || k.has("KeyD")) kx += 1;
-    if (k.has("ArrowUp") || k.has("KeyW")) ky -= 1;
-    if (k.has("ArrowDown") || k.has("KeyS")) ky += 1;
-    if (kx !== 0 || ky !== 0) {
-      this.cine?.hold();
-      rig.pan(-kx * pan, -ky * pan);
-      this.glide = null;
-    }
-    if (this.glide) {
-      rig.pan(this.glide.x, this.glide.y);
-      const friction = Math.pow(0.9, delta / (1000 / 60));
-      this.glide.x *= friction;
-      this.glide.y *= friction;
-      if (Math.hypot(this.glide.x, this.glide.y) < 0.4) this.glide = null;
-    }
   }
 
   private frame = (now: number): void => {
@@ -813,8 +721,8 @@ export class GameScene {
 
   /** Advance one frame of `delta` real ms; `render` false skips drawing (fast-forwarding tools). */
   update(delta: number, render = true): void {
-    this.gest.tick(performance.now());
-    this.updateCamera(delta);
+    this.input.tick(performance.now());
+    this.camera.update(delta);
 
     // (a four-player online battle runs on under the pause menu: the others are still playing)
     const frozen = this.ctrl.paused && !this.feed?.live;
@@ -932,8 +840,8 @@ export class GameScene {
     this.finale = null;
     // (a finale past its flash has resolved the score already: this keeps that)
     music.finale("draw", { love: false });
-    this.glide = null;
-    this.gest.reset();
+    this.camera.stopGlide();
+    this.input.reset();
     this.overlay.boxRect = null;
     this.ctrl.clearSelection();
     this.ctrl.placing = null;
@@ -991,8 +899,8 @@ export class GameScene {
       (opEnd?.byGoal ? { x: opEnd.x, y: opEnd.y, size: 3, cause: "hq" as const } : null) ??
       this.finaleAt ?? { x: this.world.width / 2, y: this.world.height / 2, size: 3, cause: "hq" as const };
     const spec = gameMode.spectator;
-    this.glide = null;
-    this.gest.reset(); // a drag or pinch in progress lets go of the camera
+    this.camera.stopGlide();
+    this.input.reset(); // a drag or pinch in progress lets go of the camera
     this.overlay.boxRect = null;
     this.ctrl.clearSelection();
     this.ctrl.placing = null;
@@ -1029,7 +937,7 @@ export class GameScene {
         this.hud.showEnd(winner);
       }
     });
-    this.zoomBy(zoom / this.targetZoom);
+    this.camera.zoomBy(zoom / this.camera.zoomTarget);
   }
 
   /**
@@ -1072,7 +980,7 @@ export class GameScene {
   private onKnockedOut(): void {
     if (this.knockedOut || this.world.winner) return;
     this.knockedOut = true;
-    this.gest.reset();
+    this.input.reset();
     this.overlay.boxRect = null;
     this.ctrl.clearSelection();
     this.ctrl.placing = null;
@@ -1097,7 +1005,7 @@ export class GameScene {
   private afterTick(): void {
     // first: game-speed safety may drop to 1× and say why, so the alerts below can stay quiet
     this.aware.events(this.world.fx, this.simSeconds);
-    this.cine?.events(this.world.fx, this.simSeconds);
+    this.camera.observe(this.world.fx, this.simSeconds);
     for (const ev of this.world.fx) {
       this.handleFx(ev);
       this.wrecks.onFx(ev);
@@ -1298,314 +1206,14 @@ export class GameScene {
     return null;
   }
 
-  // --------------------------------------------------------------- input ---
-
-  private worldAt(sx: number, sy: number): { x: number; y: number } {
-    return this.stage.rig.ground(sx, sy);
-  }
-
-  private canSee = (id: number): boolean => this.entities.isShown(id);
-
-  /**
-   * What's under a screen point: the nearest drawn unit (aircraft where they
-   * fly, not their shadow), else the building whose 3D bulk covers the point,
-   * else the ground.
-   */
-  private pick(sx: number, sy: number): TapHit {
-    const rig = this.stage.rig;
-    const w = this.world;
-    let best: TapHit = { kind: "ground" };
-    let bestD = Infinity;
-    for (const u of w.units.values()) {
-      // (a concealed Sniper Team can't be tapped, even before the renderer hides it)
-      if (u.faction !== PLAYER && (!this.canSee(u.id) || !this.unitVisible(u))) continue;
-      const p = this.entities.pos(u.id);
-      if (!p) continue;
-      const s = rig.project(p.x, p.y, (p.h + p.top) / 2);
-      const r = Math.max(24, (UNITS[u.kind].radius * 1.15) / rig.worldPerPx(p.x, p.y));
-      const d = Math.hypot(s.x - sx, s.y - sy);
-      if (d < r && d < bestD) {
-        bestD = d;
-        best = u.faction === PLAYER ? { kind: "ownUnit", id: u.id } : { kind: "enemy", id: u.id, targetsAir: domainOf(u) === "air" };
-      }
-    }
-    if (best.kind !== "ground") return best;
-    for (const b of w.buildings.values()) {
-      if (b.faction !== PLAYER && !this.canSee(b.id)) continue;
-      const p = this.entities.pos(b.id);
-      if (!p) continue;
-      const size = BUILDINGS[b.kind].size;
-      let x0 = Infinity;
-      let y0 = Infinity;
-      let x1 = -Infinity;
-      let y1 = -Infinity;
-      const base = p.h - 0.4;
-      for (const [dx, dy] of [[0, 0], [size, 0], [0, size], [size, size]] as [number, number][])
-        for (const h of [base, base + Math.min(p.top - base, size * 0.55)]) {
-          const s = rig.project(b.tx + dx, b.ty + dy, h);
-          x0 = Math.min(x0, s.x);
-          y0 = Math.min(y0, s.y);
-          x1 = Math.max(x1, s.x);
-          y1 = Math.max(y1, s.y);
-        }
-      if (sx < x0 || sx > x1 || sy < y0 || sy > y1) continue;
-      const s = rig.project(p.x, p.y, base);
-      const d = Math.hypot(s.x - sx, s.y - sy);
-      if (d < bestD) {
-        bestD = d;
-        best = b.faction === PLAYER ? { kind: "ownBuilding", id: b.id } : { kind: "enemy", id: b.id, targetsAir: false };
-      }
-    }
-    return best;
-  }
-
-  private setupInput(): void {
-    const rig = this.stage.rig;
-    /** Shift was held on the click that fires a tap (it adds or removes a unit), or ends a box (it adds the box). */
-    let shift = false;
-    this.gest = new GestureRecognizer({
-      onTap: (sx, sy, type) => {
-        if (this.place.tap(sx, sy, type)) return; // placing: move the ghost / build
-        const p = this.worldAt(sx, sy);
-        if (this.powerUi?.tapWorld(p.x, p.y)) return; // an armed calldown fires here
-        this.ctrl.tapWorld(p.x, p.y, this.pick(sx, sy), shift);
-      },
-      onDoubleTap: (sx, sy) => {
-        if (this.place.tap(sx, sy)) return; // 2nd tap lands on the ghost it just moved: build
-        const hit = this.pick(sx, sy);
-        if (hit.kind !== "ownUnit") return;
-        if (shift) return this.ctrl.toggleUnit(hit.id); // quick Shift+clicks each toggle a unit
-        const kind = this.world.units.get(hit.id)?.kind;
-        const ids = [...this.world.units.values()]
-          .filter((u) => u.faction === PLAYER && u.kind === kind && rig.onScreen(u.x, u.y))
-          .map((u) => u.id);
-        this.ctrl.selectUnits(ids);
-      },
-      onBoxStart: (sx, sy) => {
-        this.overlay.boxRect = { x0: sx, y0: sy, x1: sx, y1: sy };
-      },
-      onBoxMove: (sx, sy) => {
-        if (this.overlay.boxRect) {
-          this.overlay.boxRect.x1 = sx;
-          this.overlay.boxRect.y1 = sy;
-        }
-      },
-      onBoxEnd: (sx, sy, released) => {
-        if (!this.overlay.boxRect) return;
-        const b = this.overlay.boxRect;
-        this.overlay.boxRect = null;
-        // cut short (a second finger to pinch, a cancelled pointer): no drop, no selection
-        if (!released) return;
-        // a long-press released without dragging (the degenerate box): an armed
-        // calldown fires there (press and hold to aim), as a tap would; else, with
-        // loaded Condors selected, they fly there and drop their squads (and a
-        // lift selected flies its Goliath there and sets it down)
-        if (isHoldRelease(b.x0, b.y0, sx, sy)) {
-          const p = this.worldAt(sx, sy);
-          if (this.powerUi?.tapWorld(p.x, p.y)) return;
-          if (this.ctrl.dropAt(p.x, p.y)) return;
-        }
-        const x0 = Math.min(b.x0, sx);
-        const y0 = Math.min(b.y0, sy);
-        const x1 = Math.max(b.x0, sx);
-        const y1 = Math.max(b.y0, sy);
-        // select what is DRAWN inside the box (aircraft by where they fly)
-        const inBox = [...this.world.units.values()].filter((u) => {
-          if (u.faction !== PLAYER) return false;
-          const p = this.entities.pos(u.id);
-          const s = p ? rig.project(p.x, p.y, (p.h + p.top) / 2) : rig.project(u.x, u.y);
-          return s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1;
-        });
-        // prefer combat units: a box over the mining line shouldn't grab harvesters
-        const army = inBox.filter((u) => u.kind !== "harvester");
-        const ids = (army.length > 0 ? army : inBox).map((u) => u.id);
-        if (ids.length === 0) return;
-        if (shift) this.ctrl.addUnits(ids); // Shift+drag adds to the selection
-        else this.ctrl.selectUnits(ids);
-      },
-      onPan: (dx, dy) => {
-        this.cine?.hold();
-        rig.pan(dx, dy);
-        this.lastPan = { x: dx, y: dy };
-        this.glide = null;
-      },
-      onPanEnd: () => {
-        if (Math.hypot(this.lastPan.x, this.lastPan.y) > 3) this.glide = { ...this.lastPan };
-        this.lastPan = { x: 0, y: 0 };
-      },
-      onPinch: (scale, cx, cy) => {
-        this.cine?.hold();
-        rig.zoomAround(this.clampedZoom(rig.zoom * scale), cx, cy);
-        this.targetZoom = rig.zoom; // pinch is immediate; keep target in sync
-      },
-      onRightClick: (sx, sy) => {
-        if (this.powerUi?.targeting) return this.powerUi.cancel(); // right-click disarms a calldown
-        if (this.ctrl.placing) {
-          this.ctrl.placing = null; // right-click cancels placement
-          return;
-        }
-        const p = this.worldAt(sx, sy);
-        let hit = this.pick(sx, sy);
-        // right-click on our own Condor with squads selected (or a squad with Condors selected) loads it,
-        // and on our own Goliath with two empty Condors selected lifts it
-        if (hit.kind === "ownUnit" && this.ctrl.boardTap(hit.id)) return;
-        // right-click never re-selects; own entities count as ground
-        if (hit.kind === "ownUnit" || hit.kind === "ownBuilding") hit = { kind: "ground" };
-        this.ctrl.tapWorld(p.x, p.y, hit);
-      },
-      onWheel: (deltaY, sx, sy) => this.zoomBy(deltaY > 0 ? 0.85 : 1.18, sx, sy)
-    });
-
-    const canvas = this.stage.canvas;
-    const toPointer = (e: PointerEvent): GesturePointer => {
-      const r = canvas.getBoundingClientRect();
-      return {
-        id: e.pointerId,
-        x: e.clientX - r.left,
-        y: e.clientY - r.top,
-        pointerType: (e.pointerType || "mouse") as GesturePointer["pointerType"],
-        button: e.button
-      };
+  private get pickScene(): PickScene {
+    return {
+      rig: this.stage.rig,
+      world: this.world,
+      entities: this.entities,
+      seen: (id) => this.entities.isShown(id),
+      unitVisible: (u) => this.unitVisible(u)
     };
-    // an armed calldown's preview follows the mouse, or the finger on the map
-    const aim = (p: GesturePointer) => {
-      if (!this.powerUi?.targeting) return;
-      const q = this.worldAt(p.x, p.y);
-      this.powerUi.aim(q.x, q.y);
-    };
-    /** Touch pointers down on the map, where last seen (client px): checked against the real fingers. */
-    const fingers = new Map<number, { x: number; y: number }>();
-    const down = (e: PointerEvent) => {
-      if (this.finale) return; // the camera belongs to the cinematic now
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {
-        /* synthetic events can't be captured */
-      }
-      this.glide = null; // touching the map stops any glide
-      if (e.pointerType === "touch") fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      const p = toPointer(e);
-      aim(p);
-      if (this.place.down(p)) return; // a finger on the ghost drags it
-      this.gest.down(p, performance.now());
-    };
-    const move = (e: PointerEvent) => {
-      const f = fingers.get(e.pointerId);
-      if (f) {
-        f.x = e.clientX;
-        f.y = e.clientY;
-      }
-      const p = toPointer(e);
-      aim(p);
-      if (!this.place.move(p)) this.gest.move(p, performance.now());
-    };
-    const up = (e: PointerEvent) => {
-      fingers.delete(e.pointerId);
-      const p = toPointer(e);
-      shift = e.shiftKey;
-      if (!this.place.up(p)) this.gest.up(p, performance.now());
-    };
-    const cancel = (e: PointerEvent) => {
-      fingers.delete(e.pointerId);
-      const p = toPointer(e);
-      if (!this.place.up(p)) this.gest.cancel(p);
-    };
-    // iOS Safari can end a touch with neither pointerup nor pointercancel (an
-    // abandoned edge swipe), leaving a finger counted as down for good: every
-    // later touch became the second finger of a pinch (pan and zoom still
-    // worked; taps and boxes never did). Each touchstart lists the fingers
-    // really down (wherever they landed): let go of pointers with none there.
-    const touchstart = (e: TouchEvent) => {
-      const gone = strandedPointers(fingers, e.touches);
-      if (gone.length === 0) return;
-      for (const id of gone) {
-        fingers.delete(id);
-        this.place.forget(id);
-      }
-      this.gest.forget(gone, performance.now());
-    };
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault();
-      if (this.finale) return;
-      const r = canvas.getBoundingClientRect();
-      this.gest.wheel(e.deltaY, e.clientX - r.left, e.clientY - r.top);
-    };
-    canvas.addEventListener("pointerdown", down);
-    canvas.addEventListener("pointermove", move);
-    canvas.addEventListener("pointerup", up);
-    canvas.addEventListener("pointercancel", cancel);
-    window.addEventListener("touchstart", touchstart, { capture: true, passive: true });
-    canvas.addEventListener("wheel", wheel, { passive: false });
-
-    const typing = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      return !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
-    };
-    const keydown = (e: KeyboardEvent) => {
-      if (typing(e)) return;
-      if (/^Arrow/.test(e.code) || ["KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code)) {
-        if (!e.ctrlKey && !e.metaKey) {
-          this.keys.add(e.code);
-          this.cine?.hold();
-        }
-        if (/^Arrow/.test(e.code)) e.preventDefault();
-      }
-      if (e.key === "Escape") {
-        this.powerUi?.cancel();
-        this.ctrl.placing = null;
-        this.ctrl.clearSelection();
-        return;
-      }
-      if (this.finale || e.repeat) return; // (the cinematic: no zoom, squads or jumps)
-      if (e.key === "+" || e.key === "=") this.zoomBy(1.3);
-      else if (e.key === "-" || e.key === "_") this.zoomBy(1 / 1.3);
-      else if ((e.key === "p" || e.key === " ") && !this.holdStart) {
-        if (e.key === " ") e.preventDefault();
-        this.hud.togglePause();
-      } else if (e.key === "q") this.ctrl.selectArmy();
-      else if (e.key === "u") this.ctrl.unloadSelected();
-      else if (e.key === "g") this.ctrl.toggleAnchor(); // selected Goliaths anchor, or pack up
-      else if (e.key === "Delete") this.ctrl.sellSelected();
-      else if (e.key === "." && !this.interactive) this.aware.cycleSpeed(); // (a duel runs at one speed)
-      else if (e.key === "j") this.aware.jump();
-      else if (e.key === "c") this.toggleCine();
-      else if (/^Digit[1-3]$/.test(e.code)) {
-        // squads: 1–3 select (twice: fly there); Ctrl/Cmd/Shift + 1–3 save
-        const save = e.ctrlKey || e.metaKey || e.shiftKey;
-        if (save) e.preventDefault();
-        this.command.key(Number(e.code.slice(5)) - 1, save);
-      }
-    };
-    const keyup = (e: KeyboardEvent) => this.keys.delete(e.code);
-    const blur = () => this.keys.clear();
-    window.addEventListener("keydown", keydown);
-    window.addEventListener("keyup", keyup);
-    window.addEventListener("blur", blur);
-    this.teardown.push(() => {
-      canvas.removeEventListener("pointerdown", down);
-      canvas.removeEventListener("pointermove", move);
-      canvas.removeEventListener("pointerup", up);
-      canvas.removeEventListener("pointercancel", cancel);
-      window.removeEventListener("touchstart", touchstart, { capture: true });
-      canvas.removeEventListener("wheel", wheel);
-      window.removeEventListener("keydown", keydown);
-      window.removeEventListener("keyup", keyup);
-      window.removeEventListener("blur", blur);
-    });
-  }
-
-  private clampedZoom(z: number): number {
-    const rig = this.stage.rig;
-    // zoomed all the way out, a big screen may take in (most of) the whole map
-    const fit = Math.min(rig.width / (this.world.width + 8), rig.height / (this.world.height * 0.8 + 8));
-    return Math.min(MAX_ZOOM, Math.max(Math.max(fit, MIN_ZOOM), z));
-  }
-
-  private clampZoom(): void {
-    const rig = this.stage.rig;
-    rig.zoom = this.clampedZoom(rig.zoom);
-    rig.apply();
-    this.targetZoom = rig.zoom;
   }
 
   /** Tear the match down (not needed between matches: a rematch reloads the page). */
