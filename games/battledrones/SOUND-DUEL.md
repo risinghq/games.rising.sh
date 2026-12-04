@@ -80,7 +80,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 |---|---|
 | `src/sim/setup.ts`, `src/sim/checksum.ts` | `setupWorld(MatchSetup)` and `worldHash(w)` (done) |
 | `src/sim/*` | The `resign` command, `world.resigned` and the `resign` FxEvent (done) |
-| `src/game/controller.ts` | Live `PLAYER`/`ENEMY` bindings and `setLocalSide(f)` |
+| `src/game/controller/side.ts` | Live `PLAYER`/`ENEMY` bindings and `setLocalSide(f)` |
 | `src/game/local-side.ts` | Pure helpers: `composeTick(local, mine, theirs)` (blue's commands, then red's) and `applyOpenersCanonical(w, picks)` |
 | `src/link/transport.ts` | The `LinkTransport` interface and shared link types |
 | `src/link/packet-air.ts` | `PacketAir`: two connected ends of a frame-level simulated link |
