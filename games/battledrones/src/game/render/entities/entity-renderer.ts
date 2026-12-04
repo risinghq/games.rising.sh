@@ -3,7 +3,7 @@ import { BUILDINGS, ECONOMY, TICK_RATE, UNITS } from "../../../sim/balance";
 import { isInfantry, squadAlive } from "../../../sim/infantry";
 import { liftedBy } from "../../../sim/lift";
 import type { Building, FxEvent, Unit, UnitKind, WeaponFx, World } from "../../../sim/types";
-import { baySeats, RIDER_SCALE, SquadRig, type BotKind, type Footprint } from "../../three/infantry";
+import { RIDER_SCALE, SquadRig, type BotKind, type Footprint } from "../../three/infantry";
 import { discMat, eliteUniform } from "../../three/materials";
 import { CRAWLER_LEGS } from "../../three/model-kit";
 import { instance, unitDef, unitScale, type ModelInstance } from "../../three/models";
@@ -16,12 +16,10 @@ import { FlashClock, JUICE } from "../../juice";
 
 import { BuildingViews } from "./building-views";
 import { angleDelta } from "./angle";
-import { applyVariant, type BuildingView, type CondorView, type UnitView, type View3 } from "./views";
+import { rampLip, updateCondor, type CondorHost } from "./condor";
+import { walkCrawler } from "./gait";
+import { applyVariant, type BuildingView, type UnitView, type View3 } from "./views";
 
-/** The Flak Crawler's stride (models.ts CRAWLER_LEGS): ground covered per full step cycle (tiles), swing about the hip (rad), foot lift (model units). */
-const LEG_CYCLE = 0.6;
-const LEG_SWING = 0.32;
-const LEG_LIFT = 0.07;
 
 const tmp = new THREE.Vector3();
 const tmp2 = new THREE.Vector3();
@@ -45,8 +43,6 @@ function hullHalf(kind: UnitKind): [number, number] {
  * flies at AIR_H): its belly clears the robots standing under it.
  */
 const CONDOR_LOW = 0.78;
-/** An enemy Condor's bay, as we're shown it. */
-const NO_RIDERS: readonly Unit[] = [];
 
 /**
  * Units and buildings as 3D models: hulls that turn and tilt over the
@@ -91,6 +87,7 @@ export class EntityRenderer {
   /** Goliaths that just walked off a Gantry since the last sync (unit → its Gantry). */
   private rolledOut = new Map<number, number>();
   private host: GoliathHost;
+  private condorHost: CondorHost;
   private buildings: BuildingViews;
   private snipeTurn = 0;
   /** This frame's fraction of a tick (sim timers run at world.tick - 1 + alpha). */
@@ -129,6 +126,10 @@ export class EntityRenderer {
         const o = this.views.get(id);
         return o?.kind === "unit" ? o : null;
       }
+    };
+    this.condorHost = {
+      v, fx, isFriendly,
+      traffic: { boarders: this.boarders, dropped: this.dropped, boarded: this.boarded }
     };
     this.buildings = new BuildingViews(v, world, fx, this.group, this.host, {
       visibleAt,
@@ -460,7 +461,7 @@ export class EntityRenderer {
       const alive = rig.bots.filter((b) => b.up).length;
       rig.root.updateMatrixWorld(true);
       // (a Condor out of sight isn't drawn where it is: they hop up to where it's hovering)
-      const to = c.m.ramp && c.visible ? this.rampLip(c, tmp2) : tmp2.set(c.gx, this.v.terrain.groundAt(c.gx, c.gy) + CONDOR_LOW - 0.1, c.gy);
+      const to = c.m.ramp && c.visible ? rampLip(c, tmp2) : tmp2.set(c.gx, this.v.terrain.groundAt(c.gx, c.gy) + CONDOR_LOW - 0.1, c.gy);
       rig.board(rig.root.worldToLocal(to));
       this.leaving.push({ rig, alive });
     } else {
@@ -483,13 +484,6 @@ export class EntityRenderer {
       for (const r of v.condor.riders.values()) r.rig.dispose();
       v.condor.riders.clear();
     }
-  }
-
-  /** World point of a Condor's ramp lip (where squads step off and climb aboard), into `out`. */
-  private rampLip(c: UnitView, out: THREE.Vector3): THREE.Vector3 {
-    const r = c.m.ramp!;
-    r.updateWorldMatrix(true, false);
-    return r.localToWorld(out.set(...c.m.def.ramp!.tip));
   }
 
   /** The Condor carrying squad `id`, if any. */
@@ -561,7 +555,7 @@ export class EntityRenderer {
       // (Only a Condor on show: one out of sight is drawn where it was last seen, or never placed at all.)
       const c = this.views.get(drop.carrierId);
       const lip = c?.kind === "unit" && c.m.ramp && c.visible ? c : null;
-      const from = lip ? this.rampLip(lip, tmp2) : tmp2.set(drop.x, v.bh + (drop.bailout ? 1.1 : 0.6), drop.y);
+      const from = lip ? rampLip(lip, tmp2) : tmp2.set(drop.x, v.bh + (drop.bailout ? 1.1 : 0.6), drop.y);
       rig.root.updateMatrixWorld(true);
       rig.dropFrom(rig.root.worldToLocal(from), drop.bailout ? 0.5 : 0.14, lip ? RIDER_SCALE : 1);
     } else if (this.world.tick > 1) rig.popIn();
@@ -677,7 +671,7 @@ export class EntityRenderer {
       const base = (hF + hB + hR + hL) / 4;
       v.bh = hover ? base + HOVER_H + Math.sin(this.time / 300 + v.phase) * 0.02 : base;
       body.rotation.set(v.pitch, -v.face, v.roll);
-      if (v.m.parts[CRAWLER_LEGS[0]!.name]) this.walk(v, moved, angleDelta(prevFace, v.face), dtMs);
+      if (v.m.parts[CRAWLER_LEGS[0]!.name]) walkCrawler(v, moved, angleDelta(prevFace, v.face), dtMs);
     }
     root.position.set(gx, v.bh, gy);
 
@@ -690,7 +684,7 @@ export class EntityRenderer {
     }
     for (const r of v.m.rotors) r.obj.rotation[r.axis] += (r.speed * dtMs) / 1000;
     if (v.m.cargo) v.m.cargo.visible = u.kind === "harvester" && u.cargo >= ECONOMY.harvesterCapacity / 2;
-    if (v.condor) this.updateCondor(u, v, v.condor, gx, gy, dtMs);
+    if (v.condor) updateCondor(this.condorHost, u, v, v.condor, gx, gy, dtMs, this.time);
 
     this.promote(u, v);
 
@@ -782,109 +776,8 @@ export class EntityRenderer {
       avoid.push({ x: ox, z: oy, fx: Math.sin(face), fz: -Math.cos(face), hl, hw });
     }
     rig.update({ dt: dtMs, speed, aim: fighting ? 1 : 0, pitch, alive: squadAlive(u), ground: this.groundFn, avoid });
-    if (u.rank > v.rank) {
-      v.rank = u.rank;
-      v.chevronPop = 0;
-      this.v.tweens.add({ dur: 450, ease: Ease.backOut, update: (k) => (v.chevronPop = k) });
-    }
-    v.rank = u.rank;
+    this.promote(u, v);
   }
-
-  /**
-   * The Flak Crawler's legs (models.ts CRAWLER_LEGS): an alternating tripod
-   * gait whose phase follows the ground covered (and turning on the spot), so
-   * the feet keep pace with the body; the legs ease back to stand when it stops.
-   */
-  private walk(v: UnitView, moved: number, turned: number, dtMs: number): void {
-    const g = (v.gait ??= { phase: v.phase, amp: 0 });
-    const sec = dtMs / 1000;
-    const step = moved + Math.abs(turned) * 0.15;
-    g.amp += ((sec > 0 && step / sec > 0.15 ? 1 : 0) - g.amp) * (1 - Math.exp(-sec * 8));
-    g.phase += (step / LEG_CYCLE) * Math.PI * 2;
-    for (const leg of CRAWLER_LEGS) {
-      const p = v.m.parts[leg.name]!;
-      const ph = g.phase + leg.tripod * Math.PI;
-      // each foot swings forward and back about its hip, lifting on the way forward
-      p.rotation.y = leg.side * Math.sin(ph) * LEG_SWING * g.amp;
-      p.position.y = v.m.def.parts![leg.name]!.at[1] + Math.max(0, Math.cos(ph)) * LEG_LIFT * g.amp;
-    }
-  }
-
-  /**
-   * The Condor: down low with its ramp open while it hovers to drop its squads
-   * or squads walk up to board it (downwash kicking up the dust, the bay's
-   * light spilling out under the ramp), its riders sitting along the benches
-   * in the bay — on their feet facing the ramp as it opens for a drop.
-   */
-  private updateCondor(u: Unit, v: UnitView, c: CondorView, gx: number, gy: number, dtMs: number): void {
-    const k = dtMs / 1000;
-    const o = u.order;
-    let low = 0;
-    let open = 0;
-    if (o.type === "unload") {
-      const d = Math.hypot(o.x - u.x, o.y - u.y);
-      if (o.hover >= 0 || d < 1.4) low = 1;
-      if (o.hover >= 0 || d < 0.7) open = 1;
-    }
-    if (this.boarders.has(u.id)) low = open = 1;
-    for (const d of this.dropped.values()) if (d.carrierId === u.id && !d.bailout) c.hold = 850;
-    for (const carrier of this.boarded.values()) if (carrier === u.id) c.hold = Math.max(c.hold, 500);
-    if (c.hold > 0) {
-      c.hold -= dtMs;
-      low = open = 1;
-    }
-    c.low += (low - c.low) * (1 - Math.exp(-k * 2.2));
-    c.ramp += (open - c.ramp) * (1 - Math.exp(-k * (open > c.ramp ? 3.5 : 2)));
-    v.m.ramp!.rotation.x = c.ramp * v.m.def.ramp!.open;
-    // the bay lights spill out of the open ramp onto the ground under it
-    const glow = c.ramp * c.low;
-    c.pool.visible = glow > 0.02 && v.visible;
-    if (c.pool.visible) {
-      const lip = this.rampLip(v, tmp);
-      const s = v.scale;
-      c.pool.position.set((lip.x - gx) / s, (this.v.terrain.surfaceAt(lip.x, lip.z) + 0.04 - v.bh) / s, (lip.z - gy) / s);
-      c.pool.scale.setScalar(1.15 / s);
-      c.poolMat.opacity = glow * (0.5 + 0.06 * Math.sin(this.time / 90));
-    }
-    // downwash: dust blown out in a ring under the fans
-    if (c.low > 0.55 && dtMs > 0) {
-      c.washT -= dtMs;
-      if (c.washT <= 0) {
-        c.washT = 70 + Math.random() * 50;
-        const a = Math.random() * Math.PI * 2;
-        this.fx.kick(gx + Math.cos(a) * 0.55, gy + Math.sin(a) * 0.55, 1);
-        this.fx.kick(gx - Math.cos(a) * 0.55, gy - Math.sin(a) * 0.55, 1);
-      }
-    }
-    // riders: a seated rig per squad aboard (a squad that just climbed in takes its seat as it lands).
-    // Only in our own Condors (or watching with the fog off): the enemy's passengers are hidden, its bay
-    // shows empty — what, and how many, it carries is for us to find out the hard way.
-    const ps = (this.isFriendly(u.faction) && u.passengers) || NO_RIDERS;
-    for (const [id, r] of c.riders)
-      if (!ps.some((p) => p.id === id)) {
-        c.bay.remove(r.rig.root);
-        r.rig.dispose();
-        c.riders.delete(id);
-      }
-    ps.forEach((p, side) => {
-      let r = c.riders.get(p.id);
-      if (!r || r.side !== side) {
-        if (r) {
-          c.bay.remove(r.rig.root);
-          r.rig.dispose();
-        }
-        const rig = new SquadRig(p.kind as BotKind, p.faction, p.id, squadAlive(p));
-        rig.seat(baySeats(p.kind as BotKind, side, v.scale));
-        if (this.boarded.has(p.id)) rig.popIn(300);
-        c.bay.add(rig.root);
-        r = { rig, side };
-        c.riders.set(p.id, r);
-      }
-      // (on their feet, facing the ramp, as it opens to drop them)
-      r.rig.update({ dt: dtMs, speed: 0, aim: 0, pitch: 0, alive: squadAlive(p), ready: o.type === "unload" ? c.ramp : 0 });
-    });
-  }
-
 
   destroy(): void {
     this.v.scene.remove(this.group);
