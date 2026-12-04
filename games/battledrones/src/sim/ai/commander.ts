@@ -1,12 +1,11 @@
-import { BUILDINGS, ECONOMY, GOLIATH, OBJECTIVES, UNITS } from "../balance";
+import { BUILDINGS, OBJECTIVES, UNITS } from "../balance";
 import { TICK_RATE } from "../balance";
-import { buildingBlocker, canPlaceBuilding, nearestReachableResource, nearestScrapTile, unitBlocker } from "../economy";
+import { nearestReachableResource, nearestScrapTile, unitBlocker } from "../economy";
 import { isVisible, knownBuildings } from "../fog";
 import { isOut } from "../combat";
 import { QUARTER, isMulti, rivalsOf, turnPoint } from "../sides";
 import { isInfantry } from "../infantry";
 import { earlyCallBonus, survivalHoldPoint, waveBudget } from "../modes/survival";
-import { findPath } from "../movement";
 import { isWoundedVeteran, veteranRetreats } from "./veterans";
 import { planMenders } from "./menders";
 import { bannedBy, infantryArmy } from "../rules";
@@ -39,7 +38,7 @@ import {
   wantGantry,
   wantGoliath
 } from "./goliath";
-import { canWalk, distToFootprint, goliathsOf, hasGoliath, isAnchored, repairUrgency, trainableAt, unitCost } from "../goliath";
+import { canWalk, goliathsOf, hasGoliath, isAnchored, repairUrgency, trainableAt, unitCost } from "../goliath";
 import type {
   ArmorClass,
   Building,
@@ -60,224 +59,14 @@ import {
   hqOf,
   isResource,
   moveClassOf,
-  nearestDropOff,
   regionAt,
   regionLabels,
-  sideFrame,
-  tileIndex
+  sideFrame
 } from "../world";
+import { depotSite, findPlacementSpot, nextBuilding } from "./build-order";
+import { DIFFICULTY, type AiState } from "./strategy";
 
-export type AiMode = "buildup" | "harass" | "assault";
-export type Difficulty = "easy" | "normal" | "hard";
-
-/** A commander personality: opening, economy size, army mix, aggression. */
-export interface Strategy {
-  name: StrategyName;
-  /** One-line description for the spectator HUD. */
-  label: string;
-  /** Buildings wanted, in order (duplicates = build that many). */
-  buildOrder: BuildingKind[];
-  harvesters: number;
-  /** Army value (scrap cost) that triggers the all-in assault. */
-  assaultValue: number;
-  /** Idle raiders required before a harass raid launches. */
-  harassGroup: number;
-  /** Air force first: the Fab Plant only makes anti-air and a small home guard. */
-  airOnly?: boolean;
-  /** Lean on heavy tech ground units (mastodons, lancers, mortars). */
-  heavy?: boolean;
-  /** Early raids use stingers as well as wasps. */
-  groundRaids?: boolean;
-  /**
-   * Share of the army's value it keeps in robot infantry once it has an
-   * Assembly Bay (Troopers, with Rocket Squads against armour and air).
-   * Without it, the Bay only answers what it sees: Rockets for Mastodons,
-   * Snipers for enemy infantry.
-   */
-  infantry?: number;
-  /** Rocket Squads it keeps per Mastodon of its own, as escorts (Ironclad). */
-  escorts?: number;
-  /** No Assembly Bay in its plans, but it builds one for Rocket Squads once it has seen heavy armour (Mastodons, Hornets). */
-  bayVsArmour?: boolean;
-}
-
-export type StrategyName = "balanced" | "rush" | "airswarm" | "boom" | "skyforce" | "ironclad";
-
-export const STRATEGIES: Record<StrategyName, Strategy> = {
-  /** Steady macro: factory, airpad, tech, then an Assembly Bay; standard timing, the odd Condor drop. */
-  balanced: {
-    name: "balanced",
-    label: "Balanced",
-    buildOrder: ["fab-plant", "airpad", "turret", "tech-lab", "assembly-bay", "depot", "turret", "radar"],
-    harvesters: 4,
-    assaultValue: 1700,
-    harassGroup: 2,
-    infantry: 0.25
-  },
-  /**
-   * Early ground pressure: Troopers from an early Assembly Bay alongside
-   * Stinger raids in packs of five, two factories, the earliest and smallest
-   * waves, Condor drops on the harvesters. A fifth harvester pays for it:
-   * every side's starting Trooper Squad blunts the opening raids (at 4 it
-   * won 18–26% of tools/pacing.ts games with infantry in; 40% at 5).
-   */
-  rush: {
-    name: "rush",
-    label: "Rush",
-    buildOrder: ["fab-plant", "assembly-bay", "turret", "airpad", "fab-plant", "tech-lab"],
-    harvesters: 5,
-    assaultValue: 1400,
-    harassGroup: 5,
-    groundRaids: true,
-    infantry: 0.4
-  },
-  /** Airpad first: relentless wasp raids, bombers later; Rocket Squads when Mastodons show up. */
-  airswarm: {
-    name: "airswarm",
-    label: "Air Swarm",
-    buildOrder: ["airpad", "fab-plant", "turret", "tech-lab", "depot", "airpad"],
-    harvesters: 4,
-    assaultValue: 1700,
-    harassGroup: 2,
-    bayVsArmour: true
-  },
-  /**
-   * Greedy economy: extra harvesters, a forward depot, a huge late push;
-   * Rocket Squads from an Assembly Bay once Mastodons show up.
-   * (The depot comes after a turret and the Tech Lab: with every side's
-   * starting Trooper Squad on guard, a depot second won it 74–76% of
-   * tools/pacing.ts games; 61% this way.)
-   */
-  boom: {
-    name: "boom",
-    label: "Boom",
-    buildOrder: ["fab-plant", "turret", "tech-lab", "depot", "airpad", "turret", "radar", "sam-site"],
-    harvesters: 4,
-    assaultValue: 2000,
-    harassGroup: 3,
-    bayVsArmour: true
-  },
-  /**
-   * Air force: wasps, raptors and hornets; the late Fab Plant only guards
-   * home, and Rocket Squads from an Assembly Bay join it once Mastodons show up.
-   */
-  skyforce: {
-    name: "skyforce",
-    label: "Skyforce",
-    buildOrder: ["airpad", "turret", "tech-lab", "airpad", "fab-plant", "depot", "sam-site"],
-    harvesters: 4,
-    assaultValue: 2000,
-    harassGroup: 2,
-    airOnly: true,
-    bayVsArmour: true
-  },
-  /**
-   * Armoured column: rushes the Tech Lab (right after a turret) for Mastodons,
-   * Lancers and Mortars, and an Assembly Bay for the Rocket Squads that
-   * escort the Mastodons. (Waves at 1400: at 1500 it won 72–76% of
-   * tools/pacing.ts games once infantry was in, at 1800 82%, at 1300 58%.)
-   */
-  ironclad: {
-    name: "ironclad",
-    label: "Ironclad",
-    buildOrder: ["fab-plant", "turret", "tech-lab", "assembly-bay", "airpad", "depot", "fab-plant", "sam-site"],
-    harvesters: 4,
-    assaultValue: 1400,
-    harassGroup: 3,
-    heavy: true,
-    escorts: 1
-  }
-};
-
-export const DIFFICULTY: Record<
-  Difficulty,
-  {
-    label: string; interval: number; incomeMult: number; extraHarvesters: number; assaultMult: number; harass: boolean;
-    /** Personalities this difficulty picks from at random. */
-    pool: StrategyName[];
-  }
-> = {
-  easy: {
-    label: "Easy", interval: 3.5, incomeMult: 0.75, extraHarvesters: -1, assaultMult: 1.35, harass: false,
-    // no Skyforce: its all-air wave at ~3:00 beat a scripted first-week player
-    // 11 games in 15 on Easy (tools/beginner.ts); the other three lost 6 in 45
-    pool: ["balanced", "rush", "airswarm"]
-  },
-  normal: {
-    label: "Normal", interval: 2, incomeMult: 1, extraHarvesters: 0, assaultMult: 1, harass: true,
-    pool: ["balanced", "rush", "airswarm", "boom", "skyforce", "ironclad"]
-  },
-  hard: {
-    label: "Hard", interval: 1.2, incomeMult: 1.3, extraHarvesters: 1, assaultMult: 0.9, harass: true,
-    pool: ["balanced", "airswarm", "boom", "ironclad"]
-  }
-};
-
-export interface AiState {
-  mode: AiMode;
-  strategy: Strategy;
-  difficulty: Difficulty;
-  lastDecisionTick: number;
-  /** Rolling estimate of enemy force composition, from what we've seen. */
-  seenAir: number;
-  seenGround: number;
-  /** Heavily armoured enemy ground units seen (mastodons, harvesters don't count). */
-  seenHeavy: number;
-  /** Enemy anti-air seen recently, in Flak Crawlers (intel.ts aaWeight: a Trooper Squad is 0.2). */
-  seenAA: number;
-  /** Enemy robot infantry squads seen recently. */
-  seenInfantry: number;
-  /** Tick the last scout was ordered (scouts are cheap but not free). */
-  lastScoutTick: number;
-  scoutLeg: number;
-  /** Deterministic RNG state for tie-breaks. */
-  rng: number;
-  /** Extra SAM sites wanted in response to enemy air. */
-  extraSams: number;
-  /** Extra turrets wanted in response to enemy infantry. */
-  extraTurrets: number;
-  /** Extra production buildings wanted because scrap is piling up. */
-  extraProduction: number;
-  /** Depot build order entries we gave up on (no useful spot). */
-  skippedDepots: number;
-  /** Army value when the current wave launched (for retreat decisions). */
-  waveValue: number;
-  /**
-   * A free-for-all: the rival this commander is out to beat (pickFocus), and
-   * the tick it looks again. Absent in a duel: there is only one.
-   */
-  focus?: Faction | null;
-  focusUntil?: number;
-}
-
-/**
- * Pass a strategy for deterministic behaviour (tests); omit for random.
- * `tweak` overrides parts of the personality (Ops: a commander that never
- * attacks gets `assaultValue: Infinity, harassGroup: Infinity`).
- */
-export function createAiState(strategy?: StrategyName, difficulty: Difficulty = "normal", seed?: number, tweak?: Partial<Strategy>): AiState {
-  const names = DIFFICULTY[difficulty].pool;
-  const picked = strategy ?? names[Math.floor(Math.random() * names.length)]!;
-  return {
-    mode: "buildup",
-    strategy: tweak ? { ...STRATEGIES[picked], ...tweak } : STRATEGIES[picked],
-    difficulty,
-    lastDecisionTick: -1000,
-    seenAir: 0,
-    seenGround: 0,
-    seenHeavy: 0,
-    seenAA: 0,
-    seenInfantry: 0,
-    lastScoutTick: -1e9,
-    scoutLeg: 0,
-    rng: seed ?? 12345,
-    extraSams: 0,
-    extraTurrets: 0,
-    extraProduction: 0,
-    skippedDepots: 0,
-    waveValue: 0
-  };
-}
+export * from "./strategy";
 
 const RETREAT_ARMY_VALUE = 350;
 /**
@@ -1101,164 +890,6 @@ function observeEnemy(s: AiState, seen: Unit[], gantryBuilds = 0): void {
   s.seenHeavy = Math.max(heavy, s.seenHeavy * 0.97);
   s.seenAA = Math.max(aa, s.seenAA * 0.97);
   s.seenInfantry = Math.max(infantry, s.seenInfantry * 0.97);
-}
-
-/**
- * First entry of the build order (plus reactive SAMs) not yet satisfied.
- * `gantry` (ai/goliath.ts wantGantry): a Gantry after the build order, with
- * whatever it still needs of its four prerequisites first. Outposts (built
- * in a Goliath's ring, far from base) don't count toward the base's order.
- */
-function nextBuilding(
-  w: World,
-  faction: Faction,
-  myBuildings: Building[],
-  s: AiState,
-  gantry = false,
-  fits?: (kind: BuildingKind) => boolean
-): BuildingKind | null {
-  const have = new Map<BuildingKind, number>();
-  // (with no HQ every building is an outpost: then they're the base)
-  const hasHq = !!hqOf(w, faction);
-  for (const b of myBuildings) if (!b.outpost || !hasHq) have.set(b.kind, (have.get(b.kind) ?? 0) + 1);
-  // Infantry War: an Assembly Bay wherever the plan says Fab Plant
-  const infantryWar = infantryArmy(w, faction);
-  const order = s.strategy.buildOrder.map((k): BuildingKind => (infantryWar && k === "fab-plant" ? "assembly-bay" : k));
-  // Last Stand: static defences earn their keep against endless waves
-  if (w.survival) order.push("turret", "sam-site", "turret", "turret", "sam-site", "turret");
-  for (let i = 0; i < s.extraSams; i++) order.splice(Math.min(order.length, 2 + i), 0, "sam-site");
-  for (let i = 0; i < s.extraTurrets; i++) order.splice(Math.min(order.length, 2 + i), 0, "turret");
-  // Mastodons (or Hornets) seen, or a Condor to fill (Airborne): an Assembly Bay, early in the queue
-  if (((s.strategy.bayVsArmour && s.seenHeavy >= 2) || flysGivenCondor(w, faction, s)) && !order.includes("assembly-bay"))
-    order.splice(Math.min(order.length, 3), 0, "assembly-bay");
-  // island relays (ai/airlift.ts): squads hold them, so the Assembly Bay comes
-  // second; and an Airpad by third, for more Condors and the air that clears
-  // islands — and a second one by sixth (the islands' war is fought in the air)
-  if (airliftActive(w, faction, s)) {
-    (["assembly-bay", "airpad"] as const).forEach((k, slot) => {
-      const i = order.indexOf(k);
-      if (i >= 0 && i <= slot + 1) return;
-      if (i > 0) order.splice(i, 1);
-      order.splice(Math.min(order.length, slot + 1), 0, k);
-    });
-    if (order.filter((k) => k === "airpad").length < 2) order.splice(Math.min(order.length, 5), 0, "airpad");
-  }
-  // the Gantry (and the prerequisites it lacks, all four needed) once the order is through
-  if (gantry) {
-    for (const k of BUILDINGS.gantry.requiresAll ?? []) if (!order.includes(k)) order.push(k);
-    order.push("gantry");
-  }
-  const fabs = order.filter((k) => k === "fab-plant").length;
-  const pads = order.filter((k) => k === "airpad").length;
-  const noFab = bannedBy(w, "fab-plant", faction) !== null; // Air War mutator (or an op)
-  for (let i = 0; i < s.extraProduction; i++) {
-    const air = s.strategy.airOnly || noFab || (!s.strategy.heavy && pads + (i % 2) <= fabs);
-    order.push(infantryWar ? "assembly-bay" : air ? "airpad" : "fab-plant");
-  }
-  const wanted = new Map<BuildingKind, number>();
-  let depotsSkipped = 0;
-  for (const kind of order) {
-    wanted.set(kind, (wanted.get(kind) ?? 0) + 1);
-    if ((have.get(kind) ?? 0) >= wanted.get(kind)!) continue;
-    if (kind === "depot" && depotsSkipped < 3) {
-      // only worth it if there's a distant field we can actually reach
-      const hq = hqOf(w, faction);
-      if (!hq || !depotSite(w, faction, buildingCenter(hq))) {
-        depotsSkipped++;
-        continue;
-      }
-    }
-    if (buildingBlocker(w, faction, kind)) continue;
-    if (fits && !fits(kind)) continue; // (no room for it in any ring: the next thing that fits)
-    return kind;
-  }
-  return null;
-}
-
-/** A spot for a forward depot next to a field far from existing drop-offs. */
-function depotSite(
-  w: World,
-  faction: Faction,
-  hqC: { x: number; y: number }
-): { spot: { tx: number; ty: number } } | null {
-  const fr = sideFrame(w, faction); // scanned in the side's own frame (mirror-fair ties)
-  let best: { x: number; y: number; d: number } | null = null;
-  for (let fy = 0; fy < w.height; fy++)
-    for (let fx = 0; fx < w.width; fx++) {
-      const [tx, ty] = fr.tile(fx, fy, 1);
-      if (!isResource(w, tileIndex(w, tx, ty))) continue;
-      const drop = nearestDropOff(w, faction, tx + 0.5, ty + 0.5);
-      if (!drop) continue;
-      const dc = buildingCenter(drop);
-      if (dist(tx + 0.5, ty + 0.5, dc.x, dc.y) < 9) continue; // already served
-      const d = dist(tx + 0.5, ty + 0.5, hqC.x, hqC.y);
-      if (!best || d < best.d) best = { x: tx + 0.5, y: ty + 0.5, d };
-    }
-  if (!best || best.d > 24) return null;
-  const spot = findPlacementSpot(w, faction, "depot", best);
-  if (!spot || dist(spot.tx + 1, spot.ty + 1, best.x, best.y) > 5) return null;
-  // reachable by ground from just behind the HQ (in the side's own frame)
-  const [bx, by] = fr.vec(0, 2.5);
-  if (!findPath(w, hqC.x + bx, hqC.y + by, best.x, best.y, "ground", faction)) return null;
-  return { spot };
-}
-
-/** Closest placeable spot to `anchor` within build range of our base. */
-function findPlacementSpot(
-  w: World,
-  faction: Faction,
-  kind: BuildingKind,
-  anchor: { x: number; y: number }
-): { tx: number; ty: number } | null {
-  const size = BUILDINGS[kind].size;
-  // candidates are generated and compared in the side's own frame, so ties
-  // (common: spots equidistant from the HQ) resolve as mirror images
-  const fr = sideFrame(w, faction);
-  const a = fr.toFrame(anchor);
-  let best: { tx: number; ty: number } | null = null;
-  let bestD = Infinity;
-  // round every building of the base (outposts never give build range) and every dug-in Goliath's ring
-  const centres: { c: { x: number; y: number }; r: number }[] = [];
-  for (const b of w.buildings.values())
-    if (b.faction === faction && !b.outpost) centres.push({ c: buildingCenter(b), r: ECONOMY.buildRadius + 2 });
-  const dugIn = goliathsOf(w, faction).filter(isAnchored);
-  if (kind !== "hq") for (const g of dugIn) centres.push({ c: g, r: Math.ceil(GOLIATH.buildRing + size) });
-  /** A tile's lane round a dug-in Goliath's feet stays open (it walks out again once packed up). */
-  const atFeet = (tx: number, ty: number) => dugIn.some((g) => distToFootprint(tx, ty, size, g.x, g.y) < GOLIATH.footprint / 2 + 1);
-  for (const { c: at, r } of centres) {
-    const c = fr.toFrame(at);
-    for (let dy = -r; dy <= r; dy++)
-      for (let dx = -r; dx <= r; dx++) {
-        const fx = Math.round(c.x + dx - size / 2);
-        const fy = Math.round(c.y + dy - size / 2);
-        const d = dist(fx + size / 2, fy + size / 2, a.x, a.y);
-        if (d >= bestD) continue;
-        const [tx, ty] = fr.tile(fx, fy, size);
-        if (!canPlaceBuilding(w, faction, kind, tx, ty)) continue;
-        // keep a lane open: don't wall the HQ in with production buildings
-        if (size > 1 && tooCramped(w, tx, ty, size)) continue;
-        if (dugIn.length > 0 && atFeet(tx, ty)) continue;
-        best = { tx, ty };
-        bestD = d;
-      }
-  }
-  return best;
-}
-
-/** Would a building here leave no free tile along any side (walling in)? */
-function tooCramped(w: World, tx: number, ty: number, size: number): boolean {
-  let free = 0;
-  for (let i = -1; i <= size; i++)
-    for (const [x, y] of [
-      [tx + i, ty - 1],
-      [tx + i, ty + size],
-      [tx - 1, ty + i],
-      [tx + size, ty + i]
-    ] as [number, number][]) {
-      if (x < 0 || y < 0 || x >= w.width || y >= w.height) continue;
-      if (w.occupancy[y * w.width + x] === 0) free++;
-    }
-  return free < (size + 2) * 2;
 }
 
 /** Corner-sweep waypoints for scouts, biased toward the far half. */
