@@ -7,7 +7,7 @@ import {
   SEASON_MOODS,
   SPECIES,
 } from "../data.js";
-import { DIFF } from "./kinds.js";
+import { DIFF } from "./kinds/index.js";
 import { lowestBoughY } from "./placement.js";
 import { cloneTree, generateTree } from "../skeleton.js";
 import type { Season } from "../types.js";
