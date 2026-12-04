@@ -21,7 +21,8 @@ import {
   setGrowTween,
   setSceneColors,
 } from "./trees.js";
-import { TU, leafPaletteFor } from "../geometry.js";
+import { leafPaletteFor } from "../geometry/leaves.js";
+import { TU } from "../geometry/uniforms.js";
 import { Sound } from "../sound.js";
 import { V3, lin } from "../util.js";
 

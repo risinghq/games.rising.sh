@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { MOODS, SEASONS } from "./data.js";
-import { MATS, TU, useU } from "./geometry.js";
+import { MATS } from "./geometry/materials.js";
+import { TU, useU } from "./geometry/uniforms.js";
 import {
   makeCanvas,
   texGrass,

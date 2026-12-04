@@ -7,7 +7,7 @@ import { addScore, renderHints, toastPlain } from "./hud.js";
 import { startLevel, transitionTo } from "./levels.js";
 import { Game, el, persist } from "./state.js";
 import { installTrees, setGrowTween } from "./trees.js";
-import { TU } from "../geometry.js";
+import { TU } from "../geometry/uniforms.js";
 import { cloneTree, generateTree } from "../skeleton.js";
 import { Sound } from "../sound.js";
 import { DEG, RNG, clamp, fmtInt, hashStr } from "../util.js";
