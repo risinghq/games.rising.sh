@@ -7,12 +7,12 @@ import { createMapWorld, mapById } from "../sim/maps";
 import { OPENERS, OPENER_IDS, allowedOpener, applyOpener, openerBlocked, pickAiOpener, type OpenerId } from "../sim/openers";
 import { step } from "../sim/sim";
 import type { Command, Faction, FxEvent, PerSide, World } from "../sim/types";
-import { buildingCenter, hqOf } from "../sim/world";
+import { buildingCenter } from "../sim/world";
 import { sfx } from "./audio";
 import { Controller, ENEMY, PLAYER } from "./controller";
 import { applyOpenersCanonical, composeTick } from "./local-side";
 import { restoreWorld } from "./restore";
-import { MatchCamera, DEFAULT_ZOOM, MAX_ZOOM } from "./match-camera";
+import { MatchCamera, DEFAULT_ZOOM } from "./match-camera";
 import { MatchInput } from "./input";
 import { pickAt, type PickScene } from "./pick";
 import { Vision } from "./vision";
@@ -26,11 +26,11 @@ import { Announcer } from "./announcer";
 import { Awareness } from "./awareness-view";
 import { baseGoliath, calldownThreatens, planTicks } from "./awareness";
 import { HINTS } from "./hints";
-import { SurvivalPresenter, finishRun } from "./survival";
+import { SurvivalPresenter } from "./survival";
 import { chronicleOf, type Chronicle, type ChronicleSnapshot } from "./chronicle";
-import { FINALE, Finale, LOVE_FINALE, finaleBanner, finaleOutcome, finaleZoom, freeAreaOffset, type FinaleCause } from "./finale";
+import { MatchEnding, type AbortReason } from "./ending";
 import { HeroPresenter } from "./hero-fx";
-import { aiSeed, aiStrategy, announceRules, opEnemyAi, settleCareer } from "./meta";
+import { aiSeed, aiStrategy, announceRules, opEnemyAi } from "./meta";
 import { OpsPresenter } from "./ops";
 import { MatchRecorder } from "./recorder";
 import type { BattleRecord } from "../arena/record";
@@ -40,7 +40,7 @@ import { CombatJuice } from "./render/juice-view";
 import { WreckRenderer } from "./render/wrecks";
 import { PowerRenderer } from "./render/powers";
 import { ObjectiveRenderer } from "./render/objectives";
-import { createHud, type DuelHud, type EndOpts, type Hud } from "../ui/hud";
+import { createHud, type DuelHud, type Hud } from "../ui/hud";
 import { MatchOverlay } from "./overlay";
 import { PlacementView } from "./placement-view";
 import { CommandUi } from "../ui/command";
@@ -106,20 +106,7 @@ export interface MatchFeed {
   battleRecord?(): BattleRecord;
 }
 
-/** Why a duel ended with no result (GameScene.abort): the worlds drifted apart, the friend left, or this phone left. */
-export type DuelAbortReason = "desync" | "left" | "lost";
-/** Why an online battle ended with no result: a duel's reasons, or a four-player battle's host left or the pages drifted apart. */
-export type AbortReason = DuelAbortReason | "host" | "split";
-
-/** The end screen's head for each abort (SOUND-DUEL.md "Hash trail", "Leaving"). */
-const ABORT_HEAD: Record<AbortReason, { title: string; cls: "lose"; sub: string }> = {
-  desync: { title: "OUT OF SYNC", cls: "lose", sub: "No contest: the two phones' games drifted apart" },
-  left: { title: "FRIEND LEFT", cls: "lose", sub: "No result" },
-  lost: { title: "SIGNAL LOST", cls: "lose", sub: "You left · No result" },
-  // a four-player online battle (src/ffa): the host's page went, or the pages' worlds drifted apart
-  host: { title: "HOST LEFT", cls: "lose", sub: "The battle ended with the host's page · No result" },
-  split: { title: "OUT OF SYNC", cls: "lose", sub: "No contest: the players' games drifted apart" }
-};
+export type { AbortReason, DuelAbortReason } from "./ending";
 
 /**
  * The battle: the deterministic sim at a fixed 10 Hz, interpolated into a
@@ -155,9 +142,6 @@ export class GameScene {
    * played twice.
    */
   private readonly chronicleAt = new Map<number, ChronicleSnapshot>();
-  private finale: Finale | null = null;
-  /** Where the match was decided (the deciding HQ or last Goliath's death), sized for what died. */
-  private finaleAt: { x: number; y: number; size: number; cause: FinaleCause } | null = null;
   /** Ops: briefing banner, countdowns and star notices (null outside ops). */
   private ops: OpsPresenter | null = null;
   /** A match set up here (not fed): its battle record as it is played (Copy replay JSON). */
@@ -190,9 +174,8 @@ export class GameScene {
   private objPill: ObjectivePill | null = null;
   private overlay!: MatchOverlay;
   private hud!: Hud;
-  private ended = false;
-  /** A duel's no-result end (abort): no finale, no report of a winner. */
-  private aborted: AbortReason | null = null;
+  /** The deciding kill's finale, the report, and a duel's no-result abort. */
+  private ending!: MatchEnding;
   /** An interactive feed (a sound duel): this phone plays feed.local against a friend, not an AI. */
   private readonly interactive: boolean;
   /** The clock waits for the player's opener pick. */
@@ -419,7 +402,7 @@ export class GameScene {
     const focus = gameMode.spectator ? null : homeBox(this.world, PLAYER);
     const c = gameMode.op?.focus ?? (focus ? { x: (focus.x0 + focus.x1) / 2, y: (focus.y0 + focus.y1) / 2 } : { x: this.world.width / 2, y: this.world.height / 2 });
     this.camera = new MatchCamera(rig, this.world, {
-      cinematic: () => !!this.finale,
+      cinematic: () => this.ending.active,
       viewCentre: () => this.aware.viewCentre(),
       playCentre: () => this.aware.playCentre(),
       notify: (text) => this.hud.notify(text)
@@ -439,10 +422,10 @@ export class GameScene {
       viewQuad: () => rig.viewQuad(),
       // (the HQ-kill cinematic owns the camera: minimap, toasts, banners and zoom buttons wait)
       centerCamera: (wx, wy) => {
-        if (!this.finale) this.camera.centerOn(wx, wy);
+        if (!this.ending.active) this.camera.centerOn(wx, wy);
       },
       zoomBy: (f) => {
-        if (!this.finale) this.camera.zoomBy(f);
+        if (!this.ending.active) this.camera.zoomBy(f);
       },
       matchSeconds: () => this.simSeconds,
       wrecks: () => this.wrecks.dots(),
@@ -469,7 +452,7 @@ export class GameScene {
         difficulty: gameMode.difficulty
       },
       cardNote: (k) => this.command?.cardNote(k) ?? null,
-      busy: () => this.holdStart || !!this.finale,
+      busy: () => this.holdStart || this.ending.active,
       battleRecord: () => this.battleRecord(),
       uncharted,
       ...(interactive && feed?.duel ? { duel: feed.duel } : {})
@@ -480,7 +463,7 @@ export class GameScene {
       hud: this.hud, radio: this.radio,
       sees: (x, y) => this.vision.tileVisible(x, y),
       seesUnit: (u) => this.vision.unitVisible(u),
-      cinematic: () => !!this.finale,
+      cinematic: () => this.ending.active,
       pulse: (x, y, col) => this.fx.pulse(x, y, col, 1.4),
       // (a duel: both phones at 1×, the feed's slack trim aside)
       fixedSpeed: interactive,
@@ -510,8 +493,14 @@ export class GameScene {
       place: this.place, overlay: this.overlay, camera: this.camera, power: powerUi, hud: this.hud,
       aware: this.aware, command: this.command, interactive,
       pick: (sx, sy) => pickAt(this.pickScene, sx, sy),
-      cinematic: () => !!this.finale,
+      cinematic: () => this.ending.active,
       waitingForOpener: () => this.holdStart
+    });
+    this.ending = new MatchEnding({
+      world: this.world, view: this.view, fx: this.fx, entities: this.entities, rig,
+      camera: this.camera, ctrl: this.ctrl, overlay: this.overlay, interactive,
+      input: () => this.input, hud: () => this.hud, powerUi: () => this.powerUi,
+      ops: () => this.ops, survival: () => this.survival, chronicle: () => this.chronicle
     });
     this.teardown.push(() => {
       this.input.destroy();
@@ -619,9 +608,7 @@ export class GameScene {
       if (!kf) return;
       restoreWorld(this.world, kf);
       this.chronicle.restore(this.chronicleAt.get(kf.tick)!);
-      this.finale = null;
-      this.finaleAt = null;
-      this.ended = false;
+      this.ending.rewind();
     }
     while (this.world.tick < target && !this.world.winner) {
       const cmds = feed.commands(this.world.tick);
@@ -630,7 +617,7 @@ export class GameScene {
       // (a seek to the end steps the deciding tick itself: the finale still names what decided it)
       for (const ev of this.world.fx) {
         this.chronicle.onFx(ev);
-        this.noteDecider(ev);
+        this.ending.noteDecider(ev);
       }
       this.chronicle.tick();
       this.keepChronicle();
@@ -737,7 +724,7 @@ export class GameScene {
 
     // (a four-player online battle runs on under the pause menu: the others are still playing)
     const frozen = this.ctrl.paused && !this.feed?.live;
-    if (!frozen && !this.ended && !this.holdStart) {
+    if (!frozen && !this.ending.over && !this.holdStart) {
       // game speed (1–4×; a duel's slack trim), at most AWARE.maxTicksPerFrame ticks per frame
       const plan = planTicks(this.acc, delta, this.interactive ? this.feed?.speed?.() ?? 1 : this.aware.value);
       this.acc = plan.acc;
@@ -765,8 +752,7 @@ export class GameScene {
     this.ctrl.prune();
     this.feed?.frame(delta);
     const alpha = frozen ? 1 : this.acc / TICK_MS;
-    this.finale?.update(delta);
-    const slow = this.finale?.timeScale ?? 1;
+    const slow = this.ending.advance(delta);
     const rig = this.stage.rig;
     rig.update(delta);
     this.viewBox = rig.viewRect();
@@ -812,155 +798,32 @@ export class GameScene {
     this.powerUi?.update();
     this.objPill?.update();
 
-    if (this.world.winner && !this.ended) {
-      this.ended = true;
-      const won = this.world.winner === PLAYER;
-      // Last Stand always ends in defeat; a new record still gets the fanfare
-      const run = this.survival && !gameMode.spectator && !this.world.ops ? finishRun(this.world, this.world.mapId, this.survival.difficulty) : null;
-      this.chronicle.finish();
-      // XP, medals, stars (spectators: no-op; a duel keeps its own record, src/versus/records.ts)
-      if (!this.interactive) settleCareer(this.world, PLAYER);
-      this.playFinale(() => {
-        // at the flash the score resolves into a fanfare / lament; the SFX jingle covers music-off
-        // (Robot Love: a draw resolves on its own sweet sting; its chime has already rung for music-off)
-        const draw = this.world.winner === "draw";
-        const outcome = draw ? "draw" : finaleOutcome({ won, newRecord: !!run?.isNew, spectator: gameMode.spectator, survival: !!this.survival });
-        // (a duel's draw is Robot Love's only when two Goliaths fell in love: both resigning has no love sting, SOUND-DUEL.md "Resign")
-        const played = this.interactive ? music.finale(outcome, { love: !!this.world.love }) : music.finale(outcome);
-        if (!played && !gameMode.spectator && outcome !== "draw") sfx.play(outcome);
-      });
-    }
+    this.ending.conclude();
   }
 
-  /**
-   * End a duel with no result (SOUND-DUEL.md "Hash trail and the end of the
-   * match", "Leaving"): the two worlds drifted apart, the friend left, or this
-   * phone left ("Leave (no result)"). No finale and no career; selection and
-   * placement go, and the end screen says why, with "Copy debug info" when
-   * `info` is given (a desync). A finale or report already up gives way: an
-   * end check that fails after the result was shown is no contest after all.
-   * The score settles on its quiet coda as at a finale's flash, with no sting
-   * and no SFX jingle (nothing was won or lost): without it the battle score
-   * plays on under the end screen at the intensity the match stopped at, its
-   * mood frozen with the sim clock.
-   */
+  /** End a duel with no result (MatchEnding.abort). */
   abort(reason: AbortReason, info?: string): void {
-    if (this.aborted) return;
-    this.aborted = reason;
-    this.ended = true;
-    this.finale = null;
-    // (a finale past its flash has resolved the score already: this keeps that)
-    music.finale("draw", { love: false });
-    this.camera.stopGlide();
-    this.input.reset();
-    this.overlay.boxRect = null;
-    this.ctrl.clearSelection();
-    this.ctrl.placing = null;
-    this.ctrl.locked = true;
-    this.powerUi?.cancel();
-    const opts: EndOpts = { head: ABORT_HEAD[reason] };
-    if (info !== undefined)
-      opts.actions = [
-        {
-          id: "copy-debug",
-          label: "Copy debug info",
-          cls: "alt",
-          on: () => {
-            const ok = () => this.hud.notify("Debug info copied", "good");
-            const no = () => this.hud.notify("Couldn't copy: this browser doesn't allow it", "bad");
-            try {
-              void navigator.clipboard.writeText(info).then(ok, no);
-            } catch {
-              no();
-            }
-          }
-        }
-      ];
-    this.hud.showEnd(null, opts);
+    this.ending.abort(reason, info);
   }
 
   /** How a duel ended with no result (null: it hasn't, or it was decided). */
   get abortReason(): AbortReason | null {
-    return this.aborted;
+    return this.ending.abortReason;
   }
 
   /** The match is over here: decided (its finale may still be playing) or aborted. */
   get over(): boolean {
-    return this.ended;
+    return this.ending.over;
+  }
+
+  /** Skip the finale still playing and show the end screen now (a duel's "Resign and leave"). */
+  skipFinale(): void {
+    this.ending.skip();
   }
 
   /** Fast-forward helper for tools: `n` frames of `ms` each, drawing only the last (none with `draw` false: tools/duel-smoke.mjs steps two pages that share a software renderer). */
   step(ms = 100, n = 1, draw = true): void {
     for (let i = 0; i < n; i++) this.update(ms, draw && i === n - 1);
-  }
-
-  /**
-   * The kill that decided it (an HQ, or a side's last Goliath): slow
-   * motion, a camera glide onto the wreck, rolling blasts, a white flash
-   * with the result line, then the after-action report. Robot Love: the
-   * camera glides onto the two Goliaths as they meet, hearts, and a draw.
-   */
-  private playFinale(stinger: () => void): void {
-    const winner = this.world.winner!;
-    // an op that ended on its objective has no HQ wreck: look where it was decided, skip the blasts
-    const opEnd = this.world.ops?.result;
-    const love = winner === "draw" ? this.world.love ?? null : null;
-    if (love) this.entities.love(love.ids, love.x, love.y);
-    const at = (love ? { x: love.x, y: love.y, size: 2, cause: "love" as const } : null) ??
-      (opEnd?.byGoal ? { x: opEnd.x, y: opEnd.y, size: 3, cause: "hq" as const } : null) ??
-      this.finaleAt ?? { x: this.world.width / 2, y: this.world.height / 2, size: 3, cause: "hq" as const };
-    const spec = gameMode.spectator;
-    this.camera.stopGlide();
-    this.input.reset(); // a drag or pinch in progress lets go of the camera
-    this.overlay.boxRect = null;
-    this.ctrl.clearSelection();
-    this.ctrl.placing = null;
-    const rig = this.stage.rig;
-    // (Robot Love pushes in close: it's their eyes and the hearts you want to see)
-    const zoom = love ? Math.min(MAX_ZOOM, Math.max(rig.zoom * 1.5, 72)) : finaleZoom(rig.zoom, DEFAULT_ZOOM);
-    const free = freeAreaOffset();
-    this.finale = new Finale({
-      view: this.view,
-      fx: this.fx,
-      x: at.x,
-      y: at.y,
-      size: at.size,
-      // (an op won on its goal, Robot Love or a resign: nothing blew up)
-      blasts: !opEnd?.byGoal && !love && at.cause !== "resign",
-      love: !!love,
-      screenX: rig.width / 2 + free.x,
-      screenY: rig.height / 2 + free.y,
-      onFlash: () => {
-        stinger();
-        announce(
-          this.ops && !love
-            ? this.ops.endAnnouncement()
-            : this.survival && !love
-            ? { key: "base-overrun", text: "Base overrun", sub: "The HQ has fallen", tone: "bad", priority: 0, x: at.x, y: at.y }
-            : finaleBanner({
-                cause: at.cause, winner, player: PLAYER, spectator: spec, x: at.x, y: at.y,
-                ...(isMulti(this.world) ? { lastOut: this.world.out?.at(-1)?.faction ?? null } : {})
-              })
-        );
-      },
-      onDone: () => {
-        this.finale = null;
-        this.hud.showEnd(winner);
-      }
-    });
-    this.camera.zoomBy(zoom / this.camera.zoomTarget);
-  }
-
-  /**
-   * Skip the finale still playing and show the end screen now (a duel's
-   * "Resign and leave": the player asked to go). The result banner and its
-   * music come first, as at the flash.
-   */
-  skipFinale(): void {
-    const f = this.finale;
-    const winner = this.world.winner;
-    if (!f || !winner || this.aborted) return;
-    f.update(Math.max(FINALE.doneAt, LOVE_FINALE.doneAt));
   }
 
   // ------------------------------------------------------------- sim glue --
@@ -1041,37 +904,18 @@ export class GameScene {
     }
   }
 
-  /**
-   * The finale looks at the death that decided the match: the loser's HQ, or its last Goliath (in one
-   * tick unit deaths come before building deaths, and an HQ that falls with them is what decides it).
-   */
-  private noteDecider(ev: FxEvent): void {
-    const w0 = this.world;
-    if (ev.type === "death" && w0.winner && w0.winner !== "draw" && ev.faction !== w0.winner) {
-      if (ev.buildingKind === "hq") this.finaleAt = { x: ev.x, y: ev.y, size: BUILDINGS.hq.size, cause: "hq" };
-      else if (ev.unitKind === "goliath" && this.finaleAt?.cause !== "hq") this.finaleAt = { x: ev.x, y: ev.y, size: 2, cause: "goliath" };
-    }
-  }
-
   private handleFx(ev: FxEvent): void {
     this.chronicle.onFx(ev);
     this.heroes.handleFx(ev);
-    this.noteDecider(ev);
+    this.ending.noteDecider(ev);
     if (this.survival?.handleFx(ev)) return;
-    const w = this.world;
     switch (ev.type) {
       case "eliminated":
         if (ev.faction === PLAYER && !gameMode.spectator) this.onKnockedOut();
         break;
-      case "resign": {
-        // (a sound duel) the finale looks at the side that gave up: its HQ, else the middle of its home box
-        if (this.finaleAt?.cause === "resign") break; // (both at once: the first one's)
-        const hq = hqOf(w, ev.faction);
-        const box = hq ? null : homeBox(w, ev.faction);
-        const c = hq ? buildingCenter(hq) : box ? { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 } : { x: w.width / 2, y: w.height / 2 };
-        this.finaleAt = { x: c.x, y: c.y, size: hq ? BUILDINGS.hq.size : 2, cause: "resign" };
+      case "resign":
+        this.ending.noteResign(ev.faction);
         break;
-      }
       default:
         this.fxView.play(ev);
     }
