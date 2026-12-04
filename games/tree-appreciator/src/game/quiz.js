@@ -1,7 +1,7 @@
 import { SPECIES } from "../data.js";
 import { DIFF } from "../differences/kinds.js";
 import { sideWord } from "../differences/placement.js";
-import { Env } from "../environment.js";
+import { Env } from "../environment/index.js";
 import { resetView } from "./camera.js";
 import { addScore, renderHints, toastPlain } from "./hud.js";
 import { startLevel, transitionTo } from "./levels.js";

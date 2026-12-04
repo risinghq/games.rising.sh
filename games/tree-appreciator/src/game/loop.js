@@ -1,4 +1,4 @@
-import { Env } from "../environment.js";
+import { Env } from "../environment/index.js";
 import { facing, panelRects, placeCamera } from "./camera.js";
 import { toastPlain, updateMarks } from "./hud.js";
 import { pointers } from "./input.js";
@@ -54,7 +54,6 @@ export function loop(now) {
   view.px += (view.tpx - view.px) * f;
   view.py += (view.tpy - view.py) * f;
   Env.update(dt, t);
-  Env.placeSun();
   const grow = TU.uGrow.value;
   for (const d of Game.decorA) updateDecor(d, t, grow);
   for (const d of Game.decorB) updateDecor(d, t, grow);
@@ -103,11 +102,10 @@ function render() {
     if (Game.treeA) Game.treeA.visible = side === "A";
     if (Game.treeB) Game.treeB.visible = side === "B";
     TU.uSunDirV.value
-      .copy(Env.cur.sunDir)
+      .copy(Env.sunDirection)
       .transformDirection(stage.camera.matrixWorldInverse);
     const sc = (r.height * pr) / (2 * Math.tan((stage.camera.fov * DEG) / 2));
-    Env.partU.uScale.value = sc;
-    for (const B of Env.bursts) B.u.uScale.value = sc;
+    Env.setPointScale(sc);
     const y = H - r.bottom;
     stage.renderer.setViewport(r.left, y, r.width, r.height);
     stage.renderer.setScissor(r.left, y, r.width, r.height);

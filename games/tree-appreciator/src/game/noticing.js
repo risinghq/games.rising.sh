@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { KIND } from "../data.js";
 import { sideWord } from "../differences/placement.js";
-import { Env } from "../environment.js";
+import { Env } from "../environment/index.js";
 import { facing, project } from "./camera.js";
 import { completeLevel } from "./completion.js";
 import {
@@ -70,7 +70,7 @@ export function notice(d) {
       .getPropertyValue("--marker")
       .trim() || "#ffffff",
   ).convertSRGBToLinear();
-  Env.emit(0, d.anchor, {
+  Env.emit("sparkle", d.anchor, {
     count: 18,
     speed: 2.6,
     size: 0.42,
@@ -80,7 +80,7 @@ export function notice(d) {
   });
   const T = Game.level.A;
   if (T.leaves.length)
-    Env.emit(T.bloom && T.bloom.share > 0.5 ? 2 : 1, d.anchor, {
+    Env.emit(T.bloom && T.bloom.share > 0.5 ? "petal" : "leaf", d.anchor, {
       count: 8,
       speed: 1.8,
       size: 0.26,

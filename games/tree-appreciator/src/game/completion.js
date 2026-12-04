@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Env } from "../environment.js";
+import { Env } from "../environment/index.js";
 import { showCard } from "./card.js";
 import { addScore } from "./hud.js";
 import { Game, persist } from "./state.js";
@@ -26,7 +26,7 @@ export function completeLevel() {
     const l = T.leaves.length
       ? T.leaves[Math.floor(Math.random() * T.leaves.length)].p
       : new V3(0, T.H * 0.6, 0);
-    Env.emit(0, l, {
+    Env.emit("sparkle", l, {
       count: 1,
       speed: 1.2,
       size: 0.5,
