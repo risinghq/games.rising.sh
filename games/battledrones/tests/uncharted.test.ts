@@ -13,7 +13,7 @@ import { fowUniforms } from "../src/game/three/materials";
 import { gameMode, unchartedMatch } from "../src/game/mode";
 import { mapThumbUrl } from "../src/game/assets";
 import { shroudRects } from "../src/ui/minimap";
-import { revealHtml } from "../src/ui/hud";
+import { revealHtml } from "../src/ui/end-screen";
 
 // The terrain builds headless (see terrain-art.test.ts): a do-nothing canvas stands in for the DOM.
 const noop: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop });

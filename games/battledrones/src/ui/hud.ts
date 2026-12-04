@@ -7,7 +7,6 @@ import { goliathBase } from "../sim/rules";
 import type { BuildingKind, Faction, GoliathWeapon, PerSide, QueueItem, Unit, UnitKind, World } from "../sim/types";
 import { hasBuilding } from "../sim/world";
 import { sfx } from "../game/audio";
-import { mapThumbUrl } from "../game/assets";
 import type { Controller } from "../game/controller";
 import { PLAYER, isArmyUnit, isProducer, isRooted, pickProducer } from "../game/controller";
 import { onAnnounce, type Announcement } from "../game/announce";
@@ -15,16 +14,14 @@ import { radioCue } from "../game/announcer";
 import { mountAudioToggles } from "./audio-panel";
 import { createSurvivalHud } from "./survival";
 import { createMinimap } from "./minimap";
+import { createEndScreen } from "./end-screen";
 import { HELP_HTML } from "./help";
 import { NAMED_RANK, heroLine, killsLabel, stars } from "../game/heroes";
-import { addReportSection, showReport } from "./report";
 import { markBanned, pauseRulesHtml } from "./career";
-import { rematchToken } from "../game/mode";
 import { createOpsHud } from "./ops";
 import { mountHudLayout } from "./layout";
 import { HINTS, HintQueue, type HintOffer } from "../game/hints";
 import { fullscreen } from "./fullscreen";
-import { mapById } from "../sim/maps";
 import { SIDE_NAME, iconUrl } from "../game/side-style";
 import { sidesOf } from "../sim/sides";
 
@@ -135,9 +132,6 @@ type Tab = "build" | "ground" | "infantry" | "air";
 /** The duel exit a pause menu is asking about. */
 type DuelAsk = "resign" | "resign-leave" | "leave";
 
-/** The end screen's button that copies the match's battle record. */
-const COPY_REPLAY = "📋 Copy replay JSON";
-
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "build", label: "Base", icon: "🏗" },
   { id: "ground", label: "Vehicles", icon: "⛓" },
@@ -213,19 +207,6 @@ const SHORT: Partial<Record<UnitKind | BuildingKind, string>> = {
   "assembly-bay": "Bay", trooper: "Troopers", "rocket-squad": "Rockets", sniper: "Snipers"
 };
 
-const escHtml = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
-
-/** Uncharted's end-screen reveal: the map played blind, its name, share code and whole thumbnail. */
-export function revealHtml(mapId: string): string {
-  const def = mapById(mapId);
-  const code = def.random ? ` <small style="opacity:0.7">#${escHtml(def.random.code)}</small>` : "";
-  return `<div class="aar-tip reveal" style="flex-direction:row;align-items:center;gap:12px;text-align:left">
-    <img src="${mapThumbUrl(mapId)}" alt="" draggable="false" width="76" height="76" style="flex:none;border-radius:8px"/>
-    <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-      <b>Revealed</b><span>${escHtml(def.name)}${code}</span>
-      <small style="color:#c3cde0">Play it again from the 🎲 card</small>
-    </div></div>`;
-}
 
 /** A portrait in a side's paint (ours unless told otherwise): red's units and buildings show red, whoever is looking. */
 const icon = (kind: string, f: Faction = PLAYER) => iconUrl(kind, f);
@@ -1209,25 +1190,17 @@ export function createHud(api: HudApi): Hud {
     minimap.update(performance.now());
   }
 
-  /** Copy replay JSON: the record on the clipboard, and the button says how it went for a moment. */
-  function copyReplay(): void {
-    const btn = endEl.querySelector<HTMLButtonElement>("#copy-replay");
-    const say = (text: string) => {
-      if (!btn) return;
-      btn.textContent = text;
-      setTimeout(() => btn.isConnected && (btn.textContent = COPY_REPLAY), 2500);
-    };
-    const record = api.battleRecord?.() ?? null;
-    if (!record) return say("Nothing to copy");
-    try {
-      void navigator.clipboard.writeText(JSON.stringify(record)).then(
-        () => say("Copied"),
-        () => say("Couldn't copy")
-      );
-    } catch {
-      say("Couldn't copy");
-    }
-  }
+  const showEndScreen = createEndScreen({
+    api,
+    world: w,
+    panel: endEl,
+    survival: surv,
+    ops,
+    uncharted,
+    relaunch,
+    menu: () => fullscreen.reload(),
+    shield
+  });
 
   function showEnd(winner: Faction | "draw" | null, opts?: EndOpts): void {
     over = true;
@@ -1239,54 +1212,7 @@ export function createHud(api: HudApi): Hud {
       offToggles = null;
       duelShown = null;
     }
-    const rematch = () => relaunch(rematchToken());
-    const duel = api.duel;
-    // every end screen: the match as JSON for 🎬 Watch a replay (one played here, a duel, or the replay itself)
-    const replay = api.battleRecord ? [{ id: "copy-replay", label: COPY_REPLAY, cls: "alt", on: () => copyReplay() }] : [];
-    // (Last Stand only ends one way; a draw anywhere goes to the report, titled DRAW)
-    if (surv && !ops && winner !== "draw" && winner !== null) {
-      surv.showEnd(endEl, winner, Math.round(api.matchSeconds()), rematch, () => fullscreen.reload());
-      if (uncharted) endEl.querySelector(".panel > .time")?.insertAdjacentHTML("afterend", revealHtml(w.mapId));
-      for (const a of replay) {
-        endEl.querySelector("#menu")?.insertAdjacentHTML("beforebegin", `<button id="${a.id}" class="cta ${a.cls}">${a.label}</button>`);
-        endEl.querySelector(`#${a.id}`)?.addEventListener("click", a.on);
-      }
-      shield(endEl);
-      return;
-    }
-    // Uncharted: the map it was played blind on, revealed under the career block (this report only)
-    const offReveal = uncharted ? addReportSection({ id: "reveal", order: 6, col: "left", render: () => revealHtml(w.mapId) }) : null;
-    // the after-action report (src/ui/report.ts)
-    try {
-      showReport(endEl, {
-        world: w,
-        winner,
-        pov: PLAYER,
-        spectator: api.ctrl.spectator,
-        secs: Math.round(api.matchSeconds()),
-        strategies: api.strategies,
-        enemy: api.enemy,
-        onRematch: rematch,
-        onMenu: () => fullscreen.reload(),
-        after: [...replay, ...(opts?.actions ?? [])],
-        ...(ops?.reportOpts() ?? {}),
-        // a sound duel: You and Friend, its own buttons (each leaves the duel before it reloads)
-        ...(duel
-          ? {
-              opponent: duel.opponent,
-              via: duel.practice ? "practice link (no sound)" : duel.online ? "online" : "over sound",
-              ...(duel.names ? { names: duel.names } : {}),
-              onRematch: () => duel.rematch(),
-              onMenu: () => duel.menu(),
-              after: [...duel.actions(), ...replay, ...(opts?.actions ?? [])]
-            }
-          : {}),
-        ...(opts?.head ? { head: opts.head } : {})
-      });
-    } finally {
-      offReveal?.();
-    }
-    shield(endEl);
+    showEndScreen(winner, opts);
   }
 
   return {
