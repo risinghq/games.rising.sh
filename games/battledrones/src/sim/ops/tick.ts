@@ -2,7 +2,7 @@ import { TICK_RATE } from "../balance";
 import type { Faction, FxEvent, World } from "../types";
 import { buildingCenter, hqOf } from "../world";
 import { opById } from "./campaign";
-import { evalGoal, fmtClock, fmtNum, plural, secsOf, starsNow } from "./goals";
+import { evalGoal, fmtClock, fmtNum, kindPlural, secsOf, starsNow } from "./goals";
 import { isAchieveGoal, type Goal, type GoalEval, type OpDef, type OpResult, type OpsState } from "./types";
 
 function winReason(w: World, op: OpDef, st: OpsState): string {
@@ -16,7 +16,7 @@ function winReason(w: World, op: OpDef, st: OpsState): string {
     case "deliver":
       return `${fmtNum(w.factions[st.player].stats.scrapHarvested)} scrap delivered`;
     case "destroy":
-      return `${g.count} enemy ${plural(g.kind, g.count)} destroyed`;
+      return `${g.count} enemy ${kindPlural(g.kind, g.count)} destroyed`;
     default:
       return "Enemy HQ destroyed";
   }

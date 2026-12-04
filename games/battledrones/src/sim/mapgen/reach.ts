@@ -1,7 +1,7 @@
 import { clearBase } from "../maps/terrain";
 import { Terrain } from "../types";
 import type { GrowContext } from "./context";
-import { C, G, S, WET, passable } from "./geometry";
+import { C, G, S, WET, isGround } from "./geometry";
 
 /** Ground distances from each HQ, which place everything else. */
 export interface Reach {
@@ -17,7 +17,7 @@ export interface Reach {
 /** Ground BFS distances (4-neighbour, so any 4-path is a real path) from a tile; -1 unreachable. */
 function flood(g: Uint8Array, from: number): Int32Array {
   const d = new Int32Array(g.length).fill(-1);
-  if (!passable(g[from]!)) return d;
+  if (!isGround(g[from]!)) return d;
   const q = new Int32Array(g.length);
   let h = 0;
   let n = 0;
@@ -28,7 +28,7 @@ function flood(g: Uint8Array, from: number): Int32Array {
     const x = i % S;
     const y = (i / S) | 0;
     for (const j of [x > 0 ? i - 1 : -1, x < S - 1 ? i + 1 : -1, y > 0 ? i - S : -1, y < S - 1 ? i + S : -1])
-      if (j >= 0 && d[j]! < 0 && passable(g[j]!)) {
+      if (j >= 0 && d[j]! < 0 && isGround(g[j]!)) {
         d[j] = d[i]! + 1;
         q[n++] = j;
       }

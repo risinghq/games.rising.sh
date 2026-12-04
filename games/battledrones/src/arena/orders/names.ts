@@ -28,7 +28,7 @@ export function buildingKindOf(s: string): BuildingKind | null {
 }
 
 export const an = (s: string) => `${/^[aeiou]/.test(s) ? "an" : "a"} ${s}`;
-export const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? "" : "s"}`;
+export const countOf = (n: number, s: string) => `${n} ${s}${n === 1 ? "" : "s"}`;
 
 /** "stinger ×3, wasp" for a set of units. */
 export function describe(units: Unit[]): string {

@@ -27,7 +27,7 @@ export function stageUnitCommand(w: World, c: Extract<Command, { type: "move" | 
   }
 }
 
-export function canHit(u: Unit, domain: "ground" | "air"): boolean {
+export function unitCanHit(u: Unit, domain: "ground" | "air"): boolean {
   if (u.goliath) return !u.goliath.lift && goliathReachAt(u, domain) > 0;
   const t = UNITS[u.kind].targets;
   return UNITS[u.kind].dps > 0 && (t === "both" || t === domain);

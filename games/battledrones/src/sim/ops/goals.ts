@@ -15,7 +15,7 @@ export function fmtClock(secs: number): string {
 export const fmtNum = (n: number): string => Math.floor(n).toLocaleString("en-US");
 
 const kindName = (k: UnitKind | BuildingKind): string => (k in UNITS ? UNITS[k as UnitKind].name : BUILDINGS[k as BuildingKind].name);
-export const plural = (k: UnitKind | BuildingKind, n: number): string => (n === 1 ? kindName(k) : `${kindName(k)}s`);
+export const kindPlural = (k: UnitKind | BuildingKind, n: number): string => (n === 1 ? kindName(k) : `${kindName(k)}s`);
 
 /** Living members of a protect goal's group, and how many there were (squads aboard a Condor count). */
 function protectCount(w: World, st: OpsState, g: Extract<Goal, { type: "protect" }>): { alive: number; total: number } {
@@ -42,7 +42,7 @@ export function evalGoal(w: World, st: OpsState, g: Goal): GoalEval {
     }
     case "destroy": {
       const n = st.killed[g.kind] ?? 0;
-      return { state: n >= g.count ? "done" : "pending", label: plural(g.kind, 2), value: `${Math.min(n, g.count)}/${g.count}`, progress: Math.min(1, n / g.count) };
+      return { state: n >= g.count ? "done" : "pending", label: kindPlural(g.kind, 2), value: `${Math.min(n, g.count)}/${g.count}`, progress: Math.min(1, n / g.count) };
     }
     case "survive":
       return { state: t >= g.secs ? "done" : "pending", label: "Hold", value: fmtClock(g.secs - t), progress: Math.min(1, t / g.secs) };
@@ -56,7 +56,7 @@ export function evalGoal(w: World, st: OpsState, g: Goal): GoalEval {
     }
     case "protect": {
       const { alive, total } = protectCount(w, st, g);
-      return { state: alive >= g.min ? "ok" : "failed", label: g.short ?? plural(g.kind ?? "turret", 2), value: `${alive}/${total}`, progress: total ? alive / total : 0 };
+      return { state: alive >= g.min ? "ok" : "failed", label: g.short ?? kindPlural(g.kind ?? "turret", 2), value: `${alive}/${total}`, progress: total ? alive / total : 0 };
     }
     case "within":
       return { state: t > g.secs ? "failed" : "ok", label: "Time", value: fmtClock(g.secs - t), progress: Math.max(0, 1 - t / g.secs) };
@@ -73,7 +73,7 @@ export function goalText(g: Goal, asStar = false): string {
     case "destroyHq":
       return "Destroy the enemy HQ";
     case "destroy":
-      return `Destroy ${g.count} enemy ${plural(g.kind, g.count)}`;
+      return `Destroy ${g.count} enemy ${kindPlural(g.kind, g.count)}`;
     case "survive":
       return `Hold out for ${fmtClock(g.secs)}`;
     case "waves":
@@ -85,8 +85,8 @@ export function goalText(g: Goal, asStar = false): string {
     case "within":
       return asStar ? `Finish in under ${fmtClock(g.secs)}` : `Before the clock hits ${fmtClock(g.secs)}`;
     case "maxLosses": {
-      const what = g.kind ? plural(g.kind, g.n) : g.buildings ? (g.n === 1 ? "building" : "buildings") : g.n === 1 ? "unit" : "units";
-      return g.n === 0 ? `Lose no ${g.kind ? plural(g.kind, 2) : g.buildings ? "buildings" : "units"}` : `Lose ${g.n} ${what} or fewer`;
+      const what = g.kind ? kindPlural(g.kind, g.n) : g.buildings ? (g.n === 1 ? "building" : "buildings") : g.n === 1 ? "unit" : "units";
+      return g.n === 0 ? `Lose no ${g.kind ? kindPlural(g.kind, 2) : g.buildings ? "buildings" : "units"}` : `Lose ${g.n} ${what} or fewer`;
     }
   }
 }

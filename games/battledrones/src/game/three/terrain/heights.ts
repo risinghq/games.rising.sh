@@ -22,7 +22,7 @@ function fbm(x: number, y: number): number {
 }
 
 /** Reflect a coordinate back into [0, L] across the map's edge. */
-export const mirror = (v: number, L: number) => Math.min(L, Math.max(0, v < 0 ? -v : v > L ? 2 * L - v : v));
+export const reflect = (v: number, L: number) => Math.min(L, Math.max(0, v < 0 ? -v : v > L ? 2 * L - v : v));
 
 /** The map as a continuous surface: a height lattice sampled from the tile grid, and the skirt past its edge. */
 export class Heightfield {
@@ -102,7 +102,7 @@ export class Heightfield {
    * outcrops and river channels don't carry on as copies of the map).
    */
   landAt(x: number, z: number): number {
-    const h = this.heightAt(mirror(x, this.width), mirror(z, this.height));
+    const h = this.heightAt(reflect(x, this.width), reflect(z, this.height));
     const ox = Math.max(0, -x, x - this.width);
     const oz = Math.max(0, -z, z - this.height);
     if (ox === 0 && oz === 0) return h;

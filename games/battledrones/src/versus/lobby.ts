@@ -145,7 +145,7 @@ import type { Faction } from "../sim/types";
 import { fullscreen } from "../ui/fullscreen";
 import { VersusFeed } from "./feed";
 import { LobbyMachine, type LobbyEnd, type LobbyEnv, type OnlineRoom } from "./lobby-machine";
-import { cryptoRandom, duelBuild, loadPrefs, parseDuelParams, readRematch, savePrefs, type DuelRematch } from "./lobby-settings";
+import { cryptoRandom, duelBuild, loadPrefs, parseDuelParams, readDuelRematch, savePrefs, type DuelRematch } from "./lobby-settings";
 import { NOISE_WARNING, bodyHtml, copyInvite, fillMeter, keepScreenOn, layoutKey, shareInvite } from "./lobby-sheet";
 import { LoopLink } from "./loop-peer";
 import { NetTransport, inviteUrl, roomCode } from "./net-transport";
@@ -197,7 +197,7 @@ export function showLobby(o: LobbyOptions): void {
 
 /** The rematch's "Tap to reconnect": the lobby, pairing at once with the stored role and plan. */
 export function reconnect(o: LobbyOptions): void {
-  run(o, readRematch(true));
+  run(o, readDuelRematch(true));
 }
 
 /** The relay and online smokes' window into the duel (practice links and online duels only). */

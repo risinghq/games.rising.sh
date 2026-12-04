@@ -7,7 +7,7 @@ import { moveClassOf, onHomeLand, regionAt } from "../../sim/world";
 import type { OrdersAhead } from "./orders-ahead";
 import { isRooted, PLAYER } from "./side";
 import type { TapFeedback } from "./controller";
-import { dist } from "./points";
+import { pointDist } from "./points";
 
 /** What Airlift reads and writes of the Controller that owns it. */
 export interface AirliftHost {
@@ -264,7 +264,7 @@ export class Airlift {
     }
     const pair = condors
       .filter(canCarry)
-      .sort((a, b) => dist(a, g) - dist(b, g) || a.id - b.id)
+      .sort((a, b) => pointDist(a, g) - pointDist(b, g) || a.id - b.id)
       .slice(0, 2);
     this.host.enqueue({ type: "lift", faction: PLAYER, unitIds: pair.map((c) => c.id), goliathId: g.id });
     this.host.selectUnits([...pair.map((c) => c.id), g.id]);
@@ -301,7 +301,7 @@ export class Airlift {
         this.host.tip = `${UNITS[tapped.kind].name} full: unload it first`;
         return false; // (selects it, Unload chip and all)
       }
-      riders = [...squads].sort((a, b) => dist(a, tapped) - dist(b, tapped) || a.id - b.id).slice(0, seats);
+      riders = [...squads].sort((a, b) => pointDist(a, tapped) - pointDist(b, tapped) || a.id - b.id).slice(0, seats);
       if (riders.length < squads.length) this.host.tip = `Room for ${seats} squad${seats === 1 ? "" : "s"} only`;
       carrier = tapped;
     } else if (isInfantry(tapped.kind) && squads.length === 0) {
@@ -312,7 +312,7 @@ export class Airlift {
         this.host.tip = condors.length > 1 ? "Those Condors are full" : `${UNITS[condors[0]!.kind].name} full: unload it first`;
         return false;
       }
-      carrier = open.sort((a, b) => dist(a, tapped) - dist(b, tapped) || a.id - b.id)[0]!;
+      carrier = open.sort((a, b) => pointDist(a, tapped) - pointDist(b, tapped) || a.id - b.id)[0]!;
       riders = [tapped];
     } else if (tapped.goliath) {
       const condors = sel.filter((u) => isTransport(u.kind));

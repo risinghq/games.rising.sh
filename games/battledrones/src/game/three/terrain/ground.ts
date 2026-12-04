@@ -3,7 +3,7 @@ import { Terrain, type World } from "../../../sim/types";
 import { fogged } from "../materials";
 import { patchGround, type EdgeUniforms, type GroundUniforms } from "./glsl";
 import type { Heightfield } from "./heights";
-import { mirror } from "./heights";
+import { reflect } from "./heights";
 import { FALLBACK, NEAR, NEAR_LINES, RES, SKIRT, type BiomeLook, type TerrainArt } from "./look";
 import { hash } from "./props";
 import { wallInputs, type Stone } from "./stone";
@@ -126,8 +126,8 @@ class GroundGrid {
     chunk.pos.push(x, s[key * 4]!, z);
     chunk.nor.push(s[key * 4 + 1]!, s[key * 4 + 2]!, s[key * 4 + 3]!);
     const { world, stone } = this.src;
-    const sx = mirror(x, world.width);
-    const sz = mirror(z, world.height);
+    const sx = reflect(x, world.width);
+    const sz = reflect(z, world.height);
     if (stone) {
       wallInputs(world, stone.tints, sx, sz, s[key * 4 + 1]!, s[key * 4 + 3]!, this.wall);
       chunk.stone.push(this.wall[0]!, this.wall[1]!, this.wall[2]!, this.wall[3]!);
@@ -239,8 +239,8 @@ export function buildGround(group: THREE.Group, src: GroundSources): void {
       // paint would clamp out there, streaking the skirt
       const mx = (xs[i]! + xs[i + 1]!) / 2;
       const mz = (zs[j]! + zs[j + 1]!) / 2;
-      const c = Math.min(nCols - 1, Math.floor(mirror(mx, world.width) / tilesPerChunk));
-      const r = Math.min(nRows - 1, Math.floor(mirror(mz, world.height) / tilesPerChunk));
+      const c = Math.min(nCols - 1, Math.floor(reflect(mx, world.width) / tilesPerChunk));
+      const r = Math.min(nRows - 1, Math.floor(reflect(mz, world.height) / tilesPerChunk));
       const ci = r * nCols + c;
       const chunk = chunks[ci]!;
       const v00 = grid.vertex(chunk, ci, i, j);

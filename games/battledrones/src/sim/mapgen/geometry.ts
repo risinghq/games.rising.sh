@@ -11,7 +11,7 @@ export const G = Terrain.Ground;
 export const OPEN = [Terrain.Ground, Terrain.Rough, Terrain.Forest];
 export const WET = [Terrain.Water, Terrain.Deep];
 
-export const passable = (t: number): boolean => TERRAIN[t as Terrain].ground;
+export const isGround = (t: number): boolean => TERRAIN[t as Terrain].ground;
 
 /** mulberry32: a small, fast, well-mixed stream of floats in [0, 1). */
 export function stream(seed: number): () => number {
@@ -62,4 +62,4 @@ export function tangent(pts: Pt[], i: number): Pt {
 }
 
 /** 0 inside [lo, hi], falling off linearly (per 4 units) outside: a soft target range for scoring. */
-export const band = (v: number, lo: number, hi: number): number => (v < lo ? (v - lo) / 4 : v > hi ? (hi - v) / 4 : 0);
+export const outsideBand = (v: number, lo: number, hi: number): number => (v < lo ? (v - lo) / 4 : v > hi ? (hi - v) / 4 : 0);
