@@ -10,7 +10,8 @@ import { applyMutators, applySpawnRank, bannedBy, makeRules, rulesOf, type Mutat
 import { FACTIONS, QUARTER, turnPoint, turnTile } from "../sides";
 import { dropPoint, stowAboard } from "../transport";
 import type { Faction, World } from "../types";
-import { createWorld, spawnBuilding, spawnUnit } from "../world";
+import { createWorld } from "../create-world";
+import { spawnBuilding, spawnUnit } from "../world";
 import { mapById } from "./catalog";
 import { mapBansMutator, type MapDef } from "./def";
 import { paintTerrain } from "./terrain";

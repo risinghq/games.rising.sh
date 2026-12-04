@@ -1,7 +1,7 @@
 import { ECONOMY, TICK_RATE } from "../balance";
 import { hasGoliath } from "../goliath";
 import { moveUnitToward } from "../movement";
-import { isStunned } from "../powers";
+import { isStunned } from "../stun";
 import { Terrain, type World } from "../types";
 import { isResource, nearestDropSite, sideFrame, tileIndex, type DropSite } from "../world";
 import { incomeOf, rulesOf } from "../rules";

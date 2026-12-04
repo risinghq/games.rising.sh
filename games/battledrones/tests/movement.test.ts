@@ -3,7 +3,8 @@ import { ECONOMY, TICK_RATE, UNITS } from "../src/sim/balance";
 import { findPath } from "../src/sim/movement";
 import { step } from "../src/sim/sim";
 import { Terrain } from "../src/sim/types";
-import { canGetWithin, createWorld, regionAt, removeBuilding, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { canGetWithin, regionAt, removeBuilding, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 
 function runTicks(w: ReturnType<typeof createWorld>, n: number) {
   for (let i = 0; i < n; i++) step(w, []);

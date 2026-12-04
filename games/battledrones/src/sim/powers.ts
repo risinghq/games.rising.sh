@@ -64,12 +64,6 @@ export function cooldownTicks(p: PowerKind): number {
   return ticks(POWERS[p].cooldown);
 }
 
-/** Is this unit or building EMP'd right now? (No moving, firing or producing.) */
-export function isStunned(w: World, id: number): boolean {
-  const s = w.powers.stunned;
-  return s.size > 0 && (s.get(id) ?? 0) > w.tick;
-}
-
 export interface PowerStatus {
   power: PowerKind;
   cost: number;

@@ -26,10 +26,10 @@ import {
   type World,
   type Wreck
 } from "../src/sim/types";
+import { createWorld } from "../src/sim/create-world";
 import {
   buildingAtTile,
   buildingCenter,
-  createWorld,
   distToBuilding,
   domainOf,
   hqOf,

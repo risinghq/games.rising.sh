@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { worldHash } from "../src/sim/checksum";
 import { step } from "../src/sim/sim";
 import type { Command, Faction, Unit, World } from "../src/sim/types";
-import { createWorld, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnUnit } from "../src/sim/world";
 import { canonicalize } from "../src/versus/codec";
 
 // A sound duel splits a long unit list into several commands of one tick (SOUND-DUEL.md "Canonicalize and

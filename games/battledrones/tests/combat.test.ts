@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { COMBAT, TICK_RATE, UNITS } from "../src/sim/balance";
 import { findTarget } from "../src/sim/combat";
 import { step } from "../src/sim/sim";
-import { createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnBuilding, spawnUnit } from "../src/sim/world";
 
 const runTicks = (w: ReturnType<typeof createWorld>, n: number) => {
   for (let i = 0; i < n; i++) step(w, []);

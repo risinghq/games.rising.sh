@@ -5,10 +5,12 @@ import { BUILDINGS, POWERS, TICK_RATE, UNITS } from "../src/sim/balance";
 import { tickFog } from "../src/sim/fog";
 import { createMapWorld } from "../src/sim/maps";
 import { pickAiOpener } from "../src/sim/openers";
-import { calldownBlocker, isStunned, powerStatus, telegraphTicks } from "../src/sim/powers";
+import { calldownBlocker, powerStatus, telegraphTicks } from "../src/sim/powers";
+import { isStunned } from "../src/sim/stun";
 import { step } from "../src/sim/sim";
 import { Terrain, type Command, type Faction, type FxEvent, type PowerKind, type World } from "../src/sim/types";
-import { createWorld, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { perSide } from "../src/sim/sides";
 
 /** A small open field with both HQs, fog computed, meters full. */

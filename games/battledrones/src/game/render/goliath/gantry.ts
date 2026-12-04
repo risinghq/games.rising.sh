@@ -1,5 +1,5 @@
 import { TICK_RATE, UNITS } from "../../../sim/balance";
-import { isStunned } from "../../../sim/powers";
+import { isStunned } from "../../../sim/stun";
 import { rulesOf } from "../../../sim/rules";
 import type { Building } from "../../../sim/types";
 import { clearOfFog } from "../../three/materials";

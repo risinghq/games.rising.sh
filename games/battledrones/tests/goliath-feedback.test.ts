@@ -14,7 +14,8 @@ import { createMapWorld } from "../src/sim/maps";
 import { makeRules } from "../src/sim/rules";
 import { step } from "../src/sim/sim";
 import type { Command, Faction, FactionStats, FxEvent, GoliathWeapon, World } from "../src/sim/types";
-import { buildingCenter, createWorld, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { buildingCenter, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { onAnnounce, type Announcement } from "../src/game/announce";
 import {
   CALLOUTS,

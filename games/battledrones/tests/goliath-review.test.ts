@@ -7,7 +7,8 @@ import { DEFAULT_RULES } from "../src/sim/rules";
 import { wreckRestingSpot } from "../src/sim/salvage";
 import { step } from "../src/sim/sim";
 import { Terrain, type Faction, type FxEvent, type Unit, type World } from "../src/sim/types";
-import { createWorld, hqOf, onHomeLand, regionAt, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { hqOf, onHomeLand, regionAt, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 
 // Regressions for the findings of the adversarial review of the Goliath sim.
 

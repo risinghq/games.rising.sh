@@ -1,6 +1,7 @@
 import { BUILDINGS, TERRAIN, TICK_RATE, UNITS } from "./balance";
 import { canWalk, goliathReachAt, isLifted } from "./goliath";
-import { crushes, isInfantry, tickCrush } from "./infantry";
+import { crushes, tickCrush } from "./combat/crush";
+import { isInfantry } from "./infantry";
 import { Terrain, type Faction, type Unit, type World } from "./types";
 import { domainOf, frameTileOf, inBounds, moveClassOf, passable, regionAt, regionLabels, terrainMult, terrainSpeed, type LandClass, type MoveClass } from "./world";
 import { QUARTER, turnVec } from "./sides";

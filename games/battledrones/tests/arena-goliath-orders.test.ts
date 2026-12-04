@@ -9,7 +9,8 @@ import { DEFAULT_RULES } from "../src/sim/rules";
 import { step } from "../src/sim/sim";
 import { stowAboard } from "../src/sim/transport";
 import { Terrain, type Faction, type Unit, type World } from "../src/sim/types";
-import { createWorld, domainOf, setTerrain, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { domainOf, setTerrain, spawnUnit } from "../src/sim/world";
 
 function field(): { w: World; g: Unit; enemy: Unit } {
   const w = createWorld(60, 60);

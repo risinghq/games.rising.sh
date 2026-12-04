@@ -1,7 +1,7 @@
 import { INFANTRY, TICK_RATE, UNITS } from "./balance";
 import { isInfantry, isTransport } from "./infantry";
 import { moveUnitToward } from "./movement";
-import { isStunned } from "./powers";
+import { isStunned } from "./stun";
 import type { Command, Faction, Unit, UnitOrder, World } from "./types";
 import { inBounds, passable, sideFrame, type SideFrame } from "./world";
 import { cos, hypot, sin } from "./fmath";

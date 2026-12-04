@@ -1,53 +1,17 @@
 import { BUILDINGS, ECONOMY, GOLIATH, TERRAIN, UNITS, type TerrainInfo } from "./balance";
-import { createFog } from "./fog";
-import { createObjectiveState } from "./objectives";
-import { createPowerState } from "./powers";
 import {
   Terrain,
   type Building,
   type BuildingKind,
   type Domain,
   type Faction,
-  type FactionState,
   type GoliathState,
   type Unit,
   type UnitKind,
   type World
 } from "./types";
 import { hypot } from "./fmath";
-import { QUARTER, perSide, turnPoint, turnTile, turnVec } from "./sides";
-
-const newFaction = (): FactionState => ({
-  scrap: ECONOMY.startingScrap,
-  pending: null,
-  stats: { unitsBuilt: 0, unitsLost: 0, unitsKilled: 0, buildingsLost: 0, buildingsKilled: 0, scrapHarvested: 0, scrapSalvaged: 0 },
-  incomeMult: 1
-});
-
-export function createWorld(width: number, height: number): World {
-  return {
-    tick: 0,
-    width,
-    height,
-    terrain: new Uint8Array(width * height),
-    scrap: new Uint16Array(width * height),
-    occupancy: new Int32Array(width * height),
-    nextId: 1,
-    units: new Map(),
-    buildings: new Map(),
-    projectiles: [],
-    wrecks: [],
-    powers: createPowerState(),
-    objectives: createObjectiveState(),
-    factions: perSide(newFaction),
-    winner: null,
-    fx: [],
-    fog: createFog(width, height),
-    mapId: "custom",
-    biome: "temperate",
-    seed: 1
-  };
-}
+import { QUARTER, turnPoint, turnTile, turnVec } from "./sides";
 
 export const tileIndex = (w: World, tx: number, ty: number): number =>
   ty * w.width + tx;

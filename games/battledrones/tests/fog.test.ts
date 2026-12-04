@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { FOG, UNITS } from "../src/sim/balance";
 import { isExplored, isVisible, knownBuildings } from "../src/sim/fog";
 import { step } from "../src/sim/sim";
-import { createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnBuilding, spawnUnit } from "../src/sim/world";
 
 const settleFog = (w: ReturnType<typeof createWorld>) => {
   for (let i = 0; i <= FOG.intervalTicks; i++) step(w, []);

@@ -1,7 +1,7 @@
 import { BUILDINGS, COMBAT, TICK_RATE, UNITS } from "../balance";
 import { GOLIATH_WEAPONS } from "../goliath";
 import { IGNORE_TICKS, moveUnitToward } from "../movement";
-import { isStunned } from "../powers";
+import { isStunned } from "../stun";
 import type { Building, Unit, World } from "../types";
 import { buildingCenter } from "../world";
 import type { Incident } from "./damage";

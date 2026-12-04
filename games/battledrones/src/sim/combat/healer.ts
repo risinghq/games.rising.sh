@@ -1,7 +1,7 @@
 import { BUILDINGS, COMBAT, TICK_RATE, UNITS } from "../balance";
 import { repairUrgency } from "../goliath";
 import { moveUnitToward } from "../movement";
-import { isStunned } from "../powers";
+import { isStunned } from "../stun";
 import type { Unit, World } from "../types";
 import { buildingCenter, distToBuilding } from "../world";
 import { atan2, hypot } from "../fmath";

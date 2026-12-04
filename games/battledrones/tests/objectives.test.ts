@@ -19,7 +19,8 @@ import {
 import { pickAiOpener } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
 import type { Crate, CrateReward, Faction, FxEvent, Unit, UnitKind, World } from "../src/sim/types";
-import { createWorld, passable, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { passable, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { turnPoint } from "../src/sim/sides";
 
 const U = OBJECTIVES.uplink;

@@ -4,7 +4,8 @@ import { Controller, buildView, ordersAhead, pickProducer } from "../src/game/co
 import { modeProgress } from "../src/sim/goliath";
 import { step } from "../src/sim/sim";
 import type { Command, Unit, World } from "../src/sim/types";
-import { createWorld, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { spawnBuilding, spawnUnit } from "../src/sim/world";
 
 // The Controller's reads with orders on their way (Controller.ahead(), a sound duel's interactive feed): the world is
 // left as it is (not stepped) after each drain, as a duel's world is for D ticks after the tap. tests/versus-feed.test.ts

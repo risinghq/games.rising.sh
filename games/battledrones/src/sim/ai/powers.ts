@@ -1,7 +1,8 @@
 import { BUILDINGS, POWERS, TICK_RATE, UNITS } from "../balance";
 import { isVisible, knownBuildings } from "../fog";
 import { canWalk } from "../goliath";
-import { calldownBlocker, isStunned, powerStatus } from "../powers";
+import { calldownBlocker, powerStatus } from "../powers";
+import { isStunned } from "../stun";
 import type { BuildingKind, Calldown, Command, Faction, PowerKind, Unit, World } from "../types";
 import { dist, domainOf, hqOf, moveClassOf, passable, regionAt } from "../world";
 import type { AiMode, AiState, Difficulty } from "./commander";

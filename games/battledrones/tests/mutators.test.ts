@@ -25,7 +25,8 @@ import { allowedOpener } from "../src/sim/openers";
 import { podCrew } from "../src/sim/powers";
 import { step } from "../src/sim/sim";
 import type { Faction, World } from "../src/sim/types";
-import { createWorld, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
+import { createWorld } from "../src/sim/create-world";
+import { hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { perSide } from "../src/sim/sides";
 
 const run = (w: World, ticks: number) => {
