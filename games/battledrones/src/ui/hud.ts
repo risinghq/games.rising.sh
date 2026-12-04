@@ -8,8 +8,10 @@ import type { BuildingKind, Faction, GoliathWeapon, PerSide, QueueItem, Unit, Un
 import { hasBuilding } from "../sim/world";
 import { sfx } from "../game/audio";
 import type { Controller } from "../game/controller";
-import { PLAYER, isArmyUnit, isProducer, isRooted, pickProducer } from "../game/controller";
-import { onAnnounce, type Announcement } from "../game/announce";
+import { PLAYER, isProducer, isRooted, pickProducer } from "../game/controller";
+import { createBanners } from "./banners";
+import { createToasts } from "./toasts";
+import { createTutorial } from "./tutorial";
 import { radioCue } from "../game/announcer";
 import { mountAudioToggles } from "./audio-panel";
 import { createSurvivalHud } from "./survival";
@@ -20,7 +22,7 @@ import { NAMED_RANK, heroLine, killsLabel, stars } from "../game/heroes";
 import { markBanned, pauseRulesHtml } from "./career";
 import { createOpsHud } from "./ops";
 import { mountHudLayout } from "./layout";
-import { HINTS, HintQueue, type HintOffer } from "../game/hints";
+import { HINTS, type HintOffer } from "../game/hints";
 import { fullscreen } from "./fullscreen";
 import { SIDE_NAME, iconUrl } from "../game/side-style";
 import { sidesOf } from "../sim/sides";
@@ -269,6 +271,11 @@ export function createHud(api: HudApi): Hud {
     .forEach((el) => el && shield(el as HTMLElement));
 
   const w = api.world;
+  const toast = createToasts(toastsEl);
+  const banners = createBanners(bannerEl, layout, api.centerCamera);
+  // (ops brief the player themselves)
+  const tutorial = createTutorial(w, api.matchSeconds, api.ctrl.spectator || !!w.ops);
+  const hints = tutorial.hints;
   const f = () => w.factions[PLAYER];
   // Last Stand: wave pill, call-wave chip, minimap arrow, end screen
   const surv = w.survival
@@ -670,7 +677,7 @@ export function createHud(api: HudApi): Hud {
           // a Condor shows who is aboard, seat by seat, instead of its role line (or the Goliath it lifts)
           const transport = isTransport(u.kind);
           const empty =
-            mine("gantry") || [...w.units.values()].some((o) => o.goliath && o.faction === PLAYER)
+            hasBuilding(w, PLAYER, "gantry") || [...w.units.values()].some((o) => o.goliath && o.faction === PLAYER)
               ? `<span class="hint">Empty: tap a squad to load it</span><span class="hint">Select two and tap a Goliath to lift it</span>`
               : `<span class="hint">Empty: tap a squad to load it</span>`;
           const how = u.faction === PLAYER && !ctrl.spectator;
@@ -720,143 +727,6 @@ export function createHud(api: HudApi): Hud {
     }
   }
   shield(selEl);
-
-  // ------------------------------------------------------------- toasts ---
-  function toast(msg: string, onTap?: () => void, cls = "", ms = 2200): void {
-    const t = document.createElement("div");
-    t.className = `toast ${cls}`;
-    const tx = document.createElement("span");
-    tx.className = "tx";
-    tx.textContent = msg;
-    t.appendChild(tx);
-    if (onTap) t.addEventListener("click", onTap);
-    // nothing to tap: let touches fall through to the battlefield underneath
-    else t.classList.add("passive");
-    toastsEl.appendChild(t);
-    // the ticker keeps two lines at most: the newest pushes the oldest out (a
-    // waiting reader's 💡 hint outlives a burst of alerts)
-    while (toastsEl.children.length > 2) {
-      const kids = [...toastsEl.children].filter((c) => c !== t);
-      const old = kids.find((c) => c.classList.contains("out")) ?? kids.find((c) => !c.classList.contains("hint")) ?? kids[0];
-      old?.remove();
-    }
-    setTimeout(() => t.classList.add("out"), ms);
-    setTimeout(() => t.remove(), ms + 500);
-  }
-
-  // ------------------------------------------------------------ banners ---
-  // Big centre-top callouts for announce(): one at a time, the more
-  // important line pre-empts, others wait in a short queue.
-  let bannerCur: Announcement | null = null;
-  let bannerTimer = 0;
-  const bannerQueue: Announcement[] = [];
-  const prio = (a: Announcement) => a.priority ?? 2;
-  function showBanner(a: Announcement): void {
-    bannerCur = a;
-    bannerEl.className = `banner ${a.tone ?? "info"}`;
-    bannerEl.innerHTML = `<b></b>${a.sub ? "<span></span>" : ""}`;
-    bannerEl.querySelector("b")!.textContent = a.text;
-    if (a.sub) bannerEl.querySelector("span")!.textContent = a.sub;
-    bannerEl.hidden = false;
-    layout.refresh(true); // centre it under the band at its real width
-    // restart the entrance animation
-    void bannerEl.offsetWidth;
-    bannerEl.classList.add("in");
-    layout.refresh(true); // (landscape: the ticker steps under it)
-    window.clearTimeout(bannerTimer);
-    bannerTimer = window.setTimeout(() => {
-      bannerEl.classList.remove("in");
-      bannerEl.classList.add("out");
-      bannerTimer = window.setTimeout(() => {
-        bannerEl.hidden = true;
-        bannerCur = null;
-        const next = bannerQueue.shift();
-        if (next) showBanner(next);
-        else layout.refresh(true);
-      }, 260);
-    }, prio(a) <= 1 ? 3000 : 2200);
-  }
-  bannerEl.addEventListener("click", () => {
-    if (bannerCur?.x !== undefined && bannerCur.y !== undefined) api.centerCamera(bannerCur.x, bannerCur.y);
-  });
-  const offAnnounce = onAnnounce((a) => {
-    if (bannerCur?.key === a.key || bannerQueue.some((q) => q.key === a.key)) return; // no stutter
-    if (!bannerCur) return showBanner(a);
-    if (prio(a) < prio(bannerCur)) return showBanner(a);
-    bannerQueue.push(a);
-    bannerQueue.sort((p, q) => prio(p) - prio(q));
-    if (bannerQueue.length > 3) bannerQueue.pop();
-  });
-
-  // ---------------------------------------------------- first-run hints ---
-  const TUTORIAL_KEY = "battledrones.tutorial";
-  let hintStage = 99;
-  try {
-    hintStage = localStorage.getItem(TUTORIAL_KEY) === "done" ? 99 : 0;
-  } catch {
-    /* storage blocked: skip the hints */
-  }
-  if (api.ctrl.spectator || w.ops) hintStage = 99; // ops brief the player themselves
-  // every one-time hint is paced through one queue (src/game/hints.ts)
-  const hints = new HintQueue();
-  const mine = (k: string) => [...w.buildings.values()].some((b) => b.faction === PLAYER && b.kind === k);
-  const hasFactory = () => mine("fab-plant") || mine("airpad");
-  const armySize = () => [...w.units.values()].filter(isArmyUnit).length;
-  /** Move the tutorial on to stage `next`; at 99 it's done for good. */
-  function advance(next: number): void {
-    hintStage = next;
-    if (next < 99) return;
-    try {
-      localStorage.setItem(TUTORIAL_KEY, "done");
-    } catch {
-      /* ignore */
-    }
-  }
-  /** The tutorial's next stage, offered to the queue once its moment comes; the stage moves on when it is shown. */
-  function tutorial(): void {
-    if (hintStage >= 99 || hints.has(`tut-${hintStage}`)) return;
-    const stage = hintStage;
-    const secs = api.matchSeconds();
-    let msg: string | null = null;
-    let next = stage;
-    let still = () => true;
-    if (stage === 0 && secs > 4) {
-      // quick-start openers hand out a factory (and maybe an army) up front
-      const factory = hasFactory();
-      const army = armySize() > 0;
-      still = () => hasFactory() === factory && armySize() > 0 === army;
-      if (factory) {
-        msg = army
-          ? "Your harvesters mine on their own. Tap a unit (or ⚔ Select army), then tap the map to send it."
-          : "Your harvesters mine on their own. Train tanks in Vehicles, then tap a unit and tap the map to send it.";
-        next = 2;
-      } else {
-        msg = "Your harvester mines scrap by itself. Open Base and tap Fab to build a factory.";
-        next = 1;
-      }
-    } else if (stage === 1 && mine("fab-plant")) {
-      msg = "Train tanks in Vehicles. Tap a unit, then tap the map to send it.";
-      next = 2;
-    } else if (stage === 2 && armySize() >= 3 && secs > 30) {
-      msg = "Long-press any build button to see what it counters. ⚔ Select army grabs everyone.";
-      next = 3;
-    } else if (stage === 3 && secs > 150) {
-      // (one already stands: nothing left to teach)
-      if (mine("tech-lab")) return advance(99);
-      msg = "Build a Tech Lab to unlock Mastodons, Lancers, Mortars, Hornets and Snipers.";
-      still = () => !mine("tech-lab");
-      next = 99;
-    }
-    if (!msg) return;
-    hints.offer({
-      id: `tut-${stage}`,
-      msg,
-      priority: HINTS.priority.tutorial,
-      ttlS: 600,
-      valid: () => hintStage === stage && still(),
-      onShow: () => advance(next)
-    });
-  }
 
   let lastReady: BuildingKind | null = null;
   /** The anchored Goliaths selected last frame (ids), to open the Infantry tab when one turns up. */
@@ -999,7 +869,7 @@ export function createHud(api: HudApi): Hud {
     }
     // one-time hints: one at a time, never over a banner or the opener cards, paused time doesn't count
     const busy = api.busy?.() ?? false;
-    const quiet = busy || api.ctrl.paused || !!w.winner || bannerCur !== null || bannerQueue.length > 0;
+    const quiet = busy || api.ctrl.paused || !!w.winner || banners.busy();
     const shown = hints.update(busy || api.ctrl.paused ? 0 : dt / 1000, quiet);
     if (shown) {
       const { x, y } = shown;
@@ -1034,7 +904,7 @@ export function createHud(api: HudApi): Hud {
     ops?.update();
 
     const ctrl = api.ctrl;
-    tutorial();
+    tutorial.tick();
     // chips
     const chips: Chip[] = [];
     // phones narrower than this get short chip labels so the squad chips fit on one row
@@ -1238,7 +1108,7 @@ export function createHud(api: HudApi): Hud {
       if (!api.ctrl.spectator) hints.offer(h);
     },
     bannerUp(prefix) {
-      return !!bannerCur?.key.startsWith(prefix) || bannerQueue.some((a) => a.key.startsWith(prefix));
+      return banners.has(prefix);
     },
     notice(msg, tone, x, y) {
       toast(msg, () => api.centerCamera(x, y), tone === "info" ? "" : tone, 3600);
@@ -1248,11 +1118,10 @@ export function createHud(api: HudApi): Hud {
     },
     togglePause,
     destroy() {
-      offAnnounce();
+      banners.destroy();
       offMute();
       layout.destroy();
       offToggles?.();
-      window.clearTimeout(bannerTimer);
       root.innerHTML = "";
     }
   };
