@@ -419,7 +419,7 @@ x, y   = the cell index k in ceil(log2(size × 16)) bits
   - an enum index outside its table;
   - `sameAsPrevious = 1` with no previous list;
   - a cell index ≥ `size × 16`, or `tx`/`ty` ≥ `size`.
-- **Tables.** `COMMAND_TYPES`, `UNIT_KINDS`, `BUILDING_KINDS` and `POWER_KINDS`
+- **Tables.** `COMMAND_TYPES`, `WIRE_UNITS`, `WIRE_BUILDINGS` and `WIRE_POWERS`
   are explicit arrays, versioned by `CODEC_VERSION`. A test checks they cover
   the sim's types and balance tables.
 

@@ -65,16 +65,16 @@ export const COMMAND_TYPES = [
   "placeBuilding", "sell", "rally", "callWave", "calldown", "board", "unload", "anchor", "packUp", "lift", "resign"
 ] as const satisfies readonly Command["type"][];
 
-export const UNIT_KINDS = [
+export const WIRE_UNITS = [
   "harvester", "scout", "stinger", "flak-crawler", "mortar", "mastodon", "lancer", "wasp", "raptor", "hornet",
   "mender", "trooper", "rocket-squad", "sniper", "condor", "goliath"
 ] as const satisfies readonly UnitKind[];
 
-export const BUILDING_KINDS = [
+export const WIRE_BUILDINGS = [
   "hq", "fab-plant", "airpad", "tech-lab", "depot", "turret", "sam-site", "radar", "assembly-bay", "gantry"
 ] as const satisfies readonly BuildingKind[];
 
-export const POWER_KINDS = ["barrage", "emp", "droppod", "hammer"] as const satisfies readonly PowerKind[];
+export const WIRE_POWERS = ["barrage", "emp", "droppod", "hammer"] as const satisfies readonly PowerKind[];
 
 const TYPE_BITS = 5;
 const UNIT_BITS = 5;
@@ -88,18 +88,18 @@ const POWER_BITS = 2;
  */
 export const TABLES_COMPLETE: [
   | Exclude<Command["type"], (typeof COMMAND_TYPES)[number]>
-  | Exclude<UnitKind, (typeof UNIT_KINDS)[number]>
-  | Exclude<BuildingKind, (typeof BUILDING_KINDS)[number]>
-  | Exclude<PowerKind, (typeof POWER_KINDS)[number]>
+  | Exclude<UnitKind, (typeof WIRE_UNITS)[number]>
+  | Exclude<BuildingKind, (typeof WIRE_BUILDINGS)[number]>
+  | Exclude<PowerKind, (typeof WIRE_POWERS)[number]>
 ] extends [never]
   ? true
   : never = true;
 
 const indexOf = <T extends string>(table: readonly T[]) => new Map<string, number>(table.map((k, i) => [k, i]));
 const TYPE_INDEX = indexOf(COMMAND_TYPES);
-const UNIT_INDEX = indexOf(UNIT_KINDS);
-const BUILDING_INDEX = indexOf(BUILDING_KINDS);
-const POWER_INDEX = indexOf(POWER_KINDS);
+const UNIT_INDEX = indexOf(WIRE_UNITS);
+const BUILDING_INDEX = indexOf(WIRE_BUILDINGS);
+const POWER_INDEX = indexOf(WIRE_POWERS);
 
 /** A malformed frame or command: the whole frame is rejected. */
 export class CodecError extends Error {}
@@ -550,10 +550,10 @@ function decodeCommand(
     case "produce":
     case "cancelProduce": {
       const buildingId = readId(rd);
-      return { command: { type, faction, buildingId, unit: readEnum(rd, UNIT_KINDS, UNIT_BITS) }, units: prev };
+      return { command: { type, faction, buildingId, unit: readEnum(rd, WIRE_UNITS, UNIT_BITS) }, units: prev };
     }
     case "startBuilding":
-      return { command: { type, faction, building: readEnum(rd, BUILDING_KINDS, BUILDING_BITS) }, units: prev };
+      return { command: { type, faction, building: readEnum(rd, WIRE_BUILDINGS, BUILDING_BITS) }, units: prev };
     case "cancelBuilding":
     case "callWave":
     case "resign":
@@ -570,7 +570,7 @@ function decodeCommand(
       return { command: { type, faction, buildingId, x, y: readCoord(rd, map.height) }, units: prev };
     }
     case "calldown": {
-      const power = readEnum(rd, POWER_KINDS, POWER_BITS);
+      const power = readEnum(rd, WIRE_POWERS, POWER_BITS);
       const x = readCoord(rd, map.width);
       return { command: { type, faction, power, x, y: readCoord(rd, map.height) }, units: prev };
     }

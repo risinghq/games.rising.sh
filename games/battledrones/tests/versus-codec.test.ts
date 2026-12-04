@@ -7,8 +7,8 @@ import { POWER_KINDS as SIM_POWER_KINDS } from "../src/sim/powers";
 import type { MutatorId } from "../src/sim/rules";
 import type { Command, Faction } from "../src/sim/types";
 import {
-  BUILDING_KINDS, BitReader, BitWriter, CODEC_VERSION, COMMAND_TYPES, C_MAX, CodecError, ID_LIMIT, POWER_KINDS, TABLES_COMPLETE,
-  UNIT_KINDS, bitsFor, canonicalize, commandBits, decode, decodeCommands, encode, encodeCommands, seBits, ueBits, type CanonContext
+  WIRE_BUILDINGS, BitReader, BitWriter, CODEC_VERSION, COMMAND_TYPES, C_MAX, CodecError, ID_LIMIT, WIRE_POWERS, TABLES_COMPLETE,
+  WIRE_UNITS, bitsFor, canonicalize, commandBits, decode, decodeCommands, encode, encodeCommands, seBits, ueBits, type CanonContext
 } from "../src/versus/codec";
 
 /** The bits a writer holds, as "0101…". */
@@ -102,16 +102,16 @@ function handWritten(): Sample[] {
       add({ type: "harvest", faction: f, unitIds: [17], x, y }, ctx);
       add({ type: "rally", faction: f, buildingId: TOP, x, y }, ctx);
       add({ type: "unload", faction: f, unitIds: [40, 41], x, y }, ctx);
-      for (const power of POWER_KINDS) add({ type: "calldown", faction: f, power, x, y }, ctx);
+      for (const power of WIRE_POWERS) add({ type: "calldown", faction: f, power, x, y }, ctx);
     }
     add({ type: "attack", faction: f, unitIds: [1, 2, 3], targetId: 0 }, ctx);
     add({ type: "attack", faction: f, unitIds: [TOP], targetId: TOP }, ctx);
     for (const type of ["stop", "anchor", "packUp"] as const) add({ type, faction: f, unitIds: [0, 1, TOP] }, ctx);
-    for (const unit of UNIT_KINDS) {
+    for (const unit of WIRE_UNITS) {
       add({ type: "produce", faction: f, buildingId: 12, unit }, ctx);
       add({ type: "cancelProduce", faction: f, buildingId: TOP, unit }, ctx);
     }
-    for (const building of BUILDING_KINDS) add({ type: "startBuilding", faction: f, building }, ctx);
+    for (const building of WIRE_BUILDINGS) add({ type: "startBuilding", faction: f, building }, ctx);
     for (const type of ["cancelBuilding", "callWave", "resign"] as const) add({ type, faction: f }, ctx);
     for (const [tx, ty] of [[0, 0], [S - 1, S - 1], [7, S - 1]] as const) add({ type: "placeBuilding", faction: f, tx, ty }, ctx);
     add({ type: "sell", faction: f, buildingId: 0 }, ctx);
@@ -437,15 +437,15 @@ describe("the command codec", () => {
     expect(CODEC_VERSION).toBe(1);
     expect(new Set(COMMAND_TYPES).size).toBe(COMMAND_TYPES.length);
     expect(COMMAND_TYPES.length).toBe(20);
-    expect(new Set(UNIT_KINDS)).toEqual(new Set(Object.keys(UNITS)));
-    expect(UNIT_KINDS.length).toBe(Object.keys(UNITS).length);
-    expect(new Set(BUILDING_KINDS)).toEqual(new Set(Object.keys(BUILDINGS)));
-    expect(BUILDING_KINDS.length).toBe(Object.keys(BUILDINGS).length);
-    expect([...POWER_KINDS]).toEqual([...SIM_POWER_KINDS]);
+    expect(new Set(WIRE_UNITS)).toEqual(new Set(Object.keys(UNITS)));
+    expect(WIRE_UNITS.length).toBe(Object.keys(UNITS).length);
+    expect(new Set(WIRE_BUILDINGS)).toEqual(new Set(Object.keys(BUILDINGS)));
+    expect(WIRE_BUILDINGS.length).toBe(Object.keys(BUILDINGS).length);
+    expect([...WIRE_POWERS]).toEqual([...SIM_POWER_KINDS]);
     // the fields are wide enough: type 5 bits, unitKind 5, buildingKind 4, power 2
     expect(COMMAND_TYPES.length).toBeLessThanOrEqual(32);
-    expect(UNIT_KINDS.length).toBeLessThanOrEqual(32);
-    expect(BUILDING_KINDS.length).toBeLessThanOrEqual(16);
-    expect(POWER_KINDS.length).toBeLessThanOrEqual(4);
+    expect(WIRE_UNITS.length).toBeLessThanOrEqual(32);
+    expect(WIRE_BUILDINGS.length).toBeLessThanOrEqual(16);
+    expect(WIRE_POWERS.length).toBeLessThanOrEqual(4);
   });
 });

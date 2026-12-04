@@ -31,7 +31,7 @@ import { GoliathRig, type GoliathPose } from "../src/game/three/goliath";
 import { J, baySeats, SquadRig, type BotKind } from "../src/game/three/infantry";
 import { setVariant } from "../src/game/three/materials";
 import { ModelBuilder } from "../src/game/three/builder";
-import { UNIT_KINDS, BUILDING_KINDS } from "../src/game/assets";
+import { PORTRAIT_UNITS, PORTRAIT_BUILDINGS } from "../src/game/assets";
 import { UNITS } from "../src/sim/balance";
 import type { Faction, UnitKind } from "../src/sim/types";
 
@@ -132,7 +132,7 @@ facs.forEach((f, fi) => {
       r.root.rotation.y = -turn;
       stage.scene.add(r.root);
       iconRoot = r.root;
-    } else if ((BUILDING_KINDS as string[]).includes(icon!) || icon === "uplink" || icon === "supply-crate") {
+    } else if ((PORTRAIT_BUILDINGS as string[]).includes(icon!) || icon === "uplink" || icon === "supply-crate") {
       // a building or objective as the map shows it
       const d = icon === "uplink" ? uplinkDef() : icon === "supply-crate" ? crateDef() : buildingDef(icon as never, f);
       const b = instance(d);
@@ -267,7 +267,7 @@ facs.forEach((f, fi) => {
   }
   if (only !== "buildings") {
     let x = 0;
-    UNIT_KINDS.forEach((k) => {
+    PORTRAIT_UNITS.forEach((k) => {
       if ((BOTS as string[]).includes(k)) return;
       const inst = instance(unitDef(k, f));
       inst.root.scale.setScalar(unitScale(k));
@@ -292,7 +292,7 @@ facs.forEach((f, fi) => {
     condor(f, 10.6, 0.75, fi * 1.9 - 4.4, fi ? ["sniper", "trooper"] : ["trooper", "rocket-squad"], 1);
   }
   if (only !== "units" && !only?.startsWith("condor"))
-    BUILDING_KINDS.forEach((k, i) => {
+    PORTRAIT_BUILDINGS.forEach((k, i) => {
       const inst = instance(buildingDef(k, f));
       inst.root.position.set(i * 3 - 1, 0, 4 + fi * 3.4);
       if (inst.turret) inst.turret.rotation.y = 0.5;
