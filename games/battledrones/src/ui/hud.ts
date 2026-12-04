@@ -13,13 +13,12 @@ import { createBanners } from "./banners";
 import { createToasts } from "./toasts";
 import { createTutorial } from "./tutorial";
 import { radioCue } from "../game/announcer";
-import { mountAudioToggles } from "./audio-panel";
+import { createPauseMenu } from "./pause-menu";
 import { createSurvivalHud } from "./survival";
 import { createMinimap } from "./minimap";
 import { createEndScreen } from "./end-screen";
-import { HELP_HTML } from "./help";
 import { NAMED_RANK, heroLine, killsLabel, stars } from "../game/heroes";
-import { markBanned, pauseRulesHtml } from "./career";
+import { markBanned } from "./career";
 import { createOpsHud } from "./ops";
 import { mountHudLayout } from "./layout";
 import { HINTS, type HintOffer } from "../game/hints";
@@ -131,8 +130,6 @@ export interface Hud {
 }
 
 type Tab = "build" | "ground" | "infantry" | "air";
-/** The duel exit a pause menu is asking about. */
-type DuelAsk = "resign" | "resign-leave" | "leave";
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "build", label: "Base", icon: "🏗" },
@@ -738,9 +735,21 @@ export function createHud(api: HudApi): Hud {
   syncMute();
   // one-tap master mute; the per-bus switches live in the pause menu
   const offMute = sfx.onChange(syncMute);
-  let offToggles: (() => void) | null = null;
   muteBtn.addEventListener("click", () => sfx.setMuted(!sfx.muted));
-  $("#btn-menu").addEventListener("click", () => togglePause());
+  /** The match is over: the end screen is up (or a duel ended with no result). Nothing pauses any more. */
+  let over = false;
+  const pauseMenu = createPauseMenu({
+    api,
+    world: w,
+    panel: pauseEl,
+    survival: surv,
+    ops,
+    uncharted,
+    canPause: () => !over && endEl.hidden && !w.winner,
+    quit: () => fullscreen.reload(),
+    shield
+  });
+  $("#btn-menu").addEventListener("click", pauseMenu.toggle);
 
   for (const [id, factor] of [
     ["zoom-in", 1.45],
@@ -764,93 +773,6 @@ export function createHud(api: HudApi): Hud {
   }
   /** A free-for-all's knocked-out sides, struck through on the spectator's pill as they go. */
   let outShown = 0;
-
-  /** The match is over: the end screen is up (or a duel ended with no result). Nothing pauses any more. */
-  let over = false;
-
-  function togglePause(): void {
-    if (over || !endEl.hidden || w.winner) return; // over (the finale is playing): nothing to pause
-    api.ctrl.paused = !api.ctrl.paused;
-    pauseEl.hidden = !api.ctrl.paused;
-    offToggles?.();
-    offToggles = null;
-    duelShown = null;
-    if (!api.ctrl.paused) return;
-    const duel = api.duel;
-    const line = duel
-      ? `vs ${duel.opponent} · ${duel.online ? "🌐" : "🔊"} ${duel.delayMs()} ms`
-      : ops ? ops.pauseLine() : surv ? surv.pauseLine() : api.strategies ? "AI vs AI" : `vs ${api.enemy.strategy} AI · ${api.enemy.difficulty}`;
-    pauseEl.innerHTML = `
-      <div class="panel">
-        <h1>PAUSED</h1>
-        <p class="time">${line}</p>
-        ${ops ? ops.pauseHtml() : ""}
-        ${pauseRulesHtml(w)}
-        <button class="cta" id="p-resume">▶ Resume</button>
-        <div id="p-sound"></div>
-        <button class="cta alt" id="p-help">How to play</button>
-        ${uncharted || duel ? "" : `<button class="cta alt" id="p-fog">${api.ctrl.showFog ? "Reveal map (debug)" : "Restore fog of war"}</button>`}
-        ${duel ? `<div id="p-duel" class="p-duel"></div>` : `<button class="cta alt" id="p-quit">Quit to menu</button>`}
-        <div id="p-helptext" class="help" hidden>${HELP_HTML}</div>
-      </div>`;
-    shield(pauseEl);
-    offToggles = mountAudioToggles(pauseEl.querySelector<HTMLElement>("#p-sound")!);
-    pauseEl.querySelector("#p-resume")!.addEventListener("click", togglePause);
-    pauseEl.querySelector("#p-help")!.addEventListener("click", () => {
-      const h = pauseEl.querySelector<HTMLElement>("#p-helptext")!;
-      h.hidden = !h.hidden;
-    });
-    pauseEl.querySelector("#p-fog")?.addEventListener("click", () => {
-      api.ctrl.showFog = !api.ctrl.showFog;
-      togglePause();
-    });
-    pauseEl.querySelector("#p-quit")?.addEventListener("click", () => fullscreen.reload());
-    if (duel) renderDuelExits(duel, null);
-  }
-
-  /** The duel buttons as last rendered (null: the pause menu is closed), so update() redraws them only when they change. */
-  let duelShown: { ask: DuelAsk | null; key: string } | null = null;
-  const exitsKey = (duel: DuelHud) => {
-    const ex = duel.exits();
-    return `${ex.resignAndLeave}|${ex.leave}|${duel.resigning()}`;
-  };
-  /**
-   * A duel's ways out, in place of "Quit to menu": Resign, "Resign and leave"
-   * while the friend's packets arrive, "Leave (no result)" once the link is
-   * lost; each asks first (`ask`: the one being confirmed).
-   */
-  function renderDuelExits(duel: DuelHud, ask: DuelAsk | null): void {
-    const box = pauseEl.querySelector<HTMLElement>("#p-duel");
-    if (!box) return;
-    const ex = duel.exits();
-    const resigning = duel.resigning();
-    duelShown = { ask, key: exitsKey(duel) };
-    if (ask) {
-      const q =
-        ask === "leave"
-          ? duel.asks?.leave ?? `Leave with no result? The match ends for ${duel.opponent} too.`
-          : ask === "resign" && duel.asks
-          ? duel.asks.resign
-          : `Resign${ask === "resign-leave" ? " and leave" : ""}? ${duel.opponent.charAt(0).toUpperCase()}${duel.opponent.slice(1)} wins.`;
-      box.innerHTML = `<p class="p-ask">${q}</p>
-        <button class="cta alt warn" id="p-yes">${ask === "leave" ? "Leave" : ask === "resign" ? "🏳 Resign" : "Resign and leave"}</button>
-        <button class="cta alt" id="p-no">Cancel</button>`;
-      box.querySelector("#p-no")!.addEventListener("click", () => renderDuelExits(duel, null));
-      box.querySelector("#p-yes")!.addEventListener("click", () => {
-        // (the pause menu closes and the game runs on: the resign lands D ticks later, both phones step it)
-        if (api.ctrl.paused) togglePause();
-        if (ask === "leave") duel.leave();
-        else duel.resign(ask === "resign-leave");
-      });
-      return;
-    }
-    box.innerHTML = `${resigning ? "" : `<button class="cta alt" id="p-resign">🏳 Resign</button>`}
-      ${ex.resignAndLeave && !resigning ? `<button class="cta alt" id="p-resign-leave">Resign and leave</button>` : ""}
-      ${ex.leave ? `<button class="cta alt warn" id="p-leave">${duel.asks?.leaveButton ?? "Leave (no result)"}</button>` : ""}`;
-    box.querySelector("#p-resign")?.addEventListener("click", () => renderDuelExits(duel, "resign"));
-    box.querySelector("#p-resign-leave")?.addEventListener("click", () => renderDuelExits(duel, "resign-leave"));
-    box.querySelector("#p-leave")?.addEventListener("click", () => renderDuelExits(duel, "leave"));
-  }
 
   let lastScrap = -1;
   let lastClock = "";
@@ -876,7 +798,7 @@ export function createHud(api: HudApi): Hud {
       toast(`💡 ${shown.msg}`, x !== undefined && y !== undefined ? () => api.centerCamera(x, y) : undefined, "hint", shown.ms ?? HINTS.showMs);
     }
     // (a duel's pause menu: Leave appears once the link is lost, "Resign and leave" while packets arrive)
-    if (api.duel && api.ctrl.paused && duelShown && !duelShown.ask && duelShown.key !== exitsKey(api.duel)) renderDuelExits(api.duel, null);
+    pauseMenu.refresh();
     const fs = f();
     // (a sound duel: orders still on their way count as applied, controller.ts BuildView)
     const view = api.ctrl.view();
@@ -1075,13 +997,7 @@ export function createHud(api: HudApi): Hud {
   function showEnd(winner: Faction | "draw" | null, opts?: EndOpts): void {
     over = true;
     // (a duel can end while its pause menu is up: the friend left, or the worlds drifted apart)
-    if (api.ctrl.paused) {
-      api.ctrl.paused = false;
-      pauseEl.hidden = true;
-      offToggles?.();
-      offToggles = null;
-      duelShown = null;
-    }
+    pauseMenu.close();
     showEndScreen(winner, opts);
   }
 
@@ -1116,12 +1032,12 @@ export function createHud(api: HudApi): Hud {
     notify(msg, tone) {
       toast(msg, undefined, tone ?? "", tone === "bad" ? 2200 : 4200);
     },
-    togglePause,
+    togglePause: pauseMenu.toggle,
     destroy() {
       banners.destroy();
       offMute();
       layout.destroy();
-      offToggles?.();
+      pauseMenu.destroy();
       root.innerHTML = "";
     }
   };
