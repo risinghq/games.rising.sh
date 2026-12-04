@@ -4,7 +4,8 @@ import { UG } from '../under/state.js';
 import { CHARS } from '../chars/models/parts.js';
 import { Character } from '../chars/character.js';
 import { PARTY, player } from '../chars/population/placement.js';
-import { ActorInteractable, ActorSpot } from './particles.js';
+import { ActorInteractable } from './particles.js';
+import { INTERACT, SPOTS } from './interaction_state.js';
 import { CUT } from './cutaway.js';
 import { CAM } from './camera.js';
 import { INPUT } from './input/state.js';
@@ -17,8 +18,6 @@ import { MAGIC } from '../magic/magic-types-config.js';
 import { kindleAction } from '../magic/kindling.js';
 import { COMBAT } from '../combat/enemy-core/state_stats.js';
 
-export const INTERACT: { cur: ActorInteractable | null } = { cur: null };
-export const SPOTS: ActorSpot[] = [];   // story-defined: { id, x, y, z, r, ug, verb, name, title, when(), act() }
 export function interactables() {
   const out: ActorInteractable[] = [];
   for (const c of CHARS) {

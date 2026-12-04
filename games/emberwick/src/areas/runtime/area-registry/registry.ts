@@ -158,7 +158,7 @@ export const AREAS: EditorAreaManager = {
   resolve: resolveHandle,
   groundPass: runGroundPass,
   buildPass(handle: EditorHandle) {
-    runFullBuild(handle, this.root!, this.mat!);
+    runFullBuild(handle, this.root!, this.mat!, this.vegMat!);
   },
   unbuild(handle: EditorHandle) {
     if (handle.cap) {

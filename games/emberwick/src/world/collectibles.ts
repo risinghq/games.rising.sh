@@ -6,7 +6,7 @@ import { terrainH } from '../core/terrain/height_cache.js';
 import { scene } from './scene.js';
 import { UG } from '../under/state.js';
 import { CUT } from '../systems/cutaway.js';
-import { SPOTS } from '../systems/interaction.js';
+import { SPOTS } from '../systems/interaction_state.js';
 import { UI } from '../ui/compose.js';
 import { G, saveGame } from '../state.js';
 import { AUDIO } from '../audio/audio.js';

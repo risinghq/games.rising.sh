@@ -12,7 +12,7 @@ import { KFIRES } from '../../reg_b/region-types-paths.js';
 import { ANIMALS, CHARS } from '../../chars/models/parts.js';
 import { BLOB_GEO } from '../../chars/models/blob_shadow.js';
 import { CUT } from '../../systems/cutaway.js';
-import { INTERACT, SPOTS } from '../../systems/interaction.js';
+import { INTERACT, SPOTS } from '../../systems/interaction_state.js';
 import { MAPDOTS } from '../../ui/shared.js';
 import { DLG } from '../../dialog/dialogue.js';
 import { BREAKABLES, REVEALS } from '../../magic/magic-types-config.js';

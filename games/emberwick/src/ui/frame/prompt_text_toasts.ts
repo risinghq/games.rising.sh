@@ -1,6 +1,6 @@
 // ---- frame: interaction prompt, typewriter and toasts ------------------------------------------------------------------------------
 import { CAM } from '../../systems/camera.js';
-import { INTERACT } from '../../systems/interaction.js';
+import { INTERACT } from '../../systems/interaction_state.js';
 import { $ } from '../shared.js';
 import { UI } from '../compose.js';
 import { DLG } from '../../dialog/dialogue.js';

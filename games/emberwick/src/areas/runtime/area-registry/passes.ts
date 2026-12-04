@@ -129,7 +129,12 @@ function runBuildPass(handle: EditorHandle, batch: Batch): EditorResolved | unde
 }
 
 // What the builders made becomes scene content: merged geometry, building pieces, live flames, instanced plants, folk.
-function attachBuiltContent(handle: EditorHandle, batch: Batch, material: THREE.Material) {
+function attachBuiltContent(
+  handle: EditorHandle,
+  batch: Batch,
+  material: THREE.Material,
+  plantMaterial: THREE.Material,
+) {
   const group = handle.group!,
     captured = handle.cap!;
   if (batch.count) {
@@ -146,7 +151,7 @@ function attachBuiltContent(handle: EditorHandle, batch: Batch, material: THREE.
     if (fire.e) captured.emitters.push(fire.e);
     if (fire.src) captured.fires.push(fire.src);
   }
-  flushPlants(handle);
+  flushPlants(handle, plantMaterial);
   for (const char of captured.chars) if (char.root.parent !== group) group.add(char.root);
   for (const animal of captured.animals) if (animal.root.parent !== group) group.add(animal.root);
 }
@@ -168,7 +173,12 @@ function recordHandleBounds(handle: EditorHandle, resolved: EditorResolved) {
   handle.bb = bounds;
 }
 
-export function runFullBuild(handle: EditorHandle, root: THREE.Group, material: THREE.Material) {
+export function runFullBuild(
+  handle: EditorHandle,
+  root: THREE.Group,
+  material: THREE.Material,
+  plantMaterial: THREE.Material,
+) {
   handle.group = new THREE.Group();
   handle.group.userData.h = handle;
   root.add(handle.group);
@@ -177,6 +187,6 @@ export function runFullBuild(handle: EditorHandle, root: THREE.Group, material: 
     captured = handle.cap!;
   handle.err = captured.err ? errorMessage(captured.err) : null;
   if (captured.err) console.error("area build", handle.obj.kind, captured.err);
-  attachBuiltContent(handle, batch, material);
+  attachBuiltContent(handle, batch, material, plantMaterial);
   if (resolved) recordHandleBounds(handle, resolved);
 }
