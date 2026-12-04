@@ -26,19 +26,13 @@
  */
 // (types only from the arena: the viewer and the arena load on demand, tests/arena.test.ts)
 import type { BattleEnd, BattleRecord, SeatInfo } from "../arena/record";
-import { worldHash } from "../sim/checksum";
+import { BUILD_SIM } from "./build-id";
+import { HASH_EVERY, worldHash } from "../sim/checksum";
 import type { MatchOptions } from "../sim/maps";
 import type { OpenerId } from "../sim/openers";
 import type { Command, Faction, World } from "../sim/types";
 import { sidesOf } from "../sim/sides";
 
-declare const __SIM_HASH__: string | undefined;
-/** The sim this build plays (vite.config.ts), or null outside a Vite build (tests). */
-const BUILD_SIM: string | null = typeof __SIM_HASH__ === "undefined" ? null : __SIM_HASH__;
-
-
-/** A world hash goes into the record every this many ticks: the arena's rate (arena/record.ts HASH_EVERY), which the viewer checks. */
-export const HASH_EVERY = 100;
 
 /**
  * How a decided world ends its record: arena/record.ts endOf, which this

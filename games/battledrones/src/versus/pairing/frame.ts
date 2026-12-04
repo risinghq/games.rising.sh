@@ -2,6 +2,7 @@ import { BIOMES, parseRandomMapId, randomMapId } from "../../sim/mapgen";
 import { MAPS } from "../../sim/maps";
 import { OPENER_IDS, type OpenerId } from "../../sim/openers";
 import { MUTATOR_IDS, isMutatorId, type MutatorId } from "../../sim/rules";
+import { DUEL_SIDES } from "../../sim/sides";
 import type { Faction } from "../../sim/types";
 import type { BandRole } from "../../link/transport";
 import { BitReader, BitWriter, CodecError } from "../codec";
@@ -66,7 +67,6 @@ export interface LobbyFrame extends LobbyHeader {
 }
 
 const ROLES: readonly BandRole[] = ["host", "guest"];
-export const SIDES: readonly Faction[] = ["blue", "red"];
 /** The maps a duel can be played on, in their frame codes' order: the 2-player ones (a four-player map is no duel). */
 export const DUEL_MAPS = MAPS.filter((m) => m.players !== 4);
 const PICK_NONE = 3;
@@ -174,7 +174,7 @@ export function readLobbyFrame(bits: Uint8Array, nbits: number): LobbyFrame {
     }
     const delay = DELAY_MIN + rd.bits(3);
     if (delay > DELAY_MAX) throw new CodecError(`input delay ${delay}`);
-    const hostSide = SIDES[rd.bit()]!;
+    const hostSide = DUEL_SIDES[rd.bit()]!;
     const fast = rd.bit() === 1;
     config = { mapId, mutators, delay, hostSide, fast };
   }

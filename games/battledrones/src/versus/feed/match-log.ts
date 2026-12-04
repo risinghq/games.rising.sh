@@ -1,11 +1,9 @@
 import type { BattleRecord } from "../../arena/record";
 import type { Command, Faction, World } from "../../sim/types";
 import type { PairingResult } from "../pairing";
-import { HASH_EVERY, battleRecord, duelEnd } from "../records";
-
-declare const __SIM_HASH__: string | undefined;
-/** The sim this build plays (vite.config.ts), or null outside a Vite build (tests). */
-export const BUILD_SIM: string | null = typeof __SIM_HASH__ === "undefined" ? null : __SIM_HASH__;
+import { BUILD_SIM } from "../../game/build-id";
+import { HASH_EVERY } from "../../sim/checksum";
+import { battleRecord, duelEnd } from "../records";
 
 /** A duel's two sides. */
 export const OTHER: Record<Faction, Faction> = { blue: "red", red: "blue", green: "purple", purple: "green" };

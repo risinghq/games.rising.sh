@@ -8,6 +8,9 @@ import { Fnv } from "@rising/sim-kit";
 import type { World } from "./types";
 import { sidesOf } from "./sides";
 
+/** A battle record pins a world hash every this many ticks; the replay viewer checks them. */
+export const HASH_EVERY = 100;
+
 /** A hash of everything that matters in the world: any drift shows up within 100 ticks. */
 export function worldHash(w: World): string {
   const h = new Fnv();

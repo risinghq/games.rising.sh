@@ -1,6 +1,7 @@
 import { Terrain } from "../../sim/types";
 import { MAGMA, MOLTEN, SCORCH } from "./palette";
-import { clamp01, sample, smooth, vn } from "./noise";
+import { clamp01, smoothstep } from "../../ease";
+import { sample, vn } from "./noise";
 import type { Surface } from "./surface";
 
 const GROUND = Terrain.Ground;
@@ -57,7 +58,7 @@ export function shadeTerrain(s: Surface, t: number, membership: number): void {
 export function shadeEdges(s: Surface, t: number, nearRock: boolean): void {
   const { palette: P, fields: f, size } = s;
   if (s.shore > -1.2 && t !== WATER && t !== DEEP && t !== SHALLOWS && t !== BRIDGE) {
-    const bank = smooth(-1.1, 0, s.shore);
+    const bank = smoothstep(-1.1, 0, s.shore);
     if (s.lava) s.toward(SCORCH, bank * 0.55);
     else s.mul(1 - P.wet * bank * bank);
   }
@@ -72,14 +73,14 @@ function shadeGround(s: Surface, t: number): void {
   const T = s.fields.T;
   const lo = vn(T, u * 0.22 + 5.5, v * 0.22 + 9.2) * 0.7 + vn(T, u * 0.9 + 1.3, v * 0.9 + 2.7) * 0.3;
   const mid = 0.5 + (0.5 - P.cover) * 0.6;
-  s.mix(P.ground, P.ground2, smooth(mid - 0.09, mid + 0.09, lo));
+  s.mix(P.ground, P.ground2, smoothstep(mid - 0.09, mid + 0.09, lo));
   s.mul(0.9 + vn(T, u * 2.3 + 7.7, v * 2.3 + 1.1) * 0.2);
-  if (s.beach) s.toward(P.ground2, smooth(-1.45, -0.85, s.shore - (vn(T, u * 1.4, v * 1.4) - 0.5) * 0.5));
+  if (s.beach) s.toward(P.ground2, smoothstep(-1.45, -0.85, s.shore - (vn(T, u * 1.4, v * 1.4) - 0.5) * 0.5));
   if (t === CRYSTAL) {
     // a crystal bed: darker ground studded with glinting shards
     s.toward(P.crystalBed, 0.7);
     const c = vn(T, u * 4.2 + 3.3, v * 4.2 + 6.6) * 0.65 + vn(T, u * 9 + 1.1, v * 9 + 4.4) * 0.35;
-    const shard = smooth(0.58, 0.66, c);
+    const shard = smoothstep(0.58, 0.66, c);
     if (shard > 0) {
       s.toward(P.crystal, shard * (0.55 + 0.35 * vn(T, u * 2 + 9, v * 2 + 9)));
       if (speckle > 0.93) s.toward(P.glint, shard * 0.8);
@@ -91,10 +92,10 @@ function shadeRough(s: Surface): void {
   const { palette: P, u, v, grain } = s;
   const T = s.fields.T;
   const patch = vn(T, u * 1.1 + 13.1, v * 1.1 + 2.2) * 0.6 + vn(T, u * 3.7 + 4.4, v * 3.7 + 6.1) * 0.4;
-  s.mix(P.rough, P.rough2, smooth(0.35, 0.7, patch));
+  s.mix(P.rough, P.rough2, smoothstep(0.35, 0.7, patch));
   // pebbles and clods
   const pebble = vn(T, u * 7.5 + 2.2, v * 7.5 + 8.8);
-  if (pebble > 0.72) s.toward(P.stones, smooth(0.72, 0.8, pebble) * 0.45);
+  if (pebble > 0.72) s.toward(P.stones, smoothstep(0.72, 0.8, pebble) * 0.45);
   if (grain > 0.9) s.mul(0.82);
 }
 
@@ -113,7 +114,7 @@ function shadeRock(s: Surface): void {
   else s.mix(P.rock, P.rockLit, (lit - 0.5) * 2);
   s.mul(0.92 + grain * 0.16);
   // lichen / snow / ash in the hollows
-  if (s.arctic) s.toward(P.ground2, smooth(0.6, 0.75, vn(T, u * 1.7 + 8.1, v * 1.7 + 2.9)) * 0.7);
+  if (s.arctic) s.toward(P.ground2, smoothstep(0.6, 0.75, vn(T, u * 1.7 + 8.1, v * 1.7 + 2.9)) * 0.7);
 }
 
 /** Wreckage plates: metal with rust blooms, rust specks round them. */
@@ -123,8 +124,8 @@ function shadeScrap(s: Surface): void {
   s.mix(P.scrap, P.rough2, vn(T, u * 1.3 + 6.1, v * 1.3 + 3.3) * 0.35);
   const plate = vn(T, u * 3.1 + 2.9, v * 3.1 + 7.4) * 0.7 + vn(T, u * 8 + 4.1, v * 8 + 1.7) * 0.3;
   if (plate > 0.56) {
-    s.toward(P.metal, smooth(0.56, 0.6, plate) * 0.7);
-    s.toward(P.rust, smooth(0.55, 0.75, vn(T, u * 6.1 + 5.5, v * 6.1 + 5.5)) * 0.75);
+    s.toward(P.metal, smoothstep(0.56, 0.6, plate) * 0.7);
+    s.toward(P.rust, smoothstep(0.55, 0.75, vn(T, u * 6.1 + 5.5, v * 6.1 + 5.5)) * 0.75);
     if (speckle > 0.95) s.toward(P.glint, 0.4);
   }
   if (grain > 0.86) s.toward(speckle > 0.5 ? P.rust : P.metal, 0.6);
@@ -142,37 +143,37 @@ function shadeLava(s: Surface, t: number, depth: number): void {
   const T = s.fields.T;
   const c = vn(T, u * 1.5 + 2.2, v * 1.5 + 4.4) * 0.65 + vn(T, u * 3.6 + 7.1, v * 3.6 + 1.9) * 0.35;
   const vein = 1 - Math.abs(c - 0.5) * 2;
-  const heat = smooth(0.15, 1.6, depth) * (t === SHALLOWS ? 0.35 : 1);
+  const heat = smoothstep(0.15, 1.6, depth) * (t === SHALLOWS ? 0.35 : 1);
   s.mix(P.bank, P.water, heat);
   s.mul(0.85 + vn(T, u * 6 + 1, v * 6 + 1) * 0.3);
-  const glow = smooth(0.74 - heat * 0.2, 0.94, vein) * (0.35 + 0.65 * heat);
+  const glow = smoothstep(0.74 - heat * 0.2, 0.94, vein) * (0.35 + 0.65 * heat);
   s.toward(MOLTEN, glow);
-  s.toward(P.foam, smooth(0.9, 1, vein) * heat * 0.8);
+  s.toward(P.foam, smoothstep(0.9, 1, vein) * heat * 0.8);
   if (heat > 0.6) s.toward(MAGMA, (heat - 0.6) * 0.5 * vn(T, u * 0.7, v * 0.7));
 }
 
 function shadeWater(s: Surface, t: number, depth: number): void {
   const { palette: P, u, v } = s;
   const T = s.fields.T;
-  const deepness = smooth(0.05, t === DEEP ? 1.6 : 2.2, depth);
+  const deepness = smoothstep(0.05, t === DEEP ? 1.6 : 2.2, depth);
   s.mix(P.bank, P.water, deepness);
-  if (t === DEEP) s.toward(P.abyss, smooth(0.8, 4, depth));
+  if (t === DEEP) s.toward(P.abyss, smoothstep(0.8, 4, depth));
   if (t === SHALLOWS) {
     // a ford: the bed showing through, stones
     s.mix(P.shallows, P.bank, 0.25 + vn(T, u * 2.1, v * 2.1) * 0.3);
     const stone = vn(T, u * 6.5 + 3.3, v * 6.5 + 1.1);
-    if (stone > 0.68) s.toward(P.stones, smooth(0.68, 0.76, stone) * 0.5);
+    if (stone > 0.68) s.toward(P.stones, smoothstep(0.68, 0.76, stone) * 0.5);
   }
   // ripples: stretched noise, brighter crests
   const ripple = vn(T, u * 3.2 + v * 1.1 + 5.1, v * 1.4 + 2.3) * 0.6 + vn(T, u * 7.1 + 9.9, v * 3.3 + 4.4) * 0.4;
   s.mul(0.9 + ripple * 0.2);
   if (s.arctic && t !== SHALLOWS) {
     // skim ice and floes near the banks
-    const floe = vn(T, u * 1.8 + 4.4, v * 1.8 + 9.9) * 0.7 + vn(T, u * 5 + 1.3, v * 5 + 2.1) * 0.3 - smooth(0, 1.2, depth) * 0.3;
-    if (floe > 0.56) s.toward(P.foam, smooth(0.56, 0.6, floe) * 0.45);
+    const floe = vn(T, u * 1.8 + 4.4, v * 1.8 + 9.9) * 0.7 + vn(T, u * 5 + 1.3, v * 5 + 2.1) * 0.3 - smoothstep(0, 1.2, depth) * 0.3;
+    if (floe > 0.56) s.toward(P.foam, smoothstep(0.56, 0.6, floe) * 0.45);
   }
   // foam at the waterline
-  s.toward(P.foam, (1 - smooth(0.0, 0.16, depth)) * 0.45 * (0.6 + 0.4 * vn(T, u * 5, v * 5)));
+  s.toward(P.foam, (1 - smoothstep(0.0, 0.16, depth)) * 0.45 * (0.6 + 0.4 * vn(T, u * 5, v * 5)));
 }
 
 function shadeRoad(s: Surface, membership: number): void {
@@ -180,7 +181,7 @@ function shadeRoad(s: Surface, membership: number): void {
   const T = s.fields.T;
   s.mix(P.road, P.rough, vn(T, u * 1.2 + 8.8, v * 1.2 + 4.4) * 0.3);
   // worn edges: darker kerb lines just inside the track's sides
-  const edge = smooth(0.48, 0.55, membership) * (1 - smooth(0.6, 0.72, membership));
+  const edge = smoothstep(0.48, 0.55, membership) * (1 - smoothstep(0.6, 0.72, membership));
   s.toward(P.curb, edge * 0.55);
   s.mul(0.94 + vn(T, u * 4.4 + 2.2, v * 4.4 + 2.2) * 0.12);
   if (speckle > 0.94) s.toward(P.stones, 0.35);
@@ -189,7 +190,7 @@ function shadeRoad(s: Surface, membership: number): void {
 function shadeForest(s: Surface): void {
   const { palette: P, u, v, grain } = s;
   const T = s.fields.T;
-  s.mix(P.forest, P.moss, smooth(0.4, 0.75, vn(T, u * 1.4 + 6.6, v * 1.4 + 3.3) * 0.7 + vn(T, u * 4 + 1, v * 4 + 2) * 0.3));
+  s.mix(P.forest, P.moss, smoothstep(0.4, 0.75, vn(T, u * 1.4 + 6.6, v * 1.4 + 3.3) * 0.7 + vn(T, u * 4 + 1, v * 4 + 2) * 0.3));
   // needles, leaf litter and deep shade between the trunks
   if (grain > 0.9) s.toward(P.needles, 0.55);
   else if (grain < 0.12) s.mul(0.7);
@@ -262,5 +263,5 @@ function shadePlankDeck(s: Surface, deck: DeckPlace): void {
   s.mix(P.deck, P.rail, tone * 0.35);
   s.mul(0.92 + vn(T, (onDeck ? deck.across : deck.horizontal ? v : u) * 9 + plank * 3.1, plankPos * 0.4) * 0.16);
   if (intoPlank < 0.1) s.mul(0.55);
-  if (s.arctic) s.toward(P.ground2, smooth(0.55, 0.7, vn(T, u * 2.4 + 1.1, v * 2.4 + 6.2)) * 0.8);
+  if (s.arctic) s.toward(P.ground2, smoothstep(0.55, 0.7, vn(T, u * 2.4 + 1.1, v * 2.4 + 6.2)) * 0.8);
 }

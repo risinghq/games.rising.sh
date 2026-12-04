@@ -1,6 +1,7 @@
 import { TICK_RATE } from "../../sim/balance";
 import type { Faction, FxEvent } from "../../sim/types";
-import { MUSIC, clamp01 } from "./tuning";
+import { clamp01 } from "../../ease";
+import { MUSIC } from "./tuning";
 
 export interface MoodHooks {
   player: Faction;

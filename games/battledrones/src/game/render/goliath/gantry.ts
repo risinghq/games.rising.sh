@@ -7,7 +7,7 @@ import { clearOfFog } from "../../three/materials";
 import { unitScale, type ModelInstance } from "../../three/models";
 import { Ease } from "../../three/tween";
 import type { GoliathHost } from "./host";
-import { clamp01, lerp } from "./motion";
+import { clamp01, lerp } from "../../../ease";
 
 /**
  * A Gantry shows its build to both sides, stage by stage (three/goliath.ts

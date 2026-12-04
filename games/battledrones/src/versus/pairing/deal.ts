@@ -1,7 +1,6 @@
 import type { BandPlan, BandRole } from "../../link/transport";
 import { MAPS, mapBansMutator } from "../../sim/maps";
 import { MUTATOR_IDS, isMutatorId } from "../../sim/rules";
-import type { Faction } from "../../sim/types";
 import { mapCode, type DuelConfig } from "./frame";
 import type { LinkQuality } from "./link-quality";
 import type { LinkTiming } from "./link-timing";
@@ -23,8 +22,6 @@ export interface DealLink {
   /** [hostNonce, guestNonce] once both are known. */
   nonces(): [number, number] | null;
 }
-
-export const otherSide = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
 
 /**
  * The config the two phones agree on. The host offers one once the link has

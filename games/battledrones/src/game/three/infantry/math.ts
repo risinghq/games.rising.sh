@@ -1,5 +1,3 @@
-export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-
 /** A deterministic 0–1 value from a seed, so a squad looks the same on every client. */
 export const hash = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;

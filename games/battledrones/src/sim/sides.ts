@@ -48,6 +48,9 @@ export const rivalsOf = (w: World, f: Faction): Faction[] => sidesOf(w).filter((
  */
 export const otherSide = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
 
+/** The two sides of a duel. */
+export const DUEL_SIDES: readonly Faction[] = ["blue", "red"];
+
 /** Quarter turns (clockwise on screen) from blue's frame to this side's: blue 0, green 1, red 2, purple 3. */
 export const QUARTER: Readonly<Record<Faction, 0 | 1 | 2 | 3>> = { blue: 0, green: 1, red: 2, purple: 3 };
 
