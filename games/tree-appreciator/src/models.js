@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { BIRDS } from "./data.js";
 import { windOffsetJS } from "./geometry/uniforms.js";
-import { texBark, texLichen, texSoftDot, texWeb } from "./textures.js";
+import { texBark } from "./textures/bark.js";
+import { texLichen, texSoftDot, texWeb } from "./textures/scenery.js";
 import { RNG, TAU, UP, V3, clamp, easeOutBack, lin, shadeHex } from "./util.js";
 
 /* ============================================================

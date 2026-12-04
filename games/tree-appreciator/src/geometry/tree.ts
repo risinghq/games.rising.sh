@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { texBlossom, texLeafCluster, texStrand } from "../textures.js";
+import { texBlossom } from "../textures/blossom.js";
+import { texLeafCluster, texStrand } from "../textures/foliage.js";
 import type { Tree } from "../types.js";
 import { clamp, lerp, lin, smooth } from "../util.js";
 import { buildBranchGeometry } from "./branches.js";
