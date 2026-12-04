@@ -12,7 +12,7 @@ import {
   pickAz,
   touchAround,
 } from "../placement.js";
-import { sampleSpine } from "../../skeleton.js";
+import { sampleSpine } from "../../skeleton/index.js";
 import { V3 } from "../../util.js";
 import type { DiffCtx, DiffKind, Variant } from "../types.js";
 

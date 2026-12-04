@@ -9,7 +9,7 @@ import {
 } from "../data.js";
 import { DIFF } from "./kinds/index.js";
 import { lowestBoughY } from "./placement.js";
-import { cloneTree, generateTree } from "../skeleton.js";
+import { cloneTree, generateTree } from "../skeleton/index.js";
 import type { Season } from "../types.js";
 import { RNG, clamp, hashStr } from "../util.js";
 import type { Diff, DiffCtx, Level, LevelNames, Side } from "./types.js";

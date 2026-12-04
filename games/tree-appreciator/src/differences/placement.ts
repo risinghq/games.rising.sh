@@ -5,7 +5,7 @@ import {
   sampleSpine,
   subtreeCentroid,
   subtreeIds,
-} from "../skeleton.js";
+} from "../skeleton/index.js";
 import type { Branch, Tree } from "../types.js";
 import { DEG, UP, V3, lerp } from "../util.js";
 import type { Decor, DiffCtx, Side } from "./types.js";

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { perpBasis } from "../skeleton.js";
+import { perpBasis } from "../skeleton/index.js";
 import type { Branch, Tree } from "../types.js";
 import { RNG, TAU, V3, lerp, lin, smooth } from "../util.js";
 
