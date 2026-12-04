@@ -1,4 +1,4 @@
-export { areaBlast, strikeDamage } from "./blast";
+export { areaBlast } from "./blast";
 export { cleanupDeaths } from "./deaths";
 export { eliminate, isOut, sidesLeft } from "./elimination";
 export { tickCombat } from "./tick";

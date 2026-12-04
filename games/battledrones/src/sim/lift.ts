@@ -1,5 +1,5 @@
 import { GOLIATH, TERRAIN, TICK_RATE, UNITS } from "./balance";
-import { strikeDamage } from "./combat";
+import { strikeDamage } from "./combat/blast";
 import { isTransport } from "./infantry";
 import { isStunned } from "./stun";
 import { applySpawnRank } from "./rules";

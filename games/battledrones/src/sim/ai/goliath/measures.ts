@@ -2,8 +2,12 @@
 import { BUILDINGS, UNITS } from '../../balance';
 import { type KnownBuilding } from '../../fog';
 import { readyFirepower } from '../../goliath';
-import { type Unit } from '../../types';
+import { type Unit, type World } from '../../types';
+import { canGetWithin } from '../../world';
 import { type P } from './memory';
+
+/** Can Goliath `g` walk to within reach of `p` (not across the water)? */
+export const walkable = (w: World, g: Unit, p: P): boolean => canGetWithin(w, "ground", g.x, g.y, p.x, p.y, 2.5);
 
 export const value = (us: readonly Unit[]) => us.reduce((v, u) => v + UNITS[u.kind].cost, 0);
 export const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;

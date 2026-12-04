@@ -8,10 +8,10 @@ import type { AiState } from '../commander';
 import { inMap } from '../condor';
 import { fieldLeft } from './fields';
 import { liftStep } from './lift';
-import { hpShare, value } from './measures';
+import { hpShare, value, walkable } from './measures';
 import { type Memo, type P, type Phase, type Plan } from './memory';
 import { ownBuildingsNear } from './outposts';
-import { avoidSite, setPhase } from './plan';
+import { avoidSite, setPhase } from './phase';
 import { chooseSite, enemyNear, spotNear, underGuns, type GoliathContext } from './sites';
 import { GOLIATH_AI } from './tuning';
 
@@ -374,9 +374,6 @@ function waveLead(ctx: GoliathContext, escorts: ReadonlySet<number>): P | null {
   }
   return lead && best >= GOLIATH_AI.company ? { x: lead.x, y: lead.y } : null;
 }
-
-/** Can Goliath `g` walk to within reach of `p` (not across the water)? */
-export const walkable = (w: World, g: Unit, p: P): boolean => canGetWithin(w, "ground", g.x, g.y, p.x, p.y, 2.5);
 
 /** Our own units standing on an anchoring Goliath's footprint step aside. */
 function shoveAside(w: World, faction: Faction, g: Unit, ctx: GoliathContext, cmds: Command[]): void {

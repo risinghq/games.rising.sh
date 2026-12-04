@@ -1,5 +1,5 @@
 import { cos, hypot, sin } from "../fmath";
-import { valueNoise } from "../maps";
+import { valueNoise } from "../maps/noise";
 import { hash32, saltOf } from "../rand";
 import { Terrain } from "../types";
 import type { GrowContext } from "./context";

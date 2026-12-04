@@ -11,7 +11,7 @@ import type { AiMode, AiState } from '../commander';
 import { route } from '../condor';
 import { freeCondors } from './condors';
 import { fieldClusters } from './fields';
-import { liftAirspace } from './lift';
+import { liftAirspace } from './airspace';
 import { kbCentre, threatValue } from './measures';
 import { type Memo, type P, type Site } from './memory';
 import { GOLIATH_AI } from './tuning';

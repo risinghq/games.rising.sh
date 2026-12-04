@@ -1,5 +1,4 @@
 // The plan: a Goliath's phase and the pass that drives them.
-import { TICK_RATE } from '../../balance';
 import { canWalk, goliathsOf, isAnchored } from '../../goliath';
 import { type Command, type Faction, type World } from '../../types';
 import type { AiState } from '../commander';
@@ -7,10 +6,9 @@ import { keepEscorts } from './escorts';
 import { prune } from './holds';
 import { loveMood, loveStep } from './love';
 import { byId } from './measures';
-import { memo, type Memo, type Phase, type Plan, type Site } from './memory';
+import { memo, type Plan } from './memory';
 import { type GoliathContext } from './sites';
 import { step } from './step';
-import { GOLIATH_AI } from './tuning';
 
 
 function newPlan(w: World): Plan {
@@ -18,20 +16,6 @@ function newPlan(w: World): Plan {
     phase: "muster", since: w.tick, site: null, next: "muster", escorts: [], harvesters: [], outposts: [], carriers: [], launchHp: [],
     waypoint: null, lifting: false, liftTick: 0, origin: null, landing: null, noLift: -1e9, tries: 0, moved: -1e9, checked: w.tick
   };
-}
-
-export function setPhase(w: World, plan: Plan, p: Phase): void {
-  if (plan.phase !== p) plan.since = w.tick;
-  if (plan.phase !== p && (p === "dig" || p === "pack")) plan.outposts = []; // (a new stay, or the end of one)
-  plan.phase = p;
-  plan.tries = 0;
-}
-
-/** Give up on a site for a while (no way there, no room, taken). */
-export function avoidSite(w: World, m: Memo, site: Site | null): void {
-  if (!site) return;
-  const p = site.field ?? site.at;
-  m.avoid.push({ x: p.x, y: p.y, until: w.tick + GOLIATH_AI.avoid * TICK_RATE });
 }
 
 /**
