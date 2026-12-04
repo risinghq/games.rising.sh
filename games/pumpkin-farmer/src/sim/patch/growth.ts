@@ -14,11 +14,11 @@ import { maybeShiny } from './shinies.js';
 // ------------------------------------------------------------ growth, set and ripening (§4)
 export const growthOn = (f: number, heat: number|boolean) => (heat ? G.heat : G.base - G.fog * f);
 export const frozen = (s: State) => s.clock.day >= D(P.moisture.frozenFrom);
-export function beeMul(s: State, row: PatchRow) { return 1 + P.bees.perHive * s.patch.hives * (row.sprayed ? 0 : row.beeFrac); }
+function beeMul(s: State, row: PatchRow) { return 1 + P.bees.perHive * s.patch.hives * (row.sprayed ? 0 : row.beeFrac); }
 export const compost = (s: State) => (has(s, 'compost') ? P.compost : 1);
 
 // n = round(yield x health x (1 + 0.03 x hives x beeFrac) x compost), split into 5 cohorts (largest remainder)
-export function setFruit(s: State, row: PatchRow) {
+function setFruit(s: State, row: PatchRow) {
   const variety = row.variety;
   if (variety === null) return;
   row.beeFrac = row.beeDays ? row.beeGood / row.beeDays : s.weather.f < P.bees.f ? 1 : 0;
@@ -76,13 +76,13 @@ export function ageRow(s: State, row: PatchRow, rate = 1) {
     }
   }
 }
-export function softened(s: State, row: PatchRow, c: { n: number }) {
+function softened(s: State, row: PatchRow, c: { n: number }) {
   const R = repOf(s, row);
   if (!R) return;
   R.soft += c.n; R.softDaySum += c.n * s.clock.day;
   octOf(s, s.clock.day, (o) => { o.soft += c.n; });
 }
-export function rotted(s: State, row: PatchRow, c: { n: number; v: string }) {
+function rotted(s: State, row: PatchRow, c: { n: number; v: string }) {
   row.rot.push({ n: c.n, d: s.clock.day, v: c.v });
   const R = repOf(s, row);
   if (R) R.rotten += c.n;

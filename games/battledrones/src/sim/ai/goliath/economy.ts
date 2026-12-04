@@ -12,7 +12,7 @@ import { GOLIATH_AI } from './tuning';
 
 
 /** Our scrap income so far (harvest, salvage, Uplinks and crates: what a player sees in their own stats). */
-export function incomeTally(w: World, faction: Faction): number {
+function incomeTally(w: World, faction: Faction): number {
   const st = w.factions[faction].stats;
   const o = w.objectives.stats[faction];
   return st.scrapHarvested + st.scrapSalvaged + (o ? o.uplinkScrap + o.crateScrap : 0);
@@ -59,7 +59,7 @@ export function goliathFund(w: World, faction: Faction, s: AiState, ctx: FundCon
 }
 
 /** Room for another Goliath (alive and on the cradle under GOLIATH_AI.max)? */
-export function roomForGoliath(w: World, faction: Faction, s: AiState): boolean {
+function roomForGoliath(w: World, faction: Faction, s: AiState): boolean {
   let n = goliathsOf(w, faction).length;
   for (const b of w.buildings.values()) if (b.faction === faction) for (const q of b.queue) if (q.kind === "goliath") n++;
   return n < (w.rules?.islands ? GOLIATH_AI.islandMax : GOLIATH_AI.max[s.difficulty]);
@@ -127,7 +127,7 @@ export function wantGantry(
 }
 
 /** Scrap left (crystal at its worth) in the fields nearer our home than theirs. */
-export function fieldsOurSide(w: World, faction: Faction, m: Memo, home: P, enemyHome: P): number {
+function fieldsOurSide(w: World, faction: Faction, m: Memo, home: P, enemyHome: P): number {
   let v = 0;
   for (const cl of fieldClusters(w, faction, m))
     if (dist(cl.c.x, cl.c.y, home.x, home.y) <= dist(cl.c.x, cl.c.y, enemyHome.x, enemyHome.y)) v += cl.value;

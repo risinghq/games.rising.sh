@@ -16,7 +16,7 @@ import type { Kit } from './types.js';
 const VIEW_H = 52, ISO = -Math.PI / 4, POLAR = Math.acos(1.25 / Math.hypot(1, 1.25, 1)), EYE = 1.7;
 const HOME = { x: -2.6, z: -0.4 };
 // x, z to look at, the size (world units) that must fit on screen and, optionally, an azimuth to look from
-export const FRAMES = {
+const FRAMES = {
   home: { x: HOME.x, z: HOME.z, fit: 0 },
   patch: { x: -1.5, z: 5, fit: 22 },
   giant: { x: -15.2, z: 9.6, fit: 12.5 },

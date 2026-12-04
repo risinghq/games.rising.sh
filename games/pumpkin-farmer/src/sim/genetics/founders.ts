@@ -8,8 +8,8 @@ import { ri } from './genome.js';
 // ------------------------------------------------------------ founder lines
 // Allele mean m = (W - 500 - 60 h) / 360; heavy haplotypes (chance h) carry +heavyShift on S1 and S3, a pale colour
 // and low evenness, so heavy and pretty pull apart; the base mean is lowered so the line still averages m.
-export const isFounder = (id: string): id is FounderId => Object.hasOwn(G.founders, id);
-export const founderOf = (line: string): Founder => G.founders[isFounder(line) ? line : 'cove'];
+const isFounder = (id: string): id is FounderId => Object.hasOwn(G.founders, id);
+const founderOf = (line: string): Founder => G.founders[isFounder(line) ? line : 'cove'];
 export function founderGenome(line: string, rng: Rng, opts: { W?: number; sub?: number } = {}): Genome {
   const L = founderOf(line);
   const W = opts.W ?? (Array.isArray(L.W) ? L.W[0] + next(rng) * (L.W[1] - L.W[0]) : L.W);

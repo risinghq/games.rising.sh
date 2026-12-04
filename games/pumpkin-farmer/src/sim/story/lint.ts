@@ -4,7 +4,7 @@ import type { State } from '../types.js';
 // ------------------------------------------------------------ [foundation] the needs lint (plan §3.1)
 // mentions(text) -> the unlocks a line leans on: unlock flags, or 'beat:<id>' for a lesson that unlocks nothing. A delight,
 // a poke or a Road title must never name a system the farm hasn't met: needsMet(s, mentions(text)) in the owner's tests.
-export const MENTIONS: [RegExp, string][] = [
+const MENTIONS: [RegExp, string][] = [
   [/\bmarlene\b|\bfog\b|\bforecast/i, 'marlene'],
   [/\brows?\b|\bsow(ing|n)?\b|\bcrates?\b|\bplanting\b/i, 'patch'],
   [/\bthirsty\b|\bdroop|\bwater (the|your) (patch|rows?)\b/i, 'patchWater'],

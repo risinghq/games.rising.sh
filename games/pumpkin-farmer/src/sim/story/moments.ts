@@ -22,7 +22,7 @@ import { line, say } from './dialogue.js';
 // When a moment runs, the handler named by m.handler runs: a module declares
 // moments: { [name]: { run(s, ctx, m, group), drop?(s, ctx, m) } }. A moment with no handler just says its `say` and toasts
 // its `toast`. Either way one out-event { type: 'moment', id, kind, group, kinds, waited, data, stop?, mine? } goes to the UI.
-export const THREAT_KINDS = new Set(['alert', 'threat']);
+const THREAT_KINDS = new Set(['alert', 'threat']);
 export function moment(s: State, ctx: Ctx, m: MomentIn) {
   const { id, kind, prio, maxWaitDays, merge, say: sayIt, toast, stop, mine, threat, ...call } = m;
   if (!id || threat || THREAT_KINDS.has(kind) || own(T.clock.threats, id) !== undefined) return null;
@@ -70,10 +70,10 @@ export function runMoments(s: State, ctx: Ctx) {
   markChatter(s);
   return best.id;
 }
-export const take = (s: State, m: MomentItem) => { s.story.moments = s.story.moments.filter((x) => x !== m); };
+const take = (s: State, m: MomentItem) => { s.story.moments = s.story.moments.filter((x) => x !== m); };
 
-export const handlerCache = new WeakMap<readonly SimModule[], MomentHandlers>();
-export function handlersOf(ctx: Ctx) {
+const handlerCache = new WeakMap<readonly SimModule[], MomentHandlers>();
+function handlersOf(ctx: Ctx) {
   let h = handlerCache.get(ctx.modules);
   if (!h) { h = {}; for (const mod of ctx.modules) Object.assign(h, mod.moments); handlerCache.set(ctx.modules, h); }
   return h;
@@ -82,13 +82,13 @@ export function answerCard<K extends CardKind>(s: State, c: CardOf<K>, choice: s
   for (const m of ctx.modules) { const h = m.cards?.[c.kind]; if (h) return h(s, c, choice, ctx, a); }
   return undefined;
 }
-export function runHandler<H extends MomentHandlerId>(s: State, ctx: Ctx, m: MomentRun<H>, group: MomentItem[]) {
+function runHandler<H extends MomentHandlerId>(s: State, ctx: Ctx, m: MomentRun<H>, group: MomentItem[]) {
   handlersOf(ctx)[m.handler]?.run(s, ctx, m, group);
 }
-export function dropHandler<H extends MomentHandlerId>(s: State, ctx: Ctx, m: MomentRun<H>) {
+function dropHandler<H extends MomentHandlerId>(s: State, ctx: Ctx, m: MomentRun<H>) {
   handlersOf(ctx)[m.handler]?.drop?.(s, ctx, m);
 }
-export function runGroup(s: State, ctx: Ctx, lead: MomentItem, group: MomentItem[], mine = false) {
+function runGroup(s: State, ctx: Ctx, lead: MomentItem, group: MomentItem[], mine = false) {
   const d = s.clock.day, order = [...group].sort((a, b) => b.prio - a.prio || a.seq - b.seq);
   const said: Record<string, string[]> = {};                          // one card per speaker: their lines merge (<= 3)
   for (const m of order) {
@@ -101,7 +101,7 @@ export function runGroup(s: State, ctx: Ctx, lead: MomentItem, group: MomentItem
   ctx.emit({ type: 'moment', id: lead.id, kind: lead.kind, group: order.map((m) => m.id), kinds: order.map((m) => m.kind),
     waited: d - Math.min(...order.map((m) => m.day)), data: lead.data, stop: order.some((m) => m.stop), mine });
 }
-export function dropMoment(s: State, ctx: Ctx, m: MomentItem) {
+function dropMoment(s: State, ctx: Ctx, m: MomentItem) {
   for (const x of [m, ...m.with]) if (x.handler !== undefined) dropHandler(s, ctx, x);
   ctx.emit({ type: 'momentDrop', id: m.id, kind: m.kind, group: [m.id, ...m.with.map((x) => x.id)], waited: s.clock.day - m.day });
 }

@@ -435,7 +435,7 @@ export const UNIT_MODELS: Record<UnitKind, UnitBuilder> = {
   }
 };
 
-export function squadModel(kind: BotKind, t: Team): ModelDef {
+function squadModel(kind: BotKind, t: Team): ModelDef {
   const f: Faction = teamFaction(t);
   const h = botHeight(kind);
   return { hull: squadStatic(kind, f), mount: [0, 0, 0], muzzle: [0, h * 0.75, -0.3], rotors: [], height: h };

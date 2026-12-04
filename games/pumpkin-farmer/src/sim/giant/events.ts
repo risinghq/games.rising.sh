@@ -12,8 +12,8 @@ import { mainAlive } from './plants.js';
 import { mossTip } from './tips.js';
 
 // ------------------------------------------------------------ events owned here (design §10)
-export const inMonths = (s: State, months: string|string[]) => months.includes(monthOf(s.clock.day));
-export const afterBreak = (s: State) => { const y = s.weather.days[s.clock.day - 1]; return !!y && (y.rain || (y.heat && !s.weather.heat)); };
+const inMonths = (s: State, months: string|string[]) => months.includes(monthOf(s.clock.day));
+const afterBreak = (s: State) => { const y = s.weather.days[s.clock.day - 1]; return !!y && (y.rain || (y.heat && !s.weather.heat)); };
 export const EVENTS: NonNullable<SimModule['events']> = [
   { // kelp on the beach: tap within 2 days for a week of free kelp tea. Year 1's first one is scripted for Aug 18.
     id: 'kelp', cls: 'notable', per: 'day', cooldownDays: CAT.kelp.cooldown, capYear: CAT.kelp.cap,

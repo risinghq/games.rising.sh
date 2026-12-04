@@ -42,19 +42,19 @@ export function goalLapse(s: State, ctx: Ctx, id: string, ln?: Lapse) {
   return true;
 }
 // How long each year-1 Next-up goal stays worth doing, as a last sim day (inclusive). Weekend goals last their day.
-export function untilOf(s: State, id: string) {
+function untilOf(s: State, id: string) {
   const d = s.clock.day, w = own(LAPSE_DAYS, id);
   if (w === 'day') return d;
   if (typeof w === 'string') return Math.max(d, dayOf(w));
   return w != null && w > 0 ? d + w : null;
 }
 // (Spring and late-summer goals lapse about halfway to the next lesson, so their line keeps clear of both.)
-export const LAPSE_DAYS: Record<string, number | string | undefined> = {
+const LAPSE_DAYS: Record<string, number | string | undefined> = {
   marlene: 8, water: 6, kelp: 6, plant: T.patch.window[1], patchWater: 10, measure: 6, shade: T.weather.y1.heat.at(-1),
   honey: 8, rituals: 5, ringUp: 'day', wants: 'day', restock: 'day', wagons: 'day', route46: 'day', pins: 'day',
   milk: 10, rotate: 14,
 };
-export const LAPSE: Record<string, Lapse> = LINES.lapse;
+const LAPSE: Record<string, Lapse> = LINES.lapse;
 // The goal's day has passed: let it go gracefully (a day's end, before tomorrow's lesson sets a new one).
 // A goal with a line waits for a quiet moment to say it (tomorrow, or the next lesson re-aims the chip); weekend lessons
 // end with their day regardless.
@@ -67,7 +67,7 @@ export function lapseDue(s: State, ctx: Ctx, force = false) {
 // Modules may declare goals: { [id]: (s, goal) => still worth doing? } (the fox made do, the joey turned up on his own);
 // the current goal is checked every morning and every weekend minute, and lets go when its moment has passed.
 export type GoalLive = NonNullable<SimModule['goals']>;
-export const liveCache = new WeakMap<readonly SimModule[], GoalLive>();
+const liveCache = new WeakMap<readonly SimModule[], GoalLive>();
 export function goalLive(s: State, ctx: Ctx) {
   const g = s.story.goal;
   if (!g) return;

@@ -11,7 +11,6 @@
 // shows for a beat that exists.
 import { label } from './calendar.js';
 import { fill, own } from './util.js';
-import { T } from './tuning.js';
 import type { State } from './types.js';
 
 /** A Road stop's words. approx: the day comes from the farm. when: the stop comes on this farm. */
@@ -67,14 +66,11 @@ export const ROAD_STOPS = {
 };
 
 // The stop's date as the chip says it: "Today", "May 20", or "~Jul 1" while it depends on the farm.
-export const approx = (stop: RoadStop) => stop.est || !!own(ROAD, stop.id)?.approx;
+const approx = (stop: RoadStop) => stop.est || !!own(ROAD, stop.id)?.approx;
 export function whenText(stop: DatedStop, day: number) {
   if (stop.day <= day) return 'Today';
   return `${approx(stop) ? '~' : ''}${label(stop.day)}`;
 }
-// The Next-stop chip (rulings R12): "May 20 · Plan October ⏭", at most T.road.chipMax characters. One ⏭ only: it is the
-// dock's Skip, aimed at this stop.
-export const chipText = (stop: DatedStop, day: number) => `${whenText(stop, day)} · ${stop.title} ⏭`;
 // The countdown: "today", "1 day", "9 days", "~9 days".
 export function daysText(stop: DatedStop, day: number) {
   const n = Math.max(0, stop.day - day);
@@ -86,4 +82,3 @@ export function lockSuffix(stop: RoadStop | null, day: number) {
   const dated = { ...stop, day: stop.day };
   return dated.day <= day ? ` · ${stop.title} · today` : fill(' · {t} · {d} · {n}', { t: stop.title, d: whenText(dated, day), n: daysText(dated, day) });
 }
-export const CHIP_MAX = T.road.chipMax;

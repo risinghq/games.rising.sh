@@ -64,7 +64,7 @@ export function midSeason(s: State, ctx: Ctx) {
     ctx.alert('tinLow', { text: LINES.gran.tinLow.replace('{amt}', `$${Math.floor(s.cash)}`), cls: 'warn' });
   }
 }
-export function lend(s: State, ctx: Ctx, amount: number, lines: string|string[]) {
+function lend(s: State, ctx: Ctx, amount: number, lines: string|string[]) {
   money(s, ctx, amount, 'loan');
   s.loan.owed = round2(s.loan.owed + amount);
   s.loan.total = round2(s.loan.total + amount);

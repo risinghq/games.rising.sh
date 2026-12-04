@@ -18,13 +18,13 @@ import { afterBrowse, buy } from './visit.js';
 // ------------------------------------------------------------ your farmer (attention is the resource)
 // Tasks are plain data: { k, step, wait, ...args }. STEPS lists each kind's legs: moves ('to:*'), waits ('wait:*')
 // and actions. A task resolves on arrival; anything you're away from keeps running at its automatic rate.
-export const STEPS: Record<string, string[]> = {
+const STEPS: Record<string, string[]> = {
   go: ['to:dest'], restock: ['to:barn', 'wait:load', 'to:rowEnd', 'restock'], cut: ['to:row', 'wait:cut', 'cut'],
   fetch: ['to:barn', 'to:fam', 'fetch'], try: ['to:fam', 'try'], stray: ['to:stray', 'stray'], lever: ['to:lot', 'lever'],
   chase: ['to:event', 'chase'], treat: ['to:giant', 'wait:treat', 'treat'],
 };
-export const MAX_TASKS = 4;
-export function legTarget(s: State, t: SeasonFarmerTask, leg: string) {
+const MAX_TASKS = 4;
+function legTarget(s: State, t: SeasonFarmerTask, leg: string) {
   const what = leg.slice(3);
   if (what === 'dest') return t.to === 'row' || t.to === 'patch' ? rowSpot(t.row ?? 0) : t.to ? own(FARMER_SPOTS, t.to) ?? null : null;
   if (what === 'barn') return FARMER_SPOTS.barn;
@@ -85,7 +85,7 @@ export function farmerTick(s: State, ctx: Ctx) {
   collectStrays(s, ctx);
   if (there) { t.step++; startStep(s, ctx); }
 }
-export function collectStrays(s: State, ctx: Ctx) {
+function collectStrays(s: State, ctx: Ctx) {
   const F = s.season.farmer, W = s.season.wagons;
   const got = W.strays.filter((w) => near(F, w.x, w.z, S.strayRadius));
   if (!got.length) return;
@@ -113,7 +113,7 @@ export function frontRestockRow(s: State) {
   for (let r = 0; r < 3; r++) { const row = s.patch.rows[r]; if (!row?.open) continue; const f = patch.fullness(s, r); if (f < 0.9 && f < bf) { bf = f; best = r; } }
   return best ?? restockRow(s);
 }
-export function act(s: State, ctx: Ctx, t: SeasonFarmerTask, leg: string) {
+function act(s: State, ctx: Ctx, t: SeasonFarmerTask, leg: string) {
   const F = s.season.farmer;
   switch (leg) {
     case 'restock': {
@@ -147,7 +147,7 @@ export function act(s: State, ctx: Ctx, t: SeasonFarmerTask, leg: string) {
 }
 // Every task has the same fields (one object shape); unused ones stay null.
 export type TaskArgs = Partial<Omit<SeasonFarmerTask, 'step' | 'wait'>> & { k: string };
-export function taskOf(a: TaskArgs): SeasonFarmerTask {
+function taskOf(a: TaskArgs): SeasonFarmerTask {
   return { k: a.k, to: a.to ?? null, row: a.row ?? null, fam: a.fam ?? null, want: a.want ?? null, v: a.v ?? null, id: a.id ?? null,
     on: a.on ?? null, ev: a.ev ?? null, plot: a.plot ?? null, step: 0, wait: 0 };
 }
@@ -172,7 +172,7 @@ export function addTask(s: State, ctx: Ctx, a: TaskArgs) {
 }
 
 // ------------------------------------------------------------ want bubbles: Fetch from barn, or Try ___
-export function answerArrive(s: State, ctx: Ctx, t: SeasonFarmerTask) {
+function answerArrive(s: State, ctx: Ctx, t: SeasonFarmerTask) {
   const f = famById(s, t.fam);
   if (!f || LEAVING.has(f.state) || f.state === 'queue' || f.state === 'toQueue') return;
   const w = openWants(f).find((x) => x.v === t.want) || openWants(f)[0];

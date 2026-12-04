@@ -8,9 +8,9 @@ import { heistInterest, rivalField } from './rivals.js';
 import { go } from './steps.js';
 
 // ------------------------------------------------------------ building the day
-export const rankKey = (e: WeighoffEntry) => (e.id === 'raccoons' ? 0 : rivalOf(e.id)?.last ? 2 : 1);
+const rankKey = (e: WeighoffEntry) => (e.id === 'raccoons' ? 0 : rivalOf(e.id)?.last ? 2 : 1);
 
-export function makeEntries(s: State) {
+function makeEntries(s: State) {
   const wo = s.weighoff, out: WeighoffEntry[] = [];
   for (const p of giant.entries(s)) {
     const est = giant.publishedEstimate(s, p);
@@ -31,15 +31,15 @@ export function makeEntries(s: State) {
   wo.entries = out;
 }
 
-export const watchStep = (): WeighoffStepOf<'watch'> => ({ k: 'watch', pairs: [], seconds: 0, flood: false, mavis: false, nap: false });
-export const liftStep = (plot: number, id: string): WeighoffStepOf<'lift'> =>
+const watchStep = (): WeighoffStepOf<'watch'> => ({ k: 'watch', pairs: [], seconds: 0, flood: false, mavis: false, nap: false });
+const liftStep = (plot: number, id: string): WeighoffStepOf<'lift'> =>
   ({ k: 'lift', plot, id, auto: null, beats: 0, mavisAt: -1, ring: 0, neighbours: 0 });
-export const inspectStep = (plot: number, id: string): WeighoffStepOf<'inspect'> => ({ k: 'inspect', plot, id, pass: false, brow: 'none', lines: [] });
-export const weighStep = (id: string): WeighoffStepOf<'weigh'> => ({ k: 'weigh', id, standings: [], dq: false });
-export const resultsStep = (): WeighoffStepOf<'results'> => ({ k: 'results', place: null, prizes: [], total: 0, pb: false, record: false,
+const inspectStep = (plot: number, id: string): WeighoffStepOf<'inspect'> => ({ k: 'inspect', plot, id, pass: false, brow: 'none', lines: [] });
+const weighStep = (id: string): WeighoffStepOf<'weigh'> => ({ k: 'weigh', id, standings: [], dq: false });
+const resultsStep = (): WeighoffStepOf<'results'> => ({ k: 'results', place: null, prizes: [], total: 0, pb: false, record: false,
   crown: false, best: null, W: null, pct: null, prettyPlace: null, winner: null, vows: null, exhibition: false });
 
-export function buildSteps(s: State): WeighoffStep[] {
+function buildSteps(s: State): WeighoffStep[] {
   const wo = s.weighoff, steps: WeighoffStep[] = [{ k: 'eve' }];
   if (wo.heist) steps.push(watchStep());
   steps.push({ k: 'dawn' }, { k: 'arrive' }, { k: 'welcome' });

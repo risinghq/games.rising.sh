@@ -12,7 +12,7 @@ import { possumCard, possumReady, possumRow, shield } from './possum.js';
 import { sealCoat, sealSpot, sealText } from './seal.js';
 
 // ------------------------------------------------------------ the visitors (delights in the lane: events.js)
-export const visitor = (o: Omit<DirectorEvent, 'cls' | 'per' | 'visit'>): DirectorEvent => ({ cls: 'delight', per: 'day', visit: true, ...o });
+const visitor = (o: Omit<DirectorEvent, 'cls' | 'per' | 'visit'>): DirectorEvent => ({ cls: 'delight', per: 'day', visit: true, ...o });
 export const EVENTS: DirectorEvent[] = [
   // Biscuit's dig (slot A in year 1, Apr 7-12): Grandpa's old biscuit tin of notes (rulings R15). He digs on a dry morning,
   // or the morning after rain when the ground is soft (not in the rain itself: that keeps him on the porch; the slot's

@@ -106,8 +106,6 @@ export const SPECS: Record<BotKind, Spec> = {
   }
 };
 
-export const botSpec = (kind: BotKind): Readonly<Spec> => SPECS[kind];
-
 /** Where a joint sits in its parent, at rest. */
 export function restAt(s: Spec, j: number): Vec3 {
   switch (j) {

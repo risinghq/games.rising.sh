@@ -67,7 +67,7 @@ function patches(grid: Uint8Array, n: number, hit: (i: number) => boolean, min =
 }
 
 /** A generated map's vital statistics, read off its terrain grid (null for a hand-made map). */
-export function mapStats(def: MapDef): MapStats | null {
+function mapStats(def: MapDef): MapStats | null {
   const g = def.random?.terrain;
   if (!g) return null;
   const n = def.size;

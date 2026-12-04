@@ -27,7 +27,7 @@ export function prettyFeatures(s: State, g: GiantPlant): PrettyFeatures {
     scars: Object.values(scarsBy).reduce((a, b) => a + b, 0), scarsBy, mustache: !!g.mustache };
 }
 // judge score = 10 x sum(w x) / sum(w) - 0.6 x scar marks; Edna scores shape on her own table.
-export const judgeRow = (id: string) => {
+const judgeRow = (id: string) => {
   const J = T.weighoff.pretty.judges;
   switch (id) {
     case 'mayor': case 'edna': case 'sasha': case 'vance': return J[id];

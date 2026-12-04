@@ -22,7 +22,7 @@ import { barnStock, cutToBarn, fullness, restockRow } from './stock.js';
 import { water, waterBill } from './water.js';
 
 // ------------------------------------------------------------ actions
-export const rowArg = (s: State, a: { row: number }) => { const row = rowsOf(s)[a.row]; return row && row.open ? row : null; };
+const rowArg = (s: State, a: { row: number }) => { const row = rowsOf(s)[a.row]; return row && row.open ? row : null; };
 export const ACTIONS = {
   // Plant (or schedule) a row: { row, variety, day?, early?, replant? }. Before Jun 1 Gran asks first (reason 'early'
   // with her line in `confirm`); after Jul 10 the row is flagged "won't make it".
@@ -214,7 +214,7 @@ export function orderTrucked(s: State, ctx: Ctx, lots: number) {
   ctx.story('trucked', 6, { lots });
   return true;
 }
-export function emptiestRow(s: State) {
+function emptiestRow(s: State) {
   let best = null, bf = Infinity;
   rowsOf(s).forEach((row, r) => { if (!row.open) return; const f = fullness(s, r) + r * 0.001; if (f < bf) { bf = f; best = r; } });
   return best;

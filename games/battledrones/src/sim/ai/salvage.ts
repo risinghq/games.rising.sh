@@ -14,7 +14,7 @@ import { hypot } from "../fmath";
  */
 
 /** Idle ground units sweep cool wrecks within this many tiles of themselves… */
-export const SWEEP_RADIUS = 8;
+const SWEEP_RADIUS = 8;
 /** …or this many while an assault gathers (the wave waiting at its staging point grabs what's close). */
 const ASSAULT_SWEEP_RADIUS = 5;
 /**

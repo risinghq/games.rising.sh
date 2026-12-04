@@ -75,9 +75,6 @@ export function bugsAfter(b: number, hits: number) {
   const [lo, hi] = shownRange(k);
   return Math.round(clamp((b * k) / n, lo + 0.002, hi - 0.002) * 1000) / 1000;
 }
-// the clock a hunt holds: the camera coming in and the ending, plus the play (never longer than the ring); the pacing
-// harness charges it per hunt, and tests/balance/bugs.test.js holds it to what playHunt measures
-export const sessionSeconds = (n: number) => TH().session.base + Math.min(TH().timerS, TH().session.perBug * n);
 
 // fast: a speed multiplier on every bug (Reduce Motion halves it); timerS: the ring (Simple gestures adds half again)
 export function createHunt({ n, cx = 0, cz = 0, seed = 1, fast = 1, timerS = TH().timerS }: HuntOpts): Hunt {
@@ -99,7 +96,7 @@ export function seatBugs(H: Hunt, pts: readonly Spot[]) {
 }
 
 // every squish makes the rest a little quicker (the last bug is the hardest)
-export const speedOf = (H: Hunt) => H.fast * (1 + Math.min(TH().speedCap, TH().speedUp * H.hits));
+const speedOf = (H: Hunt) => H.fast * (1 + Math.min(TH().speedCap, TH().speedUp * H.hits));
 export const live = (b: Bug) => b.st === CRAWL || b.st === FLEE;
 export const left = (H: Hunt) => H.n - H.hits;
 
@@ -172,7 +169,7 @@ export function flip(H: Hunt, k: number) {
 
 // Headless picking: the live bug nearest a tap at world (x, z) within reach px, measured on the screen (z squashed as the
 // close-up's camera squashes it); else a wiggling leaf within its own reach.
-export function pickAt(H: Hunt, x: number, z: number, ppu = TH().ppu): Pick | null {
+function pickAt(H: Hunt, x: number, z: number, ppu = TH().ppu): Pick | null {
   const h = TH(), sd = (p: Spot) => Math.hypot(p.x - x, (p.z - z) * h.squashZ) * ppu;
   let bi = -1, bd = h.reachPx;
   H.bugs.forEach((b, i) => { if (live(b)) { const d = sd(b); if (d <= bd) { bd = d; bi = i; } } });
@@ -185,7 +182,7 @@ export function pickAt(H: Hunt, x: number, z: number, ppu = TH().ppu): Pick | nu
 // A thumb of skill 0..1: it taps every `gap` seconds at the bug nearest its last tap, aiming where the bug was `react`
 // seconds ago (eyes and thumb lag a moving bug) with a Gaussian miss of `aim` px; with nothing in the open it flips a
 // wiggling leaf. The numbers are T.hands.player's [skill 0, skill 1] ends.
-export function playerOf(skill: number) {
+function playerOf(skill: number) {
   const p = TH().player, k = clamp(skill, 0, 1), at = ([a, b]: readonly [number, number]) => lerp(a, b, k);
   return { gap: at(p.gap), react: at(p.react), aim: at(p.aim), first: at(p.first) };
 }

@@ -15,7 +15,7 @@ import { near, queueSpot, step } from './paths.js';
 import { afterBrowse, afterPick, enterPatch, pickAt, pickTicks } from './visit.js';
 
 // One family, one tick: a small handler per state (rare states never disturb the common ones' compiled code).
-export const STATE_TICK: Record<string, (s: State, ctx: Ctx, f: Family) => void> = {
+const STATE_TICK: Record<string, (s: State, ctx: Ctx, f: Family) => void> = {
   car() {},                                               // riding: carsTick moves them with their car
   in(s: State, ctx: Ctx, f: Family) { if (step(f, f.spd * (atSea(f) ? SP.seal.swim ?? 1 : 1.15))) enterPatch(s, ctx, f); },   // a skip in their step
   walk(s: State, ctx: Ctx, f: Family) {
@@ -55,7 +55,7 @@ export const STATE_TICK: Record<string, (s: State, ctx: Ctx, f: Family) => void>
 };
 // Their car is at the pick-up, or waiting its turn on the stand's side a few steps from it: along the verge to its door
 // (once they're on the stand's side of the road), following it as it moves up. True when they set off (again).
-export function toDoor(s: State, f: Family) {
+function toDoor(s: State, f: Family) {
   const c = carOf(s, f);
   if (!c || c.k !== 'fetch' || c.r !== 'stand' || c.q >= 0 || f.z > ROAD_B0 - 0.05 || !traffic.nearPickup(c)) return false;
   const d = traffic.doorOf(c), x = r3(d.x), z = r3(d.z);
@@ -69,9 +69,9 @@ export function famTick(s: State, ctx: Ctx, f: Family) {
   if (f.bubble !== null && f.bubble.kind === 'wagon' && --f.bubble.t <= 0) f.bubble = null;
   if (s.clock.minute >= S.closing && CLOSING.has(f.state) && !(f.state === 'want' && answering(s, f))) { f.dets = []; afterBrowse(s, ctx, f); }
 }
-export const CLOSING = new Set(['walk', 'pick', 'gawk', 'maze', 'fort', 'want']);
+const CLOSING = new Set(['walk', 'pick', 'gawk', 'maze', 'fort', 'want']);
 export const answering = (s: State, f: Family) => s.season.farmer.tasks.some((t) => t.fam === f.id && (t.k === 'fetch' || t.k === 'try'));
-export function queueTick(s: State, ctx: Ctx, f: Family) {
+function queueTick(s: State, ctx: Ctx, f: Family) {
   const i = s.season.queue.indexOf(f.id), p = queueSpot(Math.max(0, i));
   // the line moved up: still on the way in, keep the route and just change where it ends
   if (!f.target || f.target.x !== r3(p.x) || f.target.z !== r3(p.z)) {
@@ -94,7 +94,7 @@ export function queueTick(s: State, ctx: Ctx, f: Family) {
   }
 }
 // Queue patience ran out: they drop their pumpkins (Gran puts them back in the barn) and give 1 star.
-export function walkOff(s: State, ctx: Ctx, f: Family) {
+function walkOff(s: State, ctx: Ctx, f: Family) {
   for (const c of f.cart) s.patch.barnLots.push({ v: c.v, n: 1, age: 0, st: c.soft ? 'soft' : 'prime', sa: 0, tr: c.tr });
   patch.refreshRows(s);
   f.cart = [];

@@ -31,7 +31,7 @@ import { RelayTransport, type RelayWindow } from "./relay-transport";
 import { RelaySocket, type NetState, type NetTimers, type SocketLike } from "../net/relay-socket";
 
 export {
-  FINAL_CLOSE, NetError, OPEN_TIMEOUT_MS, RELAY_URL, RETRY_MS, ROOM_ALPHABET, ROOM_CODE_LENGTH, STALE_MS, isRoomCode, roomCode,
+  FINAL_CLOSE, NetError, OPEN_TIMEOUT_MS, RETRY_MS, STALE_MS, isRoomCode, roomCode,
   type NetState, type NetTimers, type SocketLike
 } from "../net/relay-socket";
 

@@ -15,10 +15,10 @@ export const COLORS = { O: 0xe39a52, S: 0xe8a77a, T: 0xd8b07c, W: 0xebe4d2 };
 export const COLORS_BY_KEY: Record<string, number> = COLORS;
 export const SHAPES = { tall: [0.9, 1.2], round: [1, 1], flat: [1.1, 0.78] } satisfies Record<string, [number, number]>;
 export const SHAPES_BY_KEY: Record<string, [number, number]> = SHAPES;
-export const RIVAL_LOOK = { vance: [0xe8b07a, 'round'], tom: [0xd8b07c, 'flat'], mavis: [0xe39a52, 'round'], hoot: [0xe0904a, 'tall'],
+const RIVAL_LOOK = { vance: [0xe8b07a, 'round'], tom: [0xd8b07c, 'flat'], mavis: [0xe39a52, 'round'], hoot: [0xe0904a, 'tall'],
   vale: [0xe6863a, 'tall'], lindqvist: [0xdcae86, 'flat'], raccoons: [0xd98a3e, 'round'] } satisfies Record<string, [number, string]>;
 export const RIVAL_LOOK_BY_KEY: Record<string, [number, string]> = RIVAL_LOOK;
-export const GROWER = { vance: 'vance', tom: 'bigtom', mavis: 'mavis', hoot: 'hoot', vale: 'vale', lindqvist: 'lindqvist' };
+const GROWER = { vance: 'vance', tom: 'bigtom', mavis: 'mavis', hoot: 'hoot', vale: 'vale', lindqvist: 'lindqvist' };
 export const GROWER_BY_KEY: Record<string, string> = GROWER;
 
 /** Seconds on her lit face before the trick-or-treaters come up the path. */

@@ -13,7 +13,7 @@ import { arrive, roadTick } from './road.js';
 
 // One weekend minute, in order. Called through a table so each part is compiled on its own (a rare branch in one of
 // them never forces the whole minute to be recompiled).
-export function arrivals(s: State, ctx: Ctx) {
+function arrivals(s: State, ctx: Ctx) {
   const day = s.season.day, m = s.clock.minute;
   while (day.ptr < day.sched.length && m < GATE_CLOSE) {
     const e = day.sched[day.ptr];
@@ -22,7 +22,7 @@ export function arrivals(s: State, ctx: Ctx) {
     arrive(s, ctx, e);
   }
 }
-export function familiesTick(s: State, ctx: Ctx) {
+function familiesTick(s: State, ctx: Ctx) {
   const fs = s.season.families;
   for (let i = fs.length - 1; i >= 0; i--) {
     const f = fs[i];
@@ -31,7 +31,7 @@ export function familiesTick(s: State, ctx: Ctx) {
 }
 // Folks wait at the kerb for a gap: someone about to step onto the road waits while a car is coming (and cars stop for
 // anyone already on it). Your farmer never waits: the cars stop for you.
-export function atKerb(s: State, f: Family) {
+function atKerb(s: State, f: Family) {
   if (f.z > traffic.BAND0 && f.z < traffic.BAND1) return false;                 // already on the road: keep going
   const p = f.path[f.pi];
   if (!p) return false;
@@ -44,7 +44,7 @@ export function atKerb(s: State, f: Family) {
 }
 // a census for the director's checks (and the concurrency histogram: families on foot that the phone draws, not those
 // in cars or lost in the corn maze)
-export function census(s: State) {
+function census(s: State) {
   const se = s.season;
   let on = 0, gawk = 0, possums = 0, want = 0, maze = 0;
   for (const f of se.families) {

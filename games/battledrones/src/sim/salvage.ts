@@ -30,7 +30,7 @@ export function wreckValue(kind: Unit["kind"], share: number = SALVAGE.share): n
  * SALVAGE.share, except Last Stand's wave units (the survival state's own,
  * much smaller share — the waves are not an economy to farm).
  */
-export function wreckShareOf(w: World, faction: Faction): number {
+function wreckShareOf(w: World, faction: Faction): number {
   const s = w.survival;
   return s && faction !== s.defender ? s.wreckShare : SALVAGE.share;
 }
@@ -83,7 +83,7 @@ function makeRoom(w: World): void {
  * ids, so mirror-image deaths on the same tick scatter as mirror images.
  * Piles that would land somewhere no tank can reach are lost.
  */
-export function scatterPiles(
+function scatterPiles(
   w: World,
   faction: Faction,
   x: number,

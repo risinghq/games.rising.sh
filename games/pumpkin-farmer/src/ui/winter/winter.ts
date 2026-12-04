@@ -8,7 +8,7 @@ import { UI } from './ctx.js';
 import { hubPage } from './hub.js';
 import { crierPage, ledgerPage, scrapbookPage } from './pages.js';
 
-export const PAGES: Record<string, (s: State, api: Api, rerender: () => void) => (HTMLElement | null)[]> = { ledger: ledgerPage, crier: crierPage, scrapbook: scrapbookPage, hub: hubPage };
+const PAGES: Record<string, (s: State, api: Api, rerender: () => void) => (HTMLElement | null)[]> = { ledger: ledgerPage, crier: crierPage, scrapbook: scrapbookPage, hub: hubPage };
 registerScreen('winter', {
   auto: (s: State) => s.clock.phase === 'winter',
   build(node, s: State, api: Api) { UI.api = api; node.classList.add('wi', 'wi-day'); document.body.classList.add('wi-on'); UI.page = el('div.wi-page'); node.append(UI.page); UI.wStage = null; UI.tab = 'seeds'; this.update?.(node, s, api); },
@@ -20,7 +20,7 @@ registerScreen('winter', {
   },
   onClose() { document.body.classList.remove('wi-on'); UI.wStage = null; },
 });
-export function render(s: State, api: Api) {
+function render(s: State, api: Api) {
   if (!UI.page) return;
   const top = UI.page.scrollTop;
   UI.page.innerHTML = '';

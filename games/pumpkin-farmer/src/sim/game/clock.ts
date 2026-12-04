@@ -11,8 +11,8 @@ export const isBlocked = (s: State) => s.story.cards.length > 0 || BEAT_PHASES.h
 // An intro's dialogue holds the real-time clock until it is read, and so does a hands-on close-up while it is open (bots and
 // advanceDays ignore both).
 export const isHeld = (s: State) => !!s.clock.hands || s.story.dialog.some((d) => d.pause);
-export const weekendDay = (s: State) => s.clock.phase === 'october' && isWeekend(s.clock.day);
-export const dayStepping = (s: State) => s.clock.phase === 'grow' || (s.clock.phase === 'october' && !isWeekend(s.clock.day));
+const weekendDay = (s: State) => s.clock.phase === 'october' && isWeekend(s.clock.day);
+const dayStepping = (s: State) => s.clock.phase === 'grow' || (s.clock.phase === 'october' && !isWeekend(s.clock.day));
 
 // Non-weekend days only; stops early at a blocking card, a phase boundary or the start of a weekend day.
 export function advanceDays(s: State, n = 1) {

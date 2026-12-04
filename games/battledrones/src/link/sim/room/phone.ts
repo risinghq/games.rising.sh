@@ -66,7 +66,7 @@ export interface ScreenTaps {
 
 /** A tap's decay time constant and length (ms). */
 const TAP_TAU_MS = 1;
-export const TAP_MS = 3;
+const TAP_MS = 3;
 
 /** One phone in the room. */
 export class Phone {

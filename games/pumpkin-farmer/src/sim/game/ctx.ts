@@ -44,8 +44,8 @@ export function makeCtx(s: State, out: OutEvent[] = []): Ctx {
 // to 1x so the player can react (plan §2.3): T.clock.threats lists them (a heat warning, a creak, the year's first bug
 // cluster, the first THIRSTY of a dry spell...); tinLow, honeyFull, kelp and the rest keep the speed. An alert may say
 // { threat: true | false } itself, and { calm: true } never slows. Settings can turn the slow-down off for creaks.
-export const THREATS: Record<string, number | 'year' | undefined> = T.clock.threats;
-export function isThreat(s: State, id: string, opts: AlertOpts = {}) {
+const THREATS: Record<string, number | 'year' | undefined> = T.clock.threats;
+function isThreat(s: State, id: string, opts: AlertOpts = {}) {
   if (opts.calm) return false;
   if (opts.threat != null) return !!opts.threat;
   const rule = THREATS[opts.kind === 'creak' ? 'creak' : id];
@@ -55,7 +55,7 @@ export function isThreat(s: State, id: string, opts: AlertOpts = {}) {
   if (!last || last[0] !== s.clock.year) return true;
   return rule !== 'year' && s.clock.day - last[1] >= rule;
 }
-export function alert(s: State, ctx: Ctx, id: string, opts: AlertOpts = {}) {
+function alert(s: State, ctx: Ctx, id: string, opts: AlertOpts = {}) {
   const threat = isThreat(s, id, opts);
   ctx.emit({ type: 'alert', id, ...opts, threat });
   s.story.alerts[id] = [s.clock.year, s.clock.day];

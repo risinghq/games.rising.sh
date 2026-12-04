@@ -8,7 +8,7 @@ const BRIDGE = Terrain.Bridge;
 const SHALLOWS = Terrain.Shallows;
 const DEEP = Terrain.Deep;
 
-export const isLiquid = (t: number) => t === WATER || t === DEEP || t === SHALLOWS || t === BRIDGE;
+const isLiquid = (t: number) => t === WATER || t === DEEP || t === SHALLOWS || t === BRIDGE;
 
 export interface Fields {
   T: Float32Array;

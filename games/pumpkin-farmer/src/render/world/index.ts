@@ -33,10 +33,7 @@ import { buildBeam, buildStars, buildGlows } from './night-sky.js';
 import { buildFogPuffs } from './fog-puffs.js';
 import { buildWhale } from './whale.js';
 
-export { LAND_E, SHORE_E, pathDist, heightAt } from './terrain.js';
-export { mazeWallAt } from './maze.js';
 export { SAIL, sailY } from './placements.js';
-export { blocked } from './obstacles.js';
 
 const TOY_IDS = ['scarecrow', 'lighthouse', 'boat'] as const;
 const TOY_SECONDS = 1.1;

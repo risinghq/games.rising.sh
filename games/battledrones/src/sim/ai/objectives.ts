@@ -18,7 +18,7 @@ import { hypot } from "../fmath";
  */
 
 /** Squad value that goes to take an Uplink (more if the enemy is there). */
-export const UPLINK_SQUAD = 400;
+const UPLINK_SQUAD = 400;
 /** No Uplink runs before this: the opener's units settle in first. */
 const UPLINK_GRACE = 20 * TICK_RATE;
 /** Don't send another squad to the same Uplink within this long while the last is alive. */

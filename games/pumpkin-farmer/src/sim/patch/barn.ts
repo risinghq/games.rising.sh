@@ -5,7 +5,7 @@ import { P, specOf } from './ctx.js';
 
 // ------------------------------------------------------------ the barn (§4)
 export const barnCap = (s: State) => (has(s, 'loft') ? P.barn.loft : P.barn.cap);
-export const barnTotal = (s: State) => s.patch.barnLots.reduce((a, l) => a + l.n, 0);
+const barnTotal = (s: State) => s.patch.barnLots.reduce((a, l) => a + l.n, 0);
 export const barnFree = (s: State) => Math.max(0, barnCap(s) - barnTotal(s));
 export function barnSummary(s: State) {
   const b: Record<string, number> = {};

@@ -70,7 +70,7 @@ export function enterPatch(s: State, ctx: Ctx, f: Family) {
 }
 // Sea otters raft: an otter family coming into the patch while another is still browsing takes her paw, so neither
 // drifts off. Both get +raftSat; the first raft of a day gets a toast and a float over the pair.
-export function raftUp(s: State, ctx: Ctx, f: Family) {
+function raftUp(s: State, ctx: Ctx, f: Family) {
   const o = s.season.families.find((x) => x !== f && x.species === 'otter' && !x.raft && browsing(x));
   if (!o) return;
   f.raft = o.id; o.raft = f.id;
@@ -91,10 +91,10 @@ export const pickTicks = (s: State, f: Family) => {
   const cosy = s.weather.f > T.weather.effects.cosyF || s.weather.f > CAT.pea_soup.f ? CAT.pea_soup.linger : 1;
   return Math.round((a + next(f.rng) * (b - a)) * (f.species === 'possum' ? S.possumPick : 1) * cosy);
 };
-export const rowOpen = (s: State, r: number) => s.patch.rows[r]?.open && !((s.season.closed[r] ?? 0) > s.clock.minute);
-export const inPuff = (s: State, x: number, z: number) => s.season.puffs.some((p) => near({ x, z }, p.x, p.z, CAT.skunk_startle.radius));
+const rowOpen = (s: State, r: number) => s.patch.rows[r]?.open && !((s.season.closed[r] ?? 0) > s.clock.minute);
+const inPuff = (s: State, x: number, z: number) => s.season.puffs.some((p) => near({ x, z }, p.x, p.z, CAT.skunk_startle.radius));
 // Pick the next row: weight = prime stock of what they want x fullness x front bonus; kids pull toward minis.
-export function chooseRow(s: State, f: Family) {
+function chooseRow(s: State, f: Family) {
   const wants = openWants(f), kidsMini = wants.some((w) => w.kid && w.v === 'mini');
   let best: number | null = null, total = 0;
   const opts: [number, number][] = [];
@@ -126,7 +126,7 @@ export function nextRow(s: State, ctx: Ctx, f: Family) {
   afterBrowse(s, ctx, f);
 }
 // What they want isn't anywhere in the field: the [?] bubble (once per family), right where they stand.
-export function wantBubble(s: State, ctx: Ctx, f: Family) {
+function wantBubble(s: State, ctx: Ctx, f: Family) {
   const missing = openWants(f).find((w) => !patch.rowsWithPrime(s, w.v).length);
   if (!missing || f.bubbled) return false;
   // only a [?] you could do something about: with nothing in the barn and nothing else to offer (a picked-clean field),
@@ -180,7 +180,7 @@ export function buy(s: State, _ctx: Ctx, f: Family, r: number, w: FamilyWant, v:
   if (out.trucked) noticeTrucked(s, f);
   return true;
 }
-export function noticeTrucked(_s: State, f: Family) {
+function noticeTrucked(_s: State, f: Family) {
   if (f.noticed) return;
   const Tk = T.patch.trucked, p = f.type === 'old' ? SP.types.oldTimer.trucked : own({ beaver: Tk.beaver, owl: Tk.owl, pelican: Tk.pelican } satisfies Record<string, number>, f.species) ?? Tk.notice;
   if (next(f.rng) < p) { f.noticed = true; mod(f, 'trucked', S.sat.trucked); }
@@ -196,9 +196,9 @@ export function afterPick(s: State, ctx: Ctx, f: Family) {
 }
 // A want you can answer: "Fetch from barn" (the barn has it) or "Try ___" (another prime variety in the field, a large one
 // for the grown-ups), the same choices the [?] chooser offers.
-export const answerable = (s: State, w: FamilyWant | undefined) => !!w && (patch.barnStock(s, w.v) > 0
+const answerable = (s: State, w: FamilyWant | undefined) => !!w && (patch.barnStock(s, w.v) > 0
   || Object.keys(VT).some((v) => v !== w.v && (w.kid || own(VT, v)?.large) && patch.rowsWithPrime(s, v).length));
-export function showBubble(s: State, ctx: Ctx, f: Family, v: any, kind: string) {
+function showBubble(s: State, ctx: Ctx, f: Family, v: any, kind: string) {
   f.bubble = { v, kind, t: kind === 'wagon' ? S.noWagonTicks : S.bubbleTicks, held: 0, t0: s.clock.minute, looked: false };
   ctx.emit({ type: 'season/bubble', id: f.id, v, kind });
 }

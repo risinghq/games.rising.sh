@@ -1,4 +1,4 @@
-import { POWERS, TICK_RATE, UNITS } from "./balance";
+import { POWERS, TICK_RATE } from "./balance";
 import { hasGoliath } from "./goliath";
 import { areaBlast, strikeDamage } from "./combat";
 import { isExplored, isVisible } from "./fog";
@@ -52,7 +52,7 @@ export function powerCost(p: PowerKind): number {
 }
 
 /** Radius of the power's reticle (the area it can affect), in tiles. */
-export function powerRadius(p: PowerKind): number {
+function powerRadius(p: PowerKind): number {
   return POWERS[p].radius;
 }
 
@@ -336,7 +336,3 @@ function landHammer(w: World, c: Calldown): void {
   impact(w, c, c.x, c.y, hits.length);
 }
 
-/** Total scrap value of what a Drop Pod delivers right now (AI and HUD). */
-export function podValue(w: World, faction: Faction): number {
-  return podCrew(w, faction).reduce((v, k) => v + UNITS[k].cost, 0);
-}

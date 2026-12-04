@@ -30,7 +30,7 @@ export function paintOf(mask: number): Paint | undefined {
   return PAINTS.find((p) => p.mask === mask);
 }
 
-export function isPrimary(mask: number): boolean {
+function isPrimary(mask: number): boolean {
   return mask === RED || mask === YELLOW || mask === BLUE;
 }
 
@@ -70,7 +70,7 @@ export function basePoints(duck: DuckSpec): number {
   return isPrimary(duck.mask) ? 100 : 150;
 }
 
-export const WAVE_SECONDS = 30;
+const WAVE_SECONDS = 30;
 export const START_LIVES = 3;
 
 export interface Difficulty {

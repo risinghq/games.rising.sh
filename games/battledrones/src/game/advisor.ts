@@ -73,7 +73,7 @@ const PLURAL: Partial<Record<Threat, string>> = {
   "rocket-squad": "Rocket Squads",
   sniper: "Sniper Teams"
 };
-export const plural = (k: Threat): string =>
+const plural = (k: Threat): string =>
   PLURAL[k] ?? `${k in UNITS ? UNITS[k as UnitKind].name : BUILDINGS[k as BuildingKind].name}s`;
 
 const threatCost = (k: Threat): number => (k in UNITS ? UNITS[k as UnitKind].cost : BUILDINGS[k as BuildingKind].cost);

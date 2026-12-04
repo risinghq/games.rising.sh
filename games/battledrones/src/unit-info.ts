@@ -9,7 +9,7 @@ import {
 import { COUNTERS } from "./game/advisor";
 import { Terrain, type ArmorClass, type BuildingKind, type UnitKind } from "./sim/types";
 
-export const FEATURES: Record<UnitKind, string[]> = {
+const FEATURES: Record<UnitKind, string[]> = {
   harvester: [
     "Your economy: drives to the nearest scrap or crystal field, fills its hold and hauls it back to the HQ or a Depot.",
     "Crystal is worth 1.6× scrap per load, so crystal fields are worth fighting over.",
@@ -331,7 +331,7 @@ const U_NAME = (k: UnitKind): string => `<a href="#${k}">${UNITS[k].name}</a>`;
  * A building's description card: name, role, tags, stats, weapon, notes and
  * what it builds or unlocks. `id: false` leaves out the anchor (as card()).
  */
-export function buildingCard(kind: BuildingKind, { id = true } = {}): string {
+function buildingCard(kind: BuildingKind, { id = true } = {}): string {
   const b = BUILDINGS[kind];
   const kinds = Object.keys(UNITS) as UnitKind[];
   const builds = kinds.filter((k) => UNITS[k].builtAt === kind);

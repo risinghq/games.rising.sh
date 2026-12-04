@@ -3,7 +3,6 @@ import { label, dowName, clockLabel, isWeekend, weekendIndex } from '../sim/cale
 import type { State } from '../sim/types.js';
 
 export const $ = (sel: string, root: ParentNode = document) => root.querySelector<HTMLElement>(sel);
-export const $$ = (sel: string, root: ParentNode = document) => [...root.querySelectorAll<HTMLElement>(sel)];
 // A node index.html always has (#game-ui, #pins, #toasts...). Missing means the page shell is broken.
 export function need(sel: string, root: ParentNode = document): HTMLElement {
   const n = root.querySelector<HTMLElement>(sel);
@@ -62,7 +61,6 @@ function append(n: Node & ParentNode, kids: readonly Child[]) {
     else n.append(c instanceof Node ? c : String(c));
   }
 }
-export const clear = <T extends Node>(n: T) => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
 // Re-run a CSS animation class on a node (squash on tap, cash bump).
 export function bump(n: HTMLElement | null, cls = 'squash') { if (!n) return; n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); }
 
@@ -145,6 +143,5 @@ const P: Record<string, string> = {
 export function icon(name: string, cls = '') {
   return `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] ?? P.sparkle}</svg>`;
 }
-export const hasIcon = (name: string) => Object.hasOwn(P, name);
 // Weather glyph for a fog value and flags (sun when Marlene's out, fog waves when she's in).
 export const weatherIcon = (f: number, heat: number|boolean, rain: number|boolean) => (heat ? 'heat' : rain ? 'rain' : f < 0.25 ? 'sun' : f < 0.5 ? 'partsun' : f < 0.75 ? 'cloud' : 'fog');

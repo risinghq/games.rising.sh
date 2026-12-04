@@ -28,7 +28,7 @@ function anchor(id: string | number | null, hit: Hit) {
 
 // The poke itself: the sim's answer over the thing.
 interface PokeExtra { row?: number | null; burst?: number }
-export function poke(api: Api, id: string | number | null, hit: Hit, extra: PokeExtra = {}) {
+function poke(api: Api, id: string | number | null, hit: Hit, extra: PokeExtra = {}) {
   const s = api.s();
   if (!s) return null;
   const r = api.dispatch({ type: 'world/poke', id, ...extra, quiet: true });

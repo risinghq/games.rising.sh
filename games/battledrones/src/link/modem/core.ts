@@ -105,7 +105,6 @@ import { allBandTables, bandKey } from "./tables";
 import { MAX_PAYLOADS, Transmitter } from "./tx";
 
 export type { BandPlan, BandRole, ModemMode, OutFrame } from "../transport";
-export { MAX_PAYLOADS } from "./tx";
 
 export interface ModemConfig {
   sampleRate: number;

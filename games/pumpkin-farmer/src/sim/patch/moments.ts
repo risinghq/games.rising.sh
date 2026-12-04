@@ -22,7 +22,7 @@ export function sowing(s: State, ctx: Ctx, r: number, mine = false) {
     data: { row: r, v: row.variety, ts: rowTargets(s, r), seed: specOf(row.variety)?.seed ?? 0 } });
   ctx.mod('pokes')?.find?.(s, ctx, 'sowing', { merge, mine });
 }
-export const listText = (xs: number[]) => (xs.length < 2 ? `${xs[0]}` : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const listText = (xs: number[]) => (xs.length < 2 ? `${xs[0]}` : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 export const MOMENTS: NonNullable<SimModule['moments']> = {
   sowing: {
     run(s, ctx, m, group) {

@@ -16,7 +16,7 @@ export function newReport(y: number) {
 // weekend, last October's line in years 2+, the crates' honesty tests). A sale or a want nobody met counts on its own day (a
 // weekday's in wkd); fruit going soft counts against the weekend it was waiting for.
 export const freshOctRow = () => ({ big: 0, small: 0, missBig: 0, missSmall: 0, soft: 0 });
-export const freshOct = () => weekends().map(freshOctRow);
+const freshOct = () => weekends().map(freshOctRow);
 export function octOf(s: State, d: number, fn: (o: PatchReportOct) => void, sale = false) {
   const rep = s.patch.report;
   rep.oct ??= freshOct();
@@ -44,7 +44,7 @@ export function repOf(s: State, row: PatchRow) {
     softDaySum: 0, rotten: 0, green: 0, cut: 0, restocked: 0, truckedSold: 0, clusters: 0, mildew: 0, soldOutDay: null,
     lost: { bugs: 0, dry: 0, mildew: 0, goat: 0 } });
 }
-export const whenLabel = (d: number) => {
+const whenLabel = (d: number) => {
   if (d < OCT1) return 'before October';
   const w = weekends().find((x) => d <= x.sun);
   return w ? (d >= w.sat ? `W${w.i + 1} ${d === w.sat ? 'Saturday' : 'Sunday'}` : `before W${w.i + 1}`) : 'after W4';

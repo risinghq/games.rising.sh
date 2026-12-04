@@ -17,13 +17,13 @@ export interface PokeEntry {
   when?: PokeWhen; lines: readonly FreshEntry[]; lock?: LockId; burst?: boolean;
   act?: (s: State, ctx: Ctx) => PokeFind | null;
 }
-export const met = (flag: string) => (s: State) => !!s.unlocks[flag];
-export const not = (fn: PokeWhen): PokeWhen => (s, x) => !fn(s, x);
-export const and = (...fns: PokeWhen[]): PokeWhen => (s, x) => fns.every((f) => f(s, x));
-export const foggy = (s: State) => s.weather.f >= 0.6;
-export const peaSoup = (s: State) => s.weather.f >= 0.82;
-export const growing = (s: State) => s.clock.phase === 'grow' || s.clock.phase === 'october';
-export const offSeason = (s: State) => ['halloween', 'winter'].includes(s.clock.phase);
+const met = (flag: string) => (s: State) => !!s.unlocks[flag];
+const not = (fn: PokeWhen): PokeWhen => (s, x) => !fn(s, x);
+const and = (...fns: PokeWhen[]): PokeWhen => (s, x) => fns.every((f) => f(s, x));
+const foggy = (s: State) => s.weather.f >= 0.6;
+const peaSoup = (s: State) => s.weather.f >= 0.82;
+const growing = (s: State) => s.clock.phase === 'grow' || s.clock.phase === 'october';
+const offSeason = (s: State) => ['halloween', 'winter'].includes(s.clock.phase);
 export const STAGE: Record<string, string> = { tilled: 'tilled and waiting', seeded: 'seeded. Shh', sprouts: 'sprouts, and very proud of them', vines: 'vines everywhere',
   flowers: 'in flower', green: 'green fruit, getting bigger', ripe: 'ripe', done: 'picked clean' };
 

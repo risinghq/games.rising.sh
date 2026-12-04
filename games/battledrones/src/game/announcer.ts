@@ -20,7 +20,7 @@ import { sfx } from "./audio";
 import { BattleCallouts, RadioQueue, isEndLine, speakable, type RadioCueKey, type RadioLine } from "./callouts";
 
 /** Speech voice settings. */
-export const SPEECH = {
+const SPEECH = {
   rate: 1.08,
   pitch: 0.6,
   volume: 0.95,
@@ -206,7 +206,7 @@ function squelch(open: boolean): void {
 }
 
 /** The two-tone code that stands in for words: falling for warnings, rising for good news. */
-export const CODES: Record<AnnounceTone, number[]> = {
+const CODES: Record<AnnounceTone, number[]> = {
   bad: [988, 740, 988, 740],
   good: [740, 988],
   epic: [659, 880, 1319],

@@ -9,7 +9,7 @@ import { ACC, ASK, BACK, BACKV, BAYV, CRUISE, G_J0, HALF, P0, SPACE, STAND, TOK_
 export const CROSS = ROAD.crossings.map(([a, b]): Pt => [stopG(a) - HALF, stopG(b) + HALF]);
 // the lane's width on the ground: anyone on foot between these is on it
 export const BAND0 = ROAD.zStand - 0.55, BAND1 = ROAD.z + 0.5;
-export const XEND = Math.max(P0.E, STAND.E) + HALF;
+const XEND = Math.max(P0.E, STAND.E) + HALF;
 /** A car is coming at x on the lane: moving, and on it or about to be (too close to stop for someone stepping out). */
 export function coming(se: Season, x: number) {
   for (const c of se.cars) {

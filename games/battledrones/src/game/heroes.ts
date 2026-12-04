@@ -75,7 +75,7 @@ export class CallsignRegistry {
 const registries = new WeakMap<World, CallsignRegistry>();
 
 /** The match's shared callsign registry. */
-export function callsigns(w: World): CallsignRegistry {
+function callsigns(w: World): CallsignRegistry {
   let r = registries.get(w);
   if (!r) registries.set(w, (r = new CallsignRegistry()));
   return r;

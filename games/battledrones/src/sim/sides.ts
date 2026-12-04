@@ -51,9 +51,6 @@ export const otherSide = (f: Faction): Faction => (f === "blue" ? "red" : "blue"
 /** Quarter turns (clockwise on screen) from blue's frame to this side's: blue 0, green 1, red 2, purple 3. */
 export const QUARTER: Readonly<Record<Faction, 0 | 1 | 2 | 3>> = { blue: 0, green: 1, red: 2, purple: 3 };
 
-/** The side whose frame is `q` quarter turns from blue's. */
-export const SIDE_AT_QUARTER: readonly Faction[] = ["blue", "green", "red", "purple"];
-
 /**
  * A vector turned by q quarter turns (clockwise on screen, y down): one turn
  * takes (dx, dy) to (−dy, dx). Two is (−dx, −dy), exactly red's mirror.
@@ -102,9 +99,6 @@ export function turnTile(q: number, width: number, height: number, tx: number, t
       return [tx, ty];
   }
 }
-
-/** How many copies a map's symmetry makes of each feature: 4 on a four-player map, else 2. */
-export const symmetryOf = (w: World): 2 | 4 => (isMulti(w) ? 4 : 2);
 
 /** The quarter turns that carry a feature onto its symmetric copies: [0, 2] on a 2-player map, [0, 1, 2, 3] on a four-player one. */
 export const symmetryTurns = (w: World): readonly number[] => (isMulti(w) ? [0, 1, 2, 3] : [0, 2]);

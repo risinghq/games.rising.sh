@@ -20,7 +20,7 @@ import { isControl, isHash, isTickEnd, type FfaSetup, type LogEvent } from "./pr
 
 declare const __SIM_HASH__: string | undefined;
 /** A world hash every this many ticks: the record's trail (arena/record.ts HASH_EVERY, not imported: the arena loads on demand). */
-export const HASH_EVERY = 100;
+const HASH_EVERY = 100;
 
 /** Where a tick's events sit in the log: [start, end) and the index of its end marker. */
 interface TickSpan {

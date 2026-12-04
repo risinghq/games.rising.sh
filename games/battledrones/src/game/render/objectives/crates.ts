@@ -319,7 +319,7 @@ export class CrateViews {
 }
 
 /** The pop text for a claimed crate. */
-export function rewardLabel(reward: CrateReward, amount: number, scrap: number): string {
+function rewardLabel(reward: CrateReward, amount: number, scrap: number): string {
   const extra = scrap > 0 && reward !== "scrap" ? `  +${Math.round(scrap)}` : "";
   switch (reward) {
     case "scrap":

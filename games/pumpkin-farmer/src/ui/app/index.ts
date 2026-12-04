@@ -1,7 +1,7 @@
 // The UI root (architecture §5.1): wires the Game, the renderer and the UI. Each concern lives in its own module here:
 // api (what slices call), screens, settings, events, save, flows (title / new farm / continue), loop (the frame).
 export * from '../registry.js';
-export { DEFAULT_SETTINGS, loadSettings, readSave } from './store.js';
+export { loadSettings } from './store.js';
 import { registerFab } from '../registry.js';
 import { createHud } from '../hud.js';
 import { createDock } from '../dock.js';

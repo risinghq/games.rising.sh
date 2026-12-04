@@ -8,33 +8,33 @@ import { fail } from './ctx.js';
 import { STAGE, TARGETS, type PokeEntry, type PokeX } from './targets.js';
 
 // zone ids that aren't their target's name
-export const ALIAS: Record<string, string> = { weighmaster: 'scale' };
+const ALIAS: Record<string, string> = { weighmaster: 'scale' };
 
 // Which table answers a tap on this thing now: a row may be bramble, locked or the patch's own.
-export function targetOf(s: State, id: string, a: ActionOf<'world/poke'>) {
+function targetOf(s: State, id: string, a: ActionOf<'world/poke'>) {
   if (id !== 'row') return own(ALIAS, id) || id;
   const row = s.patch?.rows?.[(a.row ?? 0) | 0];
   if (!row?.open) return 'bramble';
   return s.unlocks.patch ? 'row' : 'rowLocked';
 }
 // The Road stop that opens a locked thing.
-export const LOCKS = {
+const LOCKS = {
   plan: (st: RoadStop) => ['patch.plant', 'patch.table', 'patch.seedLetter'].includes(st.id),
   barn: (st: RoadStop) => st.id === 'patch.barn',
   open: (st: RoadStop) => st.kind === 'weekend',
 };
 export type LockId = keyof typeof LOCKS;
-export function stopFor(s: State, ctx: Ctx, lock: LockId) {
+function stopFor(s: State, ctx: Ctx, lock: LockId) {
   const d = s.clock.day;
   return road(s, ctx).find((st) => !st.done && st.day != null && st.day >= d && LOCKS[lock](st)) || null;
 }
 // Every line is checked against what the farm has met (needs lint, plan §2.1): its index stays put so fresh() remembers it.
-export const gate = (lines: readonly FreshEntry[]): FreshEntry[] => lines.map((l) => {
+const gate = (lines: readonly FreshEntry[]): FreshEntry[] => lines.map((l) => {
   const o: { t: string; when?: (s: State) => boolean } = typeof l === 'string' ? { t: l } : l, need = mentions(o.t);
   return { t: o.t, when: (s: State) => (!o.when || o.when(s)) && needsMet(s, need) };
 });
-export const GATED = new WeakMap<PokeEntry, FreshEntry[]>();
-export const gated = (e: PokeEntry) => { let g = GATED.get(e); if (!g) GATED.set(e, (g = gate(e.lines))); return g; };
+const GATED = new WeakMap<PokeEntry, FreshEntry[]>();
+const gated = (e: PokeEntry) => { let g = GATED.get(e); if (!g) GATED.set(e, (g = gate(e.lines))); return g; };
 
 export function poke(s: State, ctx: Ctx, a: ActionOf<'world/poke'>) {
   const id = String(a.id ?? ''), key = targetOf(s, id, a), table = own(TARGETS, key);

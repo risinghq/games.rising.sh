@@ -9,7 +9,7 @@ import { CAT, D, L, S, Y1, weekendNow } from './ctx.js';
 import { frontRestockRow } from './farmer.js';
 
 // ------------------------------------------------------------ onboarding beats (design §3, year 1: one verb a day)
-export const standGlide = { x: -5, z: -5.6, zoom: 1.5 };
+const standGlide = { x: -5, z: -5.6, zoom: 1.5 };
 export const BEATS: Beat[] = [
   { // #17 RING UP (W1 Sat): the Mayor opens the gate, Gran explains the till
     id: 'season.ringUp', year: 1, order: 18, at: Y1.ringUp,

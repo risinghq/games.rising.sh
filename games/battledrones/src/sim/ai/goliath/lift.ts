@@ -32,7 +32,7 @@ export function liftAirspace(w: World, faction: Faction, seen: readonly Sighting
 }
 
 /** The nearest ground a Goliath can stand on to (x, y), within 12 tiles (frame order for ties), or null. */
-export function nearestLand(w: World, faction: Faction, p: P): P | null {
+function nearestLand(w: World, faction: Faction, p: P): P | null {
   const fr = sideFrame(w, faction);
   const q = fr.toFrame(p);
   let best: P | null = null;

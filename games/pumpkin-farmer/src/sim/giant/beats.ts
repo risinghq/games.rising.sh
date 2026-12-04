@@ -11,8 +11,8 @@ import { movingCard } from './moving.js';
 import { hasFruit, mainAlive, plants } from './plants.js';
 
 // ------------------------------------------------------------ onboarding beats (design §3)
-export const beat = (id: string, order: number, when: Beat['when'], run: Beat['run'], extra: Partial<Beat> = {}): Beat => ({ id: `giant.${id}`, year: 1, order, when, run, ...extra });
-export const day = (s: State) => s.clock.day;
+const beat = (id: string, order: number, when: Beat['when'], run: Beat['run'], extra: Partial<Beat> = {}): Beat => ({ id: `giant.${id}`, year: 1, order, when, run, ...extra });
+const day = (s: State) => s.clock.day;
 export const BEATS: NonNullable<SimModule['beats']> = [
   beat('seed', 1, (s) => s.clock.phase === 'grow', (_s, ctx) => {
     ctx.unlock('giant');

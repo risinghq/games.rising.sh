@@ -21,8 +21,8 @@ export function rivalStandIn(s: State, id: string, y: number) {
 }
 // Ingrid's pollen reaches the Grange only in winters when the ferry runs (a private roll, so it never shifts anybody's
 // dice): the legend's genes arrive in a different year for every farm, and the Cove record stays a multi-year chase.
-export const ferryRan = (s: State, year: number) => next(makeRng(hash32(s.seed, year, 'ferry'))) < (G.founders.lindqvist.ferry ?? 0);
-export const RIVALS = ['vance', 'tom', 'mavis', 'hoot', 'vale'] as const;
+const ferryRan = (s: State, year: number) => next(makeRng(hash32(s.seed, year, 'ferry'))) < (G.founders.lindqvist.ferry ?? 0);
+const RIVALS = ['vance', 'tom', 'mavis', 'hoot', 'vale'] as const;
 export function lineWeights(s: State, year: number) {
   const out: Record<string, number> = {};
   for (const id of RIVALS) out[id] = s.weighoff?.lines?.[id]?.W ?? rivalStandIn(s, id, year - 1);

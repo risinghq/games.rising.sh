@@ -147,7 +147,7 @@ export const ROUTE_MS = 3000;
 /** No own-signal reading counts only from this long after the link started: the self-monitor's first sync. */
 export const ROUTE_GRACE_MS = 2050;
 /** Loud own signal: a stats report whose microphone peak is above −6 dBFS … */
-export const LOUD_PEAK = 10 ** (-6 / 20);
+const LOUD_PEAK = 10 ** (-6 / 20);
 /**
  * … while the self-monitor hears this phone's own signal at all (the route
  * check's threshold: an own signal clipping the microphone reads 11–24 dB at

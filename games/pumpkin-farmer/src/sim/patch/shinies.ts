@@ -53,7 +53,7 @@ export function newShiny(s: State, ctx: Ctx, { row: r = null, v = '', life = 10,
 }
 
 export const swarmSpots = () => Object.keys(SWARM_SPOTS).filter((k) => k !== 'weighmasterHat');
-export const daysFor1x = (seconds: number, d: number) => Math.max(1, Math.ceil(seconds / secondsPerDay(d)));
+const daysFor1x = (seconds: number, d: number) => Math.max(1, Math.ceil(seconds / secondsPerDay(d)));
 /** Land a swarm (the director's swarm event, or the weigh-off slice's 15% on the Weighmaster's hat). */
 export function startSwarm(s: State, ctx: Ctx, spot: string) {
   const p = own(SWARM_SPOTS, spot);

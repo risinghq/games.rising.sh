@@ -8,7 +8,7 @@
  */
 import type * as DuelLobby from "../versus/lobby";
 
-export const REMATCH_KEY: typeof DuelLobby.REMATCH_KEY = "battledrones.rematch";
+const REMATCH_KEY: typeof DuelLobby.REMATCH_KEY = "battledrones.rematch";
 const DUEL_REMATCH: typeof DuelLobby.REMATCH_DUEL = "duel";
 const DUEL_PLAN_KEY: typeof DuelLobby.DUEL_KEY = "battledrones.duel";
 /** The four-player rematch token (src/ffa/feed.ts stores it with the host's plan). */

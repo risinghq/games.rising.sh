@@ -16,7 +16,7 @@ import { sfx, type AudioEngine } from "./audio";
 export type VoiceLine = "select" | "move" | "attack" | "ready" | "rank" | "death";
 
 /** Lines the player asked for (they answer at once); the rest are unprompted. */
-export const USER_LINES: ReadonlySet<VoiceLine> = new Set<VoiceLine>(["select", "move", "attack"]);
+const USER_LINES: ReadonlySet<VoiceLine> = new Set<VoiceLine>(["select", "move", "attack"]);
 
 export const CHIRP = {
   /** Every line (echo included) is over by then. */
@@ -170,7 +170,7 @@ export function chirpPlan(kind: UnitKind, line: VoiceLine, id: number): ChirpPla
 }
 
 /** Time-compress a plan (in place) so it lasts at most `maxMs`. */
-export function scalePlan(plan: ChirpPlan, maxMs: number): ChirpPlan {
+function scalePlan(plan: ChirpPlan, maxMs: number): ChirpPlan {
   const k = Math.min(1, maxMs / plan.length);
   if (k >= 1) return plan;
   const sc = <T extends { at: number; dur: number }>(x: T) => {

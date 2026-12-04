@@ -15,7 +15,7 @@ export function freshRow(open: boolean) {
     lost: { dry: 0, fog: 0 }, told: 0, slow: 0, shieldUntil: 0,
   };
 }
-export const ROW_ITEMS = ['row5', 'row6', 'row7'] as const;
+const ROW_ITEMS = ['row5', 'row6', 'row7'] as const;
 export const ownsRow = (s: State, r: number) => {
   const item = ROW_ITEMS[r - P.openY1];
   return r < P.openY1 || (item !== undefined && !!s.owned[item]);
@@ -43,7 +43,7 @@ export function refresh(s: State, row: PatchRow) {
   row.stock = st; row.by = by;
   row.stage = stageOf(row);
 }
-export function stageOf(row: PatchRow) {
+function stageOf(row: PatchRow) {
   if (!row.open) return 'bramble';
   if (row.plantedDay == null) return 'tilled';
   const own = row.fruit.filter((c) => c.off != null);

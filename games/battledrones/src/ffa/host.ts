@@ -30,9 +30,9 @@ export const HOST_DELAY = 2;
 /** A friend not heard from for this long gets a stand-in commander. */
 export const DROP_MS = 12_000;
 /** A friend this many ticks behind the host makes it wait… */
-export const LAG_TICKS = 40;
+const LAG_TICKS = 40;
 /** …for at most this long at a time, then the battle goes on without waiting. */
-export const STALL_MAX_MS = 8000;
+const STALL_MAX_MS = 8000;
 /** A seat handed to a stand-in is given back once its person is within this many ticks of the host. */
 const RETURN_TICKS = 12;
 /** Log events sent and not acknowledged this long are sent again (the relay drops what a missing socket would have had). */
@@ -42,7 +42,7 @@ const RESEND_MS = 1500;
  * closes a socket past 50 a second after a burst of 100 (relay/README.md,
  * 4008). A rejoin's catch-up on a long log goes out at this pace.
  */
-export const SEND_RATE = 30;
+const SEND_RATE = 30;
 const SEND_BURST = 60;
 
 export interface HostOptions {

@@ -9,14 +9,14 @@ import type { Scrapbook, Owned } from '../../sim/state.js';
 import { LW, ord, pctText } from './ctx.js';
 
 // ------------------------------------------------------------ winter pages
-export function sparkSvg(vals: number[], w = 300, h = 54, cls = '') {
+function sparkSvg(vals: number[], w = 300, h = 54, cls = '') {
   if (!vals.length) return '';
   const lo = Math.min(0, ...vals), hi = Math.max(1, ...vals), x = (i: number) => (vals.length === 1 ? w / 2 : (i / (vals.length - 1)) * (w - 12) + 6), y = (v: number) => h - 6 - ((v - lo) / (hi - lo)) * (h - 14);
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   return `<svg class="wi-spark ${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="#dcd6c8" stroke-dasharray="3 3"/>`
     + `<polyline points="${pts}" fill="none" stroke="#d9782d" stroke-width="2.5" stroke-linejoin="round"/>${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${v >= 0 ? '#5d8a69' : '#b5543f'}"/>`).join('')}</svg>`;
 }
-export function chartSvg(cur: { t: number; est: number }[], last: { t: number; est: number }[]) {
+function chartSvg(cur: { t: number; est: number }[], last: { t: number; est: number }[]) {
   const all = [...cur, ...last], W = 320, H = 120;
   if (!all.length) return '';
   const tMax = Math.max(60, ...all.map((m) => m.t)), eMax = Math.max(100, ...all.map((m) => m.est));
@@ -24,7 +24,7 @@ export function chartSvg(cur: { t: number; est: number }[], last: { t: number; e
   return `<svg class="wi-chart" viewBox="0 0 ${W} ${H}" aria-label="Her growth chart">${last.length ? `<polyline points="${last.map(P).join(' ')}" fill="none" stroke="#a9b3ad" stroke-width="2" stroke-dasharray="5 4"/>` : ''}`
     + `<polyline points="${cur.map(P).join(' ')}" fill="none" stroke="#d9782d" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
-export const row = (label: string, v: number, neg?: boolean | undefined) => el('div.ledger-row', {}, el('span', { text: label }), el('span.v', { class: neg ? 'neg' : null, text: (neg ? '−' : '') + fmt.money(v) }));
+const row = (label: string, v: number, neg?: boolean | undefined) => el('div.ledger-row', {}, el('span', { text: label }), el('span.v', { class: neg ? 'neg' : null, text: (neg ? '−' : '') + fmt.money(v) }));
 export function ledgerPage(s: State) {
   const L = ledgerSummary(s), g = L.giant;
   const sec = (title: string, ...kids: (HTMLElement | null | (HTMLElement | null)[])[]) => el('div.wi-sec', {}, el('div.eyebrow', { text: title }), ...kids);
@@ -50,7 +50,7 @@ export function ledgerPage(s: State) {
   if (L.loan) out.push(sec("Gran's cookie tin", el('p.wi-note', { text: `${fmt.money(L.loan)} still owed, repaid from 20% of next season's sales.` })));
   return out;
 }
-export const fact = (k: string, v: string) => el('div.wi-fact', {}, el('b', { text: v }), el('span', { text: k }));
+const fact = (k: string, v: string) => el('div.wi-fact', {}, el('b', { text: v }), el('span', { text: k }));
 
 export function crierPage(s: State, api: Api) {
   const ed = s.winter.edition;
@@ -70,7 +70,7 @@ export function crierPage(s: State, api: Api) {
     box(LW.oldTimer.head, el('div.cr-by', { text: LW.oldTimer.by }), ...ed.column.map((t) => el('p', { text: t }))),
     el('section.cr-ad', {}, el('h3', { text: LW.classifieds.head }), el('p', { text: ed.classified })))];
 }
-export const fill = (str: string, v: Record<string, unknown>) => String(str).replace(/\{(\w+)\}/g, (m, k) => { const r = v[k]; return r == null ? m : String(r); });
+const fill = (str: string, v: Record<string, unknown>) => String(str).replace(/\{(\w+)\}/g, (m, k) => { const r = v[k]; return r == null ? m : String(r); });
 
 export const ownedKey = (o: Owned, k: string): k is keyof Owned & string => Object.hasOwn(o, k);
 export function scrapPage(_s: State, api: Api, p: Scrapbook | undefined, big = true) {

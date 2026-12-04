@@ -2,12 +2,12 @@ import { PEER_HEARD_MS, type Session } from "../session";
 import type { OverlayState, StallKind } from "../hud";
 
 /** A stall shows after this long with no new turn from the friend (SOUND-DUEL.md "Stall overlays"). */
-export const WAIT_SHOW_MS = 500;
+const WAIT_SHOW_MS = 500;
 /** … "Signal lost: bring the phones closer" after this long … */
-export const SIGNAL_LOST_MS = 5000;
+const SIGNAL_LOST_MS = 5000;
 /** … and Leave after this long of it, or LEAVE_ANY_MS of any stall (packets arriving: the friend paused or loading). */
-export const LEAVE_LOST_MS = 30_000;
-export const LEAVE_ANY_MS = 60_000;
+const LEAVE_LOST_MS = 30_000;
+const LEAVE_ANY_MS = 60_000;
 
 type SessionStatus = ReturnType<Session["status"]>;
 

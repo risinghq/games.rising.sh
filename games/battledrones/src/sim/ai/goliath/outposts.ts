@@ -77,7 +77,7 @@ export function outpostSpot(w: World, faction: Faction, s: AiState, kind: Buildi
  * building too (tooCramped), the Depot nearest the field, defences toward
  * the enemy. Searched in the side's own frame.
  */
-export function outpostSpotFor(w: World, faction: Faction, g: Unit, site: Site, kind: BuildingKind, enemyHq?: P): { tx: number; ty: number } | null {
+function outpostSpotFor(w: World, faction: Faction, g: Unit, site: Site, kind: BuildingKind, enemyHq?: P): { tx: number; ty: number } | null {
   const size = BUILDINGS[kind].size;
   const fr = sideFrame(w, faction);
   const G = fr.toFrame(g);
@@ -107,7 +107,7 @@ export function outpostSpotFor(w: World, faction: Faction, g: Unit, site: Site, 
 }
 
 /** Would a building here leave no free tile along any side (walling in)? (ai/commander's tooCramped.) */
-export function cramped(w: World, tx: number, ty: number, size: number): boolean {
+function cramped(w: World, tx: number, ty: number, size: number): boolean {
   let free = 0;
   for (let i = -1; i <= size; i++)
     for (const [x, y] of [

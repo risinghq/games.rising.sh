@@ -340,7 +340,7 @@ function retreatStep({ w, faction, g, plan, ctx, cmds, hp, move }: Turn): void {
  * Goliath walks at a tank's half speed: it joins a wave going by its post,
  * it doesn't chase one across the map)?
  */
-export function joinsWave(w: World, s: AiState, g: Unit, ctx: GoliathContext, m: Memo, hp: number, idle = false): boolean {
+function joinsWave(w: World, s: AiState, g: Unit, ctx: GoliathContext, m: Memo, hp: number, idle = false): boolean {
   if (ctx.mode !== "assault" || !ctx.hasHq || hp < GOLIATH_AI.resumeHp) return false;
   // (late on, a Goliath with nothing better to hold — a forward post — joins the assault whatever
   // the personality: dried-out fields and trickling waves otherwise stall into a 25-minute draw)
@@ -355,7 +355,7 @@ export function joinsWave(w: World, s: AiState, g: Unit, ctx: GoliathContext, m:
  * within 6 tiles at least) out past the staging point, attacking or
  * attack-moving (escorts aside). Null with no wave out.
  */
-export function waveLead(ctx: GoliathContext, escorts: ReadonlySet<number>): P | null {
+function waveLead(ctx: GoliathContext, escorts: ReadonlySet<number>): P | null {
   const out = dist(ctx.staging.x, ctx.staging.y, ctx.hqC.x, ctx.hqC.y) + 2;
   const pushing = ctx.army.filter(
     (u) =>
@@ -379,7 +379,7 @@ export function waveLead(ctx: GoliathContext, escorts: ReadonlySet<number>): P |
 export const walkable = (w: World, g: Unit, p: P): boolean => canGetWithin(w, "ground", g.x, g.y, p.x, p.y, 2.5);
 
 /** Our own units standing on an anchoring Goliath's footprint step aside. */
-export function shoveAside(w: World, faction: Faction, g: Unit, ctx: GoliathContext, cmds: Command[]): void {
+function shoveAside(w: World, faction: Faction, g: Unit, ctx: GoliathContext, cmds: Command[]): void {
   const fr = sideFrame(w, faction);
   for (const u of w.units.values()) {
     if (u.faction !== faction || u.id === g.id || UNITS[u.kind].domain !== "ground" || u.goliath) continue;

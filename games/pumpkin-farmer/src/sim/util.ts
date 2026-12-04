@@ -46,6 +46,3 @@ export const own = <V>(table: Readonly<Record<string, V>>, key: string): V | und
 // A table with one row per key, in key order.
 export const tabulate = <K extends string, V>(ids: readonly K[], row: (id: K) => V) =>
   Object.fromEntries(ids.map((id) => [id, row(id)])) as Record<K, V>;
-
-// Deep clone for plain JSON state (saves, bot forks in tests).
-export const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o));

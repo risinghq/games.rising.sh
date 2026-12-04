@@ -91,7 +91,7 @@ export function finish(s: State, ctx: Ctx, f: Family, forced?: number|undefined)
 }
 // A line nobody has posted lately: the species' own voice about half the time, else the general pool for the cause.
 // Recent lines (the last S.review.fresh) are skipped while an unused one is left.
-export function reviewLine(s: State, f: Family, mine: readonly string[] | null | undefined, pool: readonly string[] | undefined) {
+function reviewLine(s: State, f: Family, mine: readonly string[] | null | undefined, pool: readonly string[] | undefined) {
   const recent = (s.season.recentLines ||= []);
   const fresh = (xs: readonly string[] | null | undefined) => (xs || []).filter((t) => !recent.includes(t));
   const sp = fresh(mine), gen = fresh(pool);
@@ -104,7 +104,7 @@ export function reviewLine(s: State, f: Family, mine: readonly string[] | null |
   if (recent.length > S.review.fresh) recent.shift();
   return text;
 }
-export function review(s: State, ctx: Ctx, f: Family, stars: number) {
+function review(s: State, ctx: Ctx, f: Family, stars: number) {
   if (!(stars === 1 || stars === 5 || next(f.rng) < S.review.chance)) return;
   const ws = Object.entries(f.why);
   if (!ws.length) return;

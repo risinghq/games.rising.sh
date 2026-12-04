@@ -14,7 +14,7 @@ import { brambleGrazed } from './reads.js';
 import { skunkStartle } from './skunks.js';
 
 // ------------------------------------------------------------ Pamela
-export const pamelaFrom = (s: State) => { const f = yr(PM.from, s); return f === undefined ? Infinity : dayOf(f); };
+const pamelaFrom = (s: State) => { const f = yr(PM.from, s); return f === undefined ? Infinity : dayOf(f); };
 export function pamelaFree(s: State) {
   const P = s.mischief.pamela;
   return grows(s) && !P.visit && s.clock.day >= pamelaFrom(s) && s.clock.day >= (P.fullUntil || 0) && pamelaSpots(s).length > 0;
@@ -24,10 +24,10 @@ export function brambleRow(s: State) {
   for (const [r, row] of rowsOf(s).entries()) if (!row.open && (s.mischief.pamela.goatDays[r] || 0) < cutDays()) return r;
   return null;
 }
-export const cutDays = () => Math.ceil(PM.discountCap / PM.discountPerDay);
+const cutDays = () => Math.ceil(PM.discountCap / PM.discountPerDay);
 // The spots she can pick right now, weighted (plan §3.3). Year 1: only the bramble and the washing line (rulings R5, R16).
 export interface PamelaSpot { kind: 'bramble' | 'washing' | 'row' | 'giant'; row?: number; drift?: number | null }
-export function pamelaSpots(s: State): (readonly [PamelaSpot, number])[] {
+function pamelaSpots(s: State): (readonly [PamelaSpot, number])[] {
   const W = PM.weights, out: (readonly [PamelaSpot, number])[] = [], b = brambleRow(s), y1 = s.clock.year === 1;
   if (b != null) out.push([{ kind: 'bramble', row: b }, W.bramble]);
   if (!s.mischief.pamela.shawl) out.push([{ kind: 'washing' }, W.washing]);
@@ -67,8 +67,8 @@ export function pamelaTitle(s: State) {
   return v ? fill(own(ML.pamela.title, v.spot) ?? '', { r: (v.row ?? 0) + 1 }) : '';
 }
 // what a day of grazing there costs, in the bubble's words (computed from T so a retune can't make it lie)
-export const rowBite = (s: State, r: number | null) => Math.max(1, Math.round(yieldOf(r == null ? null : rowsOf(s)[r]?.variety ?? null) * PM.rowHurt));
-export function grazeSub(s: State, v: MischiefPamelaVisit): string {
+const rowBite = (s: State, r: number | null) => Math.max(1, Math.round(yieldOf(r == null ? null : rowsOf(s)[r]?.variety ?? null) * PM.rowHurt));
+function grazeSub(s: State, v: MischiefPamelaVisit): string {
   if (v.spot === 'bramble') return v.drift != null ? fill(ML.pamela.sub.drift, { r: v.drift + 1 }) : ML.pamela.sub.bramble;
   if (v.spot === 'row') return fill(ML.pamela.sub.row, { n: rowBite(s, v.row) });
   return own(ML.pamela.sub, v.spot) ?? '';
@@ -91,7 +91,7 @@ export function pamelaChoose(s: State, ctx: Ctx, choice: string, alone = false) 
   grazeDay(s, ctx, !alone);                          // the payoff shows at once: lumps vanish, Gran says how much is clear
 }
 // One day of Pamela grazing her spot (at most maxDays). now: the player just chose it (Gran comments).
-export function grazeDay(s: State, ctx: Ctx, now = false) {
+function grazeDay(s: State, ctx: Ctx, now = false) {
   const P = s.mischief.pamela, v = P.visit;
   if (!v) return;
   const r = v.row;

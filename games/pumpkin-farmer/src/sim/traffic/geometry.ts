@@ -9,7 +9,7 @@ export const CRUISE = C.speed / TPS, ACC = C.accel / TPS / TPS, DEC = C.brake / 
 export const BENDV = C.bend / TPS, SANDV = C.sand / TPS, BAYV = C.bay / TPS, BACKV = C.back / TPS;
 export const HALF = C.length / 2, SPACE = C.length + C.gap, ASK = Math.round(C.ask * TPS);
 export const { west: W, north: ZN } = ROAD;
-export const SPACES = [ROAD.stops.patch, ROAD.stops.stand];   // the spaces on each side, front (east) first
+const SPACES = [ROAD.stops.patch, ROAD.stops.stand];   // the spaces on each side, front (east) first
 export const spaces = (sd: number): number[] => SPACES[sd] ?? [];
 export const spaceX = (S: number[], i: number) => S[i] ?? 0;
 export const stopG = (x: number) => x - W;
@@ -20,17 +20,17 @@ export type Pt = [number, number];
 export interface Place { g: number; ln: number; road: boolean; ask?: boolean }
 /** Someone on foot, by family id (the farmer is 0). */
 export interface Walker { id: number; x: number; z: number }
-export const ORIGIN: Pt = [0, 0];         // 0 the patch's side, 1 the stand's
+const ORIGIN: Pt = [0, 0];         // 0 the patch's side, 1 the stand's
 
 // ------------------------------------------------------------ geometry
 // Each side: straight along the lane at z0 to x E, a left bend of radius R, then north at x E + R into the fog.
-export const mkLane = (z0: number, [E, R]: Pt) => {
+const mkLane = (z0: number, [E, R]: Pt) => {
   const L1 = E - W, A = (Math.PI * R) / 2;
   return { z0, E, R, L1, A, X: E + R, ZB: z0 - R, MAIN: L1 + A + (z0 - R - ZN) };
 };
 export const PATCH = mkLane(ROAD.z, ROAD.bend.patch), STAND = mkLane(ROAD.zStand, ROAD.bend.stand);
 export const laneOf = (sd: number) => (sd === 1 ? STAND : PATCH);
-export function lanePose(sd: number, g: number) {
+function lanePose(sd: number, g: number) {
   const L = laneOf(sd);
   if (g <= L.L1) return { x: W + g, z: L.z0, yaw: 0 };
   if (g < L.L1 + L.A) { const t = (g - L.L1) / L.R; return { x: L.E + L.R * Math.sin(t), z: L.ZB + L.R * Math.cos(t), yaw: t }; }
@@ -39,7 +39,7 @@ export function lanePose(sd: number, g: number) {
 // The beach lot: off the patch's side at x AT, a right turn (radius TS) down the spur (x SPX), then a left turn (radius
 // BR) into a space, nose to the sea at x SX. Out: back out (tail to the south) until facing north on the spur, up it to
 // JZ, then a curve onto the patch's side partway round its bend (at angle JT).
-export const SD = ROAD.sand, AT = SD.at, TS = SD.turn, SPX = AT + TS, BR = SD.bay, SX = SD.x, JZ = SD.join, JT = SD.joinAt;
+const SD = ROAD.sand, AT = SD.at, TS = SD.turn, SPX = AT + TS, BR = SD.bay, SX = SD.x, JZ = SD.join, JT = SD.joinAt;
 export const P0 = PATCH, G_SPUR = AT - W, TURN = (Math.PI * TS) / 2, SPZ = P0.z0 + TS;     // where the spur's straight starts
 export const BAYARC = (Math.PI * BR) / 2, BAYIN = SX - SPX - BR, BACK = BAYIN + BAYARC;
 export const G_JOIN = P0.L1 + P0.R * JT;                      // where a car off the spur joins the patch's side
@@ -59,7 +59,7 @@ export const JOIN = (() => {
   for (const p of pts.slice(1)) { total += Math.hypot(p[0] - prev[0], p[1] - prev[1]); cum.push(total); prev = p; }
   return { pts, cum, L: total };
 })();
-export function joinPose(d: number) {
+function joinPose(d: number) {
   const { pts, cum } = JOIN;
   let i = 1;
   while (i < pts.length - 1 && (cum[i] ?? 0) < d) i++;
@@ -67,10 +67,10 @@ export function joinPose(d: number) {
   const k = Math.min(1, Math.max(0, (d - c0) / (c1 - c0)));
   return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, yaw: Math.atan2(-(b[1] - a[1]), b[0] - a[0]) };
 }
-export const upLen = (bz: number) => bz + BR - JZ;                    // up the spur from a space's mouth to where it waits to join
-export const inLen = (bz: number) => TURN + (bz - BR - SPZ) + BAYARC + BAYIN;
+const upLen = (bz: number) => bz + BR - JZ;                    // up the spur from a space's mouth to where it waits to join
+const inLen = (bz: number) => TURN + (bz - BR - SPZ) + BAYARC + BAYIN;
 // into a space: the turn off the road, down the spur, the turn into the space, nose in
-export function inPose(bz: number, d: number) {
+function inPose(bz: number, d: number) {
   if (d < TURN) { const u = d / TS; return { x: AT + TS * Math.sin(u), z: P0.z0 + TS - TS * Math.cos(u), yaw: -u }; }
   d -= TURN;
   const run = bz - BR - SPZ;
@@ -80,7 +80,7 @@ export function inPose(bz: number, d: number) {
   return { x: SPX + BR + Math.min(d - BAYARC, BAYIN), z: bz, yaw: 0 };
 }
 // out of one: backing out (the car still faces the sea, then swings to face north), up the spur, the join
-export function outPose(bz: number, d: number) {
+function outPose(bz: number, d: number) {
   if (d < BAYIN) return { x: SX - d, z: bz, yaw: 0 };
   d -= BAYIN;
   if (d < BAYARC) { const w = d / BR; return { x: SPX + BR - BR * Math.sin(w), z: bz + BR - BR * Math.cos(w), yaw: w }; }

@@ -48,7 +48,7 @@ export function shelf(s: State, swap: { row: number; proj: Projection | null } |
       causes: standingCauses(rows, feed), rows: feed };
   });
 }
-export function standingCauses(rows: PatchRow[], feed: number[]): CrateCause[] {
+function standingCauses(rows: PatchRow[], feed: number[]): CrateCause[] {
   const out: CrateCause[] = [];
   for (const r of feed) {
     const row = rows[r];
@@ -63,7 +63,7 @@ export function standingCauses(rows: PatchRow[], feed: number[]): CrateCause[] {
 // What moved a crate since a snapshot of the rows' lost days (at: [[dry, fog] by row]): bugs or mildew on a row that feeds it
 // now, else the larger of the dry and fog days its rows lost since (dry needs a whole day: SH.slipDry), else the weather
 // (Hal's forecast moved the projection: nothing to fix, nothing to say).
-export function causeOf(s: State, rowsFed: Iterable<number>, at: number[][] | undefined): { cause: string; row: number } {
+function causeOf(s: State, rowsFed: Iterable<number>, at: number[][] | undefined): { cause: string; row: number } {
   const rows = rowsOf(s);
   const feed = [...new Set(rowsFed)].flatMap((r) => { const row = rows[r]; return r >= 0 && row && planted(row) ? [{ r, row }] : []; });
   // (a cluster that hasn't cost the row any health yet hasn't cost October anything either)
@@ -81,9 +81,9 @@ export function causeOf(s: State, rowsFed: Iterable<number>, at: number[][] | un
   if (df > 0) return { cause: 'fog', row: rf };
   return { cause: 'weather', row: rd };
 }
-export const lostSnap = (s: State) => rowsOf(s).map((row) => [row.lost?.dry || 0, row.lost?.fog || 0, row.health]);
+const lostSnap = (s: State) => rowsOf(s).map((row) => [row.lost?.dry || 0, row.lost?.fog || 0, row.health]);
 // Slips are armed in year 1 by Hal's watering lesson: nothing slips before watering has been taught.
-export const armed = (s: State) => s.clock.year > 1 || !!s.unlocks.patchWater;
+const armed = (s: State) => s.clock.year > 1 || !!s.unlocks.patchWater;
 
 // One morning of the crates, from the first sowing to the end of September: crate changes (progress you can see), slips (a
 // threat, only for something you can fix), Gran's tally (only when a level moved, always with a lever) and row milestones.
@@ -130,7 +130,7 @@ export function crateDay(s: State, ctx: Ctx) {
   milestones(s, ctx);
 }
 // The tally's second line: what moved the crate, and what you can do about it (rulings R9: always a lever).
-export function tallyLever(s: State, c: Crate, down: boolean, L: PatchShelfLast): string {
+function tallyLever(s: State, c: Crate, down: boolean, L: PatchShelfLast): string {
   const TL = LINES.tally, n = c.i + 1, rows = rowsOf(s);
   if (down) {
     const empty = rows.findIndex((row) => row.open && !isPlanned(row));
@@ -147,7 +147,7 @@ export function tallyLever(s: State, c: Crate, down: boolean, L: PatchShelfLast)
 }
 // Row milestones (toasts, at most one a morning): in flower; fruit set, with the weekend it fills and the bees' share.
 // Year 1 says them all; from year 2 only a set that came in thin.
-export function milestones(s: State, ctx: Ctx) {
+function milestones(s: State, ctx: Ctx) {
   rowsOf(s).some((row, r) => {
     if (!planted(row)) return false;
     const told = row.told | 0, V = vname(row.variety);

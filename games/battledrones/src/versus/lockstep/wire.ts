@@ -12,7 +12,7 @@ export const TURN_COMMANDS_MAX = 15;
 /** A frame describes at most this many turns past `from`. */
 export const SPAN_MAX = 64;
 /** A frame whose `to` is further than this from ackThrough is garbage. */
-export const TO_JUMP_MAX = 200;
+const TO_JUMP_MAX = 200;
 /** The receiver takes turns from a frame whose `from` is at most this far past its ackThrough (segments arrive out of order). */
 export const AHEAD_MAX = 128;
 /** No reply to the end check for this long: "Not verified". */

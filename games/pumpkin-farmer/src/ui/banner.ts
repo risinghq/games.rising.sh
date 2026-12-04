@@ -13,7 +13,7 @@ import { T } from '../sim/tuning.js';
 import type { Api, PayoffOpts } from './types.js';
 
 const B = T.ui.banner;
-export const bannerMs = (o: PayoffOpts) => Math.min(B.maxMs, (o.ms ?? (o.big ? B.bigMs : B.ms)) + (o.line ? o.line.length * B.perChar : 0));
+const bannerMs = (o: PayoffOpts) => Math.min(B.maxMs, (o.ms ?? (o.big ? B.bigMs : B.ms)) + (o.line ? o.line.length * B.perChar : 0));
 
 export function createBanner(api: Api, { touchedRecently = () => false }: { touchedRecently?: () => boolean } = {}) {
   const root = el('div', { id: 'banner', 'aria-live': 'polite' });

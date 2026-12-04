@@ -5,10 +5,7 @@ export {
   ACK_STALL_MS,
   FAST_AFTER_MAX_MS,
   FAST_AFTER_MS,
-  FAST_SETTLED_MS,
-  PEER_GAP_MS,
   ROBUST_AFTER_MS,
-  ROBUST_RXQ,
   RX_SILENT_MS,
   SWITCH_HOLD_MS
 } from "./mode-rule";

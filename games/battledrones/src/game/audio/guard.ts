@@ -84,7 +84,7 @@ export const GUARD_LIMITER: Readonly<CompressorSettings> = { threshold: -30, kne
 export const GUARD_HIGHPASS_HZ = 300;
 
 /** The dry/FIR crossfade (s). */
-export const GUARD_FADE = 0.05;
+const GUARD_FADE = 0.05;
 
 /**
  * When the guard comes on, the limiter takes over this long after the cut
@@ -96,7 +96,7 @@ export const GUARD_FADE = 0.05;
  * Modelled (tests/link-guard.test.ts), the switch stays clean while the cut
  * lands up to GUARD_SWITCH − 6 ms late.
  */
-export const GUARD_SWITCH = 0.06;
+const GUARD_SWITCH = 0.06;
 /** Options for setLinkGuard. */
 export interface LinkGuardOptions {
   /** The cut (dB, default GUARD_CUT_DB, which the duel uses everywhere; others are for measurements). */

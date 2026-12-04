@@ -2,7 +2,7 @@ import { onAnnounce } from "../announce";
 import { sfx } from "../audio";
 import { Music } from "./music";
 
-export { Music, type MusicInput } from "./music";
+export { type MusicInput } from "./music";
 export type { MusicEngine } from "./graph";
 
 /** The game's soundtrack, wired to the shared audio engine and settings. */

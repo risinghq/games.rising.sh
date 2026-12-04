@@ -58,7 +58,7 @@ function starPath(cx: number, cy: number, r: number): string {
 }
 
 /** A rank's shoulder badge: chevrons (enlisted), bars (officers), stars (command). */
-export function insigniaSvg(index: number): string {
+function insigniaSvg(index: number): string {
   const tier = index <= 3 ? "enl" : index <= 5 ? "off" : "cmd";
   const col = tier === "enl" ? "#e0a75e" : tier === "off" ? "#d5deec" : "#ffd66e";
   let inner = "";
@@ -203,7 +203,7 @@ export function openSheet(host: HTMLElement, cls: string, html: string): HTMLEle
 }
 
 /** Mutator picker: tap chips to toggle; applies to Skirmish (and AI vs AI). */
-export function showMutatorSheet(host: HTMLElement, onDone: () => void): void {
+function showMutatorSheet(host: HTMLElement, onDone: () => void): void {
   const def = mapById(gameMode.mapId);
   const chips = MUTATOR_IDS.map((id) => {
     const m = MUTATORS[id];
@@ -245,7 +245,7 @@ export function showMutatorSheet(host: HTMLElement, onDone: () => void): void {
 }
 
 /** The Career sheet: rank ladder, medals, map stars, Last Stand bests, Daily streak. */
-export function showCareerSheet(host: HTMLElement, c: CareerData = loadCareer()): void {
+function showCareerSheet(host: HTMLElement, c: CareerData = loadCareer()): void {
   const r = rankOf(c.xp);
   const day = today();
   const diffs = Object.keys(DIFFICULTY) as Difficulty[];
@@ -311,7 +311,7 @@ export function showCareerSheet(host: HTMLElement, c: CareerData = loadCareer())
 // ------------------------------------------------------------- end screen ---
 
 /** "📅 Daily Op #12 · 💥 Glass Cannons · ⚡ Blitz" (or "" for a classic match). */
-export function rulesLine(w: World): string {
+function rulesLine(w: World): string {
   const parts: string[] = [];
   const d = gameMode.daily;
   if (d) parts.push(`📅 Daily Op #${d.number}`);

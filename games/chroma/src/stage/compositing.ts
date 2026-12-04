@@ -24,7 +24,7 @@ export function newCanvas(
   return [canvas, canvas.getContext("2d", { willReadFrequently: true })!];
 }
 
-export function grade(ctx: CanvasRenderingContext2D, g: Grade): void {
+function grade(ctx: CanvasRenderingContext2D, g: Grade): void {
   const { width, height } = ctx.canvas;
   const img = ctx.getImageData(0, 0, width, height);
   const d = img.data;

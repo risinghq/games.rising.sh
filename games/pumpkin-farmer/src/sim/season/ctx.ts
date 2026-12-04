@@ -9,11 +9,11 @@ import * as patch from '../patch.js';
 import type { State } from '../types.js';
 
 export const S = T.season, SP = T.species, VT = T.varieties, CAT = T.events.cat, Y1 = T.story.y1, L = LINES.season;
-export const dCache = new Map<string, number>();
+const dCache = new Map<string, number>();
 export const D = (x: string) => { let d = dCache.get(x); if (d === undefined) dCache.set(x, (d = dayOf(x))); return d; };
 export const OCT1 = D('Oct 1');
 export const SPECIES = SP.list;
-export const SPEC: Record<string, SpeciesRow> = Object.fromEntries(SPECIES.map((k) => [k, SP[k]]));
+const SPEC: Record<string, SpeciesRow> = Object.fromEntries(SPECIES.map((k) => [k, SP[k]]));
 export const spec = (sp: string) => { const r = SPEC[sp]; if (!r) throw new Error(`season: no species ${sp}`); return r; };
 export const unlockLarge = (v: string) => !!own(VT, v)?.large;
 export const unlockYear = (v: string) => own(VT, v)?.unlock ?? Infinity;
@@ -24,7 +24,7 @@ export const vname = (v: string) => own(patch.LINES.names, v) || v;
 export const r3 = round3;
 export const vt = (v: string) => own(VT, v) ?? VT.classic;
 // selling-weekend lookups by day (calendar's are a search; these run every minute for every family)
-export const WK_INDEX = Array.from({ length: 400 }, (_, d) => calWeekendIndex(d));
+const WK_INDEX = Array.from({ length: 400 }, (_, d) => calWeekendIndex(d));
 export const weekendIndex = (d: number) => (d >= 0 && d < WK_INDEX.length ? WK_INDEX[d] ?? calWeekendIndex(d) : calWeekendIndex(d));
 export const isWeekend = (d: number) => weekendIndex(d) >= 0;
 export const weekendNow = (s: State) => s.clock.phase === 'october' && isWeekend(s.clock.day) && !s.season?.offstage;

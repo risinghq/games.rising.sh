@@ -22,7 +22,7 @@ import { rivalBoasts, tape } from './weight.js';
 export const beesOut = (f: number) => (f < GT.set.beesOutF ? GT.set.beesShown[0] : Math.max(1, Math.round(GT.set.beesShown[0] * GT.set.beesShown[1])));
 export const setChanceOf = (f: number, choice: string) => (choice === 'open' ? (f < GT.set.beesOutF ? GT.set.bees.clear : GT.set.bees.fog) : GT.set.paws);
 export interface Father { id: string; label: string; sub: string; W?: number }
-export function fathers(s: State, p: GiantPlant) {
+function fathers(s: State, p: GiantPlant) {
   const DL = CL.dawn, out: Father[] = [{ id: 'open', label: DL.bees, sub: consequence(s, 'dawn', 'open') }, { id: 'self', label: DL.paws, sub: consequence(s, 'dawn', 'self') }];
   for (const pk of s.genetics.pollen) out.push({ id: `cross:${pk.id}`, label: line(s, GC.cross[0] ?? '', { pack: pk.name }), sub: consequence(s, 'dawn', 'cross'), W: pk.W });
   const o = p.plot === 1 ? s.giant.plot2 : s.giant;

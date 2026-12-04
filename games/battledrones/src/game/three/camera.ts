@@ -8,7 +8,7 @@ import * as THREE from "three";
  * (the sim's y), y up.
  */
 
-export const FOV = 34;
+const FOV = 34;
 /** Pitch (degrees below the horizon) zoomed all the way out / all the way in. */
 const PITCH_FAR = 62;
 const PITCH_NEAR = 47;

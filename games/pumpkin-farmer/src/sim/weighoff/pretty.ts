@@ -36,4 +36,4 @@ export function scorePretty(s: State) {
   wo.pretty = { judges, board, ranked: ranked.map((b) => b.id), place: mine[0]?.place ?? null, asleep: next(hrng(s, 'moss')) < WO.pretty.judges.moss.asleep };
 }
 // Old Moss judges by feel: 5.0 or 9.5, at random
-export const mossCard = (r: Rng) => WO.pretty.judges.moss.scores[next(r) < 0.5 ? 0 : 1] ?? 5;
+const mossCard = (r: Rng) => WO.pretty.judges.moss.scores[next(r) < 0.5 ? 0 : 1] ?? 5;

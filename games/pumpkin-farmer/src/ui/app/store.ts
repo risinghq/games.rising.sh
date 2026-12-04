@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS = { sound: true, haptics: true, captions: false, r
 /** The settings the sim also holds as prefs; they are copied onto a game when it attaches. */
 export const SIM_PREFS: readonly (keyof Prefs & SettingKey)[] = ['autoSlowCreaks', 'relaxedRegister'];
 
-export const store = {
+const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
   del(k: string) { try { localStorage.removeItem(k); } catch { /* storage blocked */ } },

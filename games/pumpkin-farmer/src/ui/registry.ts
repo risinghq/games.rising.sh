@@ -54,7 +54,6 @@ export function registerEvent<K extends UiEventType>(type: K, fn: EventHandler<K
   if (list) list.push(run); else REG.events.set(type, [run]);
 }
 export function registerScreen(id: string, def: ScreenDef) { REG.screens.set(id, def); }
-export function registerKey(key: string, fn: KeyHandler) { REG.keys.set(key, fn); }
 // A planning sheet stops the clock while it is open (the Planting Table: rulings R3). when(s, arg) narrows it (the Row sheet
 // stops the clock only while it is planning); the sheet shows clockStrip() (banner.ts) so the player knows.
 export function registerPlanning(sheetId: string, when: PlanningWhen = () => true) { REG.planning.set(sheetId, when); }

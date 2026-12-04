@@ -5,7 +5,7 @@ import type { State } from '../types.js';
 import { TPS } from './ctx.js';
 
 // a weekend day in real minutes at 1x (actions per minute are per real minute, as a player feels them)
-export const DAY_MINUTES_1X = (CLOSE - OPEN) / TPS / 60;
+const DAY_MINUTES_1X = (CLOSE - OPEN) / TPS / 60;
 /** This year's season in numbers (tools/simulate.mjs, the winter ledger, balance tests). */
 export function seasonSummary(s: State) {
   const t = s.season.totals, c = t.conc, n = sum(c);

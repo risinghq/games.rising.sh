@@ -15,8 +15,8 @@ import { FARMER_SPOTS } from './paths.js';
 import { famById } from './state.js';
 
 // ------------------------------------------------------------ actions (the UI's verbs; bots use the same ones)
-export const weekendAct = (s: State) => (weekendNow(s) ? null : fail('the stand is only busy on weekends'));
-export function counted(s: State, r: ActionResult) {
+const weekendAct = (s: State) => (weekendNow(s) ? null : fail('the stand is only busy on weekends'));
+function counted(s: State, r: ActionResult) {
   if (r.ok) { s.season.day.acts++; s.season.acts.push(s.clock.minute); if (s.season.acts.length > 24) s.season.acts.shift(); }
   return r;
 }

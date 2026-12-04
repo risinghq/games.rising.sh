@@ -6,4 +6,4 @@ export * from "./production";
 export * from "./resources";
 export * from "./income";
 export * from "./commands";
-export { buildingCenter } from "../world";
+import "../world";

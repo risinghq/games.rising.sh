@@ -19,10 +19,10 @@ import { displayVariety, growing, planted, plantedRows, rowsOf } from './rows.js
 export const SY = T.story.y1;
 // [B] the watering lesson follows the first sowing: any dry morning from afterSow days after it, Hal's "dry week" at forceAfterSow,
 // and never before the first sowing's own beat has been seen (12 s after it: the first row going in is its own moment)
-export const waterFrom = (s: State) => (s.patch.firstPlant ?? 0) + SY.patchWater.afterSow;
-export const waterForced = (s: State) => (s.patch.firstPlant ?? 0) + SY.patchWater.forceAfterSow;
-export const sowSeen = (s: State) => s.patch.b?.sowAt ?? null;
-export const waterFrom1x = (s: State) => Math.max(realSeconds(0, waterFrom(s)), (sowSeen(s) ?? 0) + T.story.chatterGap1x);
+const waterFrom = (s: State) => (s.patch.firstPlant ?? 0) + SY.patchWater.afterSow;
+const waterForced = (s: State) => (s.patch.firstPlant ?? 0) + SY.patchWater.forceAfterSow;
+const sowSeen = (s: State) => s.patch.b?.sowAt ?? null;
+const waterFrom1x = (s: State) => Math.max(realSeconds(0, waterFrom(s)), (sowSeen(s) ?? 0) + T.story.chatterGap1x);
 // earlier lessons (patch, Marlene, giant) the barn goal may replace; never an urgent one like a creak
 export const STALE_GOALS = new Set(['plant', 'plan', 'plan2', 'patchWater', 'bugs', 'honey', 'marlene', 'water', 'kelp', 'measure', 'shade', 'rituals']);
 export const rowCentre = (r: number) => ({ x: (ROWS.x0 + ROWS.x1) / 2, z: rowZ(r) });
@@ -40,7 +40,7 @@ export function cutAdvice(s: State, r: number) {
   return n > 0 ? { n, sale: nextSaleDay(s.clock.day) } : null;
 }
 // The barn lesson's target: the row whose softening fruit is worth the most per barn spot (then the most of it).
-export function barnPick(s: State) {
+function barnPick(s: State) {
   let best: { k: number; n: number; r: number; v: string }|null = null;
   for (const [r, row] of rowsOf(s).entries()) {
     const a = row.open && cutAdvice(s, r), v = displayVariety(row);

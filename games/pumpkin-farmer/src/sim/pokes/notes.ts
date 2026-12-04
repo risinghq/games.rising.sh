@@ -10,9 +10,9 @@ import type { PokeFind } from './targets.js';
 // ------------------------------------------------------------ Grandpa's notes
 const NOTE_BY = TP.notes.map((n) => dayOf(n.by));
 const sown = (s: State) => (s.patch?.rows || []).filter((r) => r.open && r.plantedDay != null).length;
-export const foundN = (s: State, n: number) => s.pokes.notes.some((x) => x.n === n);
+const foundN = (s: State, n: number) => s.pokes.notes.some((x) => x.n === n);
 // The next note to find (they come in order) and whether this source may carry it today.
-export function nextNote(s: State, source: string) {
+function nextNote(s: State, source: string) {
   const i = TP.notes.findIndex((_, k) => !foundN(s, k + 1));
   if (i < 0) return -1;
   const N = TP.notes[i];

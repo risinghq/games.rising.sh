@@ -25,7 +25,7 @@ export interface BandTables {
   pn: Record<ModemMode, Uint8Array>;
 }
 
-export function bandTables(t: Timing, plan: BandPlan, role: BandRole): BandTables {
+function bandTables(t: Timing, plan: BandPlan, role: BandRole): BandTables {
   const b = band(plan, role);
   const n = b.k.length;
   const w = new Float64Array(n);

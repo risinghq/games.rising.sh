@@ -12,26 +12,26 @@
 import { PAYLOAD_BITS, type BandPlan, type BandRole, type ModemMode } from "../transport";
 
 /** Tone k sits at 25·k Hz: an exact DFT bin of the 40 ms symbol at 44.1 and 48 kHz alike. */
-export const TONE_HZ = 25;
+const TONE_HZ = 25;
 /** Useful symbol, cyclic prefix and whole symbol (s). */
-export const TU = 0.04;
-export const TCP = 0.01;
+const TU = 0.04;
+const TCP = 0.01;
 export const TS = TU + TCP;
 /** A superframe is one sync symbol then this many data symbols. */
 export const DATA_SYMBOLS = 40;
 export const SUPERFRAME_SYMBOLS = DATA_SYMBOLS + 1;
 /** Within a band, tone index i % 8 == 0 is a pilot. */
-export const PILOT_EVERY = 8;
+const PILOT_EVERY = 8;
 export const CRC_BITS = 16;
-export const TAIL_BITS = 6;
+const TAIL_BITS = 6;
 /** Band RMS at gain 1 (dBFS, relative to a full-scale 1.0), and the most gain allowed. */
-export const BAND_RMS_DBFS = -15;
-export const MAX_GAIN = 1.5;
+const BAND_RMS_DBFS = -15;
+const MAX_GAIN = 1.5;
 /** Transmitted samples beyond this are clipped (and counted: a fault, not a normal path). */
 export const CLIP = 0.9;
 
 /** First and last tone index of each band. */
-export const BAND_TONES: Record<BandPlan, Record<BandRole, readonly [number, number]>> = {
+const BAND_TONES: Record<BandPlan, Record<BandRole, readonly [number, number]>> = {
   high: { host: [381, 500], guest: [639, 758] },
   low: { host: [201, 260], guest: [321, 380] }
 };

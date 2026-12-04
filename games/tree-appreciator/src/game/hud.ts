@@ -3,7 +3,7 @@ import { el } from "./dom.js";
 import { Game } from "./state.js";
 
 /* ---------------- scoring + interface ---------------- */
-export const LEAF_SVG =
+const LEAF_SVG =
   '<svg viewBox="0 0 24 24"><path class="lf" d="M12 2.6C17.6 6.1 19.1 11.2 16.7 15.9 15.3 18.7 12 21.6 12 21.6S8.7 18.7 7.3 15.9C4.9 11.2 6.4 6.1 12 2.6Z"/><path d="M12 7v14" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/></svg>';
 
 /** Three leaves, the first `lit` of them filled. */

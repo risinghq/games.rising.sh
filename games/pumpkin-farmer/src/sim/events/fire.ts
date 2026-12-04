@@ -17,7 +17,7 @@ export function eventText(s: State, ev: DirectorEvent) {
   return typeof t === 'string' ? t : null;
 }
 
-export function fire(s: State, ctx: Ctx, ev: DirectorEvent, data: FireData = {}) {
+function fire(s: State, ctx: Ctx, ev: DirectorEvent, data: FireData = {}) {
   record(s, ev);
   ev.fire?.(s, ctx, data);
   if (s.clock.speed > 4 && ev.cls !== 'minor') s.clock.speed = 1;   // Skip stops at a surprise (minors are ambient)

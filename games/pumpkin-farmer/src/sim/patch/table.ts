@@ -21,8 +21,8 @@ export const SPANS = weekends().flatMap((_w, i, all): [number, number][] => (i +
 // Variety v sown on each day of the window: its ghost's prime fruit on each weekend (Saturday and Sunday averaged) and its
 // median ripe day. Cached per morning: the ghost reads Hal's 3-day forecast, the hives and the compost.
 export interface DayRow { d: number; mid: number | null; late: boolean; wk: number[] }
-export const dayTables = new WeakMap<object, Map<string, DayRow[]>>();
-export function dayTable(s: State, v: string): DayRow[] {
+const dayTables = new WeakMap<object, Map<string, DayRow[]>>();
+function dayTable(s: State, v: string): DayRow[] {
   let byYear = dayTables.get(s.weather.days);
   if (!byYear) dayTables.set(s.weather.days, (byYear = new Map()));
   const key = `${s.clock.year}|${s.clock.day}|${v}|${s.patch.hives}|${compost(s)}`;
@@ -66,7 +66,7 @@ export function dayForRipe(s: State, v: string, day: number) {
 }
 // A projection's weekends: where its prime fruit on the Saturday is at least max(labelMin, labelShare x its set). It reads
 // only the row's own projection, so a row's label is the same alone as inside a full plan (the old "covers" bug, pinned).
-export function targetsOf(proj: Projection | null): number[] {
+function targetsOf(proj: Projection | null): number[] {
   if (!proj || !proj.cohorts.length) return [];
   const set = proj.cohorts.reduce((a, c) => a + c.n, 0), min = Math.max(TB.labelMin, TB.labelShare * set);
   return weekends().filter((w) => stateOn(proj, w.sat).p >= min).map((w) => w.i);

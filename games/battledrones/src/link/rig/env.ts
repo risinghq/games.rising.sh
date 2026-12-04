@@ -54,14 +54,14 @@ export interface RigEnv {
  * comes from the engine, not the user agent (an iPad's names no iOS
  * version): Iterator helpers shipped in the same release.
  */
-export function wakeLockIsDud(nav: { standalone?: unknown; maxTouchPoints?: number }, engine: object = globalThis): boolean {
+function wakeLockIsDud(nav: { standalone?: unknown; maxTouchPoints?: number }, engine: object = globalThis): boolean {
   if (nav.standalone !== true || !nav.maxTouchPoints) return false;
   const it = (engine as { Iterator?: { prototype?: { map?: unknown } } }).Iterator;
   return typeof it?.prototype?.map !== "function";
 }
 
 /** The browser's RigEnv. */
-export function browserEnv(): RigEnv {
+function browserEnv(): RigEnv {
   const nav = navigator as Navigator & { audioSession?: { type: string }; standalone?: boolean };
   return {
     navigator: { mediaDevices: nav.mediaDevices, wakeLock: "wakeLock" in nav && !wakeLockIsDud(nav) ? nav.wakeLock : undefined, audioSession: nav.audioSession },

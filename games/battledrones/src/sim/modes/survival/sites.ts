@@ -5,7 +5,7 @@ import { buildingCenter, dist, passable } from "../../world";
 import { SURVIVAL } from "./config";
 import type { SpawnSite } from "./types";
 
-export const COMPASS = [
+const COMPASS = [
   { dir: "north-west", ax: 0, ay: 0 },
   { dir: "north", ax: 0.5, ay: 0 },
   { dir: "north-east", ax: 1, ay: 0 },
@@ -17,7 +17,7 @@ export const COMPASS = [
 ];
 
 /** Ground tiles reachable from around a building (8-way, no corner cutting). */
-export function groundReach(w: World, from: Building): Uint8Array {
+function groundReach(w: World, from: Building): Uint8Array {
   const W = w.width;
   const seen = new Uint8Array(W * w.height);
   const queue: number[] = [];

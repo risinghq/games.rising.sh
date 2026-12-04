@@ -47,8 +47,8 @@ import { BLOCK, MASK } from "./ring";
 import { NOISE, gaussTable, mulberry } from "./random";
 import { HALF, PHASES, sincTable } from "./resample";
 
-export { TAP_MS, type RoomEndpoint, type RoomSide, type ScreenTaps } from "./phone";
-export { DEFAULT_SPEAKER, type SpeakerModel } from "./speaker";
+export { type RoomEndpoint, type RoomSide, type ScreenTaps } from "./phone";
+export { type SpeakerModel } from "./speaker";
 
 export interface RoomOptions {
   seed?: number;

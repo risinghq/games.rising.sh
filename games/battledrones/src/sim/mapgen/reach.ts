@@ -15,7 +15,7 @@ export interface Reach {
 }
 
 /** Ground BFS distances (4-neighbour, so any 4-path is a real path) from a tile; -1 unreachable. */
-export function flood(g: Uint8Array, from: number): Int32Array {
+function flood(g: Uint8Array, from: number): Int32Array {
   const d = new Int32Array(g.length).fill(-1);
   if (!passable(g[from]!)) return d;
   const q = new Int32Array(g.length);

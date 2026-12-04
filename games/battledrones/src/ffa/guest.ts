@@ -21,7 +21,7 @@ const AT_MS = 500;
 /** Orders not acknowledged this long are sent again. */
 const RESEND_MS = 1200;
 /** No word from the host for this long: it's gone quiet (the HUD says so). */
-export const HOST_QUIET_MS = 5000;
+const HOST_QUIET_MS = 5000;
 
 export interface GuestOptions {
   code: string;

@@ -25,7 +25,7 @@ type BubbleBox = HTMLElement & { _picked?: boolean; _pickDefault?: () => void };
 type BubbleData = Pick<BubbleSpec, 'text' | 'title' | 'speaker' | 'choices' | 'defaultChoice'>;
 
 // Fill `box` with the bubble's content; onPick(id) when a choice (or the default, from outside) is picked.
-export function buildBubble(box: BubbleBox, s: State|null, d: BubbleData, api: Api, onPick: (id: string) => void) {
+function buildBubble(box: BubbleBox, s: State|null, d: BubbleData, api: Api, onPick: (id: string) => void) {
   box.classList.add('bubble');
   const choices = d.choices?.length ? d.choices : [{ id: 'ok', label: 'OK' }];
   const pick = (id: string) => { if (box._picked) return; box._picked = true; onPick(id); };

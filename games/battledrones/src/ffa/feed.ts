@@ -107,7 +107,7 @@ function browserEnv(): FfaFeedEnv {
 }
 
 /** Who plays a seat, for the labels: a person's name, or the commander's personality. */
-export const seatLabel = (s: FfaSetup["seats"][number]): string => (s.kind === "human" ? s.name : `${STRATEGIES[s.strategy].label} AI`);
+const seatLabel = (s: FfaSetup["seats"][number]): string => (s.kind === "human" ? s.name : `${STRATEGIES[s.strategy].label} AI`);
 
 export class FfaFeed implements MatchFeed {
   readonly world: World;

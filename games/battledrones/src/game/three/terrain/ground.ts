@@ -57,7 +57,7 @@ function gridLines(L: number, chunkTiles: number): number[] {
 }
 
 /** The biome's open ground (linear): the painted ground tiles' average, else the flat fallback. */
-export function openGround(world: World, painted: PaintedColors | null): THREE.Color {
+function openGround(world: World, painted: PaintedColors | null): THREE.Color {
   const out = new THREE.Color(FALLBACK[Terrain.Ground]!);
   if (!painted) return out;
   const c = new THREE.Color();

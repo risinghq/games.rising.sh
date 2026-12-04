@@ -21,12 +21,12 @@ export const BUILDING_KINDS: BuildingKind[] = [
 ];
 
 /** Terrain chunk grid for a map (chunks per side). */
-export function terrainChunks(mapSize: number): number {
+function terrainChunks(mapSize: number): number {
   return Math.ceil((mapSize * TERRAIN_PX) / TERRAIN_CHUNK);
 }
 
 /** A biome's rock material (art/textures.py): the 3D cliffs and crags are textured with it. */
-export function rockTextureUrl(biome: Biome): string {
+function rockTextureUrl(biome: Biome): string {
   return `assets/textures/rock-${biome}.webp`;
 }
 

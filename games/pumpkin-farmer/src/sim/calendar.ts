@@ -5,7 +5,7 @@ import { T, type Month } from './tuning.js';
 
 export type { Month };
 const C = T.calendar;
-export const MONTHS: Month[] = C.months.map(([m]) => m);
+const MONTHS: Month[] = C.months.map(([m]) => m);
 const START = new Map<string, number>();
 { let d = 0; for (const [m, n] of C.months) { START.set(m, d); d += n; } }
 const startOf = (m: Month) => START.get(m) ?? 0;
@@ -22,7 +22,7 @@ export function dayOf(str: string | number): number {
   return start + (+d - 1);
 }
 export const monthOf = (d: number): Month => { let m: Month = 'Apr'; for (const k of MONTHS) if (d >= startOf(k)) m = k; return m; };
-export const dateOf = (d: number) => { const m = monthOf(d); return { month: m, date: d - startOf(m) + 1 }; };
+const dateOf = (d: number) => { const m = monthOf(d); return { month: m, date: d - startOf(m) + 1 }; };
 export const label = (d: number) => { const { month, date } = dateOf(d); return `${month} ${date}`; };
 
 const OCT1 = dayOf('Oct 1');
@@ -41,19 +41,19 @@ export const nextWeekendDay = (d: number) => { for (let k = d + 1; k <= LAST_DAY
 export const WEIGHOFF = dayOf(C.weighoff), EVE = dayOf(C.eve), HALLOWEEN = dayOf(C.halloween);
 
 // Which phase a sim day belongs to when the clock is running (the beat-driven phases are entered by game.js).
-export function phaseOf(d: number) {
+function phaseOf(d: number) {
   if (d < OCT1) return 'grow';
   if (d <= EVE) return 'october';
   if (d === WEIGHOFF) return 'weighoff';
   return 'halloween';
 }
-export const season = (d: number) => (d < dayOf('Jun 1') ? 'spring' : d < dayOf('Sep 1') ? 'summer' : d < OCT1 ? 'september' : 'october');
+const season = (d: number) => (d < dayOf('Jun 1') ? 'spring' : d < dayOf('Sep 1') ? 'summer' : d < OCT1 ? 'september' : 'october');
 
 // ------------------------------------------------------------ real time at 1x
 const SPD = C.secondsPerDay.map(([from, s]): [number, number] => [dayOf(from), s]);
-export const TICKS_PER_SECOND = C.weekend.ticksPerSecond;
+const TICKS_PER_SECOND = C.weekend.ticksPerSecond;
 export const OPEN = C.weekend.open, CLOSE = C.weekend.close, GATE_CLOSE = C.weekend.gateClose;
-export const TICKS_PER_DAY = CLOSE - OPEN;
+const TICKS_PER_DAY = CLOSE - OPEN;
 
 // Real seconds one sim day takes at 1x (a weekend day is its 480 ticks at 6 per second = 80 s).
 export function secondsPerDay(d: number) {
@@ -68,7 +68,7 @@ export function realSeconds(d0: number, d1: number) {
   for (let d = d0; d < d1; d++) t += secondsPerDay(d);
   return t;
 }
-export const tickSeconds = 1 / TICKS_PER_SECOND;
+const tickSeconds = 1 / TICKS_PER_SECOND;
 
 // 540 -> '9:00 am'
 export function clockLabel(minute: number) {
@@ -80,7 +80,7 @@ export function clockLabel(minute: number) {
 export const moonPhase = (d: number, offset = 0) => ((((d + offset) / T.giant.rituals.moonCycle) % 1) + 1) % 1; // 0.5 = full
 export const daysFromFull = (d: number, offset = 0) => Math.abs(moonPhase(d, offset) - 0.5) * T.giant.rituals.moonCycle;
 
-export const cal = { dayOf, monthOf, dateOf, label, dow, dowName, weekends, weekendIndex, isWeekend, isSaturday, weekendMult,
+const cal = { dayOf, monthOf, dateOf, label, dow, dowName, weekends, weekendIndex, isWeekend, isSaturday, weekendMult,
   nextWeekendDay, phaseOf, season, secondsPerDay, realSeconds, tickSeconds, clockLabel, moonPhase, daysFromFull,
   WEIGHOFF, EVE, HALLOWEEN, OPEN, CLOSE, GATE_CLOSE, TICKS_PER_DAY, TICKS_PER_SECOND, LAST_DAY, MONTHS };
 export default cal;

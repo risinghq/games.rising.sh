@@ -4,7 +4,7 @@ import { OWN } from './own.js';
 
 // ------------------------------------------------------------ helpers
 export type Modules = readonly SimModule[];
-export const catCache = new WeakMap<Modules, DirectorEvent[]>();
+const catCache = new WeakMap<Modules, DirectorEvent[]>();
 export function catalogue(modules: Modules) {
   let list = catCache.get(modules);
   if (!list) {
@@ -18,7 +18,7 @@ export function catalogue(modules: Modules) {
 }
 // The director's pass lists: the catalogue's 'day' and 'tick' entries (chains fire from their parents), in catalogue order.
 export type Pass = 'day' | 'tick';
-export const passCache = new WeakMap<Modules, Record<Pass, DirectorEvent[]>>();
+const passCache = new WeakMap<Modules, Record<Pass, DirectorEvent[]>>();
 export function passList(modules: Modules, per: Pass) {
   let lists = passCache.get(modules);
   if (!lists) {

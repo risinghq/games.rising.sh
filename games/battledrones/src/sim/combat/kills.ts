@@ -3,7 +3,7 @@ import { isMulti, otherSide } from "../sides";
 import type { Faction, Unit, World } from "../types";
 
 /** XP needed for each rank, as a multiple of the unit's own cost. */
-export function rankFor(u: Unit): number {
+function rankFor(u: Unit): number {
   const cost = UNITS[u.kind].cost;
   let r = 0;
   for (const k of COMBAT.rankXp) if (u.xp >= k * cost) r++;
@@ -38,7 +38,7 @@ export function creditKill(w: World, victimFaction: Faction, killerId: number | 
 }
 
 /** The side of unit or building `id`, if it is on the map. */
-export function sideOfId(w: World, id: number | null): Faction | null {
+function sideOfId(w: World, id: number | null): Faction | null {
   if (id === null) return null;
   return (w.units.get(id) ?? w.buildings.get(id))?.faction ?? null;
 }

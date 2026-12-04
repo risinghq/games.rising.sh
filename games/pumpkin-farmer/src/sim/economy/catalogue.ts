@@ -19,7 +19,7 @@ export interface CatalogueItem {
   desc: string;
 }
 
-export const TEXT = {
+const TEXT = {
   row5: ['Clear Row 5', 'One more row next year. The bramble had a good run.'],
   row6: ['Clear Row 6', 'Another row out of the bramble.'],
   row7: ['Clear Row 7', 'The last of the bramble. The whole patch is yours.'],
@@ -48,12 +48,12 @@ export const TEXT = {
   ladybug: ['Ladybug Lady, pest patrol', 'A fox. Clears bugs and mildew; keeps the bee bonus. Talks to ladybugs.'],
 } satisfies Record<ItemId, [name: string, desc: string]>;
 
-export function shopItem(id: ShopId): CatalogueItem {
+function shopItem(id: ShopId): CatalogueItem {
   const n: ShopRow = T.shop[id];
   return { id, kind: 'item', tab: n.tab, per: n.per ?? 'once', where: n.where ?? 'winter', max: n.max ?? 1, price: n.price, from: n.from,
     needs: n.needs, name: TEXT[id][0], desc: TEXT[id][1] };
 }
-export function hireItem(id: HireId): CatalogueItem {
+function hireItem(id: HireId): CatalogueItem {
   const n = T.hires[id];
   return { id, kind: 'hire', tab: 'hardware', per: 'season', where: 'winter', max: 1, price: n.price, from: n.from, name: TEXT[id][0], desc: TEXT[id][1] };
 }
@@ -65,7 +65,7 @@ export const isHire = (id: ItemId): id is HireId => Object.hasOwn(T.hires, id);
 // [A] the bramble shop price (plan §3.3): every day Pamela grazed a bramble row takes T.mischief.pamela.discountPerDay off
 // clearing it, up to discountCap a row ("Row 5 · $620 (Pamela cleared some)" in the winter shop).
 export const BRAMBLE_ROW: Record<BrambleRow, number> = { row5: 4, row6: 5, row7: 6 };
-export const isBramble = (id: ItemId): id is BrambleRow => Object.hasOwn(BRAMBLE_ROW, id);
+const isBramble = (id: ItemId): id is BrambleRow => Object.hasOwn(BRAMBLE_ROW, id);
 export function goatCut(s: State, id: ItemId) {
   if (!isBramble(id)) return 0;
   const PM = T.mischief.pamela;

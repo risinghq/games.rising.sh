@@ -17,14 +17,14 @@ export function syncParking(s: State) {
   const P = s.season.parking, c = parkingCap(s);
   P.used = P.main + P.beach; P.cap = c.main + c.beach;
 }
-export function parkSpace(s: State) {
+function parkSpace(s: State) {
   const P = s.season.parking, c = parkingCap(s);
   if (P.main < c.main) return 'lot';
   if (P.beachOpen && P.beach < c.beach) return 'beach';
   return null;
 }
 export const roadMeter = (s: State) => clamp((s.season?.road?.q || 0) / S.road.meterCars, 0, 1);
-export const halActive = (s: State) => s.season.halUntil > s.clock.minute;
+const halActive = (s: State) => s.season.halUntil > s.clock.minute;
 
 export function arrive(s: State, ctx: Ctx, entry: CrowdEntry) {
   const [m, i, sp, script] = entry, d = s.clock.day, y = s.clock.year;

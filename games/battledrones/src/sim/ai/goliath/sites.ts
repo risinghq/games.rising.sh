@@ -18,7 +18,7 @@ import { GOLIATH_AI } from './tuning';
 
 
 /** Open ground all round tile (tx, ty) (a 3×3 block: every 2×2 footprint a Goliath could settle on there is clear). */
-export function openAround(w: World, tx: number, ty: number): boolean {
+function openAround(w: World, tx: number, ty: number): boolean {
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) {
       const x = tx + dx;
@@ -105,7 +105,7 @@ export function enemyNear(seen: readonly Unit[], p: P, r: number): number {
 }
 
 /** Could two Condors fly this Goliath (not on Easy, Condors allowed, an Airpad to build them at or two on the field)? */
-export function canLift(w: World, faction: Faction, s: AiState): boolean {
+function canLift(w: World, faction: Faction, s: AiState): boolean {
   if (s.difficulty === "easy" || bannedBy(w, "condor", faction)) return false;
   let condors = 0;
   for (const u of w.units.values()) if (u.faction === faction && u.kind === "condor") condors++;

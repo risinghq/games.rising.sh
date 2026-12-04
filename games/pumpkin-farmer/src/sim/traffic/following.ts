@@ -16,7 +16,7 @@ export function limit(c: Car, p: Place) {
 }
 // The distance to this car's space, or (still waiting for one) to its side's front space: nobody who needs to stop
 // drives past the spaces.
-export const wants = (c: Car) => c.k === 'drop' || c.k === 'fetch';
+const wants = (c: Car) => c.k === 'drop' || c.k === 'fetch';
 export function stopAhead(c: Car, p: Place) {
   const S = spaces(side(c));
   if (!wants(c) || p.ln === 2 || p.g > stopG(spaceX(S, 0)) + 1e-3) return Infinity;
@@ -57,7 +57,7 @@ export function assignStops(cars: Car[], P: (Place | null)[]) {
 // A car off the spur joins the patch's side when there's a gap: nobody at the join, and nobody coming round the bend
 // who'd get there before it's in. Once it has asked (waited a while), it goes as soon as everyone coming has stopped
 // for it or gone by.
-export const JOINT = Math.ceil(JOIN.L / BAYV) + 2;
+const JOINT = Math.ceil(JOIN.L / BAYV) + 2;
 export function joinClear(c: Car, cars: Car[], P: (Place | null)[]) {
   const asked = c.t >= ASK;
   for (let j = 0; j < cars.length; j++) {

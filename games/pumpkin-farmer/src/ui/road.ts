@@ -14,15 +14,13 @@ import type { Api } from './types.js';
 
 // The next stop worth naming: the Road's next stop not yet reached (story.nextStop), skipping one whose ROAD entry says it
 // won't come on this farm (no rows, no bugs).
-export function stopAhead(s: State, ctx = makeCtx(s)): DatedStop | null {
+function stopAhead(s: State, ctx = makeCtx(s)): DatedStop | null {
   const d = s.clock.day;
   return road(s, ctx).find((x): x is DatedStop => !x.done && x.day != null && x.day >= d && (ROAD[x.id]?.when?.(s) ?? true)) || null;
 }
-// The stop the chip shows, or null: in the growing months, whenever there is no goal (pure: tests/sim/road.test.js).
-export const chipStop = (s: State, ctx = makeCtx(s)) => (s.clock.phase === 'grow' && !s.story.goal ? stopAhead(s, ctx) : null);
 // The chip's ⏭: the dock's Skip with this stop as its target. A stop that says "Today" (a lesson waiting out the gap after
 // the last one) skips to it too, and no further than tomorrow: a tap that did nothing would read as a broken button.
-export const chipSkip = (stop: { day: number; }, day: number): Action => ({ type: 'clock/skip', to: Math.max(stop.day, day + 1), quiet: true });
+const chipSkip = (stop: { day: number; }, day: number): Action => ({ type: 'clock/skip', to: Math.max(stop.day, day + 1), quiet: true });
 
 // What road() depends on, so the stop is only looked up when one of these changes (not every frame).
 const keyOf = (s: State) => {
