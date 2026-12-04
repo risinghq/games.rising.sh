@@ -191,7 +191,7 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
       mctx.lineWidth = 2.5;
       mctx.stroke();
     }
-    api.minimapOverlay?.(mctx, k); // Uplinks and supply crates (render/objectives.ts)
+    api.minimapOverlay?.(mctx, k); // Uplinks and supply crates (game/render/objectives/)
     // calldown reticles in flight (public: shown through the fog)
     for (const c of api.calldowns?.() ?? []) {
       mctx.strokeStyle = c.enemy ? "#ff3b30" : "#ffd23f";

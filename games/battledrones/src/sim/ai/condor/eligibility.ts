@@ -14,7 +14,7 @@ import { CONDOR_AI } from "./tuning";
  */
 export function dropsCondors(w: World, faction: Faction, s: AiState): boolean {
   if (s.difficulty === "easy" || w.survival || !Number.isFinite(s.strategy.harassGroup)) return false;
-  // island relays: every Condor flies the airlift (ai/airlift.ts), not raids
+  // island relays: every Condor flies the airlift (ai/airlift/), not raids
   if (w.objectives.uplinks.some((l) => l.infantryOnly)) return false;
   const everyone = infantryArmy(w, faction) || rulesOf(w).startUnits.includes("condor");
   if (s.strategy.name !== "rush" && s.strategy.name !== "balanced" && !everyone) return false;

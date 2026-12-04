@@ -14,7 +14,7 @@ import { playMatch } from "../tools/pacing-match";
 
 /**
  * The commander on the island map (Archipelago: every Uplink on an island
- * only robot infantry can take, flown in by Condor). ai/airlift.ts flies the
+ * only robot infantry can take, flown in by Condor). ai/airlift/ flies the
  * squads out and keeps the relays crewed; the rest of the commander never
  * sends a unit where it can't go.
  */

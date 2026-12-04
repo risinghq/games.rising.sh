@@ -59,7 +59,7 @@ export function assess(w: World, faction: Faction, s: AiState): Situation {
   const mine = [...w.units.values()].filter((u) => u.faction === faction);
   const myBuildings = [...w.buildings.values()].filter((b) => b.faction === faction);
   const harvesters = mine.filter((u) => u.kind === "harvester");
-  // (island maps: squads holding an island relay, or stranded on one, are the airlift's — ai/airlift.ts —
+  // (island maps: squads holding an island relay, or stranded on one, are the airlift's — ai/airlift/ —
   // never counted toward a wave they can't walk to)
   const army = mine.filter((u) => COMBAT_KINDS.includes(u.kind) && !offHomeLand(w, faction, u));
   const airlifts = airliftActive(w, faction, s);

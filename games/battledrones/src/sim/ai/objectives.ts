@@ -67,7 +67,7 @@ const unfinished = (l: Uplink, f: Faction) => {
  * Units the objectives have a claim on this pass: garrisons on post,
  * squads standing in an Uplink they're still capturing (or contesting), and
  * runners waiting at a crate that hasn't landed. Other tactics leave them be.
- * (Island relays only infantry can take are the airlift's, ai/airlift.ts:
+ * (Island relays only infantry can take are the airlift's, ai/airlift/:
  * its garrisons are held there.)
  */
 export function objectiveHolds(w: World, faction: Faction, s: AiState): number[] {
@@ -148,7 +148,7 @@ export function planObjectives(w: World, faction: Faction, s: AiState, ctx: Obje
   const take = (u: Unit) => ctx.used.add(u.id);
 
   // --- garrisons: one cheap unit parked on every Uplink we hold -----------
-  // (island relays: the airlift's squads hold those, ai/airlift.ts)
+  // (island relays: the airlift's squads hold those, ai/airlift/)
   for (const l of o.uplinks) {
     if (l.owner !== faction || l.infantryOnly) continue;
     const posted = m.garrison.get(l.id);
@@ -193,7 +193,7 @@ export function planObjectives(w: World, faction: Faction, s: AiState, ctx: Obje
   const far = (l: Uplink) => dist(l.x, l.y, ctx.enemyHqPos.x, ctx.enemyHqPos.y);
   const ownFlank = [...o.uplinks].sort((a, b) => near(a) - far(a) - (near(b) - far(b)))[0];
   const targets = o.uplinks
-    // (island relays only a Condor's squads reach: the airlift's business, ai/airlift.ts)
+    // (island relays only a Condor's squads reach: the airlift's business, ai/airlift/)
     .filter((l) => !l.infantryOnly && (l.owner !== faction || (l.pushing !== null && l.pushing !== faction)))
     // Boom only holds its own flank (the relay nearest its base); everyone else contests everything
     .filter((l) => s.strategy.name !== "boom" || l === ownFlank)

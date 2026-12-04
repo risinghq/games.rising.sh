@@ -46,7 +46,7 @@ export function planTactics(w: World, faction: Faction, s: AiState, sit: Situati
 
   // Condor drops on the enemy's harvesters (ai/condor.ts)
   // (two cheap squads picked before the guard takes its share: the drop is a deliberate commitment)
-  // (island relays: every Condor flies the airlift instead, ai/airlift.ts)
+  // (island relays: every Condor flies the airlift instead, ai/airlift/)
   // (never a Condor on, or held for, a Goliath's lift: ai/goliath.ts)
   const skip = liftCondors(w, faction, s);
   if (airlifts) cmds.push(...planAirlift(w, faction, s, { mine, army, used, hqC, seen, threatened, skip }));
