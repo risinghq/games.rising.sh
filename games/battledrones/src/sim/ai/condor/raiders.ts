@@ -4,7 +4,7 @@ import type { Command, Faction, World } from "../../types";
 import { dist } from "../../world";
 import { seenEnemies } from "../intel";
 import type { CondorContext } from "./context";
-import type { Memo } from "./memo";
+import type { CondorMemo } from "./memo";
 import { CONDOR_AI } from "./tuning";
 
 /**
@@ -14,7 +14,7 @@ import { CONDOR_AI } from "./tuning";
  * it, so they fight whatever turns up). They rejoin the army when the raid
  * time is up.
  */
-export function planRaiders(w: World, faction: Faction, m: Memo, ctx: CondorContext, cmds: Command[]): void {
+export function planRaiders(w: World, faction: Faction, m: CondorMemo, ctx: CondorContext, cmds: Command[]): void {
   if (m.raiders.length === 0) return;
   m.raiders = m.raiders.filter((id) => w.units.has(id));
   if (w.tick >= m.raidUntil) {

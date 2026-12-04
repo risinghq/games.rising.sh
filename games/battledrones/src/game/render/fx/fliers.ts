@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { ModelBuilder } from "../../three/builder";
 import { glowMat, modelMat } from "../../three/materials";
 import type { P3, View } from "../../three/view";
-import { EXHAUST, TRAIL } from "./emitters";
+import { EXHAUST_PUFF, TRAIL } from "./emitters";
 import { trailStep } from "./trail";
 
 /** A purely visual projectile (tracer, rocket, missile) flying for `dur` ms. */
@@ -121,7 +121,7 @@ export class Fliers {
           const s = moved > 0 ? 1 - f.acc / moved : 1;
           pt.emit(TRAIL, ox + (pos.x - ox) * s, oz + (pos.z - oz) * s, oy + (pos.y - oy) * s, 1);
         }
-        pt.emit(EXHAUST, x, y, h, 1);
+        pt.emit(EXHAUST_PUFF, x, y, h, 1);
       }
       f.obj.position.copy(pos);
       if (k >= 1) {

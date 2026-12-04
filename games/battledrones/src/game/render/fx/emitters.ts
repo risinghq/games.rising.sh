@@ -55,7 +55,7 @@ export const TRAIL: EmitCfg = {
   alpha: [0.5, 0], tints: [0xdedad3], end: 0xb4b0aa, wind: WIND, fadeIn: 0.08, easeOut: true
 };
 /** The rocket motor's flame at the tail (a fresh one every frame reads as a steady burn). */
-export const EXHAUST: EmitCfg = {
+export const EXHAUST_PUFF: EmitCfg = {
   tex: TEX.fire, additive: true, life: [50, 90], size: [0.13, 0.17], grow: [0.5, 0.7], alpha: [0.9, 0], tints: [0xffd27a, 0xffb347], end: 0xff6a1e
 };
 /** Spray thrown up where a blast or a falling hull hits the water. */
@@ -99,7 +99,7 @@ export function tintedSparks(tints: number[]): EmitCfg {
 }
 
 /** The emitters whose look depends on the map's biome. */
-export interface BiomeLook {
+export interface BiomeEmitters {
   /** A puff of dust off the ground. */
   dust: EmitCfg;
   /** Dirt thrown out along the ground by a blast. */
@@ -112,7 +112,7 @@ export interface BiomeLook {
   lava: boolean;
 }
 
-export function biomeLook(biome: Biome): BiomeLook {
+export function biomeEmitters(biome: Biome): BiomeEmitters {
   const tint = DUST_TINT[biome];
   const ash = biome === "volcanic";
   return {

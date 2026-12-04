@@ -1,14 +1,14 @@
 import type { Biome } from "../../../sim/types";
 import { WATER_LEVEL } from "../../three/terrain";
 import type { View } from "../../three/view";
-import { biomeLook, LAVA_GOUT, SPLASH, SPRAY, tintedSparks, type BiomeLook } from "./emitters";
+import { biomeEmitters, LAVA_GOUT, SPLASH, SPRAY, tintedSparks, type BiomeEmitters } from "./emitters";
 
 /** What a blast or a landing does to the ground at a point: dust and dirt, spray off water, a gout off lava. */
 export class Ground {
-  private readonly look: BiomeLook;
+  private readonly look: BiomeEmitters;
 
   constructor(private readonly v: View, biome: Biome) {
-    this.look = biomeLook(biome);
+    this.look = biomeEmitters(biome);
   }
 
   /**

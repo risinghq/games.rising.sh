@@ -5,7 +5,7 @@ import { dist } from "../../world";
 import { airspace } from "./airspace";
 import { guarded } from "./drop-plan";
 import { CAPACITY, aboard, cargo, fly, goHome, hurt, turnBack, unloadHome, wayIn, type Flight } from "./flight";
-import { known, noteThreats, setPhase } from "./memo";
+import { known, noteDropThreats, setDropPhase } from "./memo";
 import { planRaiders } from "./raiders";
 import { recruits } from "./recruits";
 import { CONDOR_AI } from "./tuning";
@@ -14,7 +14,7 @@ import { CONDOR_AI } from "./tuning";
 export function phaseReady(f: Flight): void {
   const { w, m, ctx, condor, cmds } = f;
   if (isLoaded(condor)) {
-    setPhase(m, "loaded", w.tick);
+    setDropPhase(m,"loaded", w.tick);
     return;
   }
   goHome(f);
@@ -30,7 +30,7 @@ export function phaseReady(f: Flight): void {
   m.squads = picks.map((u) => u.id);
   for (const id of m.squads) ctx.used.add(id);
   cmds.push({ type: "board", faction: f.faction, unitIds: m.squads, carrierId: condor.id });
-  setPhase(m, "boarding", w.tick);
+  setDropPhase(m,"boarding", w.tick);
 }
 
 /** Squads walk up the ramp; fly with a full hold, or whoever is aboard once the wait runs out. */
@@ -60,15 +60,15 @@ export function phaseBoarding(f: Flight): void {
     // the base needs everyone: off the ramp
     stopWalkers();
     if (inHold.length > 0) unloadHome(f);
-    else setPhase(m, "ready", w.tick);
+    else setDropPhase(m,"ready", w.tick);
     m.lastDrop = w.tick;
   } else if (inHold.length >= CAPACITY || (inHold.length > 0 && late)) {
     stopWalkers();
-    setPhase(m, "loaded", w.tick);
+    setDropPhase(m,"loaded", w.tick);
   } else if (inHold.length === 0 && (walking.length === 0 || late)) {
     stopWalkers();
     m.lastDrop = w.tick; // try again later
-    setPhase(m, "ready", w.tick);
+    setDropPhase(m,"ready", w.tick);
   }
 }
 
@@ -76,7 +76,7 @@ export function phaseBoarding(f: Flight): void {
 export function phaseLoaded(f: Flight): void {
   const { w, m, ctx, condor } = f;
   if (!isLoaded(condor)) {
-    setPhase(m, "ready", w.tick);
+    setDropPhase(m,"ready", w.tick);
     return;
   }
   if (condor.order.type !== "idle") return;
@@ -96,7 +96,7 @@ export function phaseLoaded(f: Flight): void {
 export function phaseTransit(f: Flight): void {
   const { w, m, condor } = f;
   if (!isLoaded(condor)) {
-    setPhase(m, "return", w.tick);
+    setDropPhase(m,"return", w.tick);
     return;
   }
   if (hurt(f)) {
@@ -127,9 +127,9 @@ export function phaseDrop(f: Flight): void {
       planRaiders(w, faction, m, ctx, cmds);
     }
     cmds.push({ type: "move", faction, unitIds: [condor.id], x: home.x, y: home.y });
-    setPhase(m, "return", w.tick);
+    setDropPhase(m,"return", w.tick);
   } else if (condor.order.type !== "unload") {
-    setPhase(m, "loaded", w.tick); // knocked off course (a dodge): plan again
+    setDropPhase(m,"loaded", w.tick); // knocked off course (a dodge): plan again
   } else if (condor.order.hover < 0 && hurt(f)) {
     turnBack(f); // taking fire on the way in
   } else if (condor.order.hover < 0 && m.drop) {
@@ -140,7 +140,7 @@ export function phaseDrop(f: Flight): void {
     const enemies = known(w, faction, m);
     const lz = m.drop;
     if ((!m.goal && guarded(enemies, cargo(f), lz)) || airspace(w, faction, enemies).covered(lz.x, lz.y)) {
-      noteThreats(w, faction, m, condor);
+      noteDropThreats(w, faction, m, condor);
       const plan = wayIn(f, cargo(f));
       if (plan) fly(f, plan);
       else turnBack(f);
@@ -153,6 +153,6 @@ export function phaseReturn(f: Flight): void {
   const { w, m, condor, home } = f;
   if (condor.order.type === "unload") return; // setting squads down at home
   if (condor.order.type === "idle" && dist(condor.x, condor.y, home.x, home.y) <= 2.5)
-    setPhase(m, isLoaded(condor) ? "loaded" : "ready", w.tick);
+    setDropPhase(m,isLoaded(condor) ? "loaded" : "ready", w.tick);
   else goHome(f);
 }

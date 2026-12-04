@@ -8,7 +8,7 @@ import type { AiState } from "../commander";
 import { AA_COVER, aaSources, aaStrengthAt, type Sighting } from "../intel";
 import type { AirliftContext } from "./context";
 import { footRegion, type Island } from "./islands";
-import type { Memo } from "./memo";
+import type { AirliftMemo } from "./memo";
 import { AIRLIFT } from "./tuning";
 
 /**
@@ -23,7 +23,7 @@ export function strikes(
   w: World,
   faction: Faction,
   s: AiState,
-  m: Memo,
+  m: AirliftMemo,
   ctx: AirliftContext,
   islands: readonly Island[],
   enemies: readonly Sighting[]

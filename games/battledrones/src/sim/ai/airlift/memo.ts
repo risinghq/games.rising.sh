@@ -1,11 +1,11 @@
 import type { AiState } from "../commander";
 import type { Sighting } from "../intel";
 
-export type Phase = "home" | "boarding" | "outbound" | "return";
+export type LiftPhase = "home" | "boarding" | "outbound" | "return";
 export type Point = { x: number; y: number };
 
 export interface Lift {
-  phase: Phase;
+  phase: LiftPhase;
   /** The relay it's flying for (Uplink id). */
   target: number | null;
   /** Squads boarding or aboard. */
@@ -22,7 +22,7 @@ export interface Lift {
 }
 
 /** What the airlift remembers between passes, per commander. */
-export interface Memo {
+export interface AirliftMemo {
   lifts: Map<number, Lift>;
   /** Relay id → the enemy infantry value we last saw on its island, and when. */
   intel: Map<number, { value: number; tick: number }>;
@@ -37,12 +37,12 @@ export interface Memo {
   strikes: Map<number, number>;
 }
 
-const memos = new WeakMap<AiState, Memo>();
+const memos = new WeakMap<AiState, AirliftMemo>();
 
 /** The commander's memo, if the airlift has run for it. */
-export const peekMemo = (s: AiState): Memo | undefined => memos.get(s);
+export const peekMemo = (s: AiState): AirliftMemo | undefined => memos.get(s);
 
-export function memoOf(s: AiState): Memo {
+export function memoOf(s: AiState): AirliftMemo {
   let m = memos.get(s);
   if (!m) {
     m = { lifts: new Map(), intel: new Map(), threats: [], lastLaunch: -1e9, wantSquads: 0, openTargets: 0, strikes: new Map() };

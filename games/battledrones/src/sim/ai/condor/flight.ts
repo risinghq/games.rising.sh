@@ -4,7 +4,7 @@ import { dist } from "../../world";
 import type { AiState } from "../commander";
 import type { CondorContext } from "./context";
 import { frontDrop, planDrop, type DropPlan } from "./drop-plan";
-import { known, noteThreats, setPhase, type Memo } from "./memo";
+import { known, noteDropThreats, setDropPhase, type CondorMemo } from "./memo";
 import { CONDOR_AI } from "./tuning";
 
 /** Seats in a Condor. */
@@ -16,7 +16,7 @@ export interface Flight {
   faction: Faction;
   s: AiState;
   ctx: CondorContext;
-  m: Memo;
+  m: CondorMemo;
   condor: Unit;
   /** Where the Condor waits: just behind the HQ, over ground squads can walk up to. */
   home: { x: number; y: number };
@@ -36,7 +36,7 @@ export function cargo(f: Flight): number {
 export function unloadHome(f: Flight): void {
   f.cmds.push({ type: "unload", faction: f.faction, unitIds: [f.condor.id] });
   f.m.lastDrop = f.w.tick;
-  setPhase(f.m, "return", f.w.tick);
+  setDropPhase(f.m, "return", f.w.tick);
 }
 
 export function goHome(f: Flight): void {
@@ -54,10 +54,10 @@ export function fly(f: Flight, plan: DropPlan): void {
   m.goal = plan.goal;
   if (plan.waypoint) {
     f.cmds.push({ type: "move", faction: f.faction, unitIds: [f.condor.id], x: plan.waypoint.x, y: plan.waypoint.y });
-    setPhase(m, "transit", f.w.tick);
+    setDropPhase(m, "transit", f.w.tick);
   } else {
     f.cmds.push({ type: "unload", faction: f.faction, unitIds: [f.condor.id], x: plan.drop.x, y: plan.drop.y });
-    setPhase(m, "drop", f.w.tick);
+    setDropPhase(m, "drop", f.w.tick);
   }
 }
 
@@ -80,9 +80,9 @@ export function hurt(f: Flight): boolean {
  * (and the next boarding waits CONDOR_AI.every), remembering what it ran into.
  */
 export function turnBack(f: Flight): void {
-  noteThreats(f.w, f.faction, f.m, f.condor);
+  noteDropThreats(f.w, f.faction, f.m, f.condor);
   f.cmds.push({ type: "move", faction: f.faction, unitIds: [f.condor.id], x: f.home.x, y: f.home.y });
   f.m.lastDrop = f.w.tick;
   f.m.turnedBack = true;
-  setPhase(f.m, "return", f.w.tick);
+  setDropPhase(f.m, "return", f.w.tick);
 }

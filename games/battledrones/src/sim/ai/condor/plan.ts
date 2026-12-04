@@ -5,7 +5,7 @@ import type { AiState } from "../commander";
 import type { CondorContext } from "./context";
 import { dropsCondors } from "./eligibility";
 import type { Flight } from "./flight";
-import { memo, noteLoss, setPhase, type Memo } from "./memo";
+import { condorMemo, noteLoss, setDropPhase, type CondorMemo } from "./memo";
 import { phaseBoarding, phaseDrop, phaseLoaded, phaseReady, phaseReturn, phaseTransit } from "./phases";
 import { planRaiders } from "./raiders";
 
@@ -25,7 +25,7 @@ function homePoint(w: World, faction: Faction, hqC: { x: number; y: number }): {
  * that is not on a Goliath's lift (an order to it would redirect or set down the
  * Goliath). Null when there is none.
  */
-function trackedCondor(w: World, faction: Faction, m: Memo, ctx: CondorContext): Unit | null {
+function trackedCondor(w: World, faction: Faction, m: CondorMemo, ctx: CondorContext): Unit | null {
   const lifting = (u: Unit) => u.order.type === "lift" || !!ctx.skip?.has(u.id);
   const current = m.condorId !== null ? w.units.get(m.condorId) : undefined;
   if (current && !lifting(current)) return current;
@@ -35,12 +35,12 @@ function trackedCondor(w: World, faction: Faction, m: Memo, ctx: CondorContext):
     m.condorId = u.id;
     if (u.id > m.lastAdopted) m.built++; // (one back from a Goliath's lift isn't a new one)
     m.lastAdopted = Math.max(m.lastAdopted, u.id);
-    setPhase(m, "ready", w.tick);
+    setDropPhase(m, "ready", w.tick);
     m.squads = [];
     m.turnedBack = false;
     return u;
   }
-  setPhase(m, "ready", w.tick);
+  setDropPhase(m, "ready", w.tick);
   m.squads = [];
   return null;
 }
@@ -49,7 +49,7 @@ function trackedCondor(w: World, faction: Faction, m: Memo, ctx: CondorContext):
 export function planCondor(w: World, faction: Faction, s: AiState, ctx: CondorContext): Command[] {
   const cmds: Command[] = [];
   if (!dropsCondors(w, faction, s)) return cmds;
-  const m = memo(s);
+  const m = condorMemo(s);
   planRaiders(w, faction, m, ctx, cmds);
   noteLoss(w, m);
   const condor = trackedCondor(w, faction, m, ctx);

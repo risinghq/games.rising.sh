@@ -8,7 +8,8 @@ import type { AiState } from '../commander';
 import { inMap } from '../condor';
 import { fieldLeft } from './fields';
 import { liftStep } from './lift';
-import { hpShare, value, walkable } from './measures';
+import { value } from '../commander/common';
+import { hpShare, walkable } from './measures';
 import { type Memo, type P, type Phase, type Plan } from './memory';
 import { ownBuildingsNear } from './outposts';
 import { avoidSite, setPhase } from './phase';
@@ -41,7 +42,7 @@ const PHASE_STEPS: Record<Phase, (t: Turn) => void> = {
   lift: () => {}
 };
 
-export function step(w: World, faction: Faction, s: AiState, g: Unit, plan: Plan, ctx: GoliathContext, m: Memo, cmds: Command[]): void {
+export function goliathStep(w: World, faction: Faction, s: AiState, g: Unit, plan: Plan, ctx: GoliathContext, m: Memo, cmds: Command[]): void {
   const gs = g.goliath!;
   const hp = hpShare(g);
   const move = (p: P) => {

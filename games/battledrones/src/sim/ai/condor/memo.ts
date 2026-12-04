@@ -5,10 +5,10 @@ import type { AiState } from "../commander";
 import { aaWeight, seenEnemies, type Sighting } from "../intel";
 import { CONDOR_AI } from "./tuning";
 
-export type Phase = "ready" | "boarding" | "loaded" | "transit" | "drop" | "return";
+export type DropPhase = "ready" | "boarding" | "loaded" | "transit" | "drop" | "return";
 
-export interface Memo {
-  phase: Phase;
+export interface CondorMemo {
+  phase: DropPhase;
   condorId: number | null;
   /** Squads boarding or aboard. */
   squads: number[];
@@ -35,8 +35,8 @@ export interface Memo {
   threats: (Sighting & { until: number })[];
 }
 
-const memos = new WeakMap<AiState, Memo>();
-export function memo(s: AiState): Memo {
+const memos = new WeakMap<AiState, CondorMemo>();
+export function condorMemo(s: AiState): CondorMemo {
   let m = memos.get(s);
   if (!m) {
     m = {
@@ -50,7 +50,7 @@ export function memo(s: AiState): Memo {
 }
 
 /** Our Condor gone since we last looked (shot down: its squads bailed out, or went down with it)? Start the rebuild clock. */
-export function noteLoss(w: World, m: Memo): void {
+export function noteLoss(w: World, m: CondorMemo): void {
   if (m.condorId !== null && !w.units.has(m.condorId)) {
     m.lostTick = w.tick;
     m.condorId = null;
@@ -72,16 +72,16 @@ export function dropCondorId(s: AiState): number | null {
   return memos.get(s)?.condorId ?? null;
 }
 
-export function setPhase(m: Memo, p: Phase, tick: number): void {
+export function setDropPhase(m: CondorMemo, p: DropPhase, tick: number): void {
   if (m.phase !== p) m.since = tick;
   m.phase = p;
 }
 
 /**
  * The enemies the drop plan reckons with: those in sight, and those a
- * called-off drop ran into lately (where they were seen; Memo.threats).
+ * called-off drop ran into lately (where they were seen; CondorMemo.threats).
  */
-export function known(w: World, faction: Faction, m: Memo): Sighting[] {
+export function known(w: World, faction: Faction, m: CondorMemo): Sighting[] {
   const seen: Sighting[] = seenEnemies(w, faction);
   m.threats = m.threats.filter((t) => t.until > w.tick);
   const ids = new Set(seen.map((u) => u.id));
@@ -93,7 +93,7 @@ export function known(w: World, faction: Faction, m: Memo): Sighting[] {
  * CONDOR_AI.recallRadius of the Condor or its landing zone, where they are
  * now, for CONDOR_AI.recall s, so the next drop doesn't fly back into them.
  */
-export function noteThreats(w: World, faction: Faction, m: Memo, c: Unit): void {
+export function noteDropThreats(w: World, faction: Faction, m: CondorMemo, c: Unit): void {
   const until = w.tick + CONDOR_AI.recall * TICK_RATE;
   const r = CONDOR_AI.recallRadius;
   for (const e of seenEnemies(w, faction)) {

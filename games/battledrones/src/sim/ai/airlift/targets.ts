@@ -9,7 +9,7 @@ import { airspace, route } from "../condor";
 import type { Sighting } from "../intel";
 import type { AirliftContext } from "./context";
 import { footRegion, valueOf, type Island } from "./islands";
-import type { Memo, Point } from "./memo";
+import type { AirliftMemo, Point } from "./memo";
 import { landingSpot } from "./spots";
 import { AIRLIFT } from "./tuning";
 
@@ -44,7 +44,7 @@ export function createTargets(
   w: World,
   faction: Faction,
   s: AiState,
-  m: Memo,
+  m: AirliftMemo,
   ctx: AirliftContext,
   islands: readonly Island[],
   enemies: readonly Sighting[]

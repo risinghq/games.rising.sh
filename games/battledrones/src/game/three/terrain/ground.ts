@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { Terrain, type World } from "../../../sim/types";
 import { fogged } from "../materials";
-import { patchGround, type GroundUniforms } from "./glsl";
+import { patchGround, type EdgeUniforms, type GroundUniforms } from "./glsl";
 import type { Heightfield } from "./heights";
 import { mirror } from "./heights";
-import { FALLBACK, NEAR, NEAR_LINES, RES, SKIRT, type BiomeLook, type EdgeUniforms, type TerrainArt } from "./look";
+import { FALLBACK, NEAR, NEAR_LINES, RES, SKIRT, type BiomeLook, type TerrainArt } from "./look";
 import { hash } from "./props";
 import { wallInputs, type Stone } from "./stone";
 import type { PaintedColors } from "./tex";

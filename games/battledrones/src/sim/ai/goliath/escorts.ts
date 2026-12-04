@@ -6,7 +6,7 @@ import { canGetWithin, dist, moveClassOf, passable, sideFrame } from '../../worl
 import type { AiState } from '../commander';
 import { AA_COVER, aaWeight } from '../intel';
 import { cos, sin } from '../../fmath';
-import { value } from './measures';
+import { value } from '../commander/common';
 import { type Plan } from './memory';
 import { type GoliathContext } from './sites';
 import { GOLIATH_AI } from './tuning';

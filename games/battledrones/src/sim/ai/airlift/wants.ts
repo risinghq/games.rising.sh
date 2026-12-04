@@ -3,7 +3,7 @@ import type { Unit } from "../../types";
 import type { AiState } from "../commander";
 import type { AirliftContext } from "./context";
 import type { Island } from "./islands";
-import type { Memo } from "./memo";
+import type { AirliftMemo } from "./memo";
 import type { Recruits } from "./recruits";
 import { CONDOR_SEATS, SQUAD_VALUE, type Targets } from "./targets";
 import { AIRLIFT } from "./tuning";
@@ -15,7 +15,7 @@ import { AIRLIFT } from "./tuning";
  */
 export function recordWants(
   s: AiState,
-  m: Memo,
+  m: AirliftMemo,
   ctx: AirliftContext,
   islands: readonly Island[],
   targets: Targets,

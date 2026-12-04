@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Terrain, type Biome } from "../../../sim/types";
+import type { EdgeUniforms } from "./glsl";
 import { terrainNoise } from "./tex";
 
 
@@ -130,7 +131,7 @@ export interface TerrainArt {
 
 
 /** Uniforms shared by the ground and liquid shaders: noise, and the sky colour the skirt fades into. */
-export function edgeUniforms() {
+export function edgeUniforms(): EdgeUniforms {
   return {
     uTNoise: { value: terrainNoise() as THREE.Texture | null },
     uFarColor: { value: new THREE.Color(0x070a10) },
@@ -138,4 +139,3 @@ export function edgeUniforms() {
     uNear: { value: NEAR }
   };
 }
-export type EdgeUniforms = ReturnType<typeof edgeUniforms>;
