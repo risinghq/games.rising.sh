@@ -10,6 +10,12 @@ const tmp = new THREE.Vector3();
 /** An enemy Condor's bay, as we're shown it. */
 const NO_RIDERS: readonly Unit[] = [];
 
+/**
+ * A Condor hovering to drop or pick up sits this high over the ground (it
+ * flies at AIR_H): its belly clears the robots standing under it.
+ */
+export const CONDOR_LOW = 0.78;
+
 /** What is going on around the Condors this sync: squads boarding, dropped or climbing in. */
 export interface CondorTraffic {
   /** Condors with a squad coming aboard close by. */
