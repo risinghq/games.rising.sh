@@ -152,39 +152,25 @@
  * 1,260 ms.
  */
 import type { BandPlan, BandRole, LinkPacket } from "../../link/transport";
-import { MAPS, mapBansMutator } from "../../sim/maps";
 import { OPENER_IDS, allowedOpener, type OpenerId } from "../../sim/openers";
-import { MUTATOR_IDS, isMutatorId } from "../../sim/rules";
-import type { MatchSetup } from "../../sim/setup";
 import type { Faction } from "../../sim/types";
 import { CodecError } from "../codec";
-import { LOBBY_PROTO, SIDES, TYPE_LOBBY, checkField, mapCode, readLobbyFrame, readLobbyHeader, writeLobbyFrame, type DuelConfig, type LobbyFrame, type LobbyHeader } from "./frame";
+import { Deal, hostOffer, otherSide as other, type Agreed } from "./deal";
+import { LOBBY_PROTO, TYPE_LOBBY, checkField, readLobbyFrame, readLobbyHeader, writeLobbyFrame, type DuelConfig, type LobbyFrame, type LobbyHeader } from "./frame";
 import { LinkQuality } from "./link-quality";
 import { LinkTiming } from "./link-timing";
+import { MismatchWatch } from "./mismatch-watch";
 import { OpenerCache } from "./openers-offered";
 import { PeerSeat } from "./peer-seat";
-import { FAILED_MESSAGE, NOTHING_HEARD_MESSAGE, NOTHING_HEARD_MS, PICK_TIMEOUT_MS, RTT_MIN, VERSION_MESSAGE, confHash, delayFor, matchSeed, packetMs } from "./rules";
-import type { HostOffer, PairingError, PairingOptions, PairingPhase, PairingResult, PairingState } from "./types";
-
-/** Offers the host remembers for the freeze. */
-const OFFERS_KEPT = 8;
-/** A version mismatch takes this many frames of another version within MISMATCH_WINDOW_MS (and no peer there): one stray frame isn't a verdict. */
-const MISMATCH_FRAMES = 3;
-const MISMATCH_WINDOW_MS = 5000;
-
-const other = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
-
-interface Agreed {
-  config: DuelConfig;
-  hash: number;
-}
+import { FAILED_MESSAGE, NOTHING_HEARD_MESSAGE, NOTHING_HEARD_MS, PICK_TIMEOUT_MS, VERSION_MESSAGE } from "./rules";
+import { startResult } from "./start";
+import type { PairingError, PairingOptions, PairingPhase, PairingResult, PairingState } from "./types";
 
 export class Pairing {
   readonly role: BandRole;
   readonly build: number;
   readonly proto: number;
   private plan: BandPlan;
-  private readonly host: Required<HostOffer> | null;
   private readonly now: () => number;
   private readonly random: () => number;
 
@@ -195,8 +181,8 @@ export class Pairing {
   private lastHeardAt = -Infinity;
   private peerHead: LobbyHeader | null = null;
   private versionError: PairingError | null = null;
-  /** Arrival times of recent frames of another version (none while a peer is there). */
-  private readonly mismatches: number[] = [];
+  /** Frames of another version (none count while a peer is there). */
+  private readonly mismatches = new MismatchWatch();
   private failed = false;
   /** While failed: the nonce of the phone this one gave up on (its frames' `heard`; 0: none). */
   private gaveUpOn = 0;
@@ -213,13 +199,7 @@ export class Pairing {
   private readonly seat = new PeerSeat();
   private readonly openers = new OpenerCache();
   private restarts = 0;
-  /** Host: the config of the newest frame, recent distinct offers, and the frozen one. */
-  private offer: Agreed | null = null;
-  private offers: Agreed[] = [];
-  private frozen: Agreed | null = null;
-  /** Guest: the host's config from its newest frame, with the host's hash; locked at GO. */
-  private held: Agreed | null = null;
-  private locked: Agreed | null = null;
+  private readonly deal: Deal;
   private agreedAt: number | null = null;
   private myPick: OpenerId | null = null;
   private picked = false;
@@ -243,7 +223,7 @@ export class Pairing {
     this.plan = o.plan ?? "high";
     this.now = o.now;
     this.random = o.random;
-    this.host = o.role === "host" ? hostOffer(o.host) : null;
+    this.deal = new Deal(o.role, o.role === "host" ? hostOffer(o.host) : null, { plan: () => this.plan, nonces: () => this.nonces() });
     this.nonce = this.draw();
     this.startAt = o.now();
   }
@@ -270,8 +250,8 @@ export class Pairing {
     const active = !this.failed;
     let config: DuelConfig | null = null;
     if (this.role === "host" && active) {
-      if (!this.frozen) this.offerNow();
-      config = (this.frozen ?? this.offer)?.config ?? null;
+      if (!this.deal.isFrozen) this.deal.offerNow(this.timing, this.quality, this.seat.paired);
+      config = this.deal.offered?.config ?? null;
     }
     const f: LobbyFrame = {
       role: this.role,
@@ -283,7 +263,7 @@ export class Pairing {
       rxq: this.rxq,
       ...stamp,
       config,
-      confHash: active ? this.ownHash() : 0,
+      confHash: active ? this.deal.ownHash() : 0,
       pick: this.picked ? this.myPick : null,
       picked: this.picked,
       go: this.go,
@@ -370,7 +350,7 @@ export class Pairing {
     this.failed = false;
     this.gaveUpOn = 0;
     this.versionError = null;
-    this.mismatches.length = 0;
+    this.mismatches.clear();
     this.done = null;
     this.nonce = this.draw();
     this.startAt = this.now();
@@ -424,16 +404,13 @@ export class Pairing {
 
   /**
    * A phone of another version nearby, or a tape of one, can't end a pairing:
-   * while the peer is there it is ignored, and before that it takes
-   * MISMATCH_FRAMES of its frames within MISMATCH_WINDOW_MS.
+   * while the peer is there it is ignored, and before that it takes several
+   * of its frames (MismatchWatch).
    */
   private otherVersionHeard(head: LobbyHeader, at: number): void {
     if (this.seat.isLive(at)) return;
     this.peerHead = head;
-    const ts = this.mismatches;
-    if (ts[ts.length - 1] !== at) ts.push(at);
-    while (at - ts[0]! > MISMATCH_WINDOW_MS) ts.shift();
-    if (ts.length >= MISMATCH_FRAMES) this.mismatch(head);
+    if (this.mismatches.hear(at)) this.mismatch(head);
   }
 
   /**
@@ -467,10 +444,7 @@ export class Pairing {
     const me = f.heard === this.nonce;
     if (me) this.seat.hearsMe = true;
     // (before the hash is compared below: from here the host's own hash is the frozen one)
-    if (this.role === "host" && !this.frozen && me && f.confHash !== 0) {
-      const o = this.offers.find((x) => x.hash === f.confHash);
-      if (o) this.frozen = o;
-    }
+    if (me) this.deal.freezeOn(f.confHash);
     if (this.timing.hearPing(f.ping, at)) {
       this.peerRxq = f.rxq;
       if (me) {
@@ -478,11 +452,11 @@ export class Pairing {
         this.timing.roundTrip(f.echo, f.hold, at);
         this.seat.live(at);
       }
-      if (this.role === "guest" && f.config && !this.locked) this.held = { config: f.config, hash: f.confHash };
+      if (f.config) this.deal.hold(f.config, f.confHash);
       // where the peer stands now: a peer that started over under the same nonce says so here, and its next pick
       // replaces the one it made before (only its GO, or this phone's own, commits a pick for the match)
       this.peerPick = me && f.picked ? { pick: f.pick } : null;
-      this.peerReady = me && f.picked && f.confHash !== 0 && f.confHash === this.ownHash() ? f.confHash : null;
+      this.peerReady = me && f.picked && f.confHash !== 0 && f.confHash === this.deal.ownHash() ? f.confHash : null;
     }
     if (f.go && !this.peerGo) {
       // (it names this phone: other GOs lost theirs above)
@@ -542,11 +516,7 @@ export class Pairing {
   private restart(count: boolean): void {
     if (count && this.seat.paired) this.restarts++;
     this.seat.clear();
-    this.offer = null;
-    this.offers = [];
-    this.frozen = null;
-    this.held = null;
-    this.locked = null;
+    this.deal.clear();
     this.agreedAt = null;
     this.myPick = null;
     this.picked = false;
@@ -569,44 +539,8 @@ export class Pairing {
     return this.role === "host" ? [this.nonce, this.seat.nonce] : [this.seat.nonce, this.nonce];
   }
 
-  private hashOf(c: DuelConfig): number {
-    const n = this.nonces();
-    return n ? confHash(c, this.plan, n[0], n[1]) : 0;
-  }
-
-  /** The confHash this phone sends: its frozen or offered config (host), the config it holds from the host (guest); 0: none. */
-  private ownHash(): number {
-    if (this.role === "host") return (this.frozen ?? this.offer)?.hash ?? 0;
-    if (this.locked) return this.locked.hash;
-    return this.held ? this.hashOf(this.held.config) : 0;
-  }
-
-  /** The config both phones hold: the host's once frozen; the guest's once the host's hash is its own. */
   private agreed(): Agreed | null {
-    if (this.role === "host") return this.frozen;
-    if (this.locked) return this.locked;
-    const h = this.held;
-    if (!h) return null;
-    const mine = this.hashOf(h.config);
-    return mine !== 0 && mine === h.hash ? { config: h.config, hash: mine } : null;
-  }
-
-  /** Host: the config to offer now, once the guest hears it and D and fast have their data (nothing before). */
-  private offerNow(): void {
-    const h = this.host!;
-    const rtt = this.timing.rttMedian();
-    // (a receiver's first packets after lock read low: robust waits for them to leave the windows, see ROBUST_WAIT_FRAMES)
-    const mode = this.quality.verdict();
-    if (!this.seat.paired || this.timing.rttCount < RTT_MIN || rtt === null || mode === null) return;
-    const config: DuelConfig = {
-      mapId: h.map, mutators: h.mutators.slice(), delay: delayFor(rtt, packetMs(this.plan, mode)), hostSide: h.hostSide, fast: mode === "fast"
-    };
-    const hash = this.hashOf(config);
-    this.offer = { config, hash };
-    if (!this.offers.some((o) => o.hash === hash)) {
-      this.offers.push(this.offer);
-      if (this.offers.length > OFFERS_KEPT) this.offers.shift();
-    }
+    return this.deal.agreed();
   }
 
   private sideOf(c: DuelConfig): Faction {
@@ -657,33 +591,23 @@ export class Pairing {
     if (theirs === null ? allowed.length > 0 : !allowed.includes(theirs)) return;
     this.go = true;
     this.theirs = theirs;
-    if (this.role === "guest") this.locked = a;
+    this.deal.lock(a);
   }
 
   private maybeStart(): void {
     if (this.done || !this.go || !this.goSent || !(this.peerGo || this.peerStarted)) return;
     const a = this.agreed()!;
     const [hostNonce, guestNonce] = this.nonces()!;
-    const local = this.sideOf(a.config);
-    // (blue's first on both phones, so anything that serializes the setup writes the same bytes)
-    const openers: MatchSetup["openers"] = {};
-    for (const side of SIDES) {
-      const id = side === local ? this.myPick : this.theirs;
-      if (id) openers[side] = id;
-    }
-    const config = { ...a.config, mutators: a.config.mutators.slice() };
-    this.done = {
+    this.done = startResult({
       role: this.role,
-      local,
-      setup: { map: config.mapId, seed: matchSeed(hostNonce, guestNonce), mutators: config.mutators.slice(), openers },
-      delay: config.delay,
-      fast: config.fast,
-      hostNonce,
-      guestNonce,
       plan: this.plan,
-      mapId: config.mapId,
-      config
-    };
+      config: a.config,
+      local: this.sideOf(a.config),
+      mine: this.myPick,
+      theirs: this.theirs,
+      hostNonce,
+      guestNonce
+    });
   }
 
   private phase(): PairingPhase {
@@ -700,14 +624,4 @@ export class Pairing {
     const n = 1 + Math.floor(this.random() * 65535);
     return n >= 1 && n <= 65535 ? n : 1;
   }
-}
-
-/** The host's offer as the config will name it: the map's banned mutators dropped (as activeMutators() does), in the rules' order. */
-function hostOffer(offer: HostOffer | undefined): Required<HostOffer> {
-  if (!offer) throw new RangeError("the host needs a map and mutators to offer");
-  for (const id of offer.mutators) if (!isMutatorId(id)) throw new RangeError(`no mutator ${id}`);
-  mapCode(offer.map); // (throws if no frame can name it)
-  const def = MAPS.find((m) => m.id === offer.map);
-  const mutators = MUTATOR_IDS.filter((id) => offer.mutators.includes(id) && !(def && mapBansMutator(def, id)));
-  return { map: offer.map, mutators, hostSide: offer.hostSide ?? "blue" };
 }
