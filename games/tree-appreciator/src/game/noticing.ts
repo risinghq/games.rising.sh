@@ -17,7 +17,7 @@ import {
   toast,
   toastPlain,
 } from "./hud.js";
-import { nextPair } from "./levels.js";
+import { nextPair } from "./pairing.js";
 import { addMark, drawMiss } from "./marks.js";
 import { quizAnswer } from "./quiz/index.js";
 import { Game, LETTERS, persist, view } from "./state.js";

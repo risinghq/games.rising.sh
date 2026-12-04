@@ -1,15 +1,9 @@
-import * as THREE from "three";
 import { makeLevel } from "../differences/level.js";
 import { Env } from "../environment/index.js";
 import { leafPaletteFor } from "../geometry/leaves.js";
 import { TU } from "../geometry/uniforms.js";
 import { Sound } from "../sound/index.js";
-import type { Tree } from "../types.js";
-import { V3, lin } from "../util.js";
-import { resetView } from "./camera.js";
-import { hideCard } from "./card.js";
 import {
-  hideCoach,
   renderHints,
   renderProgress,
   renderScore,
@@ -17,15 +11,8 @@ import {
   showCoach,
 } from "./hud.js";
 import { clearMarks } from "./marks.js";
-import { startQuiz } from "./quiz/index.js";
-import { Game, QUIZ_EVERY, persist, type Mode } from "./state.js";
-import {
-  gust,
-  installTrees,
-  removeTrees,
-  setGrowTween,
-  setSceneColors,
-} from "./trees.js";
+import { Game, type Mode } from "./state.js";
+import { installTrees, setGrowTween, setSceneColors } from "./trees.js";
 
 /* ---------------- levels ---------------- */
 export interface StartOptions {
@@ -90,61 +77,4 @@ export function beginPlay(): void {
   Game.lastFindT = Game.time;
   Game.lastInput = Game.time;
   if (Game.level?.no === 1 && !Game.save.played) showCoach();
-}
-
-/** A gust strips leaves from `T`, then the trees sink and `cb` runs. */
-export function transitionTo(cb: () => void, fromTree?: Tree): void {
-  Game.mode = "transition";
-  hideCoach();
-  clearMarks();
-  const T = fromTree ?? Game.level?.A;
-  if (T) blowLeaves(T);
-  gust(0.55);
-  Sound.whoosh(1.6, 0.14);
-  resetView();
-  setGrowTween(
-    0,
-    1.15,
-    () => {
-      removeTrees();
-      cb();
-    },
-    (k) => k * k,
-  );
-}
-
-function blowLeaves(T: Tree): void {
-  const live = T.leaves.filter((l) => !l.gone);
-  if (!live.length) return;
-  const pal = leafPaletteFor(T).map((h) => lin(h));
-  const W = TU.uWindDir.value,
-    n = Math.min(110, live.length);
-  const bloom = !!(T.bloom && T.bloom.share > 0.5);
-  for (let i = 0; i < n; i++) {
-    const l = live[Math.floor(Math.random() * live.length)]!;
-    Env.emit(bloom ? "petal" : "leaf", l.p, {
-      count: 1,
-      speed: 1.2,
-      up: 0.4,
-      vel: new V3(W.x * 3.6, 0.7, W.y * 3.6),
-      life: 1.9,
-      size: bloom ? 0.26 : 0.32,
-      grav: -0.5,
-      drag: 0.5,
-      flutter: 3,
-      colors: bloom
-        ? [new THREE.Color(1, 0.86, 0.9), new THREE.Color(1, 1, 1)]
-        : pal,
-    });
-  }
-}
-
-export function nextPair(): void {
-  hideCard();
-  const L = Game.level;
-  if (L && L.no % QUIZ_EVERY === 0 && !Game.save.quizzes[L.no]) {
-    Game.save.quizzes[L.no] = 1;
-    persist();
-    transitionTo(() => startQuiz());
-  } else transitionTo(() => startLevel(Game.save.level));
 }

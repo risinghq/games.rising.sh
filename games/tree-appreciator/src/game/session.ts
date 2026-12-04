@@ -4,7 +4,8 @@ import { hideCard } from "./card.js";
 import { el } from "./dom.js";
 import { closeModals } from "./guide.js";
 import { renderHints, renderScore } from "./hud.js";
-import { beginPlay, startLevel, transitionTo } from "./levels.js";
+import { beginPlay, startLevel } from "./levels.js";
+import { transitionTo } from "./transition.js";
 import { Game, newSave, persist, view } from "./state.js";
 import { setGrowTween } from "./trees.js";
 
