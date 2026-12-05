@@ -4,7 +4,7 @@ import { isInfantry } from "../../sim/infantry";
 import { incomeOf } from "../../sim/rules";
 import type { Faction, FxEvent, UnitKind, World, Wreck } from "../../sim/types";
 import { announce } from "../announce";
-import { sfx } from "../audio";
+import { sfx } from "../../core/audio";
 import { discMat, setVariant } from "../three/materials";
 import { instance, pileDef, unitDef, unitScale, type ModelInstance } from "../three/models";
 import { TEX, type EmitCfg } from "../three/particles";

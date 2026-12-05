@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sfx } from "../src/game/audio";
+import { sfx } from "../src/core/audio";
 import { MatchEnding, type AbortReason, type EndingDeps } from "../src/game/ending";
 import { music } from "../src/game/music";
 import type { EndOpts } from "../src/ui/hud";

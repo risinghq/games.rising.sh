@@ -2,7 +2,7 @@ import { createAiState, tickAi, type AiState } from "../sim/ai/commander";
 import { OPENERS, OPENER_IDS, allowedOpener, applyOpener, openerBlocked, pickAiOpener, type OpenerId } from "../sim/openers";
 import { isMulti, sidesOf } from "../sim/sides";
 import type { Command, Faction, PerSide, World } from "../sim/types";
-import { ENEMY, PLAYER, type Controller } from "./controller";
+import { ENEMY, PLAYER, type Controller } from "../core/controller";
 import { applyOpenersCanonical, composeTick } from "./local-side";
 import { aiSeed, aiStrategy, opEnemyAi } from "./meta";
 import type { MatchOptions } from "../sim/maps";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BUILDINGS, ECONOMY, UNITS } from "../src/sim/balance";
-import { Controller, buildView, ordersAhead, pickProducer } from "../src/game/controller";
+import { Controller, buildView, ordersAhead, pickProducer } from "../src/core/controller";
 import { modeProgress } from "../src/sim/goliath";
 import { step } from "../src/sim/sim";
 import type { Command, Unit, World } from "../src/sim/types";

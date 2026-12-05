@@ -12,7 +12,7 @@ import { DIFFICULTY, type Difficulty, type StrategyName } from "../sim/ai/comman
 import { mapById } from "../sim/maps";
 import { OPENERS, OPENER_IDS, type OpenerId } from "../sim/openers";
 import { MUTATORS, type MutatorId } from "../sim/rules";
-import { SIDE_CSS, SIDE_NAME } from "../game/side-style";
+import { SIDE_CSS, SIDE_NAME } from "../core/side-style";
 import { roomCode } from "../net/relay-socket";
 import { FfaFeed, FFA_REMATCH_KEY, type FfaRematch } from "./feed";
 import { FfaGuest } from "./guest";

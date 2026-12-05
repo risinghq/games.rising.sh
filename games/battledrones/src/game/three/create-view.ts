@@ -1,5 +1,5 @@
 import type { World } from "../../sim/types";
-import { PLAYER } from "../controller";
+import { PLAYER } from "../../core/controller";
 import { GroundGfx } from "./ground-gfx";
 import { Particles } from "./particles";
 import { Stage } from "./stage";

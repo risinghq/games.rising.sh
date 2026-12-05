@@ -7,8 +7,8 @@ import { placementBlocker, snapPlacement, suggestPlacement } from "../src/sim/pl
 import { Terrain, type BuildingKind, type FxEvent, type Unit, type World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { buildingCenter, hqOf, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
-import { Controller } from "../src/game/controller";
-import { SQUAD, Squads } from "../src/game/squads";
+import { Controller } from "../src/core/controller";
+import { SQUAD, Squads } from "../src/core/squads";
 import { ADVISOR, COUNTERS, EnemyIntel, IdleWatch, adviceNote, counterAdvice } from "../src/game/advisor";
 import { applyMutators, rulesOf } from "../src/sim/rules";
 

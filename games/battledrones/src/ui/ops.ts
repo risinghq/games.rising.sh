@@ -18,7 +18,7 @@ import {
 } from "../sim/ops";
 import { GROUND_COMBAT, MUTATORS } from "../sim/rules";
 import type { World } from "../sim/types";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { mapAssetBase } from "../game/assets";
 import { loadCareer, opUnlocked, opsCompleted, settlementOf, starCount, type CareerData } from "../game/career";
 import { addReportSection, type ReportContext, type ReportOpts } from "./report";

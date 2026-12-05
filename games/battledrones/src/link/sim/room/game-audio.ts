@@ -1,4 +1,4 @@
-import { guardFir } from "../../../game/guard-fir";
+import { guardFir } from "../../../core/guard-fir";
 import type { BandPlan } from "../../transport";
 import { Biquad } from "./biquad";
 import { mulberry } from "./random";

@@ -1,6 +1,6 @@
 import { UNITS } from "../../sim/balance";
 import type { Faction, UnitKind } from "../../sim/types";
-import { SIDE_NAME } from "../side-style";
+import { SIDE_NAME } from "../../core/side-style";
 import type { MapRefs } from "./records";
 
 export const fmtTime = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

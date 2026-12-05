@@ -26,7 +26,7 @@ import type { Command, Faction, PerSide, World } from "../sim/types";
 import { replayPanel, type ReplayPanel } from "../ui/replay";
 import type { GameScene, MatchFeed } from "./GameScene";
 import { FACTIONS } from "../sim/sides";
-import { SIDE_NAME } from "./side-style";
+import { SIDE_NAME } from "../core/side-style";
 import { BUILD_SIM, BUILD_TAG } from "./build-id";
 import { clock } from "../arena/frame";
 

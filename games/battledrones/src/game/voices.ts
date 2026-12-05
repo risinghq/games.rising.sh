@@ -11,7 +11,7 @@
  * (tests/voices.test.ts); UnitVoices renders them with WebAudio.
  */
 import type { Faction, FxEvent, Unit, UnitKind, World } from "../sim/types";
-import { sfx, type AudioEngine } from "./audio";
+import { sfx, type AudioEngine } from "../core/audio";
 
 export type VoiceLine = "select" | "move" | "attack" | "ready" | "rank" | "death";
 

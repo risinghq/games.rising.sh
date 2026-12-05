@@ -8,7 +8,7 @@
  */
 import type { Faction, PowerKind, World } from "../../sim/types";
 import type { Announcement, AnnounceTone } from "../announce";
-import { SIDE_NAME } from "../side-style";
+import { SIDE_NAME } from "../../core/side-style";
 import type { RadioLine } from "./radio";
 
 export const CALLOUTS = {

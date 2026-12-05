@@ -2,7 +2,7 @@
 import { isKnownMapId, mapById } from "../sim/maps";
 import { BIOMES, RANDOM_MAP_SIZE, isRandomMapId, parseRandomMapId, randomMapId, rollRandomMapId, seedCode } from "../sim/mapgen";
 import type { Biome } from "../sim/types";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { mapThumbUrl } from "../game/assets";
 import { gameMode, saveSettings } from "../game/mode";
 import { openMapPreview } from "../ui/map-preview";

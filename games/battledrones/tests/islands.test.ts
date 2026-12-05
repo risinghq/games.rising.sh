@@ -315,7 +315,7 @@ describe("the free replacement Condor", () => {
 
 describe("island UX", () => {
   it("a tap on an island with the loaded Condor selected drops its troops there", async () => {
-    const { Controller } = await import("../src/game/controller");
+    const { Controller } = await import("../src/core/controller");
     const w = createMapWorld("archipelago", { objectives: true });
     const c = new Controller(w);
     const [condor] = own(w, "blue", "condor");
@@ -326,7 +326,7 @@ describe("island UX", () => {
   });
 
   it("sending a tank at an island says how islands are reached", async () => {
-    const { Controller } = await import("../src/game/controller");
+    const { Controller } = await import("../src/core/controller");
     const w = createMapWorld("archipelago", { objectives: true });
     const c = new Controller(w);
     const b = besideHq(w, "blue");
@@ -401,7 +401,7 @@ describe("fighting across the sea (review fixes)", () => {
 
 describe("island taps (review fixes)", () => {
   const setup = async () => {
-    const { Controller } = await import("../src/game/controller");
+    const { Controller } = await import("../src/core/controller");
     const w = createMapWorld("archipelago", { objectives: true });
     return { w, c: new Controller(w) };
   };

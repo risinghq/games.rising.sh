@@ -1,6 +1,6 @@
 import type { World } from "../sim/types";
 import { hasBuilding } from "../sim/world";
-import { PLAYER, isArmyUnit } from "../game/controller";
+import { PLAYER, isArmyUnit } from "../core/controller";
 import { HINTS, HintQueue } from "../game/hints";
 
 const TUTORIAL_KEY = "battledrones.tutorial";

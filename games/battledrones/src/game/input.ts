@@ -1,4 +1,4 @@
-import { PLAYER, type Controller, type TapHit } from "./controller";
+import { PLAYER, type Controller, type TapHit } from "../core/controller";
 import { GestureRecognizer, isHoldRelease, strandedPointers, type GesturePointer } from "./gestures";
 import type { MatchCamera } from "./match-camera";
 import type { MatchOverlay } from "./overlay";

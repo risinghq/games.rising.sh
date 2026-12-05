@@ -31,12 +31,12 @@
  *    late orders once a stand-in plays it).
  */
 import type { BattleRecord } from "../arena/record";
-import type { Controller } from "../game/controller";
+import type { Controller } from "../core/controller";
 import type { AbortReason, MatchFeed } from "../game/GameScene";
 import { STRATEGIES } from "../sim/ai/commander";
 import type { Command, Faction, PerSide, World } from "../sim/types";
 import type { DuelHud } from "../ui/hud";
-import { SIDE_NAME } from "../game/side-style";
+import { SIDE_NAME } from "../core/side-style";
 import { fullscreen } from "../ui/fullscreen";
 import { HOST_DELAY, type FfaHost } from "./host";
 import type { FfaGuest } from "./guest";

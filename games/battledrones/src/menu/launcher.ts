@@ -1,5 +1,5 @@
 /** Leaving the menu for a match: one match per page, whatever started it. */
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import type { MatchFeed } from "../game/GameScene";
 import { gameMode } from "../game/mode";
 import { fullscreen } from "../ui/fullscreen";

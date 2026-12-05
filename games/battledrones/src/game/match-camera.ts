@@ -1,6 +1,6 @@
 import type { FxEvent, World } from "../sim/types";
 import { mountCineToggle, type CineToggle } from "../ui/cinecam";
-import { sfx } from "./audio";
+import { sfx } from "../core/audio";
 import { CINE_KEY, Director } from "./director";
 import type { CameraRig } from "./three/camera";
 

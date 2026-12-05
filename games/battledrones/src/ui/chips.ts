@@ -1,6 +1,6 @@
 import { anchorBlocker, modeProgress } from "../sim/goliath";
 import type { Unit, World } from "../sim/types";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { goliathMode } from "./goliath-state";
 import type { HudApi } from "./hud";
 

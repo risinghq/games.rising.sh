@@ -1,5 +1,5 @@
 import { onAnnounce } from "../announce";
-import { sfx } from "../audio";
+import { sfx } from "../../core/audio";
 import { Music } from "./music";
 
 export { type MusicInput } from "./music";

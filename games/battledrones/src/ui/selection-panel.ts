@@ -4,10 +4,10 @@ import { liftedBy } from "../sim/lift";
 import { goliathBase } from "../sim/rules";
 import type { Faction, QueueItem, Unit, UnitKind, World } from "../sim/types";
 import { hasBuilding } from "../sim/world";
-import { sfx } from "../game/audio";
-import { PLAYER, isProducer } from "../game/controller";
+import { sfx } from "../core/audio";
+import { PLAYER, isProducer } from "../core/controller";
 import { NAMED_RANK, heroLine, killsLabel, stars } from "../game/heroes";
-import { iconUrl } from "../game/side-style";
+import { iconUrl } from "../core/side-style";
 import { GOLIATH_STRIP, goliathMode, weaponState } from "./goliath-state";
 import type { HudApi } from "./hud";
 

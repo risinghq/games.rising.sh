@@ -11,7 +11,7 @@ import { setupWorld, type MatchSetup } from "../src/sim/setup";
 import { step } from "../src/sim/sim";
 import type { Command, Faction, World } from "../src/sim/types";
 import { hqOf } from "../src/sim/world";
-import { Controller, ENEMY, PLAYER, setLocalSide } from "../src/game/controller";
+import { Controller, ENEMY, PLAYER, setLocalSide } from "../src/core/controller";
 import { applyOpenersCanonical, composeTick } from "../src/game/local-side";
 import { minimapDot } from "../src/ui/minimap";
 

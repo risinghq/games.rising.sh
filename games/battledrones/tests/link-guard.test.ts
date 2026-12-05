@@ -26,8 +26,8 @@
 //    cut at 0 comes out at −21.2 dBFS RMS, −7.9 dBFS peaks; at −36 dB, 100%
 //    too, with the game 2 dB quieter under the limiter's ceiling.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { compressorMakeupDb, GLUE, GUARD_CUT_DB, GUARD_HIGHPASS_HZ, GUARD_LIMITER, Sfx, sfx, type CompressorSettings } from "../src/game/audio";
-import { firGainDb, guardFir, GUARD_SPECS, type GuardPlan } from "../src/game/guard-fir";
+import { compressorMakeupDb, GLUE, GUARD_CUT_DB, GUARD_HIGHPASS_HZ, GUARD_LIMITER, Sfx, sfx, type CompressorSettings } from "../src/core/audio";
+import { firGainDb, guardFir, GUARD_SPECS, type GuardPlan } from "../src/core/guard-fir";
 import { ModemCore, type RxPacket } from "../src/link/modem/core";
 import { Room, type RoomOptions } from "../src/link/sim/room";
 import type { ModemMode } from "../src/link/transport";

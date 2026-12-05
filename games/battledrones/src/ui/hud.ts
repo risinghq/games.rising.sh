@@ -1,9 +1,9 @@
 import { BUILDINGS, ECONOMY } from "../sim/balance";
 import { isTransport } from "../sim/infantry";
 import type { BuildingKind, Faction, PerSide, UnitKind, World } from "../sim/types";
-import { sfx } from "../game/audio";
-import type { Controller } from "../game/controller";
-import { PLAYER, isRooted } from "../game/controller";
+import { sfx } from "../core/audio";
+import type { Controller } from "../core/controller";
+import { PLAYER, isRooted } from "../core/controller";
 import { createBanners } from "./banners";
 import { createToasts } from "./toasts";
 import { createTutorial } from "./tutorial";
@@ -19,7 +19,7 @@ import { createOpsHud } from "./ops";
 import { mountHudLayout } from "./layout";
 import { HINTS, type HintOffer } from "../game/hints";
 import { fullscreen } from "./fullscreen";
-import { SIDE_NAME } from "../game/side-style";
+import { SIDE_NAME } from "../core/side-style";
 import { sidesOf } from "../sim/sides";
 
 export interface HudApi {

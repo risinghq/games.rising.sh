@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { replay } from "../src/arena/record";
 import { planTicks } from "../src/game/awareness";
-import { Controller } from "../src/game/controller";
+import { Controller } from "../src/core/controller";
 import type { AbortReason } from "../src/game/GameScene";
 import { parseRecord } from "../src/game/replay";
 import { rateProblem } from "../src/link/modem/params";

@@ -3,7 +3,7 @@ import { Vis } from "../sim/fog";
 import { unitSeenBy } from "../sim/infantry";
 import type { Faction, Unit, World } from "../sim/types";
 import { mapThumbUrl } from "../game/assets";
-import { PLAYER, isRooted, type Controller } from "../game/controller";
+import { PLAYER, isRooted, type Controller } from "../core/controller";
 import type { SurvivalHud } from "./survival";
 
 const MINIMAP_PX = 256;

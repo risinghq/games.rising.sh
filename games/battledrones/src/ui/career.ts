@@ -4,7 +4,7 @@ import { MAPS, mapById, mapBansMutator } from "../sim/maps";
 import { isRandomMapId } from "../sim/mapgen";
 import { MUTATORS, MUTATOR_IDS, bannedBy, rulesOf, toggleMutator, type MutatorId } from "../sim/rules";
 import type { BuildingKind, Faction, UnitKind, World } from "../sim/types";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { mapAssetBase } from "../game/assets";
 import { OPS, fmtClock } from "../sim/ops";
 import {
@@ -24,10 +24,10 @@ import {
 } from "../game/career";
 import { dailyOp, today, type DailyOp } from "../game/daily";
 import { gameMode } from "../game/mode";
-import { PLAYER } from "../game/controller";
+import { PLAYER } from "../core/controller";
 import { loadBest } from "../game/survival";
 import { addReportSection, type ReportContext } from "./report";
-import { SIDE_NAME } from "../game/side-style";
+import { SIDE_NAME } from "../core/side-style";
 
 /**
  * Career UI: the menu's rank badge, Daily Op card and mutator picker, the

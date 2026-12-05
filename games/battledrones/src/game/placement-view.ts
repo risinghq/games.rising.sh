@@ -14,13 +14,13 @@ import { BUILDINGS } from "../sim/balance";
 import { anchoredGoliaths, inGoliathRing } from "../sim/goliath";
 import { inBuildRange, suggestPlacement } from "../sim/placement";
 import type { BuildingKind, Faction, World } from "../sim/types";
-import { sfx } from "./audio";
+import { sfx } from "../core/audio";
 import { setVariant } from "./three/materials";
 import { buildingDef, instance, type ModelInstance } from "./three/models";
 import type { Label, ScreenRect } from "./three/screen";
 import type { View } from "./three/view";
 import { radioCue } from "./announcer";
-import { PLAYER, type Controller } from "./controller";
+import { PLAYER, type Controller } from "../core/controller";
 import type { GesturePointer } from "./gestures";
 
 type Pt = { x: number; y: number };

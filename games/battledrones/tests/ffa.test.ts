@@ -19,7 +19,7 @@ import {
 } from "../src/ffa/protocol";
 import { RelaySocket, type NetTimers, type SocketLike } from "../src/net/relay-socket";
 import { FfaFeed, type FfaFeedEnv } from "../src/ffa/feed";
-import { Controller, setLocalSide } from "../src/game/controller";
+import { Controller, setLocalSide } from "../src/core/controller";
 
 // ------------------------------------------------------------ fakes ---
 

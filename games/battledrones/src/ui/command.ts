@@ -12,7 +12,7 @@
  * - One-time hints that teach the squad gesture, infantry, the Condor, the
  *   Goliath's anchor and the two-Condor lift.
  *
- * Rules live in ../game/squads.ts and ../game/advisor.ts (tested).
+ * Rules live in ../core/squads.ts and ../game/advisor.ts (tested).
  */
 import { BUILDINGS, GOLIATH, UNITS } from "../sim/balance";
 import { buildingBlocker, unitBlocker } from "../sim/economy";
@@ -20,12 +20,12 @@ import { canWalk } from "../sim/goliath";
 import { isInfantry, isTransport } from "../sim/infantry";
 import { canCarry } from "../sim/lift";
 import type { BuildingKind, Faction, FxEvent, UnitKind, World } from "../sim/types";
-import { sfx } from "../game/audio";
-import { PLAYER, type Controller } from "../game/controller";
-import { SQUAD } from "../game/squads";
+import { sfx } from "../core/audio";
+import { PLAYER, type Controller } from "../core/controller";
+import { SQUAD } from "../core/squads";
 import { ADVISOR, COUNTERS, EnemyIntel, FACTORY_TAB, IdleWatch, adviceNote, counterAdvice, type FactoryTab } from "../game/advisor";
 import { HINTS, type HintOffer } from "../game/hints";
-import { iconUrl } from "../game/side-style";
+import { iconUrl } from "../core/side-style";
 
 export interface CommandHooks {
   root: HTMLElement;

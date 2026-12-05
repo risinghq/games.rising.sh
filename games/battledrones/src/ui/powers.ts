@@ -2,9 +2,9 @@ import { POWERS, TICK_RATE, UNITS } from "../sim/balance";
 import { POWER_KINDS, POWER_NAMES, podCrew, targetBlocker } from "../sim/powers";
 import { rulesOf } from "../sim/rules";
 import type { PowerKind, UnitKind, World } from "../sim/types";
-import { sfx } from "../game/audio";
-import type { Controller } from "../game/controller";
-import { PLAYER } from "../game/controller";
+import { sfx } from "../core/audio";
+import type { Controller } from "../core/controller";
+import { PLAYER } from "../core/controller";
 import type { TargetPreview } from "../game/render/powers";
 import { HINTS, type HintOffer } from "../game/hints";
 

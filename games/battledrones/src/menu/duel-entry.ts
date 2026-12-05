@@ -5,7 +5,7 @@
  * (types only otherwise: the chunk is reached through loadDuel() alone)
  */
 import { mapById } from "../sim/maps";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { music } from "../game/music";
 import { activeMutators, duelSetup } from "../game/mode";
 import { openSheet } from "../ui/career";
