@@ -1,5 +1,5 @@
 // ---- reading the text: the value after a setting -----------------------------------------------------
-import { clamp } from "../../../core/shared.js";
+import { clamp } from "@/core/shared.js";
 import {
   EditorObject,
   EditorParseError,

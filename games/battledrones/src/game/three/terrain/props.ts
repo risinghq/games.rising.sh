@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Biome } from "../../../sim/types";
+import type { Biome } from "@/sim/types";
 import { ModelBuilder, type Vec3 } from "../builder";
 
 /**

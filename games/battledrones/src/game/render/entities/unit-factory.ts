@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { UNITS } from "../../../sim/balance";
-import { isInfantry, squadAlive } from "../../../sim/infantry";
-import type { Unit } from "../../../sim/types";
+import { UNITS } from "@/sim/balance";
+import { isInfantry, squadAlive } from "@/sim/infantry";
+import type { Unit } from "@/sim/types";
 import { RIDER_SCALE, SquadRig, type BotKind } from "../../three/infantry";
 import { discMat } from "../../three/materials";
 import {

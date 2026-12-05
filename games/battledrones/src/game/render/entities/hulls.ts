@@ -1,4 +1,4 @@
-import type { UnitKind } from "../../../sim/types";
+import type { UnitKind } from "@/sim/types";
 import { unitDef, unitScale } from "../../three/models";
 
 const hulls = new Map<UnitKind, [number, number]>();

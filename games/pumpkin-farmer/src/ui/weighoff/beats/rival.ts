@@ -19,10 +19,10 @@ import {
 } from "../ctx.js";
 import { sfx } from "../sound.js";
 import { reveal } from "../board.js";
-import { entryOf } from "../../../sim/weighoff.js";
-import { commas } from "../../../sim/genetics.js";
-import type { State } from "../../../sim/types.js";
-import type { WeighoffStepOf } from "../../../sim/state.js";
+import { entryOf } from "@/sim/weighoff.js";
+import { commas } from "@/sim/genetics.js";
+import type { State } from "@/sim/types.js";
+import type { WeighoffStepOf } from "@/sim/state.js";
 
 const GAG_BY_NO: Record<
   number,

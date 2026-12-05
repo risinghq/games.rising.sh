@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { World } from "../../../sim/types";
+import type { World } from "@/sim/types";
 import type { View } from "../../three/view";
 import type { Fx } from "../fx";
 import type { View3 } from "./views";

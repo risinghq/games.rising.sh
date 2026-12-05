@@ -3,7 +3,7 @@
 import { el, icon } from "../../dom.js";
 import { registerCard } from "../../registry.js";
 import { portraitEl } from "../../dialog.js";
-import type { CardOf } from "../../../sim/types.js";
+import type { CardOf } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { head, choiceBtn, answer } from "./shared.js";
 

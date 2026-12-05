@@ -1,19 +1,13 @@
 import * as THREE from "three";
-import { BUILDINGS } from "../../../sim/balance";
-import type {
-  Building,
-  FxEvent,
-  Unit,
-  WeaponFx,
-  World,
-} from "../../../sim/types";
+import { BUILDINGS } from "@/sim/balance";
+import type { Building, FxEvent, Unit, WeaponFx, World } from "@/sim/types";
 import { eliteUniform } from "../../three/materials";
 import { type P3, type View } from "../../three/view";
 import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
 import { type GoliathHost } from "../goliath";
 import type { GroundGfx } from "../../three/ground-gfx";
-import { FlashClock, JUICE } from "../../../core/juice";
+import { FlashClock, JUICE } from "@/core/juice";
 
 import { BuildingViews } from "./building-views";
 import { type CondorHost } from "./condor";

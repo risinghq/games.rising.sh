@@ -1,13 +1,13 @@
 // fallow-ignore-file unused-class-member
-import { TICK_RATE, UNITS } from "../../../sim/balance";
-import { isStunned } from "../../../sim/stun";
-import { rulesOf } from "../../../sim/rules";
-import type { Building } from "../../../sim/types";
+import { TICK_RATE, UNITS } from "@/sim/balance";
+import { isStunned } from "@/sim/stun";
+import { rulesOf } from "@/sim/rules";
+import type { Building } from "@/sim/types";
 import { clearOfFog } from "../../three/materials";
 import { unitScale, type ModelInstance } from "../../three/models";
 import { Ease } from "../../three/tween";
 import type { GoliathHost } from "./host";
-import { clamp01, lerp } from "../../../core/ease";
+import { clamp01, lerp } from "@/core/ease";
 
 /**
  * A Gantry shows its build to both sides, stage by stage (three/goliath.ts

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Terrain, type World } from "../../../sim/types";
+import { Terrain, type World } from "@/sim/types";
 import { ModelBuilder, type Vec3 } from "../builder";
 import { hash } from "./props";
 

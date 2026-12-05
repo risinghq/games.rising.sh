@@ -1,4 +1,4 @@
-import { lerp } from "../../../core/ease";
+import { lerp } from "@/core/ease";
 import type { Spec } from "./spec";
 import type { Bot } from "./types";
 

@@ -1,6 +1,6 @@
 // ---- houses: furniture for each room -----------------------------------------------------------
-import { CoreVec2, PI, TAU, clamp, pick } from "../../../core/shared.js";
-import { candle } from "../../../props/context.js";
+import { CoreVec2, PI, TAU, clamp, pick } from "@/core/shared.js";
+import { candle } from "@/props/context.js";
 import {
   armchair,
   bed,
@@ -11,8 +11,8 @@ import {
   stool,
   table,
   wardrobe,
-} from "../../../props/furniture.js";
-import { jar, mug, plate } from "../../../props/tableware.js";
+} from "@/props/furniture.js";
+import { jar, mug, plate } from "@/props/tableware.js";
 import {
   barrel,
   chest,
@@ -21,20 +21,12 @@ import {
   kegRack,
   rug,
   sack,
-} from "../../../props/interior_fixtures.js";
-import {
-  chandelier,
-  lanternHang,
-  plantPot,
-} from "../../../props/lights_plants.js";
-import { hayBale } from "../../../props/specialty_fixtures.js";
-import { cart } from "../../../props/outdoor.js";
-import { Building } from "../../../build/building_state.js";
-import {
-  fireplace,
-  hangingHerbs,
-  shelfUnit,
-} from "../../../village/room_props.js";
+} from "@/props/interior_fixtures.js";
+import { chandelier, lanternHang, plantPot } from "@/props/lights_plants.js";
+import { hayBale } from "@/props/specialty_fixtures.js";
+import { cart } from "@/props/outdoor.js";
+import { Building } from "@/build/building_state.js";
+import { fireplace, hangingHerbs, shelfUnit } from "@/village/room_props.js";
 import { EditorHandle, EditorProps } from "../../types.js";
 
 export interface HouseFurnishContext {

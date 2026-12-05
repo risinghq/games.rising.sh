@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { GoliathRig } from "../../three/goliath";
 import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
-import { angleDelta, clamp01, lerp } from "../../../core/ease";
+import { angleDelta, clamp01, lerp } from "@/core/ease";
 import { p3 } from "./motion";
 
 /**

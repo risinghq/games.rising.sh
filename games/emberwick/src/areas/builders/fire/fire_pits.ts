@@ -1,11 +1,11 @@
 // ---- fire & light: campfire and brazier -----------------------------------------------------------
-import { TAU, rnd, vary } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { box, sph } from "../../../core/geometry/primitives.js";
-import { colCirc } from "../../../core/physics.js";
-import { WOOD } from "../../../props/context.js";
-import { kfire } from "../../../reg_b/region-types-paths.js";
-import { brazier } from "../../../reg_b/region-setpieces.js";
+import { TAU, rnd, vary } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { box, sph } from "@/core/geometry/primitives.js";
+import { colCirc } from "@/core/physics.js";
+import { WOOD } from "@/props/context.js";
+import { kfire } from "@/reg_b/region-types-paths.js";
+import { brazier } from "@/reg_b/region-setpieces.js";
 import { EditorHandle, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop_specs.js";
 import { akind } from "../../catalogue/kind.js";

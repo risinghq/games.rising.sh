@@ -1,4 +1,4 @@
-import { Terrain, type World } from "../../../sim/types";
+import { Terrain, type World } from "@/sim/types";
 import { FLAT, RES, TILE_H, TILE_NOISE, WATER_LEVEL } from "./look";
 import { hash } from "./props";
 import type { DeckSpan } from "./bridges";

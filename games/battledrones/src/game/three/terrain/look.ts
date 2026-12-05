@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Terrain, type Biome } from "../../../sim/types";
+import { Terrain, type Biome } from "@/sim/types";
 import type { EdgeUniforms } from "./glsl";
 import { terrainNoise } from "./tex";
 

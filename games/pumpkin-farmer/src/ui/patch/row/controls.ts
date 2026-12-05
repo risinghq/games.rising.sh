@@ -1,9 +1,9 @@
 // The middle of the Table: the variety toggle, the strip, the weekend chips, and the details when asked for.
 import { el } from "../../dom.js";
-import { label, weekends } from "../../../sim/calendar.js";
-import { own } from "../../../sim/util.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import { label, weekends } from "@/sim/calendar.js";
+import { own } from "@/sim/util.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { VT, TP, nameOf, dot } from "../shared.js";
 import { plinks } from "../juice.js";

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Faction } from "../../../sim/types";
-import { SIDE_CSS } from "../../../core/side-style";
+import type { Faction } from "@/sim/types";
+import { SIDE_CSS } from "@/core/side-style";
 
 /** An Uplink's pip on the minimap, in its holder's colour. */
 export const MINIMAP_OWNER: Record<Faction, string> = {

@@ -1,4 +1,4 @@
-import type { Biome } from "../../../sim/types";
+import type { Biome } from "@/sim/types";
 import { TEX, type EmitCfg } from "../../three/particles";
 
 const DUST_TINT: Record<Biome, number> = {

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { GoliathPose, GoliathRig } from "../../three/goliath";
 import { setVariant } from "../../three/materials";
 import type { GoliathHost } from "./host";
-import { clamp01 } from "../../../core/ease";
+import { clamp01 } from "@/core/ease";
 import { p3 } from "./motion";
 
 /** The topple: staggering, falling, lying there smouldering, sinking away (ms of render time). */

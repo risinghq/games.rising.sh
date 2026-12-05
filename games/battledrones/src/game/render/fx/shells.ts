@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Projectile } from "../../../sim/types";
+import type { Projectile } from "@/sim/types";
 import { ModelBuilder } from "../../three/builder";
 import { GM_D } from "../../three/model-kit";
 import { modelMesh } from "../../three/models";

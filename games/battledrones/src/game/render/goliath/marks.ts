@@ -1,5 +1,5 @@
-import { GOLIATH } from "../../../sim/balance";
-import type { Faction, GoliathMode } from "../../../sim/types";
+import { GOLIATH } from "@/sim/balance";
+import type { Faction, GoliathMode } from "@/sim/types";
 import type { GroundGfx } from "../../three/ground-gfx";
 
 /** Team colours of rings on the ground. */

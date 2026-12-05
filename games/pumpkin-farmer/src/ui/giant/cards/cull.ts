@@ -1,8 +1,8 @@
 // The cull card: pick which fruit stays, then name her.
 import { el, icon } from "../../dom.js";
 import { registerCard } from "../../registry.js";
-import { LINES } from "../../../sim/story.js";
-import type { CardOf } from "../../../sim/types.js";
+import { LINES } from "@/sim/story.js";
+import type { CardOf } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { GT } from "../state.js";
 import { inputEl } from "../kit.js";

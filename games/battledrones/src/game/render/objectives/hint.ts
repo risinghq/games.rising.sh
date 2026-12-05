@@ -1,4 +1,4 @@
-import { TICK_RATE } from "../../../sim/balance";
+import { TICK_RATE } from "@/sim/balance";
 import type { ObjectiveEnv } from "./env";
 import type { UplinkView } from "./uplinks";
 

@@ -1,8 +1,8 @@
 // ---- houses: walls, roof, openings, stairs and the build entry point ---------------------------
-import { DEG } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { SMOKES } from "../../../props/context.js";
-import { wallLantern } from "../../../props/lights_plants.js";
+import { DEG } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { SMOKES } from "@/props/context.js";
+import { wallLantern } from "@/props/lights_plants.js";
 import {
   Building,
   GeomChimney,
@@ -11,9 +11,9 @@ import {
   GeomRoof,
   GeomStair,
   GeomWallSide,
-} from "../../../build/building_state.js";
-import { buildRect } from "../../../build/rectangular/plan.js";
-import { dr, wn } from "../../../village/state.js";
+} from "@/build/building_state.js";
+import { buildRect } from "@/build/rectangular/plan.js";
+import { dr, wn } from "@/village/state.js";
 import { EditorHandle, EditorHouseStyle, EditorResolved } from "../../types.js";
 import { hexc } from "../../catalogue/colors.js";
 import {

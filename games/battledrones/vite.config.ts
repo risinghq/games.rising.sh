@@ -51,6 +51,7 @@ function showcaseBattles(): Plugin {
 }
 
 export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL("src", import.meta.url)) } },
   // Relative, so the build serves from any path, such as /battledrones/.
   base: "./",
   server: { host: true },

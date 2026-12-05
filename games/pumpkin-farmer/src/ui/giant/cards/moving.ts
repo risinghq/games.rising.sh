@@ -2,7 +2,7 @@
 // likely means for her. This morning's fog is known; the next two are Hal's guess.
 import { el, icon } from "../../dom.js";
 import { registerCard } from "../../registry.js";
-import type { CardOf } from "../../../sim/types.js";
+import type { CardOf } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { head, answer } from "./shared.js";
 

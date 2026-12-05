@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { Faction } from "../../../sim/types";
+import type { Faction } from "@/sim/types";
 import { GoliathRig } from "./rig";
 import { GANTRY_STAGES, type GoliathPart } from "./skeleton";
 

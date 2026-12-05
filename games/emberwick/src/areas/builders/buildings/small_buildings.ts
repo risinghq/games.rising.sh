@@ -1,12 +1,12 @@
 // ---- market stall, well and tent ---------------------------------------------------------------
 import * as THREE from "three";
-import { CoreVec3, shade } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { B } from "../../../core/geometry/builder.js";
-import { box, cyl, tris } from "../../../core/geometry/primitives.js";
-import { colBox } from "../../../core/physics.js";
-import { WOOD } from "../../../props/context.js";
-import { marketStall, well } from "../../../props/outdoor.js";
+import { CoreVec3, shade } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { B } from "@/core/geometry/builder.js";
+import { box, cyl, tris } from "@/core/geometry/primitives.js";
+import { colBox } from "@/core/physics.js";
+import { WOOD } from "@/props/context.js";
+import { marketStall, well } from "@/props/outdoor.js";
 import { EditorHandle, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop_specs.js";
 import { akind } from "../../catalogue/kind.js";

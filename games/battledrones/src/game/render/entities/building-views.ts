@@ -1,12 +1,12 @@
-import { BUILDINGS } from "../../../sim/balance";
-import type { Building, World } from "../../../sim/types";
+import { BUILDINGS } from "@/sim/balance";
+import type { Building, World } from "@/sim/types";
 import { buildingDef, instance } from "../../three/models";
 import { Ease } from "../../three/tween";
 import type { P3, View } from "../../three/view";
 import type { Fx } from "../fx";
 import { GantryView, type GoliathHost } from "../goliath";
 import type * as THREE from "three";
-import { angleDelta } from "../../../core/ease";
+import { angleDelta } from "@/core/ease";
 import { roofOf } from "./roofs";
 import { applyVariant, type BuildingView } from "./views";
 

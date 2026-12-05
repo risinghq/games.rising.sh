@@ -1,7 +1,7 @@
 // ---- pillars of the founders' chamber ----
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { box } from "../../../core/geometry/primitives.js";
-import { colBox } from "../../../core/physics.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { box } from "@/core/geometry/primitives.js";
+import { colBox } from "@/core/physics.js";
 
 const PILLAR_OFFSET = 2.1;
 const PILLAR_CORNERS: [number, number][] = [

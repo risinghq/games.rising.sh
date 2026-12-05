@@ -1,12 +1,12 @@
 // ---- area registry: resolving, ground pass and build pass ---------------------------------------------------------------------
 import * as THREE from "three";
-import { DEG, R, makeRng, setR } from "../../../core/shared.js";
-import { Batch } from "../../../core/geometry/batches.js";
-import { B, UD0 } from "../../../core/geometry/builder.js";
-import { terrainH } from "../../../core/terrain/height_cache.js";
-import { CTX } from "../../../props/context.js";
-import { NO_GRASS } from "../../../world/scene.js";
-import { fireVisual } from "../../../magic/fires.js";
+import { DEG, R, makeRng, setR } from "@/core/shared.js";
+import { Batch } from "@/core/geometry/batches.js";
+import { B, UD0 } from "@/core/geometry/builder.js";
+import { terrainH } from "@/core/terrain/height_cache.js";
+import { CTX } from "@/props/context.js";
+import { NO_GRASS } from "@/world/scene.js";
+import { fireVisual } from "@/magic/fires.js";
 import {
   EditorBounds,
   EditorHandle,

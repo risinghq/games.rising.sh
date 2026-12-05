@@ -1,10 +1,10 @@
 // The strip: Sep 1 - Oct 31, the four weekends, the other rows' windows faint, and this row's ripe window: drag it. The
 // window's soft glow is its give-or-take (no "±" anywhere: rulings R11).
 import { el } from "../../dom.js";
-import { weekends, LAST_DAY, dayOf } from "../../../sim/calendar.js";
-import { T } from "../../../sim/tuning.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import { weekends, LAST_DAY, dayOf } from "@/sim/calendar.js";
+import { T } from "@/sim/tuning.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { SEP1, OCT1, planted, varietyColor } from "../shared.js";
 import { ui } from "./state.js";

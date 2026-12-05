@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Terrain, type World } from "../../../sim/types";
+import { Terrain, type World } from "@/sim/types";
 import { fogged } from "../materials";
 import { patchGround, type EdgeUniforms, type GroundUniforms } from "./glsl";
 import type { Heightfield } from "./heights";

@@ -1,9 +1,9 @@
 // fallow-ignore-file unused-class-member
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Faction } from "../../../sim/types";
+import type { Faction } from "@/sim/types";
 import { modelMat } from "../materials";
-import { lerp } from "../../../core/ease";
+import { lerp } from "@/core/ease";
 import { backOut, jitter } from "./math";
 import { botParts, squadGeo } from "./parts";
 import { groundLift, sidestep } from "./placement";

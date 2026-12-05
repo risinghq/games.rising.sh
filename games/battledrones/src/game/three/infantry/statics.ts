@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { Faction } from "../../../sim/types";
+import type { Faction } from "@/sim/types";
 import { CONDOR_BAY } from "../model-kit";
 import { RIDER_SCALE, SquadRig } from "./rig";
 import { J, SPECS, type BotKind } from "./spec";

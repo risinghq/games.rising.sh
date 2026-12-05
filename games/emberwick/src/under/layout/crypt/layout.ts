@@ -1,11 +1,11 @@
 // ---- the founders' barrow: a stair down under the mound, two niches of bones, Ada's chamber ----
-import { PI } from "../../../core/shared.js";
-import { addCarve } from "../../../core/terrain/carves.js";
-import { RegionPoint } from "../../../reg_a/vegetation-types.js";
-import { SITES } from "../../../reg_b/region-types-paths.js";
+import { PI } from "@/core/shared.js";
+import { addCarve } from "@/core/terrain/carves.js";
+import { RegionPoint } from "@/reg_a/vegetation-types.js";
+import { SITES } from "@/reg_b/region-types-paths.js";
 import { UGP, UGR, UGS } from "../../state.js";
 import { ugCorridor, ugRect, ugRegion, ugSeg } from "../../regions/shapes.js";
-import { G } from "../../../state.js";
+import { G } from "@/state.js";
 
 const CRYPT_DOOR_DROP = 0.05;
 const CRYPT_STAIR_DROP = 1.3;

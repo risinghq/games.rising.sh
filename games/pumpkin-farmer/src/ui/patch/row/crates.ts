@@ -1,7 +1,7 @@
 // October's four crates on top of the Row sheet, live with the row's ripe window while choosing.
 import { crateRow, fillCrates } from "../../shelf.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { live } from "../shared.js";
 import { ui, tableMode } from "./state.js";

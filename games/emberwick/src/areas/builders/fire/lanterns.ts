@@ -1,11 +1,11 @@
 // ---- fire & light: strings of paper lanterns ------------------------------------------------------
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { cyl, sph } from "../../../core/geometry/primitives.js";
-import { addCircW } from "../../../core/physics.js";
-import { terrainH } from "../../../core/terrain/height_cache.js";
-import { addEmitter } from "../../../core/emitters.js";
-import { MET, WOOD } from "../../../props/context.js";
-import { festivalLine } from "../../../props/festival.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { cyl, sph } from "@/core/geometry/primitives.js";
+import { addCircW } from "@/core/physics.js";
+import { terrainH } from "@/core/terrain/height_cache.js";
+import { addEmitter } from "@/core/emitters.js";
+import { MET, WOOD } from "@/props/context.js";
+import { festivalLine } from "@/props/festival.js";
 import { EditorHandle, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop_specs.js";
 import { akind } from "../../catalogue/kind.js";

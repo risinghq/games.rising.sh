@@ -16,8 +16,8 @@ import {
   type BeatBuilder,
 } from "../ctx.js";
 import { sfx } from "../sound.js";
-import { entryOf } from "../../../sim/weighoff.js";
-import type { Grade } from "../../../sim/state.js";
+import { entryOf } from "@/sim/weighoff.js";
+import type { Grade } from "@/sim/state.js";
 
 const LIFT = { x: -16.4, z: 13.6 };
 const grade = (dt: number): Grade =>

@@ -1,5 +1,5 @@
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { ball, box } from "../../../core/geometry/primitives.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { ball, box } from "@/core/geometry/primitives.js";
 import { ActorLookFull } from "../../types.js";
 import { HumanoidProportions } from "../proportions.js";
 

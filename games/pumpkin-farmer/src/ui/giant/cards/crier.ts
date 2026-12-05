@@ -1,7 +1,7 @@
 // The September Crier: the rivals' estimates, then tell him yours or keep it secret.
 import { el, fmt } from "../../dom.js";
 import { registerCard } from "../../registry.js";
-import type { CardOf } from "../../../sim/types.js";
+import type { CardOf } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { head, choiceBtn, answer } from "./shared.js";
 

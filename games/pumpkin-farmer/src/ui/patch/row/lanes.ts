@@ -1,7 +1,7 @@
 // The ripeness lanes (Details): every row's fruit through Sep and Oct, with this row's choice as a dashed lane.
-import { label, dayOf } from "../../../sim/calendar.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import { label, dayOf } from "@/sim/calendar.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import { OCT1, varietyColor } from "../shared.js";
 import { ui } from "./state.js";
 

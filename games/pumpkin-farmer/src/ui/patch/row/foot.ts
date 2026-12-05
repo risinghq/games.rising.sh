@@ -1,9 +1,9 @@
 // The sticky foot of the Row sheet: on the Table the one Plant action, else harvest and the store.
 import { el, icon } from "../../dom.js";
-import { label } from "../../../sim/calendar.js";
-import { own } from "../../../sim/util.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import { label } from "@/sim/calendar.js";
+import { own } from "@/sim/util.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import {
   VT,

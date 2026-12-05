@@ -1,5 +1,5 @@
 // ---- reading the text: the settings on an object line, and the area line ----------------------------
-import { clamp } from "../../../core/shared.js";
+import { clamp } from "@/core/shared.js";
 import {
   EditorHeader,
   EditorKind,
