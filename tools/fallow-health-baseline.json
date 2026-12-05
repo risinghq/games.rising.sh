@@ -121,11 +121,6 @@
         "count": 1
       }
     },
-    "games/emberwick/src/editor/map.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/emberwick/src/ui/journal.ts": {
       "complexity_critical": {
         "count": 1
