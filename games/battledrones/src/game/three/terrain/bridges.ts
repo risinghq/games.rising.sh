@@ -68,6 +68,9 @@ export interface BridgeRun {
 const dryBank = (t: number) =>
   t === Terrain.Ground || t === Terrain.Road || t === Terrain.Rough;
 
+/** A tile lookup on a row-major W×H grid: the terrain, or -1 off it. */
+type Lookup = (tx: number, ty: number) => number;
+
 /**
  * Every connected run of bridge tiles in a row-major W×H grid, with its crossing's axis: from bank
  * to bank (not the run's own shape: a short run over a narrow river can be wider than it is long),
@@ -82,134 +85,175 @@ export function bridgeRuns(
   W: number,
   H: number,
 ): { runOf: Int32Array; runs: BridgeRun[] } {
-  const T = (tx: number, ty: number) =>
+  const T: Lookup = (tx, ty) =>
     tx >= 0 && ty >= 0 && tx < W && ty < H ? g[ty * W + tx]! : -1;
   const runOf = new Int32Array(W * H).fill(-1);
   const runs: BridgeRun[] = [];
   for (let start = 0; start < W * H; start++) {
     if (runOf[start]! >= 0 || g[start] !== Terrain.Bridge) continue;
     const id = runs.length;
-    // flood the connected run
-    const tiles: number[] = [];
-    const stack = [start];
-    runOf[start] = id;
-    while (stack.length) {
-      const i = stack.pop()!;
-      tiles.push(i);
-      const tx = i % W;
-      const ty = (i - tx) / W;
-      for (const [dx, dy] of N4) {
-        const n = (ty + dy) * W + tx + dx;
-        if (T(tx + dx, ty + dy) !== Terrain.Bridge || runOf[n]! >= 0) continue;
-        runOf[n] = id;
-        stack.push(n);
-      }
-    }
-    let mx = 0;
-    let mz = 0;
-    for (const i of tiles) {
-      mx += (i % W) + 0.5;
-      mz += Math.floor(i / W) + 0.5;
-    }
-    mx /= tiles.length;
-    mz /= tiles.length;
-    // the bridge runs between its banks, with the river either side: the axis along which the land
-    // touching the run spreads most, net of how the water touching it spreads
-    const bank = [0, 0, 0, 0];
-    const wet = [0, 0, 0, 0];
-    const seen = new Set<number>();
-    for (const i of tiles)
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const nx = (i % W) + dx;
-          const ny = Math.floor(i / W) + dy;
-          const t = T(nx, ny);
-          if (
-            t < 0 ||
-            t === Terrain.Bridge ||
-            t === Terrain.Rock ||
-            t === Terrain.Shallows ||
-            seen.has(ny * W + nx)
-          )
-            continue;
-          seen.add(ny * W + nx);
-          const m = t === Terrain.Water || t === Terrain.Deep ? wet : bank;
-          const ddx = nx + 0.5 - mx;
-          const ddz = ny + 0.5 - mz;
-          m[0]! += ddx * ddx;
-          m[1]! += ddz * ddz;
-          m[2]! += ddx * ddz;
-          m[3]!++;
-        }
-    const cov = (k: number) =>
-      bank[k]! / Math.max(1, bank[3]!) - wet[k]! / Math.max(1, wet[3]!);
-    // ...squared to the grid or its diagonal, the only ways tiles lay a clean straight band (a short
-    // run over a narrow river is too square to say more precisely, and the maps lay no other)
-    const fit =
-      bank[3]! > 1 ? 0.5 * Math.atan2(2 * cov(2), cov(0) - cov(1)) : 0;
-    const ang = Math.round(fit / (Math.PI / 4)) * (Math.PI / 4);
-    const ux = Math.cos(ang);
-    const uz = Math.sin(ang);
+    const tiles = floodRun(T, W, runOf, start, id);
+    const { mx, mz } = centroid(tiles, W);
+    const ang = crossingAngle(T, W, tiles, mx, mz);
     const run: BridgeRun = {
       tiles,
       mx,
       mz,
       ang,
-      ux,
-      uz,
+      ux: Math.cos(ang),
+      uz: Math.sin(ang),
       slant: Math.abs(Math.sin(2 * ang)) > 0.5,
       mid: 0,
       hl: 0,
       hw: 0,
     };
     runs.push(run);
-    if (!run.slant) continue;
-    let vv = 0;
-    let a0 = Infinity;
-    let a1 = -Infinity;
-    for (const i of tiles) {
-      const dx = (i % W) + 0.5 - mx;
-      const dz = Math.floor(i / W) + 0.5 - mz;
-      const v = -dx * uz + dz * ux;
-      vv += v * v;
-      a0 = Math.min(a0, dx * ux + dz * uz);
-      a1 = Math.max(a1, dx * ux + dz * uz);
-    }
-    const hw = Math.sqrt((12 * vv) / tiles.length + 1) / 2;
-    // the slices across the deck that are mostly this run, dry bank or the shallows by it, with some
-    // run in them; the deck is the longest unbroken stretch of them
-    const NV = 9;
-    let best0 = 0;
-    let best1 = -1;
-    let from = NaN;
-    let last = NaN;
-    for (let u = a0 - 1; u <= a1 + 1 + S / 2; u += S) {
-      let mine = 0;
-      let dry = 0;
-      for (let j = 0; j < NV; j++) {
-        const v = -hw + ((j + 0.5) * 2 * hw) / NV;
-        const tx = Math.floor(mx + u * ux - v * uz);
-        const ty = Math.floor(mz + u * uz + v * ux);
-        if (T(tx, ty) === Terrain.Bridge && runOf[ty * W + tx] === id) mine++;
-        else if (dryBank(T(tx, ty)) || T(tx, ty) === Terrain.Shallows) dry++;
-      }
-      const ok = mine > 0 && mine + dry >= NV * 0.5 && u <= a1 + 1;
-      if (ok && from !== from) from = u;
-      if (ok) last = u;
-      if ((!ok || u + S > a1 + 1 + S / 2) && from === from) {
-        if (last - from > best1 - best0) [best0, best1] = [from, last];
-        from = NaN;
-      }
-    }
-    if (best1 - best0 < 1) {
-      run.slant = false;
-      continue;
-    }
-    run.mid = (best0 + best1) / 2;
-    run.hl = (best1 - best0) / 2 + S / 2;
-    run.hw = hw;
+    if (run.slant) fitSlantDeck(run, T, W, runOf, id);
   }
   return { runOf, runs };
+}
+
+/** Flood the connected run of bridge tiles from `start`, marking each with `id` in `runOf`. */
+function floodRun(
+  T: Lookup,
+  W: number,
+  runOf: Int32Array,
+  start: number,
+  id: number,
+): number[] {
+  const tiles: number[] = [];
+  const stack = [start];
+  runOf[start] = id;
+  while (stack.length) {
+    const i = stack.pop()!;
+    tiles.push(i);
+    const tx = i % W;
+    const ty = (i - tx) / W;
+    for (const [dx, dy] of N4) {
+      const n = (ty + dy) * W + tx + dx;
+      if (T(tx + dx, ty + dy) !== Terrain.Bridge || runOf[n]! >= 0) continue;
+      runOf[n] = id;
+      stack.push(n);
+    }
+  }
+  return tiles;
+}
+
+/** The mean of the tiles' centres. */
+function centroid(tiles: number[], W: number): { mx: number; mz: number } {
+  let mx = 0;
+  let mz = 0;
+  for (const i of tiles) {
+    mx += (i % W) + 0.5;
+    mz += Math.floor(i / W) + 0.5;
+  }
+  return { mx: mx / tiles.length, mz: mz / tiles.length };
+}
+
+/**
+ * The crossing's angle: the bridge runs between its banks, with the river either side, so it's the
+ * axis along which the land touching the run spreads most, net of how the water touching it
+ * spreads — squared to the grid or its diagonal, the only ways tiles lay a clean straight band (a
+ * short run over a narrow river is too square to say more precisely, and the maps lay no other).
+ */
+function crossingAngle(
+  T: Lookup,
+  W: number,
+  tiles: number[],
+  mx: number,
+  mz: number,
+): number {
+  // second moments (xx, zz, xz) and a count, of the bank and of the water round the run
+  const bank = [0, 0, 0, 0];
+  const wet = [0, 0, 0, 0];
+  const seen = new Set<number>();
+  for (const i of tiles)
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = (i % W) + dx;
+        const ny = Math.floor(i / W) + dy;
+        const t = T(nx, ny);
+        if (
+          t < 0 ||
+          t === Terrain.Bridge ||
+          t === Terrain.Rock ||
+          t === Terrain.Shallows ||
+          seen.has(ny * W + nx)
+        )
+          continue;
+        seen.add(ny * W + nx);
+        const m = t === Terrain.Water || t === Terrain.Deep ? wet : bank;
+        const ddx = nx + 0.5 - mx;
+        const ddz = ny + 0.5 - mz;
+        m[0]! += ddx * ddx;
+        m[1]! += ddz * ddz;
+        m[2]! += ddx * ddz;
+        m[3]!++;
+      }
+  const cov = (k: number) =>
+    bank[k]! / Math.max(1, bank[3]!) - wet[k]! / Math.max(1, wet[3]!);
+  const fit = bank[3]! > 1 ? 0.5 * Math.atan2(2 * cov(2), cov(0) - cov(1)) : 0;
+  return Math.round(fit / (Math.PI / 4)) * (Math.PI / 4);
+}
+
+/**
+ * A slanted run's straight deck: its width from its tiles' spread across the axis, its length the
+ * longest unbroken stretch of slices across it that are mostly this run, dry bank or the shallows
+ * by it, with some run in them. Too short a stretch (under a tile) leaves the run unslanted.
+ */
+function fitSlantDeck(
+  run: BridgeRun,
+  T: Lookup,
+  W: number,
+  runOf: Int32Array,
+  id: number,
+): void {
+  const { tiles, mx, mz, ux, uz } = run;
+  let vv = 0;
+  let a0 = Infinity;
+  let a1 = -Infinity;
+  for (const i of tiles) {
+    const dx = (i % W) + 0.5 - mx;
+    const dz = Math.floor(i / W) + 0.5 - mz;
+    const v = -dx * uz + dz * ux;
+    vv += v * v;
+    a0 = Math.min(a0, dx * ux + dz * uz);
+    a1 = Math.max(a1, dx * ux + dz * uz);
+  }
+  const hw = Math.sqrt((12 * vv) / tiles.length + 1) / 2;
+  const NV = 9;
+  const sliceOk = (u: number) => {
+    let mine = 0;
+    let dry = 0;
+    for (let j = 0; j < NV; j++) {
+      const v = -hw + ((j + 0.5) * 2 * hw) / NV;
+      const tx = Math.floor(mx + u * ux - v * uz);
+      const ty = Math.floor(mz + u * uz + v * ux);
+      if (T(tx, ty) === Terrain.Bridge && runOf[ty * W + tx] === id) mine++;
+      else if (dryBank(T(tx, ty)) || T(tx, ty) === Terrain.Shallows) dry++;
+    }
+    return mine > 0 && mine + dry >= NV * 0.5 && u <= a1 + 1;
+  };
+  let best0 = 0;
+  let best1 = -1;
+  let from = NaN;
+  let last = NaN;
+  for (let u = a0 - 1; u <= a1 + 1 + S / 2; u += S) {
+    const ok = sliceOk(u);
+    if (ok && Number.isNaN(from)) from = u;
+    if (ok) last = u;
+    if ((!ok || u + S > a1 + 1 + S / 2) && !Number.isNaN(from)) {
+      if (last - from > best1 - best0) [best0, best1] = [from, last];
+      from = NaN;
+    }
+  }
+  if (best1 - best0 < 1) {
+    run.slant = false;
+    return;
+  }
+  run.mid = (best0 + best1) / 2;
+  run.hl = (best1 - best0) / 2 + S / 2;
+  run.hw = hw;
 }
 
 /** One bridge run, read in its crossing's own frame, ready to be laid. */
