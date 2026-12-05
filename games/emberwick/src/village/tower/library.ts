@@ -8,7 +8,7 @@ import { bottle } from "../../props/tableware.js";
 import { rug } from "../../props/interior_fixtures.js";
 import { lanternHang } from "../../props/lights_plants.js";
 import { globe } from "../../props/specialty_fixtures.js";
-import { Building } from "../../build/building_state.js";
+import { Building } from "../../core/geometry/building_state.js";
 import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 
 export function furnishLibrary(b: Building) {

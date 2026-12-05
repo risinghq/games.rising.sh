@@ -5,7 +5,7 @@ import { clamp, col } from "../../core/shared.js";
 import { WATER_Y } from "../../core/physics.js";
 import { wGloam } from "../../core/terrain/natural_height.js";
 import { inWorld, terrainH } from "../../core/terrain/height_cache.js";
-import { BUILDINGS } from "../../build/building_state.js";
+import { BUILDINGS } from "../../core/geometry/building_state.js";
 import { CANOPIES, PLAZA } from "../../world/scene.js";
 import { groundColor, pathInfo } from "../../world/ground.js";
 import { UGP, UGR, UGS } from "../../under/state.js";

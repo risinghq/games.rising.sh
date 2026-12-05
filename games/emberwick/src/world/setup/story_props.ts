@@ -6,7 +6,7 @@ import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
 import { CoreBoxCollider, addColW } from "../../core/physics.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
-import { withLocal } from "../../build/building_state.js";
+import { withLocal } from "../../core/geometry/building_state.js";
 import { scene } from "../scene.js";
 import { SITES } from "../../reg_b/region-types-paths.js";
 import { makeAnimal } from "../../chars/animals.js";

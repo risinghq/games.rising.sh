@@ -11,7 +11,7 @@ import { cyl, sph } from "../core/geometry/primitives.js";
 import { CoreBoxCollider } from "../core/physics.js";
 import { groundAt } from "../core/terrain/ground.js";
 import { MET } from "../props/context.js";
-import { Building, withLocal } from "../build/building_state.js";
+import { Building, withLocal } from "../core/geometry/building_state.js";
 import {
   RegionCircleStone,
   RegionStoneSet,

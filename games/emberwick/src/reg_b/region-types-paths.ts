@@ -6,68 +6,11 @@ import * as THREE from "three";
 import { lerp } from "../core/shared.js";
 import { CoreBoxCollider, CoreWalkPoly } from "../core/physics.js";
 import { CoreEmitter } from "../core/emitters.js";
-import { GeomColor } from "../props/context.js";
-import { Building } from "../build/building_state.js";
+import { RegionKFire } from "../core/kfires.js";
+import { Building } from "../core/geometry/building_state.js";
 import { addPath } from "../world/ground.js";
 import { RegionPoint } from "../reg_a/vegetation-types.js";
 
-interface RegionFireSource {
-  p: THREE.Vector3;
-  s: number;
-  b: Building | null;
-  f: number;
-  ug: boolean;
-  kf: RegionKFire;
-  forge: boolean;
-}
-export interface RegionKFire {
-  id: string;
-  kind: string;
-  x: number;
-  y: number;
-  z: number;
-  s: number;
-  lit: boolean;
-  b?: Building | null;
-  f?: number;
-  ug?: boolean;
-  zone?: string | null;
-  color?: GeomColor;
-  int?: number;
-  range?: number;
-  label?: string;
-  memory?: string;
-  teach?: boolean;
-  locked?: string;
-  wayfire?: boolean;
-  beacon?: boolean;
-  puzzle?: number;
-  hidden?: boolean;
-  mesh?: THREE.Mesh;
-  e?: CoreEmitter;
-  base?: number;
-  src?: RegionFireSource;
-  small?: boolean;
-  wasLit?: boolean;
-}
-export interface RegionKFireOpts {
-  s?: number;
-  lit?: boolean;
-  b?: Building | null;
-  f?: number;
-  ug?: boolean;
-  zone?: string | null;
-  color?: GeomColor;
-  int?: number;
-  range?: number;
-  label?: string;
-  memory?: string;
-  teach?: boolean;
-  locked?: string;
-  wayfire?: boolean;
-  beacon?: boolean;
-  hidden?: boolean;
-}
 export interface RegionStoneSet {
   id: string;
   pts: RegionPoint[];
@@ -158,24 +101,11 @@ interface RegionSites {
   downsSheep: [number, number, number, number];
   [key: `bc_${string}`]: RegionKFire;
 }
-export const KFIRES: RegionKFire[] = []; // fires the lantern can draw from or kindle: {id, kind, x, y, z, s, lit, ...}
 export const SITES = {} as RegionSites; // named places the story and the systems refer to
 export const STONESETS: RegionStoneSet[] = []; // wisp-raised stepping stones: {id, pts, y, up}
 export const WISPSPOTS: RegionWispSpot[] = []; // where wisps drift in the fen
 export const LAMPS: RegionLamp[] = []; // Gloamwood wisp-lamps
 export const THORNS: RegionThorn[] = []; // bramble walls a flare can burn away
-export function kfire(
-  id: string,
-  kind: string,
-  x: number,
-  y: number,
-  z: number,
-  o: RegionKFireOpts = {},
-) {
-  const f = { id, kind, x, y, z, s: o.s ?? 1, lit: !!o.lit, ...o };
-  KFIRES.push(f);
-  return f;
-}
 export const SOUTH_ROAD: RegionPoint[] = [
   [0.5, 9.5],
   [1.5, 22],

@@ -1,10 +1,10 @@
 import {
-  KFIRES,
   LAMPS,
   SITES,
   STONESETS,
   THORNS,
 } from "../reg_b/region-types-paths.js";
+import { KFIRES } from "../core/kfires.js";
 import { TIME } from "../systems/lighting/time_keys.js";
 import { teleportParty } from "../systems/companions.js";
 import { fixPartyY } from "../ui/support.js";

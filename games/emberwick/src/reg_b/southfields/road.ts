@@ -9,8 +9,9 @@ import { MET, WOOD } from "../../props/context.js";
 import { wallLantern } from "../../props/lights_plants.js";
 import { hayBale } from "../../props/specialty_fixtures.js";
 import { signpost } from "../../props/outdoor.js";
-import { OUT } from "../../world/scene.js";
-import { SITES, SOUTH_ROAD, kfire, polyAt } from "../region-types-paths.js";
+import { OUT } from "../../core/geometry/batches.js";
+import { SITES, SOUTH_ROAD, polyAt } from "../region-types-paths.js";
+import { kfire } from "../../core/kfires.js";
 import { wayfirePillar } from "../region-setpieces.js";
 
 // Starts a fresh batch of solid scenery on the outdoor mesh.

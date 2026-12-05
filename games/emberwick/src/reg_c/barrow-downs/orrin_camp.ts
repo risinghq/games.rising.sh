@@ -5,7 +5,7 @@ import { box, lathe, sph } from "../../core/geometry/primitives.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
 import { MET, WOOD, fire } from "../../props/context.js";
 import { rug } from "../../props/interior_fixtures.js";
-import { OUT } from "../../world/scene.js";
+import { OUT } from "../../core/geometry/batches.js";
 import { SITES } from "../../reg_b/region-types-paths.js";
 import { FAR_KEEP } from "../../reg_b/southfields/far_placement.js";
 

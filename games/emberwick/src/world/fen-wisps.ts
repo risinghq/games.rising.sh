@@ -4,7 +4,7 @@ import { WATER_Y } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height_cache.js";
 import { addEmitter } from "../core/emitters.js";
 import { scene } from "./scene.js";
-import { kfire } from "../reg_b/region-types-paths.js";
+import { kfire } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";

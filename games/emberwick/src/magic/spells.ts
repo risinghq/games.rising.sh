@@ -1,12 +1,8 @@
 import { R, TAU, pick, rnd } from "../core/shared.js";
 import { groundAt } from "../core/terrain/ground.js";
 import { addEmitter, emitters } from "../core/emitters.js";
-import {
-  KFIRES,
-  LAMPS,
-  STONESETS,
-  THORNS,
-} from "../reg_b/region-types-paths.js";
+import { LAMPS, STONESETS, THORNS } from "../reg_b/region-types-paths.js";
+import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";

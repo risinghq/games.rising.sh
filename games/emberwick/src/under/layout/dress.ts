@@ -6,7 +6,7 @@ import { sph } from "../../core/geometry/primitives.js";
 import { pip } from "../../core/physics.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
 import { inCarve } from "../../core/terrain/carves.js";
-import { BUILDINGS } from "../../build/building_state.js";
+import { BUILDINGS } from "../../core/geometry/building_state.js";
 import { inMouth } from "../../world/ground.js";
 import { RegionPoint } from "../../reg_a/vegetation-types.js";
 import { RegionUnderRegion, UGP, UGR } from "../state.js";

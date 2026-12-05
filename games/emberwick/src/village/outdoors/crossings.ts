@@ -9,7 +9,7 @@ import { terrainH } from "../../core/terrain/height_cache.js";
 import { WOOD } from "../../props/context.js";
 import { barrel, crate } from "../../props/interior_fixtures.js";
 import { lampPost } from "../../props/specialty_fixtures.js";
-import { OUT } from "../../world/scene.js";
+import { OUT } from "../../core/geometry/batches.js";
 import { DOCK } from "../state.js";
 
 const STONE_BRIDGE = {

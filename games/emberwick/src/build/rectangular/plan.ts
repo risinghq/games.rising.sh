@@ -3,7 +3,7 @@ import { DEG } from "../../core/shared.js";
 import { rectPts } from "../../core/physics.js";
 import { addPad, padLevel } from "../../core/terrain/pads.js";
 import { GeomVec2 } from "../../props/context.js";
-import { Building, GeomRectSpec } from "../building_state.js";
+import { Building, GeomRectSpec } from "../../core/geometry/building_state.js";
 import { RectPlan, rectSides } from "./model.js";
 import { addRectWalls } from "./walls.js";
 import {

@@ -2,7 +2,7 @@
 //  Characters: procedural humanoids & animals, NPC behaviours, companions
 // ============================================================================
 import * as THREE from "three";
-import { Building } from "../build/building_state.js";
+import { Building } from "../core/geometry/building_state.js";
 
 export interface ActorLook {
   skin?: number;

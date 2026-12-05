@@ -11,7 +11,8 @@ import { SPARKLES, WOOD } from "../../props/context.js";
 import { scarecrow } from "../../props/outdoor.js";
 import { NO_GRASS } from "../../world/scene.js";
 import { plant } from "../../reg_a/instancing.js";
-import { SITES, kfire } from "../region-types-paths.js";
+import { SITES } from "../region-types-paths.js";
+import { kfire } from "../../core/kfires.js";
 import { stoneWall, stook } from "../region-setpieces.js";
 import { startSouthfieldsBatch } from "./road.js";
 

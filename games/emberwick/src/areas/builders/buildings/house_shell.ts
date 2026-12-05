@@ -11,7 +11,7 @@ import {
   GeomRoof,
   GeomStair,
   GeomWallSide,
-} from "@/build/building_state.js";
+} from "@/core/geometry/building_state.js";
 import { buildRect } from "@/build/rectangular/plan.js";
 import { dr, wn } from "@/village/state.js";
 import { EditorHandle, EditorHouseStyle, EditorResolved } from "../../types.js";

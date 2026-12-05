@@ -5,7 +5,7 @@ import { Batch } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { addCircW } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height_cache.js";
-import { withLocal } from "../build/building_state.js";
+import { withLocal } from "../core/geometry/building_state.js";
 import { CANOPIES, scene } from "../world/scene.js";
 import { BASEVEG } from "../world/vegetation_state.js";
 import {

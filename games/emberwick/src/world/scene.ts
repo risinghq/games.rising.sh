@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { Chunked } from "../core/geometry/batches.js";
 import { GeomCanopy, GeomCircle, GeomPath } from "./types.js";
 
-export const OUT: Chunked = new Chunked(26); // outdoor static scenery
 export const VEG: Chunked = new Chunked(30); // trees, bushes, rocks
 export const CANOPIES: GeomCanopy[] = []; // {x, y, z, c} for falling leaves
 export const PATHS: GeomPath[] = []; // {w, pts:[[x,z]...]}

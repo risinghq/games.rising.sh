@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { SU } from "../core/materials/pattern_ids_uniforms.js";
 import { scene } from "../world/scene.js";
-import { RegionKFire } from "../reg_b/region-types-paths.js";
+import { RegionKFire } from "../core/kfires.js";
 import { ActorNpcSpec } from "../chars/types.js";
 import { CHARS, PART_MAT, setPART_MAT } from "../chars/models/parts.js";
 import { blobMat } from "../chars/models/blob_shadow.js";

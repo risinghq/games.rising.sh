@@ -2,7 +2,7 @@
 import { WATER_Y } from "../../core/physics.js";
 import { riverDist, segDist } from "../../core/terrain/natural_height.js";
 import { mountainH, terrainH } from "../../core/terrain/height_cache.js";
-import { BUILDINGS } from "../../build/building_state.js";
+import { BUILDINGS } from "../../core/geometry/building_state.js";
 import { PATHS } from "../../world/scene.js";
 import { slopeAt } from "../../world/ground.js";
 import { inBuilding } from "../../world/grass_rules.js";

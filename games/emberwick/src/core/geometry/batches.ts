@@ -92,3 +92,5 @@ export class Chunked {
     return meshes;
   }
 }
+
+export const OUT: Chunked = new Chunked(26); // outdoor static scenery

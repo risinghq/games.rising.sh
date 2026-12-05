@@ -5,7 +5,7 @@ import { B } from "../core/geometry/builder.js";
 import { box, cyl, sph } from "../core/geometry/primitives.js";
 import { WATER_Y } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height_cache.js";
-import { OUT } from "../world/scene.js";
+import { OUT } from "../core/geometry/batches.js";
 import { RegionPoint } from "../reg_a/vegetation-types.js";
 import { RegionBoardwalk, STONESETS } from "../reg_b/region-types-paths.js";
 import { walkRampW } from "../under/regions/floors.js";

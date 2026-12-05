@@ -1,5 +1,5 @@
 // ---- interaction: the nearest thing you can talk to, kindle, draw from or pick up -----------------------
-import { KFIRES } from "../reg_b/region-types-paths.js";
+import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { CHARS } from "../chars/models/parts.js";
 import { Character } from "../chars/character.js";

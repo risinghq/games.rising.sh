@@ -4,7 +4,7 @@ import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { Batch } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl } from "../core/geometry/primitives.js";
-import { withLocal } from "../build/building_state.js";
+import { withLocal } from "../core/geometry/building_state.js";
 import { scene } from "./scene.js";
 import { SITES } from "../reg_b/region-types-paths.js";
 import { charMatFree, cone } from "../chars/models/parts.js";

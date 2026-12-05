@@ -4,7 +4,8 @@
 // ============================================================================
 import * as THREE from "three";
 import { CoreCircleCollider } from "../core/physics.js";
-import { RegionKFire, RegionLamp } from "../reg_b/region-types-paths.js";
+import { RegionLamp } from "../reg_b/region-types-paths.js";
+import { RegionKFire } from "../core/kfires.js";
 import { ActorAnimal, ActorEntity, ActorRig } from "../chars/types.js";
 import { CHARS } from "../chars/models/parts.js";
 import { Character } from "../chars/character.js";

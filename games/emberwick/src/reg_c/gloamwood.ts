@@ -10,8 +10,9 @@ import { REG } from "../core/terrain/layout.js";
 import { riverDist, segDist, wGloam } from "../core/terrain/natural_height.js";
 import { inWorld, mountainH, terrainH } from "../core/terrain/height_cache.js";
 import { MET } from "../props/context.js";
-import { withLocal } from "../build/building_state.js";
-import { NO_GRASS, OUT, scene } from "../world/scene.js";
+import { withLocal } from "../core/geometry/building_state.js";
+import { NO_GRASS, scene } from "../world/scene.js";
+import { OUT } from "../core/geometry/batches.js";
 import { slopeAt } from "../world/ground.js";
 import { plant } from "../reg_a/instancing.js";
 import {

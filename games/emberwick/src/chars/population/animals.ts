@@ -1,6 +1,6 @@
 import { CoreVec2, R, TAU, rnd } from "../../core/shared.js";
 import { POND } from "../../core/terrain/layout.js";
-import { Building } from "../../build/building_state.js";
+import { Building } from "../../core/geometry/building_state.js";
 import { V } from "../../village/state.js";
 import { makeAnimal } from "../animals.js";
 

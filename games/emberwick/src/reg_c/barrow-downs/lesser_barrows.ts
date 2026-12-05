@@ -6,7 +6,7 @@ import { box } from "../../core/geometry/primitives.js";
 import { addCircW } from "../../core/physics.js";
 import { BARROWS } from "../../core/terrain/natural_height.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
-import { OUT } from "../../world/scene.js";
+import { OUT } from "../../core/geometry/batches.js";
 import { FAR_KEEP } from "../../reg_b/southfields/far_placement.js";
 
 export function buildLesserBarrows() {

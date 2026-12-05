@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { KFIRES } from "../reg_b/region-types-paths.js";
+import { KFIRES } from "../core/kfires.js";
 import { ActorEntity } from "../chars/types.js";
 import {
   ActorBubble,

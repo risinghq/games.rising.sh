@@ -1,7 +1,7 @@
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
-import { GeomWallSide, planeHere } from "../building_state.js";
+import { GeomWallSide, planeHere } from "../../core/geometry/building_state.js";
 import { buildWall } from "../walls/wall.js";
 import { RectPlan, WALL_SIDES, rectStyle } from "./model.js";
 

@@ -4,7 +4,7 @@ import { B } from "../core/geometry/builder.js";
 import { box, cyl } from "../core/geometry/primitives.js";
 import { colBox, walkRamp } from "../core/physics.js";
 import { GeomColor, SMOKES, WOOD } from "../props/context.js";
-import { GeomStair } from "./building_state.js";
+import { GeomStair } from "../core/geometry/building_state.js";
 
 export function stairs(
   x: number,

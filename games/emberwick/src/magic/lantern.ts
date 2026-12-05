@@ -6,7 +6,7 @@ import { B } from "../core/geometry/builder.js";
 import { box, cyl, torus } from "../core/geometry/primitives.js";
 import { addEmitter } from "../core/emitters.js";
 import { MET } from "../props/context.js";
-import { withLocal } from "../build/building_state.js";
+import { withLocal } from "../core/geometry/building_state.js";
 import { UG } from "../under/state.js";
 import { charMatFree } from "../chars/models/parts.js";
 import { player } from "../chars/population/placement.js";

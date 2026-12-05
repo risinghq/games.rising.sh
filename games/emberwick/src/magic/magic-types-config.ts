@@ -4,7 +4,7 @@
 // ============================================================================
 import * as THREE from "three";
 import { CoreEmitter } from "../core/emitters.js";
-import { RegionKFire } from "../reg_b/region-types-paths.js";
+import { RegionKFire } from "../core/kfires.js";
 
 type RulesSpellKind = "hearth" | "forge" | "candle" | "wisp";
 interface RulesSpell {

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { PI, V3, clamp, dampf, rnd, sstep } from "../core/shared.js";
 import { CoreWalkSurface } from "../core/physics.js";
 import { groundAt } from "../core/terrain/ground.js";
-import { Building } from "../build/building_state.js";
+import { Building } from "../core/geometry/building_state.js";
 import { scene } from "../world/scene.js";
 import {
   ActorCircle,

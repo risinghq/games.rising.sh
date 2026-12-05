@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { TAU, dampA, dampf, pick, rnd } from "../core/shared.js";
 import { terrainH } from "../core/terrain/height_cache.js";
-import { RegionKFire, SITES } from "../reg_b/region-types-paths.js";
+import { SITES } from "../reg_b/region-types-paths.js";
+import { RegionKFire } from "../core/kfires.js";
 import { player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { UI } from "../ui/compose.js";

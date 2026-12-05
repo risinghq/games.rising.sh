@@ -3,7 +3,7 @@ import { dampf } from "../core/shared.js";
 import { SU } from "../core/materials/pattern_ids_uniforms.js";
 import { pip } from "../core/physics.js";
 import { fadeGroups } from "../core/fade_groups.js";
-import { BUILDINGS, Building } from "../build/building_state.js";
+import { BUILDINGS, Building } from "../core/geometry/building_state.js";
 import { camera } from "../world/scene.js";
 import { UG } from "../under/state.js";
 import { player } from "../chars/population/placement.js";

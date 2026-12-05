@@ -3,7 +3,7 @@ import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl, gable, quad, tris } from "../core/geometry/primitives.js";
 import { GeomColor, GeomVec3, WOOD } from "../props/context.js";
-import { GeomGableOptions } from "./building_state.js";
+import { GeomGableOptions } from "../core/geometry/building_state.js";
 
 export function gableRoof(
   W: number,

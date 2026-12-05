@@ -1,6 +1,6 @@
 // ---- the world map: labels, wayfires, fast travel -------------------------------------------------
 import { TAU } from "../../core/shared.js";
-import { KFIRES } from "../../reg_b/region-types-paths.js";
+import { KFIRES } from "../../core/kfires.js";
 import { UG } from "../../under/state.js";
 import { player } from "../../chars/population/placement.js";
 import { $, ActorMapSpot, MAPR, MAP_LABELS } from "../shared.js";

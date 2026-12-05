@@ -6,7 +6,7 @@ import {
   GeomBuildOptions,
   GeomOpening,
   GeomWallStyle,
-} from "../building_state.js";
+} from "../../core/geometry/building_state.js";
 import { addWallOpening } from "./opening.js";
 import { WallPlan, addWallPiece } from "./wall_plan.js";
 import { addWallPlinth, addWallTimber, addWallWainscot } from "./trim.js";

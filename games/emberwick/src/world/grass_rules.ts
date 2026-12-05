@@ -4,7 +4,7 @@ import { WATER_Y, pip, polyBounds } from "../core/physics.js";
 import { longFieldK, wFields } from "../core/terrain/layout.js";
 import { wDowns, wFen, wGloam } from "../core/terrain/natural_height.js";
 import { inWorld, mountainH, terrainH } from "../core/terrain/height_cache.js";
-import { BUILDINGS } from "../build/building_state.js";
+import { BUILDINGS } from "../core/geometry/building_state.js";
 import { GeomBuildingBounds } from "./types.js";
 import { NO_GRASS, PLAZA } from "./scene.js";
 import { inMouth, pathInfo, rockiness, slopeAt } from "./ground.js";
