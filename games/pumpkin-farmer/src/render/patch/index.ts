@@ -35,7 +35,12 @@ import { createPools, disposePools, refreshRowPools } from "./pools.js";
 import { animateGlints, animateJars, animateSwarm } from "./props.js";
 import { drawPumpkins } from "./pumpkins.js";
 import { drawRow, rowSignature } from "./rows.js";
-import { newRowState, type RowLike, type RowView } from "./types.js";
+import {
+  newRowState,
+  type RowLike,
+  type RowState,
+  type RowView,
+} from "./types.js";
 import { DEMO_ROWS, view } from "./view.js";
 import { drawVolunteer, volunteerSignature } from "./volunteer.js";
 
@@ -65,79 +70,105 @@ export default function createPatchView(K: Kit) {
   }
 
   function sync(s: State | null, dt: number, t: number) {
-    // the field's pumpkins: their far-off twins while they are a few pixels across (instances keep their matrices)
-    const far = lodFar(lod, K.cam?.pxPerUnit ?? Infinity);
-    P.pumps.geometry = far ? PG_LO : PG;
-    P.warts.geometry = far ? PG_WART_LO : PG_WART;
+    setLod();
     const sim: RowLike[] = s?.patch?.rows || (s?.patch ? [] : DEMO_ROWS);
     const moisture = s?.patch?.wet ? (s.patch.moisture ?? 0.6) : 0.6;
-    let dirty = false,
-      bloomDirty = false;
     if (perkPending) {
       perkPending = false;
       for (const S of rows) if (S.dryDrawn) S.perk = 1e-3;
     }
     const furrowed = !!s?.patch && (!!s.unlocks?.patch || s.clock.year > 1);
+    let dirty = false,
+      bloomDirty = false;
     for (let r = 0; r < N; r++) {
-      const w = view(sim[r] ?? (s?.patch ? { open: r < 4 } : null)),
-        S = rows[r];
-      if (!S) continue;
-      w.grazed = w.open || !s ? 0 : brambleGrazed(s, r); // [A] Pamela's bites
-      w.furrow = furrowed;
-      w.flag = s?.patch ? flags.label(s, r, sim[r], w) : null;
-      if (S.perk > 0) {
-        S.perk += dt;
-        if (S.perk > 0.9) S.perk = 0;
-      }
-      if (S.bounce > 0) S.bounce = Math.max(0, S.bounce - dt * 2.5);
-      const bounce = S.bounce > 0 ? Math.sin(S.bounce * PI * 3) * S.bounce : 0;
-      const sig = rowSignature(w, S, moisture, bounce);
-      paintSoil(r, w, moisture);
-      S.bugs = w.open ? bugsShown(w.bugs) : 0;
-      S.shiny = w.shiny;
-      S.w = w;
-      if (sig === S.sig) continue;
-      if (
-        S.sig.split("|").slice(0, 4).join() !==
-        sig.split("|").slice(0, 4).join()
-      )
-        bloomDirty = true;
-      S.sig = sig;
-      dirty = true;
-      drawRow(ctx, r, w, moisture, bounce);
+      const drawn = syncRow(s, r, sim, moisture, furrowed, dt);
+      dirty ||= drawn !== "same";
+      bloomDirty ||= drawn === "bloom";
     }
-    const pile = s?.patch
-        ? `${JSON.stringify(s.patch.barn)}|${s.owned?.loft ? 1 : 0}`
-        : "",
-      volunteer = volunteerSignature(s);
-    if (pile !== pileSig || volunteer !== volunteerSig) {
-      pileSig = pile;
-      dirty = true;
-    }
-    if (volunteer !== volunteerSig) {
-      volunteerSig = volunteer;
-      drawVolunteer(ctx, s);
-    }
-    if (dirty) {
+    if (syncProps(s) || dirty) {
       drawPumpkins(ctx, s);
-      refreshRowPools(P, rows, !!volunteer);
+      refreshRowPools(P, rows, !!volunteerSig);
     }
-    if (bloomDirty) {
-      bloomPts.length = 0;
-      for (let r = 0; r < N; r++) {
-        const w = rows[r]?.w,
-          lay = L[r];
-        if (lay && w?.open && w.planted && w.prog >= 38 && w.prog < 62)
-          bloomPts.push(...lay.bloom);
-      }
-      K.bloom = bloomPts;
-    }
+    if (bloomDirty) collectBloom();
     flags.draw(dt, t);
     run.step(dt);
     animateBugs(ctx, dt, t);
     animateGlints(ctx, s, t);
     animateJars(ctx, s, t);
     animateSwarm(ctx, s, t);
+  }
+
+  // the field's pumpkins: their far-off twins while they are a few pixels across (instances keep their matrices)
+  function setLod() {
+    const far = lodFar(lod, K.cam?.pxPerUnit ?? Infinity);
+    P.pumps.geometry = far ? PG_LO : PG;
+    P.warts.geometry = far ? PG_WART_LO : PG_WART;
+  }
+
+  // One row's view this frame; redrawn when its signature changes ("bloom" when its growth stage did too).
+  function syncRow(
+    s: State | null,
+    r: number,
+    sim: RowLike[],
+    moisture: number,
+    furrowed: boolean,
+    dt: number,
+  ): "same" | "drawn" | "bloom" {
+    const w = view(sim[r] ?? (s?.patch ? { open: r < 4 } : null)),
+      S = rows[r];
+    if (!S) return "same";
+    w.grazed = w.open || !s ? 0 : brambleGrazed(s, r); // [A] Pamela's bites
+    w.furrow = furrowed;
+    w.flag = s?.patch ? flags.label(s, r, sim[r], w) : null;
+    const bounce = ageRow(S, dt);
+    const sig = rowSignature(w, S, moisture, bounce);
+    paintSoil(r, w, moisture);
+    S.bugs = w.open ? bugsShown(w.bugs) : 0;
+    S.shiny = w.shiny;
+    S.w = w;
+    if (sig === S.sig) return "same";
+    const bloom =
+      S.sig.split("|").slice(0, 4).join() !== sig.split("|").slice(0, 4).join();
+    S.sig = sig;
+    drawRow(ctx, r, w, moisture, bounce);
+    return bloom ? "bloom" : "drawn";
+  }
+
+  // Runs a row's perk wave and bounce on; returns the bounce's offset now.
+  function ageRow(S: RowState, dt: number) {
+    if (S.perk > 0) {
+      S.perk += dt;
+      if (S.perk > 0.9) S.perk = 0;
+    }
+    if (S.bounce > 0) S.bounce = Math.max(0, S.bounce - dt * 2.5);
+    return S.bounce > 0 ? Math.sin(S.bounce * PI * 3) * S.bounce : 0;
+  }
+
+  // The barn pile and the volunteer vine; returns whether either changed (the pumpkins are redrawn).
+  function syncProps(s: State | null) {
+    const pile = s?.patch
+        ? `${JSON.stringify(s.patch.barn)}|${s.owned?.loft ? 1 : 0}`
+        : "",
+      volunteer = volunteerSignature(s);
+    const changed = pile !== pileSig || volunteer !== volunteerSig;
+    pileSig = pile;
+    if (volunteer !== volunteerSig) {
+      volunteerSig = volunteer;
+      drawVolunteer(ctx, s);
+    }
+    return changed;
+  }
+
+  // the blossoms the bees commute to: open, planted rows in the bee window
+  function collectBloom() {
+    bloomPts.length = 0;
+    for (let r = 0; r < N; r++) {
+      const w = rows[r]?.w,
+        lay = L[r];
+      if (lay && w?.open && w.planted && w.prog >= 38 && w.prog < 62)
+        bloomPts.push(...lay.bloom);
+    }
+    K.bloom = bloomPts;
   }
 
   return {
