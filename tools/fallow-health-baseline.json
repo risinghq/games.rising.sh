@@ -36,17 +36,7 @@
         "count": 1
       }
     },
-    "games/battledrones/src/core/controller/orders-ahead.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/core/score/composer.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
-    "games/battledrones/src/ffa/protocol.ts": {
       "complexity_critical": {
         "count": 1
       }
@@ -168,16 +158,6 @@
     },
     "games/battledrones/src/ui/selection-panel.ts": {
       "complexity_critical": {
-        "count": 1
-      }
-    },
-    "games/battledrones/src/versus/codec.ts": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
-    "games/battledrones/src/versus/lobby-machine.ts": {
-      "complexity_high": {
         "count": 1
       }
     },
@@ -395,6 +375,7 @@
     "games/pumpkin-farmer/src/sim/season/cars.ts:high impact",
     "games/pumpkin-farmer/src/sim/season/crowd.ts:high impact",
     "games/pumpkin-farmer/src/sim/season/farmer.ts:complexity",
+    "games/battledrones/src/core/controller/orders-ahead.ts:high impact",
     "games/emberwick/src/systems/underground.ts:high impact",
     "games/battledrones/src/sim/modes/survival/march.ts:high impact",
     "games/battledrones/src/ffa/feed.ts:high impact",
@@ -417,7 +398,6 @@
     "games/emberwick/src/reg_b/southfields/far_placement.ts:high impact",
     "games/battledrones/src/sim/ai/condor/raiders.ts:high impact",
     "games/battledrones/src/sim/ai/goliath/escorts.ts:high impact",
-    "games/battledrones/src/core/controller/orders-ahead.ts:high impact",
     "games/battledrones/src/sim/ai/objectives.ts:high impact",
     "games/battledrones/src/sim/economy/tech.ts:high impact",
     "games/battledrones/src/ui/selection-panel.ts:complexity",
@@ -428,6 +408,7 @@
     "games/pumpkin-farmer/src/sim/giant/consequence.ts:complexity",
     "games/battledrones/src/versus/pairing/frame.ts:complexity",
     "games/battledrones/src/ui/hud.ts:complexity",
+    "games/battledrones/src/arena/events.ts:high impact",
     "games/battledrones/src/sim/ai/goliath/love.ts:high impact",
     "games/pumpkin-farmer/src/sim/events/fire.ts:complexity",
     "games/battledrones/src/game/GameScene.ts:complexity",
@@ -435,7 +416,6 @@
     "games/pumpkin-farmer/src/sim/giant/model.ts:high impact",
     "games/emberwick/src/world/npc-state.ts:high impact",
     "games/pumpkin-farmer/src/ui/season/ctx.ts:high impact",
-    "games/battledrones/src/arena/events.ts:high impact",
     "games/battledrones/src/sim/ops/goals.ts:high impact",
     "games/battledrones/src/arena/orders/select.ts:high impact",
     "games/emberwick/src/combat/boss-fight.ts:complexity",
@@ -567,10 +547,9 @@
     "games/battledrones/src/versus/feed/lift-groups.ts:complexity",
     "games/battledrones/src/game/placement-view.ts:complexity",
     "games/emberwick/src/build/octagonal.ts:complexity",
-    "games/battledrones/src/versus/lobby-machine.ts:complexity",
     "games/battledrones/src/ui/command.ts:complexity",
     "games/battledrones/src/versus/lockstep/outcome.ts:high impact",
-    "games/battledrones/src/versus/codec.ts:complexity",
+    "games/battledrones/src/versus/lobby-machine.ts:complexity",
     "games/battledrones/src/game/finale.ts:complexity",
     "games/emberwick/src/reg_c/gloamwood.ts:complexity",
     "games/pumpkin-farmer/src/render/patch/rows.ts:complexity",
@@ -584,10 +563,10 @@
     "games/battledrones/src/core/score/composer.ts:complexity",
     "games/battledrones/src/game/three/terrain/fog.ts:complexity",
     "games/emberwick/src/editor/map.ts:complexity",
-    "games/battledrones/src/ffa/protocol.ts:high impact",
     "games/pumpkin-farmer/src/ui/winter/pages.ts:complexity",
     "games/battledrones/src/core/awareness/tempo.ts:complexity",
     "games/battledrones/src/core/controller/controller.ts:complexity",
+    "games/battledrones/src/ffa/protocol.ts:high impact",
     "games/battledrones/src/versus/lobby-sheet.ts:high impact",
     "games/battledrones/src/link/modem/monitor.ts:complexity",
     "games/emberwick/src/reg_c/wisp-fen.ts:complexity",

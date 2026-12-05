@@ -180,27 +180,6 @@ export type GuestMsg =
 
 // ------------------------------------------------------------ validation ---
 
-const COMMAND_TYPES = new Set<Command["type"]>([
-  "move",
-  "attackMove",
-  "attack",
-  "harvest",
-  "stop",
-  "produce",
-  "cancelProduce",
-  "startBuilding",
-  "cancelBuilding",
-  "placeBuilding",
-  "sell",
-  "rally",
-  "calldown",
-  "board",
-  "unload",
-  "anchor",
-  "packUp",
-  "lift",
-  "resign",
-]);
 const UNIT_KINDS = new Set<string>([
   "harvester",
   "scout",
@@ -241,6 +220,112 @@ const int = (x: unknown): x is number =>
 const ids = (x: unknown, max = 200): x is number[] =>
   Array.isArray(x) && x.length <= max && x.every(int);
 
+type Raw = Record<string, unknown>;
+type Parsers = {
+  [K in Command["type"]]: (
+    c: Raw,
+    faction: Faction,
+  ) => Extract<Command, { type: K }> | null;
+};
+
+const atPoint =
+  <T extends "move" | "attackMove" | "harvest">(type: T) =>
+  (c: Raw, faction: Faction) =>
+    (ids(c.unitIds) && num(c.x) && num(c.y)
+      ? { type, faction, unitIds: c.unitIds.slice(), x: c.x, y: c.y }
+      : null) as Extract<Command, { type: T }> | null;
+
+const ofUnits =
+  <T extends "stop" | "anchor" | "packUp">(type: T) =>
+  (c: Raw, faction: Faction) =>
+    (ids(c.unitIds)
+      ? { type, faction, unitIds: c.unitIds.slice() }
+      : null) as Extract<Command, { type: T }> | null;
+
+const ofBuildingUnit =
+  <T extends "produce" | "cancelProduce">(type: T) =>
+  (c: Raw, faction: Faction) =>
+    (int(c.buildingId) && UNIT_KINDS.has(c.unit as string)
+      ? { type, faction, buildingId: c.buildingId, unit: c.unit as UnitKind }
+      : null) as Extract<Command, { type: T }> | null;
+
+/** The fields each order type may carry; anything else is dropped. A guest may not call a wave. */
+const PARSERS: Parsers = {
+  move: atPoint("move"),
+  attackMove: atPoint("attackMove"),
+  harvest: atPoint("harvest"),
+  attack: (c, faction) =>
+    ids(c.unitIds) && int(c.targetId)
+      ? {
+          type: "attack",
+          faction,
+          unitIds: c.unitIds.slice(),
+          targetId: c.targetId,
+        }
+      : null,
+  stop: ofUnits("stop"),
+  anchor: ofUnits("anchor"),
+  packUp: ofUnits("packUp"),
+  produce: ofBuildingUnit("produce"),
+  cancelProduce: ofBuildingUnit("cancelProduce"),
+  startBuilding: (c, faction) =>
+    BUILDING_KINDS.has(c.building as string)
+      ? { type: "startBuilding", faction, building: c.building as BuildingKind }
+      : null,
+  cancelBuilding: (_c, faction) => ({ type: "cancelBuilding", faction }),
+  resign: (_c, faction) => ({ type: "resign", faction }),
+  callWave: () => null,
+  placeBuilding: (c, faction) =>
+    int(c.tx) && int(c.ty)
+      ? { type: "placeBuilding", faction, tx: c.tx, ty: c.ty }
+      : null,
+  sell: (c, faction) =>
+    int(c.buildingId)
+      ? { type: "sell", faction, buildingId: c.buildingId }
+      : null,
+  rally: (c, faction) =>
+    int(c.buildingId) && num(c.x) && num(c.y)
+      ? { type: "rally", faction, buildingId: c.buildingId, x: c.x, y: c.y }
+      : null,
+  calldown: (c, faction) =>
+    POWERS.has(c.power as string) && num(c.x) && num(c.y)
+      ? {
+          type: "calldown",
+          faction,
+          power: c.power as PowerKind,
+          x: c.x,
+          y: c.y,
+        }
+      : null,
+  board: (c, faction) =>
+    ids(c.unitIds) && int(c.carrierId)
+      ? {
+          type: "board",
+          faction,
+          unitIds: c.unitIds.slice(),
+          carrierId: c.carrierId,
+        }
+      : null,
+  unload: (c, faction) => {
+    if (!ids(c.unitIds)) return null;
+    const unitIds = c.unitIds.slice();
+    if (c.x === undefined && c.y === undefined)
+      return { type: "unload", faction, unitIds };
+    return num(c.x) && num(c.y)
+      ? { type: "unload", faction, unitIds, x: c.x, y: c.y }
+      : null;
+  },
+  lift: (c, faction) =>
+    ids(c.unitIds, 8) && int(c.goliathId)
+      ? {
+          type: "lift",
+          faction,
+          unitIds: c.unitIds.slice(),
+          goliathId: c.goliathId,
+        }
+      : null,
+};
+
 /**
  * A guest's order as the sim may take it: a known type with fields of the
  * right shapes, stamped with `side` (whatever it claimed), or null. The sim
@@ -248,73 +333,14 @@ const ids = (x: unknown, max = 200): x is number[] =>
  */
 export function sanitizeCommand(raw: unknown, side: Faction): Command | null {
   if (!raw || typeof raw !== "object") return null;
-  const c = raw as Record<string, unknown>;
-  const type = c.type as Command["type"];
-  if (!COMMAND_TYPES.has(type)) return null;
-  const base = { faction: side };
-  switch (type) {
-    case "move":
-    case "attackMove":
-    case "harvest":
-      return ids(c.unitIds) && num(c.x) && num(c.y)
-        ? { type, ...base, unitIds: c.unitIds.slice(), x: c.x, y: c.y }
-        : null;
-    case "attack":
-      return ids(c.unitIds) && int(c.targetId)
-        ? { type, ...base, unitIds: c.unitIds.slice(), targetId: c.targetId }
-        : null;
-    case "stop":
-    case "anchor":
-    case "packUp":
-      return ids(c.unitIds)
-        ? { type, ...base, unitIds: c.unitIds.slice() }
-        : null;
-    case "produce":
-    case "cancelProduce":
-      return int(c.buildingId) && UNIT_KINDS.has(c.unit as string)
-        ? { type, ...base, buildingId: c.buildingId, unit: c.unit as UnitKind }
-        : null;
-    case "startBuilding":
-      return BUILDING_KINDS.has(c.building as string)
-        ? { type, ...base, building: c.building as BuildingKind }
-        : null;
-    case "cancelBuilding":
-    case "resign":
-      return { type, ...base };
-    case "placeBuilding":
-      return int(c.tx) && int(c.ty)
-        ? { type, ...base, tx: c.tx, ty: c.ty }
-        : null;
-    case "sell":
-      return int(c.buildingId)
-        ? { type, ...base, buildingId: c.buildingId }
-        : null;
-    case "rally":
-      return int(c.buildingId) && num(c.x) && num(c.y)
-        ? { type, ...base, buildingId: c.buildingId, x: c.x, y: c.y }
-        : null;
-    case "calldown":
-      return POWERS.has(c.power as string) && num(c.x) && num(c.y)
-        ? { type, ...base, power: c.power as PowerKind, x: c.x, y: c.y }
-        : null;
-    case "board":
-      return ids(c.unitIds) && int(c.carrierId)
-        ? { type, ...base, unitIds: c.unitIds.slice(), carrierId: c.carrierId }
-        : null;
-    case "unload":
-      if (!ids(c.unitIds)) return null;
-      if (c.x === undefined && c.y === undefined)
-        return { type, ...base, unitIds: c.unitIds.slice() };
-      return num(c.x) && num(c.y)
-        ? { type, ...base, unitIds: c.unitIds.slice(), x: c.x, y: c.y }
-        : null;
-    case "lift":
-      return ids(c.unitIds, 8) && int(c.goliathId)
-        ? { type, ...base, unitIds: c.unitIds.slice(), goliathId: c.goliathId }
-        : null;
-    default:
-      return null;
-  }
+  const c = raw as Raw;
+  if (typeof c.type !== "string" || !Object.hasOwn(PARSERS, c.type))
+    return null;
+  const parse = PARSERS[c.type as Command["type"]] as (
+    c: Raw,
+    faction: Faction,
+  ) => Command | null;
+  return parse(c, side);
 }
 
 /**

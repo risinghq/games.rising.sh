@@ -21,6 +21,8 @@ import { NetError } from "./net-transport";
 import { PEER_HEARD_MS, RX_SILENT_MS, Session } from "./session";
 import type { DuelRematch, LobbyPrefs, PracticeMode } from "./lobby-settings";
 
+type SessionStatus = ReturnType<Session["status"]>;
+
 /** Where the lobby is. */
 type LobbyStep =
   /** The rig is opening: the microphone prompt. */
@@ -401,23 +403,12 @@ export class LobbyMachine {
 
   state(): LobbyView {
     const env = this.env;
-    const now = env.now();
     const st = this.session && !this.released ? this.session.status() : null;
-    const p = st?.pairing ?? null;
     const fixedRole = env.rematch !== null || env.seat !== null;
     const live = st !== null && this.step !== "closed";
-    const link = st?.link;
     const error =
       this.fatal ?? (live ? this.pairingError(st.pairing, st.peerEnded) : null);
-    const before =
-      this.step === "pairing" ||
-      this.step === "picking" ||
-      this.step === "waiting";
-    // (the friend's numbers only while they are current: its frames, and packets at all)
-    const peerFresh =
-      st !== null &&
-      (st.pairing.sinceHeardMs <= PEER_HEARD_MS ||
-        (st.phase === "starting" && st.link.sinceRx <= PEER_HEARD_MS));
+    const p = st?.pairing ?? null;
     return {
       step: error && this.step !== "closed" ? "error" : this.step,
       role: this.role,
@@ -429,39 +420,69 @@ export class LobbyMachine {
       error,
       lost: env.rig?.state === "lost",
       noWakeLock: env.rig !== null && !env.rig.wakeLockSupported,
-      switchRole: live && !this.selfTest && !fixedRole && !!p?.hint && !p.heard,
-      tips:
-        live &&
-        !this.selfTest &&
-        p !== null &&
-        !p.heard &&
-        now - this.sessionAt >= TIPS_MS,
-      quiet:
-        live &&
-        !this.selfTest &&
-        !error &&
-        (before || this.step === "go") &&
-        p !== null &&
-        p.heard &&
-        p.sinceHeardMs >= QUIET_MS,
+      ...this.hints(p, live, fixedRole, !!error),
       route: this.route,
       // (the route warning says the phone can't hear itself: a note that it hears itself loudly would contradict it)
       loud: this.gain < GAIN_START && !this.route,
-      meter: link
-        ? {
-            snrDb: link.sinceRx <= RX_SILENT_MS ? link.snrDb : null,
-            good: link.rxOk,
-            bad: link.rxBad,
-            rxq: st.rxq,
-            peerRxq: this.selfTest || !peerFresh ? null : st.peerRxq,
-            rttMs: st.rttMs,
-          }
-        : null,
+      meter: st ? this.meter(st) : null,
       pairing: p,
-      canBack:
-        !fixedRole &&
-        !error &&
-        (this.step === "self-test" || (before && p !== null && !p.go)),
+      canBack: !fixedRole && !error && this.canBack(p),
+    };
+  }
+
+  /** Whether the sheet is before the opener pick settles: pairing, picking or waiting. */
+  private beforeGo(): boolean {
+    return (
+      this.step === "pairing" ||
+      this.step === "picking" ||
+      this.step === "waiting"
+    );
+  }
+
+  /** The nudges the sheet shows while pairing: switch role, tips, "it has gone quiet". */
+  private hints(
+    p: PairingState | null,
+    live: boolean,
+    fixedRole: boolean,
+    failed: boolean,
+  ): Pick<LobbyView, "switchRole" | "tips" | "quiet"> {
+    const pairing = live && !this.selfTest ? p : null;
+    return {
+      switchRole:
+        pairing !== null && !fixedRole && !!pairing.hint && !pairing.heard,
+      tips:
+        pairing !== null &&
+        !pairing.heard &&
+        this.env.now() - this.sessionAt >= TIPS_MS,
+      quiet:
+        pairing !== null &&
+        !failed &&
+        (this.beforeGo() || this.step === "go") &&
+        pairing.heard &&
+        pairing.sinceHeardMs >= QUIET_MS,
+    };
+  }
+
+  private canBack(p: PairingState | null): boolean {
+    return (
+      this.step === "self-test" || (this.beforeGo() && p !== null && !p.go)
+    );
+  }
+
+  /** The link's numbers; the friend's only while they are current (its frames, and packets at all). */
+  private meter(st: SessionStatus): LobbyMeter | null {
+    const link = st.link;
+    if (!link) return null;
+    const peerFresh =
+      st.pairing.sinceHeardMs <= PEER_HEARD_MS ||
+      (st.phase === "starting" && link.sinceRx <= PEER_HEARD_MS);
+    return {
+      snrDb: link.sinceRx <= RX_SILENT_MS ? link.snrDb : null,
+      good: link.rxOk,
+      bad: link.rxBad,
+      rxq: st.rxq,
+      peerRxq: this.selfTest || !peerFresh ? null : st.peerRxq,
+      rttMs: st.rttMs,
     };
   }
 

@@ -275,6 +275,145 @@ const cell = (v: number, size: number): number =>
 /** The centre of cell k: floor((k + 0.5) / 16) is the tile cell k is in, so the tile never changes. */
 const centre = (k: number): number => (k + 0.5) / 16;
 
+// ---------------------------------------------------------------- schema ---
+
+type Props = Record<string, unknown>;
+
+/**
+ * One piece of a command on the wire. The sender makes its properties
+ * canonical, writes them, and the receiver reads them back; the three agree
+ * here, in one place per piece, so they cannot drift apart.
+ */
+interface Field {
+  /** The properties this piece carries, canonical; null if the command can't be sent. */
+  canon(c: Props, ctx: CanonContext): Props | null;
+  write(
+    wr: BitWriter,
+    c: Props,
+    map: MapSize,
+    prev: readonly number[] | null,
+  ): void;
+  read(rd: BitReader, map: MapSize, prev: readonly number[] | null): Props;
+}
+
+/** A spot on the map as `x` and `y`, in 1/16 tiles. */
+const pointField: Field = {
+  canon: (c, ctx) => {
+    const x = point(c.x, ctx.width);
+    const y = point(c.y, ctx.height);
+    return x === null || y === null ? null : { x, y };
+  },
+  write: (wr, c, map) => writePoint(wr, c.x as number, c.y as number, map),
+  read: (rd, map) => {
+    const x = readCoord(rd, map.width);
+    return { x, y: readCoord(rd, map.height) };
+  },
+};
+
+const FIELD = {
+  /** The unit list: sorted ids, or "same as the previous command's". */
+  units: {
+    canon: (c) => {
+      const unitIds = unitList(c.unitIds);
+      return unitIds && { unitIds };
+    },
+    write: (wr, c, _map, prev) => writeUnits(wr, c.unitIds as number[], prev),
+    read: (rd, _map, prev) => ({ unitIds: readUnits(rd, prev) }),
+  } satisfies Field,
+
+  /** A building, carrier or target id under `key`. */
+  id: (key: string): Field => ({
+    canon: (c) => {
+      const v = idOf(c[key]);
+      return v === null ? null : { [key]: v };
+    },
+    write: (wr, c) => writeId(wr, c[key] as number),
+    read: (rd) => ({ [key]: readId(rd) }),
+  }),
+
+  /** A spot that may be absent (the sim's own test for a drop point: transport.ts, lift.ts). */
+  point: pointField,
+
+  maybePoint: {
+    canon: (c, ctx) =>
+      finite(c.x) && finite(c.y) ? pointField.canon(c, ctx) : {},
+    write: (wr, c, map, prev) => {
+      const has = finite(c.x) && finite(c.y);
+      wr.bit(has ? 1 : 0);
+      if (has) pointField.write(wr, c, map, prev);
+    },
+    read: (rd, map, prev) => (rd.bit() ? pointField.read(rd, map, prev) : {}),
+  } satisfies Field,
+
+  /** A building site as the tile `tx`, `ty`. */
+  tile: {
+    canon: (c, ctx) => {
+      const tx = tile(c.tx, ctx.width);
+      const ty = tile(c.ty, ctx.height);
+      return tx === null || ty === null ? null : { tx, ty };
+    },
+    write: (wr, c, map) => {
+      if (tile(c.tx, map.width) === null || tile(c.ty, map.height) === null)
+        throw new CodecError("a tile off the map");
+      wr.bits(c.tx as number, bitsFor(map.width));
+      wr.bits(c.ty as number, bitsFor(map.height));
+    },
+    read: (rd, map) => {
+      const tx = readTile(rd, map.width);
+      return { tx, ty: readTile(rd, map.height) };
+    },
+  } satisfies Field,
+
+  /** One of a fixed table (a unit, building or power), as its index in `bits` bits. */
+  pick: (
+    key: string,
+    index: Map<string, number>,
+    table: readonly string[],
+    bits: number,
+  ): Field => ({
+    canon: (c) => (index.has(c[key] as string) ? { [key]: c[key] } : null),
+    write: (wr, c) => writeEnum(wr, index, c[key] as string, bits),
+    read: (rd) => ({ [key]: readEnum(rd, table, bits) }),
+  }),
+};
+
+const unit = FIELD.pick("unit", UNIT_INDEX, WIRE_UNITS, UNIT_BITS);
+const building = FIELD.pick(
+  "building",
+  BUILDING_INDEX,
+  WIRE_BUILDINGS,
+  BUILDING_BITS,
+);
+const power = FIELD.pick("power", POWER_INDEX, WIRE_POWERS, POWER_BITS);
+
+/** What each command carries after its type, in wire order. */
+const SCHEMA: Record<Command["type"], readonly Field[]> = {
+  move: [FIELD.units, pointField],
+  attackMove: [FIELD.units, pointField],
+  harvest: [FIELD.units, pointField],
+  attack: [FIELD.units, FIELD.id("targetId")],
+  stop: [FIELD.units],
+  anchor: [FIELD.units],
+  packUp: [FIELD.units],
+  produce: [FIELD.id("buildingId"), unit],
+  cancelProduce: [FIELD.id("buildingId"), unit],
+  startBuilding: [building],
+  cancelBuilding: [],
+  callWave: [],
+  resign: [],
+  placeBuilding: [FIELD.tile],
+  sell: [FIELD.id("buildingId")],
+  rally: [FIELD.id("buildingId"), pointField],
+  calldown: [power, pointField],
+  board: [FIELD.units, FIELD.id("carrierId")],
+  unload: [FIELD.units, FIELD.maybePoint],
+  lift: [FIELD.units, FIELD.id("goliathId")],
+};
+
+/** A type's fields, or undefined for a type that isn't in the table. */
+const fieldsOf = (type: string): readonly Field[] | undefined =>
+  Object.hasOwn(SCHEMA, type) ? SCHEMA[type as Command["type"]] : undefined;
+
 // ----------------------------------------------------------- canonicalize ---
 
 const isId = (v: unknown): v is number =>
@@ -312,105 +451,15 @@ const tile = (v: unknown, size: number): number | null =>
 
 /** The canonical form of one command, or null to drop it (it can't be encoded, or does nothing). */
 function canonical(c: Command, ctx: CanonContext): Command | null {
-  const faction = ctx.local;
-  const W = ctx.width;
-  const H = ctx.height;
-  switch (c.type) {
-    case "move":
-    case "attackMove":
-    case "harvest": {
-      const unitIds = unitList(c.unitIds);
-      const x = point(c.x, W);
-      const y = point(c.y, H);
-      return unitIds && x !== null && y !== null
-        ? { type: c.type, faction, unitIds, x, y }
-        : null;
-    }
-    case "attack": {
-      const unitIds = unitList(c.unitIds);
-      const targetId = idOf(c.targetId);
-      return unitIds && targetId !== null
-        ? { type: c.type, faction, unitIds, targetId }
-        : null;
-    }
-    case "stop":
-    case "anchor":
-    case "packUp": {
-      const unitIds = unitList(c.unitIds);
-      return unitIds ? { type: c.type, faction, unitIds } : null;
-    }
-    case "produce":
-    case "cancelProduce": {
-      const buildingId = idOf(c.buildingId);
-      return buildingId !== null && UNIT_INDEX.has(c.unit)
-        ? { type: c.type, faction, buildingId, unit: c.unit }
-        : null;
-    }
-    case "startBuilding":
-      return BUILDING_INDEX.has(c.building)
-        ? { type: c.type, faction, building: c.building }
-        : null;
-    case "cancelBuilding":
-    case "callWave":
-    case "resign":
-      return { type: c.type, faction };
-    case "placeBuilding": {
-      const tx = tile(c.tx, W);
-      const ty = tile(c.ty, H);
-      return tx !== null && ty !== null
-        ? { type: c.type, faction, tx, ty }
-        : null;
-    }
-    case "sell": {
-      const buildingId = idOf(c.buildingId);
-      return buildingId !== null ? { type: c.type, faction, buildingId } : null;
-    }
-    case "rally": {
-      const buildingId = idOf(c.buildingId);
-      const x = point(c.x, W);
-      const y = point(c.y, H);
-      return buildingId !== null && x !== null && y !== null
-        ? { type: c.type, faction, buildingId, x, y }
-        : null;
-    }
-    case "calldown": {
-      const x = point(c.x, W);
-      const y = point(c.y, H);
-      return POWER_INDEX.has(c.power) && x !== null && y !== null
-        ? { type: c.type, faction, power: c.power, x, y }
-        : null;
-    }
-    case "board": {
-      const unitIds = unitList(c.unitIds);
-      const carrierId = idOf(c.carrierId);
-      return unitIds && carrierId !== null
-        ? { type: c.type, faction, unitIds, carrierId }
-        : null;
-    }
-    case "unload": {
-      const unitIds = unitList(c.unitIds);
-      if (!unitIds) return null;
-      // (the sim's own test for a drop point: transport.ts, lift.ts)
-      if (!(Number.isFinite(c.x) && Number.isFinite(c.y)))
-        return { type: c.type, faction, unitIds };
-      return {
-        type: c.type,
-        faction,
-        unitIds,
-        x: centre(cell(c.x!, W)),
-        y: centre(cell(c.y!, H)),
-      };
-    }
-    case "lift": {
-      const unitIds = unitList(c.unitIds);
-      const goliathId = idOf(c.goliathId);
-      return unitIds && goliathId !== null
-        ? { type: c.type, faction, unitIds, goliathId }
-        : null;
-    }
-    default:
-      return null; // (a type that isn't in the table)
+  const fields = fieldsOf(c.type);
+  if (!fields) return null; // (a type that isn't in the table)
+  const out: Props = { type: c.type, faction: ctx.local };
+  for (const field of fields) {
+    const part = field.canon(c as unknown as Props, ctx);
+    if (!part) return null;
+    Object.assign(out, part);
   }
+  return out as unknown as Command;
 }
 
 /** Unit-list commands the sim applies unit by unit, so splitting one changes nothing. */
@@ -512,71 +561,9 @@ export function encodeCommand(
   prev: readonly number[] | null,
 ): readonly number[] | null {
   writeEnum(wr, TYPE_INDEX, c.type, TYPE_BITS);
-  switch (c.type) {
-    case "move":
-    case "attackMove":
-    case "harvest":
-      writeUnits(wr, c.unitIds, prev);
-      writePoint(wr, c.x, c.y, map);
-      return c.unitIds;
-    case "attack":
-      writeUnits(wr, c.unitIds, prev);
-      writeId(wr, c.targetId);
-      return c.unitIds;
-    case "stop":
-    case "anchor":
-    case "packUp":
-      writeUnits(wr, c.unitIds, prev);
-      return c.unitIds;
-    case "produce":
-    case "cancelProduce":
-      writeId(wr, c.buildingId);
-      writeEnum(wr, UNIT_INDEX, c.unit, UNIT_BITS);
-      return prev;
-    case "startBuilding":
-      writeEnum(wr, BUILDING_INDEX, c.building, BUILDING_BITS);
-      return prev;
-    case "cancelBuilding":
-    case "callWave":
-    case "resign":
-      return prev;
-    case "placeBuilding":
-      if (tile(c.tx, map.width) === null || tile(c.ty, map.height) === null)
-        throw new CodecError("a tile off the map");
-      wr.bits(c.tx, bitsFor(map.width));
-      wr.bits(c.ty, bitsFor(map.height));
-      return prev;
-    case "sell":
-      writeId(wr, c.buildingId);
-      return prev;
-    case "rally":
-      writeId(wr, c.buildingId);
-      writePoint(wr, c.x, c.y, map);
-      return prev;
-    case "calldown":
-      writeEnum(wr, POWER_INDEX, c.power, POWER_BITS);
-      writePoint(wr, c.x, c.y, map);
-      return prev;
-    case "board":
-      writeUnits(wr, c.unitIds, prev);
-      writeId(wr, c.carrierId);
-      return c.unitIds;
-    case "unload": {
-      writeUnits(wr, c.unitIds, prev);
-      const has = Number.isFinite(c.x) && Number.isFinite(c.y);
-      wr.bit(has ? 1 : 0);
-      if (has) writePoint(wr, c.x!, c.y!, map);
-      return c.unitIds;
-    }
-    case "lift":
-      writeUnits(wr, c.unitIds, prev);
-      writeId(wr, c.goliathId);
-      return c.unitIds;
-    default: {
-      const never: never = c;
-      throw new CodecError(`unknown command ${(never as Command).type}`);
-    }
-  }
+  for (const field of SCHEMA[c.type])
+    field.write(wr, c as unknown as Props, map, prev);
+  return "unitIds" in c ? c.unitIds : prev;
 }
 
 /** A turn's commands, in order (sameAsPrevious runs within the turn only). */
@@ -667,107 +654,11 @@ function decodeCommand(
   prev: readonly number[] | null,
 ): { command: Command; units: readonly number[] | null } {
   const type = readEnum(rd, COMMAND_TYPES, TYPE_BITS);
-  switch (type) {
-    case "move":
-    case "attackMove":
-    case "harvest": {
-      const unitIds = readUnits(rd, prev);
-      const x = readCoord(rd, map.width);
-      const y = readCoord(rd, map.height);
-      return { command: { type, faction, unitIds, x, y }, units: unitIds };
-    }
-    case "attack": {
-      const unitIds = readUnits(rd, prev);
-      return {
-        command: { type, faction, unitIds, targetId: readId(rd) },
-        units: unitIds,
-      };
-    }
-    case "stop":
-    case "anchor":
-    case "packUp": {
-      const unitIds = readUnits(rd, prev);
-      return { command: { type, faction, unitIds }, units: unitIds };
-    }
-    case "produce":
-    case "cancelProduce": {
-      const buildingId = readId(rd);
-      return {
-        command: {
-          type,
-          faction,
-          buildingId,
-          unit: readEnum(rd, WIRE_UNITS, UNIT_BITS),
-        },
-        units: prev,
-      };
-    }
-    case "startBuilding":
-      return {
-        command: {
-          type,
-          faction,
-          building: readEnum(rd, WIRE_BUILDINGS, BUILDING_BITS),
-        },
-        units: prev,
-      };
-    case "cancelBuilding":
-    case "callWave":
-    case "resign":
-      return { command: { type, faction }, units: prev };
-    case "placeBuilding": {
-      const tx = readTile(rd, map.width);
-      return {
-        command: { type, faction, tx, ty: readTile(rd, map.height) },
-        units: prev,
-      };
-    }
-    case "sell":
-      return {
-        command: { type, faction, buildingId: readId(rd) },
-        units: prev,
-      };
-    case "rally": {
-      const buildingId = readId(rd);
-      const x = readCoord(rd, map.width);
-      return {
-        command: { type, faction, buildingId, x, y: readCoord(rd, map.height) },
-        units: prev,
-      };
-    }
-    case "calldown": {
-      const power = readEnum(rd, WIRE_POWERS, POWER_BITS);
-      const x = readCoord(rd, map.width);
-      return {
-        command: { type, faction, power, x, y: readCoord(rd, map.height) },
-        units: prev,
-      };
-    }
-    case "board": {
-      const unitIds = readUnits(rd, prev);
-      return {
-        command: { type, faction, unitIds, carrierId: readId(rd) },
-        units: unitIds,
-      };
-    }
-    case "unload": {
-      const unitIds = readUnits(rd, prev);
-      if (!rd.bit())
-        return { command: { type, faction, unitIds }, units: unitIds };
-      const x = readCoord(rd, map.width);
-      return {
-        command: { type, faction, unitIds, x, y: readCoord(rd, map.height) },
-        units: unitIds,
-      };
-    }
-    case "lift": {
-      const unitIds = readUnits(rd, prev);
-      return {
-        command: { type, faction, unitIds, goliathId: readId(rd) },
-        units: unitIds,
-      };
-    }
-  }
+  const out: Props = { type, faction };
+  for (const field of SCHEMA[type])
+    Object.assign(out, field.read(rd, map, prev));
+  const command = out as unknown as Command;
+  return { command, units: "unitIds" in command ? command.unitIds : prev };
 }
 
 /** A turn's `count` commands. */
