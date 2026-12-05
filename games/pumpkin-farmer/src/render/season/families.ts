@@ -66,6 +66,64 @@ function aroundStand(x: number, z: number, tx: number, tz: number) {
   return null;
 }
 
+// Where kid i heads: behind mom (skunk kits single file, seal pups alongside her long body, the others side by side),
+// or the hay fort, by way of the stand's corner when the stand is in the way.
+function kidTarget(
+  f: Family,
+  d: FamDisp,
+  i: number,
+  kd: KidDisp,
+  fort: boolean,
+) {
+  const single = f.species === "skunk",
+    seal = f.species === "seal";
+  const back = single ? 0.75 + i * 0.6 : seal ? 0.35 : 0.7,
+    side = single ? 0 : (i ? -1 : 1) * (seal ? 0.8 : 0.42);
+  let tx = d.x - Math.sin(d.h) * back + Math.cos(d.h) * side,
+    tz = d.z - Math.cos(d.h) * back - Math.sin(d.h) * side;
+  if (fort) {
+    tx = PLACES.hayfort.x + (i ? 0.5 : -0.5);
+    tz = PLACES.hayfort.z + 0.2;
+  }
+  const via =
+    Math.hypot(tx - kd.x, tz - kd.z) > 2
+      ? aroundStand(kd.x, kd.z, tx, tz)
+      : null;
+  return via ?? { x: tx, z: tz };
+}
+
+// Moves a kid toward (tx, tz): straight there when it's far off, else a scamper that keeps up with mom's pace.
+function stepKid(
+  kd: KidDisp,
+  tx: number,
+  tz: number,
+  d: FamDisp,
+  dt: number,
+  gdt: number,
+) {
+  const dx = tx - kd.x,
+    dz = tz - kd.z,
+    dist = Math.hypot(dx, dz);
+  let moved = 0;
+  if (dist > 12) {
+    kd.x = tx;
+    kd.z = tz;
+  } else if (dist > 1e-3) {
+    moved = Math.min(dist, SCAMPER * gdt, dist * 6 * gdt + d.v * 0.5 * dt);
+    kd.x += (dx / dist) * moved;
+    kd.z += (dz / dist) * moved;
+    kd.dist += moved;
+  }
+  kd.v = lerp(kd.v, dt > 0 ? moved / dt : 0, damp(dt, 14));
+  return { dx, dz, dist, moved };
+}
+
+const kidHappy = (f: Family, d: FamDisp, fort: boolean, dist: number) =>
+  d.hop > 0 ||
+  f.state === "in" ||
+  (fort && dist < 0.3) ||
+  f.state === "toddler";
+
 export function createFamilies(
   K: Kit,
   crowd: Crowd,
@@ -169,97 +227,96 @@ export function createFamilies(
   // skunk kits single file; others side by side behind. They keep up with a hop, scamper up the hay fort while mom waits
   // in line (f.fort 2) and back, and hop for joy with a pumpkin. dt: real seconds; gdt: game seconds.
   function drawKids(f: Family, d: FamDisp, dt: number, gdt: number) {
-    const sp = f.species,
-      yaw = d.h,
-      fwx = Math.sin(yaw),
-      fwz = Math.cos(yaw),
-      sdx = Math.cos(yaw),
-      sdz = -Math.sin(yaw);
-    const seal = sp === "seal",
-      coat = coatOf(f),
-      kid0 = f.kids[0];
-    if (sp === "otter") {
-      if (kid0?.got && kid0.v)
-        putPump(d.x + fwx * 0.42, 0.62, d.z + fwz * 0.42, kid0.v, 0.7);
-      return;
-    }
-    if (sp === "possum" && !f.carpool) return;
-    const single = sp === "skunk",
-      fort = f.fort === 2 || f.state === "fort";
+    if (f.species === "otter") return drawOtterPup(f, d);
+    if (f.species === "possum" && !f.carpool) return;
+    const fort = f.fort === 2 || f.state === "fort";
     for (let i = 0; i < f.kids.length; i++) {
-      // seal pups flump alongside mom (her body is long), the others trail behind
-      const back = single ? 0.75 + i * 0.6 : seal ? 0.35 : 0.7,
-        side = single ? 0 : (i ? -1 : 1) * (seal ? 0.8 : 0.42);
-      let tx = d.x - fwx * back + sdx * side,
-        tz = d.z - fwz * back + sdz * side;
-      if (fort) {
-        tx = PLACES.hayfort.x + (i ? 0.5 : -0.5);
-        tz = PLACES.hayfort.z + 0.2;
-      }
       while (d.k.length <= i) d.k.push(newKid(d.x, d.z));
       const kd = d.k[i];
-      if (!kd) continue;
-      const via =
-        Math.hypot(tx - kd.x, tz - kd.z) > 2
-          ? aroundStand(kd.x, kd.z, tx, tz)
-          : null;
-      if (via) {
-        tx = via.x;
-        tz = via.z;
-      }
-      const dx = tx - kd.x,
-        dz = tz - kd.z,
-        dist = Math.hypot(dx, dz);
-      let moved = 0;
-      if (dist > 12) {
-        kd.x = tx;
-        kd.z = tz;
-      } else if (dist > 1e-3) {
-        moved = Math.min(dist, SCAMPER * gdt, dist * 6 * gdt + d.v * 0.5 * dt);
-        kd.x += (dx / dist) * moved;
-        kd.z += (dz / dist) * moved;
-        kd.dist += moved;
-      }
-      kd.v = lerp(kd.v, dt > 0 ? moved / dt : 0, damp(dt, 14));
-      const going = kd.v > 0.4,
-        happy =
-          d.hop > 0 ||
-          f.state === "in" ||
-          (fort && dist < 0.3) ||
-          f.state === "toddler";
-      kd.ph += going ? moved * PH_HOP : happy ? gdt * 8 : 0;
-      const ky = going && dist > 0.05 ? Math.atan2(dx, dz) : yaw,
-        ksw = seal ? swimY(kd.x, kd.z, true) : null;
-      crowd.put(
-        sp,
-        true,
-        kd.x,
-        kd.z,
-        ky,
-        kd.ph + i,
-        (ksw?.wet ?? 0) > 0.5 ? 0 : kd.v * 0.4,
-        seal
-          ? {
-              coat,
-              y: ksw?.y,
-              noBlob: (ksw?.wet ?? 0) > 0,
-              hop: !going && happy,
-            }
-          : { hop: going || happy },
-      );
-      const kw = f.kids[i];
-      if (kw?.got && kw.v && seal)
-        putRoll(
-          kd.x + Math.sin(ky) * 0.62,
-          kd.z + Math.cos(ky) * 0.62,
-          kw.v,
-          0.8,
-          ky,
-          kd.dist,
-        );
-      else if (kw?.got && kw.v)
-        putPump(kd.x + fwx * 0.18, 0.42, kd.z + fwz * 0.18, kw.v, 0.8);
+      if (kd) drawKid(f, d, i, kd, fort, dt, gdt);
     }
+  }
+  function drawOtterPup(f: Family, d: FamDisp) {
+    const kid0 = f.kids[0];
+    if (kid0?.got && kid0.v)
+      putPump(
+        d.x + Math.sin(d.h) * 0.42,
+        0.62,
+        d.z + Math.cos(d.h) * 0.42,
+        kid0.v,
+        0.7,
+      );
+  }
+  function drawKid(
+    f: Family,
+    d: FamDisp,
+    i: number,
+    kd: KidDisp,
+    fort: boolean,
+    dt: number,
+    gdt: number,
+  ) {
+    const to = kidTarget(f, d, i, kd, fort),
+      st = stepKid(kd, to.x, to.z, d, dt, gdt);
+    const going = kd.v > 0.4,
+      happy = kidHappy(f, d, fort, st.dist);
+    kd.ph += going ? st.moved * PH_HOP : happy ? gdt * 8 : 0;
+    const ky = going && st.dist > 0.05 ? Math.atan2(st.dx, st.dz) : d.h;
+    putKid(f, kd, i, ky, going, happy);
+    const kw = f.kids[i];
+    if (kw?.got && kw.v) putKidPick(f, kd, kw.v, ky, d.h);
+  }
+  function putKid(
+    f: Family,
+    kd: KidDisp,
+    i: number,
+    ky: number,
+    going: boolean,
+    happy: boolean,
+  ) {
+    if (f.species !== "seal") {
+      crowd.put(f.species, true, kd.x, kd.z, ky, kd.ph + i, kd.v * 0.4, {
+        hop: going || happy,
+      });
+      return;
+    }
+    const sw = swimY(kd.x, kd.z, true);
+    crowd.put(
+      f.species,
+      true,
+      kd.x,
+      kd.z,
+      ky,
+      kd.ph + i,
+      sw.wet > 0.5 ? 0 : kd.v * 0.4,
+      { coat: coatOf(f), y: sw.y, noBlob: sw.wet > 0, hop: !going && happy },
+    );
+  }
+  // A seal pup noses its pumpkin along ahead of it; the others carry theirs.
+  function putKidPick(
+    f: Family,
+    kd: KidDisp,
+    v: string,
+    ky: number,
+    yaw: number,
+  ) {
+    if (f.species === "seal")
+      putRoll(
+        kd.x + Math.sin(ky) * 0.62,
+        kd.z + Math.cos(ky) * 0.62,
+        v,
+        0.8,
+        ky,
+        kd.dist,
+      );
+    else
+      putPump(
+        kd.x + Math.sin(yaw) * 0.18,
+        0.42,
+        kd.z + Math.cos(yaw) * 0.18,
+        v,
+        0.8,
+      );
   }
 
   // What they've picked: in the wagon, else in mom's arms (or her pouch, her armpit, ahead of her on the sand).
