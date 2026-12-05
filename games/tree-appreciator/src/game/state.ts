@@ -41,10 +41,10 @@ export type Mode =
   | "quiz-reveal"
   | "quiz-out";
 
-export type Layout = "portrait" | "landscape";
+type Layout = "portrait" | "landscape";
 
 /** The trees' growth easing towards a target; `onDone` runs once it lands. */
-export interface GrowTween {
+interface GrowTween {
   from: number;
   to: number;
   t: number;
@@ -54,7 +54,7 @@ export interface GrowTween {
 }
 
 /** The ring that points at a difference after a hint. */
-export interface Hint {
+interface Hint {
   d: Diff;
   until: number;
   c: THREE.Vector3;
@@ -62,14 +62,14 @@ export interface Hint {
 }
 
 /** What the camera frames: the trees' height and half-width, and their centre. */
-export interface Frame {
+interface Frame {
   H: number;
   halfW: number;
   cx: number;
   cz: number;
 }
 
-export interface CardData {
+interface CardData {
   L: Level;
   secs: number;
   leaves: number;
@@ -91,7 +91,7 @@ export interface HerbEntry {
   thumb: string | null;
 }
 
-export interface Save {
+interface Save {
   v: 1;
   runSeed: number;
   level: number;
@@ -107,7 +107,7 @@ export interface Save {
   quizzes: Record<number, 1>;
 }
 
-export interface GameState {
+interface GameState {
   save: Save;
   level: Level | null;
   mode: Mode;

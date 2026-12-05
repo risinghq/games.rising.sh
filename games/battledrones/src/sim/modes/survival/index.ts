@@ -23,12 +23,7 @@ export {
 } from "./status";
 export { THEME_COUNTERS, THEME_NAMES, waveName, waveTheme } from "./themes";
 export type {
-  March,
-  PendingSpawn,
-  RegularTheme,
-  SpawnSite,
   SurvivalDifficulty,
   SurvivalOptions,
-  SurvivalState,
   WaveTheme,
 } from "../../survival-types";

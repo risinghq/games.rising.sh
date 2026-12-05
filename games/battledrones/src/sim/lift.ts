@@ -184,7 +184,7 @@ export function applyLiftCommand(
 }
 
 /** The orders a lift takes: they fly it, set it down or hover it, and call off one still hooking on. */
-export type LiftOrder = Extract<
+type LiftOrder = Extract<
   Command,
   { type: "move" | "attackMove" | "unload" | "stop" }
 >;

@@ -35,7 +35,7 @@ export function planTicks(
 export const SPEED_KEY = "battledrones.speed";
 
 /** Stored speeds: one for playing, one for watching AI vs AI. */
-export interface StoredSpeed {
+interface StoredSpeed {
   play: number;
   watch: number;
 }

@@ -97,7 +97,7 @@ const state = () => ({
   hemiI: 0,
   glow: 0,
 });
-export type Light = ReturnType<typeof state>;
+type Light = ReturnType<typeof state>;
 const lightOf = (p: Preset): Light => {
   const st = state();
   for (const c of COLORS) st[c].setHex(p[c]);

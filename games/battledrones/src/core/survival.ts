@@ -27,7 +27,7 @@ export const THEME_ICONS: Record<WaveTheme, string> = {
 
 const KEY = "battledrones.laststand";
 
-export interface LastStandRecord {
+interface LastStandRecord {
   /** Most waves survived on this map and difficulty. */
   best: number;
   /** Kills in that best run. */
@@ -57,7 +57,7 @@ export function loadBest(
   return r && typeof r.best === "number" ? r : null;
 }
 
-export interface RunResult {
+interface RunResult {
   waves: number;
   kills: number;
   /** Best before this run (0 if none). */

@@ -105,7 +105,7 @@ export const DEFAULT_RULES: Readonly<Rules> = Object.freeze({
   mutators: [],
 });
 
-export interface MutatorDef {
+interface MutatorDef {
   id: MutatorId;
   name: string;
   icon: string;

@@ -25,7 +25,7 @@ export interface Genome {
   mut?: string;
 }
 
-export interface GeneticsSeedMother {
+interface GeneticsSeedMother {
   short: string;
   seed: string | null;
   weight: number | null;
@@ -39,7 +39,7 @@ export interface GeneticsSeedMother {
   year: number;
 }
 
-export interface GeneticsSeedFather {
+interface GeneticsSeedFather {
   kind: string;
   name: string;
   line: string | null;
@@ -59,7 +59,7 @@ export interface GeneticsSeed {
   backup?: boolean;
 }
 
-export interface GeneticsPollen {
+interface GeneticsPollen {
   id: string;
   line: string;
   W: number;
@@ -68,7 +68,7 @@ export interface GeneticsPollen {
   genome: Genome;
 }
 
-export interface GeneticsOfferBase {
+interface GeneticsOfferBase {
   id: string;
   line: string;
   name: string;
@@ -77,14 +77,14 @@ export interface GeneticsOfferBase {
 }
 
 /** A Grange pollen pack. */
-export interface GeneticsPollenOffer extends GeneticsOfferBase {
+interface GeneticsPollenOffer extends GeneticsOfferBase {
   kind: "pollen";
   W: number;
   genome: Genome;
 }
 
 /** A Grange seed lot, or the mystery packet (W is null). */
-export interface GeneticsSeedOffer extends GeneticsOfferBase {
+interface GeneticsSeedOffer extends GeneticsOfferBase {
   kind: "seed" | "mystery";
   W: number | null;
   genomes: Genome[];

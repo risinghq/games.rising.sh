@@ -16,7 +16,7 @@ export type DrumVoice =
   | "crash";
 
 /** One bar of drums: a velocity (0 = rest) per step for each voice. */
-export type DrumBar = Partial<Record<DrumVoice, number[]>>;
+type DrumBar = Partial<Record<DrumVoice, number[]>>;
 
 /** The drum bar for `level` 1 (a fight) or 2 (a big one); every fourth bar of a big fight ends in a fill. */
 export function drumBar(f: Flavour, level: 1 | 2, bar: number): DrumBar {
@@ -68,7 +68,7 @@ export function drumBar(f: Flavour, level: 1 | 2, bar: number): DrumBar {
   return out;
 }
 
-export interface BassHit {
+interface BassHit {
   step: number;
   /** Semitones above the chord's bass root. */
   interval: number;

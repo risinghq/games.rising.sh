@@ -294,7 +294,7 @@ export function radioCheck(): void {
 
 // ------------------------------------------------------------ announcer --
 
-export interface AnnouncerHooks {
+interface AnnouncerHooks {
   world: World;
   player: Faction;
   spectator: boolean;
@@ -305,7 +305,7 @@ export interface AnnouncerHooks {
 }
 
 /** One delivered line, for debugging and the per-minute measurements. */
-export interface RadioLogEntry {
+interface RadioLogEntry {
   t: number;
   key: string;
   text: string;

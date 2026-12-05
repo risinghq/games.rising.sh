@@ -69,7 +69,7 @@ export const CINE = {
   handBackS: 8,
 } as const;
 
-export interface Shot {
+interface Shot {
   /** The point to centre in the visible battlefield (tiles). */
   x: number;
   y: number;
@@ -79,7 +79,7 @@ export interface Shot {
   cut: boolean;
 }
 
-export interface CameraView {
+interface CameraView {
   x: number;
   y: number;
   zoom: number;
@@ -94,7 +94,7 @@ interface Cell {
 }
 
 /** A hot area: heat-weighted centre, total heat, and how spread out it is (tiles). */
-export interface Subject {
+interface Subject {
   x: number;
   y: number;
   heat: number;

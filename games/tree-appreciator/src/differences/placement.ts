@@ -127,7 +127,7 @@ export function visibleShare(ctx: DiffCtx, ids: Set<number>): number {
 }
 
 /* ----- spots ----- */
-export interface SpotFilter {
+interface SpotFilter {
   levels: readonly number[];
   tMin: number;
   tMax: number;
@@ -140,7 +140,7 @@ export interface SpotFilter {
   maxYN?: number;
   maxR?: number;
 }
-export interface BranchSpot {
+interface BranchSpot {
   b: Branch;
   t: number;
   p: THREE.Vector3;
@@ -228,7 +228,7 @@ export function subtreeCands(ctx: DiffCtx, o: SubtreeFilter): SubtreeCand[] {
   }
   return ctx.rng.shuffle(res);
 }
-export interface TrunkSpot {
+interface TrunkSpot {
   /** On the bark, facing out. */
   p: THREE.Vector3;
   /** On the trunk's axis. */

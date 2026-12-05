@@ -86,7 +86,7 @@ function plantFrom(seed: GeneticsSeed, plot: number): GiantPlant {
   };
 }
 // The corner's own fields. `hat` is the plant's field too: the corner's value (last year's) wins in the spread.
-export type Corner = Omit<Giant, Exclude<keyof GiantPlant, "hat"> | "plot2">;
+type Corner = Omit<Giant, Exclude<keyof GiantPlant, "hat"> | "plot2">;
 function corner(old: Giant | null, year = 1): Corner {
   const wanted = old?.feedWanted || old?.feed;
   return {

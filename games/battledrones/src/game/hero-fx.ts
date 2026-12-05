@@ -23,9 +23,9 @@ import { SIDE_NAME } from "../core/side-style";
  * big fight become one toast instead of a stack.
  */
 
-export type NoticeTone = "good" | "bad" | "info";
+type NoticeTone = "good" | "bad" | "info";
 
-export interface HeroPresenterOpts {
+interface HeroPresenterOpts {
   player: Faction;
   spectator: boolean;
   /** May the local player see this tile position? */

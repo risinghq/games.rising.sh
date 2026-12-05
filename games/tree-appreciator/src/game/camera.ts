@@ -12,7 +12,7 @@ const _cd = new V3(),
   _pv2 = new V3();
 
 /** Where a world point lands in a panel, and how large a sphere around it looks. */
-export interface Projected {
+interface Projected {
   x: number;
   y: number;
   r: number;

@@ -12,7 +12,7 @@ import { setInBeat } from "./beatScope.js";
 // is running; beat-driven phases (weigh-off, winter) are paced by the player instead.
 // gap: false beats (toast-only lessons) neither wait for nor reset the gap. An urgent(s) beat explains something that
 // is happening right now (a live creak), so it skips the wait but still resets the gap for the intros after it.
-export type Ordered = Beat & { k: number };
+type Ordered = Beat & { k: number };
 const beatCache = new WeakMap<readonly SimModule[], Ordered[]>();
 export function allBeats(modules: readonly SimModule[]) {
   let list = beatCache.get(modules);

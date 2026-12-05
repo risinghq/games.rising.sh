@@ -67,7 +67,7 @@ const RESEND_MS = 1500;
 const SEND_RATE = 30;
 const SEND_BURST = 60;
 
-export interface HostOptions {
+interface HostOptions {
   code: string;
   /** The host's build (FFA.md "Build check"): a friend with another can't join. */
   build: string;
@@ -117,7 +117,7 @@ interface FriendSeat {
   budgetAt: number;
 }
 
-export type HostPhase = "lobby" | "playing" | "ended";
+type HostPhase = "lobby" | "playing" | "ended";
 
 export class FfaHost {
   readonly code: string;

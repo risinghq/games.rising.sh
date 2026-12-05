@@ -24,7 +24,7 @@ export const PROFILES = {
   roundish: (t) => Math.pow(Math.sin(Math.PI * Math.pow(t, 0.62)), 0.7),
 } satisfies Record<string, Profile>;
 
-export interface LeafOptions {
+interface LeafOptions {
   petiole?: number;
   serrate?: number;
   veins?: boolean;

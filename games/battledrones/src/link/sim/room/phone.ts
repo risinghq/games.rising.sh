@@ -58,7 +58,7 @@ export interface RoomSide {
  * perhaps not in the low plan's guest band (8–9.5 kHz). How loud taps
  * really are at a phone's own microphone is not measured yet.
  */
-export interface ScreenTaps {
+interface ScreenTaps {
   /** Taps a second, on average. */
   perSecond: number;
   /** The click's level as it starts: the RMS of its noise at onset (dBFS). */

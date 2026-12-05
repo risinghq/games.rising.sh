@@ -20,7 +20,7 @@ import { cross } from "./inheritance.js";
 export const grandpaName = (surname: string) =>
   `${commas(T.giant.tin.mother)} ${surname} (${T.giant.tin.year})`;
 // "1,034 Okafor (1,147 Okafor × 950 Vance)"; "(self)" / "(open)" / "(sib)"; exhibition only "1,180 est. Okafor (DMG)"
-export interface PedigreeIn {
+interface PedigreeIn {
   surname: string;
   weight: number | null;
   est: number | null;

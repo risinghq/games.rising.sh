@@ -9,7 +9,7 @@ import type { SurvivalHud } from "./survival";
 /** The duel exit being confirmed. */
 type DuelAsk = "resign" | "resign-leave" | "leave";
 
-export interface PauseMenuDeps {
+interface PauseMenuDeps {
   api: HudApi;
   world: World;
   /** The panel the menu fills. */
@@ -25,7 +25,7 @@ export interface PauseMenuDeps {
   shield(el: HTMLElement): void;
 }
 
-export interface PauseMenu {
+interface PauseMenu {
   toggle(): void;
   /** Close it for good: the match ended while it was up. */
   close(): void;

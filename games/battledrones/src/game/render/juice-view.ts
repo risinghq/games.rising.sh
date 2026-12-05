@@ -32,7 +32,7 @@ const TEAM: Record<Faction, number> = {
 const TRAIL_COLOR = "#fff1c0";
 const POP_CSS = 19;
 
-export interface JuiceHost {
+interface JuiceHost {
   world: World;
   entities: EntityRenderer;
   player: Faction;

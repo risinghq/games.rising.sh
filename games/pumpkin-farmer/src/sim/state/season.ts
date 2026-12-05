@@ -1,7 +1,7 @@
 // Season state: the farmer, the road, families, cars and the day's totals.
 import type { Rng } from "./core.js";
 
-export interface SeasonFarmerTarget {
+interface SeasonFarmerTarget {
   x: number;
   z: number;
 }
@@ -21,7 +21,7 @@ export interface SeasonFarmerTask {
   wait: number;
 }
 
-export interface SeasonFarmerHome {
+interface SeasonFarmerHome {
   x: number;
   z: number;
 }
@@ -41,7 +41,7 @@ export interface SeasonFarmer {
   since: number;
 }
 
-export interface SeasonParking {
+interface SeasonParking {
   used: number;
   cap: number;
   main: number;
@@ -49,36 +49,36 @@ export interface SeasonParking {
   beachOpen: boolean;
 }
 
-export interface SeasonRoad {
+interface SeasonRoad {
   q: number;
   turned: number;
   cars: { e: CrowdEntry; pat: number }[];
 }
 
-export interface SeasonWagonsStray {
+interface SeasonWagonsStray {
   id: string;
   x: number;
   z: number;
   lesson: boolean;
 }
 
-export interface SeasonWagons {
+interface SeasonWagons {
   total: number;
   free: number;
   strays: SeasonWagonsStray[];
 }
 
-export interface SeasonGran {
+interface SeasonGran {
   t: number;
   direct: boolean;
 }
 
-export interface SeasonDez {
+interface SeasonDez {
   t: number;
   away: boolean;
 }
 
-export interface SeasonYou {
+interface SeasonYou {
   buffer: number;
   rush: number;
   last: number;
@@ -94,12 +94,12 @@ export interface SeasonReview {
   m: number;
 }
 
-export interface SeasonNext {
+interface SeasonNext {
   viral: number;
   backfire: number;
 }
 
-export interface SeasonDayBest {
+interface SeasonDayBest {
   score: number;
   text: string;
 }
@@ -137,12 +137,12 @@ export interface SeasonDay {
   soldOut: number[];
 }
 
-export interface SeasonTotalsWeekday {
+interface SeasonTotalsWeekday {
   families: number;
   amt: number;
 }
 
-export interface SeasonTotalsBind {
+interface SeasonTotalsBind {
   supply: number;
   checkout: number;
   wagons: number;
@@ -177,7 +177,7 @@ export interface SeasonTotals {
   starsHist: number[];
 }
 
-export interface SeasonCensus {
+interface SeasonCensus {
   on: number;
   gawk: number;
   possums: number;
@@ -204,7 +204,7 @@ export interface FamilyKid {
   got: boolean;
   hop: number;
 }
-export interface FamilyBubble {
+interface FamilyBubble {
   v: string | null;
   kind: string;
   t: number;
@@ -212,13 +212,13 @@ export interface FamilyBubble {
   t0: number;
   looked: boolean;
 }
-export interface FamilyCartItem {
+interface FamilyCartItem {
   v: string;
   soft: boolean;
   tr: boolean;
   kid: boolean;
 }
-export interface FamilyResume {
+interface FamilyResume {
   state: string;
   go: string | null;
   t: number;
@@ -301,12 +301,12 @@ export interface Car {
   bz: number;
 }
 
-export interface SeasonPuff {
+interface SeasonPuff {
   x: number;
   z: number;
   until: number;
 }
-export interface SeasonGoat {
+interface SeasonGoat {
   x: number;
   z: number;
   row: number;
@@ -314,20 +314,20 @@ export interface SeasonGoat {
   shoo: number;
   t: number;
 }
-export interface SeasonRunaway {
+interface SeasonRunaway {
   x: number;
   z: number;
   v: string;
   end: number;
 }
-export interface SeasonDecorator {
+interface SeasonDecorator {
   v: string;
   n: number;
   due: string;
   mul: number;
   state: string;
 }
-export interface SeasonPanic {
+interface SeasonPanic {
   y: number;
   n: number;
   sold: number;

@@ -6,7 +6,7 @@ import { HINTS, HintQueue } from "../core/hints";
 const TUTORIAL_KEY = "battledrones.tutorial";
 const DONE = 99;
 
-export interface Tutorial {
+interface Tutorial {
   /** Every one-time hint is paced through this queue (src/core/hints.ts). */
   hints: HintQueue;
   /** Offer the tutorial's next stage to the queue once its moment comes. */

@@ -40,7 +40,7 @@ export interface StoryLog {
   vars: Vars;
 }
 
-export interface StoryReplay {
+interface StoryReplay {
   speaker: string;
   lines: string[];
 }

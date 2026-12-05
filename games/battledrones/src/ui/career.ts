@@ -176,7 +176,7 @@ function mutButtonHtml(): string {
   return `<span class="mb-k">🧪</span><span class="mb-v on">${names}</span>${live ? `<span class="mb-n">no stars</span>` : ""}`;
 }
 
-export interface MenuCareer {
+interface MenuCareer {
   /** Re-render after the mode/map/difficulty changed. */
   sync(): void;
   /** Stars badge text for a map card (skirmish, selected difficulty). */

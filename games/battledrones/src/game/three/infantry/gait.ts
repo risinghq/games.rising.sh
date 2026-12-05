@@ -2,7 +2,7 @@ import { lerp } from "@/core/ease";
 import type { Spec } from "./spec";
 import type { Bot } from "./types";
 
-export interface Legs {
+interface Legs {
   hipsY: number;
   thL: number;
   shL: number;

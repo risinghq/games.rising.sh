@@ -25,13 +25,13 @@ interface Growth {
   radial: number;
 }
 
-export interface TrunkSpec extends Growth {
+interface TrunkSpec extends Growth {
   len: Range;
   radius: Range;
   lean: Range;
 }
 
-export interface ForkSpec {
+interface ForkSpec {
   chance: number;
   count: Range;
   angle: Range;
@@ -40,7 +40,7 @@ export interface ForkSpec {
 }
 
 /** One level of boughs growing off the level below it. */
-export interface LevelSpec extends Growth {
+interface LevelSpec extends Growth {
   count?: Range;
   whorl?: { n: Range; per: Range };
   start: number;
@@ -64,7 +64,7 @@ interface LeafBase {
 }
 
 /** Cards scattered along the twigs. */
-export interface TwigLeaves extends LeafBase {
+interface TwigLeaves extends LeafBase {
   mode: "twig" | "hang" | "flat" | "spray";
   start: number;
   tipStart: number;
@@ -73,7 +73,7 @@ export interface TwigLeaves extends LeafBase {
 }
 
 /** Clouds of cards around the branch tips. */
-export interface PadLeaves extends LeafBase {
+interface PadLeaves extends LeafBase {
   mode: "pad";
   padCount: Range;
   padSize: number;
@@ -82,9 +82,9 @@ export interface PadLeaves extends LeafBase {
   padMinFrac?: number;
 }
 
-export type LeafSpec = TwigLeaves | PadLeaves;
+type LeafSpec = TwigLeaves | PadLeaves;
 
-export interface BlossomSpec {
+interface BlossomSpec {
   seasons: readonly Season[];
   tex: string;
   share: number;
@@ -174,7 +174,7 @@ export interface Leaf {
   override?: readonly string[];
 }
 
-export interface Fruit {
+interface Fruit {
   p: THREE.Vector3;
   s: number;
   ci: number;

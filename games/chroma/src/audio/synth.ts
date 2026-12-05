@@ -10,7 +10,7 @@ export const SAMPLES = ["splat", "plank"] as const;
 export const MUSIC_LEVEL = 0.4;
 export const SFX_LEVEL = 0.9;
 
-export type Bus = "music" | "sfx";
+type Bus = "music" | "sfx";
 
 interface Graph {
   ctx: AudioContext;

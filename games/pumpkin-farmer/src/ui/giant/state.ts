@@ -12,7 +12,7 @@ export const GT = T.giant,
   GZ = PLACES.giant.z;
 
 /** What the open sheet remembers between syncs. */
-export interface SheetState {
+interface SheetState {
   parts?: Part[];
   tabs?: Seg;
   key?: string;

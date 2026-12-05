@@ -14,7 +14,7 @@ import type { WeighoffEntry, WeighoffStep } from "../../sim/state.js";
 export const WO = T.weighoff,
   L = LINES.wo,
   SC = PLACES.scale;
-export interface WoFab {
+interface WoFab {
   label: string;
   icon: string;
   onTap(): void;

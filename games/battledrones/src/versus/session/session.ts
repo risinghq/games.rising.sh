@@ -164,7 +164,7 @@ export type SessionPhase =
   | "ended"
   | "closed";
 
-export interface SessionOptions {
+interface SessionOptions {
   transport: LinkTransport;
   role: BandRole;
   /** The first 16 bits of the duel build hash. */

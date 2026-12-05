@@ -22,7 +22,7 @@ import { PEER_HEARD_MS, RX_SILENT_MS, Session } from "./session";
 import type { DuelRematch, LobbyPrefs, PracticeMode } from "./lobby-settings";
 
 /** Where the lobby is. */
-export type LobbyStep =
+type LobbyStep =
   /** The rig is opening: the microphone prompt. */
   | "opening"
   /** The link's context isn't running: "Tap to start sound". */
@@ -49,7 +49,7 @@ export type LobbyStep =
   /** Cancelled or failed: the sheet is gone (the link may still be saying the end). */
   | "closed";
 
-export interface LobbyError {
+interface LobbyError {
   /** "modem": the link's modem stopped (its words are the message). "online": the relay couldn't be reached, or ended the link. */
   kind:
     | "rig"
@@ -131,7 +131,7 @@ export interface OnlineRoom {
 }
 
 /** The link meter, both ways. */
-export interface LobbyMeter {
+interface LobbyMeter {
   /** This phone's receive SNR of the friend (dB), good and bad packets, and its quality 0–7. */
   snrDb: number | null;
   good: number;

@@ -19,7 +19,7 @@
     "gate": "bun run --filter '*' gate",
     "deploy": "bun tools/deploy.ts",
     "serve": "bun tools/serve.ts",
-    "fallow": "fallow dead-code && fallow architecture"
+    "fallow": "fallow dead-code && fallow architecture && fallow dupes && fallow health --baseline tools/fallow-health-baseline.json"
   },
   "devDependencies": {
     "fallow": "^3.53.0",

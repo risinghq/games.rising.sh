@@ -31,21 +31,8 @@ function mistimedRow(s: State) {
 // [A] Every pool is a no-repeat pick (story.fresh, plan §3.1): the originals (story.js LINES.tips) plus lines-mischief.js's
 // MOSS, keyed by topic, so Old Moss never says the same line twice in a row and a pool is used up before a line comes round
 // again, across years. The hidden-state logic is unchanged: some tips are a week late, some are wrong.
-export type TipKey =
-  | "tense"
-  | "easy"
-  | "tenseLate"
-  | "easyLate"
-  | "dense"
-  | "airy";
-export type Topic =
-  | "stress"
-  | "rho"
-  | "ritual"
-  | "row"
-  | "lore"
-  | "notice"
-  | "mood";
+type TipKey = "tense" | "easy" | "tenseLate" | "easyLate" | "dense" | "airy";
+type Topic = "stress" | "rho" | "ritual" | "row" | "lore" | "notice" | "mood";
 const tipPool = (key: TipKey) => [...LINES.tips[key], ...MOSS[key]];
 function tipText(
   s: State,

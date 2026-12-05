@@ -13,7 +13,7 @@ import { hypot } from "../fmath";
 export const canHit = (targets: TargetDomain, domain: Domain): boolean =>
   targets === "both" || targets === domain;
 
-export interface TargetRef {
+interface TargetRef {
   id: number;
   x: number;
   y: number;

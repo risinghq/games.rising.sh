@@ -30,7 +30,7 @@ function cable(): THREE.Mesh {
 }
 
 /** Where the Goliath is, for stretching its cables. */
-export interface CableAnchor {
+interface CableAnchor {
   visible: boolean;
   /** Body height of the Goliath. */
   bh: number;

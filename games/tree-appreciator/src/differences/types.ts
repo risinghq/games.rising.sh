@@ -52,7 +52,7 @@ export interface Diff extends Placement {
 }
 
 /** The tree as it was before any difference changed it. */
-export interface TreeBefore {
+interface TreeBefore {
   leafy: boolean;
   bloom: Tree["bloom"];
   fruits: Tree["fruits"];
@@ -60,7 +60,7 @@ export interface TreeBefore {
 }
 
 /** A circle on screen that later differences must keep clear of. */
-export interface UsedSpot {
+interface UsedSpot {
   p: THREE.Vector3;
   r: number;
   front: boolean;

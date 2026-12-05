@@ -16,7 +16,7 @@ import type { Hud } from "../ui/hud";
 import type { PowerPanel } from "../ui/powers";
 import type { World } from "../sim/types";
 
-export interface InputDeps {
+interface InputDeps {
   canvas: HTMLCanvasElement;
   rig: CameraRig;
   world: World;

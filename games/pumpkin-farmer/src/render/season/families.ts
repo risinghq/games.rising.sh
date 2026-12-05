@@ -365,5 +365,3 @@ export function createFamilies(
     },
   };
 }
-
-export type Families = ReturnType<typeof createFamilies>;

@@ -262,7 +262,7 @@ function act(s: State, ctx: Ctx, t: SeasonFarmerTask, leg: string) {
   }
 }
 // Every task has the same fields (one object shape); unused ones stay null.
-export type TaskArgs = Partial<Omit<SeasonFarmerTask, "step" | "wait">> & {
+type TaskArgs = Partial<Omit<SeasonFarmerTask, "step" | "wait">> & {
   k: string;
 };
 function taskOf(a: TaskArgs): SeasonFarmerTask {

@@ -29,7 +29,7 @@ export function stingerFor(a: Announcement): StingerKind | null {
   return a.tone === "good" && p <= 1 ? "good" : null;
 }
 
-export interface StingerNote {
+interface StingerNote {
   /** Start, in beats after the stinger's downbeat. */
   beat: number;
   /** Length in beats. */

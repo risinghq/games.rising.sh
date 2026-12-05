@@ -950,7 +950,7 @@ export const SPECIES: Record<string, Species> = {
 /* Seasons: ground, grass, default particles */
 export type Particles = "pollen" | "motes" | "leaves" | "snow" | "fireflies";
 
-export interface SeasonLook {
+interface SeasonLook {
   ground: string;
   grass: string[];
   leaves: boolean;
@@ -1200,7 +1200,7 @@ export const KIND_CATS = [
   ["human", "Human Traces"],
   ["root", "At the Roots"],
 ];
-export interface KindInfo {
+interface KindInfo {
   id: string;
   cat: string;
   name: string;

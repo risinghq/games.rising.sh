@@ -27,7 +27,7 @@ interface FfaPlan {
   difficulty: Difficulty;
 }
 
-export interface FfaEntryHost {
+interface FfaEntryHost {
   menu: HTMLElement;
   launcher: Launcher;
   shownMap(): string;

@@ -31,7 +31,7 @@ export function incomeRate(m: Memo): number {
   );
 }
 
-export interface FundContext {
+interface FundContext {
   /** A Gantry stands (or is going up). */
   gantry: boolean;
   armyValue: number;

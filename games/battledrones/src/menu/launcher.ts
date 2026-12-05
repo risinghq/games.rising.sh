@@ -5,7 +5,7 @@ import { gameMode } from "../core/mode";
 import { fullscreen } from "../ui/fullscreen";
 import { startGame } from "../boot/match";
 
-export interface LauncherHost {
+interface LauncherHost {
   menu: HTMLElement;
   /** Is this map offered in the mode picked (Last Stand isn't played on the island map)? */
   offered(id: string): boolean;

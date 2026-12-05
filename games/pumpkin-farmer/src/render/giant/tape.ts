@@ -3,7 +3,7 @@ import { PI, clamp, lerp, M } from "../kit.js";
 
 const TAPE_SECONDS = 1.8;
 
-export interface MeasuringTape {
+interface MeasuringTape {
   /** Wrap her again. */
   start(): void;
   sync(deltaTime: number): void;

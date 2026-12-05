@@ -5,7 +5,7 @@
  * slows every pop, fade and fall together.
  */
 
-export type Ease = (k: number) => number;
+type Ease = (k: number) => number;
 
 export const Ease = {
   linear: (k: number) => k,
@@ -21,7 +21,7 @@ export const Ease = {
   },
 } satisfies Record<string, Ease>;
 
-export interface TweenSpec {
+interface TweenSpec {
   /** Duration, ms. */
   dur: number;
   delay?: number;

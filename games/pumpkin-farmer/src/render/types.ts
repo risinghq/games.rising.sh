@@ -34,7 +34,7 @@ export interface PhotoOpts {
   tight?: number;
 }
 
-export interface RendererCam {
+interface RendererCam {
   glide(
     x: number,
     z: number,
@@ -93,7 +93,7 @@ export interface Renderer {
 }
 
 /** Effects the UI asks for directly. A type the sim also emits lists the sim's fields plus the UI's optional ones. */
-export interface LocalFx {
+interface LocalFx {
   tap: { x: number; z: number; kind: string; id: string | number | null };
   ripple: { x: number; z: number; color?: number };
   squash: { id: string; kind?: string; amount?: number };

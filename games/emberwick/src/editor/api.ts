@@ -10,7 +10,7 @@ import type { edUndo } from "./undo.js";
 import type { updateEditor } from "./frame.js";
 import type { drawAreasOnMap } from "./map.js";
 
-export interface EditorApi {
+interface EditorApi {
   readonly active: boolean;
   readonly cameraDistance: number;
   readonly currentAreaId: string | null;

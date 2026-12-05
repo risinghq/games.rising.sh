@@ -53,7 +53,7 @@ export const cullLabel = (choice: string) =>
     { safe: GC.safe, stump: GC.stump, round: GC.round, twins: GC.twinsC },
     choice,
   );
-export type MovingPick = { f: number; sd: number };
+type MovingPick = { f: number; sd: number };
 const isMovingPick = (o: unknown): o is MovingPick =>
   typeof o === "object" && o !== null && "sd" in o;
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

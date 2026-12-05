@@ -21,7 +21,7 @@ const tmp = new THREE.Vector3();
 const poolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 /** How a unit came into being this sync: dropped out of a Condor, or rolled out of a Gantry. */
-export interface Arrivals {
+interface Arrivals {
   readonly dropped: ReadonlyMap<number, Drop>;
   readonly rolledOut: ReadonlyMap<number, number>;
 }

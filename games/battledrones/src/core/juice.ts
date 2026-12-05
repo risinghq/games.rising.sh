@@ -184,7 +184,7 @@ export function ringStrength(age: number): number {
 
 type DeathEvent = Extract<FxEvent, { type: "death" }>;
 
-export interface DeathCue {
+interface DeathCue {
   /** "kill" when an enemy dies where we can see it, "lost" for our own unit. */
   sound: "kill" | "lost" | null;
   /** Haptic tick (we lost a building). */
@@ -239,7 +239,7 @@ export function coinPitch(streak: number): number {
   return Math.pow(2, STREAK_STEPS[i]! / 12);
 }
 
-export interface PopResult {
+interface PopResult {
   /** Total amount the pop at this drop-off now shows. */
   amount: number;
   /** True when the delivery merged into a pop already rising there. */

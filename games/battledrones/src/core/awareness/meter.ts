@@ -18,7 +18,7 @@ export const METER = {
   lingerS: 1.5,
 } as const;
 
-export interface SideTally {
+interface SideTally {
   n: number;
   /** Σ cost × hp / maxHp. */
   value: number;
@@ -63,7 +63,7 @@ export function tallyView(
   return { own, enemy };
 }
 
-export interface MeterView {
+interface MeterView {
   /** Show the bar. */
   shown: boolean;
   /** Displayed own share 0..1 (smoothed). */

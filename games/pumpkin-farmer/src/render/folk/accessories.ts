@@ -4,7 +4,7 @@ import { PI, M, C, part, ICO0, ICO1, CYL, CYL8, CONE, BOX } from "../kit.js";
 import type { Look, Mat } from "./species.js";
 
 /** The rig under construction, as an accessory sees it. */
-export interface Fit {
+interface Fit {
   root: THREE.Group;
   body: THREE.Bone;
   head: THREE.Bone;

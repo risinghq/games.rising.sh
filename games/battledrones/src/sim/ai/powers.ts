@@ -165,7 +165,7 @@ export function dodgingUnits(w: World, s: AiState): number[] {
   return [...m.dodging].filter(([, until]) => until > w.tick).map(([id]) => id);
 }
 
-export interface CalldownContext {
+interface CalldownContext {
   mode: AiMode;
   hqC: { x: number; y: number };
   guardPoint: { x: number; y: number };

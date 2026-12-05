@@ -8,7 +8,7 @@ export const PURPLE = RED | BLUE;
 export const GREEN = YELLOW | BLUE;
 export const MUD = RED | YELLOW | BLUE;
 
-export interface Paint {
+interface Paint {
   mask: number;
   name: string;
   hex: number;
@@ -34,7 +34,7 @@ function isPrimary(mask: number): boolean {
   return mask === RED || mask === YELLOW || mask === BLUE;
 }
 
-export type DuckKind = "color" | "golden" | "decoy";
+type DuckKind = "color" | "golden" | "decoy";
 
 export interface DuckSpec {
   kind: DuckKind;
@@ -43,7 +43,7 @@ export interface DuckSpec {
   word?: number;
 }
 
-export type Outcome =
+type Outcome =
   | { kind: "hit" }
   | { kind: "golden" }
   | { kind: "decoy" }

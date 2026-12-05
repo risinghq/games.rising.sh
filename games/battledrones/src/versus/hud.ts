@@ -41,7 +41,7 @@ import type { ReportSection } from "../ui/report";
 export type StallKind = "wait" | "load" | "paused" | "lost";
 
 /** The rig's audio is gone: waiting for the tap, the tap's reconnect running, it failed, or capture settling after it. */
-export type ReconnectPhase = "lost" | "trying" | "failed" | "settling";
+type ReconnectPhase = "lost" | "trying" | "failed" | "settling";
 
 export interface OverlayState {
   stall: { kind: StallKind; leave: boolean } | null;
@@ -59,7 +59,7 @@ export interface OverlayState {
   leaving: boolean;
 }
 
-export interface OverlayHooks {
+interface OverlayHooks {
   /** The cover's tap (inside the gesture: rig.reconnect()). */
   reconnect(): void;
   /** "Leave (no result)", from the stall pill or the cover. */

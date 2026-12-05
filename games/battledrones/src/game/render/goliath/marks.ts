@@ -11,7 +11,7 @@ export const MARK_COLOUR: Record<Faction, number> = {
 };
 
 /** What the rings need to know about a Goliath as drawn. */
-export interface MarkState {
+interface MarkState {
   x: number;
   y: number;
   faction: Faction;

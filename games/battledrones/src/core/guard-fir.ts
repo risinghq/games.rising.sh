@@ -30,7 +30,7 @@
 /** Which band plan the link uses (the same strings as the link's BandPlan). */
 export type GuardPlan = "high" | "low";
 
-export interface GuardSpec {
+interface GuardSpec {
   /** The passband ends here (Hz): flat below it. */
   passHz: number;
   /** The stopband starts here (Hz). */

@@ -25,7 +25,7 @@ import { perSide, rivalsOf } from "../sim/sides";
 
 // ------------------------------------------------------------------ ranks ---
 
-export interface RankDef {
+interface RankDef {
   name: string;
   /** Total XP needed to hold this rank. */
   xp: number;
@@ -44,7 +44,7 @@ export const RANKS: RankDef[] = [
   { name: "Marshal", xp: 6000 },
 ];
 
-export interface RankInfo {
+interface RankInfo {
   index: number;
   name: string;
   /** XP where this rank starts, and where the next one does (null at the top). */
@@ -116,7 +116,7 @@ export function starLabelsFor(mapId: string): string[] {
   ];
 }
 
-export type GameKind = "skirmish" | "survival" | "op";
+type GameKind = "skirmish" | "survival" | "op";
 
 export interface MatchResult {
   kind: GameKind;
@@ -138,7 +138,7 @@ export interface MatchResult {
   op?: { id: string; stars: number };
 }
 
-export interface XpLine {
+interface XpLine {
   label: string;
   xp: number;
 }
@@ -234,7 +234,7 @@ export interface CareerData {
   ops: Record<string, OpRecord>;
 }
 
-export interface OpRecord {
+interface OpRecord {
   stars: number;
   bestSecs: number | null;
   plays: number;
@@ -517,7 +517,7 @@ export function medalsOf(w: World, pov: Faction): MedalId[] {
   return computeMedals(recapOf(w, ch, pov));
 }
 
-export interface MatchMeta {
+interface MatchMeta {
   pov: Faction;
   difficulty: string;
   /** Daily Op day index and number, when this match was the Daily Op. */

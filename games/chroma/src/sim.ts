@@ -31,7 +31,7 @@ const DOWN_SECONDS = 0.18;
 // A run still going after this long counts as capped.
 export const MAX_SECONDS = 900;
 
-export interface Shooter {
+interface Shooter {
   name: string;
   // Time from a duck appearing, or changing colour, to the shooter aiming at it.
   reactMs: number;

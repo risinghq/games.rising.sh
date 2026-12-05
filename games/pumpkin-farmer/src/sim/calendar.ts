@@ -3,7 +3,6 @@
 // Winter (Nov-Mar) has no sim days: it is menus.
 import { T, type Month } from "./tuning.js";
 
-export type { Month };
 const C = T.calendar;
 const MONTHS: Month[] = C.months.map(([m]) => m);
 const START = new Map<string, number>();

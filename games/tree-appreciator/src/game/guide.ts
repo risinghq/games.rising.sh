@@ -6,7 +6,7 @@ import { leafRating } from "./hud.js";
 import { Game, persist, type HerbEntry } from "./state.js";
 
 /* ---------------- field guide and help ---------------- */
-export type GuideTab = "kinds" | "herb";
+type GuideTab = "kinds" | "herb";
 
 function kindsHtml(seen: Record<string, number>): string {
   let no = 0;

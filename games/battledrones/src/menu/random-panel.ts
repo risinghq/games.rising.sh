@@ -41,7 +41,7 @@ const esc = (s: string) =>
   );
 
 /** What the panel needs from the menu around it. */
-export interface RandomPanelHost {
+interface RandomPanelHost {
   /** The panel changed the pick: bring the whole menu in step. */
   changed(): void;
   /** Start a match on the map the pick set. */

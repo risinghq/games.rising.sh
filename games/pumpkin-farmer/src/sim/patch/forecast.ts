@@ -11,12 +11,12 @@ import {
 } from "./projection.js";
 import { displayVariety, planted, rowsOf } from "./rows.js";
 
-export interface WantWeights {
+interface WantWeights {
   w: number[];
   large: number;
   mini: number;
 }
-export interface Supply {
+interface Supply {
   v: string;
   n: number;
   ripe: number;
@@ -26,7 +26,7 @@ export interface Supply {
   r: number;
   k: number;
 }
-export interface Weekend {
+interface Weekend {
   i: number;
   past: boolean;
   needL: number;

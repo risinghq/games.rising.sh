@@ -14,7 +14,7 @@ export interface GesturePointer {
   button?: number;
 }
 
-export interface GestureCallbacks {
+interface GestureCallbacks {
   onTap(x: number, y: number, pointerType: "touch" | "mouse" | "pen"): void;
   onDoubleTap(x: number, y: number): void;
   onBoxStart(x: number, y: number): void;

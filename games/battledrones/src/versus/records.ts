@@ -189,7 +189,7 @@ export function duelEnd(
   return { tick, winner, reason: resigned ? "resign" : "hq" };
 }
 
-export interface DuelRecordInput {
+interface DuelRecordInput {
   setup: MatchSetup;
   /** Which band each side's phone played (the host plays hostSide). */
   seats: PerSide<BandRole>;

@@ -20,7 +20,7 @@ import { announce, type Announcement } from "../core/announce";
  * (info or bad), op-complete (epic), op-failed (bad).
  */
 
-export interface OpsPresenterOpts {
+interface OpsPresenterOpts {
   /** A small toast; tapping it jumps to (x, y). */
   notify(
     msg: string,

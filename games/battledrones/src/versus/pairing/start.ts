@@ -7,7 +7,7 @@ import type { DuelConfig } from "./frame";
 import { matchSeed } from "./rules";
 import type { PairingResult } from "./types";
 
-export interface StartInput {
+interface StartInput {
   role: BandRole;
   plan: BandPlan;
   config: DuelConfig;

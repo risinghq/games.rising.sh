@@ -51,5 +51,5 @@ export function fresh(
   for (const k of Object.keys(said).slice(0, -FRESH_KEYS)) delete said[k];
   return pickI[0].t;
 }
-export type FreshLine = Exclude<FreshEntry, string>;
+type FreshLine = Exclude<FreshEntry, string>;
 const FRESH_KEYS = 400;

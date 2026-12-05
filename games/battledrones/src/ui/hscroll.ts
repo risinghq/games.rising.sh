@@ -5,7 +5,7 @@
  * cards out and shows a tappable chevron, kept in sync as the row scrolls,
  * resizes, is re-rendered or is shown and hidden.
  */
-export interface ScrollCue {
+interface ScrollCue {
   /** Scroll so this card sits in the middle of the row (no-op while the row is hidden). */
   reveal(card: HTMLElement | null, smooth?: boolean): void;
 }

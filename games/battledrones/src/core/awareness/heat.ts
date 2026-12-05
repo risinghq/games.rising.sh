@@ -30,7 +30,7 @@ export const HEAT = {
 } as const;
 
 /** What a hotspot is about. */
-export type HotKind = "defend" | "attack" | "inbound" | "fight";
+type HotKind = "defend" | "attack" | "inbound" | "fight";
 
 export interface Hotspot {
   /** Stable-ish id (cell key or inbound group id), for DOM reuse. */
@@ -62,7 +62,7 @@ interface Cell {
   hq?: Faction;
 }
 
-export interface HeatHooks {
+interface HeatHooks {
   world: World;
   player: Faction;
   spectator: boolean;

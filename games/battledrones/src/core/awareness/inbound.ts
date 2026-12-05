@@ -55,7 +55,7 @@ export interface InboundWarning {
   t: number;
 }
 
-export interface InboundHooks {
+interface InboundHooks {
   world: World;
   player: Faction;
 }

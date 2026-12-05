@@ -2,7 +2,7 @@
 import type { FeedId } from "./core.js";
 import type { Genome } from "./genetics.js";
 
-export interface GiantSeed {
+interface GiantSeed {
   id: string;
   short: string;
   name: string;
@@ -16,27 +16,27 @@ export interface GiantFather {
   genome?: Genome;
 }
 
-export interface GiantPre {
+interface GiantPre {
   days: number;
   good: number;
   kelp: number;
 }
 
-export interface GiantDays {
+interface GiantDays {
   set: number;
   kelp: number;
   heavy: number;
   radio: number;
 }
 
-export interface GiantMeasure {
+interface GiantMeasure {
   day: number;
   ott: number;
   est: number;
   by: string;
 }
 
-export interface GiantCreak {
+interface GiantCreak {
   day: number;
   end: number | null;
   outcome: string | null;
@@ -52,7 +52,7 @@ export interface GiantScarsBy {
   scuff: number;
 }
 
-export interface GiantResult {
+interface GiantResult {
   W: number | null;
   place: number | null;
   exhibition: boolean;
@@ -62,7 +62,7 @@ export interface GiantResult {
   fallback?: boolean;
 }
 
-export interface GiantSecret {
+interface GiantSecret {
   vigor: number;
   potEff: number;
   rhoZ: number;
@@ -71,36 +71,36 @@ export interface GiantSecret {
   wTrue: number;
 }
 
-export interface GiantCrier {
+interface GiantCrier {
   pending?: boolean;
   told: boolean;
   est: number | null;
   day: number;
 }
 
-export interface GiantLastRecord {
+interface GiantLastRecord {
   lb: number;
   days: number;
   name: string;
 }
 
-export interface GiantTipPending {
+interface GiantTipPending {
   day: number;
   text: string;
 }
 
-export interface GiantHistoryMeasure {
+interface GiantHistoryMeasure {
   t: number;
   est: number;
 }
 
-export interface GiantHistoryResult {
+interface GiantHistoryResult {
   W: number | null;
   place: number | null;
   exhibition: boolean;
 }
 
-export interface GiantHistory {
+interface GiantHistory {
   year: number;
   name: string | null;
   measures: GiantHistoryMeasure[];
@@ -109,7 +109,7 @@ export interface GiantHistory {
   creaks: number;
 }
 
-export interface GiantMoving {
+interface GiantMoving {
   day: number;
   pick: number;
   fc: number | null;
@@ -119,17 +119,17 @@ export interface GiantMoving {
   foggier: boolean;
 }
 
-export interface GiantNotebookChoice {
+interface GiantNotebookChoice {
   d: number;
   id: string;
   text: string;
 }
 
-export interface GiantNotebook {
+interface GiantNotebook {
   choices: GiantNotebookChoice[];
 }
 
-export interface GiantWave {
+interface GiantWave {
   from: number;
   scalds: number;
 }

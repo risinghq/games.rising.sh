@@ -92,7 +92,7 @@ const QUEUED_TICKS = 20;
 /** The fallback pump (ms): art loading blocks animation frames, and a hidden page gets none. */
 const PUMP_MS = 50;
 
-export interface VersusFeedOptions {
+interface VersusFeedOptions {
   /** Phase "starting": result() is set. The feed calls beginMatch in its constructor. */
   session: Session;
   /** The audio rig (null on a practice link, ?duel=loop or relay: no reconnect cover). */

@@ -15,7 +15,7 @@ const PITCH_NEAR = 47;
 const ZOOM_FAR = 18;
 const ZOOM_NEAR = 110;
 
-export interface GroundPoint {
+interface GroundPoint {
   x: number;
   y: number;
 }

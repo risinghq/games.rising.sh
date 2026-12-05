@@ -87,7 +87,7 @@ export function parseSeat(s: string): SeatSpec {
 const seatName = (s: SeatSpec) =>
   s.kind === "ai" ? `ai:${s.strategy}:${s.difficulty}` : (s.player ?? "agent");
 
-export interface ArenaOptions {
+interface ArenaOptions {
   map: string;
   seed: number;
   mutators?: MutatorId[];

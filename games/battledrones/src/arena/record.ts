@@ -119,7 +119,7 @@ export interface BattleRecord {
 }
 
 /** One re-simulation: the code the record had been played (or last re-simulated) by, and how it ended then. */
-export interface Upgrade {
+interface Upgrade {
   from: { commit: string | null; sim: string | null };
   end: BattleEnd | null;
   at: string;
@@ -127,7 +127,7 @@ export interface Upgrade {
 
 // ------------------------------------------------------------------- replay ---
 
-export interface ReplayResult {
+interface ReplayResult {
   world: World;
   /** First checkpoint whose hash didn't match (null: all matched). */
   divergedAt: number | null;

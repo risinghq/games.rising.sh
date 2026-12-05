@@ -1,1 +1,1 @@
-export { Fx, type SquadFire } from "./fx";
+export { Fx } from "./fx";

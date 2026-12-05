@@ -46,7 +46,7 @@ const LEVEL: Record<MusicLayer, number> = {
 /** Swing: odd 16ths of the hats and tabla land this fraction of a step late. */
 const SWING = 0.1;
 
-export interface MusicInput {
+interface MusicInput {
   /** Smoothed battle intensity 0–1 (BattleMood). */
   intensity: number;
   /** Our base is under fire. */

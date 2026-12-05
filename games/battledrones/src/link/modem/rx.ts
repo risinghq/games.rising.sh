@@ -72,7 +72,7 @@ import {
 import { EPS_LIMIT, Tracker } from "./tracker";
 
 /** A decoded packet, held until ModemCore.take(). */
-export interface RxSlot {
+interface RxSlot {
   bits: Uint8Array;
   nbits: number;
   mode: ModemMode;

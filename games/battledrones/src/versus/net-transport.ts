@@ -50,7 +50,6 @@ export {
   STALE_MS,
   isRoomCode,
   roomCode,
-  type NetState,
   type NetTimers,
   type SocketLike,
 } from "../net/relay-socket";
@@ -70,7 +69,7 @@ export function parseInvite(hash: string): string | null {
   return code !== null && /^[0-9A-HJKMNP-TV-Z]{6,16}$/.test(code) ? code : null;
 }
 
-export interface NetOptions {
+interface NetOptions {
   code: string;
   role: BandRole;
   /** The relay (default RELAY_URL). */

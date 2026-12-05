@@ -59,12 +59,12 @@ export interface RelayWindow {
   __duelIn?: (base64: string, nbits: number) => void;
 }
 
-export interface RelayTimers {
+interface RelayTimers {
   setInterval(fn: () => void, ms: number): unknown;
   clearInterval(h: unknown): void;
 }
 
-export interface RelayOptions {
+interface RelayOptions {
   /** This page's role: its game frames carry this role's session key. */
   role: BandRole;
   win: RelayWindow;

@@ -1,7 +1,7 @@
 import { onAnnounce, type Announcement } from "../core/announce";
 import type { HudLayout } from "./layout";
 
-export interface Banners {
+interface Banners {
   /** A banner is up or waiting. */
   busy(): boolean;
   /** A banner whose key starts with `prefix` is up or waiting. */

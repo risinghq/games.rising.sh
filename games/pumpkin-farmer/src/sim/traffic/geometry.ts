@@ -24,7 +24,7 @@ export const spaceX = (S: number[], i: number) => S[i] ?? 0;
 export const stopG = (x: number) => x - W;
 export const side = (c: Pick<Car, "r">) => (c.r === "stand" ? 1 : 0);
 
-export type Pt = [number, number];
+type Pt = [number, number];
 /** Where a car is on the road; see place(). */
 export interface Place {
   g: number;

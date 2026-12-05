@@ -17,7 +17,7 @@ import { hash } from "./props";
 import { wallInputs, type Stone } from "./stone";
 import type { PaintedColors } from "./tex";
 
-export interface GroundSources {
+interface GroundSources {
   world: World;
   field: Heightfield;
   look: BiomeLook;

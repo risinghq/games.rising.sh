@@ -8,7 +8,7 @@ const TAKEOVER_FRAMES = 3;
 const PEER_LIVE_MS = 2000;
 
 /** What a lobby frame's nonce means for the seat. */
-export type Meeting =
+type Meeting =
   /** The peer's own frame. */
   | "same"
   /** Another phone, a recording, or a nonce left behind: no peer. */

@@ -22,12 +22,12 @@ const CRAWL = 0;
 export const FLEE = 1,
   HID = 2,
   DEAD = 3;
-export type BugState = typeof CRAWL | typeof FLEE | typeof HID | typeof DEAD;
+type BugState = typeof CRAWL | typeof FLEE | typeof HID | typeof DEAD;
 const TH = () => T.hands;
 
 type Spot = { x: number; z: number };
 /** h: heading (radians). t: seconds of running left. leaf: the leaf it runs for, else -1. at: when it was squished. */
-export interface Bug extends Spot {
+interface Bug extends Spot {
   h: number;
   st: BugState;
   t: number;
@@ -35,12 +35,12 @@ export interface Bug extends Spot {
   at: number;
 }
 /** hid: the bugs under it. wig: how hard it wiggles, 0..1. */
-export interface Leaf extends Spot {
+interface Leaf extends Spot {
   hid: number;
   open: boolean;
   wig: number;
 }
-export type HuntOver = "clear" | "ground";
+type HuntOver = "clear" | "ground";
 /** seated: the render has started the bugs where they crawled on the row. */
 export interface Hunt {
   n: number;
@@ -60,7 +60,7 @@ export interface Hunt {
   over: HuntOver | null;
   seated?: boolean;
 }
-export interface HuntOpts {
+interface HuntOpts {
   n: number;
   cx?: number;
   cz?: number;
@@ -68,7 +68,7 @@ export interface HuntOpts {
   fast?: number;
   timerS?: number;
 }
-export type Pick = { bug: number } | { leaf: number };
+type Pick = { bug: number } | { leaf: number };
 
 const dist = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -340,7 +340,7 @@ function playerOf(skill: number) {
     first: at(p.first),
   };
 }
-export interface PlayOpts {
+interface PlayOpts {
   n: number;
   skill?: number;
   seed?: number;

@@ -49,8 +49,8 @@ for (let r = 0; r < 7; r++) {
 }
 // Nodes by index; shortest paths come from one array Dijkstra per source node (computed on first use, then kept). Two
 // graphs: the folks' and your farmer's (theirs plus the short cuts).
-export type XZ = [number, number];
-export interface Graph {
+type XZ = [number, number];
+interface Graph {
   adj: number[][];
   prev: (Int16Array | undefined)[];
   routes: (XZ[] | undefined)[][];

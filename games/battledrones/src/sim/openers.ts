@@ -36,7 +36,7 @@ import { FACTIONS } from "./sides";
  */
 export type OpenerId = "blitz" | "industry" | "airwing";
 
-export interface OpenerDef {
+interface OpenerDef {
   id: OpenerId;
   name: string;
   /** Punchy one-liner for the card. */

@@ -14,8 +14,6 @@ import { AmbientParticles } from "./particles.js";
 import { Rocks } from "./rocks.js";
 import { Sky } from "./sky.js";
 
-export type { BurstLayer, BurstOptions, ClearZone };
-
 /** Grass starts this far past the trunk, and so do the rocks. */
 const trunkClearance = (tree: Tree) => tree.trunkRad * 1.6 + 0.55;
 

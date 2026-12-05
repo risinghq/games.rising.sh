@@ -9,7 +9,7 @@ export const MAX_ZOOM = 110;
 export const DEFAULT_ZOOM = 42;
 
 /** What the camera asks of the match around it. */
-export interface CameraHost {
+interface CameraHost {
   /** The HQ-kill cinematic owns the camera. */
   cinematic(): boolean;
   /** Where the action is, and the tile the play area is centred on (for the director's shots). */

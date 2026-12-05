@@ -69,7 +69,7 @@ interface SkinPoint {
   normal: THREE.Vector3;
 }
 
-export interface Crack {
+interface Crack {
   crack: THREE.Group;
   material: THREE.MeshStandardMaterial;
   stitches: THREE.Group;

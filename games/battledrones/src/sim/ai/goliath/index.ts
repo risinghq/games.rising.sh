@@ -52,8 +52,6 @@ export {
   noteNoRoom,
   noteGantryFailed,
 } from "./economy";
-export type { FundContext } from "./economy";
-export type { GoliathContext } from "./sites";
 export { liftCondors, liftWantsCondors } from "./condors";
 export { goliathHolds } from "./holds";
 export { goliathHarvest } from "./harvest";
@@ -61,7 +59,6 @@ export { outpostWanted, outpostSpot } from "./outposts";
 export { goliathBarracks } from "./barracks";
 export { planGoliaths } from "./plan";
 export { huntGoliaths } from "./hunt";
-export type { HuntContext } from "./hunt";
 export {
   enemyGantryBuilds,
   enemyHqGone,

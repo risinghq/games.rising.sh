@@ -33,7 +33,7 @@ const MAX_SWEEPERS = 6;
 /** Don't chase a wreck that will burn out before a unit can plausibly get there. */
 const MIN_TTL = 40;
 
-export interface SalvageContext {
+interface SalvageContext {
   army: Unit[];
   harvesters: Unit[];
   buildings: Building[];

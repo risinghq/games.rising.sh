@@ -51,7 +51,7 @@ const WAIT_SHOW_MS = 600;
 const CATCH_UP_MAX = 60;
 
 /** What the feed needs of the scene: GameScene, or a stand-in in tests. */
-export interface FfaScene {
+interface FfaScene {
   readonly ctrl: Controller;
   abort(reason: AbortReason, info?: string): void;
   /** A line in the alert ticker. */
@@ -71,7 +71,7 @@ export interface FfaFeedEnv {
   now(): number;
 }
 
-export interface FfaFeedOptions {
+interface FfaFeedOptions {
   host?: FfaHost;
   guest?: FfaGuest;
   /** The side this page plays. */

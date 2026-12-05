@@ -14,7 +14,7 @@ import { applyVariant, type BuildingView } from "./views";
 const puffAt: P3 = { x: 0, y: 0, h: 0 };
 
 /** What a building view needs to know of the match and the fog. */
-export interface BuildingSight {
+interface BuildingSight {
   /** Is world tile position visible to the local player? */
   visibleAt(x: number, y: number): boolean;
   /** Should this enemy building be drawn (seen now or remembered)? */

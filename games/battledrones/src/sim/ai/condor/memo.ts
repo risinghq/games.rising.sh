@@ -5,7 +5,7 @@ import type { AiState } from "../commander";
 import { aaWeight, seenEnemies, type Sighting } from "../intel";
 import { CONDOR_AI } from "./tuning";
 
-export type DropPhase =
+type DropPhase =
   | "ready"
   | "boarding"
   | "loaded"

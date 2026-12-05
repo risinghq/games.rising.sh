@@ -1,6 +1,6 @@
 import type { SfxName } from "./names";
 
-export type Recipe = (
+type Recipe = (
   ctx: AudioContext,
   out: AudioNode,
   t: number,

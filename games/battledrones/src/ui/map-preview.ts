@@ -30,7 +30,7 @@ const BIOME_ICON: Record<Biome, string> = {
  */
 const RIM: Partial<Record<Biome, number>> = { arctic: 3, tropical: 2 };
 
-export interface MapStats {
+interface MapStats {
   scrap: number;
   crystal: number;
   bridges: number;
@@ -230,7 +230,7 @@ function statChips(def: MapDef): string {
   ].join("");
 }
 
-export interface MapPreviewHooks {
+interface MapPreviewHooks {
   /** Where the overlay lives (the menu: leaving it takes the overlay along). */
   host: HTMLElement;
   /** The primary button's label (default "▶ Play this map"). */

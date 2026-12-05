@@ -3,7 +3,7 @@
 import type { Prefs, ShopId, HireId, Grade } from "./state.js";
 import type { T } from "./tuning.js";
 
-export interface Actions {
+interface Actions {
   "card/answer": { id: string; choice?: string; name?: string };
   "clock/pause": { on?: boolean };
   /** to: a day to stop at even if nothing else stops it first */

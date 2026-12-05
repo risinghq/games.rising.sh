@@ -12,7 +12,7 @@ import { memo, type P } from "./memory";
 import { underGuns } from "./sites";
 import { GOLIATH_AI } from "./tuning";
 
-export interface HuntContext {
+interface HuntContext {
   army: Unit[];
   used: Set<number>;
   seen: Unit[];

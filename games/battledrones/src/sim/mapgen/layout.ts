@@ -15,7 +15,7 @@ export const LAYOUTS = [
 ] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
-export interface River {
+interface River {
   pts: Pt[];
   w: number;
   /** Bridges to throw across it (blue-side half; the Painter mirrors each). */

@@ -50,7 +50,7 @@ export const CHIRP = {
   maxLive: 3,
 } as const;
 
-export interface VoiceSpec {
+interface VoiceSpec {
   /** Base pitch, Hz. */
   f0: number;
   wave: OscillatorType;
@@ -234,7 +234,7 @@ export const VOICES: Record<UnitKind, VoiceSpec> = {
 };
 
 /** A syllable: a pitch glide `from` → `to` Hz with formants scaled by `vowel`. */
-export interface Syllable {
+interface Syllable {
   at: number;
   dur: number;
   from: number;
@@ -242,7 +242,7 @@ export interface Syllable {
   vowel: number;
 }
 
-export interface ChirpPlan {
+interface ChirpPlan {
   kind: UnitKind;
   line: VoiceLine;
   pitch: number;

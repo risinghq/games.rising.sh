@@ -65,7 +65,7 @@ export interface MapDef {
 }
 
 /** What mapgen.ts records about a generated map. */
-export interface RandomMapInfo {
+interface RandomMapInfo {
   /** The 32-bit seed it was grown from, and that seed as the short code players share. */
   seed: number;
   code: string;

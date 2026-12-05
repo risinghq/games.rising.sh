@@ -25,7 +25,7 @@ import type { GesturePointer } from "./gestures";
 
 type Pt = { x: number; y: number };
 
-export interface PlacementHooks {
+interface PlacementHooks {
   view: View;
   world: World;
   ctrl: Controller;

@@ -224,7 +224,7 @@ const policyOf = (p: string | Policy | undefined): Policy =>
   (typeof p === "string" ? own<Policy>(POLICIES, p) : p) ?? POLICIES.idle;
 
 /** opts: maxSteps, events (collects out-events), strict (throw on refused actions), game (startGame's options). */
-export interface BotOpts {
+interface BotOpts {
   maxSteps?: number;
   events?: OutEvent[];
   strict?: boolean;

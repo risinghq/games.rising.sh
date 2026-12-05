@@ -4,7 +4,7 @@ import type { Faction, World } from "../sim/types";
 import { hqOf, isResource } from "../sim/world";
 
 /** An axis-aligned box in tile units. */
-export interface Box {
+interface Box {
   x0: number;
   y0: number;
   x1: number;
@@ -12,7 +12,7 @@ export interface Box {
 }
 
 /** Screen space (CSS px) covered by HUD along each edge. */
-export interface Insets {
+interface Insets {
   top: number;
   right: number;
   bottom: number;

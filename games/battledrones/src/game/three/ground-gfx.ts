@@ -20,7 +20,7 @@ import { fogged } from "./materials";
  * whole instead of notching each other.
  */
 
-export interface GroundGfxOpts {
+interface GroundGfxOpts {
   /** Darkened by the fog of war (else it reads through it). */
   fog?: boolean;
   /** Drawn over everything (no depth test): placement and calldown marks. */

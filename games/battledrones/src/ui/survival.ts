@@ -14,7 +14,7 @@ import { settlementOf } from "../core/career";
  * and the end-of-run screen.
  */
 
-export interface SurvivalChip {
+interface SurvivalChip {
   id: string;
   label: string;
   cls?: string;

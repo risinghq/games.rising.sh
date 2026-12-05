@@ -2,7 +2,7 @@ import type { LostReason } from "./errors";
 import { MUTED_MS, NOT_RUNNING_MS, RECOVERED_MS } from "./timing";
 
 /** What the watch sees at one look. */
-export interface RigSighting {
+interface RigSighting {
   now: number;
   modemStopped: boolean;
   track: MediaStreamTrack | null;

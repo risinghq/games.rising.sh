@@ -110,8 +110,6 @@ import { SyncSearch, type CorrBand } from "./sync";
 import { allBandTables, bandKey } from "./tables";
 import { MAX_PAYLOADS, Transmitter } from "./tx";
 
-export type { BandPlan, BandRole, ModemMode, OutFrame } from "../transport";
-
 export interface ModemConfig {
   sampleRate: number;
   plan: BandPlan;

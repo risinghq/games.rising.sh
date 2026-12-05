@@ -14,7 +14,7 @@ export const TU = {
   uTransl: { value: 0.6 },
 };
 
-export type UniformName = keyof typeof TU;
+type UniformName = keyof typeof TU;
 
 export const WIND_UNIFORMS: readonly UniformName[] = [
   "uTime",

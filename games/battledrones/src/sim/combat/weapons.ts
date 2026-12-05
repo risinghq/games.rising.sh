@@ -14,13 +14,13 @@ import { atan2, hypot } from "../fmath";
 import { applyDamage, damageMult, splash, type Incident } from "./damage";
 import { targetPosition } from "./targets";
 
-export type Attacker = { unit: Unit } | { building: Building };
+type Attacker = { unit: Unit } | { building: Building };
 
 /**
  * One weapon system of a multi-weapon unit (a Goliath's, goliath.ts): its
  * stats and its own clock. The shooter's torso is aimed by the caller.
  */
-export interface WeaponMount {
+interface WeaponMount {
   stats: ArmedStats;
   state: { cooldown: number; firedTick: number };
 }

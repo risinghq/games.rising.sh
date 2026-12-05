@@ -43,9 +43,8 @@ import type { BREAKABLES, REVEALS } from "../magic/magic-types-config.js";
 import type { COMBAT } from "../combat/enemy-core/state_stats.js";
 
 export type EditorPoint = [number, number];
-export type EditorVec3 = [number, number, number];
 export type EditorBounds = { x0: number; x1: number; z0: number; z1: number };
-export type EditorScriptRole = "say" | "reply";
+type EditorScriptRole = "say" | "reply";
 export type EditorScriptLine = [EditorScriptRole, string];
 export type EditorPropDefault =
   | number
@@ -223,7 +222,7 @@ export interface EditorResolved {
   y: number;
   pts?: EditorPoint[];
 }
-export interface EditorPlant {
+interface EditorPlant {
   x: number;
   y: number;
   z: number;
@@ -310,7 +309,7 @@ export interface EditorLineTokens {
   comment: { c0: number; text: string } | null;
   err: { c0: number; c1: number; msg: string } | null;
 }
-export interface EditorSavedArea {
+interface EditorSavedArea {
   id?: string;
   text: string;
 }
