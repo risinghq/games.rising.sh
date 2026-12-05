@@ -165,11 +165,6 @@
       "complexity_high": {
         "count": 1
       }
-    },
-    "games/pumpkin-farmer/src/ui/pins.ts": {
-      "complexity_critical": {
-        "count": 2
-      }
     }
   },
   "runtime_coverage_findings": [],
