@@ -146,11 +146,6 @@
         "count": 1
       }
     },
-    "games/pumpkin-farmer/src/render/season/cars.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/pumpkin-farmer/src/sim/season/bots.ts": {
       "complexity_high": {
         "count": 1
