@@ -164,247 +164,249 @@ function cableBetween(a: THREE.Vector3, b: THREE.Vector3): void {
   stage.scene.add(m);
 }
 
-facs.forEach((f, fi) => {
-  if (only === "icon") {
-    if (icon === "gantry") {
-      const g = instance(buildingDef("gantry", f));
-      for (let i = 0; i < 4; i++) g.parts[`stage${i}`]!.visible = i === 2;
-      g.parts.lightsOff!.visible = false;
-      g.parts.jib!.rotation.set(0, 2.11, 0, "YXZ");
-      g.parts.plate!.visible = false;
-      g.parts.hook!.position.set(0, -1.6, -1.5);
-      g.parts.cable!.position.set(0, 0, -1.5);
-      g.parts.cable!.scale.set(1, 1.6, 1);
-      g.root.rotation.y = -turn;
-      stage.scene.add(g.root);
-      iconRoot = g.root;
-    } else if (icon === "goliath")
-      iconRoot = goliath(f, 0, 0, Math.PI + turn, { yaw: 0 }).root;
-    else if (BOTS.includes(icon as BotKind) && q.get("solo") !== null) {
-      // one robot of the squad, weapon up
-      const r = new SquadRig(icon as BotKind, f, 3, 1);
-      for (let i = 0; i < 40; i++)
-        r.update({ dt: 16, speed: 0, aim: 1, pitch: 0, alive: 1 });
-      // (the others are shrunk to points at their slots: gather them into this one, out of its framing)
-      const up = r.bots.find((b) => !b.gone)!;
-      for (const b of r.bots)
-        if (b.gone) b.b[J.root]!.position.copy(up.b[J.root]!.position);
-      r.root.rotation.y = -turn;
-      stage.scene.add(r.root);
-      iconRoot = r.root;
-    } else if (
-      (PORTRAIT_BUILDINGS as string[]).includes(icon!) ||
-      icon === "uplink" ||
-      icon === "supply-crate"
-    ) {
-      // a building or objective as the map shows it
-      const d =
-        icon === "uplink"
-          ? uplinkDef()
-          : icon === "supply-crate"
-            ? crateDef()
-            : buildingDef(icon as never, f);
-      const b = instance(d);
-      b.root.rotation.y = -turn;
-      if (b.turret) b.turret.rotation.y = -head;
-      stage.scene.add(b.root);
-      iconRoot = b.root;
-    } else {
-      // any other unit, nose north
-      const u = instance(unitDef(icon as UnitKind, f));
-      u.root.scale.setScalar(unitScale(icon as UnitKind));
-      u.root.rotation.y = -turn;
-      stage.scene.add(u.root);
-      iconRoot = u.root;
-    }
-    plate.visible = false;
-    stage.scene.background = new THREE.Color(q.get("bg") ?? "#000000");
-    return;
-  }
-  if (only === "goliath") {
-    const z = fi * 4.6;
-    const face = fi ? 0 : Math.PI;
-    // walking east along the row (animated), then the line-up
-    const w = goliath(f, 0, z, Math.PI / 2);
-    walkers.push({ rig: w, x: -3.2 });
-    goliath(f, 3.4, z, face);
-    goliath(f, 6.6, z, face, { lower: 0.55, spikes: 0.55, unfold: 0.15 });
-    goliath(f, 9.8, z, face, { lower: 1, spikes: 1, unfold: 1, crane: 0.4 });
-    goliath(f, 13.0, z, face, { droop: 1, pods: -0.45, eye: 0 });
-    goliath(f, 16.2, z, face, { droop: 0.4, pods: 0.3, eye: 1, yaw: 0.6 });
-    // lifted: hanging under two Condors on four cables
-    const hx = 19.6;
-    const lifted = goliath(f, hx, z, Math.PI / 2, { hang: 1 }, 0.55);
-    lifted.root.updateMatrixWorld(true);
-    const s = unitScale("condor");
-    for (let side = 0; side < 2; side++) {
-      const cz = z + (side ? 1.1 : -1.1);
-      const c = instance(unitDef("condor", f));
-      c.root.scale.setScalar(s);
-      c.root.position.set(hx, 0.55 + 2.55 * unitScale("goliath") + 0.5, cz);
-      c.body.rotation.y = -Math.PI / 2;
-      stage.scene.add(c.root);
-      for (const n of [-0.16, 0.16]) {
-        const a = lifted.point(
-          side ? "shoulderR" : "shoulderL",
-          [side ? 0.1 : -0.1, 0.24, n],
-          new THREE.Vector3(),
-        );
-        cableBetween(a, new THREE.Vector3(hx, c.root.position.y - 0.08, cz));
-      }
-    }
-    // toppled forward over its toes, burnt
-    const dead = goliath(f, 24.5, z, -Math.PI / 2, {
-      droop: 1,
-      pods: -0.45,
-      eye: 0,
-      lower: 0.5,
-    });
-    const body = dead.j.body;
-    const pivot = new THREE.Vector3(0, 0, -0.5);
-    body.rotation.set(-(Math.PI / 2 - 0.1), 0, 0);
-    body.position.copy(pivot).sub(pivot.clone().applyEuler(body.rotation));
-    setVariant(dead.root, "burnt");
-    for (let i = 0; i < 4; i++) {
-      const p = modelMesh(pileDef(f, i).hull);
-      p.position.set(27 + (i % 2) * 1.1, 0, z - 1 + Math.floor(i / 2) * 1.6);
-      stage.scene.add(p);
-    }
-    // in love
-    goliath(f, 31, z, face, { love: 1, hug: 1, nod: -0.1 });
-    // for scale
-    const ti = instance(unitDef("mastodon", f));
-    ti.root.scale.setScalar(unitScale("mastodon"));
-    ti.body.rotation.y = -0.5;
-    ti.root.position.set(34, 0, z);
-    stage.scene.add(ti.root);
-    const hq = instance(buildingDef("hq", f));
-    hq.root.position.set(37, 0, z);
-    stage.scene.add(hq.root);
-    return;
-  }
-  if (only === "gantry") {
-    const z = fi * 4.2;
-    for (let i = 0; i < 6; i++) {
-      const g = instance(buildingDef("gantry", f));
-      const x = i * 3.6;
-      g.root.position.set(x, 0, z);
-      stage.scene.add(g.root);
-      const P = g.parts;
-      const building = i >= 1 && i <= 4;
-      for (let k = 0; k < 4; k++) P[`stage${k}`]!.visible = k === i - 1;
-      P.lightsOn!.visible = i >= 1;
-      P.lightsOff!.visible = i < 1;
-      P.blink!.visible = i === 4 || i === 5;
-      const working = i >= 1 && i <= 3;
-      P.jib!.rotation.set(
-        working ? 0 : 0.03,
-        working ? (i === 1 ? 0.72 : 2.11) : Math.PI,
-        0,
-        "YXZ",
+/** ?icon=: one model alone on a flat colour, framed by frameIcon(). */
+function iconView(f: Faction): void {
+  iconRoot = iconModel(f);
+  plate.visible = false;
+  stage.scene.background = new THREE.Color(q.get("bg") ?? "#000000");
+}
+
+/** The portrait's model, added to the scene. */
+function iconModel(f: Faction): THREE.Object3D {
+  if (icon === "gantry") return gantryIcon(f);
+  if (icon === "goliath")
+    return goliath(f, 0, 0, Math.PI + turn, { yaw: 0 }).root;
+  if (BOTS.includes(icon as BotKind) && q.get("solo") !== null)
+    return soloBot(icon as BotKind, f);
+  if (
+    (PORTRAIT_BUILDINGS as string[]).includes(icon!) ||
+    icon === "uplink" ||
+    icon === "supply-crate"
+  )
+    return buildingIcon(f);
+  return unitIcon(icon as UnitKind, f);
+}
+
+/** The Gantry at its armament stage, the jib swung over the cradle. */
+function gantryIcon(f: Faction): THREE.Object3D {
+  const g = instance(buildingDef("gantry", f));
+  for (let i = 0; i < 4; i++) g.parts[`stage${i}`]!.visible = i === 2;
+  g.parts.lightsOff!.visible = false;
+  g.parts.jib!.rotation.set(0, 2.11, 0, "YXZ");
+  g.parts.plate!.visible = false;
+  g.parts.hook!.position.set(0, -1.6, -1.5);
+  g.parts.cable!.position.set(0, 0, -1.5);
+  g.parts.cable!.scale.set(1, 1.6, 1);
+  g.root.rotation.y = -turn;
+  stage.scene.add(g.root);
+  return g.root;
+}
+
+/** One robot of the squad, weapon up. */
+function soloBot(k: BotKind, f: Faction): THREE.Object3D {
+  const r = new SquadRig(k, f, 3, 1);
+  for (let i = 0; i < 40; i++)
+    r.update({ dt: 16, speed: 0, aim: 1, pitch: 0, alive: 1 });
+  // (the others are shrunk to points at their slots: gather them into this one, out of its framing)
+  const up = r.bots.find((b) => !b.gone)!;
+  for (const b of r.bots)
+    if (b.gone) b.b[J.root]!.position.copy(up.b[J.root]!.position);
+  r.root.rotation.y = -turn;
+  stage.scene.add(r.root);
+  return r.root;
+}
+
+/** A building or objective as the map shows it. */
+function buildingIcon(f: Faction): THREE.Object3D {
+  const d =
+    icon === "uplink"
+      ? uplinkDef()
+      : icon === "supply-crate"
+        ? crateDef()
+        : buildingDef(icon as never, f);
+  const b = instance(d);
+  b.root.rotation.y = -turn;
+  if (b.turret) b.turret.rotation.y = -head;
+  stage.scene.add(b.root);
+  return b.root;
+}
+
+/** Any other unit, nose north. */
+function unitIcon(k: UnitKind, f: Faction): THREE.Object3D {
+  const u = instance(unitDef(k, f));
+  u.root.scale.setScalar(unitScale(k));
+  u.root.rotation.y = -turn;
+  stage.scene.add(u.root);
+  return u.root;
+}
+
+/** ?only=goliath: one faction's Goliath in every state, then a Mastodon and an HQ for scale. */
+function goliathRow(f: Faction, fi: number): void {
+  const z = fi * 4.6;
+  const face = fi ? 0 : Math.PI;
+  // walking east along the row (animated), then the line-up
+  const w = goliath(f, 0, z, Math.PI / 2);
+  walkers.push({ rig: w, x: -3.2 });
+  goliath(f, 3.4, z, face);
+  goliath(f, 6.6, z, face, { lower: 0.55, spikes: 0.55, unfold: 0.15 });
+  goliath(f, 9.8, z, face, { lower: 1, spikes: 1, unfold: 1, crane: 0.4 });
+  goliath(f, 13.0, z, face, { droop: 1, pods: -0.45, eye: 0 });
+  goliath(f, 16.2, z, face, { droop: 0.4, pods: 0.3, eye: 1, yaw: 0.6 });
+  liftedGoliath(f, 19.6, z);
+  toppledGoliath(f, 24.5, z);
+  // in love
+  goliath(f, 31, z, face, { love: 1, hug: 1, nod: -0.1 });
+  // for scale
+  const ti = instance(unitDef("mastodon", f));
+  ti.root.scale.setScalar(unitScale("mastodon"));
+  ti.body.rotation.y = -0.5;
+  ti.root.position.set(34, 0, z);
+  stage.scene.add(ti.root);
+  const hq = instance(buildingDef("hq", f));
+  hq.root.position.set(37, 0, z);
+  stage.scene.add(hq.root);
+}
+
+/** A Goliath at (hx, z) hanging under two Condors on four cables. */
+function liftedGoliath(f: Faction, hx: number, z: number): void {
+  const lifted = goliath(f, hx, z, Math.PI / 2, { hang: 1 }, 0.55);
+  lifted.root.updateMatrixWorld(true);
+  const s = unitScale("condor");
+  for (let side = 0; side < 2; side++) {
+    const cz = z + (side ? 1.1 : -1.1);
+    const c = instance(unitDef("condor", f));
+    c.root.scale.setScalar(s);
+    c.root.position.set(hx, 0.55 + 2.55 * unitScale("goliath") + 0.5, cz);
+    c.body.rotation.y = -Math.PI / 2;
+    stage.scene.add(c.root);
+    for (const n of [-0.16, 0.16]) {
+      const a = lifted.point(
+        side ? "shoulderR" : "shoulderL",
+        [side ? 0.1 : -0.1, 0.24, n],
+        new THREE.Vector3(),
       );
-      P.cable!.visible = P.hook!.visible = P.plate!.visible = working;
-      const r = i === 1 ? 0.53 : 1.51;
-      const drop = i === 1 ? 2.6 : 1.1;
-      P.cable!.position.set(0, 0, -r);
-      P.cable!.scale.set(1, drop, 1);
-      P.hook!.position.set(0, -drop, -r);
-      if (i === 5) {
-        // rollout: the arms swung clear, the finished Goliath stepping off the cradle
-        P.armL!.rotation.y = P.armR!.rotation.y = 1.45;
-        goliath(
-          f,
-          x,
-          z + (f === "red" ? -1.2 : 1.2),
-          f === "red" ? 0 : Math.PI,
-          {},
-          0.1,
-        );
-      }
-      if (building && i <= 3) {
-        P.armL!.rotation.y = 0.1;
-        P.armR!.rotation.y = -0.1;
-      }
+      cableBetween(a, new THREE.Vector3(hx, c.root.position.y - 0.08, cz));
     }
-    return;
   }
-  if (only === "condor-ring") {
-    // every heading, loaded, ramp up and down by turns
-    for (let i = 0; i < 6; i++)
-      condor(
-        f,
-        i * 2.1,
-        1.35,
-        fi * 2.4,
-        i % 3 ? ["trooper", "rocket-squad"] : ["sniper", "trooper"],
-        i % 2,
-        (-i * Math.PI) / 3,
-      );
-    return;
+}
+
+/** A Goliath at (x, z) toppled forward over its toes, burnt, its wreck piles beside it. */
+function toppledGoliath(f: Faction, x: number, z: number): void {
+  const dead = goliath(f, x, z, -Math.PI / 2, {
+    droop: 1,
+    pods: -0.45,
+    eye: 0,
+    lower: 0.5,
+  });
+  const body = dead.j.body;
+  const pivot = new THREE.Vector3(0, 0, -0.5);
+  body.rotation.set(-(Math.PI / 2 - 0.1), 0, 0);
+  body.position.copy(pivot).sub(pivot.clone().applyEuler(body.rotation));
+  setVariant(dead.root, "burnt");
+  for (let i = 0; i < 4; i++) {
+    const p = modelMesh(pileDef(f, i).hull);
+    p.position.set(27 + (i % 2) * 1.1, 0, z - 1 + Math.floor(i / 2) * 1.6);
+    stage.scene.add(p);
   }
-  if (only === "condor") {
-    const z = fi * 2.6;
+}
+
+/** ?only=gantry: one faction's Gantry at each of its six stages. */
+function gantryRow(f: Faction, fi: number): void {
+  const z = fi * 4.2;
+  for (let i = 0; i < 6; i++) gantryStage(f, i, i * 3.6, z);
+}
+
+/** The Gantry at (x, z) at stage `i`: 0 empty, 1-4 building, 5 rollout. */
+function gantryStage(f: Faction, i: number, x: number, z: number): void {
+  const g = instance(buildingDef("gantry", f));
+  g.root.position.set(x, 0, z);
+  stage.scene.add(g.root);
+  const P = g.parts;
+  for (let k = 0; k < 4; k++) P[`stage${k}`]!.visible = k === i - 1;
+  P.lightsOn!.visible = i >= 1;
+  P.lightsOff!.visible = i < 1;
+  P.blink!.visible = i === 4 || i === 5;
+  const working = i >= 1 && i <= 3;
+  P.jib!.rotation.set(
+    working ? 0 : 0.03,
+    working ? (i === 1 ? 0.72 : 2.11) : Math.PI,
+    0,
+    "YXZ",
+  );
+  P.cable!.visible = P.hook!.visible = P.plate!.visible = working;
+  const r = i === 1 ? 0.53 : 1.51;
+  const drop = i === 1 ? 2.6 : 1.1;
+  P.cable!.position.set(0, 0, -r);
+  P.cable!.scale.set(1, drop, 1);
+  P.hook!.position.set(0, -drop, -r);
+  if (i === 5) {
+    // rollout: the arms swung clear, the finished Goliath stepping off the cradle
+    P.armL!.rotation.y = P.armR!.rotation.y = 1.45;
+    const red = f === "red";
+    goliath(f, x, z + (red ? -1.2 : 1.2), red ? 0 : Math.PI, {}, 0.1);
+  }
+  if (i >= 1 && i <= 3) {
+    P.armL!.rotation.y = 0.1;
+    P.armR!.rotation.y = -0.1;
+  }
+}
+
+/** ?only=condor-ring: one faction's Condor, loaded, at six headings, its ramp up and down by turns. */
+function condorRing(f: Faction, fi: number): void {
+  for (let i = 0; i < 6; i++)
     condor(
       f,
-      0,
-      0.62,
-      z,
-      fi ? ["sniper", "trooper"] : ["trooper", "rocket-squad"],
-      1,
-    );
-    condor(
-      f,
-      2.4,
+      i * 2.1,
       1.35,
-      z,
-      fi ? ["rocket-squad", "trooper"] : ["trooper", "sniper"],
-      0,
+      fi * 2.4,
+      i % 3 ? ["trooper", "rocket-squad"] : ["sniper", "trooper"],
+      i % 2,
+      (-i * Math.PI) / 3,
     );
-    condor(f, 4.8, 1.35, z, [], 0);
-    const ti = instance(unitDef("mastodon", f));
-    ti.root.scale.setScalar(unitScale("mastodon"));
-    ti.body.rotation.y = cface;
-    ti.root.position.set(7.1, 0, z);
-    stage.scene.add(ti.root);
-    const sq = new SquadRig("trooper", f, 3 + fi);
-    sq.root.position.set(9.1, 0, z);
-    sq.root.rotation.y = cface;
-    stage.scene.add(sq.root);
-    yard.push({ rig: sq, kind: "trooper", x: 9.1, z });
-    const h = instance(unitDef("hornet", f));
-    h.root.scale.setScalar(unitScale("hornet"));
-    h.body.rotation.y = cface;
-    h.root.position.set(11.1, 1.35, z);
-    stage.scene.add(h.root);
-    return;
-  }
+}
+
+/** ?only=condor: one faction's Condor loaded low, loaded in flight and empty, then a Mastodon, a squad and a Hornet. */
+function condorRow(f: Faction, fi: number): void {
+  const z = fi * 2.6;
+  condor(
+    f,
+    0,
+    0.62,
+    z,
+    fi ? ["sniper", "trooper"] : ["trooper", "rocket-squad"],
+    1,
+  );
+  condor(
+    f,
+    2.4,
+    1.35,
+    z,
+    fi ? ["rocket-squad", "trooper"] : ["trooper", "sniper"],
+    0,
+  );
+  condor(f, 4.8, 1.35, z, [], 0);
+  const ti = instance(unitDef("mastodon", f));
+  ti.root.scale.setScalar(unitScale("mastodon"));
+  ti.body.rotation.y = cface;
+  ti.root.position.set(7.1, 0, z);
+  stage.scene.add(ti.root);
+  const sq = new SquadRig("trooper", f, 3 + fi);
+  sq.root.position.set(9.1, 0, z);
+  sq.root.rotation.y = cface;
+  stage.scene.add(sq.root);
+  yard.push({ rig: sq, kind: "trooper", x: 9.1, z });
+  const h = instance(unitDef("hornet", f));
+  h.root.scale.setScalar(unitScale("hornet"));
+  h.body.rotation.y = cface;
+  h.root.position.set(11.1, 1.35, z);
+  stage.scene.add(h.root);
+}
+
+/** The full gallery for one faction: units, the infantry yard and a loaded Condor, then buildings. */
+function showcase(f: Faction, fi: number): void {
   if (only !== "buildings") {
-    let x = 0;
-    PORTRAIT_UNITS.forEach((k) => {
-      if ((BOTS as string[]).includes(k)) return;
-      const inst = instance(unitDef(k, f));
-      inst.root.scale.setScalar(unitScale(k));
-      inst.body.rotation.y = -0.5;
-      if (inst.turret) inst.turret.rotation.y = 0.6;
-      if (inst.cargo) inst.cargo.visible = true;
-      const w = box.setFromObject(inst.root).max.x - box.min.x;
-      inst.root.position.set(
-        x + w / 2,
-        AIR.includes(k) ? 0.9 : 0,
-        fi * 2.2 - 1.4,
-      );
-      x += w + 0.35;
-      stage.scene.add(inst.root);
-    });
-    // the infantry yard: a lane per squad
-    BOTS.forEach((k, ki) => {
-      const rig = new SquadRig(k, f, fi * 7 + ki + 1);
-      const at = { rig, kind: k, x: ki * 3.2, z: fi * 1.3 - 4.4 };
-      rig.root.position.set(at.x + 1.2, 0, at.z);
-      rig.root.rotation.y = -Number(q.get("face") ?? 0.5);
-      stage.scene.add(rig.root);
-      yard.push(at);
-    });
+    unitRow(f, fi);
+    infantryYard(f, fi);
     // a loaded Condor, ramp down, hovering low beside them
     condor(
       f,
@@ -422,7 +424,51 @@ facs.forEach((f, fi) => {
       if (inst.turret) inst.turret.rotation.y = 0.5;
       stage.scene.add(inst.root);
     });
-});
+}
+
+/** Every vehicle and aircraft in a row, each spaced to fit its hull. */
+function unitRow(f: Faction, fi: number): void {
+  let x = 0;
+  PORTRAIT_UNITS.forEach((k) => {
+    if ((BOTS as string[]).includes(k)) return;
+    const inst = instance(unitDef(k, f));
+    inst.root.scale.setScalar(unitScale(k));
+    inst.body.rotation.y = -0.5;
+    if (inst.turret) inst.turret.rotation.y = 0.6;
+    if (inst.cargo) inst.cargo.visible = true;
+    const w = box.setFromObject(inst.root).max.x - box.min.x;
+    inst.root.position.set(
+      x + w / 2,
+      AIR.includes(k) ? 0.9 : 0,
+      fi * 2.2 - 1.4,
+    );
+    x += w + 0.35;
+    stage.scene.add(inst.root);
+  });
+}
+
+/** The infantry yard: a lane per squad. */
+function infantryYard(f: Faction, fi: number): void {
+  BOTS.forEach((k, ki) => {
+    const rig = new SquadRig(k, f, fi * 7 + ki + 1);
+    const at = { rig, kind: k, x: ki * 3.2, z: fi * 1.3 - 4.4 };
+    rig.root.position.set(at.x + 1.2, 0, at.z);
+    rig.root.rotation.y = -Number(q.get("face") ?? 0.5);
+    stage.scene.add(rig.root);
+    yard.push(at);
+  });
+}
+
+/** The views ?only= picks, each laying out one faction's row; anything else is the full gallery. */
+const VIEWS = new Map<string, (f: Faction, fi: number) => void>([
+  ["icon", iconView],
+  ["goliath", goliathRow],
+  ["gantry", gantryRow],
+  ["condor-ring", condorRing],
+  ["condor", condorRow],
+]);
+facs.forEach((f, fi) => (VIEWS.get(only ?? "") ?? showcase)(f, fi));
+
 if (
   !only?.startsWith("condor") &&
   only !== "goliath" &&
