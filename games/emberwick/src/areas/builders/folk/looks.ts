@@ -1,5 +1,5 @@
 // ---- folk: colour palettes, role looks and greetings ----------------------------------------------------------------------------
-import * as THREE from "three";
+import type * as THREE from "three";
 
 export const SKINS = [
   0xe8c0a0, 0xe0b08a, 0xd8a888, 0xc89070, 0xb87a58, 0x8a5a3a, 0xf0d2b8,

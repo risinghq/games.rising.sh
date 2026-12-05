@@ -9,7 +9,8 @@ import type { Faction, FxEvent, PowerKind, UnitKind } from "../../sim/types";
 import { perSide, sidesOf } from "../../sim/sides";
 import { powerName, powerPhrase } from "../calldown-credit";
 import type { GoliathCallouts } from "./goliath-callouts";
-import { CALLOUTS, CalloutVoice, SIDE } from "./voice";
+import type { CalloutVoice } from "./voice";
+import { CALLOUTS, SIDE } from "./voice";
 
 /** Shorter names where a banner must fit a phone ("ELITE FLAK DOWN"). */
 const SHORT: Partial<Record<UnitKind, string>> = { "flak-crawler": "Flak" };

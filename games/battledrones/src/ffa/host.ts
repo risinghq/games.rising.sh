@@ -227,7 +227,7 @@ export class FfaHost {
   }
 
   setName(name: string): void {
-    this.name = name.replace(/[\u0000-\u001f<>&"]/g, "").slice(0, 24) || "Host";
+    this.name = name.replace(/[\p{Cc}<>&"]/gu, "").slice(0, 24) || "Host";
     this.broadcastLobby();
     this.onChange?.();
   }
@@ -315,7 +315,7 @@ export class FfaHost {
     if (tick < m.sealed()) return true;
     if (this.waiting(tick)) return false;
     this.watchSeats(tick);
-    const ev: LogEvent[] = [...this.controls.splice(0)];
+    const ev: LogEvent[] = this.controls.splice(0);
     for (const f of this.seats) {
       // (a stand-in plays the seat: its person's late orders go nowhere)
       if (!m.aiPlays(f.side)) ev.push(...f.queue);

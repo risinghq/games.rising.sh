@@ -1,6 +1,6 @@
 // Combat sounds: damage, deaths, fire, impacts and the troll's roar.
 import { rnd } from "../../core/shared.js";
-import { RulesAudio } from "../index.js";
+import type { RulesAudio } from "../index.js";
 
 export const AUDIO_COMBAT_EFFECTS = {
   hurt(this: RulesAudio): void {

@@ -10,7 +10,8 @@ import { camFocus } from "../../dialog/camera.js";
 import { setFireLit } from "../../magic/fires.js";
 import { ring } from "../../magic/effects.js";
 import { AUDIO } from "../../audio/audio.js";
-import { BR, EL, StoryFire, StoryXYZ } from "../../story/types-and-helpers.js";
+import type { StoryFire, StoryXYZ } from "../../story/types-and-helpers.js";
+import { BR, EL } from "../../story/types-and-helpers.js";
 import { openSlab } from "../../world/barrow.js";
 import { STATE, STONE_ORDER } from "../shared.js";
 

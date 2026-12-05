@@ -3,27 +3,22 @@
 //  the fen's wisps, the barrow slab, the cocoon, the Wood's own shape, the
 //  toad and the cat, and where everyone stands at each point of the night.
 // ============================================================================
-import * as THREE from "three";
+import type * as THREE from "three";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { Batch } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { cyl, sph } from "../core/geometry/primitives.js";
-import { CoreBoxCollider } from "../core/physics.js";
+import type { CoreBoxCollider } from "../core/physics.js";
 import { groundAt } from "../core/terrain/ground.js";
 import { MET } from "../props/context.js";
-import { Building, withLocal } from "../core/geometry/building_state.js";
-import {
-  RegionCircleStone,
-  RegionStoneSet,
-  RegionThorn,
-} from "../reg_b/region-types-paths.js";
-import { RulesBreakable } from "../magic/magic-types-config.js";
-import {
+import type { Building } from "../core/geometry/building_state.js";
+import { withLocal } from "../core/geometry/building_state.js";
+import type { RulesBreakable } from "../magic/magic-types-config.js";
+import type {
   RulesCombatZone,
   RulesEnemy,
-  RulesEnemyRing,
 } from "../combat/enemy-core/types.js";
-import {
+import type {
   StoryActor,
   StoryAnimal,
   StoryFire,
@@ -113,7 +108,6 @@ export interface StoryHatOpts {
   ug?: boolean;
   hidden?: boolean;
 }
-type StoryRing = RulesEnemyRing;
 export type StoryEnemy = RulesEnemy;
 export interface StoryWave {
   t: number;
@@ -135,10 +129,7 @@ export interface StoryMemory {
   play(f: StoryFire): Promise<void>;
   after?(): Promise<void>;
 }
-type StoryStoneSet = RegionStoneSet;
-type StoryThorn = RegionThorn;
 export type StoryBreakable = RulesBreakable;
-type StoryCircleStone = RegionCircleStone;
 export const HAT_OBJ: Record<string, StoryHatObj> = {}; // id -> { mesh, x, y, z, b, f, ug }
 export const WISPS: StoryWisp[] = []; // fen wisps: { f (kfire), home, mesh, e, t, hold }
 export const STORY: StoryWorld = {
@@ -228,8 +219,8 @@ export function goHome(c: StoryActor): void {
   c.wpi = 0;
 }
 export function hatMesh(
-  c: number = 0x3a2a6a,
-  band: number = 0xc79b3e,
+  c = 0x3a2a6a,
+  band = 0xc79b3e,
   pat: number = PAT.NOISE,
 ): THREE.BufferGeometry {
   const b = new Batch();

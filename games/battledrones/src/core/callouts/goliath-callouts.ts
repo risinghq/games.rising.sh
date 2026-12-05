@@ -14,7 +14,8 @@ import type {
 import { hqOf } from "../../sim/world";
 import { baseGoliath } from "../awareness";
 import { powerName, powerPhrase } from "../calldown-credit";
-import { CALLOUTS, CalloutVoice, SIDE } from "./voice";
+import type { CalloutVoice } from "./voice";
+import { CALLOUTS, SIDE } from "./voice";
 
 /** The Goliath's counters, as its rollout banner names them (GOLIATH.md tunes it against these). */
 export const GOLIATH_COUNTERS = "Rocket Squads, Wasps, Lancers, Hornets";

@@ -1,6 +1,6 @@
-import { ActorLookFull } from "../../types.js";
+import type { ActorLookFull } from "../../types.js";
 import { cone } from "../parts.js";
-import { HumanoidProportions } from "../proportions.js";
+import type { HumanoidProportions } from "../proportions.js";
 
 const DEFAULT_HORN_COLOR = 0x2a1a14;
 const ELF_EAR = {

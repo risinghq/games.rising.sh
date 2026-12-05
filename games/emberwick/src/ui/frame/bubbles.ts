@@ -2,7 +2,7 @@
 import { UPV, clamp } from "../../core/shared.js";
 import { camera } from "../../world/scene.js";
 import { _pv } from "../../systems/underground.js";
-import { ActorBubble } from "../shared.js";
+import type { ActorBubble } from "../shared.js";
 import { UI } from "../compose.js";
 import { DLG } from "../../dialog/dialogue.js";
 

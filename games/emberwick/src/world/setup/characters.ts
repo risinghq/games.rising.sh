@@ -5,7 +5,11 @@ import { UGP } from "../../under/state.js";
 import { V } from "../../village/state.js";
 import { Character } from "../../chars/character.js";
 import { makeEcho } from "../../magic/reveal-and-memories.js";
-import { N, StoryCharacter, StoryXYZ } from "../../story/types-and-helpers.js";
+import type {
+  StoryCharacter,
+  StoryXYZ,
+} from "../../story/types-and-helpers.js";
+import { N } from "../../story/types-and-helpers.js";
 import { putAt, remember } from "../shared-types-helpers.js";
 
 const ORRIN_COCOON_FACE = PI * 0.9;

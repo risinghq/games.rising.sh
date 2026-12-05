@@ -1,7 +1,8 @@
 // ---- light pool: the few real lights go to the emitters nearest the focus -------------------------
-import * as THREE from "three";
+import type * as THREE from "three";
 import { dampf } from "../../core/shared.js";
-import { CoreEmitter, emitters } from "../../core/emitters.js";
+import type { CoreEmitter } from "../../core/emitters.js";
+import { emitters } from "../../core/emitters.js";
 import { pool } from "../../world/sky.js";
 import { UG } from "../../under/state.js";
 import { V } from "../../village/state.js";

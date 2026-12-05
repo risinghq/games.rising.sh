@@ -1,6 +1,6 @@
 // Texture coordinates for emitted vertices. Each projection reads a vertex position and its
 // unit normal and writes into `out`, so the vertex loop allocates nothing.
-import * as THREE from "three";
+import type * as THREE from "three";
 
 export interface UvPoint {
   u: number;

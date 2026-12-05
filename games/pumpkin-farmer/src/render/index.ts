@@ -110,12 +110,9 @@ export async function createRenderer({
     lastS: State | null = null;
   let viewListeners: ((view: string) => void)[] = [];
   // The kit's later members are built from the kit itself, so each is read through a getter that fails until it exists.
-  let sky: Kit["sky"] | undefined,
-    world: Kit["world"] | undefined,
-    cam: Kit["cam"] | undefined;
-  let hit: Kit["hit"] | undefined,
-    fx: Kit["fx"] | undefined,
-    cast: Kit["cast"] | undefined;
+  const parts: Partial<
+    Pick<Kit, "sky" | "world" | "cam" | "hit" | "fx" | "cast">
+  > = {};
   const built = <T>(part: T | undefined, name: string): T => {
     if (part === undefined)
       throw new Error(`K.${name} is read before it is built`);
@@ -136,38 +133,40 @@ export async function createRenderer({
     t: () => time,
     emit: (_type, view) => viewListeners.forEach((fn) => fn(view)),
     get sky() {
-      return built(sky, "sky");
+      return built(parts.sky, "sky");
     },
     get world() {
-      return built(world, "world");
+      return built(parts.world, "world");
     },
     get cam() {
-      return built(cam, "cam");
+      return built(parts.cam, "cam");
     },
     get hit() {
-      return built(hit, "hit");
+      return built(parts.hit, "hit");
     },
     get fx() {
-      return built(fx, "fx");
+      return built(parts.fx, "fx");
     },
     get cast() {
-      return built(cast, "cast");
+      return built(parts.cast, "cast");
     },
     set cast(v: Kit["cast"]) {
-      cast = v;
+      parts.cast = v;
     },
   };
-  sky = createSky(K);
-  world = createWorld(K);
+  const sky = createSky(K);
+  parts.sky = sky;
+  const world = createWorld(K);
+  parts.world = world;
   Object.assign(K.squashables, world.heroes);
   const size = (): [number, number] => [
     container.clientWidth || innerWidth,
     container.clientHeight || innerHeight,
   ];
   renderer.setSize(...size(), false);
-  cam = createCamera(K);
-  hit = createHit(K);
-  fx = createFx(K);
+  parts.cam = createCamera(K);
+  parts.hit = createHit(K);
+  parts.fx = createFx(K);
   const views: View[] = VIEWS.map((make) => make(K));
   Object.assign(K.squashables, {
     weighmaster: K.cast.weighmaster.root,

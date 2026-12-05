@@ -1,6 +1,6 @@
 // ---- for the map: what custom areas look like from above ---------------------------------------------------------------------------
 import { TAU, col } from "../core/shared.js";
-import { EditorPoint } from "../areas/types.js";
+import type { EditorPoint } from "../areas/types.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
 import { edBind } from "./input/keyboard.js";
 

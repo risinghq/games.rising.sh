@@ -3,27 +3,21 @@ import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl } from "../core/geometry/primitives.js";
 import { colBox, colCirc } from "../core/physics.js";
-import {
-  GeomColor,
-  GeomPropOptions,
-  MET,
-  WOOD,
-  candle,
-  gy,
-} from "./context.js";
+import type { GeomColor, GeomPropOptions } from "./context.js";
+import { MET, WOOD, candle, gy } from "./context.js";
 import { bottle } from "./tableware.js";
 
 export function table(
   x: number,
   z: number,
-  ry: number = 0,
-  w: number = 1.6,
-  d: number = 0.9,
+  ry = 0,
+  w = 1.6,
+  d = 0.9,
   o: GeomPropOptions = {},
 ) {
   const h = o.h ?? 0.78,
     c: GeomColor = o.c ?? WOOD.mid,
-    t: number = 0.06;
+    t = 0.06;
   B.push(x, gy(x, z), z, ry);
   box(0, h - t, 0, w, t, d, c, PAT.PLANK);
   const lx: number = w / 2 - 0.09,
@@ -40,7 +34,7 @@ export function table(
 export function roundTable(
   x: number,
   z: number,
-  r: number = 0.6,
+  r = 0.6,
   o: GeomPropOptions = {},
 ) {
   const h = o.h ?? 0.76,
@@ -52,12 +46,7 @@ export function roundTable(
   colCirc(0, 0, r, 0, h);
   B.pop();
 }
-export function chair(
-  x: number,
-  z: number,
-  ry: number = 0,
-  o: GeomPropOptions = {},
-) {
+export function chair(x: number, z: number, ry = 0, o: GeomPropOptions = {}) {
   const c = o.c ?? WOOD.mid;
   B.push(x, gy(x, z), z, ry);
   box(0, 0.42, 0, 0.44, 0.05, 0.44, c, PAT.PLANK);
@@ -73,7 +62,7 @@ export function chair(
 export function armchair(
   x: number,
   z: number,
-  ry: number = 0,
+  ry = 0,
   c: GeomColor = 0x7a2f2a,
 ) {
   B.push(x, gy(x, z), z, ry);
@@ -111,8 +100,8 @@ export function stool(x: number, z: number, c: GeomColor = WOOD.light) {
 export function bench(
   x: number,
   z: number,
-  ry: number = 0,
-  len: number = 1.6,
+  ry = 0,
+  len = 1.6,
   o: GeomPropOptions = {},
 ) {
   const c = o.c ?? WOOD.mid;
@@ -126,12 +115,7 @@ export function bench(
   if (!o.nocol) colBox(0, 0, len, 0.4, 0, 0.5);
   B.pop();
 }
-export function bed(
-  x: number,
-  z: number,
-  ry: number = 0,
-  o: GeomPropOptions = {},
-) {
+export function bed(x: number, z: number, ry = 0, o: GeomPropOptions = {}) {
   const w = o.w ?? 1.15,
     L: number = o.len ?? 2.0,
     c: GeomColor = o.c ?? WOOD.mid,
@@ -162,14 +146,14 @@ export function bed(
 export function wardrobe(
   x: number,
   z: number,
-  ry: number = 0,
+  ry = 0,
   o: GeomPropOptions = {},
 ) {
   const _occ = B.occ;
   B.occ = 1;
   const w = o.w ?? 1.2,
     h: number = o.h ?? 2.0,
-    d: number = 0.56,
+    d = 0.56,
     c: GeomColor = o.c ?? WOOD.red;
   B.push(x, gy(x, z), z, ry);
   box(0, 0.05, 0, w, h - 0.05, d, c, PAT.PLANK, { ao: 0.25 });
@@ -192,15 +176,10 @@ export function wardrobe(
   B.pop();
   B.occ = _occ;
 }
-export function dresser(
-  x: number,
-  z: number,
-  ry: number = 0,
-  o: GeomPropOptions = {},
-) {
+export function dresser(x: number, z: number, ry = 0, o: GeomPropOptions = {}) {
   const w = o.w ?? 1.1,
-    h: number = 0.85,
-    d: number = 0.5,
+    h = 0.85,
+    d = 0.5,
     c: GeomColor = o.c ?? WOOD.mid;
   B.push(x, gy(x, z), z, ry);
   box(0, 0.06, 0, w, h - 0.06, d, c, PAT.PLANK, { ao: 0.25 });
@@ -233,7 +212,7 @@ export function dresser(
 export function nightstand(
   x: number,
   z: number,
-  ry: number = 0,
+  ry = 0,
   o: GeomPropOptions = {},
 ) {
   B.push(x, gy(x, z), z, ry);
@@ -246,14 +225,14 @@ export function nightstand(
 export function bookshelf(
   x: number,
   z: number,
-  ry: number = 0,
+  ry = 0,
   o: GeomPropOptions = {},
 ) {
   const _occ = B.occ;
   B.occ = 1;
   const w = o.w ?? 1.2,
     h: number = o.h ?? 2.1,
-    d: number = 0.36,
+    d = 0.36,
     c: GeomColor = o.c ?? WOOD.dark,
     n: number = o.n ?? 5;
   B.push(x, gy(x, z), z, ry);

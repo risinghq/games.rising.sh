@@ -32,7 +32,7 @@ import {
   signpost,
   woodpile,
 } from "../../props/outdoor.js";
-import {
+import type {
   EditorHandle,
   EditorKind,
   EditorPoint,

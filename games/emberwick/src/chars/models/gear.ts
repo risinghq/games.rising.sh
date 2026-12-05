@@ -4,8 +4,8 @@ import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { ball, box, cyl } from "../../core/geometry/primitives.js";
 import { MET, WOOD } from "../../props/context.js";
-import { ActorLookFull } from "../types.js";
-import { HumanoidProportions } from "./proportions.js";
+import type { ActorLookFull } from "../types.js";
+import type { HumanoidProportions } from "./proportions.js";
 
 const CLOAK = {
   y: -0.55,

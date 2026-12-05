@@ -1,4 +1,4 @@
-import { GeomGrassState } from "./types.js";
+import type { GeomGrassState } from "./types.js";
 
 export const GRASS: GeomGrassState = {
   n: 0,

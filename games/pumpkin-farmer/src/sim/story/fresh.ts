@@ -1,5 +1,6 @@
 // Never the same line twice (plan §3.3).
-import { next, Rng } from "../rng.js";
+import type { Rng } from "../rng.js";
+import { next } from "../rng.js";
 import type { State, FreshEntry } from "../types.js";
 
 // ------------------------------------------------------------ [foundation] never the same line twice (plan §3.1)

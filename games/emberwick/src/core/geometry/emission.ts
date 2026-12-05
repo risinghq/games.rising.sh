@@ -2,16 +2,14 @@
 // position, normal, colour, UV, detail and underground attributes for every vertex.
 import * as THREE from "three";
 import { V3, clamp, col } from "../shared.js";
-import { Batch, Chunked } from "./batches.js";
-import { B, CoreEmitRecord, CoreEmitTarget } from "./builder.js";
-import {
-  UvPoint,
-  projectedUv,
-  slopeUv,
-  sourceSpaceUv,
-} from "./uv_projection.js";
-import { CorePlaceOpts } from "./placement.js";
-import { CoreGeoSrc } from "./geometry_sources.js";
+import type { Batch } from "./batches.js";
+import { Chunked } from "./batches.js";
+import type { CoreEmitRecord, CoreEmitTarget } from "./builder.js";
+import { B } from "./builder.js";
+import type { UvPoint } from "./uv_projection.js";
+import { projectedUv, slopeUv, sourceSpaceUv } from "./uv_projection.js";
+import type { CorePlaceOpts } from "./placement.js";
+import type { CoreGeoSrc } from "./geometry_sources.js";
 
 const UV_MODE = {
   // Projects the locally transformed vertex along its dominant normal axis.

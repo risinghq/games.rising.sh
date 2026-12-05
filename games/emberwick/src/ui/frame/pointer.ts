@@ -1,5 +1,5 @@
 // ---- frame: the arrow toward the objective ---------------------------------------------------------------------------------------
-import * as THREE from "three";
+import type * as THREE from "three";
 import { camera } from "../../world/scene.js";
 import { UG } from "../../under/state.js";
 import { player } from "../../chars/population/placement.js";

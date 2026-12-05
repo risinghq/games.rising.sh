@@ -6,7 +6,7 @@ import { BUILDINGS } from "../../core/geometry/building_state.js";
 import { PATHS } from "../../world/scene.js";
 import { slopeAt } from "../../world/ground.js";
 import { inBuilding } from "../../world/grass_rules.js";
-import { RegionKeep } from "../region-types-paths.js";
+import type { RegionKeep } from "../region-types-paths.js";
 
 export const FAR_KEEP: RegionKeep[] = []; // {x, z, r}
 const FAR_RIVER_CLEARANCE = 8;

@@ -1,13 +1,19 @@
 // ---- rebuilding the overlay: area edges, the pin, markers, hover, selection, the line being drawn
 import * as THREE from "three";
 import { terrainH } from "../../core/terrain/height_cache.js";
-import { EditorArea, EditorHandle, EditorPoint } from "../../areas/types.js";
+import type {
+  EditorArea,
+  EditorHandle,
+  EditorPoint,
+} from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import { EDIT, EditorMats, editorRuntime } from "../types_state.js";
+import type { EditorMats } from "../types_state.js";
+import { EDIT, editorRuntime } from "../types_state.js";
 import { ED_MARKED } from "../camera_pick.js";
 import { edRibbon } from "./ribbon.js";
-import { EditorOutline, edCircle, edOutline, padPoly } from "./outline.js";
+import type { EditorOutline } from "./outline.js";
+import { edCircle, edOutline, padPoly } from "./outline.js";
 import { capsule } from "./capsule.js";
 import { edSelHandle } from "../selection.js";
 

@@ -8,8 +8,9 @@ import { terrainH } from "../../core/terrain/height_cache.js";
 import { inCarve } from "../../core/terrain/carves.js";
 import { BUILDINGS } from "../../core/geometry/building_state.js";
 import { inMouth } from "../../world/ground.js";
-import { RegionPoint } from "../../reg_a/vegetation-types.js";
-import { RegionUnderRegion, UGP, UGR } from "../state.js";
+import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionUnderRegion } from "../state.js";
+import { UGP, UGR } from "../state.js";
 import { ugFloorAt } from "../regions/shapes.js";
 import { timberFrame } from "../props/structures.js";
 

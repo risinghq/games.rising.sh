@@ -5,7 +5,7 @@ import { B, UD0 } from "../../core/geometry/builder.js";
 import { box, cyl, torus } from "../../core/geometry/primitives.js";
 import { colCirc } from "../../core/physics.js";
 import { MET, WOOD, candle, gy } from "../../props/context.js";
-import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../../reg_a/vegetation-types.js";
 
 const CAGE_BAR_COUNT = 14;
 const MAGIC_RING_SEGMENTS = 48;
@@ -145,13 +145,5 @@ export function magicCircle(x: number, z: number, r: number, c = 0x9a7aff) {
       h: 0.22,
     });
   }
-  B.pop();
-}
-
-// A standing stone with one glowing rune panel.
-function runeStone(x: number, z: number, ry: number, c = 0x8ab0ff) {
-  B.push(x, gy(x, z), z, ry);
-  box(0, 0, 0, 0.55, 1.3, 0.3, 0x5a5c68, PAT.STONE, { occ: 0 });
-  box(0, 0.55, 0.155, 0.22, 0.42, 0.01, c, 0, { em: 1.8, occ: 0 });
   B.pop();
 }

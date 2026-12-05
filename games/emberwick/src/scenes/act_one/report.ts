@@ -15,13 +15,8 @@ import { MAGIC } from "../../magic/magic-types-config.js";
 import { fireById } from "../../magic/fires.js";
 import { _lp } from "../../magic/lantern.js";
 import { AUDIO } from "../../audio/audio.js";
-import {
-  BR,
-  EL,
-  N,
-  StoryFire,
-  StoryID,
-} from "../../story/types-and-helpers.js";
+import type { StoryFire, StoryID } from "../../story/types-and-helpers.js";
+import { BR, EL, N } from "../../story/types-and-helpers.js";
 import { face, goHome, putAt } from "../../world/shared-types-helpers.js";
 import { partyNear } from "../shared.js";
 

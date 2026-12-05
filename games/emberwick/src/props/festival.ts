@@ -1,7 +1,7 @@
 import { PI, V3, lerp } from "../core/shared.js";
 import { B } from "../core/geometry/builder.js";
 import { box, lathe } from "../core/geometry/primitives.js";
-import { GeomColor, GeomVec3 } from "./context.js";
+import type { GeomColor, GeomVec3 } from "./context.js";
 
 export function festivalLine(
   a: GeomVec3,

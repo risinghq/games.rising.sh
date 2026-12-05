@@ -1,6 +1,6 @@
 import { R, clamp, pick } from "../../core/shared.js";
 import { UG } from "../../under/state.js";
-import { RulesAudio, RulesMood } from "../index.js";
+import type { RulesAudio, RulesMood } from "../index.js";
 import { AUDIO_MOODS } from "./moods.js";
 import {
   chooseMoodName,

@@ -3,7 +3,8 @@ import { SEASONS } from "../data.js";
 import { useU } from "../geometry/uniforms.js";
 import { texGrass } from "../textures/scenery.js";
 import type { Tree } from "../types.js";
-import { RNG, TAU, UP, V3 } from "../util.js";
+import type { RNG } from "../util.js";
+import { TAU, UP, V3 } from "../util.js";
 import { type ClearZone, inClearZone } from "./clearZones.js";
 
 /** Two crossed upright quads, one blade tuft. */

@@ -2,14 +2,13 @@
 //  Region builders. Structures that need level ground go up before the terrain
 //  is baked; everything else is dressed afterwards on the baked ground.
 // ============================================================================
-import * as THREE from "three";
+import type * as THREE from "three";
 import { lerp } from "../core/shared.js";
-import { CoreBoxCollider, CoreWalkPoly } from "../core/physics.js";
-import { CoreEmitter } from "../core/emitters.js";
-import { RegionKFire } from "../core/kfires.js";
-import { Building } from "../core/geometry/building_state.js";
+import type { CoreBoxCollider, CoreWalkPoly } from "../core/physics.js";
+import type { CoreEmitter } from "../core/emitters.js";
+import type { RegionKFire } from "../core/kfires.js";
 import { addPath } from "../world/ground.js";
-import { RegionPoint } from "../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../reg_a/vegetation-types.js";
 
 export interface RegionStoneSet {
   id: string;

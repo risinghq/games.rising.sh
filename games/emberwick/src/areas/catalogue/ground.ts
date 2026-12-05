@@ -4,7 +4,7 @@ import { terrainHA } from "../../core/terrain/pads.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
 import { groundAt } from "../../core/terrain/ground.js";
 import { BASEVEG, vegShow } from "../../world/vegetation_state.js";
-import { EditorHandle, EditorPoint, EditorResolved } from "../types.js";
+import type { EditorHandle, EditorPoint, EditorResolved } from "../types.js";
 
 const FNV_OFFSET_BASIS = 2166136261;
 const FNV_PRIME = 16777619;

@@ -14,15 +14,8 @@ import {
 } from "../core/geometry/primitives.js";
 import { colBox, colCirc } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height_cache.js";
-import {
-  GeomColor,
-  GeomPropOptions,
-  GeomVec2,
-  MET,
-  WOOD,
-  gy,
-  light,
-} from "./context.js";
+import type { GeomColor, GeomPropOptions, GeomVec2 } from "./context.js";
+import { MET, WOOD, gy, light } from "./context.js";
 import { crate } from "./interior_fixtures.js";
 import { hayBale } from "./specialty_fixtures.js";
 
@@ -319,13 +312,7 @@ export function cart(x: number, z: number, ry: number) {
   colBox(0, 0.1, 1.7, 2.3, 0, 1.4);
   B.pop();
 }
-export function jackOLantern(
-  x: number,
-  z: number,
-  s: number = 0.24,
-  ry: number = 0,
-  y: number = 0,
-) {
+export function jackOLantern(x: number, z: number, s = 0.24, ry = 0, y = 0) {
   B.push(x, y + gy(x, z), z, ry);
   emit(pumpkinSrc(s), null, 0xd8661c, PAT.NOISE, {});
   cyl(0, s * 1.4, 0, s * 0.07, s * 0.1, s * 0.3, 5, 0x5a4a1e, 0);

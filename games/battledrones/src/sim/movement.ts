@@ -1,7 +1,7 @@
 import { BUILDINGS, TERRAIN, TICK_RATE, UNITS } from "./balance";
 import { canWalk, goliathReachAt, isLifted } from "./goliath";
 import { crushes, isInfantry } from "./infantry";
-import { Terrain, type Faction, type Unit, type World } from "./types";
+import type { Faction, Terrain, Unit, World } from "./types";
 import {
   domainOf,
   frameTileOf,

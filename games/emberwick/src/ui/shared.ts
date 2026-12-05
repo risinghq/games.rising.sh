@@ -2,13 +2,13 @@
 //  HUD: clock, place, objective tracker, minimap, party & warmth, spells,
 //  dialogue & choices, toasts, journal, world map, menu, title & ending
 // ============================================================================
-import * as THREE from "three";
+import type * as THREE from "three";
 import { longFieldK, wFields } from "../core/terrain/layout.js";
 import { wDowns, wFen, wGloam } from "../core/terrain/natural_height.js";
 import { mountainH } from "../core/terrain/height_cache.js";
 import { UG } from "../under/state.js";
-import { ActorEntity } from "../chars/types.js";
-import { EditorArea } from "../areas/types.js";
+import type { ActorEntity } from "../chars/types.js";
+import type { EditorArea } from "../areas/types.js";
 
 export const $ = (id: string) => document.getElementById(id) as HTMLElement;
 // straight quotes → typographic ones, for everything the player reads
@@ -17,12 +17,12 @@ export const curly = (s: string) =>
     ? s
     : s
         .replace(
-          /(^|[\s(\[{\u2014\u2013-])'(?=(em|til|tis|twas|cause|round|n|ere|neath)\b)/gi,
+          /(^|[\s([{\u2014\u2013-])'(?=(em|til|tis|twas|cause|round|n|ere|neath)\b)/gi,
           "$1\u2019",
         )
-        .replace(/(^|[\s(\[{\u2014\u2013-])'/g, "$1\u2018")
+        .replace(/(^|[\s([{\u2014\u2013-])'/g, "$1\u2018")
         .replace(/'/g, "\u2019")
-        .replace(/(^|[\s(\[{\u2014\u2013-])"/g, "$1\u201C")
+        .replace(/(^|[\s([{\u2014\u2013-])"/g, "$1\u201C")
         .replace(/"/g, "\u201D");
 export const MAPR = { x0: -178, z0: -168, size: 356 }; // the square of the world the maps cover
 export const MAPDOTS: { x: number; z: number; c: string; r: number }[] = []; // extra map marks (rocks, stones, beacons)

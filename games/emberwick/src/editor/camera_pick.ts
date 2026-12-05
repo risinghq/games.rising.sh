@@ -9,7 +9,8 @@ import { camera, renderer } from "../world/scene.js";
 import { CAM } from "../systems/camera.js";
 import { AK } from "../areas/catalogue/kinds.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
-import { EDIT, EditorPick } from "./types_state.js";
+import type { EditorPick } from "./types_state.js";
+import { EDIT } from "./types_state.js";
 import { edSelHandle } from "./selection.js";
 import { EDITOR_DIST_MAX, EDITOR_DIST_MIN } from "./input/constants.js";
 
@@ -144,7 +145,6 @@ export function edPick(cx: number, cy: number): EditorPick | null {
     }
   }
   // anything solid under the mouse
-  const ray = edRay(cx, cy);
   const groups = [];
   for (const ar of AREAS.list)
     for (const h of ar.handles)

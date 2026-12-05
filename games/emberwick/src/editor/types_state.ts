@@ -5,9 +5,9 @@
 //  Everything is kept in this browser (localStorage), with export and import.
 // ============================================================================
 // Editor state and helpers stay private; 99_api.ts exports the game-facing API.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { PI } from "../core/shared.js";
-import { EditorArea, EditorHandle, EditorPoint } from "../areas/types.js";
+import type { EditorArea, EditorHandle, EditorPoint } from "../areas/types.js";
 
 interface EditorCam {
   tx: number;

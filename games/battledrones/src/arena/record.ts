@@ -7,7 +7,7 @@
  * ride along for the viewer and for reading how each side thought.
  */
 import type { SurvivalOptions } from "../sim/modes/survival";
-import { type OpenerId } from "../sim/openers";
+import type { OpenerId } from "../sim/openers";
 import type { MutatorId } from "../sim/rules";
 import { step } from "../sim/sim";
 import type { Command, Faction, World } from "../sim/types";

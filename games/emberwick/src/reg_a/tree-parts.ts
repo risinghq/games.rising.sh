@@ -1,5 +1,5 @@
 // Shared parts for the tree kinds. Each helper draws into the current variant batch.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { TAU, pick, rnd, vary } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { cyl, sph } from "../core/geometry/primitives.js";

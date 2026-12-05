@@ -7,7 +7,7 @@ import { terrainH } from "@/core/terrain/height_cache.js";
 import { CTX } from "@/props/context.js";
 import { NO_GRASS } from "@/world/scene.js";
 import { fireVisual } from "@/magic/fires.js";
-import {
+import type {
   EditorBounds,
   EditorHandle,
   EditorPoint,

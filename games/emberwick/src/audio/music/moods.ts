@@ -1,4 +1,4 @@
-import { RulesMood } from "../index.js";
+import type { RulesMood } from "../index.js";
 
 const SEMITONES_PER_OCTAVE = 12;
 

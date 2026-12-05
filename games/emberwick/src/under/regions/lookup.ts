@@ -1,6 +1,7 @@
 // ---- regions: which region a point belongs to ------------------------------------------------------------------------------------
 import { pip } from "../../core/physics.js";
-import { RegionUnderRegion, UGR } from "../state.js";
+import type { RegionUnderRegion } from "../state.js";
+import { UGR } from "../state.js";
 import { ugFloorAt } from "./shapes.js";
 
 const UG_NEIGHBOUR_FLOOR_TOLERANCE = 0.8,

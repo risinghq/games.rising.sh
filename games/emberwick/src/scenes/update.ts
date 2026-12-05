@@ -8,14 +8,10 @@ import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
 import { COMBAT } from "../combat/enemy-core/state_stats.js";
 import { killEnemy, spawnEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
-import {
-  BR,
-  EL,
-  N,
-  StoryCharacter,
-  fireLit,
-} from "../story/types-and-helpers.js";
-import { STORY, StoryEnemy } from "../world/shared-types-helpers.js";
+import type { StoryCharacter } from "../story/types-and-helpers.js";
+import { BR, EL, N, fireLit } from "../story/types-and-helpers.js";
+import type { StoryEnemy } from "../world/shared-types-helpers.js";
+import { STORY } from "../world/shared-types-helpers.js";
 import { updateHats } from "../world/collectibles.js";
 import { updateFenWisps } from "../world/fen-wisps.js";
 import { updateSlab } from "../world/barrow.js";

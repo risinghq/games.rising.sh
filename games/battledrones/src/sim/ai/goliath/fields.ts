@@ -2,7 +2,7 @@
 import { ECONOMY, TICK_RATE } from "../../balance";
 import { Terrain, type Faction, type World } from "../../types";
 import { dist, isResource, sideFrame, tileIndex } from "../../world";
-import { type Memo, type P } from "./memory";
+import type { Memo, P } from "./memory";
 
 export interface Cluster {
   /** Tile indices, in the side's frame order. */

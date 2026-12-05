@@ -15,22 +15,32 @@
 //  Indented lines carry on the line above (what people say, what signs read).
 //  The editor (20_editor.js) writes this same text, so either can be used.
 // ============================================================================
-import * as THREE from "three";
-import { PHYS } from "../core/physics.js";
-import { CARVES, PADS } from "../core/terrain/layout.js";
-import { fadeGroups } from "../core/fade_groups.js";
-import { emitters } from "../core/emitters.js";
-import { ANIMS, BUBBLERS, FIRES, SMOKES, SPARKLES } from "../props/context.js";
-import { BUILDINGS, Building, DOORS } from "../core/geometry/building_state.js";
-import { GeomBaseVeg } from "../world/types.js";
-import { CANOPIES, NO_GRASS, PATHS } from "../world/scene.js";
-import { KFIRES } from "../core/kfires.js";
-import { ANIMALS, CHARS } from "../chars/models/parts.js";
-import { Character } from "../chars/character.js";
-import { SPOTS } from "../systems/interaction_state.js";
-import { MAPDOTS } from "../ui/shared.js";
-import { BREAKABLES, REVEALS } from "../magic/magic-types-config.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
+import type * as THREE from "three";
+import type { PHYS } from "../core/physics.js";
+import type { CARVES, PADS } from "../core/terrain/layout.js";
+import type { fadeGroups } from "../core/fade_groups.js";
+import type { emitters } from "../core/emitters.js";
+import type {
+  ANIMS,
+  BUBBLERS,
+  FIRES,
+  SMOKES,
+  SPARKLES,
+} from "../props/context.js";
+import type {
+  BUILDINGS,
+  Building,
+  DOORS,
+} from "../core/geometry/building_state.js";
+import type { GeomBaseVeg } from "../world/types.js";
+import type { CANOPIES, NO_GRASS, PATHS } from "../world/scene.js";
+import type { KFIRES } from "../core/kfires.js";
+import type { ANIMALS, CHARS } from "../chars/models/parts.js";
+import type { Character } from "../chars/character.js";
+import type { SPOTS } from "../systems/interaction_state.js";
+import type { MAPDOTS } from "../ui/shared.js";
+import type { BREAKABLES, REVEALS } from "../magic/magic-types-config.js";
+import type { COMBAT } from "../combat/enemy-core/state_stats.js";
 
 export type EditorPoint = [number, number];
 export type EditorVec3 = [number, number, number];

@@ -65,7 +65,7 @@ import {
   encodeRelayPacket,
   type RelayWindow,
 } from "../src/versus/relay-transport";
-import { Session } from "../src/versus/session";
+import type { Session } from "../src/versus/session";
 import { FINAL_CLOSE, NetError } from "../src/versus/net-transport";
 import { reloadWithoutLink } from "../src/ui/fullscreen";
 

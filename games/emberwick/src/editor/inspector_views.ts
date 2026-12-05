@@ -1,6 +1,7 @@
-import { EditorKind } from "../areas/types.js";
+import type { EditorKind } from "../areas/types.js";
 import { AK } from "../areas/catalogue/kinds.js";
-import { EDIT, EditorTool } from "./types_state.js";
+import type { EditorTool } from "./types_state.js";
+import { EDIT } from "./types_state.js";
 import { edGhostClear } from "./ghost.js";
 import { edFinishLine, edSetTool } from "./objects.js";
 import { edRollLooks } from "./tool_looks.js";
@@ -89,7 +90,7 @@ export function edCount(kind: string, count: number): string {
   if (kind === "flatten")
     return several ? `${count} levelled patches` : "a levelled patch";
   if (kind === "npc") return several ? `${count} people` : "1 person";
-  if (/s$/.test(label) || kind === "sheep")
+  if (label.endsWith("s") || kind === "sheep")
     return several ? `${label} ×${count}` : label;
 
   const pluralSuffix = /(ch|sh|x)$/.test(label) ? "es" : "s";

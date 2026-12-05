@@ -6,7 +6,7 @@ import { colCirc } from "@/core/physics.js";
 import { WOOD } from "@/props/context.js";
 import { kfire } from "@/core/kfires.js";
 import { brazier } from "@/reg_b/region-setpieces.js";
-import { EditorHandle, EditorResolved } from "../../types.js";
+import type { EditorHandle, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop_specs.js";
 import { akind } from "../../catalogue/kind.js";
 import { inF, q2 } from "../../catalogue/ground.js";

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { V3 } from "../shared.js";
-import { Batch, Chunked } from "./batches.js";
+import type { Batch, Chunked } from "./batches.js";
 
 export type CoreEmitTarget = Batch | Chunked;
 export type CoreEmitRecord = [batch: Batch, firstVertex: number, count: number];

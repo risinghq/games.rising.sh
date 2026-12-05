@@ -1,7 +1,7 @@
 // Packs every visible pumpkin into the front of its pool and draws only that many instances (hidden slots cost no
 // vertices; a full patch is ~140 pumpkins). The field, the barn pile and the volunteer pumpkin share the pools.
 // Soft fruit is slumped (y x 0.8) and darkened.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { clamp, lerp, VARIETY, GREENS, PG_WART } from "../kit.js";
 import { VINE_SPOTS } from "../../sim/layout.js";
 import { T } from "../../sim/tuning.js";

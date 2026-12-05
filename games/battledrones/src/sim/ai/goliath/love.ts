@@ -1,15 +1,14 @@
 // Robot Love: keeping clear of the enemy's Goliaths.
 import { GOLIATH, UNITS } from "../../balance";
 import { goliathBase, rulesOf } from "../../rules";
-import { type Command, type Faction, type Unit, type World } from "../../types";
+import type { Command, Faction, Unit, World } from "../../types";
 import { dist } from "../../world";
 import { inMap } from "../condor";
 import { value } from "../commander/common";
-import { threatValue } from "./measures";
-import { type Plan } from "./memory";
+import { threatValue, walkable } from "./measures";
+import type { Plan } from "./memory";
 import { setPhase } from "./phase";
-import { type GoliathContext } from "./sites";
-import { walkable } from "./measures";
+import type { GoliathContext } from "./sites";
 import { GOLIATH_AI } from "./tuning";
 
 /**

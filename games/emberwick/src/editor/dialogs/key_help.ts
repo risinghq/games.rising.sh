@@ -1,6 +1,7 @@
 // ---- editor dialogs: the key line under the text -------------------------------------------------------
 import { escH, valuesOf } from "../../core/shared.js";
-import { ACATS, EditorKind, EditorPropSpec } from "../../areas/types.js";
+import type { EditorKind, EditorPropSpec } from "../../areas/types.js";
+import { ACATS } from "../../areas/types.js";
 import { AK, AKA } from "../../areas/catalogue/kinds.js";
 import { EDIT } from "../types_state.js";
 

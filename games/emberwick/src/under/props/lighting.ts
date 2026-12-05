@@ -2,7 +2,8 @@
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box, cyl } from "../../core/geometry/primitives.js";
-import { GeomColor, MET, WOOD, fire, gy } from "../../props/context.js";
+import type { GeomColor } from "../../props/context.js";
+import { MET, WOOD, fire, gy } from "../../props/context.js";
 import { lanternHang } from "../../props/lights_plants.js";
 
 const SCONCE_FIRE = { int: 4.5, range: 7.5, color: 0xff8a3a };

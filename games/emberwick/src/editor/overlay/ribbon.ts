@@ -3,8 +3,8 @@ import * as THREE from "three";
 import { TAU, lerp } from "../../core/shared.js";
 import { WATER_Y } from "../../core/physics.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
-import { EditorPoint } from "../../areas/types.js";
-import { EditorOpts } from "../types_state.js";
+import type { EditorPoint } from "../../areas/types.js";
+import type { EditorOpts } from "../types_state.js";
 
 const RIBBON_STEP = 0.8;
 const RIBBON_LIFT = 0.07;

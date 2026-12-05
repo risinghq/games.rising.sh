@@ -1,10 +1,12 @@
 // ---- glow sprites at light emitters ---------------------------------------------------------------
 import * as THREE from "three";
 import { SU } from "../../core/materials/pattern_ids_uniforms.js";
-import { CoreEmitter, emitters } from "../../core/emitters.js";
+import type { CoreEmitter } from "../../core/emitters.js";
+import { emitters } from "../../core/emitters.js";
 import { scene } from "../../world/scene.js";
 import { UG } from "../../under/state.js";
-import { ActorGlow, PUni, P_FS, P_VS } from "../particles.js";
+import type { ActorGlow } from "../particles.js";
+import { PUni, P_FS, P_VS } from "../particles.js";
 import { ORB } from "./light_pool.js";
 import { CUT } from "../cutaway.js";
 import { DARK } from "../../finale/midnight-field/state.js";

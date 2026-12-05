@@ -78,7 +78,6 @@ declare global {
 export const makeRng = (seed: number): CoreRng => mulberry32(seed);
 export let R: CoreRng = makeRng(20261020);
 export const rnd = (a = 0, b = 1): number => a + (b - a) * R();
-const rint = (a: number, b: number): number => Math.floor(rnd(a, b + 1));
 export const pick = <T>(arr: ArrayLike<T>): T =>
   arr[Math.floor(R() * arr.length)];
 
@@ -127,11 +126,6 @@ export function col(c: THREE.ColorRepresentation): THREE.Color {
 }
 export const shade = (c: THREE.ColorRepresentation, k: number): THREE.Color =>
   col(c).clone().multiplyScalar(k);
-const mixc = (
-  a: THREE.ColorRepresentation,
-  b: THREE.ColorRepresentation,
-  t: number,
-): THREE.Color => col(a).clone().lerp(col(b), t);
 export const vary = (c: THREE.ColorRepresentation, amt = 0.08): THREE.Color =>
   col(c)
     .clone()

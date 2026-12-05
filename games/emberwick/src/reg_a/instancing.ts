@@ -8,14 +8,14 @@ import { terrainH } from "../core/terrain/height_cache.js";
 import { withLocal } from "../core/geometry/building_state.js";
 import { CANOPIES, scene } from "../world/scene.js";
 import { BASEVEG } from "../world/vegetation_state.js";
-import {
-  IVEG,
+import type {
   RegionPlantOpts,
   RegionVegBuiltInstance,
   RegionVegInstance,
   RegionVegMeta,
   RegionVegRecord,
 } from "./vegetation-types.js";
+import { IVEG } from "./vegetation-types.js";
 
 const VEG_TILE_SIZE = 64;
 const VEG_DEFAULT_SINK = -0.05;

@@ -2,8 +2,7 @@
 import { round3 } from "../util.js";
 import * as gen from "../genetics.js";
 import type { State } from "../types.js";
-import type { Giant, GiantPlant } from "../state.js";
-import type { GeneticsSeed } from "../state.js";
+import type { GeneticsSeed, Giant, GiantPlant } from "../state.js";
 import { D, GT, type Fruiting } from "./ctx.js";
 
 // ------------------------------------------------------------ plants

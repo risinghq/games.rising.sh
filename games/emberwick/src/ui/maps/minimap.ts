@@ -2,7 +2,7 @@
 import { KFIRES } from "../../core/kfires.js";
 import { UG } from "../../under/state.js";
 import { CHARS } from "../../chars/models/parts.js";
-import { Character } from "../../chars/character.js";
+import type { Character } from "../../chars/character.js";
 import { PARTY, player } from "../../chars/population/placement.js";
 import { CAM } from "../../systems/camera.js";
 import { $, MAPR } from "../shared.js";

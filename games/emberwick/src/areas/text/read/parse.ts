@@ -1,5 +1,5 @@
 // ---- reading the text: lines into areas and objects ---------------------------------------------------
-import {
+import type {
   EditorKind,
   EditorLineTokens,
   EditorObject,

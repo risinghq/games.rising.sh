@@ -1,11 +1,4 @@
 // Starts the game. Each module below is a root; the rest load through their imports.
-import "./core/materials/index.js";
-import "./core/geometry/index.js";
-import "./core/terrain/index.js";
-import "./under/room_dressing/index.js";
-import "./ui/lifecycle/index.js";
-import "./audio/effects/index.js";
-import "./audio/music/index.js";
 import "./scenes/act_one/memories.js";
 import "./scenes/act_two/memories.js";
 import "./scenes/reactions.js";
@@ -20,6 +13,5 @@ import "./areas/builders/folk/npc.js";
 import "./areas/builders/folk/animals.js";
 import "./areas/builders/ground.js";
 import "./areas/builders/danger.js";
-import "./editor/inspector_controls/index.js";
 import "./main/debug.js";
 import "./main/start.js";

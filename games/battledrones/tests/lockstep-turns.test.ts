@@ -1619,7 +1619,7 @@ describe("PacketAir", () => {
     for (const p of got) {
       expect(p).toMatchObject({ nbits: 188, session: false, snrDb: 30 });
       expect(p.bits.length).toBe(24);
-      expect([...p.bits.slice(2)].every((b) => b === 0)).toBe(true);
+      expect(p.bits.slice(2).every((b) => b === 0)).toBe(true);
     }
     expect(air.a.poll()).toEqual([]); // (b never sent anything)
     expect(() =>

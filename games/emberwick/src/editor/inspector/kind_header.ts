@@ -1,5 +1,5 @@
 import { escH } from "../../core/shared.js";
-import { EditorKind } from "../../areas/types.js";
+import type { EditorKind } from "../../areas/types.js";
 import { edIcon } from "../ui_assets.js";
 
 export function edAppendKindHeader(box: HTMLElement, kind: EditorKind): void {

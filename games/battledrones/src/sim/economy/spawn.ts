@@ -1,5 +1,5 @@
 import { UNITS } from "../balance";
-import { type Faction, type UnitKind, type World } from "../types";
+import type { Faction, UnitKind, World } from "../types";
 import { inBounds, moveClassOf, passable, onHomeLand } from "../world";
 
 /** A producer's footprint (a building's, or the ground an anchored Goliath stands on). */

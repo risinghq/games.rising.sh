@@ -16,7 +16,7 @@ export function mapSaveCodeOf(json: string): string {
   return SAVE_CODE_PREFIX + btoa(binary);
 }
 
-function mapAsSaveData(data: any) {
+function mapAsSaveData(data: { v?: unknown; q?: unknown } | null) {
   return data && data.v === SAVE_FORMAT_VERSION && data.q ? data : null;
 }
 
@@ -29,7 +29,7 @@ function mapDecodeSaveCode(text: string) {
       Uint8Array.from(binary, (c) => c.charCodeAt(0)),
     );
     return mapAsSaveData(JSON.parse(json));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -40,7 +40,7 @@ export function mapParseSaveCode(code: string) {
   if (!text.startsWith("{")) return mapDecodeSaveCode(text);
   try {
     return mapAsSaveData(JSON.parse(text));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -49,7 +49,7 @@ function mapStoredSaveJson(live: boolean): string | null {
   let json: string | null = null;
   try {
     json = localStorage.getItem(SAVE_KEY);
-  } catch (e) {
+  } catch {
     json = null;
   }
   if (!json && live) json = JSON.stringify(G);

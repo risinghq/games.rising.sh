@@ -51,11 +51,10 @@ import {
 } from "./renderer.js";
 import { markReady } from "./ready.js";
 
-const BOOT_T0: number = performance.now();
-const btime = (label: string): void =>
-  console.debug(
-    `[boot] ${label} ${((performance.now() - BOOT_T0) / 1000).toFixed(2)}s`,
-  );
+// Boot phases show on the devtools Performance timeline as user-timing marks.
+const btime = (label: string): void => {
+  performance.mark(`boot:${label}`);
+};
 
 const GRASS_DENSITY = IS_TOUCH ? 0.55 : 1;
 const VEG_ROUGHNESS = 0.92;
@@ -111,7 +110,7 @@ function bootCustomAreas(): void {
 async function compileShaders(): Promise<void> {
   try {
     await renderer.compileAsync(scene, camera);
-  } catch (e) {
+  } catch {
     renderer.compile(scene, camera);
   }
 }

@@ -370,7 +370,7 @@ const answerable = (s: State, w: FamilyWant | undefined) =>
         (w.kid || own(VT, v)?.large) &&
         patch.rowsWithPrime(s, v).length,
     ));
-function showBubble(s: State, ctx: Ctx, f: Family, v: any, kind: string) {
+function showBubble(s: State, ctx: Ctx, f: Family, v: string, kind: string) {
   f.bubble = {
     v,
     kind,

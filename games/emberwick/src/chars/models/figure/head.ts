@@ -1,8 +1,8 @@
 import { PI, shade } from "@/core/shared.js";
 import { ball, box, cyl } from "@/core/geometry/primitives.js";
-import { ActorLookFull } from "../../types.js";
+import type { ActorLookFull } from "../../types.js";
 import { cone } from "../parts.js";
-import { HumanoidProportions } from "../proportions.js";
+import type { HumanoidProportions } from "../proportions.js";
 import { EYE_COLOR, MOUTH_COLOR } from "./torso.js";
 
 const NECK = { topRadius: 0.05, baseRadius: 0.06, height: 0.07, segments: 6 };

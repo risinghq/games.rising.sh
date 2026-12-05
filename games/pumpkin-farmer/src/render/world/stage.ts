@@ -1,6 +1,6 @@
 // What every scene builder is handed: the group it adds to, the group that is merged into one mesh per material, and
 // the helpers for tappable heroes and night glows.
-import * as THREE from "three";
+import type * as THREE from "three";
 
 export type XZ = [number, number];
 export type N4 = [number, number, number, number];

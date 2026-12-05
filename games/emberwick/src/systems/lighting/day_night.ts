@@ -1,5 +1,5 @@
 // ---- day / night: sun, sky, fog and exposure at the current hour ----------------------------------
-import * as THREE from "three";
+import type * as THREE from "three";
 import { PI, V3, dampf, lerp } from "../../core/shared.js";
 import { SU } from "../../core/materials/pattern_ids_uniforms.js";
 import { SCENE_FOG, renderer } from "../../world/scene.js";

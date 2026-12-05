@@ -1,11 +1,11 @@
 import { clamp, pick, rnd } from "../core/shared.js";
 import { scene } from "../world/scene.js";
 import { UG } from "../under/state.js";
-import { Character } from "../chars/character.js";
+import type { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { G } from "../state.js";
-import { RulesEnemy } from "./enemy-core/types.js";
+import type { RulesEnemy } from "./enemy-core/types.js";
 import { COMBAT } from "./enemy-core/state_stats.js";
 import { hurtEnemy } from "./enemy-core/enemy_damage.js";
 import { hurtPlayer } from "./player-damage.js";

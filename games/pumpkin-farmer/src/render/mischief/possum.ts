@@ -1,5 +1,5 @@
 // The possum: out of the corn, sees Biscuit, keels over in the aisle; the joeys hop off and sit beside her.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { PI } from "../kit.js";
 import { MISCHIEF_ENTRY as ENTRY } from "../../sim/layout.js";
 import type { MischiefVisit } from "../../sim/state.js";

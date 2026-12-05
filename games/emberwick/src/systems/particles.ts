@@ -3,11 +3,11 @@
 // ============================================================================
 import * as THREE from "three";
 import { R, TAU, lerp, pick, rnd } from "../core/shared.js";
-import { CoreEmitter } from "../core/emitters.js";
-import { Building } from "../core/geometry/building_state.js";
+import type { CoreEmitter } from "../core/emitters.js";
+import type { Building } from "../core/geometry/building_state.js";
 import { scene } from "../world/scene.js";
 import { UG } from "../under/state.js";
-import { ActorEntity } from "../chars/types.js";
+import type { ActorEntity } from "../chars/types.js";
 
 // ---- particles ---------------------------------------------------------------
 interface ActorParticleOpts {

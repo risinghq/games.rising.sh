@@ -1,4 +1,8 @@
-import { RulesAudio, RulesNoiseOptions, RulesToneOptions } from ".//index.js";
+import type {
+  RulesAudio,
+  RulesNoiseOptions,
+  RulesToneOptions,
+} from ".//index.js";
 
 export const AUDIO_SYNTHESIS = {
   tone(

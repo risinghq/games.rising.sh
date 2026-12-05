@@ -1,12 +1,13 @@
 // ---- regions: one wall segment as geometry and collider ---------------------------------------------------------------------------
-import { CoreVec3 } from "../../core/shared.js";
+import type { CoreVec3 } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B, UD0 } from "../../core/geometry/builder.js";
-import { CoreEmitOpts } from "../../core/geometry/emission.js";
+import type { CoreEmitOpts } from "../../core/geometry/emission.js";
 import { quad } from "../../core/geometry/primitives.js";
 import { addColW } from "../../core/physics.js";
-import { RegionPoint } from "../../reg_a/vegetation-types.js";
-import { RegionUnderRegion, RegionUnderStyle, UGP } from "../state.js";
+import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionUnderRegion, RegionUnderStyle } from "../state.js";
+import { UGP } from "../state.js";
 import { ugFloorAt } from "./shapes.js";
 
 export const UG_WALL_FOOT = 0.45;

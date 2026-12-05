@@ -1,5 +1,5 @@
 // Holds the AI keeps for Goliath plans.
-import { type Faction, type World } from "../../types";
+import type { Faction, World } from "../../types";
 import type { AiState } from "../commander";
 import { memos, type Memo, type Plan } from "./memory";
 

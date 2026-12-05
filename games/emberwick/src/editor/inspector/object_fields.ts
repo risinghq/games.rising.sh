@@ -1,5 +1,5 @@
 import { entriesOf } from "../../core/shared.js";
-import { EditorKind, EditorObject } from "../../areas/types.js";
+import type { EditorKind, EditorObject } from "../../areas/types.js";
 import { aprops } from "../../areas/text/write.js";
 import { EDIT } from "../types_state.js";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../inspector_controls/basic.js";
 import { edChoice } from "../inspector_controls/choice_color.js";
 import { edRot } from "../inspector_controls/rotation.js";
-import { EditorObjectUpdate } from ".//index.js";
+import type { EditorObjectUpdate } from ".//index.js";
 import { edCreateObjectPropertyControl } from "./property_controls.js";
 
 export function edAppendObjectNameFields(

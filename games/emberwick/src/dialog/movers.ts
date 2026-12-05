@@ -1,11 +1,12 @@
 import { dampA, dampf } from "../core/shared.js";
 import { groundAt } from "../core/terrain/ground.js";
-import { CoreMover, moveChar } from "../core/terrain/movement.js";
-import { ActorEntity } from "../chars/types.js";
-import { Character } from "../chars/character.js";
+import type { CoreMover } from "../core/terrain/movement.js";
+import { moveChar } from "../core/terrain/movement.js";
+import type { ActorEntity } from "../chars/types.js";
+import type { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { trailPush } from "../systems/trail.js";
-import { RulesDialogueActor, RulesMover } from "./types.js";
+import type { RulesDialogueActor, RulesMover } from "./types.js";
 import { SCENE } from "./scene.js";
 
 const MOVER_DEFAULT_SPEED = 1.6;

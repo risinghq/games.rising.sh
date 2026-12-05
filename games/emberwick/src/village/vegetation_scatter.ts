@@ -6,7 +6,7 @@ import { BUILDINGS } from "../core/geometry/building_state.js";
 import { pathInfo, slopeAt } from "../world/ground.js";
 import { bush, rock, tree } from "../world/trees_and_props.js";
 import { grassBlocked } from "../world/grass_rules.js";
-import { RegionPoint } from "../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../reg_a/vegetation-types.js";
 
 export function scatterVegetation() {
   const trees: RegionPoint[] = [];

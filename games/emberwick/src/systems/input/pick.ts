@@ -1,9 +1,9 @@
 // A click picks the nearest character or interactable within this many pixels.
 import { camera, renderer } from "../../world/scene.js";
 import { CHARS } from "../../chars/models/parts.js";
-import { Character } from "../../chars/character.js";
+import type { Character } from "../../chars/character.js";
 import { PARTY, player } from "../../chars/population/placement.js";
-import { ActorGoal } from "../particles.js";
+import type { ActorGoal } from "../particles.js";
 import { _pv } from "../underground.js";
 import { interactables } from "../interaction.js";
 import { startTalk } from "../../dialog/conversation.js";

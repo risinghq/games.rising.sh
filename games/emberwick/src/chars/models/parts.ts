@@ -5,7 +5,7 @@ import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { cyl } from "../../core/geometry/primitives.js";
 import { withLocal } from "../../core/geometry/building_state.js";
-import { ActorAnimal, ActorEntity } from "../types.js";
+import type { ActorAnimal, ActorEntity } from "../types.js";
 
 const charMat: THREE.Material = worldMat({ rough: 0.78 }); // villagers: sliced away with the surface
 export const charMatFree: THREE.Material = worldMat({ rough: 0.78, layer: 0 }); // the party and the folk who live underground

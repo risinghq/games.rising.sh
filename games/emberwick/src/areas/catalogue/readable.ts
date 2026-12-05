@@ -2,7 +2,7 @@
 import { SPOTS } from "../../systems/interaction_state.js";
 import { say } from "../../dialog/dialogue.js";
 import { converse } from "../../dialog/conversation.js";
-import { EditorHandle, EditorResolved } from "../types.js";
+import type { EditorHandle, EditorResolved } from "../types.js";
 
 const READ_SPOT_RADIUS = 0.5;
 const UNNAMED_READER = "It reads";

@@ -1,7 +1,7 @@
 import { BUILDINGS, ECONOMY, TERRAIN, TICK_RATE } from "../balance";
 import { inGoliathRing, overlapsGoliath } from "../goliath";
 import { blocksObjective } from "../objectives";
-import { type BuildingKind, type Faction, type World } from "../types";
+import type { BuildingKind, Faction, World } from "../types";
 import {
   buildingAtTile,
   distToBuilding,

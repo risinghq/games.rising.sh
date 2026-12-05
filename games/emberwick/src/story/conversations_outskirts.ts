@@ -1,12 +1,11 @@
 import { R } from "../core/shared.js";
 import { G, giveSpark, q, qSet } from "../state.js";
 import { say } from "../dialog/dialogue.js";
-import {
-  EL,
+import type {
   StoryCharacter,
   StoryConversationFactory,
-  fireLit,
 } from "./types-and-helpers.js";
+import { EL, fireLit } from "./types-and-helpers.js";
 import { giveHat } from "../world/collectibles.js";
 import { oneOf } from "./conversation-primitives.js";
 import { elowenHint } from "./character-conversation-logic.js";
@@ -74,7 +73,6 @@ export const TALK_OUTSKIRTS: Record<string, StoryConversationFactory> = {
     ]);
   },
   troll: (c: StoryCharacter) => {
-    const t = q("troll");
     if (!G.flags.trollAwake && fireLit("troll_fire"))
       return () => sceneTrollWake();
     if (G.flags.trollAwake)

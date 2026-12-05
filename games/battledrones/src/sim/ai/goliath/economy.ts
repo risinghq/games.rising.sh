@@ -3,7 +3,7 @@ import { TICK_RATE } from "../../balance";
 import { knownBuildings } from "../../fog";
 import { goliathCost, goliathsOf } from "../../goliath";
 import { bannedBy } from "../../rules";
-import { type Faction, type World } from "../../types";
+import type { Faction, World } from "../../types";
 import { dist } from "../../world";
 import type { AiState } from "../commander";
 import { fieldClusters } from "./fields";

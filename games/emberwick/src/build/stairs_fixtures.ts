@@ -3,8 +3,9 @@ import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl } from "../core/geometry/primitives.js";
 import { colBox, walkRamp } from "../core/physics.js";
-import { GeomColor, SMOKES, WOOD } from "../props/context.js";
-import { GeomStair } from "../core/geometry/building_state.js";
+import type { GeomColor } from "../props/context.js";
+import { SMOKES, WOOD } from "../props/context.js";
+import type { GeomStair } from "../core/geometry/building_state.js";
 
 export function stairs(
   x: number,
@@ -72,7 +73,7 @@ export function railing(
   z1: number,
   y: number,
   c: GeomColor = WOOD.mid,
-  collide: boolean = true,
+  collide = true,
 ) {
   const L = Math.hypot(x1 - x0, z1 - z0),
     a = Math.atan2(-(z1 - z0), x1 - x0);
@@ -99,8 +100,8 @@ export function chimney(
   z: number,
   y0: number,
   top: number,
-  w: number = 0.9,
-  d: number = 0.9,
+  w = 0.9,
+  d = 0.9,
   c: GeomColor = 0x8a8278,
   pat: number = PAT.STONE,
 ) {

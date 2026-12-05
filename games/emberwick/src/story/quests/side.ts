@@ -1,6 +1,6 @@
 // ---- side quests: each stage has only text and a locator, and the last one is `done` ---------------
 import { q } from "../../state.js";
-import { StoryQuest } from "../types-and-helpers.js";
+import type { StoryQuest } from "../types-and-helpers.js";
 import {
   HILL_BEACONS,
   atC,

@@ -1,14 +1,10 @@
-import {
-  MusicLayer,
-  LAYERS,
-  MusicMode,
-  MUSIC,
-  Flavour,
-  wrapPitchClass,
-} from "./tuning";
+import type { MusicLayer, MusicMode, Flavour } from "./tuning";
+import { LAYERS, MUSIC, wrapPitchClass } from "./tuning";
 import { chordPcs, bassRoot, voiceLead } from "./harmony";
-import { MelodyNote, phrase, melodyPlays } from "./melody";
-import { DrumVoice, drumBar, bassBar, arpBar, layerTargets } from "./patterns";
+import type { MelodyNote } from "./melody";
+import { phrase, melodyPlays } from "./melody";
+import type { DrumVoice } from "./patterns";
+import { drumBar, bassBar, arpBar, layerTargets } from "./patterns";
 
 export type NoteEvent =
   | { kind: "gate"; layer: MusicLayer; on: boolean }

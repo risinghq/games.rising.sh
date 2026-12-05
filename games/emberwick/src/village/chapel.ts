@@ -11,7 +11,8 @@ import { lectern, pew } from "../props/specialty_fixtures.js";
 import { jackOLantern } from "../props/outdoor.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { kfire } from "../core/kfires.js";
-import { RegionOpening, V, dr, wn } from "./state.js";
+import type { RegionOpening } from "./state.js";
+import { V, dr, wn } from "./state.js";
 
 export function buildChapel() {
   // ======================= CHAPEL OF THE HARVEST MOON ======================

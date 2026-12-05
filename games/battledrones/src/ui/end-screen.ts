@@ -145,7 +145,7 @@ export function createEndScreen(
         onRematch: rematch,
         onMenu: deps.menu,
         after: [...replay, ...(opts?.actions ?? [])],
-        ...(ops?.reportOpts() ?? {}),
+        ...ops?.reportOpts(),
         // a sound duel: You and Friend, its own buttons (each leaves the duel before it reloads)
         ...(duel
           ? {

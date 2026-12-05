@@ -1,9 +1,9 @@
 // ============================================================================
 //  Environment: renderer, sky, sun/moon, terrain, water, vegetation
 // ============================================================================
-import * as THREE from "three";
-import { Batch } from "../core/geometry/batches.js";
-import { GeomColor, GeomVec2 } from "../props/context.js";
+import type * as THREE from "three";
+import type { Batch } from "../core/geometry/batches.js";
+import type { GeomColor, GeomVec2 } from "../props/context.js";
 
 export interface GeomCircle {
   x: number;
@@ -59,7 +59,6 @@ export interface GeomBuildingBounds {
     maxz: number;
   }>;
 }
-type GeomTreeType = "oak" | "pine" | "birch" | "apple" | "maple" | string;
 export interface GeomTreeOptions {
   y?: number;
 }

@@ -4,7 +4,10 @@ import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { cyl, sph, torus } from "../../core/geometry/primitives.js";
 import { MET, SPARKLES, light } from "../../props/context.js";
-import { Building, GeomOpening } from "../../core/geometry/building_state.js";
+import type {
+  Building,
+  GeomOpening,
+} from "../../core/geometry/building_state.js";
 import { dr, wn } from "../state.js";
 import {
   TOWER_ROOF_HEIGHT,

@@ -119,7 +119,7 @@ export default {
       s.story.cards.splice(i, 1);
       const r = answerCard(s, c, choice, ctx, a);
       ctx.emit({ type: "cardDone", id: c.id, kind: c.kind, choice });
-      return { ok: true, ...(r || {}) };
+      return { ok: true, ...r };
     },
     "story/goalDone": (s, a, ctx) =>
       goalDone(s, ctx, a.id) ? { ok: true } : fail("not the current goal"),

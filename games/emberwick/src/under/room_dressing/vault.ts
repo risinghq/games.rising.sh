@@ -8,7 +8,7 @@ import { MET, light } from "../../props/context.js";
 import { bookshelf } from "../../props/furniture.js";
 import { wallShelf } from "../../props/tableware.js";
 import { chest, rug } from "../../props/interior_fixtures.js";
-import { Building } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building_state.js";
 import { stairs } from "../../build/stairs_fixtures.js";
 import { kfire } from "../../core/kfires.js";
 import { UGP, ugBatch } from "../state.js";

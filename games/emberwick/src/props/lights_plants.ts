@@ -3,14 +3,15 @@ import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl, lathe, sph, torus } from "../core/geometry/primitives.js";
 import { colCirc } from "../core/physics.js";
-import { GeomPropOptions, MET, WOOD, candle, gy, light } from "./context.js";
+import type { GeomPropOptions } from "./context.js";
+import { MET, WOOD, candle, gy, light } from "./context.js";
 
 export function chandelier(
   x: number,
   y: number,
   z: number,
-  r: number = 0.6,
-  n: number = 6,
+  r = 0.6,
+  n = 6,
   o: GeomPropOptions = {},
 ) {
   B.push(x, y + gy(x, z), z, 0);

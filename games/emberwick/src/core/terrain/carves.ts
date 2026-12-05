@@ -1,8 +1,9 @@
 // Carves cut regions out of the terrain (stairwells, the cave, the sealed barrow).
 // a carve can stop at a height (maxY: whoever walks on the hill above it stays on the hill) and
 // can be switched off altogether (when: the barrow stays sealed until its door opens)
-import { CoreVec2 } from "../shared.js";
-import { CoreBounds, pip, polyBounds } from "../physics.js";
+import type { CoreVec2 } from "../shared.js";
+import type { CoreBounds } from "../physics.js";
+import { pip, polyBounds } from "../physics.js";
 import { CARVES } from "./layout.js";
 
 export interface CoreCarve extends CoreBounds {

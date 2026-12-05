@@ -1,5 +1,5 @@
 // ---- a closed outline round a line, with rounded ends, so a selected path stays visible --------
-import { EditorPoint } from "../../areas/types.js";
+import type { EditorPoint } from "../../areas/types.js";
 import { edCircle } from "./outline.js";
 
 const CAPSULE_DEDUPE_DISTANCE = 1e-3;

@@ -133,9 +133,7 @@ describe("wave schedule", () => {
       }
       // every five blocks bench each theme once, and never one theme twice running
       for (let cycle = 0; cycle < 8; cycle++)
-        expect([...benched.slice(cycle * 5, cycle * 5 + 5)].sort()).toEqual(
-          regular,
-        );
+        expect(benched.slice(cycle * 5, cycle * 5 + 5).sort()).toEqual(regular);
       for (let i = 1; i < benched.length; i++)
         expect(benched[i]).not.toBe(benched[i - 1]);
       // the first block always shows the threats with their own answers (anti-air, anti-infantry)

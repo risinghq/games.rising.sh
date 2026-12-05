@@ -9,7 +9,7 @@ import { initGlows } from "@/systems/lighting/glows.js";
 import { SURF } from "@/systems/underground.js";
 import { G } from "@/state.js";
 import { SAFE } from "@/combat/spawning-safe-zones.js";
-import {
+import type {
   EditorArea,
   EditorAreaManager,
   EditorBounds,

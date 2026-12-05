@@ -1,11 +1,12 @@
 // ---- player ----------------------------------------------------------------------------------
-import { R, dampA, dampf, lerp } from "../core/shared.js";
+import { R, dampA, dampf } from "../core/shared.js";
 import { STEP } from "../core/physics.js";
-import { CoreGroundHit, groundAt, pushOut } from "../core/terrain/ground.js";
+import type { CoreGroundHit } from "../core/terrain/ground.js";
+import { groundAt, pushOut } from "../core/terrain/ground.js";
 import { moveChar } from "../core/terrain/movement.js";
 import { UG } from "../under/state.js";
 import { player } from "../chars/population/placement.js";
-import { ActorPv } from "./particles.js";
+import type { ActorPv } from "./particles.js";
 import { trailPush } from "./trail.js";
 import { CUT } from "./cutaway.js";
 import { CAM } from "./camera.js";

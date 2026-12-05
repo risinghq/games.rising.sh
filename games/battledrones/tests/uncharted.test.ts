@@ -4,7 +4,7 @@
  * minimap's solid shroud (src/ui/minimap.ts shroudRects) and the end screen's
  * reveal; the DOM and WebGL halves are checked in a browser.
  */
-import * as THREE from "three";
+import type * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { Vis, tickFog } from "../src/sim/fog";
 import { createMapWorld, mapById } from "../src/sim/maps";

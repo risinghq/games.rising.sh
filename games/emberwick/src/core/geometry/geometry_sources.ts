@@ -1,7 +1,8 @@
 // Reusable vertex sources: flat triangle lists with positions, normals and bounds, cached by key
 // so a shape built many times is built once.
-import * as THREE from "three";
-import { CoreVec3, V3, hash2 } from "../shared.js";
+import type * as THREE from "three";
+import type { CoreVec3 } from "../shared.js";
+import { V3, hash2 } from "../shared.js";
 
 export interface CoreGeoSrc {
   pos: ArrayLike<number>;

@@ -108,7 +108,7 @@ export function buildWeaver() {
       for (let i = 0; i < 4; i++)
         ball(
           3.3,
-          0.06 + i * 0.0,
+          0.06,
           2.4 - i * 0.22,
           0.09,
           pick([0xc84a3a, 0x3a6ac8, 0xe8c84a, 0x6a3a8a]),

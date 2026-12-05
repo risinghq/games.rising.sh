@@ -1,9 +1,9 @@
-import { EditorObject } from "../../areas/types.js";
+import type { EditorObject } from "../../areas/types.js";
 import { edFly } from "../camera_pick.js";
 import { edDeleteSel, edDuplicate, edSnap } from "../objects.js";
 import { edSelHandle } from "../selection.js";
 import { edField } from "../inspector_controls/basic.js";
-import { EditorObjectUpdate } from ".//index.js";
+import type { EditorObjectUpdate } from ".//index.js";
 
 export function edAppendMultiPointControls(
   fields: HTMLElement,

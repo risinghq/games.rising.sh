@@ -21,7 +21,7 @@ import type { Api } from "../types.js";
 import type { ItemId, ShopId, HireId } from "../../sim/state.js";
 import type { CatalogueItem } from "../../sim/economy.js";
 import { LW, UI } from "./ctx.js";
-import { type Seed } from "./halloween.js";
+import type { Seed } from "./halloween.js";
 import { ownedKey } from "./pages.js";
 
 // ------------------------------------------------------------ the hub: Seeds · Grange · Hardware · KQSC · Almanac

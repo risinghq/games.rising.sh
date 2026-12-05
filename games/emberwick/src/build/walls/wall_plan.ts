@@ -1,7 +1,7 @@
 // ---- what every part of a wall reads: the plan, its solid panels and its door runs ----
 import { box } from "../../core/geometry/primitives.js";
-import { FadeGroup } from "../../core/fade_groups.js";
-import {
+import type { FadeGroup } from "../../core/fade_groups.js";
+import type {
   GeomBuildOptions,
   GeomOpening,
   GeomWallStyle,

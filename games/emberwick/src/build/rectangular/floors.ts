@@ -3,16 +3,17 @@ import { B } from "../../core/geometry/builder.js";
 import { box, slab } from "../../core/geometry/primitives.js";
 import { rectPts, walkPoly, walkRect } from "../../core/physics.js";
 import { addCarve } from "../../core/terrain/carves.js";
-import { GeomColor, GeomVec2, WOOD } from "../../props/context.js";
-import {
+import type { GeomColor, GeomVec2 } from "../../props/context.js";
+import { WOOD } from "../../props/context.js";
+import type {
   GeomCellar,
   GeomRectSpec,
 } from "../../core/geometry/building_state.js";
 import { railing } from "../stairs_fixtures.js";
+import type { RectPlan } from "./model.js";
 import {
   DEFAULT_FOUNDATION_DEPTH,
   FOUNDATION_STONE,
-  RectPlan,
   WALL_SIDES,
 } from "./model.js";
 

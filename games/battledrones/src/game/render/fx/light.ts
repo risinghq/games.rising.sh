@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { TEX } from "../../three/particles";
-import type { View } from "../../three/view";
-import type { P3 } from "../../three/view";
+import type { P3, View } from "../../three/view";
 
 const scratch = new THREE.Color();
 

@@ -1,5 +1,5 @@
 import type { Faction, UnitKind } from "../../sim/types";
-import { type Section, type Vec3 } from "./builder";
+import type { Section, Vec3 } from "./builder";
 import { GOLIATH_RIG, goliathStatic } from "./goliath";
 import { botHeight, squadStatic, type BotKind } from "./infantry";
 import {

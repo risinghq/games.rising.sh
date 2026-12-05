@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { BuildingKind, Faction } from "../../sim/types";
-import { type Vec3 } from "./builder";
+import type { Vec3 } from "./builder";
 import { GANTRY_STAGES, gantryStage } from "./goliath";
 import { botStatic, J } from "./infantry";
 import { unitScale } from "./unit-scale";

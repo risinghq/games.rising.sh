@@ -1,5 +1,5 @@
 import { player } from "../../chars/population/placement.js";
-import { ActorInput } from "../particles.js";
+import type { ActorInput } from "../particles.js";
 import { CAM } from "../camera.js";
 import { INPUT, screenToGround, zoomCamera } from "./state.js";
 import { castSpellKey, clickAt } from "./actions.js";

@@ -1,10 +1,10 @@
 // Small measures shared by the parts.
 import { BUILDINGS, UNITS } from "../../balance";
-import { type KnownBuilding } from "../../fog";
+import type { KnownBuilding } from "../../fog";
 import { readyFirepower } from "../../goliath";
-import { type Unit, type World } from "../../types";
+import type { Unit, World } from "../../types";
 import { canGetWithin } from "../../world";
-import { type P } from "./memory";
+import type { P } from "./memory";
 
 /** Can Goliath `g` walk to within reach of `p` (not across the water)? */
 export const walkable = (w: World, g: Unit, p: P): boolean =>

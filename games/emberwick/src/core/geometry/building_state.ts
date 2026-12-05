@@ -6,22 +6,14 @@
 import * as THREE from "three";
 import { DEG, V3 } from "../shared.js";
 import { B } from "./builder.js";
-import { CoreFadeGroupOpts, FadeGroup } from "../fade_groups.js";
+import type { CoreFadeGroupOpts } from "../fade_groups.js";
+import { FadeGroup } from "../fade_groups.js";
 import { CTX } from "./build_context.js";
 import type { GeomColor, GeomVec2 } from "./types.js";
 
 export type GeomWallSide = "S" | "N" | "E" | "W";
 type GeomRail = [number, number, number, number];
 export type GeomOpenType = "door" | "window" | "open";
-interface GeomPlane {
-  px: number;
-  pz: number;
-  nx: number;
-  nz: number;
-  tx: number;
-  tz: number;
-  hl: number;
-}
 export interface GeomOpening {
   type?: GeomOpenType;
   x: number;
@@ -206,7 +198,7 @@ export function withLocal(fn: () => void) {
     B.tgt = tg;
   }
 }
-export function planeHere(hl: number = 99) {
+export function planeHere(hl = 99) {
   const p = B.wp(0, 0, 0),
     n = B.wdir(0, 0, 1),
     t = B.wdir(1, 0, 0);

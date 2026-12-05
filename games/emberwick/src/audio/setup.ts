@@ -4,7 +4,7 @@ import {
   openAudioContext,
   wakeAudioContext,
 } from "@rising/audio-kit";
-import { RulesAudio, RulesAudioBed, RulesVolumeKey } from ".//index.js";
+import type { RulesAudio, RulesAudioBed, RulesVolumeKey } from ".//index.js";
 
 export const AUDIO_SETUP = {
   init(this: RulesAudio): void {

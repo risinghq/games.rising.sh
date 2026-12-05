@@ -4,9 +4,9 @@
 //
 // Each vegetation kind is a handful of variant meshes built once. Every planted copy is an
 // instance, grouped per 64 m tile so the far woods still frustum-cull.
-import * as THREE from "three";
-import { CoreEmitRecord } from "../core/geometry/builder.js";
-import { CoreCollider } from "../core/physics.js";
+import type * as THREE from "three";
+import type { CoreEmitRecord } from "../core/geometry/builder.js";
+import type { CoreCollider } from "../core/physics.js";
 
 export type RegionPoint = [number, number];
 

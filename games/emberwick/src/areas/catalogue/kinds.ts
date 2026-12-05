@@ -1,5 +1,5 @@
 // ---- kind registry and the words that name a kind ----------------------------------------------
-import { EditorKind } from "../types.js";
+import type { EditorKind } from "../types.js";
 
 export const AK: Record<string, EditorKind> = {};
 // Spellings that stand for a kind: "cottage" is a house, "orchard" a grove.

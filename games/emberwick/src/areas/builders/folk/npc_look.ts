@@ -1,11 +1,11 @@
 // ---- folk: one person's look ----------------------------------------------------------------------------------------------------
 import { makeRng, shade } from "@/core/shared.js";
-import { EditorProps } from "../../types.js";
+import type { EditorProps } from "../../types.js";
 import { hexc } from "../../catalogue/colors.js";
 import { hashStr } from "../../catalogue/ground.js";
+import type { EditorLook } from "./looks.js";
 import {
   CLOTHS,
-  EditorLook,
   HAIRS,
   NPC_BOOTS,
   NPC_HAIR_STYLES,

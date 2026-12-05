@@ -1,7 +1,8 @@
 // ---- the editor panels: one-time setup ---------------------------------------------------------
 import * as THREE from "three";
 import { $ } from "../../ui/shared.js";
-import { EDIT, EditorUi } from "../types_state.js";
+import type { EditorUi } from "../types_state.js";
+import { EDIT } from "../types_state.js";
 import {
   DOT_HEIGHT_SEGMENTS,
   DOT_RADIUS,

@@ -1,9 +1,8 @@
-import type { MapDef } from "../maps/def";
+import type { MapDef, Pt } from "../maps/def";
 import { hash32, saltOf } from "../rand";
 import type { Biome } from "../types";
 import { BIOME_FLAVOURS } from "./flavour";
 import { stream } from "./geometry";
-import type { Pt } from "../maps/def";
 import { grow, type Grown } from "./grow";
 import { RANDOM_MAP_SIZE, randomMapId, seedCode } from "./ids";
 import { LAYOUTS } from "./layout";

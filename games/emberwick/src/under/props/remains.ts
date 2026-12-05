@@ -1,5 +1,6 @@
 // ---- underground props: bones and treasure ----------------------------------------------
-import { CoreVec2, PI, R, TAU, col, pick, rnd } from "../../core/shared.js";
+import type { CoreVec2 } from "../../core/shared.js";
+import { PI, R, TAU, col, pick, rnd } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { ball, box, cyl, lathe, sph } from "../../core/geometry/primitives.js";

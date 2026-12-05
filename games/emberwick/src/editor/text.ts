@@ -1,7 +1,7 @@
 // ---- the text panel -----------------------------------------------------------------------------------------------------------
 import { escH, valuesOf } from "../core/shared.js";
 import { $ } from "../ui/shared.js";
-import { EditorError, EditorKind, EditorToken } from "../areas/types.js";
+import type { EditorError, EditorKind, EditorToken } from "../areas/types.js";
 import { AK, AKA } from "../areas/catalogue/kinds.js";
 import { AC_NAMES } from "../areas/catalogue/colors.js";
 import { atokenize } from "../areas/text/read/tokenize.js";
@@ -55,7 +55,6 @@ export function edApplyText() {
 export function edFlushText() {
   if (EDIT.textT) edApplyText();
 }
-const ED_KEYW = new Set();
 export function edHighlight() {
   const ui = EDIT.ui;
   if (!ui) return;

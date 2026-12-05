@@ -1,10 +1,11 @@
 // ---- regions: walling a region's edges ---------------------------------------------------------------------------------------------
-import { CoreVec3 } from "../../core/shared.js";
+import type { CoreVec3 } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B, UD0 } from "../../core/geometry/builder.js";
 import { quad } from "../../core/geometry/primitives.js";
-import { RegionPoint } from "../../reg_a/vegetation-types.js";
-import { RegionUnderRegion, UGR, ugBatch } from "../state.js";
+import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionUnderRegion } from "../state.js";
+import { UGR, ugBatch } from "../state.js";
 import { ugFloorAt } from "./shapes.js";
 import { ugInside } from "./lookup.js";
 import { UG_WALL_FOOT, UG_WALL_MIN_HEIGHT, ugWall } from "./wall_prism.js";

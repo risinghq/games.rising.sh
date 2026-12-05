@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 import { CRAWLER_LEGS } from "../game/three/model-kit";
 import { instance, unitDef, unitScale } from "../game/three/models";
 import { setVariant } from "../game/three/materials";
@@ -63,8 +63,10 @@ export function vehicle(kind: UnitKind, f: Faction, glows: Glows): Model {
     anims,
     step(anim, t, dt) {
       const wreck = anim === "Wreck";
-      if (wreck !== burnt)
-        setVariant(m.root, (burnt = wreck) ? "burnt" : "normal");
+      if (wreck !== burnt) {
+        burnt = wreck;
+        setVariant(m.root, burnt ? "burnt" : "normal");
+      }
       let speed = 0;
       let turn = 0;
       let aimAt = 0;

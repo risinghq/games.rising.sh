@@ -1,7 +1,8 @@
 // ---- editor input: pointer ----------------------------------------------------------------------------------------------------
 import { clamp } from "../../core/shared.js";
 import { camera } from "../../world/scene.js";
-import { EDIT, EditorDrag, EditorPick } from "../types_state.js";
+import type { EditorDrag, EditorPick } from "../types_state.js";
+import { EDIT } from "../types_state.js";
 import { edFly, edGround, edPick, editorCamera } from "../camera_pick.js";
 import { edRebuildOv } from "../overlay/rebuild.js";
 import {
@@ -105,7 +106,7 @@ function onEditorPointerDown(el: HTMLCanvasElement, e: PointerEvent) {
   if (!EDIT.on) return;
   try {
     el.setPointerCapture(e.pointerId);
-  } catch (er) {
+  } catch {
     /* synthetic events */
   }
   if (e.pointerType === "touch") {

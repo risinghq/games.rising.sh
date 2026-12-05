@@ -1,11 +1,11 @@
 // ---- village leaders: Mira, the baker -------------------------------------------------------------
 import { G, giveSpark, q, qSet } from "../../state.js";
 import { say } from "../../dialog/dialogue.js";
-import {
+import type {
   StoryCharacter,
   StoryConversation,
-  fireLit,
 } from "../types-and-helpers.js";
+import { fireLit } from "../types-and-helpers.js";
 import { MAIN_STAGE_BEFORE_MIDNIGHT } from "../quests/main.js";
 import { oneOf } from "../conversation-primitives.js";
 import {

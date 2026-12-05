@@ -7,7 +7,7 @@ import {
   canWalk,
   isAnchored,
 } from "../../goliath";
-import { type Command, type Faction, type Unit, type World } from "../../types";
+import type { Command, Faction, Unit, World } from "../../types";
 import {
   canGetWithin,
   dist,
@@ -21,7 +21,7 @@ import { fieldLeft } from "./fields";
 import { liftStep } from "./lift";
 import { value } from "../commander/common";
 import { hpShare, walkable } from "./measures";
-import { type Memo, type P, type Phase, type Plan } from "./memory";
+import type { Memo, P, Phase, Plan } from "./memory";
 import { ownBuildingsNear } from "./outposts";
 import { avoidSite, setPhase } from "./phase";
 import {

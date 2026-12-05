@@ -29,6 +29,7 @@ import { hash32 } from "../sim/rand";
 import {
   OPENER_IDS,
   allowedOpener,
+  applyOpener,
   pickAiOpener,
   type OpenerId,
 } from "../sim/openers";
@@ -38,7 +39,6 @@ import { step } from "../sim/sim";
 import type { Command, Faction, PerSide, World } from "../sim/types";
 import { MAPS, createMapWorld, isKnownMapId, mapById } from "../sim/maps";
 import { tickFog } from "../sim/fog";
-import { applyOpener } from "../sim/openers";
 import { SideLog, type Urgent } from "./events";
 import { clock, frameOf } from "./frame";
 import { briefing, look, observeState, renderObservation } from "./observe";

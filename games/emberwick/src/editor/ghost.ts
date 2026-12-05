@@ -1,7 +1,7 @@
 // ---- the ghost: a see-through copy of what you're about to place -------------------------------------------------------------
 import * as THREE from "three";
 import { terrainH } from "../core/terrain/height_cache.js";
-import {
+import type {
   EditorArea,
   EditorHandle,
   EditorHeader,

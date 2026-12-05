@@ -1,7 +1,7 @@
 // What the Goliath AI remembers between passes: sites, plans and the memo.
-import { type BuildingKind } from "../../types";
+import type { BuildingKind } from "../../types";
 import type { AiState } from "../commander";
-import { type Cluster } from "./fields";
+import type { Cluster } from "./fields";
 
 export type P = { x: number; y: number };
 export type Phase =

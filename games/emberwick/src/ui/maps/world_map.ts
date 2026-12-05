@@ -3,7 +3,8 @@ import { TAU } from "../../core/shared.js";
 import { KFIRES } from "../../core/kfires.js";
 import { UG } from "../../under/state.js";
 import { player } from "../../chars/population/placement.js";
-import { $, ActorMapSpot, MAPR, MAP_LABELS } from "../shared.js";
+import type { ActorMapSpot } from "../shared.js";
+import { $, MAPR, MAP_LABELS } from "../shared.js";
 import {
   MAP_COLD_FIRE_BIG,
   MAP_FOLK_DOT,

@@ -1,5 +1,6 @@
 // ---- underground props: wine, barrels and hanging meat ----------------------------------
-import { CoreVec2, PI, R, pick, shade, vary } from "../../core/shared.js";
+import type { CoreVec2 } from "../../core/shared.js";
+import { PI, R, pick, shade, vary } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box, cyl, lathe } from "../../core/geometry/primitives.js";

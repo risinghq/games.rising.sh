@@ -4,9 +4,9 @@ import { PI } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { ball, box, cyl, sph } from "../../core/geometry/primitives.js";
 import { MET } from "../../props/context.js";
-import { ActorLookFull } from "../types.js";
+import type { ActorLookFull } from "../types.js";
 import { cone } from "./parts.js";
-import { HumanoidProportions } from "./proportions.js";
+import type { HumanoidProportions } from "./proportions.js";
 
 const DEFAULT_HAT_COLOR = 0x3a2a5a;
 const CHEF_WHITE = 0xf4f0e8;

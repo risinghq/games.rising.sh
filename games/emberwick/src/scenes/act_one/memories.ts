@@ -1,20 +1,19 @@
 // ---- act one: memories the candles and the vault remember --------------------------------------
 import { UGP } from "../../under/state.js";
 import { V } from "../../village/state.js";
-import { ActorNpcSpec } from "../../chars/types.js";
+import type { ActorNpcSpec } from "../../chars/types.js";
 import { G, q, qSet } from "../../state.js";
 import { wait } from "../../dialog/waits.js";
 import { say } from "../../dialog/dialogue.js";
 import { walkTo } from "../../dialog/movers.js";
 import { camFocus } from "../../dialog/camera.js";
 import { makeEcho, removeEcho } from "../../magic/reveal-and-memories.js";
-import {
-  BR,
-  EL,
+import type {
   StoryCharacter,
   StoryFire,
   StoryXYZ,
 } from "../../story/types-and-helpers.js";
+import { BR, EL } from "../../story/types-and-helpers.js";
 import { face } from "../../world/shared-types-helpers.js";
 import { MEMORIES, echoLook, heartMesh } from "../shared.js";
 

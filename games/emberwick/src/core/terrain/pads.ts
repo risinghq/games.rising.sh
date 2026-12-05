@@ -1,5 +1,6 @@
 // Pads level the ground under buildings; terrainHA is the full uncached height.
-import { CoreCircle, lerp, sstep } from "../shared.js";
+import type { CoreCircle } from "../shared.js";
+import { lerp, sstep } from "../shared.js";
 import { BEACONS, MOUTH, PADS, POND, REG } from "./layout.js";
 import { natH, riverDist } from "./natural_height.js";
 

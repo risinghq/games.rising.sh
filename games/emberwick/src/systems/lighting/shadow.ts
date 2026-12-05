@@ -1,5 +1,5 @@
 // ---- shadow camera follows the focus, snapped to texels -------------------------------------------
-import * as THREE from "three";
+import type * as THREE from "three";
 import { UPV, V3 } from "../../core/shared.js";
 import { SHADOW_HALF, sun } from "../../world/sky.js";
 import { SUNDIR } from "./day_night.js";

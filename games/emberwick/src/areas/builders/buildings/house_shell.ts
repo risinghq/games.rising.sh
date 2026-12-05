@@ -3,7 +3,7 @@ import { DEG } from "@/core/shared.js";
 import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
 import { SMOKES } from "@/props/context.js";
 import { wallLantern } from "@/props/lights_plants.js";
-import {
+import type {
   Building,
   GeomChimney,
   GeomOpening,
@@ -14,7 +14,11 @@ import {
 } from "@/core/geometry/building_state.js";
 import { buildRect } from "@/build/rectangular/plan.js";
 import { dr, wn } from "@/village/state.js";
-import { EditorHandle, EditorHouseStyle, EditorResolved } from "../../types.js";
+import type {
+  EditorHandle,
+  EditorHouseStyle,
+  EditorResolved,
+} from "../../types.js";
 import { hexc } from "../../catalogue/colors.js";
 import {
   HOUSE,
@@ -24,7 +28,8 @@ import {
   isBarn,
   windowPositions,
 } from "./house_styles.js";
-import { HouseFurnishContext, furnishHouse } from "./house_furnish.js";
+import type { HouseFurnishContext } from "./house_furnish.js";
+import { furnishHouse } from "./house_furnish.js";
 
 const HOUSE_DEFAULT_WALL_THICKNESS = 0.3;
 const BARN_WALL_THICKNESS = 0.25;

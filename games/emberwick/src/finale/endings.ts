@@ -14,12 +14,12 @@ import { setFireLit } from "../magic/fires.js";
 import { COMBAT } from "../combat/enemy-core/state_stats.js";
 import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
 import { AUDIO } from "../audio/audio.js";
-import { StoryFire } from "../story/types-and-helpers.js";
-import {
-  STORY,
+import type { StoryFire } from "../story/types-and-helpers.js";
+import type {
   StoryEnding,
   StoryEndingCard,
 } from "../world/shared-types-helpers.js";
+import { STORY } from "../world/shared-types-helpers.js";
 import { applyNPCState } from "../world/npc-state.js";
 import { HEART_TINT } from "../scenes/shared.js";
 import { DARK, FINALE } from "./midnight-field/state.js";

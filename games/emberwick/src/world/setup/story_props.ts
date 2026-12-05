@@ -4,14 +4,15 @@ import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
-import { CoreBoxCollider, addColW } from "../../core/physics.js";
+import type { CoreBoxCollider } from "../../core/physics.js";
+import { addColW } from "../../core/physics.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
 import { withLocal } from "../../core/geometry/building_state.js";
 import { scene } from "../scene.js";
 import { SITES } from "../../reg_b/region-types-paths.js";
 import { makeAnimal } from "../../chars/animals.js";
 import { gloamMaterial } from "../../combat/enemy-core/gloam_material.js";
-import { StoryAnimal, StoryXYZ } from "../../story/types-and-helpers.js";
+import type { StoryAnimal, StoryXYZ } from "../../story/types-and-helpers.js";
 import { STORY, storyMat } from "../shared-types-helpers.js";
 import { toadGeo } from "../collectibles.js";
 

@@ -2,14 +2,15 @@ import { R, pick, rnd, shade } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl, lathe } from "../core/geometry/primitives.js";
-import { GeomColor, WOOD, gy } from "./context.js";
+import type { GeomColor } from "./context.js";
+import { WOOD, gy } from "./context.js";
 
 export function wallShelf(
   x: number,
   y: number,
   z: number,
-  ry: number = 0,
-  w: number = 1.2,
+  ry = 0,
+  w = 1.2,
   items: "jars" | "bottles" | "mugs" | "mixed" = "jars",
 ) {
   B.push(x, y + gy(x, z), z, ry);
@@ -78,13 +79,7 @@ export function jar(x: number, y: number, z: number, c: GeomColor) {
   );
   box(x, y + 0.155, z, 0.08, 0.02, 0.08, 0xd8c8a0, 0);
 }
-export function bottle(
-  x: number,
-  y: number,
-  z: number,
-  c: GeomColor,
-  s: number = 1,
-) {
+export function bottle(x: number, y: number, z: number, c: GeomColor, s = 1) {
   lathe(
     x,
     y,

@@ -1,8 +1,8 @@
 // The ten species: their colours, skulls, eyes, and the builders for their faces, tails and backs.
 // Builders get (parent, c) where c(hex) is the (possibly greyed) cached material.
 import type * as THREE from "three";
-import { PI, part, taperTube, ICO0, ICO1, CYL, CONE, BOX, C } from "../kit.js";
-import type { V3 } from "../kit.js";
+import { PI, part, taperTube, ICO0, ICO1, CYL, CONE, BOX } from "../kit.js";
+import type { V3, C } from "../kit.js";
 
 export const SPECIES_KEYS = [
   "possum",
