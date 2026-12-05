@@ -1,5 +1,5 @@
 // ---- folk: one person's look ----------------------------------------------------------------------------------------------------
-import { makeRng, shade } from "../../../core/shared.js";
+import { makeRng, shade } from "@/core/shared.js";
 import { EditorProps } from "../../types.js";
 import { hexc } from "../../catalogue/colors.js";
 import { hashStr } from "../../catalogue/ground.js";

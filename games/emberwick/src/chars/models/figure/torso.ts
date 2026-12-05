@@ -1,8 +1,8 @@
 // ---- humanoid torso and skirt ------------------------------------------------------------------
 // Face and hair offsets elsewhere in this folder are fractions of the head radius, so they follow the build.
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { box, lathe } from "../../../core/geometry/primitives.js";
-import { MET } from "../../../props/context.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { box, lathe } from "@/core/geometry/primitives.js";
+import { MET } from "@/props/context.js";
 import { ActorLookFull } from "../../types.js";
 import { HumanoidProportions } from "../proportions.js";
 

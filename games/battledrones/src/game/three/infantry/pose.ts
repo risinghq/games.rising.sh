@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { gait } from "./gait";
-import { lerp } from "../../../core/ease";
+import { lerp } from "@/core/ease";
 import { J, type Spec } from "./spec";
 import type { Bot, RigState } from "./types";
 

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Faction } from "../../../sim/types";
+import type { Faction } from "@/sim/types";
 import { ModelBuilder, type Vec3 } from "../builder";
 import { AMBER, BARREL, GM, GM_D, GM_L, TEAMS, WHITE } from "../model-kit";
 import { J, INFANTRY_JOINTS, SPECS, type BotKind, type Spec } from "./spec";

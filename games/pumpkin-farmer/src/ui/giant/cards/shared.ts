@@ -1,7 +1,7 @@
 // What the Giant's decision cards share: the head, a choice button and the answer.
 import { el } from "../../dom.js";
 import { portraitEl } from "../../dialog.js";
-import type { State, Card } from "../../../sim/types.js";
+import type { State, Card } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 
 export function head(

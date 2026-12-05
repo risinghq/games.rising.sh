@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { OBJECTIVES } from "../../../sim/balance";
-import { uplinkBar } from "../../../sim/objectives";
-import type { FxEvent, Uplink } from "../../../sim/types";
-import { sfx } from "../../../core/audio";
+import { OBJECTIVES } from "@/sim/balance";
+import { uplinkBar } from "@/sim/objectives";
+import type { FxEvent, Uplink } from "@/sim/types";
+import { sfx } from "@/core/audio";
 import { discMat } from "../../three/materials";
 import { instance, uplinkDef, type ModelInstance } from "../../three/models";
 import { announceFlip } from "./announcements";

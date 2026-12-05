@@ -1,8 +1,8 @@
 // fallow-ignore-file unused-class-member
 import * as THREE from "three";
-import { GOLIATH, TICK_RATE, UNITS } from "../../../sim/balance";
-import { goliathReach } from "../../../sim/goliath";
-import { isStunned } from "../../../sim/stun";
+import { GOLIATH, TICK_RATE, UNITS } from "@/sim/balance";
+import { goliathReach } from "@/sim/goliath";
+import { isStunned } from "@/sim/stun";
 import type {
   Faction,
   FxEvent,
@@ -10,7 +10,7 @@ import type {
   GoliathWeapon,
   Unit,
   WeaponFx,
-} from "../../../sim/types";
+} from "@/sim/types";
 import {
   GoliathRig,
   type GoliathGun,
@@ -25,7 +25,7 @@ import { LIFT_H, LiftCables } from "./cables";
 import type { GoliathHost } from "./host";
 import { LoveScript } from "./love";
 import { drawMarks, MARK_COLOUR } from "./marks";
-import { angleDelta, clamp01, lerp, smoothstep } from "../../../core/ease";
+import { angleDelta, clamp01, lerp, smoothstep } from "@/core/ease";
 import { p3 } from "./motion";
 import { Topple } from "./topple";
 

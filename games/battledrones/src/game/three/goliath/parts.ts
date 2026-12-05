@@ -1,4 +1,4 @@
-import type { Faction } from "../../../sim/types";
+import type { Faction } from "@/sim/types";
 import { TEAMS } from "../model-kit";
 import { addCrane, addHopper } from "./backpack";
 import type { AddPart, Part } from "./kit";

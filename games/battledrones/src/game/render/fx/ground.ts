@@ -1,4 +1,4 @@
-import type { Biome } from "../../../sim/types";
+import type { Biome } from "@/sim/types";
 import { WATER_LEVEL } from "../../three/terrain";
 import type { View } from "../../three/view";
 import {

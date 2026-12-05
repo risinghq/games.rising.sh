@@ -1,6 +1,6 @@
 // ---- houses: styles and dimensions ------------------------------------------------------------
-import { clamp } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { clamp } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
 import { EditorHouseStyle, EditorPoint, EditorProps } from "../../types.js";
 
 export const HOUSE: Record<string, EditorHouseStyle> = {

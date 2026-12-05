@@ -1,12 +1,12 @@
 import type * as THREE from "three";
-import { sfx, type SfxName } from "../../../core/audio";
+import { sfx, type SfxName } from "@/core/audio";
 import type {
   Biome,
   Faction,
   FxEvent,
   Projectile,
   WeaponFx,
-} from "../../../sim/types";
+} from "@/sim/types";
 import { modelMesh, rubbleGeometry } from "../../three/models";
 import { TEX, type EmitCfg } from "../../three/particles";
 import type { P3, View } from "../../three/view";

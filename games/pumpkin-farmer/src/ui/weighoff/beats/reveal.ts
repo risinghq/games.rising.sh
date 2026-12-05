@@ -25,11 +25,11 @@ import {
 } from "../ctx.js";
 import { sfx } from "../sound.js";
 import { reveal } from "../board.js";
-import { entryOf } from "../../../sim/weighoff.js";
-import { commas } from "../../../sim/genetics.js";
-import { LINES } from "../../../sim/story.js";
-import type { State } from "../../../sim/types.js";
-import type { WeighoffStepOf } from "../../../sim/state.js";
+import { entryOf } from "@/sim/weighoff.js";
+import { commas } from "@/sim/genetics.js";
+import { LINES } from "@/sim/story.js";
+import type { State } from "@/sim/types.js";
+import type { WeighoffStepOf } from "@/sim/state.js";
 
 const WM_LINES: Record<string, string> = LINES.weighmaster;
 const H = [

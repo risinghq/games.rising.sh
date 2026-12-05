@@ -1,11 +1,11 @@
 // The panel under a row that is in the ground: its stage, stock, alerts, meters and the replant button.
 import { el, icon } from "../../dom.js";
-import { T } from "../../../sim/tuning.js";
-import { label, dayOf } from "../../../sim/calendar.js";
-import { own } from "../../../sim/util.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
-import type { PatchRow } from "../../../sim/state.js";
+import { T } from "@/sim/tuning.js";
+import { label, dayOf } from "@/sim/calendar.js";
+import { own } from "@/sim/util.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
+import type { PatchRow } from "@/sim/state.js";
 import type { Api } from "../../types.js";
 import { TP, B, OCT1, planted, money, meter } from "../shared.js";
 import { bugButtons } from "../squish.js";

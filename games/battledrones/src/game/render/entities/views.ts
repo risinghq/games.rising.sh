@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { BuildingKind, Faction } from "../../../sim/types";
+import type { BuildingKind, Faction } from "@/sim/types";
 import type { SquadRig } from "../../three/infantry";
 import { setVariant, type Variant } from "../../three/materials";
 import type { ModelInstance } from "../../three/models";

@@ -2,8 +2,8 @@
 import { el, icon } from "../../dom.js";
 import { clockStrip } from "../../banner.js";
 import { portraitEl } from "../../dialog.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { planted, dot } from "../shared.js";
 import { ui, tableMode, select } from "./state.js";

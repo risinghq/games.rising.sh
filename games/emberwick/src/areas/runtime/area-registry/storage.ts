@@ -5,7 +5,7 @@ import {
   EditorSavedData,
   parseEditorSavedData,
 } from "../../types.js";
-import { EDITOR } from "../../../editor/api.js";
+import { EDITOR } from "@/editor/api.js";
 
 const AREA_STORAGE_VERSION = 1;
 export const AREA_SAVE_DELAY_MS = 350;

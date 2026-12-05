@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { BuildingKind } from "../../../sim/types";
+import type { BuildingKind } from "@/sim/types";
 import type { ModelDef } from "../../three/model-kit";
 
 /** Roof heights over a 3×3 grid across the middle half of each kind of building, found once per kind. */

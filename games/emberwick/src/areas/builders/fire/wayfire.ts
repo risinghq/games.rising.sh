@@ -1,11 +1,11 @@
 // ---- fire & light: the wayfire --------------------------------------------------------------------
-import { PI } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { B } from "../../../core/geometry/builder.js";
-import { box, cyl, lathe } from "../../../core/geometry/primitives.js";
-import { addCircW } from "../../../core/physics.js";
-import { kfire } from "../../../reg_b/region-types-paths.js";
-import { MAPDOTS } from "../../../ui/shared.js";
+import { PI } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { B } from "@/core/geometry/builder.js";
+import { box, cyl, lathe } from "@/core/geometry/primitives.js";
+import { addCircW } from "@/core/physics.js";
+import { kfire } from "@/reg_b/region-types-paths.js";
+import { MAPDOTS } from "@/ui/shared.js";
 import { EditorHandle, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop_specs.js";
 import { akind } from "../../catalogue/kind.js";

@@ -1,4 +1,4 @@
-import type { FxEvent, World } from "../../../sim/types";
+import type { FxEvent, World } from "@/sim/types";
 import type { View } from "../../three/view";
 import type { Fx } from "../fx";
 import { CrateViews } from "./crates";

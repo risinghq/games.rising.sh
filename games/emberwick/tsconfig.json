@@ -8,6 +8,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
+    "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client"]
   },
   "include": ["src"]

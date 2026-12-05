@@ -12,7 +12,7 @@ import {
   bubble,
   type BeatBuilder,
 } from "../ctx.js";
-import { entryOf } from "../../../sim/weighoff.js";
+import { entryOf } from "@/sim/weighoff.js";
 
 export const inspect: BeatBuilder = (s, st) => {
   if (st.k !== "inspect") return null;

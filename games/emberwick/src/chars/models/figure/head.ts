@@ -1,5 +1,5 @@
-import { PI, shade } from "../../../core/shared.js";
-import { ball, box, cyl } from "../../../core/geometry/primitives.js";
+import { PI, shade } from "@/core/shared.js";
+import { ball, box, cyl } from "@/core/geometry/primitives.js";
 import { ActorLookFull } from "../../types.js";
 import { cone } from "../parts.js";
 import { HumanoidProportions } from "../proportions.js";

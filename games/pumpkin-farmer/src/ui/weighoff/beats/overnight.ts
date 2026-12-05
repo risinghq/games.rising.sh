@@ -15,8 +15,8 @@ import {
   type BeatBuilder,
 } from "../ctx.js";
 import { sfx } from "../sound.js";
-import type { State } from "../../../sim/types.js";
-import type { WatchPair, WeighoffStep } from "../../../sim/state.js";
+import type { State } from "@/sim/types.js";
+import type { WatchPair, WeighoffStep } from "@/sim/state.js";
 
 export const eve: BeatBuilder = (s: State, st: WeighoffStep) => {
   if (st.k !== "eve") return null;

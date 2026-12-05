@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { ECONOMY } from "../../../sim/balance";
-import { Terrain, type World } from "../../../sim/types";
+import { ECONOMY } from "@/sim/balance";
+import { Terrain, type World } from "@/sim/types";
 import { modelMat } from "../materials";
 import type { Heightfield } from "./heights";
 import { crystalGeos, hash, scrapGeos } from "./props";

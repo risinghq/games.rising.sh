@@ -1,6 +1,6 @@
 // ---- folk: the person kind ------------------------------------------------------------------------------------------------------
-import { Character } from "../../../chars/character.js";
-import { say } from "../../../dialog/dialogue.js";
+import { Character } from "@/chars/character.js";
+import { say } from "@/dialog/dialogue.js";
 import {
   EditorHandle,
   EditorNpcCharacter,

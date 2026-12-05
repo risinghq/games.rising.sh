@@ -1,9 +1,9 @@
 // ---- furnishing the crypt, in the order the random numbers are drawn ----
-import { PI } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { B } from "../../../core/geometry/builder.js";
-import { box } from "../../../core/geometry/primitives.js";
-import { SITES } from "../../../reg_b/region-types-paths.js";
+import { PI } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { B } from "@/core/geometry/builder.js";
+import { box } from "@/core/geometry/primitives.js";
+import { SITES } from "@/reg_b/region-types-paths.js";
 import { UGP, ugBatch } from "../../state.js";
 import { ugIn } from "../../props/scope.js";
 import { STONE_PALE } from "./layout.js";

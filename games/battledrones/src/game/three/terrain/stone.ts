@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Terrain, type World } from "../../../sim/types";
+import { Terrain, type World } from "@/sim/types";
 import type { RockUniforms } from "./glsl";
 import { ROCK_LOD_BIAS, ROCK_TINT_LUM, type StoneLook } from "./look";
 import { textureMean, type PaintedColors } from "./tex";

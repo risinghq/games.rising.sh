@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { OBJECTIVES } from "../../../sim/balance";
-import { CRATE_NAMES } from "../../../sim/objectives";
-import type { Crate, CrateReward, FxEvent } from "../../../sim/types";
+import { OBJECTIVES } from "@/sim/balance";
+import { CRATE_NAMES } from "@/sim/objectives";
+import type { Crate, CrateReward, FxEvent } from "@/sim/types";
 import { discMat, glowMat } from "../../three/materials";
 import {
   chuteGeometry,

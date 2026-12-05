@@ -2,8 +2,8 @@
 // the sheet is the Planting Table (plan §3.8, rulings R3): the clock stops, October's four crates sit on top, and you drag
 // the row's ripe window along a Sep-Oct strip. Once a row is in, the sheet is its status.
 import { bump } from "../../dom.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { SEP1, planted } from "../shared.js";
 

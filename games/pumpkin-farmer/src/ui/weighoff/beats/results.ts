@@ -14,7 +14,7 @@ import {
   lb,
   type BeatBuilder,
 } from "../ctx.js";
-import { entryOf } from "../../../sim/weighoff.js";
+import { entryOf } from "@/sim/weighoff.js";
 
 export const results: BeatBuilder = (s, st) => {
   if (st.k !== "results") return null;

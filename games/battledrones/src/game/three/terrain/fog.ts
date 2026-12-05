@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { Vis } from "../../../sim/fog";
-import type { Faction, World } from "../../../sim/types";
+import { Vis } from "@/sim/fog";
+import type { Faction, World } from "@/sim/types";
 import { fowUniforms } from "../materials";
 import { FOG_TARGET } from "./look";
 

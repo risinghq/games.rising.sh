@@ -1,11 +1,11 @@
 // ---- Ada's tomb, the name plaques and the lights around them ----
-import { PI } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { B } from "../../../core/geometry/builder.js";
-import { ball, box, cyl } from "../../../core/geometry/primitives.js";
-import { colBox } from "../../../core/physics.js";
-import { light } from "../../../props/context.js";
-import { kfire } from "../../../reg_b/region-types-paths.js";
+import { PI } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { B } from "@/core/geometry/builder.js";
+import { ball, box, cyl } from "@/core/geometry/primitives.js";
+import { colBox } from "@/core/physics.js";
+import { light } from "@/props/context.js";
+import { kfire } from "@/reg_b/region-types-paths.js";
 import { UGP } from "../../state.js";
 import { cobweb, rubble } from "../../props/cave.js";
 import { STONE_PALE } from "./layout.js";

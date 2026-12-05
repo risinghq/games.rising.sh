@@ -15,8 +15,8 @@ import {
   type BeatBuilder,
 } from "../ctx.js";
 import { sfx } from "../sound.js";
-import { entryOf } from "../../../sim/weighoff.js";
-import type { State } from "../../../sim/types.js";
+import { entryOf } from "@/sim/weighoff.js";
+import type { State } from "@/sim/types.js";
 
 export const dawn: BeatBuilder = (s: State) => {
   const wo = s.weighoff,

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { squadAlive } from "../../../sim/infantry";
-import type { Unit } from "../../../sim/types";
+import { squadAlive } from "@/sim/infantry";
+import type { Unit } from "@/sim/types";
 import { baySeats, SquadRig, type BotKind } from "../../three/infantry";
 import type { View } from "../../three/view";
 import type { Fx } from "../fx";

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Biome, Faction, World } from "../../../sim/types";
+import type { Biome, Faction, World } from "@/sim/types";
 import type { Canopy } from "../canopy";
 import { fowUniforms, modelMat } from "../materials";
 import { cloudTexture } from "../textures";

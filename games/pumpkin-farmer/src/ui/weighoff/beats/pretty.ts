@@ -13,8 +13,8 @@ import {
   type BeatBuilder,
 } from "../ctx.js";
 import { sfx } from "../sound.js";
-import { entryOf, judgesFor } from "../../../sim/weighoff.js";
-import type { State } from "../../../sim/types.js";
+import { entryOf, judgesFor } from "@/sim/weighoff.js";
+import type { State } from "@/sim/types.js";
 
 const QUIPS_BY_KEY: Record<string, { high: string; mid: string; low: string }> =
   L.pretty.quips;

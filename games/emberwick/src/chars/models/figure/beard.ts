@@ -1,7 +1,7 @@
-import { PI } from "../../../core/shared.js";
-import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
-import { ball, box, cyl } from "../../../core/geometry/primitives.js";
-import { MET } from "../../../props/context.js";
+import { PI } from "@/core/shared.js";
+import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { ball, box, cyl } from "@/core/geometry/primitives.js";
+import { MET } from "@/props/context.js";
 import { ActorLookFull } from "../../types.js";
 import { cone } from "../parts.js";
 import { HumanoidProportions } from "../proportions.js";

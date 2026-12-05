@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Terrain, type World } from "../../../sim/types";
+import { Terrain, type World } from "@/sim/types";
 import { Canopy } from "../canopy";
 import { canopyMat, fogged, modelMat } from "../materials";
 import { patchCrag } from "./glsl";

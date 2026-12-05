@@ -1,8 +1,8 @@
 // The Row sheet: the Planting Table while a row is empty, the row's status once it is in.
 import { el } from "../../dom.js";
 import { registerSheet, registerPlanning } from "../../registry.js";
-import * as P from "../../../sim/patch.js";
-import type { State } from "../../../sim/types.js";
+import * as P from "@/sim/patch.js";
+import type { State } from "@/sim/types.js";
 import type { Api } from "../../types.js";
 import { TP, nameOf } from "../shared.js";
 import { afterInset, glidePatch } from "../juice.js";
