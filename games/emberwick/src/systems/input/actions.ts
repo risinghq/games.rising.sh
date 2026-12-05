@@ -1,19 +1,19 @@
-import { V3, rnd } from '../../core/shared.js';
-import { UG } from '../../under/state.js';
-import { player } from '../../chars/population/placement.js';
-import { PS, _pc } from '../particles.js';
-import { CAM } from '../camera.js';
-import { INPUT, marker, screenToGround } from './state.js';
-import { pickAt } from './pick.js';
-import { PV } from '../player.js';
-import { UI } from '../../ui/compose.js';
-import { G } from '../../state.js';
-import { DLG, dlgAdvance } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/scene.js';
-import { SPELLS, SPELL_ORDER } from '../../magic/magic-types-config.js';
-import { cast } from '../../magic/spells.js';
-import { COMBAT } from '../../combat/enemy-core/state_stats.js';
-import { AUDIO } from '../../audio/audio.js';
+import { V3, rnd } from "../../core/shared.js";
+import { UG } from "../../under/state.js";
+import { player } from "../../chars/population/placement.js";
+import { PS, _pc } from "../particles.js";
+import { CAM } from "../camera.js";
+import { INPUT, marker, screenToGround } from "./state.js";
+import { pickAt } from "./pick.js";
+import { PV } from "../player.js";
+import { UI } from "../../ui/compose.js";
+import { G } from "../../state.js";
+import { DLG, dlgAdvance } from "../../dialog/dialogue.js";
+import { SCENE } from "../../dialog/scene.js";
+import { SPELLS, SPELL_ORDER } from "../../magic/magic-types-config.js";
+import { cast } from "../../magic/spells.js";
+import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { AUDIO } from "../../audio/audio.js";
 
 const MARKER_OPACITY = 0.9;
 const MARKER_START_SCALE = 1.4;
@@ -76,9 +76,16 @@ export function castSpellKey(slot: number, tx?: number, tz?: number) {
     }
     return;
   }
-  if (id === "wisp" && tx === undefined && performance.now() - INPUT.mT < WISP_AIM_FRESH_MS) {
+  if (
+    id === "wisp" &&
+    tx === undefined &&
+    performance.now() - INPUT.mT < WISP_AIM_FRESH_MS
+  ) {
     const p = screenToGround(INPUT.mx, INPUT.my, player.y);
-    if (p && Math.hypot(p.x - player.x, p.z - player.z) > WISP_AIM_MIN_DISTANCE) {
+    if (
+      p &&
+      Math.hypot(p.x - player.x, p.z - player.z) > WISP_AIM_MIN_DISTANCE
+    ) {
       tx = p.x;
       tz = p.z;
     }
@@ -88,7 +95,15 @@ export function castSpellKey(slot: number, tx?: number, tz?: number) {
 
 // A short burst along the current heading, or straight ahead when standing still.
 export function dash() {
-  if (DLG.active || SCENE.active || COMBAT.down || PV.dashCd > 0 || UI.paused || CAM.intro) return;
+  if (
+    DLG.active ||
+    SCENE.active ||
+    COMBAT.down ||
+    PV.dashCd > 0 ||
+    UI.paused ||
+    CAM.intro
+  )
+    return;
   let dx = PV.vx;
   let dz = PV.vz;
   let len = Math.hypot(dx, dz);

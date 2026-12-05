@@ -2,7 +2,14 @@ import { GOLIATH, TICK_RATE } from "../../sim/balance";
 import { isInfantry, isTransport } from "../../sim/infantry";
 import { canCarry, liftBlocker } from "../../sim/lift";
 import { isLoaded } from "../../sim/transport";
-import type { Command, GoliathMode, PowerKind, Unit, UnitOrder, World } from "../../sim/types";
+import type {
+  Command,
+  GoliathMode,
+  PowerKind,
+  Unit,
+  UnitOrder,
+  World,
+} from "../../sim/types";
 import { isResource, tileIndex } from "../../sim/world";
 import { pointDist } from "./points";
 import { liftOf } from "./side";
@@ -41,17 +48,32 @@ export interface OrdersAhead {
 
 const IDLE: UnitOrder = { type: "idle" };
 /** The orders a lift takes (lift.ts LiftOrder): they call off one still hooking on when they name its Condors. */
-const isLiftOrder = (c: Command): boolean => c.type === "move" || c.type === "attackMove" || c.type === "unload" || c.type === "stop";
+const isLiftOrder = (c: Command): boolean =>
+  c.type === "move" ||
+  c.type === "attackMove" ||
+  c.type === "unload" ||
+  c.type === "stop";
 
 /** ordersAhead's rules, over the world's units and the commands in the order they were given. */
-export function ordersAhead(w: World, orders: readonly Command[] | null): OrdersAhead {
-  if (!orders?.length) return { unit: (u) => u, liftOf: (u) => liftOf(w, u), sold: () => false, rally: () => null, fired: [] };
+export function ordersAhead(
+  w: World,
+  orders: readonly Command[] | null,
+): OrdersAhead {
+  if (!orders?.length)
+    return {
+      unit: (u) => u,
+      liftOf: (u) => liftOf(w, u),
+      sold: () => false,
+      rally: () => null,
+      fired: [],
+    };
   const copies = new Map<number, Unit>();
   const sold = new Set<number>();
   const rally = new Map<number, { x: number; y: number }>();
   const fired: PowerKind[] = [];
   /** Unit `id` as the orders so far leave it. */
-  const get = (id: number): Unit | undefined => copies.get(id) ?? w.units.get(id);
+  const get = (id: number): Unit | undefined =>
+    copies.get(id) ?? w.units.get(id);
   /** Unit `u`'s copy to change (its Goliath state copied too: nothing of the world's is ever touched). */
   const edit = (u: Unit): Unit => {
     let c = copies.get(u.id);
@@ -74,7 +96,10 @@ export function ordersAhead(w: World, orders: readonly Command[] | null): Orders
     return g?.goliath?.lift?.carriers.includes(c.id) ? g : null;
   };
   /** The units command `c` names that are its side's, as they stand now. */
-  const named = (c: Extract<Command, { unitIds: number[] }>, lifting?: ReadonlySet<number>): Unit[] => {
+  const named = (
+    c: Extract<Command, { unitIds: number[] }>,
+    lifting?: ReadonlySet<number>,
+  ): Unit[] => {
     const out: Unit[] = [];
     for (const id of c.unitIds) {
       const u = get(id);
@@ -98,7 +123,8 @@ export function ordersAhead(w: World, orders: readonly Command[] | null): Orders
         if (lift.phase !== "hooking" || u.goliath || !isLiftOrder(c)) continue;
         for (const id of lift.carriers) {
           const k = get(id);
-          if (k?.order.type === "lift" && k.order.goliathId === g.id) edit(k).order = IDLE;
+          if (k?.order.type === "lift" && k.order.goliathId === g.id)
+            edit(k).order = IDLE;
         }
         edit(g).goliath!.lift = null;
         lifting.delete(u.id);
@@ -111,17 +137,37 @@ export function ordersAhead(w: World, orders: readonly Command[] | null): Orders
           const e = edit(u);
           e.order = { type: c.type, x: c.x, y: c.y };
           // (goliath.ts orderedToMove: an anchored Goliath packs up first)
-          if (e.goliath && !e.goliath.lift && (e.goliath.mode === "anchored" || e.goliath.mode === "anchoring")) setMode(e, "packing", GOLIATH.packTime);
+          if (
+            e.goliath &&
+            !e.goliath.lift &&
+            (e.goliath.mode === "anchored" || e.goliath.mode === "anchoring")
+          )
+            setMode(e, "packing", GOLIATH.packTime);
         }
         break;
       case "attack":
-        for (const u of named(c, lifting)) edit(u).order = { type: "attack", targetId: c.targetId };
+        for (const u of named(c, lifting))
+          edit(u).order = { type: "attack", targetId: c.targetId };
         break;
       case "harvest": {
         const tx = Math.floor(c.x);
         const ty = Math.floor(c.y);
-        if (tx < 0 || ty < 0 || tx >= w.width || ty >= w.height || !isResource(w, tileIndex(w, tx, ty))) break;
-        for (const u of named(c, lifting)) if (u.kind === "harvester") edit(u).order = { type: "harvest", fieldX: tx, fieldY: ty, phase: "toField" };
+        if (
+          tx < 0 ||
+          ty < 0 ||
+          tx >= w.width ||
+          ty >= w.height ||
+          !isResource(w, tileIndex(w, tx, ty))
+        )
+          break;
+        for (const u of named(c, lifting))
+          if (u.kind === "harvester")
+            edit(u).order = {
+              type: "harvest",
+              fieldX: tx,
+              fieldY: ty,
+              phase: "toField",
+            };
         break;
       }
       case "stop":
@@ -129,12 +175,26 @@ export function ordersAhead(w: World, orders: readonly Command[] | null): Orders
         break;
       case "board": {
         const carrier = get(c.carrierId);
-        if (!carrier || carrier.faction !== c.faction || !isTransport(carrier.kind)) break;
-        for (const u of named(c)) if (isInfantry(u.kind)) edit(u).order = { type: "board", carrierId: carrier.id, ticks: 0 };
+        if (
+          !carrier ||
+          carrier.faction !== c.faction ||
+          !isTransport(carrier.kind)
+        )
+          break;
+        for (const u of named(c))
+          if (isInfantry(u.kind))
+            edit(u).order = { type: "board", carrierId: carrier.id, ticks: 0 };
         break;
       }
       case "unload":
-        for (const u of named(c, lifting)) if (isLoaded(u)) edit(u).order = { type: "unload", x: c.x ?? u.x, y: c.y ?? u.y, hover: -1 };
+        for (const u of named(c, lifting))
+          if (isLoaded(u))
+            edit(u).order = {
+              type: "unload",
+              x: c.x ?? u.x,
+              y: c.y ?? u.y,
+              hover: -1,
+            };
         break;
       case "anchor":
         for (const u of named(c))
@@ -144,20 +204,32 @@ export function ordersAhead(w: World, orders: readonly Command[] | null): Orders
           }
         break;
       case "packUp":
-        for (const u of named(c)) if (u.goliath?.mode === "anchored" || u.goliath?.mode === "anchoring") setMode(u, "packing", GOLIATH.packTime);
+        for (const u of named(c))
+          if (u.goliath?.mode === "anchored" || u.goliath?.mode === "anchoring")
+            setMode(u, "packing", GOLIATH.packTime);
         break;
       case "lift": {
         const g = get(c.goliathId);
         if (!g || g.faction !== c.faction || !g.goliath) break;
-        const condors = named(c).filter((u, i, all) => canCarry(u) && all.indexOf(u) === i);
+        const condors = named(c).filter(
+          (u, i, all) => canCarry(u) && all.indexOf(u) === i,
+        );
         if (liftBlocker(condors, g)) break;
         // (the two nearest, ties to the earlier-built)
-        condors.sort((a, b) => pointDist(a, g) - pointDist(b, g) || a.id - b.id);
+        condors.sort(
+          (a, b) => pointDist(a, g) - pointDist(b, g) || a.id - b.id,
+        );
         const [a, b] = condors as [Unit, Unit];
-        for (const k of [a, b]) edit(k).order = { type: "lift", goliathId: g.id };
+        for (const k of [a, b])
+          edit(k).order = { type: "lift", goliathId: g.id };
         const e = edit(g);
         e.order = IDLE;
-        e.goliath!.lift = { carriers: [a.id, b.id], phase: "hooking", dest: null, setDown: false };
+        e.goliath!.lift = {
+          carriers: [a.id, b.id],
+          phase: "hooking",
+          dest: null,
+          setDown: false,
+        };
         break;
       }
       case "sell":
@@ -179,13 +251,18 @@ export function ordersAhead(w: World, orders: readonly Command[] | null): Orders
     },
     sold: (id) => sold.has(id),
     rally: (id) => rally.get(id) ?? null,
-    fired
+    fired,
   };
 }
 
 /** The same point, as the codec gives it back (snapped to the centre of its 1/16-tile cell); both missing counts too. */
-const samePoint = (a: { x?: number; y?: number }, b: { x?: number; y?: number }): boolean =>
-  a.x === undefined || b.x === undefined ? a.x === b.x : Math.abs(a.x - b.x) <= 1 / 16 && Math.abs(a.y! - b.y!) <= 1 / 16;
+const samePoint = (
+  a: { x?: number; y?: number },
+  b: { x?: number; y?: number },
+): boolean =>
+  a.x === undefined || b.x === undefined
+    ? a.x === b.x
+    : Math.abs(a.x - b.x) <= 1 / 16 && Math.abs(a.y! - b.y!) <= 1 / 16;
 
 /** The same order, its unit list aside (its faction too: the codec stamps the sender's side). */
 export function sameOrder(a: Command, b: Command): boolean {
@@ -197,7 +274,11 @@ export function sameOrder(a: Command, b: Command): boolean {
       return b.type === a.type && a.tx === b.tx && a.ty === b.ty;
     case "produce":
     case "cancelProduce":
-      return (b.type === "produce" || b.type === "cancelProduce") && a.buildingId === b.buildingId && a.unit === b.unit;
+      return (
+        (b.type === "produce" || b.type === "cancelProduce") &&
+        a.buildingId === b.buildingId &&
+        a.unit === b.unit
+      );
     case "move":
     case "attackMove":
     case "harvest":
@@ -212,7 +293,9 @@ export function sameOrder(a: Command, b: Command): boolean {
     case "sell":
       return b.type === a.type && a.buildingId === b.buildingId;
     case "rally":
-      return b.type === a.type && a.buildingId === b.buildingId && samePoint(a, b);
+      return (
+        b.type === a.type && a.buildingId === b.buildingId && samePoint(a, b)
+      );
     case "calldown":
       return b.type === a.type && a.power === b.power && samePoint(a, b);
     default:

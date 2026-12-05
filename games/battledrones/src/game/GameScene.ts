@@ -27,7 +27,11 @@ import { Awareness } from "./awareness-view";
 import { baseGoliath, calldownThreatens, planTicks } from "../core/awareness";
 import { HINTS } from "../core/hints";
 import { SurvivalPresenter } from "../core/survival";
-import { chronicleOf, type Chronicle, type ChronicleSnapshot } from "../core/chronicle";
+import {
+  chronicleOf,
+  type Chronicle,
+  type ChronicleSnapshot,
+} from "../core/chronicle";
 import { MatchEnding, type AbortReason } from "./ending";
 import { HeroPresenter } from "./hero-fx";
 import { announceRules } from "../core/meta";
@@ -173,7 +177,12 @@ export class GameScene {
   /** Cached visible-ground box for earshot (refreshed each frame). */
   private viewBox = { x0: 0, y0: 0, x1: 1, y1: 1 };
 
-  constructor(parent: HTMLElement, readonly dpr: number, art: TerrainArt | null, private feed: MatchFeed | null = null) {
+  constructor(
+    parent: HTMLElement,
+    readonly dpr: number,
+    art: TerrainArt | null,
+    private feed: MatchFeed | null = null,
+  ) {
     document.getElementById("loading")?.remove();
     const opts = feed ? null : matchOptions();
     this.world = feed ? feed.world : createMapWorld(gameMode.mapId, opts!);
@@ -195,18 +204,32 @@ export class GameScene {
         mapId: gameMode.mapId,
         difficulty: this.world.survival.difficulty,
         spectator: gameMode.spectator || !!this.world.ops, // (no Last Stand records in an op)
-        ping: (x, y) => this.hud?.ping(x, y)
+        ping: (x, y) => this.hud?.ping(x, y),
       });
     if (gameMode.spectator) {
       this.ctrl.spectator = true;
       this.ctrl.showFog = false; // watch the whole battle by default
     }
-    this.commanders = new Commanders({ world: this.world, ctrl: this.ctrl, opts, fed: !!feed, interactive });
+    this.commanders = new Commanders({
+      world: this.world,
+      ctrl: this.ctrl,
+      opts,
+      fed: !!feed,
+      interactive,
+    });
     tickFog(this.world); // the base shows through the opener cards
 
-    rig.bounds = { x0: -EDGE_PAD, y0: -EDGE_PAD, x1: this.world.width + EDGE_PAD, y1: this.world.height + EDGE_PAD };
+    rig.bounds = {
+      x0: -EDGE_PAD,
+      y0: -EDGE_PAD,
+      x1: this.world.width + EDGE_PAD,
+      y1: this.world.height + EDGE_PAD,
+    };
     const v = this.view;
-    this.vision = new Vision(this.world, { fogOn: () => this.ctrl.showFog, side: () => this.fogSide });
+    this.vision = new Vision(this.world, {
+      fogOn: () => this.ctrl.showFog,
+      side: () => this.fogSide,
+    });
     this.fx = new Fx(v, this.world.biome, (x, y) => this.earshot(x, y));
     this.entities = new EntityRenderer(
       v,
@@ -216,43 +239,59 @@ export class GameScene {
       (b) => this.vision.buildingShown(b),
       (f) => this.vision.isOwn(f),
       // (a Sniper Team hidden in the woods isn't drawn, though its tile is in sight)
-      (u) => this.vision.unitVisible(u)
+      (u) => this.vision.unitVisible(u),
     );
     this.juice = new CombatJuice(v, {
-      world: this.world, entities: this.entities, player: PLAYER, spectator: gameMode.spectator,
+      world: this.world,
+      entities: this.entities,
+      player: PLAYER,
+      spectator: gameMode.spectator,
       sees: (x, y) => this.vision.tileVisible(x, y),
-      earshot: (x, y) => this.earshot(x, y)
+      earshot: (x, y) => this.earshot(x, y),
     });
     this.mood = new BattleMood({
-      player: PLAYER, spectator: gameMode.spectator,
+      player: PLAYER,
+      spectator: gameMode.spectator,
       earshot: (x, y) => this.earshot(x, y),
       sees: (x, y) => this.vision.tileVisible(x, y),
-      factionOf: (id) => (this.world.units.get(id) ?? this.world.buildings.get(id))?.faction ?? null,
+      factionOf: (id) =>
+        (this.world.units.get(id) ?? this.world.buildings.get(id))?.faction ??
+        null,
       // (the siren's rule: a strike that would catch our units or buildings)
       threatened: (x, y, r) => calldownThreatens(this.world, PLAYER, x, y, r),
       // (an anchored Goliath, or the last of the base once the HQ is gone, is the base)
       baseUnit: (id) => {
         const u = this.world.units.get(id);
         return !!u && baseGoliath(this.world, u);
-      }
+      },
     });
     music.play("battle", this.world.biome);
     const inView = (x: number, y: number) => rig.onScreen(x, y);
     this.radio = new Announcer({
-      world: this.world, player: PLAYER, spectator: gameMode.spectator, onScreen: inView,
-      caption: (l) => this.hud.radio(l.text, l.tone, l.x, l.y)
+      world: this.world,
+      player: PLAYER,
+      spectator: gameMode.spectator,
+      onScreen: inView,
+      caption: (l) => this.hud.radio(l.text, l.tone, l.x, l.y),
     });
     this.voiceHooks = {
-      world: this.world, player: PLAYER, spectator: gameMode.spectator,
-      inView: (x, y) => this.vision.tileVisible(x, y) && inView(x, y)
+      world: this.world,
+      player: PLAYER,
+      spectator: gameMode.spectator,
+      inView: (x, y) => this.vision.tileVisible(x, y) && inView(x, y),
     };
     this.fxView = new FxView({
-      world: this.world, vision: this.vision, fx: this.fx, entities: this.entities, terrain: this.terrain, rig,
+      world: this.world,
+      vision: this.vision,
+      fx: this.fx,
+      entities: this.entities,
+      terrain: this.terrain,
+      rig,
       spectator: gameMode.spectator,
       simSeconds: () => this.simSeconds,
       hud: () => this.hud,
       aware: () => this.aware,
-      voiceHooks: () => this.voiceHooks
+      voiceHooks: () => this.voiceHooks,
     });
     this.wrecks = new WreckRenderer(v, this.world, this.fx, {
       visibleAt: (x, y) => this.vision.tileVisible(x, y),
@@ -260,7 +299,14 @@ export class GameScene {
       player: PLAYER,
       spectator: gameMode.spectator,
       hint: (msg, x, y, shown) =>
-        this.hud.offerHint({ id: "salvage", msg, priority: HINTS.priority.salvage, x, y, onShow: shown })
+        this.hud.offerHint({
+          id: "salvage",
+          msg,
+          priority: HINTS.priority.salvage,
+          x,
+          y,
+          onShow: shown,
+        }),
     });
     this.powerFx = new PowerRenderer(v, this.world, this.fx, {
       player: PLAYER,
@@ -275,32 +321,47 @@ export class GameScene {
         this.fxView.noteAlert();
         if (!this.aware.slowedFor("calldown")) this.hud.alert(msg, x, y);
       },
-      ping: (x, y) => this.hud.ping(x, y)
+      ping: (x, y) => this.hud.ping(x, y),
     });
     this.objFx = new ObjectiveRenderer(v, this.world, this.fx, {
       player: PLAYER,
       spectator: gameMode.spectator,
       visibleAt: (x, y) => this.vision.tileVisible(x, y),
-      ...(uncharted ? { charted: (x: number, y: number) => isExplored(this.world, PLAYER, Math.floor(x), Math.floor(y)) } : {}),
+      ...(uncharted
+        ? {
+            charted: (x: number, y: number) =>
+              isExplored(this.world, PLAYER, Math.floor(x), Math.floor(y)),
+          }
+        : {}),
       seesUnit: (u) => this.vision.unitVisible(u),
       earshot: (x, y) => this.earshot(x, y),
       alert: (msg, x, y) => this.hud.alert(msg, x, y),
       notify: (msg, tone) => this.hud.notify(msg, tone),
       ping: (x, y) => this.hud.ping(x, y),
       hint: (msg, x, y) => this.hud.hint(msg, undefined, x, y),
-      dropReady: () => !gameMode.spectator && this.ctrl.loadedSelected().length > 0
+      dropReady: () =>
+        !gameMode.spectator && this.ctrl.loadedSelected().length > 0,
     });
     this.place = new PlacementView({
-      view: v, world: this.world, ctrl: this.ctrl,
+      view: v,
+      world: this.world,
+      ctrl: this.ctrl,
       viewCentre: () => this.aware.viewCentre(),
       inView: (x, y) => this.aware.inPlay(x, y, 40),
       glideTo: (x, y) => this.aware.glideTo(x, y),
       hint: (id, msg) => this.command.hint(id, msg),
-      handoff: (p) => this.input.handoff(p)
+      handoff: (p) => this.input.handoff(p),
     });
     this.overlay = new MatchOverlay({
-      world: this.world, ctrl: this.ctrl, stage: this.stage, view: v, entities: this.entities,
-      juice: this.juice, place: this.place, survival: this.survival, dpr: this.dpr
+      world: this.world,
+      ctrl: this.ctrl,
+      stage: this.stage,
+      view: v,
+      entities: this.entities,
+      juice: this.juice,
+      place: this.place,
+      survival: this.survival,
+      dpr: this.dpr,
     });
     this.chronicle = chronicleOf(this.world);
     this.keepChronicle();
@@ -310,26 +371,42 @@ export class GameScene {
       seesPoint: (x, y) => this.vision.tileVisible(x, y),
       seesUnit: (u) => this.vision.unitVisible(u),
       unitPos: (id) => this.entities.pos(id),
-      notify: (msg, tone, x, y) => this.hud?.notice(msg, tone, x, y)
+      notify: (msg, tone, x, y) => this.hud?.notice(msg, tone, x, y),
     });
 
     // (the HQ, or under Nomads the anchored Goliath: framing.ts homeBox)
     const focus = gameMode.spectator ? null : homeBox(this.world, PLAYER);
-    const c = gameMode.op?.focus ?? (focus ? { x: (focus.x0 + focus.x1) / 2, y: (focus.y0 + focus.y1) / 2 } : { x: this.world.width / 2, y: this.world.height / 2 });
+    const c =
+      gameMode.op?.focus ??
+      (focus
+        ? { x: (focus.x0 + focus.x1) / 2, y: (focus.y0 + focus.y1) / 2 }
+        : { x: this.world.width / 2, y: this.world.height / 2 });
     this.camera = new MatchCamera(rig, this.world, {
       cinematic: () => this.ending.active,
       viewCentre: () => this.aware.viewCentre(),
       playCentre: () => this.aware.playCentre(),
-      notify: (text) => this.hud.notify(text)
+      notify: (text) => this.hud.notify(text),
     });
     this.camera.setZoom(DEFAULT_ZOOM);
     rig.centerOn(c.x, c.y);
 
     // the starting harvester gets to work immediately (a duel's openers set every harvester mining already)
     for (const u of this.world.units.values())
-      if (u.faction === PLAYER && u.kind === "harvester" && !gameMode.spectator && !interactive) {
+      if (
+        u.faction === PLAYER &&
+        u.kind === "harvester" &&
+        !gameMode.spectator &&
+        !interactive
+      ) {
         const f = nearestReachableResource(this.world, u.x, u.y, u.faction);
-        if (f) this.ctrl.enqueue({ type: "harvest", faction: PLAYER, unitIds: [u.id], x: f.x + 0.5, y: f.y + 0.5 });
+        if (f)
+          this.ctrl.enqueue({
+            type: "harvest",
+            faction: PLAYER,
+            unitIds: [u.id],
+            x: f.x + 0.5,
+            y: f.y + 0.5,
+          });
       }
     this.hud = createHud({
       world: this.world,
@@ -347,33 +424,49 @@ export class GameScene {
       targetChip: () => this.powerUi?.chip() ?? null,
       calldowns: () => this.powerFx.rings(),
       minimapOverlay: (ctx, k) => this.objFx.minimap(ctx, k),
-      strategies: interactive ? null : feed ? feed.labels : this.commanders.strategyLabels(),
-      enemy: { strategy: this.commanders.enemyLabel, difficulty: gameMode.difficulty },
+      strategies: interactive
+        ? null
+        : feed
+          ? feed.labels
+          : this.commanders.strategyLabels(),
+      enemy: {
+        strategy: this.commanders.enemyLabel,
+        difficulty: gameMode.difficulty,
+      },
       cardNote: (k) => this.command?.cardNote(k) ?? null,
       busy: () => this.commanders.waitingForPick || this.ending.active,
       battleRecord: () => this.battleRecord(),
       uncharted,
-      ...(interactive && feed?.duel ? { duel: feed.duel } : {})
+      ...(interactive && feed?.duel ? { duel: feed.duel } : {}),
     });
 
     this.aware = new Awareness({
-      rig, canvas: this.stage.canvas, world: this.world, player: PLAYER, spectator: gameMode.spectator,
-      hud: this.hud, radio: this.radio,
+      rig,
+      canvas: this.stage.canvas,
+      world: this.world,
+      player: PLAYER,
+      spectator: gameMode.spectator,
+      hud: this.hud,
+      radio: this.radio,
       sees: (x, y) => this.vision.tileVisible(x, y),
       seesUnit: (u) => this.vision.unitVisible(u),
       cinematic: () => this.ending.active,
       pulse: (x, y, col) => this.fx.pulse(x, y, col, 1.4),
       // (a duel: both phones at 1×, the feed's slack trim aside)
       fixedSpeed: interactive,
-      took: () => this.camera.take()
+      took: () => this.camera.take(),
     });
     // AI vs AI: the cinematic camera follows the action
-    if (gameMode.spectator) this.camera.enableDirector(document.getElementById("hud")!);
+    if (gameMode.spectator)
+      this.camera.enableDirector(document.getElementById("hud")!);
     this.command = new CommandUi({
-      root: document.getElementById("hud")!, world: this.world, ctrl: this.ctrl, spectator: gameMode.spectator,
+      root: document.getElementById("hud")!,
+      world: this.world,
+      ctrl: this.ctrl,
+      spectator: gameMode.spectator,
       glideTo: (x, y) => this.aware.glideTo(x, y),
       tip: (msg, ms) => this.hud.hint(msg, ms),
-      offerHint: (h) => this.hud.offerHint(h)
+      offerHint: (h) => this.hud.offerHint(h),
     });
     this.objPill = createObjectivePill(this.world, PLAYER, gameMode.spectator);
     const powerUi = createPowerPanel({
@@ -383,22 +476,43 @@ export class GameScene {
       // (long-press details run longer than a 2-line ticker toast)
       info: (msg) => this.hud.hint(msg, 6500),
       offerHint: (h) => this.hud.offerHint(h),
-      viewCentre: () => rig.ground(rig.width / 2, rig.height / 2)
+      viewCentre: () => rig.ground(rig.width / 2, rig.height / 2),
     });
     this.powerUi = powerUi;
     this.input = new MatchInput({
-      canvas: this.stage.canvas, rig, world: this.world, entities: this.entities, ctrl: this.ctrl,
-      place: this.place, overlay: this.overlay, camera: this.camera, power: powerUi, hud: this.hud,
-      aware: this.aware, command: this.command, interactive,
+      canvas: this.stage.canvas,
+      rig,
+      world: this.world,
+      entities: this.entities,
+      ctrl: this.ctrl,
+      place: this.place,
+      overlay: this.overlay,
+      camera: this.camera,
+      power: powerUi,
+      hud: this.hud,
+      aware: this.aware,
+      command: this.command,
+      interactive,
       pick: (sx, sy) => pickAt(this.pickScene, sx, sy),
       cinematic: () => this.ending.active,
-      waitingForOpener: () => this.commanders.waitingForPick
+      waitingForOpener: () => this.commanders.waitingForPick,
     });
     this.ending = new MatchEnding({
-      world: this.world, view: this.view, fx: this.fx, entities: this.entities, rig,
-      camera: this.camera, ctrl: this.ctrl, overlay: this.overlay, interactive,
-      input: () => this.input, hud: () => this.hud, powerUi: () => this.powerUi,
-      ops: () => this.ops, survival: () => this.survival, chronicle: () => this.chronicle
+      world: this.world,
+      view: this.view,
+      fx: this.fx,
+      entities: this.entities,
+      rig,
+      camera: this.camera,
+      ctrl: this.ctrl,
+      overlay: this.overlay,
+      interactive,
+      input: () => this.input,
+      hud: () => this.hud,
+      powerUi: () => this.powerUi,
+      ops: () => this.ops,
+      survival: () => this.survival,
+      chronicle: () => this.chronicle,
     });
     this.teardown.push(() => {
       this.input.destroy();
@@ -414,8 +528,12 @@ export class GameScene {
       this.radio.destroy();
     });
     // Daily Op / mutators banner (with opener cards up it waits for the pick: the cards would hide it)
-    if (!this.commanders.waitingForPick) window.setTimeout(() => announceRules(this.world), 1200);
-    if (this.world.ops) this.ops = new OpsPresenter(this.world, { notify: (m, t, x, y) => this.hud.notice(m, t, x, y) });
+    if (!this.commanders.waitingForPick)
+      window.setTimeout(() => announceRules(this.world), 1200);
+    if (this.world.ops)
+      this.ops = new OpsPresenter(this.world, {
+        notify: (m, t, x, y) => this.hud.notice(m, t, x, y),
+      });
     if (focus && !gameMode.op) this.frameStart(); // an op opens on its own focus point
     if (this.commanders.waitingForPick) {
       const picker = showOpenerPicker({
@@ -424,7 +542,10 @@ export class GameScene {
         blocked: (id) => openerBlocked(this.world, PLAYER, id),
         // islands are taken by troops and defended from the air: the Airpad matters most there
         // (not on an Uncharted map: that would tell what it is)
-        recommended: (id) => (!uncharted && mapById(gameMode.mapId).islands && id === "airwing" ? "Good here: an Airpad for more Condors" : null)
+        recommended: (id) =>
+          !uncharted && mapById(gameMode.mapId).islands && id === "airwing"
+            ? "Good here: an Airpad for more Condors"
+            : null,
       });
       this.teardown.push(() => picker.destroy());
     }
@@ -455,7 +576,13 @@ export class GameScene {
         return p ? rig.project(p.x, p.y, (p.h + p.top) / 2) : null;
       },
       canPlace: (tx: number, ty: number) =>
-        canPlaceBuilding(this.world, PLAYER, this.ctrl.placing ?? "fab-plant", tx, ty)
+        canPlaceBuilding(
+          this.world,
+          PLAYER,
+          this.ctrl.placing ?? "fab-plant",
+          tx,
+          ty,
+        ),
     };
 
     feed?.attach(this);
@@ -482,7 +609,11 @@ export class GameScene {
 
   /** The match as a battle record (Copy replay JSON): one played here, a duel's, or the replay being watched (null: none). */
   battleRecord(): BattleRecord | null {
-    return this.commanders.recorder?.record(this.world) ?? this.feed?.battleRecord?.() ?? null;
+    return (
+      this.commanders.recorder?.record(this.world) ??
+      this.feed?.battleRecord?.() ??
+      null
+    );
   }
 
   /** The tick the fed match has reached. */
@@ -501,7 +632,8 @@ export class GameScene {
     if (target < this.world.tick) {
       // the latest keyframe before it whose chronicle was kept too (always the start's at least)
       let kf = feed.keyframe(target);
-      while (kf && !this.chronicleAt.has(kf.tick)) kf = kf.tick > 0 ? feed.keyframe(kf.tick - 1) : null;
+      while (kf && !this.chronicleAt.has(kf.tick))
+        kf = kf.tick > 0 ? feed.keyframe(kf.tick - 1) : null;
       if (!kf) return;
       restoreWorld(this.world, kf);
       this.chronicle.restore(this.chronicleAt.get(kf.tick)!);
@@ -530,13 +662,25 @@ export class GameScene {
   /** A watched match: the chronicle at a keyframe tick, for a seek back (once per tick: a seek forward plays it again). */
   private keepChronicle(): void {
     const feed = this.feed;
-    if (!feed || this.interactive || this.world.tick % CHRONICLE_EVERY !== 0 || this.chronicleAt.has(this.world.tick)) return;
+    if (
+      !feed ||
+      this.interactive ||
+      this.world.tick % CHRONICLE_EVERY !== 0 ||
+      this.chronicleAt.has(this.world.tick)
+    )
+      return;
     this.chronicleAt.set(this.world.tick, this.chronicle.snapshot());
   }
 
   /** A commander's radio line: in the ticker, read out by the announcer. */
   commanderRadio(side: Faction, text: string): void {
-    this.radio.push({ key: `commander-${side}`, text: `${SIDE_NAME[side]}: ${text}`, priority: 1, tone: "info", caption: true });
+    this.radio.push({
+      key: `commander-${side}`,
+      text: `${SIDE_NAME[side]}: ${text}`,
+      priority: 1,
+      tone: "info",
+      caption: true,
+    });
   }
 
   /** A line in the alert ticker. */
@@ -572,7 +716,10 @@ export class GameScene {
     if (!this.commanders.waitingForPick) return;
     const mine = this.commanders.dealPick(id);
     // roll-out flourish on everything that just arrived
-    const b = mine.buildingId !== null ? this.world.buildings.get(mine.buildingId) : null;
+    const b =
+      mine.buildingId !== null
+        ? this.world.buildings.get(mine.buildingId)
+        : null;
     if (b) {
       const c = buildingCenter(b);
       this.fx.pulse(c.x, c.y, 0x7ef29b, BUILDINGS[b.kind].size);
@@ -583,7 +730,13 @@ export class GameScene {
     }
     sfx.play("build");
     const o = OPENERS[id];
-    announce({ key: `opener-${id}`, text: `${o.name}!`, sub: o.rollout, tone: "good", priority: 1 });
+    announce({
+      key: `opener-${id}`,
+      text: `${o.name}!`,
+      sub: o.rollout,
+      tone: "good",
+      priority: 1,
+    });
     announceRules(this.world); // (queued behind the roll-out)
   }
 
@@ -593,7 +746,10 @@ export class GameScene {
     const dx = Math.max(v.x0 - x, 0, x - v.x1);
     const dy = Math.max(v.y0 - y, 0, y - v.y1);
     const d = Math.hypot(dx, dy);
-    const zoomOut = Math.min(1.2, Math.max(0.5, this.stage.rig.zoom / DEFAULT_ZOOM));
+    const zoomOut = Math.min(
+      1.2,
+      Math.max(0.5, this.stage.rig.zoom / DEFAULT_ZOOM),
+    );
     return Math.max(0, 1 - d / 8) * zoomOut;
   }
 
@@ -615,7 +771,11 @@ export class GameScene {
     const frozen = this.ctrl.paused && !this.feed?.live;
     if (!frozen && !this.ending.over && !this.commanders.waitingForPick) {
       // game speed (1–4×; a duel's slack trim), at most SPEED.maxTicksPerFrame ticks per frame
-      const plan = planTicks(this.acc, delta, this.interactive ? this.feed?.speed?.() ?? 1 : this.aware.value);
+      const plan = planTicks(
+        this.acc,
+        delta,
+        this.interactive ? (this.feed?.speed?.() ?? 1) : this.aware.value,
+      );
       this.acc = plan.acc;
       for (let i = 0; i < plan.ticks; i++) {
         // decided mid-frame: the winning tick's events were handled once, don't replay them
@@ -682,7 +842,7 @@ export class GameScene {
     music.update({
       intensity: this.mood.update(delta / 1000, this.simSeconds),
       alarm: this.mood.alarm(this.simSeconds),
-      paused: frozen
+      paused: frozen,
     });
     this.powerUi?.update();
     this.objPill?.update();
@@ -733,13 +893,19 @@ export class GameScene {
     this.ctrl.locked = true;
     this.setFog(null);
     this.hud.watchOnly();
-    this.hud.notify(this.feed?.outNote ?? "You're out. The fog lifts: watch the rest, or leave from the menu", "bad");
+    this.hud.notify(
+      this.feed?.outNote ??
+        "You're out. The fog lifts: watch the rest, or leave from the menu",
+      "bad",
+    );
   }
 
   private snapshotPrev(): void {
     this.prev.clear();
-    for (const u of this.world.units.values()) this.prev.set(u.id, { x: u.x, y: u.y });
-    for (const p of this.world.projectiles) this.prev.set(p.id, { x: p.x, y: p.y });
+    for (const u of this.world.units.values())
+      this.prev.set(u.id, { x: u.x, y: u.y });
+    for (const p of this.world.projectiles)
+      this.prev.set(p.id, { x: p.x, y: p.y });
   }
 
   private afterTick(): void {
@@ -765,10 +931,13 @@ export class GameScene {
     if (fb) {
       this.ctrl.lastFeedback = null;
       const tint =
-        fb.kind === "attack" ? 0xff5a4a
-        : fb.kind === "rally" || fb.kind === "drop" ? 0xffe066
-        : fb.kind === "board" ? 0x7ec1ff
-        : 0x7ef29b;
+        fb.kind === "attack"
+          ? 0xff5a4a
+          : fb.kind === "rally" || fb.kind === "drop"
+            ? 0xffe066
+            : fb.kind === "board"
+              ? 0x7ec1ff
+              : 0x7ef29b;
       this.fx.marker(fb.x, fb.y, tint);
       sfx.play("click", 0.6);
       voices.order(fb.kind, this.ctrl.selectedUnits, this.world);
@@ -798,8 +967,7 @@ export class GameScene {
       world: this.world,
       entities: this.entities,
       seen: (id) => this.entities.isShown(id),
-      unitVisible: (u) => this.vision.unitVisible(u)
+      unitVisible: (u) => this.vision.unitVisible(u),
     };
   }
-
 }

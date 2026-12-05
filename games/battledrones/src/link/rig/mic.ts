@@ -4,7 +4,12 @@ import type { MicMode } from "./errors";
 
 /** The getUserMedia audio constraints for a mic mode. */
 export function micConstraints(mode: MicMode): MediaTrackConstraints {
-  return { echoCancellation: mode === "ec", noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } };
+  return {
+    echoCancellation: mode === "ec",
+    noiseSuppression: false,
+    autoGainControl: false,
+    channelCount: { ideal: 1 },
+  };
 }
 
 /** The rate a stream's microphone track reports (getSettings), or null when the browser doesn't say. */
@@ -24,7 +29,10 @@ export function micRate(s: MediaStream): number | null {
  * Bluetooth headset holds an iPhone at 16 kHz), so the friend's band
  * never reaches the modem.
  */
-export function micRateProblem(plan: BandPlan, s: MediaStream | null): string | null {
+export function micRateProblem(
+  plan: BandPlan,
+  s: MediaStream | null,
+): string | null {
   const sr = s ? micRate(s) : null;
   if (sr === null || sr >= MIN_RATE[plan]) return null;
   return `This phone's microphone runs at ${sr} Hz, which the sound link can't use`;

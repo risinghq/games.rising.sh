@@ -121,7 +121,10 @@ export class Phone {
     this.t0 = (o.startMs ?? 200 * r()) / 1000;
     this.outLat = (o.outLatencyMs ?? 30) / 1000;
     this.inLat = (o.inLatencyMs ?? 45) / 1000;
-    if (this.outLat + this.inLat < 0.008) throw new RangeError("a phone's output plus input latency must be at least 8 ms");
+    if (this.outLat + this.inLat < 0.008)
+      throw new RangeError(
+        "a phone's output plus input latency must be at least 8 ms",
+      );
     this.endpoint = endpoint;
     this.noise = o.noise ?? 1e-5;
     const sp = o.speaker === undefined ? DEFAULT_SPEAKER : o.speaker;
@@ -131,12 +134,21 @@ export class Phone {
       this.jam = o.game;
       this.jamGain = 1;
     } else {
-      this.jam = o.jammerDb === undefined || o.jammerDb === null ? null : gameLoop(this.sr, o.guard ?? "high");
-      this.jamGain = o.jammerDb === undefined || o.jammerDb === null ? 0 : Math.pow(10, o.jammerDb / 20);
+      this.jam =
+        o.jammerDb === undefined || o.jammerDb === null
+          ? null
+          : gameLoop(this.sr, o.guard ?? "high");
+      this.jamGain =
+        o.jammerDb === undefined || o.jammerDb === null
+          ? 0
+          : Math.pow(10, o.jammerDb / 20);
     }
     this.jamPos = Math.floor(r() * (this.jam?.length ?? 1));
-    this.lp = o.lowpassHz ? [new Biquad(this.sr, o.lowpassHz), new Biquad(this.sr, o.lowpassHz)] : null;
-    this.screenTaps = o.screenTaps && o.screenTaps.perSecond > 0 ? o.screenTaps : null;
+    this.lp = o.lowpassHz
+      ? [new Biquad(this.sr, o.lowpassHz), new Biquad(this.sr, o.lowpassHz)]
+      : null;
+    this.screenTaps =
+      o.screenTaps && o.screenTaps.perSecond > 0 ? o.screenTaps : null;
     this.tapRand = mulberry(seed ^ 0x7a9b3c1d);
     if (this.screenTaps) {
       this.nextTap = this.tapAfter(0);
@@ -146,7 +158,16 @@ export class Phone {
 
   /** The onset of the tap after frame f (an exponential wait). */
   tapAfter(f: number): number {
-    return f + Math.max(1, Math.round((-Math.log(1 - this.tapRand()) / this.screenTaps!.perSecond) * this.sr));
+    return (
+      f +
+      Math.max(
+        1,
+        Math.round(
+          (-Math.log(1 - this.tapRand()) / this.screenTaps!.perSecond) *
+            this.sr,
+        ),
+      )
+    );
   }
 
   /** True time of frame n. */
@@ -166,7 +187,8 @@ export class Phone {
       }
     }
     if (this.speaker) this.speaker.run(blk, 0, n);
-    if (this.outGain !== 1) for (let i = 0; i < n; i++) blk[i] = blk[i]! * this.outGain;
+    if (this.outGain !== 1)
+      for (let i = 0; i < n; i++) blk[i] = blk[i]! * this.outGain;
     const spk = this.spk;
     const w = f & MASK;
     for (let i = 0; i < n; i++) {
@@ -208,7 +230,9 @@ export class Phone {
       const to = Math.min(f + BLOCK, onset + len);
       for (let n = Math.max(f, onset); n < to; n++) {
         const k = n - onset;
-        this.mic[n - f] = this.mic[n - f]! + amp * Math.exp(-k / tau) * noise[(this.tapNoise + k) % NOISE]!;
+        this.mic[n - f] =
+          this.mic[n - f]! +
+          amp * Math.exp(-k / tau) * noise[(this.tapNoise + k) % NOISE]!;
       }
       if (onset + len > f + BLOCK) break;
       // the next, after this one has died away (a finger doesn't tap twice in 3 ms)

@@ -1,14 +1,14 @@
 // ---- fire & light: the wayfire --------------------------------------------------------------------
-import { PI } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../../core/geometry/builder.js';
-import { box, cyl, lathe } from '../../../core/geometry/primitives.js';
-import { addCircW } from '../../../core/physics.js';
-import { kfire } from '../../../reg_b/region-types-paths.js';
-import { MAPDOTS } from '../../../ui/shared.js';
-import { EditorHandle, EditorResolved } from '../../types.js';
-import { AP } from '../../catalogue/prop_specs.js';
-import { akind } from '../../catalogue/kind.js';
+import { PI } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../../core/geometry/builder.js";
+import { box, cyl, lathe } from "../../../core/geometry/primitives.js";
+import { addCircW } from "../../../core/physics.js";
+import { kfire } from "../../../reg_b/region-types-paths.js";
+import { MAPDOTS } from "../../../ui/shared.js";
+import { EditorHandle, EditorResolved } from "../../types.js";
+import { AP } from "../../catalogue/prop_specs.js";
+import { akind } from "../../catalogue/kind.js";
 
 const WAYFIRE_PILLAR_COUNT = 4,
   WAYFIRE_PILLAR_RADIUS = 0.33,
@@ -49,7 +49,10 @@ function wayfireStonework() {
     );
   }
   lathe(0, 1.7, 0, WAYFIRE_BOWL_PROFILE, 10, WAYFIRE_DARK_STONE, PAT.STONE);
-  box(0, 0.9, 0.36, 0.3, 0.3, 0.04, WAYFIRE_GLOW_PANEL, 0, { em: -1.2, occ: 0 });
+  box(0, 0.9, 0.36, 0.3, 0.3, 0.04, WAYFIRE_GLOW_PANEL, 0, {
+    em: -1.2,
+    occ: 0,
+  });
 }
 
 akind("wayfire", {
@@ -59,7 +62,9 @@ akind("wayfire", {
   named: true,
   r: 0.8,
   clearGrass: 1.4,
-  props: { state: AP.en("unlit", ["lit", "unlit"], { bare: true, label: "fire" }) },
+  props: {
+    state: AP.en("unlit", ["lit", "unlit"], { bare: true, label: "fire" }),
+  },
   build(h: EditorHandle, o: EditorResolved) {
     const y = o.y;
     B.push(o.x, y, o.z, o.ry);

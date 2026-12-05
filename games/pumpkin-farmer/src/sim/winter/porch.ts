@@ -1,7 +1,7 @@
 // The porch: the plant waiting for the scoop.
-import * as giant from '../giant.js';
-import * as gen from '../genetics.js';
-import type { State, Ctx } from '../types.js';
+import * as giant from "../giant.js";
+import * as gen from "../genetics.js";
+import type { State, Ctx } from "../types.js";
 
 // ------------------------------------------------------------ the porch
 // The one you carve: the heaviest she weighed in at, else the one that got away (if her seeds are any good), else her.

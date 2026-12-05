@@ -1,7 +1,6 @@
 // ---- a closed outline round a line, with rounded ends, so a selected path stays visible --------
-import { EditorPoint } from '../../areas/types.js';
-import { edCircle } from './outline.js';
-
+import { EditorPoint } from "../../areas/types.js";
+import { edCircle } from "./outline.js";
 
 const CAPSULE_DEDUPE_DISTANCE = 1e-3;
 const CAPSULE_POINT_CIRCLE_SEGMENTS = 24;
@@ -22,7 +21,8 @@ function capsuleSide(seq: EditorPoint[], r: number): EditorPoint[] {
   for (let i = 0; i < seq.length; i++) {
     const b = seq[i];
     const before = i > 0 ? leftNormal(unitDirection(seq[i - 1], b)) : null;
-    const after = i < seq.length - 1 ? leftNormal(unitDirection(b, seq[i + 1])) : null;
+    const after =
+      i < seq.length - 1 ? leftNormal(unitDirection(b, seq[i + 1])) : null;
     if (!before || !after) {
       const n = (before || after)!;
       out.push([b[0] + n[0] * r, b[1] + n[1] * r]);
@@ -60,10 +60,14 @@ function capsuleCap(e: EditorPoint, d: EditorPoint, r: number): EditorPoint[] {
 export function capsule(pts: EditorPoint[], r: number): EditorPoint[] {
   const P = pts.filter(
     (p, i) =>
-      i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > CAPSULE_DEDUPE_DISTANCE,
+      i === 0 ||
+      Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) >
+        CAPSULE_DEDUPE_DISTANCE,
   );
   if (P.length < 2)
-    return P.length ? edCircle(P[0][0], P[0][1], r, CAPSULE_POINT_CIRCLE_SEGMENTS) : [];
+    return P.length
+      ? edCircle(P[0][0], P[0][1], r, CAPSULE_POINT_CIRCLE_SEGMENTS)
+      : [];
   const n = P.length;
   const reversed = P.slice().reverse();
   return [

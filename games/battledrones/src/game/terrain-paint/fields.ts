@@ -8,7 +8,8 @@ const BRIDGE = Terrain.Bridge;
 const SHALLOWS = Terrain.Shallows;
 const DEEP = Terrain.Deep;
 
-const isLiquid = (t: number) => t === WATER || t === DEEP || t === SHALLOWS || t === BRIDGE;
+const isLiquid = (t: number) =>
+  t === WATER || t === DEEP || t === SHALLOWS || t === BRIDGE;
 
 export interface Fields {
   T: Float32Array;
@@ -32,7 +33,12 @@ export interface Fields {
 const fieldCache = new WeakMap<Uint8Array, Map<string, Fields>>();
 
 /** Multi-source BFS (8-connected) from every tile where `src` is false into the tiles where `inside` holds. */
-function distInside(grid: Uint8Array, S: number, inside: (t: number) => boolean, cap: number): Float32Array {
+function distInside(
+  grid: Uint8Array,
+  S: number,
+  inside: (t: number) => boolean,
+  cap: number,
+): Float32Array {
   const d = new Float32Array(S * S);
   const q: number[] = [];
   for (let i = 0; i < S * S; i++) {
@@ -73,7 +79,8 @@ function distInside(grid: Uint8Array, S: number, inside: (t: number) => boolean,
       }
   }
   // tiles with no edge in reach (a map of one terrain) sit at the cap
-  for (let i = 0; i < S * S; i++) if (inside(grid[i]!) && d[i] === 0) d[i] = cap;
+  for (let i = 0; i < S * S; i++)
+    if (inside(grid[i]!) && d[i] === 0) d[i] = cap;
   return d;
 }
 
@@ -86,12 +93,14 @@ export function fields(grid: Uint8Array, S: number, seed: number): Fields {
   const wet = distInside(grid, S, isLiquid, 10);
   const dry = distInside(grid, S, (t) => !isLiquid(t), 10);
   const sd = new Float32Array(S * S);
-  for (let i = 0; i < S * S; i++) sd[i] = isLiquid(grid[i]!) ? wet[i]! - 0.5 : 0.5 - dry[i]!;
+  for (let i = 0; i < S * S; i++)
+    sd[i] = isLiquid(grid[i]!) ? wet[i]! - 0.5 : 0.5 - dry[i]!;
   const rh = distInside(grid, S, (t) => t === ROCK, 6);
   for (let i = 0; i < S * S; i++) if (grid[i] !== ROCK) rh[i] = 0;
   const amp = new Float32Array(S * S).fill(1);
   const horiz = new Uint8Array(S * S);
-  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= S || y >= S ? -1 : grid[y * S + x]!);
+  const at = (x: number, y: number) =>
+    x < 0 || y < 0 || x >= S || y >= S ? -1 : grid[y * S + x]!;
   const holds = (t: number) => t === BRIDGE || (t >= 0 && !isLiquid(t));
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
@@ -100,7 +109,8 @@ export function fields(grid: Uint8Array, S: number, seed: number): Fields {
         for (let dx = -1; dx <= 1; dx++) {
           const nx = x + dx;
           const ny = y + dy;
-          if (nx >= 0 && ny >= 0 && nx < S && ny < S) amp[ny * S + nx] = Math.min(amp[ny * S + nx]!, 0.15);
+          if (nx >= 0 && ny >= 0 && nx < S && ny < S)
+            amp[ny * S + nx] = Math.min(amp[ny * S + nx]!, 0.15);
         }
       const ax = +holds(at(x - 1, y)) + +holds(at(x + 1, y));
       const ay = +holds(at(x, y - 1)) + +holds(at(x, y + 1));
@@ -118,7 +128,14 @@ export function fields(grid: Uint8Array, S: number, seed: number): Fields {
         for (let dx = -1; dx <= 1; dx++) {
           const nx = (i % S) + dx;
           const ny = Math.floor(i / S) + dy;
-          if (nx >= 0 && ny >= 0 && nx < S && ny < S && (deck[ny * S + nx]! < 0 || grid[ny * S + nx] === BRIDGE)) deck[ny * S + nx] = k;
+          if (
+            nx >= 0 &&
+            ny >= 0 &&
+            nx < S &&
+            ny < S &&
+            (deck[ny * S + nx]! < 0 || grid[ny * S + nx] === BRIDGE)
+          )
+            deck[ny * S + nx] = k;
         }
   });
   const same = new Uint8Array(S * S);
@@ -129,17 +146,31 @@ export function fields(grid: Uint8Array, S: number, seed: number): Fields {
       let eq = 1;
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
-          const t = at(Math.min(S - 1, Math.max(0, x + dx)), Math.min(S - 1, Math.max(0, y + dy)));
+          const t = at(
+            Math.min(S - 1, Math.max(0, x + dx)),
+            Math.min(S - 1, Math.max(0, y + dy)),
+          );
           if (t !== grid[k] || t === BRIDGE) eq = 0;
         }
       same[k] = eq;
       // liquids always read their depth; land only within reach of a shore
       let nb = isLiquid(grid[k]!) || sd[k]! > -2.6 ? 1 : 0;
       for (let dy = -2; dy <= 1; dy++)
-        for (let dx = -2; dx <= 1; dx++) if (at(x + dx, y + dy) === ROCK) nb |= 2;
+        for (let dx = -2; dx <= 1; dx++)
+          if (at(x + dx, y + dy) === ROCK) nb |= 2;
       near[k] = nb;
     }
-  const f: Fields = { T: noiseTable(seed), sd, rh, amp, horiz, deck, runs, same, near };
+  const f: Fields = {
+    T: noiseTable(seed),
+    sd,
+    rh,
+    amp,
+    horiz,
+    deck,
+    runs,
+    same,
+    near,
+  };
   m.set(key, f);
   return f;
 }

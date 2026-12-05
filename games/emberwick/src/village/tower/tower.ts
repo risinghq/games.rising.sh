@@ -1,5 +1,5 @@
 // ---- Orrin's Tower: three floors of wizard's rooms under a slate cone ----
-import { PI } from '../../core/shared.js';
+import { PI } from "../../core/shared.js";
 import {
   TOWER_FLOOR,
   TOWER_RADIUS,
@@ -7,17 +7,16 @@ import {
   TOWER_TRIM_COLOR,
   TOWER_WALL_THICKNESS,
   TOWER_WALL_TOP,
-} from './dimensions.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { Building } from '../../build/building_state.js';
-import { buildOct } from '../../build/octagonal.js';
-import { V } from '../state.js';
-import { addTowerFinial, towerOpenings } from './openings.js';
-import { furnishAlchemyLab } from './alchemy_lab.js';
-import { furnishLibrary } from './library.js';
-import { furnishObservatory } from './observatory.js';
-import { dressTowerGrounds } from './grounds.js';
-
+} from "./dimensions.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { Building } from "../../build/building_state.js";
+import { buildOct } from "../../build/octagonal.js";
+import { V } from "../state.js";
+import { addTowerFinial, towerOpenings } from "./openings.js";
+import { furnishAlchemyLab } from "./alchemy_lab.js";
+import { furnishLibrary } from "./library.js";
+import { furnishObservatory } from "./observatory.js";
+import { dressTowerGrounds } from "./grounds.js";
 
 const TOWER_ROOF_OVERHANG = 0.6;
 const TOWER_STONE_COLOR = 0x8e95a2;

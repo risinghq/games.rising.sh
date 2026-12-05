@@ -3,7 +3,15 @@ import type { BuildingKind, Faction } from "../../sim/types";
 import { BUILDING_MODELS } from "./building-models";
 import { modelMesh } from "./materials";
 import { TEAMS, cachedDef, type ModelDef } from "./model-kit";
-import { chuteGeo, crateModel, podModel, podOpenModel, rubbleGeo, scrapPileGeo, uplinkModel } from "./prop-models";
+import {
+  chuteGeo,
+  crateModel,
+  podModel,
+  podOpenModel,
+  rubbleGeo,
+  scrapPileGeo,
+  uplinkModel,
+} from "./prop-models";
 
 export { unitDef } from "./unit-scale";
 export { unitScale } from "./unit-scale";
@@ -57,7 +65,9 @@ export function crateDef(): ModelDef {
 }
 
 export function podDef(f: Faction, open = false): ModelDef {
-  return cachedDef(`pod/${f}/${open}`, () => (open ? podOpenModel : podModel)(TEAMS[f]));
+  return cachedDef(`pod/${f}/${open}`, () =>
+    (open ? podOpenModel : podModel)(TEAMS[f]),
+  );
 }
 
 let chute: THREE.BufferGeometry | null = null;
@@ -66,7 +76,10 @@ export function chuteGeometry(): THREE.BufferGeometry {
 }
 
 const rubbles = new Map<string, THREE.BufferGeometry>();
-export function rubbleGeometry(size: number, variant: number): THREE.BufferGeometry {
+export function rubbleGeometry(
+  size: number,
+  variant: number,
+): THREE.BufferGeometry {
   const key = `${size}/${variant}`;
   let g = rubbles.get(key);
   if (!g) {
@@ -82,7 +95,13 @@ const PILE_VARIANTS = 4;
 /** A scrap pile (see scrapPileGeo) as a model: what render/wrecks.ts draws for a Goliath's scattered salvage. */
 export function pileDef(f: Faction, variant: number): ModelDef {
   const v = ((variant % PILE_VARIANTS) + PILE_VARIANTS) % PILE_VARIANTS;
-  return cachedDef(`pile/${f}/${v}`, () => ({ hull: scrapPileGeo(v + 1, TEAMS[f]), mount: [0, 0, 0], muzzle: [0, 0.2, 0], rotors: [], height: 0.3 }));
+  return cachedDef(`pile/${f}/${v}`, () => ({
+    hull: scrapPileGeo(v + 1, TEAMS[f]),
+    mount: [0, 0, 0],
+    muzzle: [0, 0.2, 0],
+    rotors: [],
+    height: 0.3,
+  }));
 }
 
 /** Build a scene-graph instance of a model (geometry shared). */

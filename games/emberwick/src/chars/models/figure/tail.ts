@@ -1,8 +1,8 @@
-import { B } from '../../../core/geometry/builder.js';
-import { cyl } from '../../../core/geometry/primitives.js';
-import { ActorLookFull } from '../../types.js';
-import { cone } from '../parts.js';
-import { HumanoidProportions } from '../proportions.js';
+import { B } from "../../../core/geometry/builder.js";
+import { cyl } from "../../../core/geometry/primitives.js";
+import { ActorLookFull } from "../../types.js";
+import { cone } from "../parts.js";
+import { HumanoidProportions } from "../proportions.js";
 
 const TAIL = {
   rootDrop: 0.05,
@@ -33,6 +33,15 @@ export function drawTail(look: ActorLookFull, p: HumanoidProportions): void {
     look.skin,
     0,
   );
-  cone(0, TAIL.tipY, 0, TAIL.tipRadius, TAIL.tipLength, TAIL.tipSegments, look.skin, 0);
+  cone(
+    0,
+    TAIL.tipY,
+    0,
+    TAIL.tipRadius,
+    TAIL.tipLength,
+    TAIL.tipSegments,
+    look.skin,
+    0,
+  );
   B.pop();
 }

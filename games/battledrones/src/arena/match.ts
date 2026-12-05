@@ -15,10 +15,23 @@
  * Nothing here touches the network or the file system: tools/arena.ts
  * drives it, and tests drive it directly.
  */
-import { DIFFICULTY, createAiState, tickAi, type AiState, type Difficulty, type StrategyName, STRATEGIES } from "../sim/ai/commander";
+import {
+  DIFFICULTY,
+  createAiState,
+  tickAi,
+  type AiState,
+  type Difficulty,
+  type StrategyName,
+  STRATEGIES,
+} from "../sim/ai/commander";
 import { TICK_RATE } from "../sim/balance";
 import { hash32 } from "../sim/rand";
-import { OPENER_IDS, allowedOpener, pickAiOpener, type OpenerId } from "../sim/openers";
+import {
+  OPENER_IDS,
+  allowedOpener,
+  pickAiOpener,
+  type OpenerId,
+} from "../sim/openers";
 import { placementBlocker } from "../sim/placement";
 import type { MutatorId } from "../sim/rules";
 import { step } from "../sim/sim";
@@ -32,7 +45,13 @@ import { briefing, look, observeState, renderObservation } from "./observe";
 import { parseOrders, suggestSpot, type BuildIntent } from "./orders";
 import { HASH_EVERY, worldHash } from "../sim/checksum";
 import { DUEL_SIDES } from "../sim/sides";
-import { endOf, type BattleRecord, type RoundLog, type SeatInfo, type Usage } from "./record";
+import {
+  endOf,
+  type BattleRecord,
+  type RoundLog,
+  type SeatInfo,
+  type Usage,
+} from "./record";
 
 const ROUND_TICKS = 50;
 /** 20:00 of game time: a battle nobody can finish is a draw. */
@@ -52,14 +71,21 @@ export function parseSeat(s: string): SeatSpec {
   if (m) {
     const strategy = (m[1] ?? "balanced") as StrategyName;
     const difficulty = (m[2] ?? "normal") as Difficulty;
-    if (!(strategy in STRATEGIES)) throw new Error(`unknown AI personality "${strategy}": ${Object.keys(STRATEGIES).join(", ")}`);
-    if (!(difficulty in DIFFICULTY)) throw new Error(`unknown AI difficulty "${difficulty}": ${Object.keys(DIFFICULTY).join(", ")}`);
+    if (!(strategy in STRATEGIES))
+      throw new Error(
+        `unknown AI personality "${strategy}": ${Object.keys(STRATEGIES).join(", ")}`,
+      );
+    if (!(difficulty in DIFFICULTY))
+      throw new Error(
+        `unknown AI difficulty "${difficulty}": ${Object.keys(DIFFICULTY).join(", ")}`,
+      );
     return { kind: "ai", strategy, difficulty };
   }
   return { kind: "agent", player: s };
 }
 
-const seatName = (s: SeatSpec) => (s.kind === "ai" ? `ai:${s.strategy}:${s.difficulty}` : s.player ?? "agent");
+const seatName = (s: SeatSpec) =>
+  s.kind === "ai" ? `ai:${s.strategy}:${s.difficulty}` : (s.player ?? "agent");
 
 export interface ArenaOptions {
   map: string;
@@ -111,20 +137,37 @@ export class Arena {
   constructor(opts: ArenaOptions) {
     // (mapById falls back to the first map for an unknown id: say so instead)
     if (!isKnownMapId(opts.map))
-      throw new Error(`unknown map "${opts.map}": ${MAPS.map((m) => m.id).join(", ")}, or random-<biome>-<code>`);
+      throw new Error(
+        `unknown map "${opts.map}": ${MAPS.map((m) => m.id).join(", ")}, or random-<biome>-<code>`,
+      );
     // (agent battles are duels: a four-player map's other two sides would have no one to play them)
-    if (mapById(opts.map).players === 4) throw new Error(`"${opts.map}" is a four-player map: agent battles are 1v1`);
+    if (mapById(opts.map).players === 4)
+      throw new Error(
+        `"${opts.map}" is a four-player map: agent battles are 1v1`,
+      );
     this.roundTicks = opts.roundTicks ?? ROUND_TICKS;
     this.maxTicks = opts.maxTicks ?? MAX_TICKS;
     this.onRound = opts.onRound;
     const mutators = opts.mutators ?? [];
-    this.w = createMapWorld(opts.map, { seed: opts.seed, objectives: true, ...(mutators.length ? { mutators } : {}) });
+    this.w = createMapWorld(opts.map, {
+      seed: opts.seed,
+      objectives: true,
+      ...(mutators.length ? { mutators } : {}),
+    });
     tickFog(this.w); // (each side sees its own base in the opener round)
     const seat = (side: Faction): Seat => {
       const spec = opts.seats[side]!; // (a duel: blue and red)
       return {
-        side, spec,
-        ai: spec.kind === "ai" ? createAiState(spec.strategy, spec.difficulty, hash32(opts.seed, side === "blue" ? 1 : 2)) : null,
+        side,
+        spec,
+        ai:
+          spec.kind === "ai"
+            ? createAiState(
+                spec.strategy,
+                spec.difficulty,
+                hash32(opts.seed, side === "blue" ? 1 : 2),
+              )
+            : null,
         log: new SideLog(side),
         ended: spec.kind === "ai",
         waitUntil: 0,
@@ -136,14 +179,19 @@ export class Arena {
         results: [],
         lastResults: [],
         build: null,
-        news: []
+        news: [],
       };
     };
     // (a duel: only blue and red ever have seats)
-    this.seats = { blue: seat("blue"), red: seat("red") } as Record<Faction, Seat>;
+    this.seats = { blue: seat("blue"), red: seat("red") } as Record<
+      Faction,
+      Seat
+    >;
     const info = (s: Seat): SeatInfo => ({
       player: seatName(s.spec),
-      ...(s.spec.kind === "agent" && s.spec.settings ? { settings: s.spec.settings } : {})
+      ...(s.spec.kind === "agent" && s.spec.settings
+        ? { settings: s.spec.settings }
+        : {}),
     });
     this.record = {
       v: 1,
@@ -164,16 +212,24 @@ export class Arena {
       log: [],
       tick: 0,
       end: null,
-      usage: {}
+      usage: {},
     };
     // the built-in AI's difficulty handicap (tickAi sets it every tick): in the record, so a replay without the AI matches
     for (const s of DUEL_SIDES) {
       const spec = this.seats[s].spec;
-      if (spec.kind !== "ai" || DIFFICULTY[spec.difficulty].incomeMult === 1) continue;
+      if (spec.kind !== "ai" || DIFFICULTY[spec.difficulty].incomeMult === 1)
+        continue;
       this.w.factions[s].incomeMult = DIFFICULTY[spec.difficulty].incomeMult;
       (this.record.income ??= {})[s] = DIFFICULTY[spec.difficulty].incomeMult;
     }
-    for (const s of DUEL_SIDES) this.briefings.set(s, briefing(this.w, s, { roundTicks: this.roundTicks, maxTicks: this.maxTicks }));
+    for (const s of DUEL_SIDES)
+      this.briefings.set(
+        s,
+        briefing(this.w, s, {
+          roundTicks: this.roundTicks,
+          maxTicks: this.maxTicks,
+        }),
+      );
   }
 
   get over(): boolean {
@@ -201,11 +257,33 @@ export class Arena {
 
   /** Add token usage for a seat's round (the LLM driver sends it). */
   addUsage(side: Faction, u: Partial<Usage>, round?: number): void {
-    const t = (this.record.usage[side] ??= { input: 0, cached: 0, output: 0, responses: 0, toolCalls: 0 });
-    for (const k of ["input", "cached", "output", "responses", "toolCalls"] as const) t[k] = (t[k] ?? 0) + (u[k] ?? 0);
+    const t = (this.record.usage[side] ??= {
+      input: 0,
+      cached: 0,
+      output: 0,
+      responses: 0,
+      toolCalls: 0,
+    });
+    for (const k of [
+      "input",
+      "cached",
+      "output",
+      "responses",
+      "toolCalls",
+    ] as const)
+      t[k] = (t[k] ?? 0) + (u[k] ?? 0);
     if (round !== undefined) {
-      const entry = this.record.log.find((l) => l.round === round && l.side === side);
-      if (entry) entry.usage = { input: u.input ?? 0, cached: u.cached ?? 0, output: u.output ?? 0, responses: u.responses, toolCalls: u.toolCalls };
+      const entry = this.record.log.find(
+        (l) => l.round === round && l.side === side,
+      );
+      if (entry)
+        entry.usage = {
+          input: u.input ?? 0,
+          cached: u.cached ?? 0,
+          output: u.output ?? 0,
+          responses: u.responses,
+          toolCalls: u.toolCalls,
+        };
     }
   }
 
@@ -220,15 +298,22 @@ export class Arena {
     if (this.round === 0) {
       const noOpeners = allowedOpener(this.w, side, DEFAULT_OPENER) === null;
       return [
-        ...(noOpeners ? [
-          `ROUND 0: READY. Openers are disabled by this match's mutators. Call end_round with your plan in the notes; unit orders begin in round 1.`
-        ] : [
-          `ROUND 0: CHOOSE YOUR OPENER. The battle starts once both sides have picked (the picks are revealed together).`,
-          `Pick with orders([{"opener": "blitz"}]) (or "industry", or "airwing"), then end_round with your plan in the notes.${s.opener ? ` You picked ${s.opener}.` : ""}`,
-          `Options: ${OPENER_IDS.join(", ")} (details in the briefing). If you don't pick, you get ${DEFAULT_OPENER}.`
-        ]),
+        ...(noOpeners
+          ? [
+              `ROUND 0: READY. Openers are disabled by this match's mutators. Call end_round with your plan in the notes; unit orders begin in round 1.`,
+            ]
+          : [
+              `ROUND 0: CHOOSE YOUR OPENER. The battle starts once both sides have picked (the picks are revealed together).`,
+              `Pick with orders([{"opener": "blitz"}]) (or "industry", or "airwing"), then end_round with your plan in the notes.${s.opener ? ` You picked ${s.opener}.` : ""}`,
+              `Options: ${OPENER_IDS.join(", ")} (details in the briefing). If you don't pick, you get ${DEFAULT_OPENER}.`,
+            ]),
         "",
-        renderObservation(observeState(this.w, side), { round: 0, lastRound: this.lastRound, roundSecs: this.roundTicks / TICK_RATE, notes: s.notes })
+        renderObservation(observeState(this.w, side), {
+          round: 0,
+          lastRound: this.lastRound,
+          roundSecs: this.roundTicks / TICK_RATE,
+          notes: s.notes,
+        }),
       ].join("\n");
     }
     const placeAt = this.placeAtOwn(side);
@@ -238,9 +323,12 @@ export class Arena {
       roundSecs: this.roundTicks / TICK_RATE,
       placeAt,
       news: s.news,
-      results: [...s.lastResults, ...(s.results.length ? ["(this round so far)", ...s.results] : [])],
+      results: [
+        ...s.lastResults,
+        ...(s.results.length ? ["(this round so far)", ...s.results] : []),
+      ],
       notes: s.notes,
-      waiting: Math.max(0, s.waitUntil - this.round)
+      waiting: Math.max(0, s.waitUntil - this.round),
     });
   }
 
@@ -252,14 +340,22 @@ export class Arena {
     const s = this.seats[side];
     if (this.over) return this.result(side);
     if (s.spec.kind === "ai") return "This seat is played by the built-in AI.";
-    if (s.ended) return `Your turn for round ${this.round} is over: wait for the next round.`;
+    if (s.ended)
+      return `Your turn for round ${this.round} is over: wait for the next round.`;
     s.staged ??= structuredClone(this.w);
-    const batch = parseOrders(s.staged, side, list, this.round === 0 ? "opener" : "play");
+    const batch = parseOrders(
+      s.staged,
+      side,
+      list,
+      this.round === 0 ? "opener" : "play",
+    );
     s.commands.push(...batch.commands);
     s.orders.push(...(Array.isArray(list) ? list : [list]));
     // number results across the round's calls
     const base = s.results.length;
-    const lines = batch.results.map((r) => r.replace(/^(\d+)\./, (_, n) => `${base + Number(n)}.`));
+    const lines = batch.results.map((r) =>
+      r.replace(/^(\d+)\./, (_, n) => `${base + Number(n)}.`),
+    );
     s.results.push(...lines);
     if (batch.opener) s.opener = batch.opener;
     if (batch.cancelBuild) s.build = null;
@@ -268,21 +364,32 @@ export class Arena {
   }
 
   /** End this seat's turn. Notes left out keep the last round's. */
-  endRound(side: Faction, notes?: string, radio?: string, how = "end_round"): string {
+  endRound(
+    side: Faction,
+    notes?: string,
+    radio?: string,
+    how = "end_round",
+  ): string {
     const s = this.seats[side];
     if (this.over) return this.result(side);
     if (s.ended) return `Round ${this.round} already ended for you.`;
     if (typeof notes === "string") s.notes = notes.slice(0, NOTES_MAX);
-    const line = typeof radio === "string" ? radio.replace(/\s+/g, " ").trim().slice(0, RADIO_MAX) : "";
+    const line =
+      typeof radio === "string"
+        ? radio.replace(/\s+/g, " ").trim().slice(0, RADIO_MAX)
+        : "";
     if (line) {
       s.radio = line;
       this.record.radio.push([this.w.tick, side, line]);
     }
     s.ended = true;
     s.endedHow = how;
-    const cut = typeof notes === "string" && notes.length > NOTES_MAX ? ` (notes cut to ${NOTES_MAX} characters)` : "";
+    const cut =
+      typeof notes === "string" && notes.length > NOTES_MAX
+        ? ` (notes cut to ${NOTES_MAX} characters)`
+        : "";
     const opener = allowedOpener(this.w, side, s.opener ?? DEFAULT_OPENER);
-    return `Round ${this.round} submitted${cut}. ${this.round === 0 ? opener ? `Opener: ${opener}${s.opener ? "" : " (default)"}.` : "Openers are disabled." : ""}`.trim();
+    return `Round ${this.round} submitted${cut}. ${this.round === 0 ? (opener ? `Opener: ${opener}${s.opener ? "" : " (default)"}.` : "Openers are disabled.") : ""}`.trim();
   }
 
   /** End this turn and skip the next `rounds - 1`, unless something urgent happens. */
@@ -308,7 +415,7 @@ export class Arena {
       over: this.over,
       winner: this.record.end?.winner ?? null,
       reason: this.record.end?.reason ?? null,
-      lastRound: this.lastRound
+      lastRound: this.lastRound,
     };
   }
 
@@ -317,12 +424,19 @@ export class Arena {
     const e = this.record.end;
     if (!e) return "The battle is still on.";
     const how =
-      e.reason === "hq" ? "the enemy has no HQ or Goliaths left"
-      : e.reason === "time" ? `time ran out at ${clock(e.tick)}`
-      : e.reason === "love" ? "two Goliaths fell in love"
-      : "the battle was stopped";
-    const verdict = e.winner === null ? "DRAW" : e.winner === side ? "YOU WON" : "YOU LOST";
-    const hq = e.reason === "hq" && e.winner !== side ? "you have no HQ or Goliaths left" : how;
+      e.reason === "hq"
+        ? "the enemy has no HQ or Goliaths left"
+        : e.reason === "time"
+          ? `time ran out at ${clock(e.tick)}`
+          : e.reason === "love"
+            ? "two Goliaths fell in love"
+            : "the battle was stopped";
+    const verdict =
+      e.winner === null ? "DRAW" : e.winner === side ? "YOU WON" : "YOU LOST";
+    const hq =
+      e.reason === "hq" && e.winner !== side
+        ? "you have no HQ or Goliaths left"
+        : how;
     return `THE BATTLE IS OVER at ${clock(e.tick)}: ${verdict} (${hq}). No more orders are needed.`;
   }
 
@@ -335,12 +449,16 @@ export class Arena {
    */
   resolve(): void {
     if (this.over) return;
-    for (const side of DUEL_SIDES) if (!this.seats[side].ended) this.endRound(side, undefined, undefined, "arena");
+    for (const side of DUEL_SIDES)
+      if (!this.seats[side].ended)
+        this.endRound(side, undefined, undefined, "arena");
     const w = this.w;
     if (this.round === 0) {
       for (const side of DUEL_SIDES) {
         const s = this.seats[side];
-        const pick = s.ai ? pickAiOpener(s.ai.strategy.name, w.seed, side) : s.opener ?? DEFAULT_OPENER;
+        const pick = s.ai
+          ? pickAiOpener(s.ai.strategy.name, w.seed, side)
+          : (s.opener ?? DEFAULT_OPENER);
         const o = allowedOpener(w, side, pick);
         if (o) {
           applyOpener(w, side, o);
@@ -351,22 +469,32 @@ export class Arena {
       this.logRound(0);
     } else {
       const start = w.tick;
-      for (let i = 0; i < this.roundTicks && !w.winner && w.tick < this.maxTicks; i++) {
+      for (
+        let i = 0;
+        i < this.roundTicks && !w.winner && w.tick < this.maxTicks;
+        i++
+      ) {
         const all: Command[] = [];
         for (const side of DUEL_SIDES) {
           const s = this.seats[side];
-          const cmds: Command[] = s.ai ? tickAi(w, side, s.ai) : i === 0 ? [...s.commands] : [];
+          const cmds: Command[] = s.ai
+            ? tickAi(w, side, s.ai)
+            : i === 0
+              ? [...s.commands]
+              : [];
           if (!s.ai) cmds.push(...this.autoPlace(s));
           if (cmds.length) this.record.turns.push([w.tick, side, cmds]);
           all.push(...cmds);
         }
         step(w, all);
         for (const side of DUEL_SIDES) this.seats[side].log.tick(w);
-        if (w.tick % HASH_EVERY === 0) this.record.hashes.push([w.tick, worldHash(w)]);
+        if (w.tick % HASH_EVERY === 0)
+          this.record.hashes.push([w.tick, worldHash(w)]);
       }
       this.logRound(start);
       if (w.winner) this.record.end = endOf(w.tick, w.winner, w.resigned);
-      else if (w.tick >= this.maxTicks) this.record.end = { tick: w.tick, winner: null, reason: "time" };
+      else if (w.tick >= this.maxTicks)
+        this.record.end = { tick: w.tick, winner: null, reason: "time" };
     }
     this.record.tick = w.tick;
     if (!this.over) this.open(this.round + 1);
@@ -390,7 +518,15 @@ export class Arena {
       const s = this.seats[side];
       if (s.ai) continue;
       if (s.endedHow !== "waiting") {
-        const entry: RoundLog = { round: this.round, tick, side, orders: s.orders, results: s.results, notes: s.notes, ended: s.endedHow };
+        const entry: RoundLog = {
+          round: this.round,
+          tick,
+          side,
+          orders: s.orders,
+          results: s.results,
+          notes: s.notes,
+          ended: s.endedHow,
+        };
         if (s.radio) entry.radio = s.radio;
         this.record.log.push(entry);
       }
@@ -415,7 +551,10 @@ export class Arena {
         s.endedHow = "waiting";
         continue;
       }
-      const cut = s.waitUntil >= r ? `Your wait was cut short: ${urgent.map(urgentText).join(", ")}.` : null;
+      const cut =
+        s.waitUntil >= r
+          ? `Your wait was cut short: ${urgent.map(urgentText).join(", ")}.`
+          : null;
       s.waitUntil = 0;
       s.ended = false;
       s.endedHow = undefined;
@@ -438,25 +577,41 @@ export class Arena {
       if (!why) spot = want;
       else {
         spot = suggestSpot(w, s.side, kind, { x: want[0] + 1, y: want[1] + 1 });
-        s.log.say(`Your ${kind} couldn't go at ${fr.topLeft(kind, want[0], want[1]).join(",")} (${why}): placed nearby instead`);
+        s.log.say(
+          `Your ${kind} couldn't go at ${fr.topLeft(kind, want[0], want[1]).join(",")} (${why}): placed nearby instead`,
+        );
       }
     } else spot = suggestSpot(w, s.side, kind);
     s.build = null;
     if (!spot) {
-      s.log.say(`Nowhere to put your ${kind}: construction cancelled and refunded`);
+      s.log.say(
+        `Nowhere to put your ${kind}: construction cancelled and refunded`,
+      );
       return [{ type: "cancelBuilding", faction: s.side }];
     }
-    return [{ type: "placeBuilding", faction: s.side, tx: spot[0], ty: spot[1] }];
+    return [
+      { type: "placeBuilding", faction: s.side, tx: spot[0], ty: spot[1] },
+    ];
   }
 
   /** Where the building under construction will go, in the side's frame (if it asked for a spot). */
   private placeAtOwn(side: Faction): [number, number] | null {
     const s = this.seats[side];
     const f = this.w.factions[side];
-    if (!f.pending || !s.build?.at || s.build.kind !== f.pending.kind) return null;
-    return frameOf(this.w, side).topLeft(f.pending.kind, s.build.at[0], s.build.at[1]);
+    if (!f.pending || !s.build?.at || s.build.kind !== f.pending.kind)
+      return null;
+    return frameOf(this.w, side).topLeft(
+      f.pending.kind,
+      s.build.at[0],
+      s.build.at[1],
+    );
   }
 }
 
-const urgentText = (u: Urgent) => ({ hq: "your HQ is under attack", goliath: "your Goliath is under attack", strike: "an enemy strike was called", inbound: "enemies are near your base" })[u];
-
+const urgentText = (u: Urgent) =>
+  ({
+    hq: "your HQ is under attack",
+    goliath: "your Goliath is under attack",
+    strike: "an enemy strike was called",
+    inbound: "enemies are near your base",
+  })[u];

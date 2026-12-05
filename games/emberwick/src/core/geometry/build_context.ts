@@ -1,8 +1,8 @@
 // ---- build context: where the prop being built stands -----------------------------------------------------------------------
-import { FadeGroup } from '../fade_groups.js';
-import { terrainH } from '../terrain/height_cache.js';
-import { Building } from '../../build/building_state.js';
-import { B } from './builder.js';
+import { FadeGroup } from "../fade_groups.js";
+import { terrainH } from "../terrain/height_cache.js";
+import { Building } from "../../build/building_state.js";
+import { B } from "./builder.js";
 
 interface GeomCtx {
   b: Building | null;

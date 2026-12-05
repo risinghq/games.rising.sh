@@ -1,22 +1,37 @@
 // ---- area registry: the player's own areas, kept in sync with their text -----------------------------------------------------
-import * as THREE from 'three';
-import { worldMat } from '../../../core/materials/world_material.js';
-import { scene } from '../../../world/scene.js';
-import { terrainRefresh } from '../../../world/terrain.js';
-import { vegShow } from '../../../world/vegetation_state.js';
-import { refreshGrass } from '../../../world/grass_lifecycle.js';
-import { initGlows } from '../../../systems/lighting/glows.js';
-import { SURF } from '../../../systems/underground.js';
-import { G } from '../../../state.js';
-import { SAFE } from '../../../combat/spawning-safe-zones.js';
-import { EditorArea, EditorAreaManager, EditorBounds, EditorHandle } from '../../types.js';
-import { bHit, bUnion } from '../../catalogue/bounds.js';
-import { aparse } from '../../text/read/parse.js';
-import { disposeGroup, release } from '../capture-lifecycle.js';
-import { AREA_SAVE_DELAY_MS, newEditorArea, readSavedAreas, writeAreasNow } from './storage.js';
-import { applyParse, assignObjectKeys, byBuildOrder, matchHandles } from './sync_inputs.js';
-import { resolveHandle, runFullBuild, runGroundPass } from './passes.js';
-import { settleAreaFolk } from './folk.js';
+import * as THREE from "three";
+import { worldMat } from "../../../core/materials/world_material.js";
+import { scene } from "../../../world/scene.js";
+import { terrainRefresh } from "../../../world/terrain.js";
+import { vegShow } from "../../../world/vegetation_state.js";
+import { refreshGrass } from "../../../world/grass_lifecycle.js";
+import { initGlows } from "../../../systems/lighting/glows.js";
+import { SURF } from "../../../systems/underground.js";
+import { G } from "../../../state.js";
+import { SAFE } from "../../../combat/spawning-safe-zones.js";
+import {
+  EditorArea,
+  EditorAreaManager,
+  EditorBounds,
+  EditorHandle,
+} from "../../types.js";
+import { bHit, bUnion } from "../../catalogue/bounds.js";
+import { aparse } from "../../text/read/parse.js";
+import { disposeGroup, release } from "../capture-lifecycle.js";
+import {
+  AREA_SAVE_DELAY_MS,
+  newEditorArea,
+  readSavedAreas,
+  writeAreasNow,
+} from "./storage.js";
+import {
+  applyParse,
+  assignObjectKeys,
+  byBuildOrder,
+  matchHandles,
+} from "./sync_inputs.js";
+import { resolveHandle, runFullBuild, runGroundPass } from "./passes.js";
+import { settleAreaFolk } from "./folk.js";
 
 export const AREAS: EditorAreaManager = {
   list: [],

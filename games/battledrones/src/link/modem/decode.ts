@@ -96,7 +96,13 @@ export function toneScratch(): ToneWeights {
 }
 
 /** Take a completed packet's soft bits from the tracker: symbols index·P + 1 … (index + 1)·P of the superframe. */
-export function softBits(tr: Tracker, mode: ModemMode, index: number, job: DecodeJob, tw: ToneWeights): void {
+export function softBits(
+  tr: Tracker,
+  mode: ModemMode,
+  index: number,
+  job: DecodeJob,
+  tw: ToneWeights,
+): void {
   const tb = tr.tb!;
   const sh = tb.shape[mode];
   const { P, T, b, coded } = sh;
@@ -141,7 +147,8 @@ export function softBits(tr: Tracker, mode: ModemMode, index: number, job: Decod
     const r = dr[i]!;
     const m = di[i]!;
     const g = inv * gain[st % T]!;
-    const raw = b === 1 ? r * g : bit === 0 ? c * (r + m) * g : -c * (m - r) * g;
+    const raw =
+      b === 1 ? r * g : bit === 0 ? c * (r + m) * g : -c * (m - r) * g;
     const l = Math.min(CLAMP, Math.max(-CLAMP, raw));
     soft[j] = pn[pnBase + slot] ? -l : l;
   }
@@ -188,6 +195,7 @@ export class Decoder {
       job.session = true;
       return;
     }
-    if ((!game || sessionKey === null) && crc16(d, cap, CRC_INIT) === got) job.ok = true;
+    if ((!game || sessionKey === null) && crc16(d, cap, CRC_INIT) === got)
+      job.ok = true;
   }
 }

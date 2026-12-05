@@ -3,8 +3,8 @@
 //    await say(who, 'line');  const i = await choose(['a', 'b']);
 //  Waits run on game time (so the headless tests can fast-forward them).
 // ============================================================================
-import { CoreMover } from '../core/terrain/movement.js';
-import { ActorEntity } from '../chars/types.js';
+import { CoreMover } from "../core/terrain/movement.js";
+import { ActorEntity } from "../chars/types.js";
 
 export interface RulesSpeaker {
   name: string;
@@ -74,4 +74,6 @@ export interface RulesCameraOptions {
   max?: number;
   rate?: number;
 }
-export type RulesConversation = (character: RulesDialogueActor | null) => Promise<unknown> | unknown;
+export type RulesConversation = (
+  character: RulesDialogueActor | null,
+) => Promise<unknown> | unknown;

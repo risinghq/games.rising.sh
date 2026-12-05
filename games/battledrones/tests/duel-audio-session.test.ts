@@ -13,11 +13,20 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../src/versus/feed", () => ({ VersusFeed: class {} }));
 
 import { openRig, type RigEnv } from "../src/link/rig";
-import { Fullscreen, resetAudioSession, type AudioSessionLike, type FullscreenEnv } from "../src/ui/fullscreen";
+import {
+  Fullscreen,
+  resetAudioSession,
+  type AudioSessionLike,
+  type FullscreenEnv,
+} from "../src/ui/fullscreen";
 import { closeRigOnPageGone } from "../src/versus/lobby";
 
 /** Every module under src/, as text (main.ts's boot, which no test can import). */
-const sources = import.meta.glob("../src/**/*.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const sources = import.meta.glob("../src/**/*.ts", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 
 /**
  * A Safari tab, as WebKit has it: each page's navigator.audioSession.type is
@@ -38,7 +47,7 @@ class Tab {
       set type(t: string) {
         type = t;
         tab.override = t;
-      }
+      },
     };
   }
 }
@@ -47,16 +56,27 @@ class Tab {
 function fakeWindow() {
   const fns = new Map<string, Set<(e: Event) => void>>();
   const win = {
-    addEventListener: (type: string, fn: EventListenerOrEventListenerObject) => {
+    addEventListener: (
+      type: string,
+      fn: EventListenerOrEventListenerObject,
+    ) => {
       if (!fns.has(type)) fns.set(type, new Set());
       fns.get(type)!.add(fn as (e: Event) => void);
     },
-    removeEventListener: (type: string, fn: EventListenerOrEventListenerObject) => void fns.get(type)?.delete(fn as (e: Event) => void)
+    removeEventListener: (
+      type: string,
+      fn: EventListenerOrEventListenerObject,
+    ) => void fns.get(type)?.delete(fn as (e: Event) => void),
   } as Pick<Window, "addEventListener" | "removeEventListener">;
   const fire = (type: string, persisted: boolean) => {
-    for (const fn of [...(fns.get(type) ?? [])]) fn({ type, persisted } as unknown as Event);
+    for (const fn of [...(fns.get(type) ?? [])])
+      fn({ type, persisted } as unknown as Event);
   };
-  return { win, fire, count: () => [...fns.values()].reduce((n, s) => n + s.size, 0) };
+  return {
+    win,
+    fire,
+    count: () => [...fns.values()].reduce((n, s) => n + s.size, 0),
+  };
 }
 
 /** Just enough browser for a rig that opens and waits on the microphone (the request never answers). */
@@ -74,14 +94,22 @@ function rigEnv(session: AudioSessionLike): RigEnv {
       return Promise.resolve();
     },
     createBuffer: () => ({}),
-    createBufferSource: () => ({ buffer: null, connect: () => undefined, start: () => undefined }),
+    createBufferSource: () => ({
+      buffer: null,
+      connect: () => undefined,
+      start: () => undefined,
+    }),
     addEventListener: () => undefined,
-    removeEventListener: () => undefined
+    removeEventListener: () => undefined,
   };
   return {
     navigator: {
-      mediaDevices: { getUserMedia: () => new Promise<MediaStream>(() => undefined), addEventListener: () => undefined, removeEventListener: () => undefined },
-      audioSession: session
+      mediaDevices: {
+        getUserMedia: () => new Promise<MediaStream>(() => undefined),
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
+      audioSession: session,
     },
     document: null,
     createContext: () => ctx as unknown as AudioContext,
@@ -93,7 +121,7 @@ function rigEnv(session: AudioSessionLike): RigEnv {
     loadWorklet: () => Promise.resolve(),
     createTransport: () => {
       throw new Error("no link in these tests");
-    }
+    },
   };
 }
 
@@ -105,7 +133,7 @@ function fullscreenEnv(tab: Tab, session: AudioSessionLike | null | undefined) {
     win: fakeWindow().win,
     storage: null,
     ...(session === undefined ? {} : { audioSession: session }),
-    reload: () => void atReload.push(tab.override)
+    reload: () => void atReload.push(tab.override),
   };
   return { env, atReload };
 }
@@ -135,7 +163,18 @@ describe("iOS's audio session, from one page to the next in the tab", () => {
 
   it("a page without the API, or whose setter throws, reloads all the same", () => {
     const tab = new Tab();
-    for (const session of [undefined, null, { get type() { return "auto"; }, set type(_: string) { throw new Error("no"); } }]) {
+    for (const session of [
+      undefined,
+      null,
+      {
+        get type() {
+          return "auto";
+        },
+        set type(_: string) {
+          throw new Error("no");
+        },
+      },
+    ]) {
       const { env, atReload } = fullscreenEnv(tab, session);
       expect(() => new Fullscreen(() => env).reload()).not.toThrow();
       expect(atReload).toHaveLength(1);
@@ -182,7 +221,10 @@ describe("main.ts, which no test can boot", () => {
     // (at the top level: not behind a rematch or any other condition)
     const boot = main.search(/^resetAudioSession\(\);$/m);
     expect(boot).toBeGreaterThan(0);
-    for (const start of [/^ {2}showMenu\(linkedMap\);$/m, /^if \(replayLink\) void watchLinked\(/m]) {
+    for (const start of [
+      /^ {2}showMenu\(linkedMap\);$/m,
+      /^if \(replayLink\) void watchLinked\(/m,
+    ]) {
       const at = main.search(start);
       expect(at).toBeGreaterThan(boot);
     }
@@ -190,10 +232,15 @@ describe("main.ts, which no test can boot", () => {
 
   it("makes the game's context before the rig sets play-and-record, in the Duel tap and the rematch's", () => {
     const entry = sources["../src/menu/duel-entry.ts"]!;
-    const tap = entry.slice(entry.indexOf("private tap("), entry.indexOf("private showUpdate("));
+    const tap = entry.slice(
+      entry.indexOf("private tap("),
+      entry.indexOf("private showUpdate("),
+    );
     expect(tap).toContain("sfx.unlock();");
     expect(tap.indexOf("sfx.unlock();")).toBeGreaterThan(0);
-    expect(tap.indexOf("sfx.unlock();")).toBeLessThan(tap.indexOf("d.openRig("));
+    expect(tap.indexOf("sfx.unlock();")).toBeLessThan(
+      tap.indexOf("d.openRig("),
+    );
   });
 });
 
@@ -201,9 +248,22 @@ describe("the game's sound under play-and-record", () => {
   it("is cut by the guard's full GUARD_CUT_DB wherever the duel turns it on: an iPhone plays it from the loudspeaker, raw mode or not", () => {
     // WebKit sets DefaultToSpeaker on every play-and-record session (AudioSessionIOS.mm, Safari 17 on; later versions
     // leave it off only for a page that picked the receiver through setSinkId), so no phone gets an earpiece's cut of 0
-    const calls = Object.entries(sources).flatMap(([file, src]) => [...src.matchAll(/\bsfx\.setLinkGuard\(([^)]*)\)/g)].map((m) => ({ file, args: m[1]! })));
-    expect(calls.map((c) => c.file)).toEqual(expect.arrayContaining(["../src/menu/duel-entry.ts", "../src/versus/lobby.ts"]));
-    for (const c of calls) expect(c.args, `${c.file}: sfx.setLinkGuard(${c.args})`).not.toMatch(/,/);
-    expect(Object.values(sources).some((s) => /\.setSinkId\(/.test(s))).toBe(false);
+    const calls = Object.entries(sources).flatMap(([file, src]) =>
+      [...src.matchAll(/\bsfx\.setLinkGuard\(([^)]*)\)/g)].map((m) => ({
+        file,
+        args: m[1]!,
+      })),
+    );
+    expect(calls.map((c) => c.file)).toEqual(
+      expect.arrayContaining([
+        "../src/menu/duel-entry.ts",
+        "../src/versus/lobby.ts",
+      ]),
+    );
+    for (const c of calls)
+      expect(c.args, `${c.file}: sfx.setLinkGuard(${c.args})`).not.toMatch(/,/);
+    expect(Object.values(sources).some((s) => /\.setSinkId\(/.test(s))).toBe(
+      false,
+    );
   });
 });

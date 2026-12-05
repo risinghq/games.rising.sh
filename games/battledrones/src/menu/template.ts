@@ -36,7 +36,7 @@ export function menuHtml(random: RandomPanel): string {
             <span class="mb">${m.size}×${m.size} · ${m.players === 4 ? "4 players" : m.biome}</span>
             <span class="mbest" hidden></span>
             <span class="mstars" hidden></span>
-          </button>`
+          </button>`,
         ).join("")}
         ${random.cardHtml()}
       </div>

@@ -9,7 +9,8 @@
  * up to K − 1 packets to the time the newest turn waits for the air. This is
  * the cap; the slack gate decides how many it can afford.
  */
-export const segmentsFor = (delay: number): number => Math.max(1, Math.min(4, delay - 2));
+export const segmentsFor = (delay: number): number =>
+  Math.max(1, Math.min(4, delay - 2));
 /** The slack gate looks at the lowest slack the peer reported in this many of its newest frames. */
 export const SLACK_FRAMES = 16;
 /** Ticks of slack the gate keeps in hand beyond the rotation it allows. */
@@ -58,9 +59,15 @@ export class Pacing {
    * rotation. `rotating`: this phone has more than one segment open;
    * `peerStalled`: the peer stalled while this phone was playing.
    */
-  watchRotation(rotating: boolean, peerStalled: boolean, at: number, delay: number): void {
+  watchRotation(
+    rotating: boolean,
+    peerStalled: boolean,
+    at: number,
+    delay: number,
+  ): void {
     if (rotating) this.rotatedAt = at;
-    if (peerStalled && at - this.rotatedAt <= 2 * delay * 100) this.rotationOff = true;
+    if (peerStalled && at - this.rotatedAt <= 2 * delay * 100)
+      this.rotationOff = true;
   }
 
   /** Start the slack gate's window over: the peer's slack heard so far no longer says what it will have. */
@@ -74,7 +81,8 @@ export class Pacing {
    * mode's packets says nothing of what it will have now.
    */
   setPacketMs(ms: number): void {
-    if (!(ms > 0) || !Number.isFinite(ms)) throw new RangeError(`packet period ${ms} ms`);
+    if (!(ms > 0) || !Number.isFinite(ms))
+      throw new RangeError(`packet period ${ms} ms`);
     if (ms === this.packetMs) return;
     this.packetMs = ms;
     this.restart();
@@ -117,9 +125,13 @@ export class Pacing {
    */
   affordable(segmentsMax: number): number {
     const P = this.period();
-    if (this.rotationOff || this.slacks.length < SLACK_FRAMES || P === null) return 1;
+    if (this.rotationOff || this.slacks.length < SLACK_FRAMES || P === null)
+      return 1;
     const slack = Math.min(...this.slacks);
-    return Math.max(1, Math.min(segmentsMax, 1 + Math.floor(((slack - SLACK_SPARE) * 100) / P)));
+    return Math.max(
+      1,
+      Math.min(segmentsMax, 1 + Math.floor(((slack - SLACK_SPARE) * 100) / P)),
+    );
   }
 
   /** A frame list went out of frames() at `at`, saying `slack`. */

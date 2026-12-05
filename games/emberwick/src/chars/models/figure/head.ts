@@ -1,9 +1,9 @@
-import { PI, shade } from '../../../core/shared.js';
-import { ball, box, cyl } from '../../../core/geometry/primitives.js';
-import { ActorLookFull } from '../../types.js';
-import { cone } from '../parts.js';
-import { HumanoidProportions } from '../proportions.js';
-import { EYE_COLOR, MOUTH_COLOR } from './torso.js';
+import { PI, shade } from "../../../core/shared.js";
+import { ball, box, cyl } from "../../../core/geometry/primitives.js";
+import { ActorLookFull } from "../../types.js";
+import { cone } from "../parts.js";
+import { HumanoidProportions } from "../proportions.js";
+import { EYE_COLOR, MOUTH_COLOR } from "./torso.js";
 
 const NECK = { topRadius: 0.05, baseRadius: 0.06, height: 0.07, segments: 6 };
 const SKULL = { stretchY: 1.08, widthSegments: 12, heightSegments: 9 };
@@ -54,7 +54,10 @@ function drawNeckAndSkull(look: ActorLookFull, p: HumanoidProportions): void {
 }
 
 // Eyes, brows and ears come in mirrored pairs.
-function drawEyesBrowsAndEars(look: ActorLookFull, p: HumanoidProportions): void {
+function drawEyesBrowsAndEars(
+  look: ActorLookFull,
+  p: HumanoidProportions,
+): void {
   const { headR, headY } = p;
   for (const side of [-1, 1]) {
     ball(

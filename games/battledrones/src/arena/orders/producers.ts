@@ -9,8 +9,11 @@ export function ownProducer(w: World, side: Faction, v: unknown): Producer {
   const b = id === null ? undefined : w.buildings.get(id);
   if (b?.faction === side) return { id: b.id, queue: b.queue, goliath: null };
   const g = id === null ? undefined : w.units.get(id);
-  if (g?.faction === side && g.goliath) return { id: g.id, queue: g.goliath.queue, goliath: g };
-  return refuse(`${JSON.stringify(v)} is not one of your buildings or Goliaths`);
+  if (g?.faction === side && g.goliath)
+    return { id: g.id, queue: g.goliath.queue, goliath: g };
+  return refuse(
+    `${JSON.stringify(v)} is not one of your buildings or Goliaths`,
+  );
 }
 
 export function producerLabel(w: World, id: number): string {

@@ -115,7 +115,7 @@ export class ModeRule {
     initial: ModemMode,
     private readonly enabled: boolean,
     /** The pairing's median round trip (ms), 0 before one. */
-    private readonly rttMs: () => number
+    private readonly rttMs: () => number,
   ) {
     this.tx = initial;
   }
@@ -135,7 +135,8 @@ export class ModeRule {
   /** A frame of the friend's (a game frame, or its own lobby frame once this phone began), and its receive quality of this phone (null: none). */
   heardRxq(at: number, q: number | null): void {
     // (after a gap the runs start over: what the friend said before it says nothing of now)
-    if (at - this.lastHeardAt > PEER_GAP_MS) this.lowSince = this.highSince = null;
+    if (at - this.lastHeardAt > PEER_GAP_MS)
+      this.lowSince = this.highSince = null;
     this.lastHeardAt = at;
     if (q === null) return;
     if (q <= ROBUST_RXQ) {
@@ -154,25 +155,37 @@ export class ModeRule {
     // (nothing outstanding counts as progress: paused, or stalled with everything sealed acknowledged; and so does a
     // paused friend, whose acknowledgements say nothing of this phone's signal: a hidden page may get no frames and no
     // timers, its lockstep fed nothing, while its link repeats the paused frame it handed over on the way out)
-    if (s.peerAck !== this.peerAckSeen || s.peerAck >= s.newestSealed || s.peerPaused) {
+    if (
+      s.peerAck !== this.peerAckSeen ||
+      s.peerAck >= s.newestSealed ||
+      s.peerPaused
+    ) {
       this.peerAckSeen = s.peerAck;
       this.peerAckAt = now;
     }
-    if (this.tx === "fast" && now - this.fastSince >= FAST_SETTLED_MS) this.fastWait = FAST_AFTER_MS;
-    if (now - this.switchedAt < SWITCH_HOLD_MS || now - this.lastHeardAt > PEER_GAP_MS) return;
+    if (this.tx === "fast" && now - this.fastSince >= FAST_SETTLED_MS)
+      this.fastWait = FAST_AFTER_MS;
+    if (
+      now - this.switchedAt < SWITCH_HOLD_MS ||
+      now - this.lastHeardAt > PEER_GAP_MS
+    )
+      return;
     if (this.tx === "fast") {
-      if (this.lowSince !== null && now - this.lowSince >= ROBUST_AFTER_MS) this.switchTo("robust", "rxq");
+      if (this.lowSince !== null && now - this.lowSince >= ROBUST_AFTER_MS)
+        this.switchTo("robust", "rxq");
       // (counted from when the friend's game frames last started arriving: right after an outage they still carry old
       // acks, for the latency and a packet; and a turn sealed after a spell with nothing outstanding is acknowledged a
       // round trip and up to two packets later, which at the longest round trips pairing allows is more than 1.5 s)
       else if (
         now - this.lastGameAt <= PEER_GAP_MS &&
-        now - Math.max(this.peerAckAt, this.gameSince) >= Math.max(ACK_STALL_MS, this.rttMs() + ACK_RTT_SPARE_MS)
+        now - Math.max(this.peerAckAt, this.gameSince) >=
+          Math.max(ACK_STALL_MS, this.rttMs() + ACK_RTT_SPARE_MS)
       ) {
         this.switchTo("robust", "acks");
         this.fastWait = Math.min(FAST_AFTER_MAX_MS, this.fastWait * 2);
       }
-    } else if (this.highSince !== null && now - this.highSince >= this.fastWait) this.switchTo("fast", "rxq");
+    } else if (this.highSince !== null && now - this.highSince >= this.fastWait)
+      this.switchTo("fast", "rxq");
   }
 
   private switchTo(mode: ModemMode, why: ModeReason): void {

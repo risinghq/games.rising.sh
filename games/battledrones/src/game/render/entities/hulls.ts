@@ -9,7 +9,10 @@ export function hullHalf(kind: UnitKind): [number, number] {
   if (!h) {
     const b = unitDef(kind, "blue").hull.boundingBox!;
     const s = unitScale(kind);
-    h = [Math.max(-b.min.z, b.max.z) * s + 0.06, Math.max(-b.min.x, b.max.x) * s + 0.07];
+    h = [
+      Math.max(-b.min.z, b.max.z) * s + 0.06,
+      Math.max(-b.min.x, b.max.x) * s + 0.07,
+    ];
     hulls.set(kind, h);
   }
   return h;

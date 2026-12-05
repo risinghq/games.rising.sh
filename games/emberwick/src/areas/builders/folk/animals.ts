@@ -1,11 +1,11 @@
 // ---- folk: animals --------------------------------------------------------------------------------------------------------------
-import { R, TAU, rnd } from '../../../core/shared.js';
-import { terrainH } from '../../../core/terrain/height_cache.js';
-import { ActorAnimal } from '../../../chars/types.js';
-import { makeAnimal } from '../../../chars/animals.js';
-import { EditorHandle, EditorProps, EditorResolved } from '../../types.js';
-import { AP } from '../../catalogue/prop_specs.js';
-import { akind } from '../../catalogue/kind.js';
+import { R, TAU, rnd } from "../../../core/shared.js";
+import { terrainH } from "../../../core/terrain/height_cache.js";
+import { ActorAnimal } from "../../../chars/types.js";
+import { makeAnimal } from "../../../chars/animals.js";
+import { EditorHandle, EditorProps, EditorResolved } from "../../types.js";
+import { AP } from "../../catalogue/prop_specs.js";
+import { akind } from "../../catalogue/kind.js";
 
 const ANIMAL_WANDER_PHASE_MAX = 5,
   AREA_DUCK_ORBIT_RADIUS = [0.35, 1],
@@ -96,7 +96,15 @@ herdKind(
   [5, 1, 16],
   [3, 1, 12],
 );
-herdKind("sheep", "sheep", "sheep", "A small flock.", 2, [4, 1, 16], [6, 2, 20]);
+herdKind(
+  "sheep",
+  "sheep",
+  "sheep",
+  "A small flock.",
+  2,
+  [4, 1, 16],
+  [6, 2, 20],
+);
 
 akind("ducks", {
   cat: "Folk & beasts",
@@ -109,7 +117,12 @@ akind("ducks", {
   build(h: EditorHandle, o: EditorResolved) {
     const r = o.P.radius!;
     areaAnimals("duck", h, o, o.P.count!, r, (a: ActorAnimal) => {
-      a.orbit = orbitAround(o, r, AREA_DUCK_ORBIT_RADIUS, AREA_DUCK_ORBIT_SPEED);
+      a.orbit = orbitAround(
+        o,
+        r,
+        AREA_DUCK_ORBIT_RADIUS,
+        AREA_DUCK_ORBIT_SPEED,
+      );
     });
   },
 });

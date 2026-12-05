@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sfx } from "../src/core/audio";
-import { MatchEnding, type AbortReason, type EndingDeps } from "../src/game/ending";
+import {
+  MatchEnding,
+  type AbortReason,
+  type EndingDeps,
+} from "../src/game/ending";
 import { music } from "../src/game/music";
 import type { EndOpts } from "../src/ui/hud";
 
@@ -22,7 +26,11 @@ function scene(): { s: MatchEnding; shown: Shown[] } {
     powerUi: () => undefined,
     input: () => ({ reset: () => undefined }),
     ctrl: { clearSelection: () => undefined, placing: null, locked: false },
-    hud: () => ({ showEnd: (winner: unknown, opts?: EndOpts) => shown.push({ winner, opts }), notify: () => undefined })
+    hud: () => ({
+      showEnd: (winner: unknown, opts?: EndOpts) =>
+        shown.push({ winner, opts }),
+      notify: () => undefined,
+    }),
   };
   return { s: new MatchEnding(deps as unknown as EndingDeps), shown };
 }

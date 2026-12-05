@@ -36,19 +36,30 @@ export function curve(ctrl: Pt[], amp: number, seed: number): Pt[] {
       const t2 = t * t;
       const t3 = t2 * t;
       const f = (a: number, b: number, c: number, d: number) =>
-        0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        0.5 *
+        (2 * b +
+          (-a + c) * t +
+          (2 * a - 5 * b + 4 * c - d) * t2 +
+          (-a + 3 * b - 3 * c + d) * t3);
       pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
     }
   }
   pts.push(P(ctrl.length - 1));
   let total = 0;
-  const along = pts.map((p, i) => (total += i ? hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]) : 0));
+  const along = pts.map(
+    (p, i) =>
+      (total += i ? hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]) : 0),
+  );
   return pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)]!;
     const b = pts[Math.min(pts.length - 1, i + 1)]!;
     const l = hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const env = Math.min(1, along[i]! / 10, (total - along[i]!) / 10);
-    const off = ((valueNoise(along[i]! / 13, 0.5, seed) - 0.5) * 2 + (valueNoise(along[i]! / 5, 9.5, seed) - 0.5) * 0.5) * amp * env;
+    const off =
+      ((valueNoise(along[i]! / 13, 0.5, seed) - 0.5) * 2 +
+        (valueNoise(along[i]! / 5, 9.5, seed) - 0.5) * 0.5) *
+      amp *
+      env;
     return [p[0] - ((b[1] - a[1]) / l) * off, p[1] + ((b[0] - a[0]) / l) * off];
   });
 }
@@ -62,4 +73,5 @@ export function tangent(pts: Pt[], i: number): Pt {
 }
 
 /** 0 inside [lo, hi], falling off linearly (per 4 units) outside: a soft target range for scoring. */
-export const outsideBand = (v: number, lo: number, hi: number): number => (v < lo ? (v - lo) / 4 : v > hi ? (hi - v) / 4 : 0);
+export const outsideBand = (v: number, lo: number, hi: number): number =>
+  v < lo ? (v - lo) / 4 : v > hi ? (hi - v) / 4 : 0;

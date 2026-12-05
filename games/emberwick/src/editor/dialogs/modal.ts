@@ -1,7 +1,6 @@
 // ---- editor dialogs: the modal sheet -------------------------------------------------------------------
-import { $ } from '../../ui/shared.js';
-import { EDIT } from '../types_state.js';
-
+import { $ } from "../../ui/shared.js";
+import { EDIT } from "../types_state.js";
 
 // Opens the editor's modal with a title and an HTML body; returns the body element.
 export function edModal(title: string, html: string, wide?: boolean) {

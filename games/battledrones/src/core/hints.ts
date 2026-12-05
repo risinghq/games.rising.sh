@@ -30,7 +30,15 @@ export const HINTS = {
   /** How long a hint stays in the ticker, ms. */
   showMs: 7000,
   /** Priorities (lower first): what the player is doing right now beats the curriculum. */
-  priority: { placement: 0, squads: 1, transport: 1, goliath: 1, tutorial: 2, calldowns: 3, salvage: 4 }
+  priority: {
+    placement: 0,
+    squads: 1,
+    transport: 1,
+    goliath: 1,
+    tutorial: 2,
+    calldowns: 3,
+    salvage: 4,
+  },
 } as const;
 
 export interface HintOffer {
@@ -89,13 +97,22 @@ export class HintQueue {
    */
   update(dtS: number, quiet: boolean): HintOffer | null {
     this.clock += Math.max(0, dtS);
-    this.waiting = this.waiting.filter((w) => this.clock - w.at <= (w.ttlS ?? HINTS.ttlS) && (w.valid?.() ?? true));
-    if (quiet || this.waiting.length === 0 || this.clock - this.lastShown < HINTS.gapS) return null;
+    this.waiting = this.waiting.filter(
+      (w) =>
+        this.clock - w.at <= (w.ttlS ?? HINTS.ttlS) && (w.valid?.() ?? true),
+    );
+    if (
+      quiet ||
+      this.waiting.length === 0 ||
+      this.clock - this.lastShown < HINTS.gapS
+    )
+      return null;
     let best = 0;
     for (let i = 1; i < this.waiting.length; i++) {
       const a = this.waiting[i]!;
       const b = this.waiting[best]!;
-      if (a.priority < b.priority || (a.priority === b.priority && a.at < b.at)) best = i;
+      if (a.priority < b.priority || (a.priority === b.priority && a.at < b.at))
+        best = i;
     }
     const h = this.waiting.splice(best, 1)[0]!;
     this.lastShown = this.clock;

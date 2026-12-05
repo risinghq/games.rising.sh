@@ -1,19 +1,44 @@
 /** The menu's 🎲 Random card and the panel under it: biome, seed, reroll, link, view mode and recent picks. */
 import { isKnownMapId, mapById } from "../sim/maps";
-import { BIOMES, RANDOM_MAP_SIZE, isRandomMapId, parseRandomMapId, randomMapId, rollRandomMapId, seedCode } from "../sim/mapgen";
+import {
+  BIOMES,
+  RANDOM_MAP_SIZE,
+  isRandomMapId,
+  parseRandomMapId,
+  randomMapId,
+  rollRandomMapId,
+  seedCode,
+} from "../sim/mapgen";
 import type { Biome } from "../sim/types";
 import { sfx } from "../core/audio";
 import { mapThumbUrl } from "../game/assets";
 import { gameMode, saveSettings } from "../core/mode";
 import { openMapPreview } from "../ui/map-preview";
-import { RECENT_MAX, idFromSeedText, loadRandomPrefs, mapLink, saveRandomPrefs } from "./random-prefs";
+import {
+  RECENT_MAX,
+  idFromSeedText,
+  loadRandomPrefs,
+  mapLink,
+  saveRandomPrefs,
+} from "./random-prefs";
 
-const BIOME_ICON: Record<Biome, string> = { temperate: "🌳", desert: "🏜️", arctic: "❄️", volcanic: "🌋", tropical: "🌴" };
+const BIOME_ICON: Record<Biome, string> = {
+  temperate: "🌳",
+  desert: "🏜️",
+  arctic: "❄️",
+  volcanic: "🌋",
+  tropical: "🌴",
+};
 /** A transparent pixel: the Uncharted card keeps its image box (the fog sits on it) with nothing of the map in it. */
-const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const BLANK_IMG =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"]/g,
+    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!,
+  );
 
 /** What the panel needs from the menu around it. */
 export interface RandomPanelHost {
@@ -31,13 +56,14 @@ export class RandomPanel {
 
   constructor(
     private readonly menu: HTMLElement,
-    private readonly host: RandomPanelHost
+    private readonly host: RandomPanelHost,
   ) {
     /** The map behind the 🎲 card: the pick if it's generated, else the last one seen, else a fresh roll. */
     this.id =
       isRandomMapId(gameMode.mapId) && isKnownMapId(gameMode.mapId)
         ? gameMode.mapId
-        : this.prefs.recent[0]?.id ?? rollRandomMapId(this.prefs.biome ?? undefined);
+        : (this.prefs.recent[0]?.id ??
+          rollRandomMapId(this.prefs.biome ?? undefined));
     if (this.id === gameMode.mapId) this.remember(this.id);
   }
 
@@ -82,7 +108,10 @@ export class RandomPanel {
 
   /** Remember a generated map in the recent chips. */
   remember(id: string): void {
-    this.prefs.recent = [{ id, name: mapById(id).name }, ...this.prefs.recent.filter((r) => r.id !== id)].slice(0, RECENT_MAX);
+    this.prefs.recent = [
+      { id, name: mapById(id).name },
+      ...this.prefs.recent.filter((r) => r.id !== id),
+    ].slice(0, RECENT_MAX);
     saveRandomPrefs(this.prefs);
   }
 
@@ -118,8 +147,11 @@ export class RandomPanel {
       card.classList.toggle("uncharted", blind);
       card.querySelector("img")!.src = blind ? BLANK_IMG : mapThumbUrl(this.id);
       card.querySelector(".mn")!.textContent = blind ? "Uncharted" : def.name;
-      card.querySelector(".mb")!.textContent = `${RANDOM_MAP_SIZE}×${RANDOM_MAP_SIZE} · ${def.biome} · #${code}`;
-      card.title = blind ? `Uncharted (${def.biome}, seed ${code})` : `${def.name} (${def.biome}, seed ${code}) · tap again to view the whole map`;
+      card.querySelector(".mb")!.textContent =
+        `${RANDOM_MAP_SIZE}×${RANDOM_MAP_SIZE} · ${def.biome} · #${code}`;
+      card.title = blind
+        ? `Uncharted (${def.biome}, seed ${code})`
+        : `${def.name} (${def.biome}, seed ${code}) · tap again to view the whole map`;
     }
     menu.querySelectorAll<HTMLElement>("#rndview button").forEach((el) => {
       const on = (el.dataset.u === "1") === blind;
@@ -127,17 +159,25 @@ export class RandomPanel {
       el.setAttribute("aria-checked", String(on));
     });
     menu.querySelector<HTMLElement>("#rndfull")!.hidden = blind;
-    menu.querySelector("#rndhint")!.textContent = blind ? "Go in blind: scout to reveal the map." : "Study the whole map first.";
+    menu.querySelector("#rndhint")!.textContent = blind
+      ? "Go in blind: scout to reveal the map."
+      : "Study the whole map first.";
     const box = menu.querySelector<HTMLInputElement>("#rndseed")!;
     if (document.activeElement !== box) box.value = code;
-    menu.querySelectorAll<HTMLElement>("#rndbiome button").forEach((el) => el.classList.toggle("on", (el.dataset.b || null) === this.prefs.biome));
+    menu
+      .querySelectorAll<HTMLElement>("#rndbiome button")
+      .forEach((el) =>
+        el.classList.toggle("on", (el.dataset.b || null) === this.prefs.biome),
+      );
     menu.querySelector("#rndrecent")!.innerHTML = this.prefs.recent
       .map((r) => {
         const p = parseRandomMapId(r.id)!;
         const on = r.id === this.id ? " on" : "";
         // (uncharted: code and biome only, no names)
         const name = blind ? "" : `${esc(r.name)} `;
-        const title = blind ? `Uncharted · ${p.biome}` : `${esc(r.name)} · ${p.biome}`;
+        const title = blind
+          ? `Uncharted · ${p.biome}`
+          : `${esc(r.name)} · ${p.biome}`;
         return `<button class="rndchip${on}" data-id="${r.id}" title="${title}">${BIOME_ICON[p.biome]} ${name}<b>#${seedCode(p.seed)}</b></button>`;
       })
       .join("");
@@ -146,20 +186,45 @@ export class RandomPanel {
   /** Wire the panel's controls. */
   bind(): void {
     const menu = this.menu;
-    menu.querySelectorAll<HTMLElement>("#rndbiome button").forEach((el) => el.addEventListener("click", () => this.chooseBiome((el.dataset.b || null) as Biome | null)));
+    menu
+      .querySelectorAll<HTMLElement>("#rndbiome button")
+      .forEach((el) =>
+        el.addEventListener("click", () =>
+          this.chooseBiome((el.dataset.b || null) as Biome | null),
+        ),
+      );
     const seedBox = menu.querySelector<HTMLInputElement>("#rndseed")!;
     seedBox.addEventListener("change", () => {
-      const biome = this.prefs.biome ?? parseRandomMapId(this.id)?.biome ?? "temperate";
+      const biome =
+        this.prefs.biome ?? parseRandomMapId(this.id)?.biome ?? "temperate";
       if (seedBox.value.trim()) this.pick(idFromSeedText(seedBox.value, biome));
       else this.sync(); // (emptied: show the code back)
     });
-    seedBox.addEventListener("keydown", (e) => e.key === "Enter" && seedBox.blur());
-    menu.querySelector("#rndroll")!.addEventListener("click", () => this.reroll());
-    menu.querySelector<HTMLButtonElement>("#rndcopy")!.addEventListener("click", (e) => this.copyLink(e.currentTarget as HTMLButtonElement));
-    menu.querySelectorAll<HTMLElement>("#rndview button").forEach((el) => el.addEventListener("click", () => this.chooseView(el.dataset.u === "1")));
-    menu.querySelector("#rndfull")!.addEventListener("click", () => this.preview());
+    seedBox.addEventListener(
+      "keydown",
+      (e) => e.key === "Enter" && seedBox.blur(),
+    );
+    menu
+      .querySelector("#rndroll")!
+      .addEventListener("click", () => this.reroll());
+    menu
+      .querySelector<HTMLButtonElement>("#rndcopy")!
+      .addEventListener("click", (e) =>
+        this.copyLink(e.currentTarget as HTMLButtonElement),
+      );
+    menu
+      .querySelectorAll<HTMLElement>("#rndview button")
+      .forEach((el) =>
+        el.addEventListener("click", () =>
+          this.chooseView(el.dataset.u === "1"),
+        ),
+      );
+    menu
+      .querySelector("#rndfull")!
+      .addEventListener("click", () => this.preview());
     menu.querySelector("#rndrecent")!.addEventListener("click", (e) => {
-      const id = (e.target as HTMLElement).closest<HTMLElement>("[data-id]")?.dataset.id;
+      const id = (e.target as HTMLElement).closest<HTMLElement>("[data-id]")
+        ?.dataset.id;
       if (id && isKnownMapId(id)) this.pick(id);
     });
   }
@@ -202,7 +267,10 @@ export class RandomPanel {
       .then(() => {
         button.textContent = "✓ Copied!";
         clearTimeout(this.copiedTimer);
-        this.copiedTimer = window.setTimeout(() => (button.textContent = "🔗 Copy link"), 1600);
+        this.copiedTimer = window.setTimeout(
+          () => (button.textContent = "🔗 Copy link"),
+          1600,
+        );
       })
       .catch(() => {
         /* no clipboard (insecure context, denied): fail quietly */
@@ -215,7 +283,8 @@ export class RandomPanel {
     sfx.play("click", 0.5);
     openMapPreview(mapById(this.id), {
       host: this.menu,
-      playLabel: gameMode.mode === "survival" ? "▶ Start Last Stand" : "▶ Play this map",
+      playLabel:
+        gameMode.mode === "survival" ? "▶ Start Last Stand" : "▶ Play this map",
       onPlay: () => {
         gameMode.mapId = this.id;
         saveSettings(); // (a Rematch reloads the saved pick)
@@ -224,7 +293,7 @@ export class RandomPanel {
       onReroll: () => {
         this.reroll();
         return mapById(this.id);
-      }
+      },
     });
   }
 }

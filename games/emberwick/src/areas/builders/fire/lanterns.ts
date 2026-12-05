@@ -1,14 +1,14 @@
 // ---- fire & light: strings of paper lanterns ------------------------------------------------------
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { cyl, sph } from '../../../core/geometry/primitives.js';
-import { addCircW } from '../../../core/physics.js';
-import { terrainH } from '../../../core/terrain/height_cache.js';
-import { addEmitter } from '../../../core/emitters.js';
-import { MET, WOOD } from '../../../props/context.js';
-import { festivalLine } from '../../../props/festival.js';
-import { EditorHandle, EditorResolved } from '../../types.js';
-import { AP } from '../../catalogue/prop_specs.js';
-import { akind } from '../../catalogue/kind.js';
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { cyl, sph } from "../../../core/geometry/primitives.js";
+import { addCircW } from "../../../core/physics.js";
+import { terrainH } from "../../../core/terrain/height_cache.js";
+import { addEmitter } from "../../../core/emitters.js";
+import { MET, WOOD } from "../../../props/context.js";
+import { festivalLine } from "../../../props/festival.js";
+import { EditorHandle, EditorResolved } from "../../types.js";
+import { AP } from "../../catalogue/prop_specs.js";
+import { akind } from "../../catalogue/kind.js";
 
 const LANTERN_COLS: Record<string, number[]> = {
   festival: [0xff6a3a, 0xffc04a, 0x8adf6a, 0x6ab8ff, 0xd88aff],
@@ -35,7 +35,11 @@ function lanternPost(x: number, z: number) {
 }
 
 // Hangs a string of lanterns between two posts, with one real light at the middle of the string.
-function lanternString([x0, z0]: number[], [x1, z1]: number[], palette: number[]) {
+function lanternString(
+  [x0, z0]: number[],
+  [x1, z1]: number[],
+  palette: number[],
+) {
   const span = Math.hypot(x1 - x0, z1 - z0);
   if (span < LANTERN_MIN_SPAN) return;
   const lanterns = festivalLine(
@@ -72,11 +76,14 @@ akind("lanterns", {
   multi: true,
   r: 0.4,
   rot: false,
-  props: { colors: AP.en("festival", Object.keys(LANTERN_COLS), { label: "colours" }) },
+  props: {
+    colors: AP.en("festival", Object.keys(LANTERN_COLS), { label: "colours" }),
+  },
   build(h: EditorHandle, o: EditorResolved) {
     const pts = o.pts!,
       palette = LANTERN_COLS[o.P.colors!];
     for (const [x, z] of pts) lanternPost(x, z);
-    for (let i = 0; i < pts.length - 1; i++) lanternString(pts[i], pts[i + 1], palette);
+    for (let i = 0; i < pts.length - 1; i++)
+      lanternString(pts[i], pts[i + 1], palette);
   },
 });

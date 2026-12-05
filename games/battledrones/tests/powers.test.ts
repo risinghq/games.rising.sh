@@ -5,10 +5,21 @@ import { BUILDINGS, POWERS, TICK_RATE, UNITS } from "../src/sim/balance";
 import { tickFog } from "../src/sim/fog";
 import { createMapWorld } from "../src/sim/maps";
 import { pickAiOpener } from "../src/sim/openers";
-import { calldownBlocker, powerStatus, telegraphTicks } from "../src/sim/powers";
+import {
+  calldownBlocker,
+  powerStatus,
+  telegraphTicks,
+} from "../src/sim/powers";
 import { isStunned } from "../src/sim/stun";
 import { step } from "../src/sim/sim";
-import { Terrain, type Command, type Faction, type FxEvent, type PowerKind, type World } from "../src/sim/types";
+import {
+  Terrain,
+  type Command,
+  type Faction,
+  type FxEvent,
+  type PowerKind,
+  type World,
+} from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { perSide } from "../src/sim/sides";
@@ -28,7 +39,12 @@ function reveal(w: World, f: Faction): void {
   w.fog[f].vis.fill(2);
 }
 
-const call = (faction: Faction, power: PowerKind, x: number, y: number): Command => ({ type: "calldown", faction, power, x, y });
+const call = (
+  faction: Faction,
+  power: PowerKind,
+  x: number,
+  y: number,
+): Command => ({ type: "calldown", faction, power, x, y });
 
 /** Step n ticks (the first with `cmds`), collecting every fx event. */
 function run(w: World, n: number, cmds: Command[] = []): FxEvent[] {
@@ -42,7 +58,13 @@ function run(w: World, n: number, cmds: Command[] = []): FxEvent[] {
 }
 
 /** Freeze a unit as a target dummy: no shooting back, no wandering. */
-const dummy = (w: World, kind: Parameters<typeof spawnUnit>[1], f: Faction, x: number, y: number) => {
+const dummy = (
+  w: World,
+  kind: Parameters<typeof spawnUnit>[1],
+  f: Faction,
+  x: number,
+  y: number,
+) => {
   const u = spawnUnit(w, kind, f, x, y);
   u.cooldown = 1e9;
   return u;
@@ -60,8 +82,14 @@ describe("command meter", () => {
     const before = { ...w.powers.meter };
     run(w, 1);
     const tick = POWERS.passive / TICK_RATE;
-    expect(w.powers.meter.red - before.red).toBeCloseTo(UNITS.mastodon.cost * POWERS.perScrapLost + tick, 5);
-    expect(w.powers.meter.blue - before.blue).toBeCloseTo(UNITS.mastodon.cost * POWERS.perScrapKilled + tick, 5);
+    expect(w.powers.meter.red - before.red).toBeCloseTo(
+      UNITS.mastodon.cost * POWERS.perScrapLost + tick,
+      5,
+    );
+    expect(w.powers.meter.blue - before.blue).toBeCloseTo(
+      UNITS.mastodon.cost * POWERS.perScrapKilled + tick,
+      5,
+    );
     expect(POWERS.perScrapLost).toBeGreaterThan(POWERS.perScrapKilled * 2); // comeback-weighted
     w.powers.meter.blue = 99.99;
     run(w, 20);
@@ -90,9 +118,18 @@ describe("calldown validation", () => {
     const fx = run(w, 1, [call("blue", "barrage", 6, 6)]);
     expect(w.powers.active).toHaveLength(1);
     expect(w.powers.meter.blue).toBeCloseTo(100 - POWERS.barrage.cost, 0);
-    expect(fx.some((e) => e.type === "calldown" && e.power === "barrage" && e.faction === "blue")).toBe(true);
+    expect(
+      fx.some(
+        (e) =>
+          e.type === "calldown" &&
+          e.power === "barrage" &&
+          e.faction === "blue",
+      ),
+    ).toBe(true);
     expect(calldownBlocker(w, "blue", "barrage", 6, 6)).toMatch(/recharging/);
-    expect(powerStatus(w, "blue", "barrage").cooldown).toBeGreaterThan(POWERS.barrage.cooldown * TICK_RATE - 3);
+    expect(powerStatus(w, "blue", "barrage").cooldown).toBeGreaterThan(
+      POWERS.barrage.cooldown * TICK_RATE - 3,
+    );
     // the other powers have their own cooldowns
     expect(calldownBlocker(w, "blue", "emp", 6, 6)).toBeNull();
   });
@@ -104,7 +141,9 @@ describe("calldown validation", () => {
     w.fog.blue.vis[20 * w.width + 20] = 1;
     expect(calldownBlocker(w, "blue", "droppod", 20.5, 20.5)).toMatch(/eyes/);
     setTerrain(w, 6, 7, Terrain.Water);
-    expect(calldownBlocker(w, "blue", "droppod", 6.5, 7.5)).toMatch(/open ground/);
+    expect(calldownBlocker(w, "blue", "droppod", 6.5, 7.5)).toMatch(
+      /open ground/,
+    );
     expect(calldownBlocker(w, "blue", "droppod", 7.5, 7.5)).toBeNull();
   });
 
@@ -114,7 +153,13 @@ describe("calldown validation", () => {
     const fx = run(w, 1, [call("red", "emp", 4, 8)]);
     // blue can't see red's side at all, yet gets the warning
     const ev = fx.find((e) => e.type === "calldown");
-    expect(ev).toMatchObject({ faction: "red", power: "emp", x: 4, y: 8, radius: POWERS.emp.radius });
+    expect(ev).toMatchObject({
+      faction: "red",
+      power: "emp",
+      x: 4,
+      y: 8,
+      radius: POWERS.emp.radius,
+    });
     expect(w.powers.active[0]).toMatchObject({ faction: "red", power: "emp" });
   });
 });
@@ -126,11 +171,21 @@ describe("barrage", () => {
     const foe = dummy(w, "stinger", "red", 20, 20);
     const friend = dummy(w, "stinger", "blue", 20.4, 20);
     const fx = run(w, 1, [call("blue", "barrage", 20, 20)]);
-    const landTick = (fx.find((e) => e.type === "calldown") as Extract<FxEvent, { type: "calldown" }>).landTick;
+    const landTick = (
+      fx.find((e) => e.type === "calldown") as Extract<
+        FxEvent,
+        { type: "calldown" }
+      >
+    ).landTick;
     expect(landTick - (w.tick - 1)).toBe(telegraphTicks("barrage"));
     const shells = w.powers.active[0]!.shells;
-    expect(shells.map((s) => s.tick)).toEqual([0, 1, 2].map((i) => landTick + i * POWERS.barrage.shellGap * TICK_RATE));
-    for (const s of shells) expect(Math.hypot(s.x - 20, s.y - 20)).toBeLessThanOrEqual(POWERS.barrage.scatter + 1e-9);
+    expect(shells.map((s) => s.tick)).toEqual(
+      [0, 1, 2].map((i) => landTick + i * POWERS.barrage.shellGap * TICK_RATE),
+    );
+    for (const s of shells)
+      expect(Math.hypot(s.x - 20, s.y - 20)).toBeLessThanOrEqual(
+        POWERS.barrage.scatter + 1e-9,
+      );
     // nothing lands during the telegraph
     run(w, landTick - w.tick);
     expect(foe.hp).toBe(UNITS.stinger.hp);
@@ -156,9 +211,13 @@ describe("barrage", () => {
     reveal(w, "blue");
     const foe = dummy(w, "mortar", "red", 20, 20);
     const fx = run(w, 40, [call("blue", "barrage", 20, 20)]);
-    const death = fx.find((e) => e.type === "death" && e.id === foe.id) as Extract<FxEvent, { type: "death" }>;
+    const death = fx.find(
+      (e) => e.type === "death" && e.id === foe.id,
+    ) as Extract<FxEvent, { type: "death" }>;
     expect(death).toBeDefined();
-    const blueHq = [...w.buildings.values()].find((b) => b.kind === "hq" && b.faction === "blue")!;
+    const blueHq = [...w.buildings.values()].find(
+      (b) => b.kind === "hq" && b.faction === "blue",
+    )!;
     expect(death.killerId).toBe(blueHq.id);
     expect(w.factions.blue.stats.unitsKilled).toBe(1);
   });
@@ -191,8 +250,13 @@ describe("EMP", () => {
     run(w, 1, [call("blue", "emp", 20, 20)]);
     // the pulse lands after its short telegraph
     const fx = run(w, telegraphTicks("emp"));
-    const stun = fx.find((e) => e.type === "stun") as Extract<FxEvent, { type: "stun" }>;
-    expect(stun.ids).toEqual(expect.arrayContaining([runner.id, gunner.id, fab.id]));
+    const stun = fx.find((e) => e.type === "stun") as Extract<
+      FxEvent,
+      { type: "stun" }
+    >;
+    expect(stun.ids).toEqual(
+      expect.arrayContaining([runner.id, gunner.id, fab.id]),
+    );
     expect(stun.ids).not.toContain(outside.id);
     expect(stun.ids).not.toContain(target.id); // friendly units are untouched
     const at = { x: runner.x, y: runner.y };
@@ -221,17 +285,25 @@ describe("drop pod", () => {
       const before = new Set(w.units.keys());
       run(w, 1, [call("blue", "droppod", 12.5, 12.5)]);
       run(w, telegraphTicks("droppod") - 1);
-      expect([...w.units.keys()].filter((id) => !before.has(id))).toHaveLength(0);
+      expect([...w.units.keys()].filter((id) => !before.has(id))).toHaveLength(
+        0,
+      );
       const fx = run(w, 1);
       const landed = [...w.units.values()].filter((u) => !before.has(u.id));
       expect(landed.map((u) => u.kind).sort()).toEqual(
-        (tech ? ["flak-crawler", "lancer", "lancer"] : ["flak-crawler", "stinger", "stinger"]).sort()
+        (tech
+          ? ["flak-crawler", "lancer", "lancer"]
+          : ["flak-crawler", "stinger", "stinger"]
+        ).sort(),
       );
       for (const u of landed) {
         expect(u.faction).toBe("blue");
         expect(Math.hypot(u.x - 12.5, u.y - 12.5)).toBeLessThan(2);
       }
-      const imp = fx.find((e) => e.type === "calldownImpact") as Extract<FxEvent, { type: "calldownImpact" }>;
+      const imp = fx.find((e) => e.type === "calldownImpact") as Extract<
+        FxEvent,
+        { type: "calldownImpact" }
+      >;
       expect(imp.unitIds.sort()).toEqual(landed.map((u) => u.id).sort());
     }
   });
@@ -239,12 +311,19 @@ describe("drop pod", () => {
   it("crew step out onto ground they can stand on", () => {
     const w = arena();
     // rock all around the landing tile except to its west
-    for (let y = 10; y < 16; y++) for (let x = 12; x < 18; x++) if (x !== 12 || y !== 12) setTerrain(w, x, y, Terrain.Rock);
+    for (let y = 10; y < 16; y++)
+      for (let x = 12; x < 18; x++)
+        if (x !== 12 || y !== 12) setTerrain(w, x, y, Terrain.Rock);
     reveal(w, "blue");
-    run(w, 1 + telegraphTicks("droppod"), [call("blue", "droppod", 12.5, 12.5)]);
+    run(w, 1 + telegraphTicks("droppod"), [
+      call("blue", "droppod", 12.5, 12.5),
+    ]);
     const crew = [...w.units.values()].filter((u) => u.faction === "blue");
     expect(crew).toHaveLength(3);
-    for (const u of crew) expect(w.terrain[Math.floor(u.y) * w.width + Math.floor(u.x)]).not.toBe(Terrain.Rock);
+    for (const u of crew)
+      expect(w.terrain[Math.floor(u.y) * w.width + Math.floor(u.x)]).not.toBe(
+        Terrain.Rock,
+      );
   });
 });
 
@@ -256,14 +335,23 @@ describe("Sky Hammer", () => {
     expect(calldownBlocker(w, "blue", "hammer", 20, 20)).toMatch(/online/);
     w.tick = unlock - 2;
     let fx = run(w, 3);
-    expect(fx.filter((e) => e.type === "powerOnline" && e.power === "hammer").map((e) => (e as { faction: string }).faction).sort()).toEqual(["blue", "red"]);
+    expect(
+      fx
+        .filter((e) => e.type === "powerOnline" && e.power === "hammer")
+        .map((e) => (e as { faction: string }).faction)
+        .sort(),
+    ).toEqual(["blue", "red"]);
     expect(powerStatus(w, "blue", "hammer").ready).toBe(true);
     expect(powerStatus(w, "red", "hammer").ready).toBe(true);
     // it runs on its own timer, not the meter
     w.powers.meter.blue = 0;
     fx = run(w, 1, [call("blue", "hammer", 20, 20)]);
-    expect(fx.some((e) => e.type === "calldown" && e.power === "hammer")).toBe(true);
-    expect(powerStatus(w, "blue", "hammer").cooldown).toBeGreaterThan(POWERS.hammer.cooldown * TICK_RATE - 3);
+    expect(fx.some((e) => e.type === "calldown" && e.power === "hammer")).toBe(
+      true,
+    );
+    expect(powerStatus(w, "blue", "hammer").cooldown).toBeGreaterThan(
+      POWERS.hammer.cooldown * TICK_RATE - 3,
+    );
     expect(powerStatus(w, "red", "hammer").ready).toBe(true);
   });
 
@@ -271,7 +359,9 @@ describe("Sky Hammer", () => {
     const w = arena();
     reveal(w, "blue");
     w.tick = POWERS.hammer.unlock * TICK_RATE;
-    const hq = [...w.buildings.values()].find((b) => b.kind === "hq" && b.faction === "red")!;
+    const hq = [...w.buildings.values()].find(
+      (b) => b.kind === "hq" && b.faction === "red",
+    )!;
     const R = POWERS.hammer.radius;
     const at = { x: 30, y: 30 };
     const centre = dummy(w, "mastodon", "red", at.x, at.y);
@@ -284,14 +374,22 @@ describe("Sky Hammer", () => {
     run(w, telegraphTicks("hammer") - 1);
     expect(centre.hp).toBe(UNITS.mastodon.hp);
     run(w, 1);
-    expect(UNITS.mastodon.hp - centre.hp).toBeCloseTo(POWERS.hammer.unitDamage, 5);
-    expect(UNITS.mastodon.hp - edge.hp).toBeCloseTo(POWERS.hammer.unitDamage * (1 - 0.5 * ((R - 0.05) / R)), 5);
+    expect(UNITS.mastodon.hp - centre.hp).toBeCloseTo(
+      POWERS.hammer.unitDamage,
+      5,
+    );
+    expect(UNITS.mastodon.hp - edge.hp).toBeCloseTo(
+      POWERS.hammer.unitDamage * (1 - 0.5 * ((R - 0.05) / R)),
+      5,
+    );
     expect(air.hp).toBeLessThan(UNITS.raptor.hp); // orbital: hits aircraft too
     expect(far.hp).toBe(UNITS.mastodon.hp);
     expect(mine.hp).toBe(UNITS.mastodon.hp);
     // a second strike just off the red HQ's edge: buildings take the flat hit
     w.powers.readyAt.blue.hammer = 0;
-    run(w, 1 + telegraphTicks("hammer"), [call("blue", "hammer", hq.tx + 1.5, hq.ty - 1)]);
+    run(w, 1 + telegraphTicks("hammer"), [
+      call("blue", "hammer", hq.tx + 1.5, hq.ty - 1),
+    ]);
     expect(BUILDINGS.hq.hp - hq.hp).toBe(POWERS.hammer.buildingDamage);
     expect(POWERS.hammer.buildingDamage / BUILDINGS.hq.hp).toBeGreaterThan(0.2);
     expect(POWERS.hammer.buildingDamage / BUILDINGS.hq.hp).toBeLessThan(0.25);
@@ -304,11 +402,20 @@ describe("determinism", () => {
       const w = arena();
       w.seed = 42;
       reveal(w, "blue");
-      for (let i = 0; i < 6; i++) dummy(w, i % 2 ? "stinger" : "mastodon", "red", 18 + i * 0.7, 20 + (i % 3) * 0.6);
+      for (let i = 0; i < 6; i++)
+        dummy(
+          w,
+          i % 2 ? "stinger" : "mastodon",
+          "red",
+          18 + i * 0.7,
+          20 + (i % 3) * 0.6,
+        );
       run(w, 1, [call("blue", "barrage", 19.5, 20.5)]);
       run(w, 12, [call("blue", "emp", 19, 20)]);
       run(w, 40);
-      return [...w.units.values()].map((u) => [u.id, u.hp.toFixed(6), u.x.toFixed(6)]).join(";");
+      return [...w.units.values()]
+        .map((u) => [u.id, u.hp.toFixed(6), u.x.toFixed(6)])
+        .join(";");
     };
     expect(play()).toBe(play());
   });
@@ -321,7 +428,9 @@ describe("AI and calldowns", () => {
       const w = arena();
       reveal(w, "blue");
       const s = createAiState("balanced", diff);
-      const squad = [0, 1, 2].map((i) => spawnUnit(w, "stinger", "red", 20 + i * 0.6, 20));
+      const squad = [0, 1, 2].map((i) =>
+        spawnUnit(w, "stinger", "red", 20 + i * 0.6, 20),
+      );
       run(w, 1, [call("blue", "barrage", 20.5, 20)]);
       let t = 0;
       let cmds: Command[] = [];
@@ -331,13 +440,17 @@ describe("AI and calldowns", () => {
         t++;
       }
       delays[diff] = t;
-      const moved = new Set(cmds.flatMap((c) => (c.type === "move" ? c.unitIds : [])));
+      const moved = new Set(
+        cmds.flatMap((c) => (c.type === "move" ? c.unitIds : [])),
+      );
       for (const u of squad) expect(moved.has(u.id)).toBe(true);
       // every escape point is ~4 tiles further out from the reticle
       for (const c of cmds) {
         if (c.type !== "move") continue;
         const u = w.units.get(c.unitIds[0]!)!;
-        expect(Math.hypot(c.x - 20.5, c.y - 20)).toBeGreaterThan(Math.hypot(u.x - 20.5, u.y - 20) + 3);
+        expect(Math.hypot(c.x - 20.5, c.y - 20)).toBeGreaterThan(
+          Math.hypot(u.x - 20.5, u.y - 20) + 3,
+        );
       }
       // and it reacts once, not every tick
       run(w, 1);
@@ -351,9 +464,15 @@ describe("AI and calldowns", () => {
     const w = arena();
     reveal(w, "blue");
     const s = createAiState("balanced", "hard");
-    const squad = [0, 1, 2].map((i) => spawnUnit(w, "stinger", "red", 20 + i * 0.5, 20));
+    const squad = [0, 1, 2].map((i) =>
+      spawnUnit(w, "stinger", "red", 20 + i * 0.5, 20),
+    );
     w.powers.meter.blue = 100;
-    for (let i = 0; i < 40; i++) step(w, [...(i === 0 ? [call("blue", "barrage", 20.5, 20)] : []), ...tickAi(w, "red", s)]);
+    for (let i = 0; i < 40; i++)
+      step(w, [
+        ...(i === 0 ? [call("blue", "barrage", 20.5, 20)] : []),
+        ...tickAi(w, "red", s),
+      ]);
     expect(squad.filter((u) => w.units.has(u.id)).length).toBe(3);
   });
 
@@ -363,7 +482,10 @@ describe("AI and calldowns", () => {
     const seed = 1002;
     const w = createMapWorld("riverlands", {
       seed,
-      openers: { blue: pickAiOpener("rush", seed, "blue"), red: pickAiOpener("balanced", seed, "red") }
+      openers: {
+        blue: pickAiOpener("rush", seed, "blue"),
+        red: pickAiOpener("balanced", seed, "red"),
+      },
     });
     const blue = createAiState("rush", "easy", 1);
     const red = createAiState("balanced", "normal", 2);
@@ -377,9 +499,12 @@ describe("AI and calldowns", () => {
           expect(calldownBlocker(w, c.faction, c.power, c.x, c.y)).toBeNull();
         }
       step(w, cmds);
-      for (const e of w.fx) if (e.type === "calldown") fired[e.faction][e.power] = (fired[e.faction][e.power] ?? 0) + 1;
+      for (const e of w.fx)
+        if (e.type === "calldown")
+          fired[e.faction][e.power] = (fired[e.faction][e.power] ?? 0) + 1;
     }
-    const total = (f: Faction) => Object.values(fired[f]).reduce((a, b) => a + b, 0);
+    const total = (f: Faction) =>
+      Object.values(fired[f]).reduce((a, b) => a + b, 0);
     expect(total("red")).toBeGreaterThanOrEqual(2);
     expect(total("blue")).toBeGreaterThanOrEqual(1);
     expect(fired.blue.barrage ?? 0).toBe(0);
@@ -392,10 +517,15 @@ describe("calldowns under match rules", () => {
     const { createMapWorld } = await import("../src/sim/maps");
     const { podCrew, powerBlocker } = await import("../src/sim/powers");
     const air = createMapWorld("frostbite", { mutators: ["airwar"] });
-    for (const k of podCrew(air, "blue")) expect(["wasp", "raptor"]).toContain(k);
+    for (const k of podCrew(air, "blue"))
+      expect(["wasp", "raptor"]).toContain(k);
     expect(podCrew(air, "blue").length).toBe(3);
     const classic = createMapWorld("frostbite");
-    expect(podCrew(classic, "blue")).toEqual(["stinger", "stinger", "flak-crawler"]);
+    expect(podCrew(classic, "blue")).toEqual([
+      "stinger",
+      "stinger",
+      "flak-crawler",
+    ]);
     air.powers.meter.blue = 100;
     expect(powerBlocker(air, "blue", "droppod")).toBeNull();
   });

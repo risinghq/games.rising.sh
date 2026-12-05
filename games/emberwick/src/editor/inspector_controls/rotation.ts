@@ -1,4 +1,7 @@
-export function edRot(initialDegrees: number, onChange: (degrees: number) => void): HTMLDivElement {
+export function edRot(
+  initialDegrees: number,
+  onChange: (degrees: number) => void,
+): HTMLDivElement {
   const control = document.createElement("div");
   control.className = "ed-rot";
 

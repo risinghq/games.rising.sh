@@ -21,7 +21,13 @@
  */
 import type { Timing } from "./params";
 import type { InputRing } from "./ring";
-import { RHO_DETECT, RHO_KEEP, type CorrBand, type Recorr, type SyncSearch } from "./sync";
+import {
+  RHO_DETECT,
+  RHO_KEEP,
+  type CorrBand,
+  type Recorr,
+  type SyncSearch,
+} from "./sync";
 import { Tracker } from "./tracker";
 import type { SyncMark, Transmitter } from "./tx";
 import type { ModemMode } from "../transport";
@@ -46,7 +52,16 @@ export class SelfMonitor {
   toneSamples = 0;
   /** Syncs sent that still await their search: when each went out, its pattern, and the window it is looked for in. */
   private readonly pendE = new Float64Array(8);
-  private readonly pendMode: ModemMode[] = ["robust", "robust", "robust", "robust", "robust", "robust", "robust", "robust"];
+  private readonly pendMode: ModemMode[] = [
+    "robust",
+    "robust",
+    "robust",
+    "robust",
+    "robust",
+    "robust",
+    "robust",
+    "robust",
+  ];
   private readonly pendFrom = new Float64Array(8);
   private readonly pendTo = new Float64Array(8);
   /** The search had no loopback to go by (the full half second, and the detection threshold). */
@@ -89,7 +104,12 @@ export class SelfMonitor {
     this.misses = 0;
   }
 
-  step(tx: Transmitter, search: SyncSearch, ring: InputRing, budget: number): void {
+  step(
+    tx: Transmitter,
+    search: SyncSearch,
+    ring: InputRing,
+    budget: number,
+  ): void {
     const corr = this.corr;
     if (!corr) return;
     // new syncs on air
@@ -174,7 +194,8 @@ export class SelfMonitor {
   private searchWindow(E: number): void {
     const r = Math.round(NEAR_S * this.t.sr);
     this.wFrom = this.loop === null ? E : E + this.loop - r;
-    this.wTo = this.loop === null ? E + SEARCH_S * this.t.sr : E + this.loop + r;
+    this.wTo =
+      this.loop === null ? E + SEARCH_S * this.t.sr : E + this.loop + r;
   }
 
   private pop(): void {

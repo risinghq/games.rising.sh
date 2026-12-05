@@ -11,7 +11,7 @@ import {
   deathCue,
   enemyBarColor,
   ringStrength,
-  shakeFor
+  shakeFor,
 } from "../src/core/juice";
 import { createMapWorld } from "../src/sim/maps";
 import { step } from "../src/sim/sim";
@@ -21,8 +21,20 @@ import { buildingCenter, spawnBuilding, spawnUnit } from "../src/sim/world";
 
 type Death = Extract<FxEvent, { type: "death" }>;
 const death = (over: Partial<Death>): Death => ({
-  type: "death", id: 1, faction: "red", unitKind: "stinger", buildingKind: null, x: 5, y: 5, air: false,
-  value: 150, killerId: null, killerKind: null, rank: 0, kills: 0, ...over
+  type: "death",
+  id: 1,
+  faction: "red",
+  unitKind: "stinger",
+  buildingKind: null,
+  x: 5,
+  y: 5,
+  air: false,
+  value: 150,
+  killerId: null,
+  killerKind: null,
+  rank: 0,
+  kills: 0,
+  ...over,
 });
 
 describe("hit flash clock", () => {
@@ -147,23 +159,54 @@ describe("team combat rings", () => {
       step(w, []);
       hits.push(...w.fx.filter((e) => e.type === "hit"));
     }
-    expect(hits[0]).toMatchObject({ type: "hit", id: radar.id, building: true, faction: "red" });
+    expect(hits[0]).toMatchObject({
+      type: "hit",
+      id: radar.id,
+      building: true,
+      faction: "red",
+    });
   });
 });
 
 describe("death cues", () => {
   it("tells kills from losses", () => {
-    expect(deathCue(death({ faction: "red" }), "blue", false, true).sound).toBe("kill");
-    expect(deathCue(death({ faction: "red" }), "blue", false, false).sound).toBeNull(); // fogged
-    expect(deathCue(death({ faction: "blue" }), "blue", false, false).sound).toBe("lost");
+    expect(deathCue(death({ faction: "red" }), "blue", false, true).sound).toBe(
+      "kill",
+    );
+    expect(
+      deathCue(death({ faction: "red" }), "blue", false, false).sound,
+    ).toBeNull(); // fogged
+    expect(
+      deathCue(death({ faction: "blue" }), "blue", false, false).sound,
+    ).toBe("lost");
   });
 
   it("vibrates only for our lost buildings, and stays quiet for spectators", () => {
-    const ours = death({ faction: "blue", unitKind: null, buildingKind: "depot" });
-    expect(deathCue(ours, "blue", false, true)).toEqual({ sound: null, vibrate: true });
-    expect(deathCue(death({ faction: "red", unitKind: null, buildingKind: "depot" }), "blue", false, true).vibrate).toBe(false);
-    expect(deathCue(death({ faction: "blue" }), "blue", true, true)).toEqual({ sound: null, vibrate: false });
-    expect(deathCue(death({ faction: "red" }), "blue", true, true)).toEqual({ sound: null, vibrate: false });
+    const ours = death({
+      faction: "blue",
+      unitKind: null,
+      buildingKind: "depot",
+    });
+    expect(deathCue(ours, "blue", false, true)).toEqual({
+      sound: null,
+      vibrate: true,
+    });
+    expect(
+      deathCue(
+        death({ faction: "red", unitKind: null, buildingKind: "depot" }),
+        "blue",
+        false,
+        true,
+      ).vibrate,
+    ).toBe(false);
+    expect(deathCue(death({ faction: "blue" }), "blue", true, true)).toEqual({
+      sound: null,
+      vibrate: false,
+    });
+    expect(deathCue(death({ faction: "red" }), "blue", true, true)).toEqual({
+      sound: null,
+      vibrate: false,
+    });
   });
 
   it("scales camera shake with what died and keeps small deaths subtle", () => {
@@ -184,28 +227,52 @@ describe("death cues", () => {
 describe("economy pops", () => {
   it("merges deliveries at one drop-off and keeps others separate", () => {
     const p = new DepositPops();
-    expect(p.add(1, 100, 0)).toMatchObject({ amount: 100, merged: false, streak: 0 });
-    expect(p.add(1, 100, 200)).toMatchObject({ amount: 200, merged: true, streak: 1 });
-    expect(p.add(2, 100, 250)).toMatchObject({ amount: 100, merged: false, streak: 2 });
-    expect(p.add(1, 100, 200 + JUICE.popMergeMs)).toMatchObject({ amount: 100, merged: false });
+    expect(p.add(1, 100, 0)).toMatchObject({
+      amount: 100,
+      merged: false,
+      streak: 0,
+    });
+    expect(p.add(1, 100, 200)).toMatchObject({
+      amount: 200,
+      merged: true,
+      streak: 1,
+    });
+    expect(p.add(2, 100, 250)).toMatchObject({
+      amount: 100,
+      merged: false,
+      streak: 2,
+    });
+    expect(p.add(1, 100, 200 + JUICE.popMergeMs)).toMatchObject({
+      amount: 100,
+      merged: false,
+    });
   });
 
   it("builds a rising coin streak that resets after a pause", () => {
     const p = new DepositPops();
-    const streaks = [0, 2000, 4000, 6000].map((t, i) => p.add(i, 100, t).streak);
+    const streaks = [0, 2000, 4000, 6000].map(
+      (t, i) => p.add(i, 100, t).streak,
+    );
     expect(streaks).toEqual([0, 1, 2, 3]);
     expect(p.add(9, 100, 6000 + JUICE.streakMs + 1).streak).toBe(0);
     const pitches = [0, 1, 2, 3, 4, 5, 6, 9].map(coinPitch);
-    for (let i = 1; i < pitches.length; i++) expect(pitches[i]).toBeGreaterThanOrEqual(pitches[i - 1]!);
+    for (let i = 1; i < pitches.length; i++)
+      expect(pitches[i]).toBeGreaterThanOrEqual(pitches[i - 1]!);
     expect(coinPitch(0)).toBe(1);
     expect(coinPitch(99)).toBe(2); // capped at an octave
   });
 
   it("deposit events land on the drop-off centre, so pops can merge per drop-off", () => {
     const w = createMapWorld("proving-grounds");
-    const hq = [...w.buildings.values()].find((b) => b.faction === "blue" && b.kind === "hq")!;
-    const h = [...w.units.values()].find((u) => u.faction === "blue" && u.kind === "harvester")!;
-    step(w, [{ type: "harvest", faction: "blue", unitIds: [h.id], x: 13.5, y: 37.5 }]);
+    const hq = [...w.buildings.values()].find(
+      (b) => b.faction === "blue" && b.kind === "hq",
+    )!;
+    const h = [...w.units.values()].find(
+      (u) => u.faction === "blue" && u.kind === "harvester",
+    )!;
+    step(w, [
+      { type: "harvest", faction: "blue", unitIds: [h.id], x: 13.5, y: 37.5 },
+    ]);
     const pops = new DepositPops();
     let shown = 0;
     for (let i = 0; i < 60 * 10; i++) {
@@ -213,7 +280,14 @@ describe("economy pops", () => {
       for (const e of w.fx)
         if (e.type === "deposit" && e.faction === "blue") {
           expect({ x: e.x, y: e.y }).toEqual(buildingCenter(hq));
-          if (!pops.add(Math.round(e.x * 2) * 4096 + Math.round(e.y * 2), e.amount, i * 100).merged) shown++;
+          if (
+            !pops.add(
+              Math.round(e.x * 2) * 4096 + Math.round(e.y * 2),
+              e.amount,
+              i * 100,
+            ).merged
+          )
+            shown++;
         }
     }
     expect(shown).toBeGreaterThanOrEqual(2);
@@ -230,7 +304,11 @@ describe("economy pops", () => {
     const w = createMapWorld("riverlands");
     const watch = new SpendWatch();
     watch.update(w.factions.blue.scrap);
-    step(w, [{ type: "startBuilding", faction: "blue", building: "fab-plant" }]);
-    expect(watch.update(w.factions.blue.scrap)).toBeGreaterThanOrEqual(JUICE.spendThreshold);
+    step(w, [
+      { type: "startBuilding", faction: "blue", building: "fab-plant" },
+    ]);
+    expect(watch.update(w.factions.blue.scrap)).toBeGreaterThanOrEqual(
+      JUICE.spendThreshold,
+    );
   });
 });

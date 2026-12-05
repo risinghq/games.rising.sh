@@ -1,9 +1,8 @@
 // ---- editor dialogs: how areas are written -------------------------------------------------------------
-import { escH, valuesOf } from '../../core/shared.js';
-import { ACATS, EditorKind, EditorPropSpec } from '../../areas/types.js';
-import { AK } from '../../areas/catalogue/kinds.js';
-import { edModal } from './modal.js';
-
+import { escH, valuesOf } from "../../core/shared.js";
+import { ACATS, EditorKind, EditorPropSpec } from "../../areas/types.js";
+import { AK } from "../../areas/catalogue/kinds.js";
+import { edModal } from "./modal.js";
 
 // The setting a kind lists in the help: its name and the range or shape it takes.
 function helpSettingHtml(key: string, spec: EditorPropSpec): string {
@@ -18,7 +17,8 @@ function helpSettingHtml(key: string, spec: EditorPropSpec): string {
 }
 
 function helpValueShape(spec: EditorPropSpec): string {
-  if (spec.t === "num" || spec.t === "int") return " " + spec.min + "–" + spec.max;
+  if (spec.t === "num" || spec.t === "int")
+    return " " + spec.min + "–" + spec.max;
   if (spec.t === "size") return " WxD";
   if (spec.t === "color") return " #hex";
   if (spec.t === "points") return " x,z x,z…";
@@ -31,7 +31,9 @@ function helpKindHtml(kind: EditorKind): string {
     .filter((key: string) => key !== "at")
     .map((key: string) => helpSettingHtml(key, kind.keys[key]))
     .join(" ");
-  const variants = kind.variants ? " <i>" + kind.variants.join(" | ") + "</i>" : "";
+  const variants = kind.variants
+    ? " <i>" + kind.variants.join(" | ") + "</i>"
+    : "";
   const named = kind.named ? ' <i>"name"</i>' : "";
   return `<div class="ed-hk"><b>${kind.name}${variants}${named}</b><span>${escH(kind.desc)}</span><span class="ed-hkeys">${keys}</span></div>`;
 }

@@ -1,11 +1,11 @@
-import { renderer } from '../../world/scene.js';
-import { CAM } from '../../systems/camera.js';
-import { $ } from '../shared.js';
-import { UI } from '../compose.js';
-import { clearSave, readSave, saveGame } from '../../state.js';
-import { AUDIO } from '../../audio/audio.js';
-import { QUESTS } from '../../story/quests/book.js';
-import { startGame } from '../../scenes/lifecycle.js';
+import { renderer } from "../../world/scene.js";
+import { CAM } from "../../systems/camera.js";
+import { $ } from "../shared.js";
+import { UI } from "../compose.js";
+import { clearSave, readSave, saveGame } from "../../state.js";
+import { AUDIO } from "../../audio/audio.js";
+import { QUESTS } from "../../story/quests/book.js";
+import { startGame } from "../../scenes/lifecycle.js";
 
 const NEW_GAME_CONFIRM_MS = 3000;
 const HELP_TUCK_DELAY_MS = 60000;

@@ -26,9 +26,14 @@ import { creditKill, killerOf } from "./kills";
 export function cleanupDeaths(w: World): void {
   dropLifts(w);
   const deadUnits: { u: Unit; killer: ReturnType<typeof killerOf> }[] = [];
-  const deadBuildings: { b: Building; killer: ReturnType<typeof killerOf> }[] = [];
+  const deadBuildings: { b: Building; killer: ReturnType<typeof killerOf> }[] =
+    [];
   /** Passengers lost with their Condor (over water or rock), and Condors whose squads bail out. */
-  const lost: { u: Unit; carrier: Unit; killer: ReturnType<typeof killerOf> }[] = [];
+  const lost: {
+    u: Unit;
+    carrier: Unit;
+    killer: ReturnType<typeof killerOf>;
+  }[] = [];
   const bail: Unit[] = [];
   for (const u of w.units.values()) {
     if (u.hp > 0) continue;
@@ -46,7 +51,13 @@ export function cleanupDeaths(w: World): void {
   for (const b of w.buildings.values()) {
     if (b.hp > 0) continue;
     deadBuildings.push({ b, killer: killerOf(w, b.lastAttackerId) });
-    creditKill(w, b.faction, b.lastAttackerId, BUILDINGS[b.kind].cost || 500, true);
+    creditKill(
+      w,
+      b.faction,
+      b.lastAttackerId,
+      BUILDINGS[b.kind].cost || 500,
+      true,
+    );
   }
   for (const { u, killer } of deadUnits) {
     const id = u.id;
@@ -54,11 +65,28 @@ export function cleanupDeaths(w: World): void {
     unplant(w, u); // (a dug-in Goliath's ground opens up)
     w.factions[u.faction].stats.unitsLost++;
     const air = domainOf(u) === "air";
-    w.fx.push({ type: "explosion", x: u.x, y: u.y, size: UNITS[u.kind].radius * 2, air, kind: "unit" });
     w.fx.push({
-      type: "death", id, faction: u.faction, unitKind: u.kind, buildingKind: null,
-      x: u.x, y: u.y, air, value: UNITS[u.kind].cost, ...killer, rank: u.rank, kills: u.kills,
-      ...(u.free ? { free: true } : {})
+      type: "explosion",
+      x: u.x,
+      y: u.y,
+      size: UNITS[u.kind].radius * 2,
+      air,
+      kind: "unit",
+    });
+    w.fx.push({
+      type: "death",
+      id,
+      faction: u.faction,
+      unitKind: u.kind,
+      buildingKind: null,
+      x: u.x,
+      y: u.y,
+      air,
+      value: UNITS[u.kind].cost,
+      ...killer,
+      rank: u.rank,
+      kills: u.kills,
+      ...(u.free ? { free: true } : {}),
     });
     leaveWreck(w, u); // combat units leave salvage (salvage.ts)
   }
@@ -66,9 +94,19 @@ export function cleanupDeaths(w: World): void {
   for (const { u, carrier, killer } of lost) {
     w.factions[u.faction].stats.unitsLost++;
     w.fx.push({
-      type: "death", id: u.id, faction: u.faction, unitKind: u.kind, buildingKind: null,
-      x: carrier.x, y: carrier.y, air: true, value: UNITS[u.kind].cost, ...killer, rank: u.rank, kills: u.kills,
-      ...(u.free ? { free: true } : {})
+      type: "death",
+      id: u.id,
+      faction: u.faction,
+      unitKind: u.kind,
+      buildingKind: null,
+      x: carrier.x,
+      y: carrier.y,
+      air: true,
+      value: UNITS[u.kind].cost,
+      ...killer,
+      rank: u.rank,
+      kills: u.kills,
+      ...(u.free ? { free: true } : {}),
     });
   }
   for (const { carrier } of lost) carrier.passengers = [];
@@ -78,19 +116,47 @@ export function cleanupDeaths(w: World): void {
     w.factions[b.faction].stats.buildingsLost++;
     const value = BUILDINGS[b.kind].cost || 500;
     const c = buildingCenter(b);
-    w.fx.push({ type: "explosion", x: c.x, y: c.y, size: BUILDINGS[b.kind].size, air: false, kind: "building" });
     w.fx.push({
-      type: "death", id: b.id, faction: b.faction, unitKind: null, buildingKind: b.kind,
-      x: c.x, y: c.y, air: false, value, ...killer, rank: 0, kills: 0
+      type: "explosion",
+      x: c.x,
+      y: c.y,
+      size: BUILDINGS[b.kind].size,
+      air: false,
+      kind: "building",
     });
-    if (b.kind === "hq" && w.winner === null && !hasGoliath(w, b.faction) && !isMulti(w))
+    w.fx.push({
+      type: "death",
+      id: b.id,
+      faction: b.faction,
+      unitKind: null,
+      buildingKind: b.kind,
+      x: c.x,
+      y: c.y,
+      air: false,
+      value,
+      ...killer,
+      rank: 0,
+      kills: 0,
+    });
+    if (
+      b.kind === "hq" &&
+      w.winner === null &&
+      !hasGoliath(w, b.faction) &&
+      !isMulti(w)
+    )
       w.winner = otherSide(b.faction);
   }
   // a free-for-all: sides are knocked out one by one, and the last one standing wins
   if (isMulti(w)) return settleFreeForAll(w);
   // the last Goliath of a side whose HQ is already gone (not Last Stand's waves: they never had one)
   for (const { u } of deadUnits)
-    if (u.goliath && w.winner === null && !hqOf(w, u.faction) && !hasGoliath(w, u.faction) && (!w.survival || u.faction === w.survival.defender))
+    if (
+      u.goliath &&
+      w.winner === null &&
+      !hqOf(w, u.faction) &&
+      !hasGoliath(w, u.faction) &&
+      (!w.survival || u.faction === w.survival.defender)
+    )
       w.winner = otherSide(u.faction);
 }
 
@@ -113,7 +179,12 @@ function settleFreeForAll(w: World): void {
     // who finished it: whoever killed its HQ or last Goliath this tick
     let by: Faction | null = null;
     for (const ev of w.fx)
-      if (ev.type === "death" && ev.faction === f && (ev.buildingKind === "hq" || ev.unitKind === "goliath")) by = ev.by ?? null;
+      if (
+        ev.type === "death" &&
+        ev.faction === f &&
+        (ev.buildingKind === "hq" || ev.unitKind === "goliath")
+      )
+        by = ev.by ?? null;
     eliminate(w, f, by);
     again = true;
   }

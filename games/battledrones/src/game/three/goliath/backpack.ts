@@ -11,11 +11,19 @@ export function addHopper(t: Team, add: AddPart): void {
   b.block(0.6, 0.4, 0.05, [0, 0.2, 0.3], GM, { bevel: 0.015 });
   b.pairBlock(0.05, 0.4, 0.32, [0.28, 0.2, 0.16], GM, { bevel: 0.015 });
   b.box(0.52, 0.03, 0.26, [0, 0.3, 0.15], 0x141518);
-  LUMPS.forEach((col, i) => b.box(0.1, 0.07, 0.09, [-0.2 + i * 0.08, 0.33, 0.1 + (i % 3) * 0.05], col, { rot: [i * 0.7, i * 1.3, i * 0.4] }));
-  for (let i = 0; i < 6; i++) b.box(0.1, 0.035, 0.055, [-0.25 + i * 0.1, 0.4, 0.3], i % 2 ? HAZ_D : HAZ);
+  LUMPS.forEach((col, i) =>
+    b.box(0.1, 0.07, 0.09, [-0.2 + i * 0.08, 0.33, 0.1 + (i % 3) * 0.05], col, {
+      rot: [i * 0.7, i * 1.3, i * 0.4],
+    }),
+  );
+  for (let i = 0; i < 6; i++)
+    b.box(0.1, 0.035, 0.055, [-0.25 + i * 0.1, 0.4, 0.3], i % 2 ? HAZ_D : HAZ);
   add("hopper", "hopper", b);
   b = pb();
-  b.block(0.64, 0.04, 0.34, [0, 0.02, -0.16], GM_L, { bevel: 0.012, edge: 1.35 });
+  b.block(0.64, 0.04, 0.34, [0, 0.02, -0.16], GM_L, {
+    bevel: 0.012,
+    edge: 1.35,
+  });
   b.box(0.36, 0.012, 0.08, [0, 0.045, -0.2], t.main);
   add("lid", "hopper", b);
 }
@@ -25,12 +33,14 @@ export function addCrane(add: AddPart): void {
   let b = pb();
   b.drum(0.08, 0.07, 0.08, 8, [0, 0, 0], GM_D, { bevel: 0.015 });
   b.pair(0.035, 0.9, 0.035, [0.045, 0.45, 0], GM_D);
-  for (let i = 0; i < 6; i++) b.box(0.12, 0.025, 0.025, [0, 0.1 + i * 0.15, 0], GM);
+  for (let i = 0; i < 6; i++)
+    b.box(0.12, 0.025, 0.025, [0, 0.1 + i * 0.15, 0], GM);
   b.box(0.12, 0.08, 0.08, [0, 0.9, 0], HAZ);
   add("boom", "crane", b);
   b = pb();
   b.box(0.05, 0.6, 0.05, [0, 0.3, 0], GM_L);
-  for (let i = 0; i < 4; i++) b.box(0.056, 0.07, 0.056, [0, 0.1 + i * 0.14, 0], i % 2 ? HAZ_D : HAZ);
+  for (let i = 0; i < 4; i++)
+    b.box(0.056, 0.07, 0.056, [0, 0.1 + i * 0.14, 0], i % 2 ? HAZ_D : HAZ);
   b.box(0.08, 0.06, 0.08, [0, 0.6, 0], GM_D);
   lamp(b, [0, 0.64, 0], 0.03);
   add("jib", "crane", b);

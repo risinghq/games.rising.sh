@@ -60,7 +60,15 @@ import type { BandPlan, ModemMode } from "../transport";
 import { DecodeJob, Decoder, softBits, toneScratch } from "./decode";
 import { SUPERFRAME_SYMBOLS, TS, type Timing } from "./params";
 import type { InputRing } from "./ring";
-import { DECIM, RHO_DETECT, RHO_KEEP, type Candidate, type CorrBand, type Recorr, type SyncSearch } from "./sync";
+import {
+  DECIM,
+  RHO_DETECT,
+  RHO_KEEP,
+  type Candidate,
+  type CorrBand,
+  type Recorr,
+  type SyncSearch,
+} from "./sync";
 import { EPS_LIMIT, Tracker } from "./tracker";
 
 /** A decoded packet, held until ModemCore.take(). */
@@ -197,7 +205,16 @@ export class Receiver {
       this.pool.push(new DecodeJob());
       this.freeList[i] = i;
     }
-    for (let i = 0; i < HELD; i++) this.held.push({ bits: new Uint8Array(32), nbits: 0, mode: "robust", snrDb: 0, sample: 0, plan: "high", session: false });
+    for (let i = 0; i < HELD; i++)
+      this.held.push({
+        bits: new Uint8Array(32),
+        nbits: 0,
+        mode: "robust",
+        snrDb: 0,
+        sample: 0,
+        plan: "high",
+        session: false,
+      });
     this.maxShift = Math.round(0.0005 * t.sr);
     this.near = Math.round(0.005 * t.sr);
     this.recent.fill(-Infinity);
@@ -242,7 +259,11 @@ export class Receiver {
 
   /** The light work of one process() call: candidates, trackers (within `budget` tone-samples), sync checks. */
   step(budget: number): void {
-    for (let c = this.search.candidates.shift(); c; c = this.search.candidates.shift()) {
+    for (
+      let c = this.search.candidates.shift();
+      c;
+      c = this.search.candidates.shift()
+    ) {
       this.candidatesDone++;
       this.candidate(c);
     }
@@ -263,7 +284,7 @@ export class Receiver {
     // a trial gets what is left, but never nothing
     const trialBudget = Math.max(budget - used, budget / 3);
     let tu = 0;
-    for (let tr = this.trial; tr && tr === this.trial && tu < trialBudget; ) {
+    for (let tr = this.trial; tr && tr === this.trial && tu < trialBudget;) {
       tu += tr.work(this.ring, trialBudget - tu);
       if (!tr.finalized) break;
       this.symbolsDone++;
@@ -288,7 +309,17 @@ export class Receiver {
   /** Is a sync at t in this band one the lock expects (a whole number of its superframes on from its own)? */
   private ownSync(corr: CorrBand, t: number): boolean {
     const main = this.main;
-    return main !== null && onGrid(corr, t, this.mainCorr, main.syncT0, this.t.superframe * (1 + main.eps), this.near);
+    return (
+      main !== null &&
+      onGrid(
+        corr,
+        t,
+        this.mainCorr,
+        main.syncT0,
+        this.t.superframe * (1 + main.eps),
+        this.near,
+      )
+    );
   }
 
   /**
@@ -301,27 +332,53 @@ export class Receiver {
    */
   private knownGrid(corr: CorrBand, t: number): boolean {
     if (this.main) return this.ownSync(corr, t);
-    return onGrid(corr, t, this.lastCorr, this.lastSyncT0, this.t.superframe * (1 + this.lastEps), this.near);
+    return onGrid(
+      corr,
+      t,
+      this.lastCorr,
+      this.lastSyncT0,
+      this.t.superframe * (1 + this.lastEps),
+      this.near,
+    );
   }
 
-  private hold(h: Held, corr: CorrBand, t: number, mode: ModemMode, rho: number): void {
+  private hold(
+    h: Held,
+    corr: CorrBand,
+    t: number,
+    mode: ModemMode,
+    rho: number,
+  ): void {
     h.corr = corr;
     h.t = t;
     h.mode = mode;
     h.rho = rho;
   }
 
-  private startTrial(corr: CorrBand, t: number, mode: ModemMode, rho: number): void {
-    const tr = this.trackers[0] === this.main ? this.trackers[1] : this.trackers[0];
+  private startTrial(
+    corr: CorrBand,
+    t: number,
+    mode: ModemMode,
+    rho: number,
+  ): void {
+    const tr =
+      this.trackers[0] === this.main ? this.trackers[1] : this.trackers[0];
     this.hold(this.cand, corr, t, mode, rho);
     // the same stream's previous sync, a superframe earlier (its stretch moves it by 2 ms at most)
     const ps = this.prevSync;
     const sf = this.t.superframe;
-    this.hasPair = this.search.recorrelate(corr, t - sf, ps) && ps.rho >= RHO_DETECT && Math.abs((t - ps.t) / sf - 1) <= EPS_LIMIT;
+    this.hasPair =
+      this.search.recorrelate(corr, t - sf, ps) &&
+      ps.rho >= RHO_DETECT &&
+      Math.abs((t - ps.t) / sf - 1) <= EPS_LIMIT;
     this.pairEps = (t - ps.t) / sf - 1;
     // otherwise the friend's clock as the lock knew it: a stream that restarted (a jump, a new superframe) or stepped
     // keeps its clock, and its new sync has no previous one a superframe earlier
-    this.trialRef = this.hasPair ? this.pairEps : this.main ? this.main.eps : this.lastEps;
+    this.trialRef = this.hasPair
+      ? this.pairEps
+      : this.main
+        ? this.main.eps
+        : this.lastEps;
     this.altEps = NaN;
     tr.gen = this.trialGen = ++this.gens;
     tr.begin(corr.tables, t, 0, true, false, 1 + CLOCK_SYMBOLS);
@@ -339,7 +396,8 @@ export class Receiver {
       this.hasNext = false;
       const n = this.next;
       // still in the history? (its sync window and a few symbols after it)
-      if (n.corr && n.t - this.t.ts > this.ring.oldest()) this.startTrial(n.corr, n.t, n.mode, n.rho);
+      if (n.corr && n.t - this.t.ts > this.ring.oldest())
+        this.startTrial(n.corr, n.t, n.mode, n.rho);
     }
   }
 
@@ -353,14 +411,25 @@ export class Receiver {
       let best = 1;
       for (let n = 0; n < 3; n++) {
         if (!Number.isNaN(ref)) {
-          if (Math.abs(k * tr.slopeSum[n]! - ref) < Math.abs(k * tr.slopeSum[best]! - ref)) best = n;
-        } else if (tr.fitErr[n]! < TURN_MARGIN * tr.fitErr[1]! && tr.fitErr[n]! < tr.fitErr[best]!) best = n;
+          if (
+            Math.abs(k * tr.slopeSum[n]! - ref) <
+            Math.abs(k * tr.slopeSum[best]! - ref)
+          )
+            best = n;
+        } else if (
+          tr.fitErr[n]! < TURN_MARGIN * tr.fitErr[1]! &&
+          tr.fitErr[n]! < tr.fitErr[best]!
+        )
+          best = n;
       }
       if (Number.isNaN(ref)) {
         // nothing but the fit picked it: a turn that fits about as well gets the first packet's second try
         let alt = -1;
-        for (let n = 0; n < 3; n++) if (n !== best && (alt < 0 || tr.fitErr[n]! < tr.fitErr[alt]!)) alt = n;
-        if (TURN_MARGIN * tr.fitErr[alt]! < tr.fitErr[best]!) this.altEps = k * tr.slopeSum[alt]!;
+        for (let n = 0; n < 3; n++)
+          if (n !== best && (alt < 0 || tr.fitErr[n]! < tr.fitErr[alt]!))
+            alt = n;
+        if (TURN_MARGIN * tr.fitErr[alt]! < tr.fitErr[best]!)
+          this.altEps = k * tr.slopeSum[alt]!;
       }
       this.demodulate(tr, k * tr.slopeSum[best]!);
       return;
@@ -410,9 +479,25 @@ export class Receiver {
     // with a steady tone in the band (the sync search excised one in the superframe before this sync), from PRE_SYMBOLS
     // before the sync, as far as the ring still holds them
     const tone = c.corr!.excisedTo * DECIM >= c.t - this.t.superframe;
-    const pre = tone ? Math.max(0, Math.min(PRE_SYMBOLS, Math.floor((c.t - this.t.ts - this.ring.oldest()) / step))) : 0;
+    const pre = tone
+      ? Math.max(
+          0,
+          Math.min(
+            PRE_SYMBOLS,
+            Math.floor((c.t - this.t.ts - this.ring.oldest()) / step),
+          ),
+        )
+      : 0;
     tr.gen = this.trialGen = ++this.gens;
-    tr.begin(c.corr!.tables, c.t - pre * step, e, false, true, Infinity, (SUPERFRAME_SYMBOLS - pre) % SUPERFRAME_SYMBOLS);
+    tr.begin(
+      c.corr!.tables,
+      c.t - pre * step,
+      e,
+      false,
+      true,
+      Infinity,
+      (SUPERFRAME_SYMBOLS - pre) % SUPERFRAME_SYMBOLS,
+    );
     tr.sfMode = c.mode;
     this.trialPre = pre;
     this.trialStage = 2;
@@ -459,7 +544,11 @@ export class Receiver {
     if (job.gen === this.trialGen && job.first) {
       this.decoder.run(job, this.sessionKey);
       if (job.ok) {
-        if (job.sample - this.lastRx > this.reacquireAfter && this.lastRx > -Infinity && !this.knownGrid(this.cand.corr!, this.cand.t)) {
+        if (
+          job.sample - this.lastRx > this.reacquireAfter &&
+          this.lastRx > -Infinity &&
+          !this.knownGrid(this.cand.corr!, this.cand.t)
+        ) {
           this.reacquired = true;
           this.heardBefore = this.lastRx;
         }
@@ -492,14 +581,21 @@ export class Receiver {
     this.fails = 0;
     this.syncMissed = false;
     this.syncs++;
-    if (this.detecting && this.mainCorr) this.detected = this.mainCorr.tables.band.plan;
+    if (this.detecting && this.mainCorr)
+      this.detected = this.mainCorr.tables.band.plan;
     // a later sync heard while the trial ran is a candidate still, unless the new lock expects it: the friend may
     // have restarted its stream since the sync the trial took (a jump just after that sync's packet), and then the
     // lock just won is stale already
     if (this.hasNext) {
       this.hasNext = false;
       const n = this.next;
-      if (n.corr && n.t > this.cand.t + this.near && !this.ownSync(n.corr, n.t) && n.t - this.t.ts > this.ring.oldest()) this.startTrial(n.corr, n.t, n.mode, n.rho);
+      if (
+        n.corr &&
+        n.t > this.cand.t + this.near &&
+        !this.ownSync(n.corr, n.t) &&
+        n.t - this.t.ts > this.ring.oldest()
+      )
+        this.startTrial(n.corr, n.t, n.mode, n.rho);
     }
   }
 
@@ -512,7 +608,13 @@ export class Receiver {
       if (this.deliver(job)) this.rxOk++;
       this.fails = 0;
       this.spanOk[job.span] = 1;
-      if (job.unknown && job.sfSeq === main.sfSeq && !main.sfPending && main.sfMode === null) main.sfMode = job.mode;
+      if (
+        job.unknown &&
+        job.sfSeq === main.sfSeq &&
+        !main.sfPending &&
+        main.sfMode === null
+      )
+        main.sfMode = job.mode;
       this.quality(job);
       return;
     }
@@ -540,14 +642,17 @@ export class Receiver {
     this.rxMode = job.mode;
     // a non-finite sample that slipped into a window would otherwise stay in the running mean for good
     if (!Number.isFinite(job.snrDb)) return;
-    this.snr = this.hasSnr ? this.snr + 0.25 * (job.snrDb - this.snr) : job.snrDb;
+    this.snr = this.hasSnr
+      ? this.snr + 0.25 * (job.snrDb - this.snr)
+      : job.snrDb;
     this.hasSnr = true;
   }
 
   /** Hold a decoded packet for take(), unless it was delivered already (false). */
   private deliver(job: DecodeJob): boolean {
     const near = 0.75 * job.tb!.shape.fast.P * this.t.ts;
-    for (let i = 0; i < RECENT; i++) if (Math.abs(job.sample - this.recent[i]!) < near) return false;
+    for (let i = 0; i < RECENT; i++)
+      if (Math.abs(job.sample - this.recent[i]!) < near) return false;
     this.recent[this.recentHead] = job.sample;
     this.recentHead = (this.recentHead + 1) % RECENT;
     if (job.sample > this.lastRx) this.lastRx = job.sample;
@@ -557,7 +662,8 @@ export class Receiver {
     else this.heldHead = (this.heldHead + 1) % HELD;
     const d = this.decoder.decoded;
     slot.bits.fill(0);
-    for (let i = 0; i < cap; i++) if (d[i]) slot.bits[i >> 3] = slot.bits[i >> 3]! | (0x80 >> (i & 7));
+    for (let i = 0; i < cap; i++)
+      if (d[i]) slot.bits[i >> 3] = slot.bits[i >> 3]! | (0x80 >> (i & 7));
     slot.nbits = cap;
     slot.mode = job.mode;
     slot.snrDb = job.snrDb;
@@ -569,7 +675,14 @@ export class Receiver {
 }
 
 /** Is a sync at t in band `corr` a whole number of superframes `sf` on from one at t0 in band `at`, within `near`? */
-function onGrid(corr: CorrBand, t: number, at: CorrBand | null, t0: number, sf: number, near: number): boolean {
+function onGrid(
+  corr: CorrBand,
+  t: number,
+  at: CorrBand | null,
+  t0: number,
+  sf: number,
+  near: number,
+): boolean {
   if (corr !== at) return false;
   const k = Math.round((t - t0) / sf);
   return Math.abs(t - (t0 + k * sf)) <= near;

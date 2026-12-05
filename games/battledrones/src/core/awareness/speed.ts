@@ -20,7 +20,11 @@ const TICK_MS = 1000 / TICK_RATE;
  * backlog is dropped rather than carried, so a slow device slows the game
  * down instead of spiralling into ever longer frames.
  */
-export function planTicks(acc: number, deltaMs: number, speed: number): { ticks: number; acc: number } {
+export function planTicks(
+  acc: number,
+  deltaMs: number,
+  speed: number,
+): { ticks: number; acc: number } {
   let a = acc + Math.min(Math.max(0, deltaMs), SPEED.maxFrameMs) * speed;
   const ticks = Math.min(SPEED.maxTicksPerFrame, Math.floor(a / TICK_MS));
   a -= ticks * TICK_MS;
@@ -40,10 +44,20 @@ export function parseSpeed(raw: string | null): StoredSpeed {
   const s: StoredSpeed = { play: 1, watch: 1 };
   if (!raw) return s;
   try {
-    const o = JSON.parse(raw) as Partial<Record<keyof StoredSpeed, unknown>> | null;
+    const o = JSON.parse(raw) as Partial<
+      Record<keyof StoredSpeed, unknown>
+    > | null;
     if (o && typeof o === "object") {
-      if (typeof o.play === "number" && (SPEED.speeds as readonly number[]).includes(o.play)) s.play = o.play;
-      if (typeof o.watch === "number" && (SPEED.spectatorSpeeds as readonly number[]).includes(o.watch)) s.watch = o.watch;
+      if (
+        typeof o.play === "number" &&
+        (SPEED.speeds as readonly number[]).includes(o.play)
+      )
+        s.play = o.play;
+      if (
+        typeof o.watch === "number" &&
+        (SPEED.spectatorSpeeds as readonly number[]).includes(o.watch)
+      )
+        s.watch = o.watch;
     }
   } catch {
     /* junk: defaults */
@@ -59,7 +73,10 @@ export class GameSpeed {
   held = false;
   private stored: StoredSpeed;
 
-  constructor(readonly spectator: boolean, raw: string | null = null) {
+  constructor(
+    readonly spectator: boolean,
+    raw: string | null = null,
+  ) {
     this.stored = parseSpeed(raw);
     this.base = spectator ? this.stored.watch : this.stored.play;
   }

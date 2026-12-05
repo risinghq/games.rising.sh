@@ -18,7 +18,13 @@ function rankFor(u: Unit): number {
  * if it was alive this tick (one that dies on the tick of its killing blow
  * keeps the kill).
  */
-export function creditKill(w: World, victimFaction: Faction, killerId: number | null, victimCost: number, building: boolean): void {
+export function creditKill(
+  w: World,
+  victimFaction: Faction,
+  killerId: number | null,
+  victimCost: number,
+  building: boolean,
+): void {
   const by = isMulti(w) ? sideOfId(w, killerId) : otherSide(victimFaction);
   if (by && by !== victimFaction) {
     const stats = w.factions[by].stats;
@@ -44,14 +50,26 @@ function sideOfId(w: World, id: number | null): Faction | null {
 }
 
 /** Killer id/kind if the last attacker is still alive this tick (a free-for-all: and whose it is, `by`). */
-export function killerOf(w: World, id: number | null): { killerId: number | null; killerKind: Unit["kind"] | null; by?: Faction | null } {
+export function killerOf(
+  w: World,
+  id: number | null,
+): {
+  killerId: number | null;
+  killerKind: Unit["kind"] | null;
+  by?: Faction | null;
+} {
   const k = killerOfId(w, id);
   return isMulti(w) ? { ...k, by: sideOfId(w, id) } : k;
 }
 
-function killerOfId(w: World, id: number | null): { killerId: number | null; killerKind: Unit["kind"] | null } {
+function killerOfId(
+  w: World,
+  id: number | null,
+): { killerId: number | null; killerKind: Unit["kind"] | null } {
   if (id === null) return { killerId: null, killerKind: null };
   const u = w.units.get(id);
   if (u) return { killerId: id, killerKind: u.kind };
-  return w.buildings.has(id) ? { killerId: id, killerKind: null } : { killerId: null, killerKind: null };
+  return w.buildings.has(id)
+    ? { killerId: id, killerKind: null }
+    : { killerId: null, killerKind: null };
 }

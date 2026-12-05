@@ -1,9 +1,8 @@
 // ---- defining an area kind ----------------------------------------------------------------------
-import { entriesOf } from '../../core/shared.js';
-import { EditorKind, EditorPropSpec } from '../types.js';
-import { AP, DEFAULT_NUMBER_STEP } from './prop_specs.js';
-import { AK } from './kinds.js';
-
+import { entriesOf } from "../../core/shared.js";
+import { EditorKind, EditorPropSpec } from "../types.js";
+import { AP, DEFAULT_NUMBER_STEP } from "./prop_specs.js";
+import { AK } from "./kinds.js";
 
 const ROTATION_RANGE_DEGREES = 720;
 const ROTATION_STEP_DEGREES = 15;
@@ -35,7 +34,8 @@ function defaultKind(name: string): EditorKind {
   } as EditorKind;
 }
 
-const isTextBlock = (spec: EditorPropSpec) => spec.t === "lines" || spec.t === "script";
+const isTextBlock = (spec: EditorPropSpec) =>
+  spec.t === "lines" || spec.t === "script";
 
 // Every key the kind understands, in the order the text writes them.
 function listKindKeys(K: EditorKind): void {
@@ -49,17 +49,30 @@ function listKindKeys(K: EditorKind): void {
   if (K.rot) {
     add(
       "rot",
-      AP.num(0, -ROTATION_RANGE_DEGREES, ROTATION_RANGE_DEGREES, ROTATION_STEP_DEGREES, {
-        unit: "°",
-      }),
+      AP.num(
+        0,
+        -ROTATION_RANGE_DEGREES,
+        ROTATION_RANGE_DEGREES,
+        ROTATION_STEP_DEGREES,
+        {
+          unit: "°",
+        },
+      ),
     );
   }
   if (K.scale) add("scale", K.scale);
   if (K.lift)
-    add("y", AP.num(0, LIFT_RANGE.min, LIFT_RANGE.max, DEFAULT_NUMBER_STEP, { label: "lift" }));
-  for (const [key, spec] of entriesOf(K.props)) if (!isTextBlock(spec)) add(key, spec);
+    add(
+      "y",
+      AP.num(0, LIFT_RANGE.min, LIFT_RANGE.max, DEFAULT_NUMBER_STEP, {
+        label: "lift",
+      }),
+    );
+  for (const [key, spec] of entriesOf(K.props))
+    if (!isTextBlock(spec)) add(key, spec);
   if (K.multi) add("points", { t: "points" });
-  for (const [key, spec] of entriesOf(K.props)) if (isTextBlock(spec)) add(key, spec);
+  for (const [key, spec] of entriesOf(K.props))
+    if (isTextBlock(spec)) add(key, spec);
 }
 
 // Words that mean themselves: lit, unlit, thatch... An enum value used on its own names its key,
@@ -69,7 +82,8 @@ function listBareWords(K: EditorKind): void {
   const keyOfValue: Record<string, string> = {};
   for (const [key, spec] of entriesOf(K.props)) {
     if (spec.t !== "enum" || !spec.opts) continue;
-    for (const value of spec.opts) keyOfValue[value] = keyOfValue[value] ? AMBIGUOUS : key;
+    for (const value of spec.opts)
+      keyOfValue[value] = keyOfValue[value] ? AMBIGUOUS : key;
   }
   K.bare = {};
   for (const [value, key] of entriesOf(keyOfValue)) {
@@ -106,13 +120,20 @@ function addTalkKeys(K: EditorKind): void {
   K.keys.reply = { t: "script", role: "reply", prop: "talk" };
 }
 
-export function akind(name: string, overrides: Partial<EditorKind>): EditorKind {
+export function akind(
+  name: string,
+  overrides: Partial<EditorKind>,
+): EditorKind {
   const K = Object.assign(defaultKind(name), overrides) as EditorKind;
   listKindKeys(K);
   listBareWords(K);
   listKeyAliases(K);
   addTalkKeys(K);
-  K.words = [...Object.keys(K.keys), ...Object.keys(K.bare), ...(K.variants || [])];
+  K.words = [
+    ...Object.keys(K.keys),
+    ...Object.keys(K.bare),
+    ...(K.variants || []),
+  ];
   AK[name] = K;
   return K;
 }

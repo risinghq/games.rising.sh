@@ -16,10 +16,22 @@ export interface Legs {
  * put the ankle `f` ahead of the hip and `d` below it. (The Goliath walks on
  * it too: three/goliath.ts.)
  */
-export function ik(f: number, d: number, a: number, b: number): [number, number] {
-  const r = Math.max(Math.abs(a - b) + 1e-4, Math.min(a + b - 1e-4, Math.hypot(f, d)));
-  const hip = Math.acos(Math.max(-1, Math.min(1, (a * a + r * r - b * b) / (2 * a * r))));
-  const knee = Math.acos(Math.max(-1, Math.min(1, (a * a + b * b - r * r) / (2 * a * b))));
+export function ik(
+  f: number,
+  d: number,
+  a: number,
+  b: number,
+): [number, number] {
+  const r = Math.max(
+    Math.abs(a - b) + 1e-4,
+    Math.min(a + b - 1e-4, Math.hypot(f, d)),
+  );
+  const hip = Math.acos(
+    Math.max(-1, Math.min(1, (a * a + r * r - b * b) / (2 * a * r))),
+  );
+  const knee = Math.acos(
+    Math.max(-1, Math.min(1, (a * a + b * b - r * r) / (2 * a * b))),
+  );
   return [Math.atan2(f, d) + hip, knee - Math.PI];
 }
 
@@ -36,7 +48,10 @@ export function gait(s: Spec, bot: Bot, move: number, time: number): Legs {
   const stride = (s.cycle * s.stance) / bot.rate;
   const ankle = s.hipY - s.thigh - s.shin;
   const reach = (s.thigh + s.shin) * 0.97;
-  const runHip = ankle + Math.sqrt(Math.max(0, reach * reach - stride * stride * 0.25)) - s.crouch;
+  const runHip =
+    ankle +
+    Math.sqrt(Math.max(0, reach * reach - stride * stride * 0.25)) -
+    s.crouch;
   const u0 = (((phase / (Math.PI * 2)) % 1) + 1) % 1;
   const q = (u0 - s.stance / 2) * Math.PI * 2;
   let hipsY = lerp(s.hipY, runHip - 0.005 * Math.cos(2 * q), move);

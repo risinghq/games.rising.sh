@@ -5,10 +5,19 @@ import { applyTransportCommand } from "../../sim/transport";
 import type { Command, Unit, World } from "../../sim/types";
 
 /** Stage unit orders with the same lift routing as the live sim; a carrier keeps its lift order while flying the group. */
-export function stageUnitCommand(w: World, c: Extract<Command, { type: "move" | "attackMove" | "attack" | "stop" | "unload" }>): void {
+export function stageUnitCommand(
+  w: World,
+  c: Extract<
+    Command,
+    { type: "move" | "attackMove" | "attack" | "stop" | "unload" }
+  >,
+): void {
   const handled = routeLiftCommand(w, c);
   if (c.type === "unload") {
-    applyTransportCommand(w, { ...c, unitIds: c.unitIds.filter((id) => !handled.has(id)) });
+    applyTransportCommand(w, {
+      ...c,
+      unitIds: c.unitIds.filter((id) => !handled.has(id)),
+    });
     return;
   }
   for (const id of c.unitIds) {

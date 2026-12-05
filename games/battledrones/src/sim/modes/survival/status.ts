@@ -36,7 +36,11 @@ export function survivalStatus(w: World): SurvivalStatus | null {
   if (!s) return null;
   const next = s.wave + 1;
   const left = waveUnitsLeft(w);
-  const site = s.warned ? s.sites[waveSite(w, next)] ?? null : left > 0 ? s.sites[s.site] ?? null : null;
+  const site = s.warned
+    ? (s.sites[waveSite(w, next)] ?? null)
+    : left > 0
+      ? (s.sites[s.site] ?? null)
+      : null;
   return {
     wave: s.wave,
     left,
@@ -47,7 +51,7 @@ export function survivalStatus(w: World): SurvivalStatus | null {
     warned: s.warned,
     site,
     callBonus: earlyCallBonus(w),
-    survived: wavesSurvived(w)
+    survived: wavesSurvived(w),
   };
 }
 
@@ -56,7 +60,10 @@ export function survivalStatus(w: World): SurvivalStatus | null {
  * come first (the base is under siege); otherwise a line a few tiles out
  * toward where the next (or current) wave enters — that much is public.
  */
-export function survivalHoldPoint(w: World, faction: Faction): { x: number; y: number; engage: boolean } | null {
+export function survivalHoldPoint(
+  w: World,
+  faction: Faction,
+): { x: number; y: number; engage: boolean } | null {
   const s = w.survival;
   if (!s || faction !== s.defender) return null;
   const hq = hqOf(w, faction);
@@ -75,10 +82,16 @@ export function survivalHoldPoint(w: World, faction: Faction): { x: number; y: n
     }
   }
   if (near && bestD < 14) return { x: near.x, y: near.y, engage: true };
-  const site = s.sites[s.warned || waveUnitsLeft(w) === 0 ? waveSite(w, s.wave + 1) : s.site];
+  const site =
+    s.sites[
+      s.warned || waveUnitsLeft(w) === 0 ? waveSite(w, s.wave + 1) : s.site
+    ];
   if (!site) return { x: c.x, y: c.y, engage: false };
   const d = Math.max(1, dist(c.x, c.y, site.x, site.y));
   const k = Math.min(7, d) / d;
-  return { x: c.x + (site.x - c.x) * k, y: c.y + (site.y - c.y) * k, engage: false };
+  return {
+    x: c.x + (site.x - c.x) * k,
+    y: c.y + (site.y - c.y) * k,
+    engage: false,
+  };
 }
-

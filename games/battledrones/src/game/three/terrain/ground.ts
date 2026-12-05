@@ -4,7 +4,15 @@ import { fogged } from "../materials";
 import { patchGround, type EdgeUniforms, type GroundUniforms } from "./glsl";
 import type { Heightfield } from "./heights";
 import { reflect } from "./heights";
-import { FALLBACK, NEAR, NEAR_LINES, RES, SKIRT, type BiomeLook, type TerrainArt } from "./look";
+import {
+  FALLBACK,
+  NEAR,
+  NEAR_LINES,
+  RES,
+  SKIRT,
+  type BiomeLook,
+  type TerrainArt,
+} from "./look";
 import { hash } from "./props";
 import { wallInputs, type Stone } from "./stone";
 import type { PaintedColors } from "./tex";
@@ -48,10 +56,12 @@ const DEFAULT_PX_PER_TILE = 48;
 function gridLines(L: number, chunkTiles: number): number[] {
   const out: number[] = [];
   for (let i = 0; i <= L * RES; i++) out.push(i / RES);
-  const far = [...Array.from({ length: RES }, (_, k) => (k + 1) / RES), ...NEAR_LINES];
+  const far = [
+    ...Array.from({ length: RES }, (_, k) => (k + 1) / RES),
+    ...NEAR_LINES,
+  ];
   for (let s = chunkTiles; s < L; s += chunkTiles) far.push(s, L - s);
-  for (const d of far)
-    if (d > 0 && d <= NEAR) out.push(-d, L + d);
+  for (const d of far) if (d > 0 && d <= NEAR) out.push(-d, L + d);
   out.sort((a, b) => a - b);
   return out.filter((v, i) => i === 0 || v - out[i - 1]! > 1e-4);
 }
@@ -67,7 +77,10 @@ function openGround(world: World, painted: PaintedColors | null): THREE.Color {
   let n = 0;
   for (let i = 0; i < world.terrain.length; i++) {
     if (world.terrain[i] !== Terrain.Ground) continue;
-    if (!painted.at((i % world.width) + 0.5, Math.floor(i / world.width) + 0.5, c)) return out;
+    if (
+      !painted.at((i % world.width) + 0.5, Math.floor(i / world.width) + 0.5, c)
+    )
+      return out;
     r += c.r;
     g += c.g;
     b += c.b;
@@ -91,7 +104,7 @@ class GroundGrid {
     private src: GroundSources,
     readonly xs: number[],
     readonly zs: number[],
-    private pxPerTile: number
+    private pxPerTile: number,
   ) {
     this.cols = xs.length;
     const points = xs.length * zs.length;
@@ -129,37 +142,77 @@ class GroundGrid {
     const sx = reflect(x, world.width);
     const sz = reflect(z, world.height);
     if (stone) {
-      wallInputs(world, stone.tints, sx, sz, s[key * 4 + 1]!, s[key * 4 + 3]!, this.wall);
-      chunk.stone.push(this.wall[0]!, this.wall[1]!, this.wall[2]!, this.wall[3]!);
+      wallInputs(
+        world,
+        stone.tints,
+        sx,
+        sz,
+        s[key * 4 + 1]!,
+        s[key * 4 + 3]!,
+        this.wall,
+      );
+      chunk.stone.push(
+        this.wall[0]!,
+        this.wall[1]!,
+        this.wall[2]!,
+        this.wall[3]!,
+      );
       chunk.steep.push(this.wall[4]!);
     }
-    if (chunk.tex) chunk.uv.push(((sx - chunk.x0) * this.pxPerTile) / chunk.w, 1 - ((sz - chunk.z0) * this.pxPerTile) / chunk.h);
+    if (chunk.tex)
+      chunk.uv.push(
+        ((sx - chunk.x0) * this.pxPerTile) / chunk.w,
+        1 - ((sz - chunk.z0) * this.pxPerTile) / chunk.h,
+      );
     else {
       const t = this.src.field.tile(Math.floor(sx), Math.floor(sz));
-      this.fallback.setHex(FALLBACK[t] ?? 0x555555).multiplyScalar(0.92 + hash(Math.floor(sx) * 977 + Math.floor(sz), 3) * 0.16);
+      this.fallback
+        .setHex(FALLBACK[t] ?? 0x555555)
+        .multiplyScalar(
+          0.92 + hash(Math.floor(sx) * 977 + Math.floor(sz), 3) * 0.16,
+        );
       chunk.col.push(this.fallback.r, this.fallback.g, this.fallback.b);
     }
     return k;
   }
 }
 
-function newChunks(art: TerrainArt | null, rows: number, cols: number, tilesPerChunk: number): Chunk[] {
+function newChunks(
+  art: TerrainArt | null,
+  rows: number,
+  cols: number,
+  tilesPerChunk: number,
+): Chunk[] {
   const chunks: Chunk[] = [];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
       const tex = art?.chunks[r]?.[c] ?? null;
       const img = tex?.image as { width: number; height: number } | undefined;
       chunks.push({
-        idx: [], pos: [], nor: [], uv: [], col: [], stone: [], steep: [], tex, x0: c * tilesPerChunk, z0: r * tilesPerChunk,
-        w: img?.width ?? 1, h: img?.height ?? 1
+        idx: [],
+        pos: [],
+        nor: [],
+        uv: [],
+        col: [],
+        stone: [],
+        steep: [],
+        tex,
+        x0: c * tilesPerChunk,
+        z0: r * tilesPerChunk,
+        w: img?.width ?? 1,
+        h: img?.height ?? 1,
       });
     }
   return chunks;
 }
 
-function chunkMaterial(chunk: Chunk, groundMat: <T extends THREE.Material>(m: T) => T): THREE.Material {
+function chunkMaterial(
+  chunk: Chunk,
+  groundMat: <T extends THREE.Material>(m: T) => T,
+): THREE.Material {
   const { tex } = chunk;
-  if (!tex) return groundMat(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  if (!tex)
+    return groundMat(new THREE.MeshLambertMaterial({ vertexColors: true }));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.anisotropy = 8;
@@ -167,7 +220,11 @@ function chunkMaterial(chunk: Chunk, groundMat: <T extends THREE.Material>(m: T)
   return groundMat(new THREE.MeshLambertMaterial({ map: tex }));
 }
 
-function addGroundMesh(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material): void {
+function addGroundMesh(
+  group: THREE.Group,
+  geometry: THREE.BufferGeometry,
+  material: THREE.Material,
+): void {
   geometry.computeBoundingSphere();
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
@@ -178,7 +235,8 @@ function chunkGeometry(chunk: Chunk, walls: boolean): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(chunk.pos, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(chunk.nor, 3));
-  if (chunk.tex) g.setAttribute("uv", new THREE.Float32BufferAttribute(chunk.uv, 2));
+  if (chunk.tex)
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(chunk.uv, 2));
   else g.setAttribute("color", new THREE.Float32BufferAttribute(chunk.col, 3));
   if (walls) {
     g.setAttribute("aStone", new THREE.Float32BufferAttribute(chunk.stone, 4));
@@ -192,21 +250,55 @@ function chunkGeometry(chunk: Chunk, walls: boolean): THREE.BufferGeometry {
  * The far skirt: flat open ground out to SKIRT, a quad along each side, each culled on its own (the
  * shader paints it — the biome's ground fading into the sky — so any chunk's material will do).
  */
-function addFarSkirt(group: THREE.Group, world: World, textured: boolean, walls: boolean, material: THREE.Material): void {
+function addFarSkirt(
+  group: THREE.Group,
+  world: World,
+  textured: boolean,
+  walls: boolean,
+  material: THREE.Material,
+): void {
   const W = world.width;
   const H = world.height;
   for (const [x0, z0, x1, z1] of [
-    [-SKIRT, -SKIRT, W + SKIRT, -NEAR], [-SKIRT, H + NEAR, W + SKIRT, H + SKIRT],
-    [-SKIRT, -NEAR, -NEAR, H + NEAR], [W + NEAR, -NEAR, W + SKIRT, H + NEAR]
+    [-SKIRT, -SKIRT, W + SKIRT, -NEAR],
+    [-SKIRT, H + NEAR, W + SKIRT, H + SKIRT],
+    [-SKIRT, -NEAR, -NEAR, H + NEAR],
+    [W + NEAR, -NEAR, W + SKIRT, H + NEAR],
   ] as const) {
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute([x0, 0, z0, x1, 0, z0, x0, 0, z1, x1, 0, z1], 3));
-    g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
-    if (textured) g.setAttribute("uv", new THREE.Float32BufferAttribute([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], 2));
-    else g.setAttribute("color", new THREE.Float32BufferAttribute(new Array(12).fill(1), 3));
+    g.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(
+        [x0, 0, z0, x1, 0, z0, x0, 0, z1, x1, 0, z1],
+        3,
+      ),
+    );
+    g.setAttribute(
+      "normal",
+      new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3),
+    );
+    if (textured)
+      g.setAttribute(
+        "uv",
+        new THREE.Float32BufferAttribute(
+          [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+          2,
+        ),
+      );
+    else
+      g.setAttribute(
+        "color",
+        new THREE.Float32BufferAttribute(new Array(12).fill(1), 3),
+      );
     if (walls) {
-      g.setAttribute("aStone", new THREE.Float32BufferAttribute(new Float32Array(16), 4));
-      g.setAttribute("aSteep", new THREE.Float32BufferAttribute(new Float32Array(4), 1));
+      g.setAttribute(
+        "aStone",
+        new THREE.Float32BufferAttribute(new Float32Array(16), 4),
+      );
+      g.setAttribute(
+        "aSteep",
+        new THREE.Float32BufferAttribute(new Float32Array(4), 1),
+      );
     }
     g.setIndex([0, 2, 1, 1, 2, 3]);
     addGroundMesh(group, g, material);
@@ -219,17 +311,31 @@ export function buildGround(group: THREE.Group, src: GroundSources): void {
   const uniforms: GroundUniforms = {
     ...edge,
     uDetail: { value: new THREE.Vector3(...look.detail) },
-    uFarGround: { value: look.farSea ? new THREE.Color(look.abyss ?? look.deep) : openGround(world, painted) }
+    uFarGround: {
+      value: look.farSea
+        ? new THREE.Color(look.abyss ?? look.deep)
+        : openGround(world, painted),
+    },
   };
   const walls = stone?.walls ?? null;
   const groundMat = <T extends THREE.Material>(m: T) =>
-    fogged(m, { key: walls ? "groundRock" : "ground", also: (s) => patchGround(s, uniforms, walls) });
+    fogged(m, {
+      key: walls ? "groundRock" : "ground",
+      also: (s) => patchGround(s, uniforms, walls),
+    });
   const pxPerTile = art?.pxPerTile ?? DEFAULT_PX_PER_TILE;
-  const tilesPerChunk = art ? art.chunk / pxPerTile : Math.max(world.width, world.height);
-  const nCols = art ? art.chunks[0]?.length ?? 1 : 1;
+  const tilesPerChunk = art
+    ? art.chunk / pxPerTile
+    : Math.max(world.width, world.height);
+  const nCols = art ? (art.chunks[0]?.length ?? 1) : 1;
   const nRows = art ? art.chunks.length : 1;
 
-  const grid = new GroundGrid(src, gridLines(world.width, tilesPerChunk), gridLines(world.height, tilesPerChunk), pxPerTile);
+  const grid = new GroundGrid(
+    src,
+    gridLines(world.width, tilesPerChunk),
+    gridLines(world.height, tilesPerChunk),
+    pxPerTile,
+  );
   const chunks = newChunks(art, nRows, nCols, tilesPerChunk);
   const { xs, zs } = grid;
   for (let j = 0; j < zs.length - 1; j++)
@@ -239,8 +345,14 @@ export function buildGround(group: THREE.Group, src: GroundSources): void {
       // paint would clamp out there, streaking the skirt
       const mx = (xs[i]! + xs[i + 1]!) / 2;
       const mz = (zs[j]! + zs[j + 1]!) / 2;
-      const c = Math.min(nCols - 1, Math.floor(reflect(mx, world.width) / tilesPerChunk));
-      const r = Math.min(nRows - 1, Math.floor(reflect(mz, world.height) / tilesPerChunk));
+      const c = Math.min(
+        nCols - 1,
+        Math.floor(reflect(mx, world.width) / tilesPerChunk),
+      );
+      const r = Math.min(
+        nRows - 1,
+        Math.floor(reflect(mz, world.height) / tilesPerChunk),
+      );
       const ci = r * nCols + c;
       const chunk = chunks[ci]!;
       const v00 = grid.vertex(chunk, ci, i, j);
@@ -251,8 +363,12 @@ export function buildGround(group: THREE.Group, src: GroundSources): void {
     }
   const materials = chunks.map((chunk) => chunkMaterial(chunk, groundMat));
   chunks.forEach((chunk, ci) => {
-    if (chunk.idx.length > 0) addGroundMesh(group, chunkGeometry(chunk, !!walls), materials[ci]!);
+    if (chunk.idx.length > 0)
+      addGroundMesh(group, chunkGeometry(chunk, !!walls), materials[ci]!);
   });
-  const far = Math.max(0, chunks.findIndex((chunk) => chunk.tex));
+  const far = Math.max(
+    0,
+    chunks.findIndex((chunk) => chunk.tex),
+  );
   addFarSkirt(group, world, !!chunks[far]!.tex, !!walls, materials[far]!);
 }

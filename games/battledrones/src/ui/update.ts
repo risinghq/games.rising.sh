@@ -40,7 +40,7 @@ function browserEnv(): UpdateEnv {
     sw: "serviceWorker" in navigator ? navigator.serviceWorker : null,
     doc: document,
     every: (fn, ms) => void window.setInterval(fn, ms),
-    now: () => performance.now()
+    now: () => performance.now(),
   };
 }
 
@@ -103,7 +103,10 @@ export class AppUpdate {
 export const appUpdate = new AppUpdate();
 
 /** The menu's "New version ready · Update" pill, shown once a new build is ready; returns an unmount. */
-export function mountUpdatePill(menu: HTMLElement, update: AppUpdate = appUpdate): () => void {
+export function mountUpdatePill(
+  menu: HTMLElement,
+  update: AppUpdate = appUpdate,
+): () => void {
   const pill = document.createElement("div");
   pill.className = "update-pill";
   pill.setAttribute("role", "status");

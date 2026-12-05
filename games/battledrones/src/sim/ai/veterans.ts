@@ -17,7 +17,7 @@ export const VETERAN_RETREAT = {
   /** Within this many tiles of the destination counts as arrived. */
   arrive: 3,
   /** Rest this far from the HQ centre (it's a 3×3 footprint). */
-  homeOffset: 3
+  homeOffset: 3,
 };
 
 export function isWoundedVeteran(u: Unit): boolean {
@@ -43,7 +43,7 @@ export function veteranRetreats(
   army: Unit[],
   home: { x: number; y: number },
   used: Set<number>,
-  w?: World
+  w?: World,
 ): Command[] {
   const cmds: Command[] = [];
   const menders = army.filter((u) => u.kind === "mender");
@@ -53,14 +53,27 @@ export function veteranRetreats(
     if (!isWoundedVeteran(u) || used.has(u.id)) continue;
     used.add(u.id);
     const walks = !!w && UNITS[u.kind].domain !== "air";
-    if (walks && !onHomeLand(w!, faction, Math.floor(u.x), Math.floor(u.y))) continue; // no way home: it holds
+    if (walks && !onHomeLand(w!, faction, Math.floor(u.x), Math.floor(u.y)))
+      continue; // no way home: it holds
     const dHome = dist(u.x, u.y, home.x, home.y);
     // a Mender behind the unit (nearer home) beats the long walk back
     let dest: { x: number; y: number } | null = null;
     let best = Infinity;
     for (const m of menders) {
       if (dist(m.x, m.y, home.x, home.y) > dHome - 4) continue;
-      if (walks && !canGetWithin(w!, moveClassOf(u.kind), u.x, u.y, m.x, m.y, VETERAN_RETREAT.arrive)) continue;
+      if (
+        walks &&
+        !canGetWithin(
+          w!,
+          moveClassOf(u.kind),
+          u.x,
+          u.y,
+          m.x,
+          m.y,
+          VETERAN_RETREAT.arrive,
+        )
+      )
+        continue;
       const d = dist(m.x, m.y, u.x, u.y);
       if (d < best) {
         best = d;
@@ -76,7 +89,11 @@ export function veteranRetreats(
       continue;
     }
     const o = u.order;
-    if (o.type === "move" && dist(o.x, o.y, dest.x, dest.y) <= VETERAN_RETREAT.arrive) continue; // on its way
+    if (
+      o.type === "move" &&
+      dist(o.x, o.y, dest.x, dest.y) <= VETERAN_RETREAT.arrive
+    )
+      continue; // on its way
     cmds.push({ type: "move", faction, unitIds: [u.id], x: dest.x, y: dest.y });
   }
   // patch up whoever is resting: the nearest idle Mender comes over
@@ -93,7 +110,13 @@ export function veteranRetreats(
     }
     if (!pick) break;
     used.add(pick.id);
-    cmds.push({ type: "attackMove", faction, unitIds: [pick.id], x: v.x, y: v.y });
+    cmds.push({
+      type: "attackMove",
+      faction,
+      unitIds: [pick.id],
+      x: v.x,
+      y: v.y,
+    });
   }
   return cmds;
 }

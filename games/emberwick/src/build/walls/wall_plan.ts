@@ -1,7 +1,11 @@
 // ---- what every part of a wall reads: the plan, its solid panels and its door runs ----
-import { box } from '../../core/geometry/primitives.js';
-import { FadeGroup } from '../../core/fade_groups.js';
-import { GeomBuildOptions, GeomOpening, GeomWallStyle } from '../building_state.js';
+import { box } from "../../core/geometry/primitives.js";
+import { FadeGroup } from "../../core/fade_groups.js";
+import {
+  GeomBuildOptions,
+  GeomOpening,
+  GeomWallStyle,
+} from "../building_state.js";
 
 const WALL_PIECE_MIN_SIZE = 0.005;
 const WALL_FACE_GAP = 0.02;
@@ -22,7 +26,13 @@ export interface WallPlan {
 
 // A solid panel between two x and two heights. Interior walls are one slab; exterior walls
 // are an outer and an inner layer. A panel reaching the wall top gets a dark cap.
-export function addWallPiece(plan: WallPlan, xa: number, xb: number, ya: number, yb: number) {
+export function addWallPiece(
+  plan: WallPlan,
+  xa: number,
+  xb: number,
+  ya: number,
+  yb: number,
+) {
   const { thickness: t, style, options } = plan;
   const w = xb - xa;
   const cx = (xa + xb) / 2;
@@ -31,7 +41,9 @@ export function addWallPiece(plan: WallPlan, xa: number, xb: number, ya: number,
   if (options.interior) {
     box(cx, ya, 0, w, h - WALL_FACE_GAP, t, style.int, style.intPat);
   } else {
-    box(cx, ya, t / 4, w, h - WALL_FACE_GAP, t / 2, style.ext, style.extPat, { ao: 0.18 });
+    box(cx, ya, t / 4, w, h - WALL_FACE_GAP, t / 2, style.ext, style.extPat, {
+      ao: 0.18,
+    });
     box(cx, ya, -t / 4, w, h - WALL_FACE_GAP, t / 2, style.int, style.intPat);
   }
   if (Math.abs(yb - plan.top) < 0.01) {
@@ -50,6 +62,7 @@ export function wallRunsBetweenDoors(plan: WallPlan) {
     if (from > cursor) runs.push({ from: cursor, to: from, trailing: false });
     cursor = op.x + op.w / 2;
   }
-  if (cursor < plan.length / 2) runs.push({ from: cursor, to: plan.length / 2, trailing: true });
+  if (cursor < plan.length / 2)
+    runs.push({ from: cursor, to: plan.length / 2, trailing: true });
   return runs;
 }

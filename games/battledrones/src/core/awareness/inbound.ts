@@ -24,7 +24,7 @@ export const INBOUND = {
   engagedS: 4,
   engagedForS: 1.5,
   /** An inbound hotspot (arrow) lives this long after the warning. */
-  arrowS: 10
+  arrowS: 10,
 } as const;
 
 /** Arrow priority of an inbound group: between harvesters and base. */
@@ -54,7 +54,6 @@ export interface InboundWarning {
   loud: boolean;
   t: number;
 }
-
 
 export interface InboundHooks {
   world: World;
@@ -102,7 +101,11 @@ export class InboundWatch {
         const s = this.hitBy.get(ev.attackerId);
         if (s && t - s.last <= I.engagedS) s.last = t;
         else this.hitBy.set(ev.attackerId, { first: t, last: t });
-      } else if (ev.type === "calldownImpact" && ev.power === "droppod" && ev.faction !== this.h.player) {
+      } else if (
+        ev.type === "calldownImpact" &&
+        ev.power === "droppod" &&
+        ev.faction !== this.h.player
+      ) {
         // an enemy Drop Pod's crew was announced by its own reticle, siren and radio line: not a new raid
         for (const id of ev.unitIds) this.seen.set(id, t);
       }
@@ -120,7 +123,8 @@ export class InboundWatch {
     for (const u of w.units.values()) {
       if (u.faction !== player) continue;
       if (u.kind === "harvester") guards.push({ x: u.x, y: u.y, r: 0 });
-      else if (baseGoliath(w, u)) guards.push({ x: u.x, y: u.y, r: UNITS[u.kind].radius });
+      else if (baseGoliath(w, u))
+        guards.push({ x: u.x, y: u.y, r: UNITS[u.kind].radius });
     }
     if (guards.length === 0) return [];
     const near: { id: number; x: number; y: number; kind: UnitKind }[] = [];
@@ -129,9 +133,16 @@ export class InboundWatch {
       const st = UNITS[u.kind];
       // only what can hurt what we guard: buildings and harvesters are ground targets
       // (a Condor counts: it may bring squads to land on top of us, and what it carries is hidden)
-      if ((st.targets === "none" || st.targets === "air" || st.dps <= 0) && !isTransport(u.kind)) continue;
+      if (
+        (st.targets === "none" || st.targets === "air" || st.dps <= 0) &&
+        !isTransport(u.kind)
+      )
+        continue;
       if (!unitSeenBy(w, player, u)) continue;
-      if (!guards.some((g) => Math.hypot(g.x - u.x, g.y - u.y) - g.r <= I.radius)) continue;
+      if (
+        !guards.some((g) => Math.hypot(g.x - u.x, g.y - u.y) - g.r <= I.radius)
+      )
+        continue;
       near.push({ id: u.id, x: u.x, y: u.y, kind: u.kind });
     }
     // single-link groups
@@ -143,7 +154,11 @@ export class InboundWatch {
       groupOf.set(i, groups.length);
       for (let k = 0; k < g.length; k++)
         for (let j = 0; j < near.length; j++)
-          if (!groupOf.has(j) && Math.hypot(near[j]!.x - g[k]!.x, near[j]!.y - g[k]!.y) <= I.linkTiles) {
+          if (
+            !groupOf.has(j) &&
+            Math.hypot(near[j]!.x - g[k]!.x, near[j]!.y - g[k]!.y) <=
+              I.linkTiles
+          ) {
             groupOf.set(j, groups.length);
             g.push(near[j]!);
           }
@@ -151,7 +166,9 @@ export class InboundWatch {
     }
     const out: InboundWarning[] = [];
     for (const g of groups) {
-      const known = g.some((m) => t - (this.seen.get(m.id) ?? -Infinity) <= I.throttleS);
+      const known = g.some(
+        (m) => t - (this.seen.get(m.id) ?? -Infinity) <= I.throttleS,
+      );
       for (const m of g) this.seen.set(m.id, t);
       const cx = g.reduce((s, m) => s + m.x, 0) / g.length;
       const cy = g.reduce((s, m) => s + m.y, 0) / g.length;
@@ -162,7 +179,9 @@ export class InboundWatch {
       });
       if (known || engaged) {
         // follow the tracked group so its arrow points at it
-        const tracked = this.groups.find((q) => q.ids.some((id) => g.some((m) => m.id === id)));
+        const tracked = this.groups.find((q) =>
+          q.ids.some((id) => g.some((m) => m.id === id)),
+        );
         if (tracked) {
           tracked.x = cx;
           tracked.y = cy;
@@ -180,28 +199,59 @@ export class InboundWatch {
         total += c;
         if (UNITS[m.kind].domain === "air") air += c;
       }
-      const domain: RaidDomain = air >= total * 0.7 ? "air" : air <= total * 0.3 ? "ground" : "mixed";
-      const pool = [...cost].filter(([k]) => (domain === "air" ? UNITS[k].domain === "air" : domain === "ground" ? UNITS[k].domain !== "air" : true));
+      const domain: RaidDomain =
+        air >= total * 0.7 ? "air" : air <= total * 0.3 ? "ground" : "mixed";
+      const pool = [...cost].filter(([k]) =>
+        domain === "air"
+          ? UNITS[k].domain === "air"
+          : domain === "ground"
+            ? UNITS[k].domain !== "air"
+            : true,
+      );
       const lead = pool.sort((a, b) => b[1] - a[1])[0]![0];
       const { what, advice } = raidAdvice(domain, lead);
       const text = `Enemy ${what} inbound`;
       const short = `${what[0]!.toUpperCase()}${what.slice(1)} inbound`;
       const loud = t - this.lastLoud >= I.minGapS;
       if (loud) this.lastLoud = t;
-      const first = loud && !this.warnedDomain.has(domain === "mixed" ? "ground" : domain);
+      const first =
+        loud && !this.warnedDomain.has(domain === "mixed" ? "ground" : domain);
       if (first) this.warnedDomain.add(domain === "mixed" ? "ground" : domain);
       const id = this.nextId++;
-      this.groups.push({ id, ids: g.map((m) => m.id), x: cx, y: cy, t, domain });
-      const warning: InboundWarning = { id, domain, lead, count: g.length, ids: g.map((m) => m.id), x: cx, y: cy, text, short, advice, first, loud, t };
+      this.groups.push({
+        id,
+        ids: g.map((m) => m.id),
+        x: cx,
+        y: cy,
+        t,
+        domain,
+      });
+      const warning: InboundWarning = {
+        id,
+        domain,
+        lead,
+        count: g.length,
+        ids: g.map((m) => m.id),
+        x: cx,
+        y: cy,
+        text,
+        short,
+        advice,
+        first,
+        loud,
+        t,
+      };
       out.push(warning);
       this.log.push(warning);
     }
     // forget tracked groups whose arrow has expired, and stale memory
     this.groups = this.groups.filter((q) => t - q.t <= I.arrowS);
     if (this.seen.size > 400)
-      for (const [id, s] of this.seen) if (t - s > I.throttleS) this.seen.delete(id);
+      for (const [id, s] of this.seen)
+        if (t - s > I.throttleS) this.seen.delete(id);
     if (this.hitBy.size > 400)
-      for (const [id, s] of this.hitBy) if (t - s.last > I.engagedS) this.hitBy.delete(id);
+      for (const [id, s] of this.hitBy)
+        if (t - s.last > I.engagedS) this.hitBy.delete(id);
     return out;
   }
 
@@ -216,7 +266,7 @@ export class InboundWatch {
         y: g.y,
         heat: 1,
         label: g.domain === "air" ? "Air raid" : "Raid",
-        priority: INBOUND_PRIORITY
+        priority: INBOUND_PRIORITY,
       }));
   }
 }

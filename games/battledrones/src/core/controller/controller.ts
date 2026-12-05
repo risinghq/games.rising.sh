@@ -1,9 +1,21 @@
 import { BUILDINGS, TICK_RATE, UNITS } from "../../sim/balance";
 import { anchorBlocker, canWalk } from "../../sim/goliath";
 import { placementBlocker, snapPlacement } from "../../sim/placement";
-import { POWER_NAMES, powerBlocker, powerCost, powerStatus, type PowerStatus } from "../../sim/powers";
+import {
+  POWER_NAMES,
+  powerBlocker,
+  powerCost,
+  powerStatus,
+  type PowerStatus,
+} from "../../sim/powers";
 import { carrierOf } from "../../sim/transport";
-import type { BuildingKind, Command, PowerKind, Unit, World } from "../../sim/types";
+import type {
+  BuildingKind,
+  Command,
+  PowerKind,
+  Unit,
+  World,
+} from "../../sim/types";
 import { isResource, tileIndex } from "../../sim/world";
 import { engageable } from "../../sim/combat";
 import { Squads } from "../squads";
@@ -22,11 +34,18 @@ import type { TapHit } from "./hit-test";
  * down; "anchor" — Goliaths were told to dig in or pack up.
  */
 export type TapFeedback = {
-  kind: "move" | "attack" | "harvest" | "rally" | "place" | "board" | "drop" | "anchor";
+  kind:
+    | "move"
+    | "attack"
+    | "harvest"
+    | "rally"
+    | "place"
+    | "board"
+    | "drop"
+    | "anchor";
   x: number;
   y: number;
 } | null;
-
 
 /**
  * Bridges input/HUD and the sim: owns the player's selection, the command
@@ -137,16 +156,23 @@ export class Controller {
    */
   prune(): void {
     let gone: number[] | null = null;
-    for (const id of this.selectedUnits) if (!this.world.units.has(id)) (gone ??= []).push(id);
+    for (const id of this.selectedUnits)
+      if (!this.world.units.has(id)) (gone ??= []).push(id);
     for (const id of gone ?? []) {
       this.selectedUnits.delete(id);
       const c = carrierOf(this.world, id);
       if (c) this.selectedUnits.add(c.id);
     }
-    if (this.selectedBuilding !== null && !this.world.buildings.has(this.selectedBuilding))
+    if (
+      this.selectedBuilding !== null &&
+      !this.world.buildings.has(this.selectedBuilding)
+    )
       this.selectedBuilding = null;
     this.airlift.firePending();
-    if (this.placing && this.world.factions[PLAYER].pending?.kind !== this.placing)
+    if (
+      this.placing &&
+      this.world.factions[PLAYER].pending?.kind !== this.placing
+    )
       this.placing = null;
     if (!this.placing) this.placeAt = null;
     this.squads.prune(this.world);
@@ -183,7 +209,9 @@ export class Controller {
   /** The combat units ⚔ Select army grabs: every one the player owns but anchored Goliaths (they stay put). */
   armyIds(): number[] {
     const a = this.ahead();
-    return [...this.world.units.values()].filter((u) => isArmyUnit(u) && !isRooted(a.unit(u))).map((u) => u.id);
+    return [...this.world.units.values()]
+      .filter((u) => isArmyUnit(u) && !isRooted(a.unit(u)))
+      .map((u) => u.id);
   }
 
   /** Select every combat unit the player owns (anchored Goliaths aside). */
@@ -223,13 +251,21 @@ export class Controller {
   /** Why the ghost can't be built where it sits, or null when it can. */
   placementProblem(): string | null {
     if (!this.placing || !this.placeAt) return null;
-    return placementBlocker(this.world, PLAYER, this.placing, this.placeAt.tx, this.placeAt.ty);
+    return placementBlocker(
+      this.world,
+      PLAYER,
+      this.placing,
+      this.placeAt.tx,
+      this.placeAt.ty,
+    );
   }
 
   /** Move the ghost to (tx, ty), nudged onto a valid spot a tile away if that's all it takes. */
   movePlacement(tx: number, ty: number, snap = true): void {
     if (!this.placing) return;
-    this.placeAt = snap ? snapPlacement(this.world, PLAYER, this.placing, tx, ty) : { tx, ty };
+    this.placeAt = snap
+      ? snapPlacement(this.world, PLAYER, this.placing, tx, ty)
+      : { tx, ty };
   }
 
   /** Build the ghost where it sits. On failure, records why in `denied`. */
@@ -243,10 +279,19 @@ export class Controller {
       return false;
     }
     const size = BUILDINGS[kind].size;
-    this.enqueue({ type: "placeBuilding", faction: PLAYER, tx: at.tx, ty: at.ty });
+    this.enqueue({
+      type: "placeBuilding",
+      faction: PLAYER,
+      tx: at.tx,
+      ty: at.ty,
+    });
     this.placing = null;
     this.placeAt = null;
-    this.lastFeedback = { kind: "place", x: at.tx + size / 2, y: at.ty + size / 2 };
+    this.lastFeedback = {
+      kind: "place",
+      x: at.tx + size / 2,
+      y: at.ty + size / 2,
+    };
     return true;
   }
 
@@ -257,14 +302,18 @@ export class Controller {
     this.airlift.cancelPendingDrop();
     if (this.spectator) {
       // inspection only: selecting shows rings/health, orders are forbidden
-      if (hit.kind === "ownUnit" || hit.kind === "enemy") this.selectUnits(w.units.has(hit.id) ? [hit.id] : []);
+      if (hit.kind === "ownUnit" || hit.kind === "enemy")
+        this.selectUnits(w.units.has(hit.id) ? [hit.id] : []);
       else this.clearSelection();
       return;
     }
     if (this.placing) {
       // one-click placement (mouse): the ghost goes where you click and builds if it can
       const size = BUILDINGS[this.placing].size;
-      this.placeAt = { tx: Math.round(wx - size / 2), ty: Math.round(wy - size / 2) };
+      this.placeAt = {
+        tx: Math.round(wx - size / 2),
+        ty: Math.round(wy - size / 2),
+      };
       this.commitPlacement();
       return;
     }
@@ -275,7 +324,8 @@ export class Controller {
       return;
     }
     // (a building being sold is gone: a tap there is a tap on the ground)
-    if (hit.kind === "ownBuilding" && this.ahead().sold(hit.id)) hit = { kind: "ground" };
+    if (hit.kind === "ownBuilding" && this.ahead().sold(hit.id))
+      hit = { kind: "ground" };
     if (hit.kind === "ownBuilding") {
       // with units selected, tapping our own building just moves them there
       if (this.selectedUnits.size === 0) {
@@ -290,21 +340,55 @@ export class Controller {
       // only those that can get in range of it (not a tank at an enemy on an island; not a Goliath on a lift)
       const attackers = this.selectedAttackers(hit.targetsAir).filter((id) => {
         const u = w.units.get(id);
-        return !!u && !lifting.has(id) && (isRooted(a.unit(u)) ? inReachFromHere(w, u, hit.id) : engageable(w, u, hit.id));
+        return (
+          !!u &&
+          !lifting.has(id) &&
+          (isRooted(a.unit(u))
+            ? inReachFromHere(w, u, hit.id)
+            : engageable(w, u, hit.id))
+        );
       });
       if (attackers.length > 0) {
-        this.enqueue({ type: "attack", faction: PLAYER, unitIds: attackers, targetId: hit.id });
+        this.enqueue({
+          type: "attack",
+          faction: PLAYER,
+          unitIds: attackers,
+          targetId: hit.id,
+        });
         // loaded Condors in the group drop their troops onto an island enemy's island
-        const drop = this.onIsland(Math.floor(wx), Math.floor(wy)) ? this.loadedSelected().map((u) => u.id) : [];
-        if (drop.length > 0) this.enqueue({ type: "unload", faction: PLAYER, unitIds: drop, x: wx, y: wy });
+        const drop = this.onIsland(Math.floor(wx), Math.floor(wy))
+          ? this.loadedSelected().map((u) => u.id)
+          : [];
+        if (drop.length > 0)
+          this.enqueue({
+            type: "unload",
+            faction: PLAYER,
+            unitIds: drop,
+            x: wx,
+            y: wy,
+          });
         // a lift in the group flies along; an anchored Goliath that can't reach it stays dug in
         this.airlift.orderLifts(wx, wy, false);
         const others = [...this.selectedUnits].filter(
-          (id) => !attackers.includes(id) && !drop.includes(id) && !lifting.has(id) && !this.rooted(id)
+          (id) =>
+            !attackers.includes(id) &&
+            !drop.includes(id) &&
+            !lifting.has(id) &&
+            !this.rooted(id),
         );
         if (others.length > 0)
-          this.enqueue({ type: "move", faction: PLAYER, unitIds: others, x: wx, y: wy });
-        this.lastFeedback = { kind: drop.length > 0 ? "drop" : "attack", x: wx, y: wy };
+          this.enqueue({
+            type: "move",
+            faction: PLAYER,
+            unitIds: others,
+            x: wx,
+            y: wy,
+          });
+        this.lastFeedback = {
+          kind: drop.length > 0 ? "drop" : "attack",
+          x: wx,
+          y: wy,
+        };
         return;
       }
       // only anchored Goliaths, and it's beyond their guns: they stay dug in (no rally point at the enemy)
@@ -329,32 +413,65 @@ export class Controller {
     if (this.selectedUnits.size > 0) {
       // a lift flies there and hovers (one still hooking on goes once it is up)
       const lifting = this.airlift.orderLifts(wx, wy, false);
-      const all = [...this.selectedUnits].filter((id) => w.units.has(id) && !lifting.has(id));
+      const all = [...this.selectedUnits].filter(
+        (id) => w.units.has(id) && !lifting.has(id),
+      );
       // anchored Goliaths stay dug in (a move would pack them up): on their own they
       // take a rally point for the squads they train, in a group the rest go without them
       const rooted = all.filter((id) => this.rooted(id));
       const ids = all.filter((id) => !rooted.includes(id));
       if (rooted.length > 0 && ids.length === 0 && lifting.size === 0) {
-        for (const id of rooted) this.enqueue({ type: "rally", faction: PLAYER, buildingId: id, x: wx, y: wy });
+        for (const id of rooted)
+          this.enqueue({
+            type: "rally",
+            faction: PLAYER,
+            buildingId: id,
+            x: wx,
+            y: wy,
+          });
         this.lastFeedback = { kind: "rally", x: wx, y: wy };
         this.forceMove = false;
         this.rootTip("Rally point set: pack up first (G) to move the Goliath");
         return;
       }
-      if (rooted.length > 0) this.rootTip(`${rooted.length > 1 ? "Anchored Goliaths stay" : "The anchored Goliath stays"} put: pack up first (G)`);
-      const harvesters = ids.filter((id) => w.units.get(id)!.kind === "harvester");
+      if (rooted.length > 0)
+        this.rootTip(
+          `${rooted.length > 1 ? "Anchored Goliaths stay" : "The anchored Goliath stays"} put: pack up first (G)`,
+        );
+      const harvesters = ids.filter(
+        (id) => w.units.get(id)!.kind === "harvester",
+      );
       const rest = ids.filter((id) => w.units.get(id)!.kind !== "harvester");
       const onResource =
-        tx >= 0 && ty >= 0 && tx < w.width && ty < w.height && isResource(w, tileIndex(w, tx, ty));
+        tx >= 0 &&
+        ty >= 0 &&
+        tx < w.width &&
+        ty < w.height &&
+        isResource(w, tileIndex(w, tx, ty));
       const type = this.forceMove ? "move" : "attackMove";
       if (onResource && harvesters.length > 0) {
-        this.enqueue({ type: "harvest", faction: PLAYER, unitIds: harvesters, x: wx, y: wy });
-        if (rest.length > 0) this.enqueue({ type, faction: PLAYER, unitIds: rest, x: wx, y: wy });
+        this.enqueue({
+          type: "harvest",
+          faction: PLAYER,
+          unitIds: harvesters,
+          x: wx,
+          y: wy,
+        });
+        if (rest.length > 0)
+          this.enqueue({ type, faction: PLAYER, unitIds: rest, x: wx, y: wy });
         this.lastFeedback = { kind: "harvest", x: wx, y: wy };
       } else {
         // harvesters always just drive (they have no guns to stop for)
-        if (harvesters.length > 0) this.enqueue({ type: "move", faction: PLAYER, unitIds: harvesters, x: wx, y: wy });
-        if (rest.length > 0) this.enqueue({ type, faction: PLAYER, unitIds: rest, x: wx, y: wy });
+        if (harvesters.length > 0)
+          this.enqueue({
+            type: "move",
+            faction: PLAYER,
+            unitIds: harvesters,
+            x: wx,
+            y: wy,
+          });
+        if (rest.length > 0)
+          this.enqueue({ type, faction: PLAYER, unitIds: rest, x: wx, y: wy });
         this.lastFeedback = { kind: "move", x: wx, y: wy };
       }
       this.forceMove = false;
@@ -363,7 +480,13 @@ export class Controller {
     if (this.selectedBuilding !== null) {
       const b = w.buildings.get(this.selectedBuilding);
       if (b && isProducer(b.kind)) {
-        this.enqueue({ type: "rally", faction: PLAYER, buildingId: this.selectedBuilding, x: wx, y: wy });
+        this.enqueue({
+          type: "rally",
+          faction: PLAYER,
+          buildingId: this.selectedBuilding,
+          x: wx,
+          y: wy,
+        });
         this.lastFeedback = { kind: "rally", x: wx, y: wy };
       } else this.clearSelection();
     }
@@ -373,7 +496,11 @@ export class Controller {
   stopSelected(): void {
     if (this.selectedUnits.size === 0) return;
     this.airlift.cancelPendingLifts();
-    this.enqueue({ type: "stop", faction: PLAYER, unitIds: [...this.selectedUnits] });
+    this.enqueue({
+      type: "stop",
+      faction: PLAYER,
+      unitIds: [...this.selectedUnits],
+    });
   }
 
   /** Is unit `id` an anchored Goliath (or one digging in)? */
@@ -443,7 +570,11 @@ export class Controller {
 
   sellSelected(): void {
     if (this.selectedBuilding !== null)
-      this.enqueue({ type: "sell", faction: PLAYER, buildingId: this.selectedBuilding });
+      this.enqueue({
+        type: "sell",
+        faction: PLAYER,
+        buildingId: this.selectedBuilding,
+      });
     this.selectedBuilding = null;
   }
 
@@ -465,9 +596,16 @@ export class Controller {
     const st = powerStatus(this.world, PLAYER, p);
     const fired = this.ahead().fired;
     if (fired.length === 0) return st;
-    const cooldown = st.locked > 0 ? 0 : fired.includes(p) ? st.cooldownTotal : st.cooldown;
-    const charge = st.cost === 0 ? 1 : Math.min(1, Math.max(0, this.powerMeter()) / st.cost);
-    return { ...st, cooldown, charge, ready: st.ready && cooldown === 0 && charge >= 1 };
+    const cooldown =
+      st.locked > 0 ? 0 : fired.includes(p) ? st.cooldownTotal : st.cooldown;
+    const charge =
+      st.cost === 0 ? 1 : Math.min(1, Math.max(0, this.powerMeter()) / st.cost);
+    return {
+      ...st,
+      cooldown,
+      charge,
+      ready: st.ready && cooldown === 0 && charge >= 1,
+    };
   }
 
   /** Why power `p` can't be fired now (sim/powers.ts powerBlocker, with powerStatus's calldowns on their way), or null. */
@@ -475,8 +613,10 @@ export class Controller {
     const why = powerBlocker(this.world, PLAYER, p);
     if (why || this.ahead().fired.length === 0) return why;
     const st = this.powerStatus(p);
-    if (st.cooldown > 0) return `${POWER_NAMES[p]} recharging: ${Math.ceil(st.cooldown / TICK_RATE)} s`;
-    if (st.charge < 1) return `${POWER_NAMES[p]} needs ${st.cost} charge (${Math.floor(this.powerMeter())})`;
+    if (st.cooldown > 0)
+      return `${POWER_NAMES[p]} recharging: ${Math.ceil(st.cooldown / TICK_RATE)} s`;
+    if (st.charge < 1)
+      return `${POWER_NAMES[p]} needs ${st.cost} charge (${Math.floor(this.powerMeter())})`;
     return null;
   }
 

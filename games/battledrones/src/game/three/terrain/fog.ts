@@ -23,13 +23,23 @@ export class Shroud {
   private sinceRefresh = 0;
 
   /** `unexplored` is the target for ground never seen, and for the border past the map's edge. */
-  constructor(private world: World, private side: Faction, private unexplored: number) {
+  constructor(
+    private world: World,
+    private side: Faction,
+    private unexplored: number,
+  ) {
     this.cols = world.width + 2;
     this.rows = world.height + 2;
     this.bytes = new Uint8Array(this.cols * this.rows).fill(255);
     this.current = new Float32Array(this.cols * this.rows).fill(1);
     this.blurred = new Float32Array(this.cols * this.rows);
-    this.texture = new THREE.DataTexture(this.bytes, this.cols, this.rows, THREE.RedFormat, THREE.UnsignedByteType);
+    this.texture = new THREE.DataTexture(
+      this.bytes,
+      this.cols,
+      this.rows,
+      THREE.RedFormat,
+      THREE.UnsignedByteType,
+    );
     this.texture.magFilter = THREE.LinearFilter;
     this.texture.minFilter = THREE.LinearFilter;
     this.texture.needsUpdate = true;
@@ -49,15 +59,22 @@ export class Shroud {
     this.sinceRefresh = 0;
     this.fadeTowardsTargets(step);
     this.blur();
-    for (let i = 0; i < this.blurred.length; i++) this.bytes[i] = Math.round(this.blurred[i]! * 255);
+    for (let i = 0; i < this.blurred.length; i++)
+      this.bytes[i] = Math.round(this.blurred[i]! * 255);
     this.texture.needsUpdate = true;
   }
 
   private targetAt(tx: number, ty: number): number {
     const { width, height } = this.world;
     const inside = tx >= 0 && ty >= 0 && tx < width && ty < height;
-    const v = inside ? this.world.fog[this.side].vis[ty * width + tx] : Vis.Unexplored;
-    return v === Vis.Visible ? FOG_TARGET.visible : v === Vis.Explored ? FOG_TARGET.explored : this.unexplored;
+    const v = inside
+      ? this.world.fog[this.side].vis[ty * width + tx]
+      : Vis.Unexplored;
+    return v === Vis.Visible
+      ? FOG_TARGET.visible
+      : v === Vis.Explored
+        ? FOG_TARGET.explored
+        : this.unexplored;
   }
 
   private fadeTowardsTargets(step: number): void {

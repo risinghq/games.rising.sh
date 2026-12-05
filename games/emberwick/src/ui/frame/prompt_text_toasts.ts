@@ -1,17 +1,21 @@
 // ---- frame: interaction prompt, typewriter and toasts ------------------------------------------------------------------------------
-import { CAM } from '../../systems/camera.js';
-import { INTERACT } from '../../systems/interaction_state.js';
-import { $ } from '../shared.js';
-import { UI } from '../compose.js';
-import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/scene.js';
-import { COMBAT } from '../../combat/enemy-core/state_stats.js';
+import { CAM } from "../../systems/camera.js";
+import { INTERACT } from "../../systems/interaction_state.js";
+import { $ } from "../shared.js";
+import { UI } from "../compose.js";
+import { DLG } from "../../dialog/dialogue.js";
+import { SCENE } from "../../dialog/scene.js";
+import { COMBAT } from "../../combat/enemy-core/state_stats.js";
 
 const FRAME_TYPEWRITER_CHARS_PER_SECOND = 72,
   FRAME_TOAST_FADE_SECONDS = 0.5;
 
 // Writes a value into an element only when it changed, remembering the last value on UI.
-function frameSetCached(cache: "_pv" | "_pn" | "_pt", id: string, value: string | undefined) {
+function frameSetCached(
+  cache: "_pv" | "_pn" | "_pt",
+  id: string,
+  value: string | undefined,
+) {
   if (UI[cache] === value) return;
   $(id).textContent = value ?? "";
   UI[cache] = value;

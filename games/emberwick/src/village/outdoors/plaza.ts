@@ -1,21 +1,35 @@
-import * as THREE from 'three';
-import { PI } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { worldMat } from '../../core/materials/world_material.js';
-import { Batch } from '../../core/geometry/batches.js';
-import { B } from '../../core/geometry/builder.js';
-import { emit } from '../../core/geometry/emission.js';
-import { geoSrc } from '../../core/geometry/geometry_sources.js';
-import { box, cyl, lathe, pumpkin, sph, torus } from '../../core/geometry/primitives.js';
-import { addCircW, colCirc } from '../../core/physics.js';
-import { addEmitter } from '../../core/emitters.js';
-import { GeomColor, GeomVec3, MET, WOOD } from '../../props/context.js';
-import { bench } from '../../props/furniture.js';
-import { hayBale } from '../../props/specialty_fixtures.js';
-import { jackOLantern, marketStall, noticeBoard, scarecrow, signpost, well } from '../../props/outdoor.js';
-import { festivalLine } from '../../props/festival.js';
-import { OUT, PLAZA, scene } from '../../world/scene.js';
-import { makeWater } from '../../world/water.js';
+import * as THREE from "three";
+import { PI } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { worldMat } from "../../core/materials/world_material.js";
+import { Batch } from "../../core/geometry/batches.js";
+import { B } from "../../core/geometry/builder.js";
+import { emit } from "../../core/geometry/emission.js";
+import { geoSrc } from "../../core/geometry/geometry_sources.js";
+import {
+  box,
+  cyl,
+  lathe,
+  pumpkin,
+  sph,
+  torus,
+} from "../../core/geometry/primitives.js";
+import { addCircW, colCirc } from "../../core/physics.js";
+import { addEmitter } from "../../core/emitters.js";
+import { GeomColor, GeomVec3, MET, WOOD } from "../../props/context.js";
+import { bench } from "../../props/furniture.js";
+import { hayBale } from "../../props/specialty_fixtures.js";
+import {
+  jackOLantern,
+  marketStall,
+  noticeBoard,
+  scarecrow,
+  signpost,
+  well,
+} from "../../props/outdoor.js";
+import { festivalLine } from "../../props/festival.js";
+import { OUT, PLAZA, scene } from "../../world/scene.js";
+import { makeWater } from "../../world/water.js";
 
 const PLAZA_SEGMENTS = 56;
 const PLAZA_LIFT = 0.035;
@@ -45,8 +59,18 @@ const FOUNTAIN_BOWL_SEGMENTS = 12;
 const FOUNTAIN_SPOUT_Y = 2.2;
 const FOUNTAIN_FINIAL_Y = 2.95;
 const FOUNTAIN_FINIAL_RADIUS = 0.18;
-const FOUNTAIN_LOWER_WATER = { radius: 2.55, segments: 8, y: 0.58, strength: 0.6 };
-const FOUNTAIN_UPPER_WATER = { radius: 0.95, segments: 12, y: 2.18, strength: 0.25 };
+const FOUNTAIN_LOWER_WATER = {
+  radius: 2.55,
+  segments: 8,
+  y: 0.58,
+  strength: 0.6,
+};
+const FOUNTAIN_UPPER_WATER = {
+  radius: 0.95,
+  segments: 12,
+  y: 2.18,
+  strength: 0.25,
+};
 
 const FESTIVAL_POLE_COUNT = 8;
 const FESTIVAL_POLE_RADIUS = 8.7;
@@ -61,9 +85,37 @@ const FESTIVAL_RING_SAG = 0.7;
 const FESTIVAL_RING_BULBS = 5;
 const FESTIVAL_BULB_LIGHT = { int: 0, range: 1, glow: 0.5, night: 1 };
 const PLAZA_LANTERN_LIGHTS = [
-  { x: 0, y: 3.6, z: 0, color: 0xffb060, int: 9, range: 13, glow: 0, night: 1, prio: 1 },
-  { x: 5.0, y: 3.4, z: 0, color: 0xff9a50, int: 5, range: 9, glow: 0, night: 1 },
-  { x: -5.0, y: 3.4, z: 0, color: 0xff9a50, int: 5, range: 9, glow: 0, night: 1 },
+  {
+    x: 0,
+    y: 3.6,
+    z: 0,
+    color: 0xffb060,
+    int: 9,
+    range: 13,
+    glow: 0,
+    night: 1,
+    prio: 1,
+  },
+  {
+    x: 5.0,
+    y: 3.4,
+    z: 0,
+    color: 0xff9a50,
+    int: 5,
+    range: 9,
+    glow: 0,
+    night: 1,
+  },
+  {
+    x: -5.0,
+    y: 3.4,
+    z: 0,
+    color: 0xff9a50,
+    int: 5,
+    range: 9,
+    glow: 0,
+    night: 1,
+  },
 ];
 
 const MARKET_STALLS: {
@@ -130,7 +182,10 @@ export function buildPlazaGround() {
     PAT.STONE,
     { rx: PI / 2, occ: 0 },
   );
-  const mesh = new THREE.Mesh(batch.toGeometry(), worldMat({ rough: PLAZA_ROUGHNESS }));
+  const mesh = new THREE.Mesh(
+    batch.toGeometry(),
+    worldMat({ rough: PLAZA_ROUGHNESS }),
+  );
   mesh.position.y = PLAZA_LIFT;
   mesh.receiveShadow = true;
   scene.add(mesh);
@@ -164,7 +219,18 @@ export function buildFountain() {
     PAT.STONE,
     facetTurn,
   );
-  cyl(0, 0, 0, 0.45, 0.6, 1.9, FOUNTAIN_FACETS, FOUNTAIN_COLUMN_COLOR, PAT.STONE, facetTurn);
+  cyl(
+    0,
+    0,
+    0,
+    0.45,
+    0.6,
+    1.9,
+    FOUNTAIN_FACETS,
+    FOUNTAIN_COLUMN_COLOR,
+    PAT.STONE,
+    facetTurn,
+  );
   lathe(
     0,
     FOUNTAIN_BOWL_Y,
@@ -174,13 +240,31 @@ export function buildFountain() {
     FOUNTAIN_TRIM_COLOR,
     PAT.STONE,
   );
-  cyl(0, FOUNTAIN_SPOUT_Y, 0, 0.12, 0.2, 0.7, FOUNTAIN_FACETS, FOUNTAIN_COLUMN_COLOR, PAT.STONE);
-  sph(0, FOUNTAIN_FINIAL_Y, 0, FOUNTAIN_FINIAL_RADIUS, MET.gold, PAT.METAL, { det: 1 });
+  cyl(
+    0,
+    FOUNTAIN_SPOUT_Y,
+    0,
+    0.12,
+    0.2,
+    0.7,
+    FOUNTAIN_FACETS,
+    FOUNTAIN_COLUMN_COLOR,
+    PAT.STONE,
+  );
+  sph(0, FOUNTAIN_FINIAL_Y, 0, FOUNTAIN_FINIAL_RADIUS, MET.gold, PAT.METAL, {
+    det: 1,
+  });
   addCircW(0, 0, FOUNTAIN_COLLISION_RADIUS, -1, 2);
   B.pop();
   const lower = FOUNTAIN_LOWER_WATER,
     upper = FOUNTAIN_UPPER_WATER;
-  addWaterDisc(lower.radius, lower.segments, lower.y, lower.strength, FOUNTAIN_FACET_TURN);
+  addWaterDisc(
+    lower.radius,
+    lower.segments,
+    lower.y,
+    lower.strength,
+    FOUNTAIN_FACET_TURN,
+  );
   addWaterDisc(upper.radius, upper.segments, upper.y, upper.strength);
 }
 
@@ -193,8 +277,27 @@ function buildFestivalPoles(): GeomVec3[] {
       z = Math.cos(a) * FESTIVAL_POLE_RADIUS;
     B.push(x, 0, z, -a);
     cyl(0, 0, 0, 0.12, 0.15, FESTIVAL_POLE_HEIGHT, 6, WOOD.dark, PAT.BARK);
-    cyl(0, FESTIVAL_POLE_HEIGHT, 0, 0.0, 0.14, FESTIVAL_POLE_TIP_HEIGHT, 6, MET.gold, PAT.METAL);
-    box(0, 3.6, 0.06, 0.05, 1.1, 0.4, FESTIVAL_BANNER_COLORS[k % 2 ? 0 : 1], PAT.NOISE);
+    cyl(
+      0,
+      FESTIVAL_POLE_HEIGHT,
+      0,
+      0.0,
+      0.14,
+      FESTIVAL_POLE_TIP_HEIGHT,
+      6,
+      MET.gold,
+      PAT.METAL,
+    );
+    box(
+      0,
+      3.6,
+      0.06,
+      0.05,
+      1.1,
+      0.4,
+      FESTIVAL_BANNER_COLORS[k % 2 ? 0 : 1],
+      PAT.NOISE,
+    );
     colCirc(0, 0, 0.18, 0, 4);
     B.pop();
     tops.push([x, FESTIVAL_POLE_TOP_Y, z]);
@@ -227,8 +330,12 @@ export function buildFestivalLines() {
       ),
     );
   for (const bulb of bulbs)
-    addEmitter(bulb.p.x, bulb.p.y, bulb.p.z, { color: bulb.c, ...FESTIVAL_BULB_LIGHT });
-  for (const { x, y, z, ...light } of PLAZA_LANTERN_LIGHTS) addEmitter(x, y, z, light);
+    addEmitter(bulb.p.x, bulb.p.y, bulb.p.z, {
+      color: bulb.c,
+      ...FESTIVAL_BULB_LIGHT,
+    });
+  for (const { x, y, z, ...light } of PLAZA_LANTERN_LIGHTS)
+    addEmitter(x, y, z, light);
 }
 
 export function placeMarketStalls() {

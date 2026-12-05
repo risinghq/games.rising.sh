@@ -1,10 +1,15 @@
 // ---- the text pane: highlight, caret-to-selection, tab and error links -------------------------
-import { EDIT, EditorUi } from '../types_state.js';
-import { edRebuildOv } from '../overlay/rebuild.js';
-import { edRenderInspector } from '../inspector/index.js';
-import { edApplyText, edCodeMarks, edFlushText, edGotoLine, edHighlight } from '../text.js';
-import { edKeyHelp } from '../dialogs/key_help.js';
-
+import { EDIT, EditorUi } from "../types_state.js";
+import { edRebuildOv } from "../overlay/rebuild.js";
+import { edRenderInspector } from "../inspector/index.js";
+import {
+  edApplyText,
+  edCodeMarks,
+  edFlushText,
+  edGotoLine,
+  edHighlight,
+} from "../text.js";
+import { edKeyHelp } from "../dialogs/key_help.js";
 
 const TEXT_APPLY_DELAY_MS = 450;
 const TAB_TEXT = "  ";
@@ -58,7 +63,9 @@ function edSelectObjectUnderCaret(ta: HTMLTextAreaElement) {
   edKeyHelp();
   if (!EDIT.area) return;
   const line = ta.value.slice(0, ta.selectionStart).split("\n").length - 1;
-  const index = EDIT.area.objs.findIndex((o) => line >= o.line0 && line <= o.line1);
+  const index = EDIT.area.objs.findIndex(
+    (o) => line >= o.line0 && line <= o.line1,
+  );
   if (index === EDIT.sel || ta.value !== EDIT.area.text) return;
   EDIT.sel = index;
   edRenderInspector();

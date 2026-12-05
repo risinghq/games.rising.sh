@@ -56,13 +56,20 @@
  *  - messages after {t:"close"} are ignored, and the modem is released.
  */
 import { ModemCore, type ModemConfig } from "./modem/core";
-import { MODEM_PROCESSOR, type FromWorklet, type ToWorklet } from "./worklet-protocol";
+import {
+  MODEM_PROCESSOR,
+  type FromWorklet,
+  type ToWorklet,
+} from "./worklet-protocol";
 
 // The AudioWorkletGlobalScope's names, for this module only.
 declare const sampleRate: number;
 declare const currentFrame: number;
 declare const AudioWorkletProcessor: new () => { readonly port: MessagePort };
-declare function registerProcessor(name: string, ctor: new (options: { processorOptions?: ModemConfig }) => unknown): void;
+declare function registerProcessor(
+  name: string,
+  ctor: new (options: { processorOptions?: ModemConfig }) => unknown,
+): void;
 
 /** Below this ratio of energies (−40 dB) a channel counts as quieter than the other. */
 const QUIETER = 1e-4;
@@ -82,7 +89,10 @@ class ModemProcessor extends AudioWorkletProcessor {
     this.statsEvery = Math.round(sampleRate / 4);
     try {
       const cfg = options.processorOptions;
-      if (!cfg) throw new RangeError("the modem's node needs processorOptions: a ModemConfig");
+      if (!cfg)
+        throw new RangeError(
+          "the modem's node needs processorOptions: a ModemConfig",
+        );
       this.modem = new ModemCore({ ...cfg, sampleRate });
     } catch (e) {
       this.post({ t: "error", message: messageOf(e), fatal: true });
@@ -108,7 +118,11 @@ class ModemProcessor extends AudioWorkletProcessor {
       this.report(modem, frame);
     } catch (e) {
       this.modem = null;
-      this.post({ t: "error", message: `the modem stopped: ${messageOf(e)}`, fatal: true });
+      this.post({
+        t: "error",
+        message: `the modem stopped: ${messageOf(e)}`,
+        fatal: true,
+      });
       for (let c = 0; c < out.length; c++) out[c]!.fill(0);
     }
     return true;
@@ -144,12 +158,17 @@ class ModemProcessor extends AudioWorkletProcessor {
     for (let i = 0; i < rx.length; i++) {
       const p = rx[i]!;
       // the bits are a fresh copy per packet: hand the buffer over rather than clone it
-      this.port.postMessage({ t: "rx", ...p, sample: p.sample - off } satisfies FromWorklet, [p.bits.buffer]);
+      this.port.postMessage(
+        { t: "rx", ...p, sample: p.sample - off } satisfies FromWorklet,
+        [p.bits.buffer],
+      );
     }
     const slots = modem.takeSlots();
-    for (let i = 0; i < slots.length; i++) this.post({ t: "slot", ...slots[i]!, sample: slots[i]!.sample - off });
+    for (let i = 0; i < slots.length; i++)
+      this.post({ t: "slot", ...slots[i]!, sample: slots[i]!.sample - off });
     const gaps = modem.takeGaps();
-    for (let i = 0; i < gaps.length; i++) this.post({ t: "gap", ...gaps[i]!, sample: gaps[i]!.sample - off });
+    for (let i = 0; i < gaps.length; i++)
+      this.post({ t: "gap", ...gaps[i]!, sample: gaps[i]!.sample - off });
     // (a frame counter that went back starts the schedule over)
     if (frame >= this.nextStats || frame < this.nextStats - this.statsEvery) {
       this.nextStats = frame + this.statsEvery;
@@ -178,10 +197,16 @@ class ModemProcessor extends AudioWorkletProcessor {
           m.setSessionKey(msg.hostNonce, msg.guestNonce);
           break;
         case "config":
-          m.reconfigure({ plan: msg.plan, tx: msg.tx, rx: msg.rx, gain: msg.gain });
+          m.reconfigure({
+            plan: msg.plan,
+            tx: msg.tx,
+            rx: msg.rx,
+            gain: msg.gain,
+          });
           break;
         case "skip":
-          if (!Number.isSafeInteger(msg.frames) || msg.frames < 1) throw new RangeError(`a skip of ${msg.frames} frames`);
+          if (!Number.isSafeInteger(msg.frames) || msg.frames < 1)
+            throw new RangeError(`a skip of ${msg.frames} frames`);
           this.skipped += msg.frames;
           break;
       }

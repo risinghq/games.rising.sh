@@ -1,19 +1,23 @@
-import { col, pick, rnd } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { cyl, sph } from '../../core/geometry/primitives.js';
-import { SPARKLES, WOOD, light } from '../../props/context.js';
-import { table } from '../../props/furniture.js';
-import { potion, wallShelf } from '../../props/tableware.js';
-import { barrel, crate, rug, sack } from '../../props/interior_fixtures.js';
-import { lanternHang } from '../../props/lights_plants.js';
-import { cauldron } from '../../props/specialty_fixtures.js';
-import { Building } from '../../build/building_state.js';
-import { hangingHerbs } from '../room_props.js';
-import { TOWER_FLOOR, towerWallPos } from './dimensions.js';
+import { col, pick, rnd } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { cyl, sph } from "../../core/geometry/primitives.js";
+import { SPARKLES, WOOD, light } from "../../props/context.js";
+import { table } from "../../props/furniture.js";
+import { potion, wallShelf } from "../../props/tableware.js";
+import { barrel, crate, rug, sack } from "../../props/interior_fixtures.js";
+import { lanternHang } from "../../props/lights_plants.js";
+import { cauldron } from "../../props/specialty_fixtures.js";
+import { Building } from "../../build/building_state.js";
+import { hangingHerbs } from "../room_props.js";
+import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 
 export function furnishAlchemyLab(b: Building) {
-  cauldron(0.35, -0.45, { c: 0x5ae07a, kf: "cauldron", label: "the fire under the cauldron" });
+  cauldron(0.35, -0.45, {
+    c: 0x5ae07a,
+    kf: "cauldron",
+    label: "the fire under the cauldron",
+  });
   for (const k of [4, 5, 6]) {
     const [x, z, a] = towerWallPos(k, 0.15);
     wallShelf(x, 1.25, z, a, 1.6, "bottles");
@@ -34,7 +38,12 @@ function addPotionTable() {
   table(x, z, a, 1.5, 0.7, { c: WOOD.dark });
   B.push(x, 0, z, a);
   for (let i = 0; i < 4; i++) {
-    potion(-0.5 + i * 0.32, 0.79, 0, pick([0xd83a8a, 0x3ad8c8, 0xd8c83a, 0x8a3ad8]));
+    potion(
+      -0.5 + i * 0.32,
+      0.79,
+      0,
+      pick([0xd83a8a, 0x3ad8c8, 0xd8c83a, 0x8a3ad8]),
+    );
   }
   B.pop();
 }
@@ -44,16 +53,33 @@ function addGlowingCrystals(b: Building) {
   const [x, z, a] = towerWallPos(1, 0.5);
   B.push(x, 0, z, a);
   for (let i = 0; i < 7; i++) {
-    cyl(rnd(-0.35, 0.35), 0, rnd(-0.2, 0.2), 0, rnd(0.07, 0.13), rnd(0.4, 0.9), 5, 0xb07aff, 0, {
-      em: 1.6,
-      rx: rnd(-0.3, 0.3),
-      rz: rnd(-0.3, 0.3),
-      occ: 0,
-    });
+    cyl(
+      rnd(-0.35, 0.35),
+      0,
+      rnd(-0.2, 0.2),
+      0,
+      rnd(0.07, 0.13),
+      rnd(0.4, 0.9),
+      5,
+      0xb07aff,
+      0,
+      {
+        em: 1.6,
+        rx: rnd(-0.3, 0.3),
+        rz: rnd(-0.3, 0.3),
+        occ: 0,
+      },
+    );
   }
   sph(0, 0, 0, 0.35, 0x5a5a64, PAT.STONE, { det: 0, sy: 0.4 });
   B.pop();
-  light(x, 0.8, z, { color: 0xa070ff, int: 4, range: 6, glow: 1.0, flick: 0.05 });
+  light(x, 0.8, z, {
+    color: 0xa070ff,
+    int: 4,
+    range: 6,
+    glow: 1.0,
+    flick: 0.05,
+  });
   SPARKLES.push({
     p: B.wp(x, 0.6, z),
     r: 0.5,

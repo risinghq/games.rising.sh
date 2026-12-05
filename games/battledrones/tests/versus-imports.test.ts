@@ -30,7 +30,11 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /** Every module under src/, as text, keyed "../src/…". */
-const sources = import.meta.glob("../src/**/*.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const sources = import.meta.glob("../src/**/*.ts", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 
 /** The workspace package of seeded randomness, hashing and deterministic maths (packages/sim-kit). */
 const SIM_KIT = "@rising/sim-kit";
@@ -54,7 +58,8 @@ function resolve(from: string, spec: string): string | null {
     else if (seg !== "." && seg !== "") parts.push(seg);
   }
   const base = parts.join("/");
-  for (const p of [base, `${base}.ts`, `${base}/index.ts`]) if (p in sources) return p;
+  for (const p of [base, `${base}.ts`, `${base}/index.ts`])
+    if (p in sources) return p;
   return /\.[a-z]+$/.test(base) ? base : null;
 }
 
@@ -62,7 +67,13 @@ const parsed = new Map<string, ts.SourceFile>();
 function parse(path: string): ts.SourceFile {
   let sf = parsed.get(path);
   if (!sf) {
-    sf = ts.createSourceFile(path, sources[path]!, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
+    sf = ts.createSourceFile(
+      path,
+      sources[path]!,
+      ts.ScriptTarget.ES2022,
+      true,
+      ts.ScriptKind.TS,
+    );
     parsed.set(path, sf);
   }
   return sf;
@@ -72,28 +83,66 @@ function parse(path: string): ts.SourceFile {
 function refsOf(path: string): Ref[] {
   const sf = parse(path);
   const out: Ref[] = [];
-  const add = (spec: ts.Expression | undefined, kind: Ref["kind"], typeOnly: boolean, node: ts.Node) => {
+  const add = (
+    spec: ts.Expression | undefined,
+    kind: Ref["kind"],
+    typeOnly: boolean,
+    node: ts.Node,
+  ) => {
     if (!spec || !ts.isStringLiteralLike(spec)) {
       // (a computed import() can't be checked: only allowed where nothing is at stake)
-      if (kind === "dynamic") out.push({ spec: "<computed>", path: null, kind, typeOnly: false, line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1 });
+      if (kind === "dynamic")
+        out.push({
+          spec: "<computed>",
+          path: null,
+          kind,
+          typeOnly: false,
+          line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+        });
       return;
     }
-    out.push({ spec: spec.text, path: resolve(path, spec.text), kind, typeOnly, line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1 });
+    out.push({
+      spec: spec.text,
+      path: resolve(path, spec.text),
+      kind,
+      typeOnly,
+      line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+    });
   };
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node)) {
       const c = node.importClause;
       // `import type …`, or `import { type A, type B }` (erased: no verbatimModuleSyntax); a bare `import "…"` runs the module
-      const named = c?.namedBindings && ts.isNamedImports(c.namedBindings) ? c.namedBindings.elements : null;
-      const typeOnly = !!c && (c.isTypeOnly || (!c.name && !!named && named.length > 0 && named.every((e) => e.isTypeOnly)));
+      const named =
+        c?.namedBindings && ts.isNamedImports(c.namedBindings)
+          ? c.namedBindings.elements
+          : null;
+      const typeOnly =
+        !!c &&
+        (c.isTypeOnly ||
+          (!c.name &&
+            !!named &&
+            named.length > 0 &&
+            named.every((e) => e.isTypeOnly)));
       add(node.moduleSpecifier, "static", typeOnly, node);
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
-      const named = node.exportClause && ts.isNamedExports(node.exportClause) ? node.exportClause.elements : null;
-      const typeOnly = node.isTypeOnly || (!!named && named.length > 0 && named.every((e) => e.isTypeOnly));
+      const named =
+        node.exportClause && ts.isNamedExports(node.exportClause)
+          ? node.exportClause.elements
+          : null;
+      const typeOnly =
+        node.isTypeOnly ||
+        (!!named && named.length > 0 && named.every((e) => e.isTypeOnly));
       add(node.moduleSpecifier, "reexport", typeOnly, node);
-    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference)
+    ) {
       add(node.moduleReference.expression, "static", node.isTypeOnly, node);
-    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+    } else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword
+    ) {
       add(node.arguments[0], "dynamic", false, node);
     }
     ts.forEachChild(node, visit);
@@ -103,26 +152,47 @@ function refsOf(path: string): Ref[] {
 }
 
 const all = Object.keys(sources).sort();
-const inDuel = (p: string) => p.startsWith("../src/versus/") || p.startsWith("../src/link/");
-const where = (from: string, r: Ref) => `${from.slice(3)}:${r.line} ${r.kind === "dynamic" ? `import("${r.spec}")` : `imports "${r.spec}"`}`;
+const inDuel = (p: string) =>
+  p.startsWith("../src/versus/") || p.startsWith("../src/link/");
+const where = (from: string, r: Ref) =>
+  `${from.slice(3)}:${r.line} ${r.kind === "dynamic" ? `import("${r.spec}")` : `imports "${r.spec}"`}`;
 
 describe("the sound duel's import rules", () => {
   it("finds the modules it checks", () => {
-    for (const p of ["../src/main.ts", "../src/menu/duel-entry.ts", "../src/versus/lobby.ts", "../src/versus/feed/index.ts", "../src/link/worklet.ts", "../src/link/rig/index.ts", "../src/game/GameScene.ts", "../src/arena/record.ts"])
+    for (const p of [
+      "../src/main.ts",
+      "../src/menu/duel-entry.ts",
+      "../src/versus/lobby.ts",
+      "../src/versus/feed/index.ts",
+      "../src/link/worklet.ts",
+      "../src/link/rig/index.ts",
+      "../src/game/GameScene.ts",
+      "../src/arena/record.ts",
+    ])
       expect(all, p).toContain(p);
     // (the parser sees through comments: the lobby's header names the import it is reached by)
-    expect(refsOf("../src/versus/lobby.ts").some((r) => r.spec === "../versus/lobby")).toBe(false);
+    expect(
+      refsOf("../src/versus/lobby.ts").some(
+        (r) => r.spec === "../versus/lobby",
+      ),
+    ).toBe(false);
   });
 
-  it("nothing outside src/versus and src/link imports them, except types; menu/duel-entry.ts's one import(\"../versus/lobby\") aside", () => {
+  it('nothing outside src/versus and src/link imports them, except types; menu/duel-entry.ts\'s one import("../versus/lobby") aside', () => {
     const bad: string[] = [];
     const entries: string[] = [];
     for (const from of all) {
       if (inDuel(from)) continue;
       for (const r of refsOf(from)) {
-        if (r.kind === "dynamic" && r.path === null && r.spec === "<computed>") bad.push(`${where(from, r)}: a computed import()`);
+        if (r.kind === "dynamic" && r.path === null && r.spec === "<computed>")
+          bad.push(`${where(from, r)}: a computed import()`);
         if (!r.path || !inDuel(r.path) || r.typeOnly) continue;
-        if (from === "../src/menu/duel-entry.ts" && r.kind === "dynamic" && r.path === "../src/versus/lobby.ts") entries.push(where(from, r));
+        if (
+          from === "../src/menu/duel-entry.ts" &&
+          r.kind === "dynamic" &&
+          r.path === "../src/versus/lobby.ts"
+        )
+          entries.push(where(from, r));
         else bad.push(where(from, r));
       }
     }
@@ -130,35 +200,52 @@ describe("the sound duel's import rules", () => {
     expect(entries).toHaveLength(1);
   });
 
-  it("the menu and boot have exactly one import(\"../versus/lobby\") and exactly two import(\"../game/replay\")", () => {
-    const entryFiles = ["../src/boot/match.ts", "../src/menu/menu.ts", "../src/menu/duel-entry.ts"];
-    const refs = entryFiles.flatMap((f) => refsOf(f)).filter((r) => r.kind === "dynamic");
-    expect(refs.filter((r) => r.path === "../src/versus/lobby.ts")).toHaveLength(1);
-    expect(refs.filter((r) => r.path === "../src/game/replay.ts")).toHaveLength(2);
+  it('the menu and boot have exactly one import("../versus/lobby") and exactly two import("../game/replay")', () => {
+    const entryFiles = [
+      "../src/boot/match.ts",
+      "../src/menu/menu.ts",
+      "../src/menu/duel-entry.ts",
+    ];
+    const refs = entryFiles
+      .flatMap((f) => refsOf(f))
+      .filter((r) => r.kind === "dynamic");
+    expect(
+      refs.filter((r) => r.path === "../src/versus/lobby.ts"),
+    ).toHaveLength(1);
+    expect(refs.filter((r) => r.path === "../src/game/replay.ts")).toHaveLength(
+      2,
+    );
     // (and the text says so, as tests/arena.test.ts reads it)
     const text = entryFiles.map((f) => sources[f]!).join("\n");
-    expect(text.match(/import\(["']\.\.\/versus\/lobby["']\)/g)?.length).toBe(1);
+    expect(text.match(/import\(["']\.\.\/versus\/lobby["']\)/g)?.length).toBe(
+      1,
+    );
     expect(text.match(/import\("\.\.\/game\/replay"\)/g)?.length).toBe(2);
   });
 
   it("src/game imports neither src/link nor src/versus, except types", () => {
     const bad: string[] = [];
     for (const from of all.filter((p) => p.startsWith("../src/game/")))
-      for (const r of refsOf(from)) if (r.path && inDuel(r.path) && !r.typeOnly) bad.push(where(from, r));
+      for (const r of refsOf(from))
+        if (r.path && inDuel(r.path) && !r.typeOnly) bad.push(where(from, r));
     expect(bad).toEqual([]);
   });
 
   it("src/versus and src/link use only import type from src/arena", () => {
     const bad: string[] = [];
     for (const from of all.filter(inDuel))
-      for (const r of refsOf(from)) if (r.path?.startsWith("../src/arena/") && !r.typeOnly) bad.push(where(from, r));
+      for (const r of refsOf(from))
+        if (r.path?.startsWith("../src/arena/") && !r.typeOnly)
+          bad.push(where(from, r));
     expect(bad).toEqual([]);
   });
 
   it("the rig never imports game code: its value imports stay in src/link and src/sim", () => {
     const graph = valueGraph("../src/link/rig/index.ts");
     expect(graph.problems).toEqual([]);
-    expect([...graph.files].filter((f) => !/^\.\.\/src\/(link|sim)\//.test(f))).toEqual([]);
+    expect(
+      [...graph.files].filter((f) => !/^\.\.\/src\/(link|sim)\//.test(f)),
+    ).toEqual([]);
   });
 });
 
@@ -174,8 +261,10 @@ function valueGraph(entry: string): { files: Set<string>; problems: string[] } {
     for (const r of refsOf(file)) {
       if (r.typeOnly) continue;
       if (r.spec.startsWith(SIM_KIT)) continue; // pure shared code: no DOM, no timers
-      if (r.kind === "dynamic") problems.push(`${where(file, r)}: a dynamic import`);
-      else if (!r.path || !(r.path in sources)) problems.push(`${where(file, r)}: not a source file`);
+      if (r.kind === "dynamic")
+        problems.push(`${where(file, r)}: a dynamic import`);
+      else if (!r.path || !(r.path in sources))
+        problems.push(`${where(file, r)}: not a source file`);
       else todo.push(r.path);
     }
   }
@@ -184,8 +273,24 @@ function valueGraph(entry: string): { files: Set<string>; problems: string[] } {
 
 /** Names the AudioWorklet's global scope doesn't have (or that a modem must not use). */
 const BANNED = new Set([
-  "performance", "setTimeout", "setInterval", "setImmediate", "queueMicrotask", "requestAnimationFrame", "self", "window", "document", "location",
-  "navigator", "TextEncoder", "TextDecoder", "crypto", "fetch", "XMLHttpRequest", "localStorage", "indexedDB"
+  "performance",
+  "setTimeout",
+  "setInterval",
+  "setImmediate",
+  "queueMicrotask",
+  "requestAnimationFrame",
+  "self",
+  "window",
+  "document",
+  "location",
+  "navigator",
+  "TextEncoder",
+  "TextDecoder",
+  "crypto",
+  "fetch",
+  "XMLHttpRequest",
+  "localStorage",
+  "indexedDB",
 ]);
 
 /** A name as a property of something (`a.window`, `{ self: 1 }`, `class { fetch() {} }`), not a reference to a global. */
@@ -210,13 +315,35 @@ function isMemberName(id: ts.Identifier): boolean {
 function workletProblems(path: string): string[] {
   const sf = parse(path);
   const out: string[] = [];
-  const at = (n: ts.Node, what: string) => out.push(`${path.slice(3)}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1} ${what}`);
+  const at = (n: ts.Node, what: string) =>
+    out.push(
+      `${path.slice(3)}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1} ${what}`,
+    );
   const visit = (node: ts.Node): void => {
-    if (ts.isIdentifier(node) && BANNED.has(node.text) && !isMemberName(node)) at(node, node.text);
-    else if (ts.isMetaProperty(node) && node.keywordToken === ts.SyntaxKind.ImportKeyword) at(node, "import.meta");
-    else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) at(node, "import()");
-    else if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "Math" && node.name.text === "random") at(node, "Math.random");
-    else if (ts.isModuleDeclaration(node) && (node.flags & ts.NodeFlags.GlobalAugmentation) !== 0) at(node, "declare global");
+    if (ts.isIdentifier(node) && BANNED.has(node.text) && !isMemberName(node))
+      at(node, node.text);
+    else if (
+      ts.isMetaProperty(node) &&
+      node.keywordToken === ts.SyntaxKind.ImportKeyword
+    )
+      at(node, "import.meta");
+    else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword
+    )
+      at(node, "import()");
+    else if (
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === "Math" &&
+      node.name.text === "random"
+    )
+      at(node, "Math.random");
+    else if (
+      ts.isModuleDeclaration(node) &&
+      (node.flags & ts.NodeFlags.GlobalAugmentation) !== 0
+    )
+      at(node, "declare global");
     ts.forEachChild(node, visit);
   };
   visit(sf);
@@ -231,7 +358,9 @@ describe("the worklet's import graph", () => {
     expect(graph.problems).toEqual([]);
     expect(files).toContain("../src/link/modem/core.ts");
     expect(files).toContain("../src/link/worklet-protocol.ts");
-    expect(files.filter((f) => !/^\.\.\/src\/(link|sim)\//.test(f))).toEqual([]);
+    expect(files.filter((f) => !/^\.\.\/src\/(link|sim)\//.test(f))).toEqual(
+      [],
+    );
     expect(files).not.toContain("../src/link/worklet-transport.ts");
     expect(files).not.toContain("../src/link/rig/index.ts");
   });
@@ -242,13 +371,28 @@ describe("the worklet's import graph", () => {
     const sf = parse("../src/link/worklet.ts");
     const declared = new Set<string>();
     for (const s of sf.statements) {
-      const ambient = ts.canHaveModifiers(s) && ts.getModifiers(s)?.some((m) => m.kind === ts.SyntaxKind.DeclareKeyword);
+      const ambient =
+        ts.canHaveModifiers(s) &&
+        ts
+          .getModifiers(s)
+          ?.some((m) => m.kind === ts.SyntaxKind.DeclareKeyword);
       if (!ambient) continue;
-      if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) if (ts.isIdentifier(d.name)) declared.add(d.name.text);
+      if (ts.isVariableStatement(s))
+        for (const d of s.declarationList.declarations)
+          if (ts.isIdentifier(d.name)) declared.add(d.name.text);
       if (ts.isFunctionDeclaration(s) && s.name) declared.add(s.name.text);
     }
-    for (const name of ["sampleRate", "currentFrame", "AudioWorkletProcessor", "registerProcessor"]) expect([...declared], name).toContain(name);
+    for (const name of [
+      "sampleRate",
+      "currentFrame",
+      "AudioWorkletProcessor",
+      "registerProcessor",
+    ])
+      expect([...declared], name).toContain(name);
     // (and no other file of the graph declares them: they belong to the worklet alone)
-    for (const f of files.filter((f) => f !== "../src/link/worklet.ts")) expect(sources[f], f).not.toMatch(/^declare (const|function) (sampleRate|currentFrame|AudioWorkletProcessor|registerProcessor)\b/m);
+    for (const f of files.filter((f) => f !== "../src/link/worklet.ts"))
+      expect(sources[f], f).not.toMatch(
+        /^declare (const|function) (sampleRate|currentFrame|AudioWorkletProcessor|registerProcessor)\b/m,
+      );
   });
 });

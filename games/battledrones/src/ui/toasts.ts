@@ -1,5 +1,7 @@
 /** The ticker: short lines that fade on their own. A toast with no `onTap` lets touches through to the battlefield. */
-export function createToasts(toastsEl: HTMLElement): (msg: string, onTap?: () => void, cls?: string, ms?: number) => void {
+export function createToasts(
+  toastsEl: HTMLElement,
+): (msg: string, onTap?: () => void, cls?: string, ms?: number) => void {
   return (msg, onTap, cls = "", ms = 2200) => {
     const t = document.createElement("div");
     t.className = `toast ${cls}`;
@@ -14,7 +16,10 @@ export function createToasts(toastsEl: HTMLElement): (msg: string, onTap?: () =>
     // waiting reader's 💡 hint outlives a burst of alerts)
     while (toastsEl.children.length > 2) {
       const kids = [...toastsEl.children].filter((c) => c !== t);
-      const old = kids.find((c) => c.classList.contains("out")) ?? kids.find((c) => !c.classList.contains("hint")) ?? kids[0];
+      const old =
+        kids.find((c) => c.classList.contains("out")) ??
+        kids.find((c) => !c.classList.contains("hint")) ??
+        kids[0];
       old?.remove();
     }
     setTimeout(() => t.classList.add("out"), ms);

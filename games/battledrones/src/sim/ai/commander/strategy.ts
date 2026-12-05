@@ -11,11 +11,20 @@ export const STRATEGIES: Record<StrategyName, Strategy> = {
   balanced: {
     name: "balanced",
     label: "Balanced",
-    buildOrder: ["fab-plant", "airpad", "turret", "tech-lab", "assembly-bay", "depot", "turret", "radar"],
+    buildOrder: [
+      "fab-plant",
+      "airpad",
+      "turret",
+      "tech-lab",
+      "assembly-bay",
+      "depot",
+      "turret",
+      "radar",
+    ],
     harvesters: 4,
     assaultValue: 1700,
     harassGroup: 2,
-    infantry: 0.25
+    infantry: 0.25,
   },
   /**
    * Early ground pressure: Troopers from an early Assembly Bay alongside
@@ -27,22 +36,36 @@ export const STRATEGIES: Record<StrategyName, Strategy> = {
   rush: {
     name: "rush",
     label: "Rush",
-    buildOrder: ["fab-plant", "assembly-bay", "turret", "airpad", "fab-plant", "tech-lab"],
+    buildOrder: [
+      "fab-plant",
+      "assembly-bay",
+      "turret",
+      "airpad",
+      "fab-plant",
+      "tech-lab",
+    ],
     harvesters: 5,
     assaultValue: 1400,
     harassGroup: 5,
     groundRaids: true,
-    infantry: 0.4
+    infantry: 0.4,
   },
   /** Airpad first: relentless wasp raids, bombers later; Rocket Squads when Mastodons show up. */
   airswarm: {
     name: "airswarm",
     label: "Air Swarm",
-    buildOrder: ["airpad", "fab-plant", "turret", "tech-lab", "depot", "airpad"],
+    buildOrder: [
+      "airpad",
+      "fab-plant",
+      "turret",
+      "tech-lab",
+      "depot",
+      "airpad",
+    ],
     harvesters: 4,
     assaultValue: 1700,
     harassGroup: 2,
-    bayVsArmour: true
+    bayVsArmour: true,
   },
   /**
    * Greedy economy: extra harvesters, a forward depot, a huge late push;
@@ -54,11 +77,20 @@ export const STRATEGIES: Record<StrategyName, Strategy> = {
   boom: {
     name: "boom",
     label: "Boom",
-    buildOrder: ["fab-plant", "turret", "tech-lab", "depot", "airpad", "turret", "radar", "sam-site"],
+    buildOrder: [
+      "fab-plant",
+      "turret",
+      "tech-lab",
+      "depot",
+      "airpad",
+      "turret",
+      "radar",
+      "sam-site",
+    ],
     harvesters: 4,
     assaultValue: 2000,
     harassGroup: 3,
-    bayVsArmour: true
+    bayVsArmour: true,
   },
   /**
    * Air force: wasps, raptors and hornets; the late Fab Plant only guards
@@ -67,12 +99,20 @@ export const STRATEGIES: Record<StrategyName, Strategy> = {
   skyforce: {
     name: "skyforce",
     label: "Skyforce",
-    buildOrder: ["airpad", "turret", "tech-lab", "airpad", "fab-plant", "depot", "sam-site"],
+    buildOrder: [
+      "airpad",
+      "turret",
+      "tech-lab",
+      "airpad",
+      "fab-plant",
+      "depot",
+      "sam-site",
+    ],
     harvesters: 4,
     assaultValue: 2000,
     harassGroup: 2,
     airOnly: true,
-    bayVsArmour: true
+    bayVsArmour: true,
   },
   /**
    * Armoured column: rushes the Tech Lab (right after a turret) for Mastodons,
@@ -83,37 +123,66 @@ export const STRATEGIES: Record<StrategyName, Strategy> = {
   ironclad: {
     name: "ironclad",
     label: "Ironclad",
-    buildOrder: ["fab-plant", "turret", "tech-lab", "assembly-bay", "airpad", "depot", "fab-plant", "sam-site"],
+    buildOrder: [
+      "fab-plant",
+      "turret",
+      "tech-lab",
+      "assembly-bay",
+      "airpad",
+      "depot",
+      "fab-plant",
+      "sam-site",
+    ],
     harvesters: 4,
     assaultValue: 1400,
     harassGroup: 3,
     heavy: true,
-    escorts: 1
-  }
+    escorts: 1,
+  },
 };
 
 export const DIFFICULTY: Record<
   Difficulty,
   {
-    label: string; interval: number; incomeMult: number; extraHarvesters: number; assaultMult: number; harass: boolean;
+    label: string;
+    interval: number;
+    incomeMult: number;
+    extraHarvesters: number;
+    assaultMult: number;
+    harass: boolean;
     /** Personalities this difficulty picks from at random. */
     pool: StrategyName[];
   }
 > = {
   easy: {
-    label: "Easy", interval: 3.5, incomeMult: 0.75, extraHarvesters: -1, assaultMult: 1.35, harass: false,
+    label: "Easy",
+    interval: 3.5,
+    incomeMult: 0.75,
+    extraHarvesters: -1,
+    assaultMult: 1.35,
+    harass: false,
     // no Skyforce: its all-air wave at ~3:00 beat a scripted first-week player
     // 11 games in 15 on Easy (tools/beginner.ts); the other three lost 6 in 45
-    pool: ["balanced", "rush", "airswarm"]
+    pool: ["balanced", "rush", "airswarm"],
   },
   normal: {
-    label: "Normal", interval: 2, incomeMult: 1, extraHarvesters: 0, assaultMult: 1, harass: true,
-    pool: ["balanced", "rush", "airswarm", "boom", "skyforce", "ironclad"]
+    label: "Normal",
+    interval: 2,
+    incomeMult: 1,
+    extraHarvesters: 0,
+    assaultMult: 1,
+    harass: true,
+    pool: ["balanced", "rush", "airswarm", "boom", "skyforce", "ironclad"],
   },
   hard: {
-    label: "Hard", interval: 1.2, incomeMult: 1.3, extraHarvesters: 1, assaultMult: 0.9, harass: true,
-    pool: ["balanced", "airswarm", "boom", "ironclad"]
-  }
+    label: "Hard",
+    interval: 1.2,
+    incomeMult: 1.3,
+    extraHarvesters: 1,
+    assaultMult: 0.9,
+    harass: true,
+    pool: ["balanced", "airswarm", "boom", "ironclad"],
+  },
 };
 
 export interface AiState {
@@ -158,7 +227,12 @@ export interface AiState {
  * `tweak` overrides parts of the personality (Ops: a commander that never
  * attacks gets `assaultValue: Infinity, harassGroup: Infinity`).
  */
-export function createAiState(strategy?: StrategyName, difficulty: Difficulty = "normal", seed?: number, tweak?: Partial<Strategy>): AiState {
+export function createAiState(
+  strategy?: StrategyName,
+  difficulty: Difficulty = "normal",
+  seed?: number,
+  tweak?: Partial<Strategy>,
+): AiState {
   const names = DIFFICULTY[difficulty].pool;
   const picked = strategy ?? names[Math.floor(Math.random() * names.length)]!;
   return {
@@ -178,6 +252,6 @@ export function createAiState(strategy?: StrategyName, difficulty: Difficulty = 
     extraTurrets: 0,
     extraProduction: 0,
     skippedDepots: 0,
-    waveValue: 0
+    waveValue: 0,
   };
 }

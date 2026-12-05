@@ -1,8 +1,7 @@
 // ---- editor dialogs: export ----------------------------------------------------------------------------
-import { AREAS } from '../../areas/runtime/area-registry/registry.js';
-import { EDIT, EditorDownloads } from '../types_state.js';
-import { edModal } from './modal.js';
-
+import { AREAS } from "../../areas/runtime/area-registry/registry.js";
+import { EDIT, EditorDownloads } from "../types_state.js";
+import { edModal } from "./modal.js";
 
 const EXPORT_FILE_NAME = "emberwick-areas.txt";
 const EXPORT_BLOB_REVOKE_DELAY_MS = 2000;
@@ -16,7 +15,8 @@ function edAllText() {
 // uses a download link (undefined).
 export function edDownloads() {
   if (!EDIT.dlP) {
-    let promise: Promise<EditorDownloads | null | undefined> = Promise.resolve(undefined);
+    let promise: Promise<EditorDownloads | null | undefined> =
+      Promise.resolve(undefined);
     try {
       if (window.claude && typeof window.claude.use === "function") {
         promise = (
@@ -58,11 +58,17 @@ function downloadAsLink(text: string) {
 }
 
 function saveErrorCode(error: unknown) {
-  return typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+  return typeof error === "object" && error !== null && "code" in error
+    ? error.code
+    : undefined;
 }
 
 // Saves through the viewer, which asks the player first. Returns false when the player declined.
-async function saveThroughViewer(downloads: EditorDownloads, text: string, button: HTMLElement) {
+async function saveThroughViewer(
+  downloads: EditorDownloads,
+  text: string,
+  button: HTMLElement,
+) {
   try {
     await downloads.save({ filename: EXPORT_FILE_NAME, data: text });
     button.textContent = "Saved";
@@ -70,7 +76,9 @@ async function saveThroughViewer(downloads: EditorDownloads, text: string, butto
     const code = saveErrorCode(error);
     if (code === "declined") return;
     button.textContent =
-      code === "rate_limited" ? "Try again in a moment" : "Can’t save here — copy it instead";
+      code === "rate_limited"
+        ? "Try again in a moment"
+        : "Can’t save here — copy it instead";
   }
 }
 
@@ -99,13 +107,17 @@ export function edExport() {
     if (action === "copy") {
       textarea.select();
       const copied = await copyToClipboard(text);
-      if (target) target.textContent = copied ? "Copied" : "Select the text and copy it";
+      if (target)
+        target.textContent = copied ? "Copied" : "Select the text and copy it";
     }
     if (action === "dl") await downloadAreas(text, downloadButton);
   });
   // a framed page can't hand out files without the viewer's help; copying still works
   edDownloads().then((downloads) => {
-    if (downloads === null || (downloads === undefined && window.top !== window)) {
+    if (
+      downloads === null ||
+      (downloads === undefined && window.top !== window)
+    ) {
       downloadButton.hidden = true;
     }
   });

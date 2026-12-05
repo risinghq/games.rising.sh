@@ -1,5 +1,5 @@
-import { UI } from '../ui/compose.js';
-import { wait } from './waits.js';
+import { UI } from "../ui/compose.js";
+import { wait } from "./waits.js";
 
 const FADE_SECONDS = 0.6;
 

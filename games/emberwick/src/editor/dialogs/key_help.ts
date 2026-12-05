@@ -1,11 +1,11 @@
 // ---- editor dialogs: the key line under the text -------------------------------------------------------
-import { escH, valuesOf } from '../../core/shared.js';
-import { ACATS, EditorKind, EditorPropSpec } from '../../areas/types.js';
-import { AK, AKA } from '../../areas/catalogue/kinds.js';
-import { EDIT } from '../types_state.js';
+import { escH, valuesOf } from "../../core/shared.js";
+import { ACATS, EditorKind, EditorPropSpec } from "../../areas/types.js";
+import { AK, AKA } from "../../areas/catalogue/kinds.js";
+import { EDIT } from "../types_state.js";
 
-
-const KEY_HELP_AREA_HTML = '<b>area</b> "name" · at x, z · radius 4–120 · title "…"';
+const KEY_HELP_AREA_HTML =
+  '<b>area</b> "name" · at x, z · radius 4–120 · title "…"';
 const KEY_HELP_KINDS_PER_CATEGORY = 3;
 
 // The range or shape a setting takes, as the key line shows it.
@@ -22,7 +22,8 @@ function keySignature(kind: EditorKind, key: string): string {
   if (key === "at") return "at x, z";
   if (key === "rot") return "rot °";
   if (key === "y") return "y lift";
-  if (spec.t === "enum") return spec.bare ? spec.opts!.join("|") : `${key} ${spec.opts!.join("|")}`;
+  if (spec.t === "enum")
+    return spec.bare ? spec.opts!.join("|") : `${key} ${spec.opts!.join("|")}`;
   if (spec.t === "script") return 'say "…" reply "…"';
   return `${key} ${settingShape(spec)}`;
 }

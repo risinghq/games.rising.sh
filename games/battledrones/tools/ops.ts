@@ -17,11 +17,17 @@ for (const op of OPS) {
       const r = runOp(op.id, pilot, s);
       const res = r.result;
       if (res?.won) wins++;
-      const n = res ? (res.stars & 1) + ((res.stars >> 1) & 1) + ((res.stars >> 2) & 1) : 0;
+      const n = res
+        ? (res.stars & 1) + ((res.stars >> 1) & 1) + ((res.stars >> 2) & 1)
+        : 0;
       stars += n;
-      rows.push(`${res?.won ? "W" : "L"}${"★".repeat(n)} ${Math.round(r.secs)}s ${res?.reason ?? "?"}`);
+      rows.push(
+        `${res?.won ? "W" : "L"}${"★".repeat(n)} ${Math.round(r.secs)}s ${res?.reason ?? "?"}`,
+      );
     }
-    console.log(`${op.id.padEnd(14)} ${name.padEnd(10)} won ${wins}/${seeds}  stars ${(stars / seeds).toFixed(1)}  (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+    console.log(
+      `${op.id.padEnd(14)} ${name.padEnd(10)} won ${wins}/${seeds}  stars ${(stars / seeds).toFixed(1)}  (${((Date.now() - t0) / 1000).toFixed(1)}s)`,
+    );
     console.log("   " + rows.join(" | "));
   }
 }

@@ -45,12 +45,30 @@ export const peekMemo = (s: AiState): AirliftMemo | undefined => memos.get(s);
 export function memoOf(s: AiState): AirliftMemo {
   let m = memos.get(s);
   if (!m) {
-    m = { lifts: new Map(), intel: new Map(), threats: [], lastLaunch: -1e9, wantSquads: 0, openTargets: 0, strikes: new Map() };
+    m = {
+      lifts: new Map(),
+      intel: new Map(),
+      threats: [],
+      lastLaunch: -1e9,
+      wantSquads: 0,
+      openTargets: 0,
+      strikes: new Map(),
+    };
     memos.set(s, m);
   }
   return m;
 }
 
 export function newLift(startHp: number, tick: number): Lift {
-  return { phase: "home", target: null, squads: [], since: tick, launchHp: startHp, drop: null, waypoint: null, turnedBack: -1e9, boardBy: 0 };
+  return {
+    phase: "home",
+    target: null,
+    squads: [],
+    since: tick,
+    launchHp: startHp,
+    drop: null,
+    waypoint: null,
+    turnedBack: -1e9,
+    boardBy: 0,
+  };
 }

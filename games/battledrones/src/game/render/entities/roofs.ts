@@ -20,7 +20,11 @@ const roofMid = [0, 0, 0];
  * object per surface crossed, took up to ~20 ms, and several times that on
  * a phone).
  */
-export function roofOf(kind: BuildingKind, def: ModelDef, size: number): Float32Array {
+export function roofOf(
+  kind: BuildingKind,
+  def: ModelDef,
+  size: number,
+): Float32Array {
   let r = roofs.get(kind);
   if (r) return r;
   for (let j = 0; j < 3; j++)
@@ -44,7 +48,12 @@ export function roofOf(kind: BuildingKind, def: ModelDef, size: number): Float32
 }
 
 /** Raise each of roofOf's sample points to the height of any triangle of `geo` (moved by ox, oy, oz) above it. */
-function topsOf(geo: THREE.BufferGeometry, ox: number, oy: number, oz: number): void {
+function topsOf(
+  geo: THREE.BufferGeometry,
+  ox: number,
+  oy: number,
+  oz: number,
+): void {
   const pos = geo.getAttribute("position");
   const index = geo.getIndex();
   const n = index ? index.count : pos.count;
@@ -52,14 +61,19 @@ function topsOf(geo: THREE.BufferGeometry, ox: number, oy: number, oz: number): 
     const a = index ? index.getX(t) : t;
     const b = index ? index.getX(t + 1) : t + 1;
     const c = index ? index.getX(t + 2) : t + 2;
-    const ax = pos.getX(a) + ox, az = pos.getZ(a) + oz;
-    const bx = pos.getX(b) + ox, bz = pos.getZ(b) + oz;
-    const cx = pos.getX(c) + ox, cz = pos.getZ(c) + oz;
+    const ax = pos.getX(a) + ox,
+      az = pos.getZ(a) + oz;
+    const bx = pos.getX(b) + ox,
+      bz = pos.getZ(b) + oz;
+    const cx = pos.getX(c) + ox,
+      cz = pos.getZ(c) + oz;
     // (seen from above, edge-on walls cover nothing)
     const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
     if (Math.abs(d) < 1e-9) continue;
-    const x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx);
-    const z0 = Math.min(az, bz, cz), z1 = Math.max(az, bz, cz);
+    const x0 = Math.min(ax, bx, cx),
+      x1 = Math.max(ax, bx, cx);
+    const z0 = Math.min(az, bz, cz),
+      z1 = Math.max(az, bz, cz);
     for (let s = 0; s < 27; s++) {
       const px = roofX[s]!;
       const pz = roofZ[s]!;
@@ -67,7 +81,10 @@ function topsOf(geo: THREE.BufferGeometry, ox: number, oy: number, oz: number): 
       const u = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d;
       const v = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d;
       if (u < 0 || v < 0 || u + v > 1) continue;
-      const h = u * (pos.getY(a) + oy) + v * (pos.getY(b) + oy) + (1 - u - v) * (pos.getY(c) + oy);
+      const h =
+        u * (pos.getY(a) + oy) +
+        v * (pos.getY(b) + oy) +
+        (1 - u - v) * (pos.getY(c) + oy);
       if (h > roofH[s]!) roofH[s] = h;
     }
   }

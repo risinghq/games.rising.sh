@@ -1,5 +1,10 @@
 import { TICK_RATE } from "../sim/balance";
-import { MEDAL_IDS, computeMedals, type MatchRecap, type MedalId } from "../sim/awards";
+import {
+  MEDAL_IDS,
+  computeMedals,
+  type MatchRecap,
+  type MedalId,
+} from "../sim/awards";
 import { wavesSurvived } from "../sim/modes/survival";
 import { isMutated, rulesOf, type MutatorId } from "../sim/rules";
 import { OPS, opById, opsUnlocked } from "../sim/ops";
@@ -36,7 +41,7 @@ export const RANKS: RankDef[] = [
   { name: "Major", xp: 2200 },
   { name: "Colonel", xp: 3100 },
   { name: "General", xp: 4300 },
-  { name: "Marshal", xp: 6000 }
+  { name: "Marshal", xp: 6000 },
 ];
 
 export interface RankInfo {
@@ -61,7 +66,9 @@ export function rankOf(xp: number): RankInfo {
     floor,
     next: nxt ? nxt.xp : null,
     nextName: nxt ? nxt.name : null,
-    progress: nxt ? Math.max(0, Math.min(1, (xp - floor) / (nxt.xp - floor))) : 1
+    progress: nxt
+      ? Math.max(0, Math.min(1, (xp - floor) / (nxt.xp - floor)))
+      : 1,
   };
 }
 
@@ -84,20 +91,29 @@ export const XP = {
   opLoss: 15,
   opFirstClear: 100,
   opStar: 40,
-  difficulty: { easy: 1, normal: 1.5, hard: 2.2 } as Record<string, number>
+  difficulty: { easy: 1, normal: 1.5, hard: 2.2 } as Record<string, number>,
 };
 
 /** Stars per map × difficulty: win · win under 8:00 (a big map gives longer) · win without losing a building. */
 const STAR_SECS = 8 * 60;
-export const STAR_LABELS = ["Win", "Win in under 8:00", "Win without losing a building"];
+export const STAR_LABELS = [
+  "Win",
+  "Win in under 8:00",
+  "Win without losing a building",
+];
 
 /** The ★★ time on a map: 8:00, or the map's own (MapDef.starSecs). */
-export const starSecsFor = (mapId: string): number => mapById(mapId).starSecs ?? STAR_SECS;
+export const starSecsFor = (mapId: string): number =>
+  mapById(mapId).starSecs ?? STAR_SECS;
 
 /** The three star labels on a map (its ★★ time spelled out). */
 export function starLabelsFor(mapId: string): string[] {
   const s = starSecsFor(mapId);
-  return [STAR_LABELS[0]!, `Win in under ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, STAR_LABELS[2]!];
+  return [
+    STAR_LABELS[0]!,
+    `Win in under ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`,
+    STAR_LABELS[2]!,
+  ];
 }
 
 export type GameKind = "skirmish" | "survival" | "op";
@@ -136,33 +152,62 @@ export function xpLines(r: MatchResult): XpLine[] {
   if (r.kind === "op") {
     const title = opById(r.op?.id ?? "")?.title ?? "Op";
     if (r.won) lines.push({ label: `Op complete · ${title}`, xp: XP.opWin });
-    else lines.push({ label: `Op failed · ${title}`, xp: Math.round(XP.opLoss * Math.max(0.2, Math.min(1, r.secs / 120))) });
+    else
+      lines.push({
+        label: `Op failed · ${title}`,
+        xp: Math.round(XP.opLoss * Math.max(0.2, Math.min(1, r.secs / 120))),
+      });
   } else if (r.kind === "survival") {
     const waves = r.waves ?? 0;
-    lines.push({ label: `${waves} wave${waves === 1 ? "" : "s"} · ${diffLabel(r.difficulty)}`, xp: Math.round(XP.wave * waves * mult) });
+    lines.push({
+      label: `${waves} wave${waves === 1 ? "" : "s"} · ${diffLabel(r.difficulty)}`,
+      xp: Math.round(XP.wave * waves * mult),
+    });
   } else if (r.won) {
-    lines.push({ label: `Victory · ${diffLabel(r.difficulty)}`, xp: Math.round(XP.win * mult) });
+    lines.push({
+      label: `Victory · ${diffLabel(r.difficulty)}`,
+      xp: Math.round(XP.win * mult),
+    });
   } else {
     // (a short match pays a fraction, a draw as a loss: no farming XP by quitting, or by a quick Robot Love)
     const k = Math.max(0.2, Math.min(1, r.secs / XP.lossFullSecs));
-    if (r.drawn) lines.push({ label: `Draw · ${diffLabel(r.difficulty)}`, xp: Math.round(XP.draw * mult * k) });
-    else lines.push({ label: `Defeat · ${diffLabel(r.difficulty)}`, xp: Math.round(XP.loss * mult * k) });
+    if (r.drawn)
+      lines.push({
+        label: `Draw · ${diffLabel(r.difficulty)}`,
+        xp: Math.round(XP.draw * mult * k),
+      });
+    else
+      lines.push({
+        label: `Defeat · ${diffLabel(r.difficulty)}`,
+        xp: Math.round(XP.loss * mult * k),
+      });
   }
   if (r.medals.length > 0)
-    lines.push({ label: `${r.medals.length} medal${r.medals.length === 1 ? "" : "s"}`, xp: XP.medal * r.medals.length });
+    lines.push({
+      label: `${r.medals.length} medal${r.medals.length === 1 ? "" : "s"}`,
+      xp: XP.medal * r.medals.length,
+    });
   return lines;
 }
 
 /** Star bitmask (bit 0 win, bit 1 fast win, bit 2 no buildings lost) this result earns (none on a generated map: there are endlessly many). */
 export function starsFor(r: MatchResult): number {
-  if (r.kind !== "skirmish" || !r.won || r.mutators.length > 0 || r.daily !== null || isRandomMapId(r.mapId)) return 0;
+  if (
+    r.kind !== "skirmish" ||
+    !r.won ||
+    r.mutators.length > 0 ||
+    r.daily !== null ||
+    isRandomMapId(r.mapId)
+  )
+    return 0;
   let s = 1;
   if (r.secs < starSecsFor(r.mapId)) s |= 2;
   if (r.buildingsLost === 0) s |= 4;
   return s;
 }
 
-export const starCount = (mask: number): number => (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
+export const starCount = (mask: number): number =>
+  (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
 
 // ----------------------------------------------------------------- career ---
 
@@ -197,9 +242,11 @@ export interface OpRecord {
 }
 
 /** Ops completed (any stars). */
-export const opsCompleted = (c: CareerData): number => OPS.filter((o) => (c.ops[o.id]?.stars ?? 0) & 1).length;
+export const opsCompleted = (c: CareerData): number =>
+  OPS.filter((o) => (c.ops[o.id]?.stars ?? 0) & 1).length;
 /** Is this op open yet? The first three are; each completion opens one more. */
-export const opUnlocked = (c: CareerData, id: string): boolean => OPS.findIndex((o) => o.id === id) < opsUnlocked(opsCompleted(c));
+export const opUnlocked = (c: CareerData, id: string): boolean =>
+  OPS.findIndex((o) => o.id === id) < opsUnlocked(opsCompleted(c));
 
 export function emptyCareer(): CareerData {
   return {
@@ -212,11 +259,12 @@ export function emptyCareer(): CareerData {
     records: {},
     daily: { lastWin: 0, streak: 0, bestStreak: 0, wins: 0, plays: 0 },
     laststand: { runs: 0, waves: 0, best: 0 },
-    ops: {}
+    ops: {},
   };
 }
 
-export const recordKey = (mapId: string, difficulty: string) => `${mapId}:${difficulty}`;
+export const recordKey = (mapId: string, difficulty: string) =>
+  `${mapId}:${difficulty}`;
 
 /** The streak as it stands today: it survives until a whole day passes without a win. */
 export function currentStreak(c: CareerData, day: number): number {
@@ -238,13 +286,29 @@ export interface Settlement {
   starsBefore: number;
   starsAfter: number;
   /** Daily Op outcome (null if this wasn't one). */
-  daily: { number: number; won: boolean; streak: number; firstWinToday: boolean } | null;
+  daily: {
+    number: number;
+    won: boolean;
+    streak: number;
+    firstWinToday: boolean;
+  } | null;
   /** Ops outcome: stars before/after, a first clear, and an op this result unlocked. */
-  op: { id: string; starsBefore: number; starsAfter: number; firstClear: boolean; unlocked: string | null } | null;
+  op: {
+    id: string;
+    starsBefore: number;
+    starsAfter: number;
+    firstClear: boolean;
+    unlocked: string | null;
+  } | null;
 }
 
 /** Bank a result: pure — returns the new career and what changed. */
-export function applyResult(c0: CareerData, r: MatchResult, day = todayIndex(), opNumber = 0): { career: CareerData; s: Settlement } {
+export function applyResult(
+  c0: CareerData,
+  r: MatchResult,
+  day = todayIndex(),
+  opNumber = 0,
+): { career: CareerData; s: Settlement } {
   const c: CareerData = JSON.parse(JSON.stringify(c0)) as CareerData;
   const lines = xpLines(r);
   let daily: Settlement["daily"] = null;
@@ -258,7 +322,12 @@ export function applyResult(c0: CareerData, r: MatchResult, day = todayIndex(), 
       c.daily.wins++;
       lines.push({ label: "Daily Op", xp: XP.dailyWin });
     }
-    daily = { number: opNumber, won: r.won, streak: currentStreak(c, day), firstWinToday };
+    daily = {
+      number: opNumber,
+      won: r.won,
+      streak: currentStreak(c, day),
+      firstWinToday,
+    };
   }
   const firstMedals = r.medals.filter((m) => !c.medals[m]);
   for (const m of r.medals) c.medals[m] = (c.medals[m] ?? 0) + 1;
@@ -267,22 +336,39 @@ export function applyResult(c0: CareerData, r: MatchResult, day = todayIndex(), 
   let op: Settlement["op"] = null;
   if (r.kind === "op" && r.op) {
     const id = r.op.id;
-    const rec: OpRecord = c.ops[id] ?? { stars: 0, bestSecs: null, plays: 0, wins: 0 };
+    const rec: OpRecord = c.ops[id] ?? {
+      stars: 0,
+      bestSecs: null,
+      plays: 0,
+      wins: 0,
+    };
     const before = rec.stars;
     const openBefore = opsUnlocked(opsCompleted(c));
     rec.plays++;
     if (r.won) {
       rec.wins++;
       rec.stars |= r.op.stars | 1;
-      rec.bestSecs = rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
+      rec.bestSecs =
+        rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
     }
     c.ops[id] = rec;
     const firstClear = r.won && !(before & 1);
     if (firstClear) lines.push({ label: "First clear", xp: XP.opFirstClear });
     const newStars = starCount(rec.stars & ~before & 6);
-    if (newStars > 0) lines.push({ label: `${newStars} new star${newStars === 1 ? "" : "s"}`, xp: XP.opStar * newStars });
+    if (newStars > 0)
+      lines.push({
+        label: `${newStars} new star${newStars === 1 ? "" : "s"}`,
+        xp: XP.opStar * newStars,
+      });
     const openAfter = opsUnlocked(opsCompleted(c));
-    op = { id, starsBefore: before, starsAfter: rec.stars, firstClear, unlocked: openAfter > openBefore ? (OPS[openAfter - 1]?.id ?? null) : null };
+    op = {
+      id,
+      starsBefore: before,
+      starsAfter: rec.stars,
+      firstClear,
+      unlocked:
+        openAfter > openBefore ? (OPS[openAfter - 1]?.id ?? null) : null,
+    };
   }
   if (r.kind === "op") {
     /* ops keep their own records: no skirmish W/L, map stars or Last Stand totals */
@@ -293,7 +379,9 @@ export function applyResult(c0: CareerData, r: MatchResult, day = todayIndex(), 
     const rec = c.records[key] ?? { w: 0, l: 0, bestSecs: null };
     if (r.won) {
       rec.w++;
-      if (r.mutators.length === 0 && r.daily === null) rec.bestSecs = rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
+      if (r.mutators.length === 0 && r.daily === null)
+        rec.bestSecs =
+          rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
     } else if (!r.drawn) rec.l++;
     c.records[key] = rec;
     const add = starsFor(r);
@@ -324,8 +412,8 @@ export function applyResult(c0: CareerData, r: MatchResult, day = todayIndex(), 
       starsBefore,
       starsAfter: c.stars[key] ?? 0,
       daily,
-      op
-    }
+      op,
+    },
   };
 }
 
@@ -337,31 +425,48 @@ function sanitize(raw: unknown): CareerData {
   const c = emptyCareer();
   if (!raw || typeof raw !== "object") return c;
   const o = raw as Partial<CareerData>;
-  const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+  const num = (v: unknown, d = 0) =>
+    typeof v === "number" && Number.isFinite(v) ? v : d;
   c.xp = Math.max(0, num(o.xp));
   c.wins = num(o.wins);
   c.losses = num(o.losses);
   if (o.medals && typeof o.medals === "object")
-    for (const id of MEDAL_IDS) if (num(o.medals[id]) > 0) c.medals[id] = num(o.medals[id]);
+    for (const id of MEDAL_IDS)
+      if (num(o.medals[id]) > 0) c.medals[id] = num(o.medals[id]);
   if (o.stars && typeof o.stars === "object")
-    for (const [k, v] of Object.entries(o.stars)) if (typeof v === "number") c.stars[k] = v & 7;
+    for (const [k, v] of Object.entries(o.stars))
+      if (typeof v === "number") c.stars[k] = v & 7;
   if (o.records && typeof o.records === "object")
     for (const [k, v] of Object.entries(o.records))
-      if (v && typeof v === "object") c.records[k] = { w: num(v.w), l: num(v.l), bestSecs: typeof v.bestSecs === "number" ? v.bestSecs : null };
+      if (v && typeof v === "object")
+        c.records[k] = {
+          w: num(v.w),
+          l: num(v.l),
+          bestSecs: typeof v.bestSecs === "number" ? v.bestSecs : null,
+        };
   if (o.daily && typeof o.daily === "object")
     c.daily = {
       lastWin: num(o.daily.lastWin),
       streak: num(o.daily.streak),
       bestStreak: num(o.daily.bestStreak),
       wins: num(o.daily.wins),
-      plays: num(o.daily.plays)
+      plays: num(o.daily.plays),
     };
   if (o.laststand && typeof o.laststand === "object")
-    c.laststand = { runs: num(o.laststand.runs), waves: num(o.laststand.waves), best: num(o.laststand.best) };
+    c.laststand = {
+      runs: num(o.laststand.runs),
+      waves: num(o.laststand.waves),
+      best: num(o.laststand.best),
+    };
   if (o.ops && typeof o.ops === "object")
     for (const [k, v] of Object.entries(o.ops))
       if (opById(k) && v && typeof v === "object")
-        c.ops[k] = { stars: num(v.stars) & 7, bestSecs: typeof v.bestSecs === "number" ? v.bestSecs : null, plays: num(v.plays), wins: num(v.wins) };
+        c.ops[k] = {
+          stars: num(v.stars) & 7,
+          bestSecs: typeof v.bestSecs === "number" ? v.bestSecs : null,
+          plays: num(v.plays),
+          wins: num(v.wins),
+        };
   return c;
 }
 
@@ -385,7 +490,11 @@ export function saveCareer(c: CareerData): void {
 // ------------------------------------------------------------- settlement ---
 
 /** One side's medal recap from the match chronicle (full information, end of match). */
-export function recapOf(w: World, chronicle: Chronicle, pov: Faction): MatchRecap {
+export function recapOf(
+  w: World,
+  chronicle: Chronicle,
+  pov: Faction,
+): MatchRecap {
   const mvp = chronicle.mvp();
   return {
     pov,
@@ -397,7 +506,7 @@ export function recapOf(w: World, chronicle: Chronicle, pov: Faction): MatchReca
     deaths: chronicle.deaths,
     bestUnitKills: mvp[pov]?.kills ?? 0,
     strikes: chronicle.strikes,
-    waves: w.survival ? wavesSurvived(w) : null
+    waves: w.survival ? wavesSurvived(w) : null,
   };
 }
 
@@ -441,13 +550,19 @@ export function settleMatch(w: World, meta: MatchMeta): Settlement {
     mutators: isMutated(w) ? [...rulesOf(w).mutators] : [],
     daily: meta.daily ? meta.daily.day : null,
     ...(w.survival && !op ? { waves: recap.waves ?? 0 } : {}),
-    ...(op ? { op: { id: op.id, stars: op.result?.stars ?? 0 } } : {})
+    ...(op ? { op: { id: op.id, stars: op.result?.stars ?? 0 } } : {}),
   };
-  const { career, s } = applyResult(loadCareer(), result, todayIndex(), meta.daily?.number ?? 0);
+  const { career, s } = applyResult(
+    loadCareer(),
+    result,
+    todayIndex(),
+    meta.daily?.number ?? 0,
+  );
   saveCareer(career);
   settled.set(w, s);
   return s;
 }
 
 /** The settlement for a world, if it was banked. */
-export const settlementOf = (w: World): Settlement | null => settled.get(w) ?? null;
+export const settlementOf = (w: World): Settlement | null =>
+  settled.get(w) ?? null;

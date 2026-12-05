@@ -1,12 +1,11 @@
 // ---- shared character state and body-part meshes -----------------------------------------------
-import * as THREE from 'three';
-import { worldMat } from '../../core/materials/world_material.js';
-import { Batch } from '../../core/geometry/batches.js';
-import { B } from '../../core/geometry/builder.js';
-import { cyl } from '../../core/geometry/primitives.js';
-import { withLocal } from '../../build/building_state.js';
-import { ActorAnimal, ActorEntity } from '../types.js';
-
+import * as THREE from "three";
+import { worldMat } from "../../core/materials/world_material.js";
+import { Batch } from "../../core/geometry/batches.js";
+import { B } from "../../core/geometry/builder.js";
+import { cyl } from "../../core/geometry/primitives.js";
+import { withLocal } from "../../build/building_state.js";
+import { ActorAnimal, ActorEntity } from "../types.js";
 
 const charMat: THREE.Material = worldMat({ rough: 0.78 }); // villagers: sliced away with the surface
 export const charMatFree: THREE.Material = worldMat({ rough: 0.78, layer: 0 }); // the party and the folk who live underground
@@ -16,7 +15,13 @@ export const ANIMALS: ActorAnimal[] = [];
 
 // Draws `fn` into its own batch and hangs the mesh under `parent` in a group at (x, y, z).
 // Occlusion shading is off while drawing, so a part does not darken itself.
-export function partMesh(fn: () => void, parent: THREE.Object3D, x = 0, y = 0, z = 0): THREE.Group {
+export function partMesh(
+  fn: () => void,
+  parent: THREE.Object3D,
+  x = 0,
+  y = 0,
+  z = 0,
+): THREE.Group {
   const batch = new Batch();
   withLocal(() => {
     B.to(batch);

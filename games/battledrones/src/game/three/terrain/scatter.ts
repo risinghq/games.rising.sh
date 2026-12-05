@@ -31,7 +31,7 @@ function scatter<S extends Spot>(
   geos: THREE.BufferGeometry[],
   spots: S[],
   mat: THREE.Material = modelMat("normal"),
-  shadows = true
+  shadows = true,
 ): { mesh: THREE.InstancedMesh; spots: S[] }[] {
   const out: { mesh: THREE.InstancedMesh; spots: S[] }[] = [];
   geos.forEach((geo, v) => {
@@ -41,7 +41,11 @@ function scatter<S extends Spot>(
     const m = new THREE.Matrix4();
     mine.forEach((p, i) => {
       _quat.setFromAxisAngle(UP, p.r);
-      m.compose(_pos.set(p.x, field.heightAt(p.x, p.y) - (p.sink ?? 0.02), p.y), _quat, _scale.set(p.s, p.s, p.s));
+      m.compose(
+        _pos.set(p.x, field.heightAt(p.x, p.y) - (p.sink ?? 0.02), p.y),
+        _quat,
+        _scale.set(p.s, p.s, p.s),
+      );
       mesh.setMatrixAt(i, m);
     });
     mesh.castShadow = shadows;
@@ -54,7 +58,11 @@ function scatter<S extends Spot>(
 }
 
 /** The woods: a few instanced trees per forest tile. Null if the map has none. */
-export function buildTrees(group: THREE.Group, world: World, field: Heightfield): Canopy | null {
+export function buildTrees(
+  group: THREE.Group,
+  world: World,
+  field: Heightfield,
+): Canopy | null {
   const spots: Spot[] = [];
   for (let i = 0; i < world.terrain.length; i++) {
     if (world.terrain[i] !== Terrain.Forest) continue;
@@ -67,12 +75,16 @@ export function buildTrees(group: THREE.Group, world: World, field: Heightfield)
         y: ty + 0.2 + hash(i, 20 + k) * 0.6,
         s: 0.75 + hash(i, 30 + k) * 0.45,
         r: hash(i, 40 + k) * Math.PI * 2,
-        v: Math.floor(hash(i, 50 + k) * 6)
+        v: Math.floor(hash(i, 50 + k) * 6),
       });
     }
   }
   if (!spots.length) return null;
-  return new Canopy(world.width, world.height, scatter(group, field, treeGeos(world.biome), spots, canopyMat()));
+  return new Canopy(
+    world.width,
+    world.height,
+    scatter(group, field, treeGeos(world.biome), spots, canopyMat()),
+  );
 }
 
 /**
@@ -87,18 +99,30 @@ export function buildRocks(
   field: Heightfield,
   look: BiomeLook,
   stone: Stone | null,
-  painted: PaintedColors | null
+  painted: PaintedColors | null,
 ): void {
   const { width, height } = world;
   const spots: CragSpot[] = [];
   const rockCol = new THREE.Color(look.rock);
   const tmp = new THREE.Color();
-  const isRock = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < width && ty < height && world.terrain[ty * width + tx] === Terrain.Rock;
+  const isRock = (tx: number, ty: number) =>
+    tx >= 0 &&
+    ty >= 0 &&
+    tx < width &&
+    ty < height &&
+    world.terrain[ty * width + tx] === Terrain.Rock;
   const low = (x: number, y: number, r: number) =>
-    Math.min(field.heightAt(x, y), field.heightAt(x + r, y), field.heightAt(x - r, y), field.heightAt(x, y + r), field.heightAt(x, y - r));
+    Math.min(
+      field.heightAt(x, y),
+      field.heightAt(x + r, y),
+      field.heightAt(x - r, y),
+      field.heightAt(x, y + r),
+      field.heightAt(x, y - r),
+    );
   // a crag stands between the lowest point under it and its middle: proud of the craggy paint (on a
   // narrow ridge, seated on the lowest point, all but its cap would drown in the heightfield)
-  const seat = (x: number, y: number, r: number) => (low(x, y, r) + field.heightAt(x, y)) / 2;
+  const seat = (x: number, y: number, r: number) =>
+    (low(x, y, r) + field.heightAt(x, y)) / 2;
   // the share of rock tiles that get a crag, in the outcrops' hearts and at their rims (with the rock
   // material on the cliff walls carrying the outcrop, fewer: accents, not a rubble field)
   const [inHeart, atRim] = stone ? [0.4, 0.3] : [0.55, 0.4];
@@ -108,7 +132,9 @@ export function buildRocks(
     const ty = Math.floor(i / width);
     if (t === Terrain.Rock) {
       let n = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && isRock(tx + dx, ty + dy)) n++;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++)
+          if ((dx || dy) && isRock(tx + dx, ty + dy)) n++;
       const heart = n >= 7;
       if (hash(i, 2) < 1 - (heart ? inHeart : atRim)) continue;
       // each crag crowns the highest of a few spots in its tile, so it stands on the outcrop's peaks
@@ -126,13 +152,19 @@ export function buildRocks(
       const s = heart ? 0.5 + hash(i, 5) * 0.35 : 0.34 + hash(i, 5) * 0.22;
       const k = hash(i, 7);
       spots.push({
-        x, y, s, rot: hash(i, 6) * Math.PI * 2,
+        x,
+        y,
+        s,
+        rot: hash(i, 6) * Math.PI * 2,
         h: seat(x, y, s * 0.45) - 0.05,
         tint: painted?.at(x, y, tmp, 0.75)?.clone() ?? rockCol.clone(),
         kind: k < 0.5 ? 0 : k < 0.82 ? 1 : 2,
-        seed: i
+        seed: i,
       });
-    } else if ((t === Terrain.Rough || t === Terrain.Ground) && hash(i, 8) < 0.012) {
+    } else if (
+      (t === Terrain.Rough || t === Terrain.Ground) &&
+      hash(i, 8) < 0.012
+    ) {
       // a few loose boulders: the biome's stone, warmed by the ground they sit in
       const x = tx + 0.5;
       const y = ty + 0.5;
@@ -140,7 +172,16 @@ export function buildRocks(
       const tint = rockCol.clone();
       const under = painted?.at(x, y, tmp, 1);
       if (under) tint.lerp(under, 0.35);
-      spots.push({ x, y, s, rot: hash(i, 6) * 6, h: low(x, y, s * 0.45) - 0.04, tint, kind: 3, seed: i });
+      spots.push({
+        x,
+        y,
+        s,
+        rot: hash(i, 6) * 6,
+        h: low(x, y, s * 0.45) - 0.04,
+        tint,
+        kind: 3,
+        seed: i,
+      });
     }
   }
   const crags = stone?.crags ?? null;
@@ -148,10 +189,18 @@ export function buildRocks(
   if (!geo) return;
   // textured: stone, not painted metal — matte (obsidian a little glassy), lit and fogged like the rest
   const mat = crags
-    ? fogged(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: look.stone.rough, metalness: 0 }), {
-        key: "crag",
-        also: (s) => patchCrag(s, crags)
-      })
+    ? fogged(
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          flatShading: true,
+          roughness: look.stone.rough,
+          metalness: 0,
+        }),
+        {
+          key: "crag",
+          also: (s) => patchCrag(s, crags),
+        },
+      )
     : modelMat("normal");
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;

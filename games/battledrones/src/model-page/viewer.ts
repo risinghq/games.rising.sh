@@ -24,11 +24,21 @@ export class Viewer {
   private padR = 1.5;
   visible = false;
 
-  constructor(readonly kind: UnitKind | SiteKind, readonly canvas: HTMLCanvasElement, private ui: HTMLElement, private faction: Faction = "blue") {
+  constructor(
+    readonly kind: UnitKind | SiteKind,
+    readonly canvas: HTMLCanvasElement,
+    private ui: HTMLElement,
+    private faction: Faction = "blue",
+  ) {
     this.ctx = canvas.getContext("2d")!;
     this.group.add(this.glows.group);
     this.controls = new OrbitControls(this.camera, canvas);
-    Object.assign(this.controls, { enableDamping: true, enablePan: false, autoRotate: true, autoRotateSpeed: 1.6 });
+    Object.assign(this.controls, {
+      enableDamping: true,
+      enablePan: false,
+      autoRotate: true,
+      autoRotateSpeed: 1.6,
+    });
     this.controls.maxPolarAngle = THREE.MathUtils.degToRad(86);
     this.controls.addEventListener("start", () => this.spin(false));
     this.build();
@@ -57,23 +67,40 @@ export class Viewer {
     this.model.step(this.model.anims[0]!, 0, 0);
     const root = this.model.root;
     root.updateMatrixWorld(true);
-    root.traverse((o) => (o as THREE.SkinnedMesh).isSkinnedMesh && (o as THREE.SkinnedMesh).computeBoundingBox());
+    root.traverse(
+      (o) =>
+        (o as THREE.SkinnedMesh).isSkinnedMesh &&
+        (o as THREE.SkinnedMesh).computeBoundingBox(),
+    );
     const box = new THREE.Box3().setFromObject(root, true);
     box.expandByPoint(v3.set(box.min.x, 0, box.min.z));
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const r = Math.max(0.45, sphere.radius);
-    this.padR = Math.max(1.4, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 1.15, r * 1.5);
+    this.padR = Math.max(
+      1.4,
+      Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 1.15,
+      r * 1.5,
+    );
     const pad = new THREE.Mesh(
       new THREE.CircleGeometry(this.padR, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ map: this.grid, alphaMap: FADE, transparent: true, depthWrite: false, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({
+        map: this.grid,
+        alphaMap: FADE,
+        transparent: true,
+        depthWrite: false,
+        roughness: 0.95,
+      }),
     );
     this.grid.repeat.set(this.padR * 4, this.padR * 4);
     pad.receiveShadow = true;
     pad.renderOrder = -1;
     this.group.add(pad);
-    const d = r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2)) * 1.05;
+    const d =
+      (r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.05;
     this.controls.target.copy(sphere.center);
-    this.camera.position.copy(sphere.center).addScaledVector(v3.set(0.8, 0.72, -0.9).normalize(), d);
+    this.camera.position
+      .copy(sphere.center)
+      .addScaledVector(v3.set(0.8, 0.72, -0.9).normalize(), d);
     this.controls.minDistance = d * 0.35;
     this.controls.maxDistance = d * 2.5;
     this.controls.update();

@@ -19,7 +19,11 @@ export async function startGame(feed?: MatchFeed): Promise<void> {
   loading.className = "screen";
   const def = mapById(gameMode.mapId);
   // (Uncharted: not even the name gives the map away)
-  const where = unchartedMatch() ? "uncharted territory" : def.id === gameMode.mapId ? def.name : "battlefield";
+  const where = unchartedMatch()
+    ? "uncharted territory"
+    : def.id === gameMode.mapId
+      ? def.name
+      : "battlefield";
   loading.innerHTML = `<div class="loadbox"><p>Deploying to ${where}…</p><div class="loadtrack"><div id="loadbar"></div></div></div>`;
   hud.appendChild(loading);
   const bar = loading.querySelector<HTMLElement>("#loadbar");
@@ -35,10 +39,25 @@ export async function startGame(feed?: MatchFeed): Promise<void> {
   // are set up for blue, nor a watched match; a fed match (a replay, a duel) brings its own side.
   // (before the scene: its presenters copy the side as they are built)
   const asRed = new URLSearchParams(location.search).get("side") === "red";
-  if (asRed && !feed && gameMode.mode === "skirmish" && !gameMode.spectator && !gameMode.daily && !gameMode.op) setLocalSide("red");
-  const scene = new GameScene(document.getElementById("game")!, dpr(), art, feed);
+  if (
+    asRed &&
+    !feed &&
+    gameMode.mode === "skirmish" &&
+    !gameMode.spectator &&
+    !gameMode.daily &&
+    !gameMode.op
+  )
+    setLocalSide("red");
+  const scene = new GameScene(
+    document.getElementById("game")!,
+    dpr(),
+    art,
+    feed,
+  );
   window.addEventListener("resize", () => scene.resize());
-  window.addEventListener("orientationchange", () => setTimeout(() => scene.resize(), 200));
+  window.addEventListener("orientationchange", () =>
+    setTimeout(() => scene.resize(), 200),
+  );
 }
 
 /**
@@ -55,8 +74,11 @@ export async function watchLinked(url: string, follow: boolean): Promise<void> {
     .then((m) => m.loadReplay(url, follow))
     .catch((e: unknown) => {
       note.innerHTML = `<div class="panel"><p class="time"></p><button class="cta">Main menu</button></div>`;
-      note.querySelector("p")!.textContent = `Couldn't play that battle record. ${e instanceof Error ? e.message : String(e)}`;
-      note.querySelector("button")!.addEventListener("click", () => location.assign("./"));
+      note.querySelector("p")!.textContent =
+        `Couldn't play that battle record. ${e instanceof Error ? e.message : String(e)}`;
+      note
+        .querySelector("button")!
+        .addEventListener("click", () => location.assign("./"));
       return null;
     });
   if (!feed) return;
@@ -67,8 +89,17 @@ export async function watchLinked(url: string, follow: boolean): Promise<void> {
 }
 
 /** Point the next match at a battle replay's map and rules (not saved: the player's own picks stay). */
-export function watchSetup(feed: { record: { map: string; mutators: MutatorId[] } }): void {
-  Object.assign(gameMode, { mapId: feed.record.map, spectator: true, mode: "skirmish", mutators: feed.record.mutators, daily: null, op: null });
+export function watchSetup(feed: {
+  record: { map: string; mutators: MutatorId[] };
+}): void {
+  Object.assign(gameMode, {
+    mapId: feed.record.map,
+    spectator: true,
+    mode: "skirmish",
+    mutators: feed.record.mutators,
+    daily: null,
+    op: null,
+  });
 }
 
 /** Point the next match at an op (not saved: the op fixes map, enemy and rules). */
@@ -79,7 +110,10 @@ export function startOp(op: OpDef): void {
   saveSettings();
   gameMode.op = op;
   gameMode.mapId = op.map;
-  gameMode.difficulty = op.ai && op.ai !== "survival" ? op.ai.difficulty : op.survival?.difficulty ?? "normal";
+  gameMode.difficulty =
+    op.ai && op.ai !== "survival"
+      ? op.ai.difficulty
+      : (op.survival?.difficulty ?? "normal");
 }
 
 /** Point the next match at the Daily Op (not saved: the player's own picks stay). */

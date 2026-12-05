@@ -82,25 +82,42 @@ export interface DuelTally {
 
 export type DuelOutcome = "win" | "loss" | "draw" | "abandoned" | "noContest";
 
-const FIELD: Record<DuelOutcome, keyof DuelTally> = { win: "w", loss: "l", draw: "d", abandoned: "abandoned", noContest: "noContest" };
+const FIELD: Record<DuelOutcome, keyof DuelTally> = {
+  win: "w",
+  loss: "l",
+  draw: "d",
+  abandoned: "abandoned",
+  noContest: "noContest",
+};
 
-const count = (v: unknown): number => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0);
+const count = (v: unknown): number =>
+  typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0;
 
 /** The record so far (zero where there is none, it can't be read, or storage is blocked). */
 export function readTally(store: Pick<Storage, "getItem"> | null): DuelTally {
   let o: Partial<Record<keyof DuelTally, unknown>> | null = null;
   try {
     const raw = store?.getItem(RECORD_KEY);
-    if (raw) o = JSON.parse(raw) as Partial<Record<keyof DuelTally, unknown>> | null;
+    if (raw)
+      o = JSON.parse(raw) as Partial<Record<keyof DuelTally, unknown>> | null;
   } catch {
     /* blocked or junk: from zero */
   }
   const s = o && typeof o === "object" ? o : {};
-  return { w: count(s.w), l: count(s.l), d: count(s.d), abandoned: count(s.abandoned), noContest: count(s.noContest) };
+  return {
+    w: count(s.w),
+    l: count(s.l),
+    d: count(s.d),
+    abandoned: count(s.abandoned),
+    noContest: count(s.noContest),
+  };
 }
 
 /** `t` with one more `o`. */
-export const withOutcome = (t: DuelTally, o: DuelOutcome): DuelTally => ({ ...t, [FIELD[o]]: t[FIELD[o]] + 1 });
+export const withOutcome = (t: DuelTally, o: DuelOutcome): DuelTally => ({
+  ...t,
+  [FIELD[o]]: t[FIELD[o]] + 1,
+});
 
 /** Count one match: returns the record as stored (as it would be, where storage is blocked). */
 export function addOutcome(o: DuelOutcome, store: Store | null): DuelTally {
@@ -118,7 +135,11 @@ export function addOutcome(o: DuelOutcome, store: Store | null): DuelTally {
  * turned out to be no contest, or the stand-in abandoned a hidden page
  * counted, once the match ends): returns the record as stored.
  */
-export function moveOutcome(from: DuelOutcome, to: DuelOutcome, store: Store | null): DuelTally {
+export function moveOutcome(
+  from: DuelOutcome,
+  to: DuelOutcome,
+  store: Store | null,
+): DuelTally {
   const t = readTally(store);
   const f = FIELD[from];
   const back = withOutcome({ ...t, [f]: Math.max(0, t[f] - 1) }, to);
@@ -130,11 +151,16 @@ export function moveOutcome(from: DuelOutcome, to: DuelOutcome, store: Store | n
   return back;
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
 
 /** "3 wins · 1 loss · 0 draws", and the matches with no result when there were any. */
 export function tallyLine(t: DuelTally): string {
-  const parts = [plural(t.w, "win", "wins"), plural(t.l, "loss", "losses"), plural(t.d, "draw", "draws")];
+  const parts = [
+    plural(t.w, "win", "wins"),
+    plural(t.l, "loss", "losses"),
+    plural(t.d, "draw", "draws"),
+  ];
   const none = t.abandoned + t.noContest;
   if (none > 0) parts.push(`${none} with no result`);
   return parts.join(" · ");
@@ -148,9 +174,18 @@ export function tallyLine(t: DuelTally): string {
  * the world's own: the side that resigned, null when both did (a draw), unset
  * otherwise (an HQ, or Robot Love).
  */
-export function duelEnd(tick: number, winner: Faction | "draw" | null, resigned?: Faction | null): BattleEnd {
+export function duelEnd(
+  tick: number,
+  winner: Faction | "draw" | null,
+  resigned?: Faction | null,
+): BattleEnd {
   if (winner === null) return { tick, winner: null, reason: "aborted" };
-  if (winner === "draw") return { tick, winner: null, reason: resigned === null ? "resign" : "love" };
+  if (winner === "draw")
+    return {
+      tick,
+      winner: null,
+      reason: resigned === null ? "resign" : "love",
+    };
   return { tick, winner, reason: resigned ? "resign" : "hq" };
 }
 
@@ -185,7 +220,10 @@ export function battleRecord(o: DuelRecordInput): BattleRecord {
     maxTicks: o.end.tick,
     openers: { ...s.openers },
     ...(s.income ? { income: { ...s.income } } : {}),
-    seats: { blue: { player: `sound-duel:${o.seats.blue}` }, red: { player: `sound-duel:${o.seats.red}` } },
+    seats: {
+      blue: { player: `sound-duel:${o.seats.blue}` },
+      red: { player: `sound-duel:${o.seats.red}` },
+    },
     frames: "own",
     turns: o.turns.map(([t, f, cmds]) => [t, f, cmds]),
     radio: [],
@@ -193,7 +231,7 @@ export function battleRecord(o: DuelRecordInput): BattleRecord {
     log: [],
     tick: o.tick,
     end: o.end,
-    usage: {}
+    usage: {},
   };
 }
 
@@ -204,8 +242,13 @@ function recordFileName(r: Pick<BattleRecord, "map" | "created">): string {
 }
 
 /** Download the record as a .json file through a Blob link (no viewer, no network). */
-export function downloadRecord(r: BattleRecord, doc: Document = document): void {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(r)], { type: "application/json" }));
+export function downloadRecord(
+  r: BattleRecord,
+  doc: Document = document,
+): void {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(r)], { type: "application/json" }),
+  );
   const a = doc.createElement("a");
   a.href = url;
   a.download = recordFileName(r);
@@ -233,7 +276,10 @@ export interface RematchPlan {
 }
 
 /** Leave the rematch for the next page. False where storage is blocked (the page then opens the menu). */
-export function writeRematch(p: RematchPlan, store: Pick<Storage, "setItem"> | null): boolean {
+export function writeRematch(
+  p: RematchPlan,
+  store: Pick<Storage, "setItem"> | null,
+): boolean {
   try {
     if (!store) return false;
     store.setItem(DUEL_KEY, JSON.stringify(p));
@@ -254,15 +300,28 @@ export function writeRematch(p: RematchPlan, store: Pick<Storage, "setItem"> | n
 export function parseRematch(raw: string | null): RematchPlan | null {
   if (!raw) return null;
   try {
-    const o = JSON.parse(raw) as Partial<Record<keyof RematchPlan, unknown>> | null;
+    const o = JSON.parse(raw) as Partial<
+      Record<keyof RematchPlan, unknown>
+    > | null;
     if (!o || typeof o !== "object") return null;
     const { role, plan, micMode, hostSide, mapId, mutators } = o;
     if (role !== "host" && role !== "guest") return null;
     if (plan !== "high" && plan !== "low") return null;
     if (hostSide !== "blue" && hostSide !== "red") return null;
     if (typeof mapId !== "string" || !isKnownMapId(mapId)) return null;
-    const muts = Array.isArray(mutators) ? mutators.filter((m): m is MutatorId => typeof m === "string" && isMutatorId(m)) : [];
-    const p: RematchPlan = { role, plan, micMode: micMode === "ec" ? "ec" : "raw", hostSide, mapId, mutators: muts };
+    const muts = Array.isArray(mutators)
+      ? mutators.filter(
+          (m): m is MutatorId => typeof m === "string" && isMutatorId(m),
+        )
+      : [];
+    const p: RematchPlan = {
+      role,
+      plan,
+      micMode: micMode === "ec" ? "ec" : "raw",
+      hostSide,
+      mapId,
+      mutators: muts,
+    };
     if (isRoomCode(o.room)) p.room = o.room;
     return p;
   } catch {
@@ -271,7 +330,9 @@ export function parseRematch(raw: string | null): RematchPlan | null {
 }
 
 /** The stored rematch with its token (what the next boot sees), or null. */
-export function readRematch(store: Pick<Storage, "getItem"> | null): RematchPlan | null {
+export function readRematch(
+  store: Pick<Storage, "getItem"> | null,
+): RematchPlan | null {
   try {
     if (store?.getItem(REMATCH_KEY) !== REMATCH_DUEL) return null;
     return parseRematch(store.getItem(DUEL_KEY));

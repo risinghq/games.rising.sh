@@ -57,7 +57,13 @@ export function shadeTerrain(s: Surface, t: number, membership: number): void {
 /** Land beside water gets wet, darker banks (lava scorches instead); rock casts a shadow down-right. */
 export function shadeEdges(s: Surface, t: number, nearRock: boolean): void {
   const { palette: P, fields: f, size } = s;
-  if (s.shore > -1.2 && t !== WATER && t !== DEEP && t !== SHALLOWS && t !== BRIDGE) {
+  if (
+    s.shore > -1.2 &&
+    t !== WATER &&
+    t !== DEEP &&
+    t !== SHALLOWS &&
+    t !== BRIDGE
+  ) {
     const bank = smoothstep(-1.1, 0, s.shore);
     if (s.lava) s.toward(SCORCH, bank * 0.55);
     else s.mul(1 - P.wet * bank * bank);
@@ -71,15 +77,23 @@ export function shadeEdges(s: Surface, t: number, nearRock: boolean): void {
 function shadeGround(s: Surface, t: number): void {
   const { palette: P, u, v, speckle } = s;
   const T = s.fields.T;
-  const lo = vn(T, u * 0.22 + 5.5, v * 0.22 + 9.2) * 0.7 + vn(T, u * 0.9 + 1.3, v * 0.9 + 2.7) * 0.3;
+  const lo =
+    vn(T, u * 0.22 + 5.5, v * 0.22 + 9.2) * 0.7 +
+    vn(T, u * 0.9 + 1.3, v * 0.9 + 2.7) * 0.3;
   const mid = 0.5 + (0.5 - P.cover) * 0.6;
   s.mix(P.ground, P.ground2, smoothstep(mid - 0.09, mid + 0.09, lo));
   s.mul(0.9 + vn(T, u * 2.3 + 7.7, v * 2.3 + 1.1) * 0.2);
-  if (s.beach) s.toward(P.ground2, smoothstep(-1.45, -0.85, s.shore - (vn(T, u * 1.4, v * 1.4) - 0.5) * 0.5));
+  if (s.beach)
+    s.toward(
+      P.ground2,
+      smoothstep(-1.45, -0.85, s.shore - (vn(T, u * 1.4, v * 1.4) - 0.5) * 0.5),
+    );
   if (t === CRYSTAL) {
     // a crystal bed: darker ground studded with glinting shards
     s.toward(P.crystalBed, 0.7);
-    const c = vn(T, u * 4.2 + 3.3, v * 4.2 + 6.6) * 0.65 + vn(T, u * 9 + 1.1, v * 9 + 4.4) * 0.35;
+    const c =
+      vn(T, u * 4.2 + 3.3, v * 4.2 + 6.6) * 0.65 +
+      vn(T, u * 9 + 1.1, v * 9 + 4.4) * 0.35;
     const shard = smoothstep(0.58, 0.66, c);
     if (shard > 0) {
       s.toward(P.crystal, shard * (0.55 + 0.35 * vn(T, u * 2 + 9, v * 2 + 9)));
@@ -91,7 +105,9 @@ function shadeGround(s: Surface, t: number): void {
 function shadeRough(s: Surface): void {
   const { palette: P, u, v, grain } = s;
   const T = s.fields.T;
-  const patch = vn(T, u * 1.1 + 13.1, v * 1.1 + 2.2) * 0.6 + vn(T, u * 3.7 + 4.4, v * 3.7 + 6.1) * 0.4;
+  const patch =
+    vn(T, u * 1.1 + 13.1, v * 1.1 + 2.2) * 0.6 +
+    vn(T, u * 3.7 + 4.4, v * 3.7 + 6.1) * 0.4;
   s.mix(P.rough, P.rough2, smoothstep(0.35, 0.7, patch));
   // pebbles and clods
   const pebble = vn(T, u * 7.5 + 2.2, v * 7.5 + 8.8);
@@ -104,7 +120,10 @@ function shadeRock(s: Surface): void {
   const { palette: P, u, v, grain, warpedU, warpedV, size } = s;
   const { T, rh } = s.fields;
   const e = 0.28;
-  const height = sample(rh, size, warpedU, warpedV) * 0.6 + vn(T, u * 2.2 + 3.7, v * 2.2 + 5.3) * 0.9 + vn(T, u * 5.3, v * 5.3) * 0.35;
+  const height =
+    sample(rh, size, warpedU, warpedV) * 0.6 +
+    vn(T, u * 2.2 + 3.7, v * 2.2 + 5.3) * 0.9 +
+    vn(T, u * 5.3, v * 5.3) * 0.35;
   const heightUpLeft =
     sample(rh, size, warpedU - e, warpedV - e) * 0.6 +
     vn(T, (u - e) * 2.2 + 3.7, (v - e) * 2.2 + 5.3) * 0.9 +
@@ -114,7 +133,11 @@ function shadeRock(s: Surface): void {
   else s.mix(P.rock, P.rockLit, (lit - 0.5) * 2);
   s.mul(0.92 + grain * 0.16);
   // lichen / snow / ash in the hollows
-  if (s.arctic) s.toward(P.ground2, smoothstep(0.6, 0.75, vn(T, u * 1.7 + 8.1, v * 1.7 + 2.9)) * 0.7);
+  if (s.arctic)
+    s.toward(
+      P.ground2,
+      smoothstep(0.6, 0.75, vn(T, u * 1.7 + 8.1, v * 1.7 + 2.9)) * 0.7,
+    );
 }
 
 /** Wreckage plates: metal with rust blooms, rust specks round them. */
@@ -122,10 +145,15 @@ function shadeScrap(s: Surface): void {
   const { palette: P, u, v, grain, speckle } = s;
   const T = s.fields.T;
   s.mix(P.scrap, P.rough2, vn(T, u * 1.3 + 6.1, v * 1.3 + 3.3) * 0.35);
-  const plate = vn(T, u * 3.1 + 2.9, v * 3.1 + 7.4) * 0.7 + vn(T, u * 8 + 4.1, v * 8 + 1.7) * 0.3;
+  const plate =
+    vn(T, u * 3.1 + 2.9, v * 3.1 + 7.4) * 0.7 +
+    vn(T, u * 8 + 4.1, v * 8 + 1.7) * 0.3;
   if (plate > 0.56) {
     s.toward(P.metal, smoothstep(0.56, 0.6, plate) * 0.7);
-    s.toward(P.rust, smoothstep(0.55, 0.75, vn(T, u * 6.1 + 5.5, v * 6.1 + 5.5)) * 0.75);
+    s.toward(
+      P.rust,
+      smoothstep(0.55, 0.75, vn(T, u * 6.1 + 5.5, v * 6.1 + 5.5)) * 0.75,
+    );
     if (speckle > 0.95) s.toward(P.glint, 0.4);
   }
   if (grain > 0.86) s.toward(speckle > 0.5 ? P.rust : P.metal, 0.6);
@@ -141,7 +169,9 @@ function shadeLiquid(s: Surface, t: number): void {
 function shadeLava(s: Surface, t: number, depth: number): void {
   const { palette: P, u, v } = s;
   const T = s.fields.T;
-  const c = vn(T, u * 1.5 + 2.2, v * 1.5 + 4.4) * 0.65 + vn(T, u * 3.6 + 7.1, v * 3.6 + 1.9) * 0.35;
+  const c =
+    vn(T, u * 1.5 + 2.2, v * 1.5 + 4.4) * 0.65 +
+    vn(T, u * 3.6 + 7.1, v * 3.6 + 1.9) * 0.35;
   const vein = 1 - Math.abs(c - 0.5) * 2;
   const heat = smoothstep(0.15, 1.6, depth) * (t === SHALLOWS ? 0.35 : 1);
   s.mix(P.bank, P.water, heat);
@@ -165,15 +195,25 @@ function shadeWater(s: Surface, t: number, depth: number): void {
     if (stone > 0.68) s.toward(P.stones, smoothstep(0.68, 0.76, stone) * 0.5);
   }
   // ripples: stretched noise, brighter crests
-  const ripple = vn(T, u * 3.2 + v * 1.1 + 5.1, v * 1.4 + 2.3) * 0.6 + vn(T, u * 7.1 + 9.9, v * 3.3 + 4.4) * 0.4;
+  const ripple =
+    vn(T, u * 3.2 + v * 1.1 + 5.1, v * 1.4 + 2.3) * 0.6 +
+    vn(T, u * 7.1 + 9.9, v * 3.3 + 4.4) * 0.4;
   s.mul(0.9 + ripple * 0.2);
   if (s.arctic && t !== SHALLOWS) {
     // skim ice and floes near the banks
-    const floe = vn(T, u * 1.8 + 4.4, v * 1.8 + 9.9) * 0.7 + vn(T, u * 5 + 1.3, v * 5 + 2.1) * 0.3 - smoothstep(0, 1.2, depth) * 0.3;
+    const floe =
+      vn(T, u * 1.8 + 4.4, v * 1.8 + 9.9) * 0.7 +
+      vn(T, u * 5 + 1.3, v * 5 + 2.1) * 0.3 -
+      smoothstep(0, 1.2, depth) * 0.3;
     if (floe > 0.56) s.toward(P.foam, smoothstep(0.56, 0.6, floe) * 0.45);
   }
   // foam at the waterline
-  s.toward(P.foam, (1 - smoothstep(0.0, 0.16, depth)) * 0.45 * (0.6 + 0.4 * vn(T, u * 5, v * 5)));
+  s.toward(
+    P.foam,
+    (1 - smoothstep(0.0, 0.16, depth)) *
+      0.45 *
+      (0.6 + 0.4 * vn(T, u * 5, v * 5)),
+  );
 }
 
 function shadeRoad(s: Surface, membership: number): void {
@@ -181,7 +221,9 @@ function shadeRoad(s: Surface, membership: number): void {
   const T = s.fields.T;
   s.mix(P.road, P.rough, vn(T, u * 1.2 + 8.8, v * 1.2 + 4.4) * 0.3);
   // worn edges: darker kerb lines just inside the track's sides
-  const edge = smoothstep(0.48, 0.55, membership) * (1 - smoothstep(0.6, 0.72, membership));
+  const edge =
+    smoothstep(0.48, 0.55, membership) *
+    (1 - smoothstep(0.6, 0.72, membership));
   s.toward(P.curb, edge * 0.55);
   s.mul(0.94 + vn(T, u * 4.4 + 2.2, v * 4.4 + 2.2) * 0.12);
   if (speckle > 0.94) s.toward(P.stones, 0.35);
@@ -190,7 +232,16 @@ function shadeRoad(s: Surface, membership: number): void {
 function shadeForest(s: Surface): void {
   const { palette: P, u, v, grain } = s;
   const T = s.fields.T;
-  s.mix(P.forest, P.moss, smoothstep(0.4, 0.75, vn(T, u * 1.4 + 6.6, v * 1.4 + 3.3) * 0.7 + vn(T, u * 4 + 1, v * 4 + 2) * 0.3));
+  s.mix(
+    P.forest,
+    P.moss,
+    smoothstep(
+      0.4,
+      0.75,
+      vn(T, u * 1.4 + 6.6, v * 1.4 + 3.3) * 0.7 +
+        vn(T, u * 4 + 1, v * 4 + 2) * 0.3,
+    ),
+  );
   // needles, leaf litter and deep shade between the trunks
   if (grain > 0.9) s.toward(P.needles, 0.55);
   else if (grain < 0.12) s.mul(0.7);
@@ -214,7 +265,9 @@ interface DeckPlace {
 
 function placeOnDeck(s: Surface): DeckPlace {
   const { u, v, size, grid, deckAlong, deckAcross, deckHalfWidth, onDeck } = s;
-  const k = Math.min(size - 1, Math.max(0, Math.floor(v))) * size + Math.min(size - 1, Math.max(0, Math.floor(u)));
+  const k =
+    Math.min(size - 1, Math.max(0, Math.floor(v))) * size +
+    Math.min(size - 1, Math.max(0, Math.floor(u)));
   const horizontal = s.fields.horiz[k] === 1;
   // a slanted deck is one board wide, railed down its two sides; a square one, tile by tile
   const along = onDeck ? deckAlong : horizontal ? u : v;
@@ -226,11 +279,31 @@ function placeOnDeck(s: Surface): DeckPlace {
   const open = (dx: number, dy: number) => {
     const nx = tileX + dx;
     const ny = tileY + dy;
-    return nx < 0 || ny < 0 || nx >= size || ny >= size || grid[ny * size + nx] !== BRIDGE;
+    return (
+      nx < 0 ||
+      ny < 0 ||
+      nx >= size ||
+      ny >= size ||
+      grid[ny * size + nx] !== BRIDGE
+    );
   };
-  const railLow = onDeck ? deckAcross < 0.13 - deckHalfWidth : (horizontal ? open(0, -1) : open(-1, 0)) && fraction < 0.13;
-  const railHigh = onDeck ? deckAcross > deckHalfWidth - 0.13 : (horizontal ? open(0, 1) : open(1, 0)) && fraction > 0.87;
-  return { horizontal, along, across, tileX, tileY, railLow, railHigh, fraction, board };
+  const railLow = onDeck
+    ? deckAcross < 0.13 - deckHalfWidth
+    : (horizontal ? open(0, -1) : open(-1, 0)) && fraction < 0.13;
+  const railHigh = onDeck
+    ? deckAcross > deckHalfWidth - 0.13
+    : (horizontal ? open(0, 1) : open(1, 0)) && fraction > 0.87;
+  return {
+    horizontal,
+    along,
+    across,
+    tileX,
+    tileY,
+    railLow,
+    railHigh,
+    fraction,
+    board,
+  };
 }
 
 function shadeBridge(s: Surface): void {
@@ -238,7 +311,8 @@ function shadeBridge(s: Surface): void {
   const deck = placeOnDeck(s);
   if (s.steelDecks) shadeSteelDeck(s, deck);
   else shadePlankDeck(s, deck);
-  if (deck.railLow || deck.railHigh) s.mix(P.rail, P.deck, 0.15 + (deck.railLow ? 0.25 : 0));
+  if (deck.railLow || deck.railHigh)
+    s.mix(P.rail, P.deck, 0.15 + (deck.railLow ? 0.25 : 0));
 }
 
 /** Riveted steel plates, one per tile, tread pattern. */
@@ -248,8 +322,19 @@ function shadeSteelDeck(s: Surface, deck: DeckPlace): void {
   const lengthwise = deck.along - Math.floor(deck.along);
   s.mix(P.deck, P.rail, 0.15 + vn(T, u * 3, v * 3) * 0.2);
   if (lengthwise < 0.04 || lengthwise > 0.96) s.mul(0.6);
-  else if ((onDeck ? Math.floor(deck.along * 8) + Math.floor(deck.across * 8) : Math.floor(u * 8) + Math.floor(v * 8)) % 2 === 0) s.mul(1.08);
-  if (Math.abs(lengthwise - 0.12) < 0.03 && Math.abs(deck.fraction - 0.25) < 0.03) s.toward(P.foam, 0.5);
+  else if (
+    (onDeck
+      ? Math.floor(deck.along * 8) + Math.floor(deck.across * 8)
+      : Math.floor(u * 8) + Math.floor(v * 8)) %
+      2 ===
+    0
+  )
+    s.mul(1.08);
+  if (
+    Math.abs(lengthwise - 0.12) < 0.03 &&
+    Math.abs(deck.fraction - 0.25) < 0.03
+  )
+    s.toward(P.foam, 0.5);
 }
 
 /** Planks across the deck: dark seams, each plank its own tone and grain. */
@@ -259,9 +344,23 @@ function shadePlankDeck(s: Surface, deck: DeckPlace): void {
   const plankPos = deck.along * 3.6;
   const plank = Math.floor(plankPos);
   const intoPlank = plankPos - plank;
-  const tone = ((Math.imul(plank, 0x9e3779b1) ^ Math.imul(deck.board, 0x85ebca6b)) >>> 0) / 4294967296;
+  const tone =
+    ((Math.imul(plank, 0x9e3779b1) ^ Math.imul(deck.board, 0x85ebca6b)) >>> 0) /
+    4294967296;
   s.mix(P.deck, P.rail, tone * 0.35);
-  s.mul(0.92 + vn(T, (onDeck ? deck.across : deck.horizontal ? v : u) * 9 + plank * 3.1, plankPos * 0.4) * 0.16);
+  s.mul(
+    0.92 +
+      vn(
+        T,
+        (onDeck ? deck.across : deck.horizontal ? v : u) * 9 + plank * 3.1,
+        plankPos * 0.4,
+      ) *
+        0.16,
+  );
   if (intoPlank < 0.1) s.mul(0.55);
-  if (s.arctic) s.toward(P.ground2, smoothstep(0.55, 0.7, vn(T, u * 2.4 + 1.1, v * 2.4 + 6.2)) * 0.8);
+  if (s.arctic)
+    s.toward(
+      P.ground2,
+      smoothstep(0.55, 0.7, vn(T, u * 2.4 + 1.1, v * 2.4 + 6.2)) * 0.8,
+    );
 }

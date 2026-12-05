@@ -1,15 +1,15 @@
 // ---- day / night: sun, sky, fog and exposure at the current hour ----------------------------------
-import * as THREE from 'three';
-import { PI, V3, dampf, lerp } from '../../core/shared.js';
-import { SU } from '../../core/materials/pattern_ids_uniforms.js';
-import { SCENE_FOG, renderer } from '../../world/scene.js';
-import { hemi, skyU, sun } from '../../world/sky.js';
-import { waterU } from '../../world/water.js';
-import { UG, UGL } from '../../under/state.js';
-import { NIGHT, setNIGHT } from './light_pool.js';
-import { TIME, lerpKey } from './time_keys.js';
-import { CUT } from '../cutaway.js';
-import { EDITOR } from '../../editor/api.js';
+import * as THREE from "three";
+import { PI, V3, dampf, lerp } from "../../core/shared.js";
+import { SU } from "../../core/materials/pattern_ids_uniforms.js";
+import { SCENE_FOG, renderer } from "../../world/scene.js";
+import { hemi, skyU, sun } from "../../world/sky.js";
+import { waterU } from "../../world/water.js";
+import { UG, UGL } from "../../under/state.js";
+import { NIGHT, setNIGHT } from "./light_pool.js";
+import { TIME, lerpKey } from "./time_keys.js";
+import { CUT } from "../cutaway.js";
+import { EDITOR } from "../../editor/api.js";
 
 const DAY_START_HOUR = 5.6,
   DAY_END_HOUR = 18.9,
@@ -54,7 +54,11 @@ function setLightDirection(h: number) {
     );
   } else {
     const th = moonArc(h);
-    SUNDIR.set(-Math.cos(th) * 0.8, Math.max(MOON_MIN_HEIGHT, Math.sin(th) * 0.9), 0.35);
+    SUNDIR.set(
+      -Math.cos(th) * 0.8,
+      Math.max(MOON_MIN_HEIGHT, Math.sin(th) * 0.9),
+      0.35,
+    );
   }
   SUNDIR.normalize();
 }
@@ -80,7 +84,9 @@ function applySkyBodies(h: number) {
     .normalize();
   skyU.uSunCol.value.copy(sun.color);
   const mth = moonArc(h);
-  skyU.uMoonDir.value.set(-Math.cos(mth) * 0.8, Math.sin(mth) * 0.9, 0.35).normalize();
+  skyU.uMoonDir.value
+    .set(-Math.cos(mth) * 0.8, Math.sin(mth) * 0.9, 0.35)
+    .normalize();
 }
 
 // Indoors the camera sees a cut-away room, so the exposure and hemisphere light lift a little.
@@ -89,7 +95,9 @@ function applyInteriorLift(dt: number, h: number) {
   INTERIOR_EX.v = dampf(INTERIOR_EX.v, inside, INTERIOR_EXPOSURE_RATE, dt);
   renderer.toneMappingExposure =
     lerpKey("ex", h) *
-    (1 + INTERIOR_EX.v * (INTERIOR_EXPOSURE_GAIN - NIGHT * INTERIOR_EXPOSURE_NIGHT_LOSS));
+    (1 +
+      INTERIOR_EX.v *
+        (INTERIOR_EXPOSURE_GAIN - NIGHT * INTERIOR_EXPOSURE_NIGHT_LOSS));
   hemi.intensity *= 1 + INTERIOR_EX.v * INTERIOR_HEMI_GAIN;
 }
 
@@ -100,7 +108,8 @@ function applyUndergroundDark() {
     kb = UG.dir > 0 ? 1 : k;
   // The editor's camera can stand far back: push the haze back with it.
   const haze = EDITOR.active
-    ? Math.max(0, EDITOR.cameraDistance - EDITOR_HAZE_FREE_DISTANCE) * EDITOR_HAZE_PUSH
+    ? Math.max(0, EDITOR.cameraDistance - EDITOR_HAZE_FREE_DISTANCE) *
+      EDITOR_HAZE_PUSH
     : 0;
   SCENE_FOG.near = lerp(FOG_NEAR_SURFACE, UGL.near, k) + haze;
   SCENE_FOG.far = lerp(FOG_FAR_SURFACE, UGL.far, k) + haze;

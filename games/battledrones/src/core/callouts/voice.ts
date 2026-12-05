@@ -50,7 +50,7 @@ export const CALLOUTS = {
     "goliath-airborne": 20,
     "enemy-goliath-airborne": 20,
     "goliath-dropped": 10,
-    "enemy-goliath-dropped": 10
+    "enemy-goliath-dropped": 10,
   } as Record<string, number>,
   /**
    * An enemy calldown aimed at our units or buildings (the siren's
@@ -60,8 +60,10 @@ export const CALLOUTS = {
   calldownLines: {
     barrage: { key: "enemy-barrage", text: "Incoming artillery!", staleS: 1.5 },
     emp: { key: "enemy-emp", text: "EMP inbound!", staleS: 1 },
-    droppod: { key: "enemy-droppod", text: "Enemy drop pod!", staleS: 2.5 }
-  } as Partial<Record<PowerKind, { key: string; text: string; staleS: number }>>,
+    droppod: { key: "enemy-droppod", text: "Enemy drop pod!", staleS: 2.5 },
+  } as Partial<
+    Record<PowerKind, { key: string; text: string; staleS: number }>
+  >,
   /** A streak mostly made by one calldown is its own banner ("Sky Hammer: triple kill"), with this cooldown. */
   calldownStreakCooldownS: 10,
   /** "Squad lost": this many own unit deaths within the window. */
@@ -77,10 +79,38 @@ export const CALLOUTS = {
   streakHoldS: 0.6,
   /** Streak tiers (kills in the window) and each tier's own cooldown. */
   tiers: [
-    { n: 5, key: "streak-5", text: "Rampage", tone: "epic", priority: 2, cooldownS: 45 },
-    { n: 3, key: "streak-3", text: "Triple kill", tone: "good", priority: 2, cooldownS: 30 },
-    { n: 2, key: "streak-2", text: "Double kill", tone: "good", priority: 3, cooldownS: 30 }
-  ] as { n: number; key: string; text: string; tone: AnnounceTone; priority: number; cooldownS: number }[],
+    {
+      n: 5,
+      key: "streak-5",
+      text: "Rampage",
+      tone: "epic",
+      priority: 2,
+      cooldownS: 45,
+    },
+    {
+      n: 3,
+      key: "streak-3",
+      text: "Triple kill",
+      tone: "good",
+      priority: 2,
+      cooldownS: 30,
+    },
+    {
+      n: 2,
+      key: "streak-2",
+      text: "Double kill",
+      tone: "good",
+      priority: 3,
+      cooldownS: 30,
+    },
+  ] as {
+    n: number;
+    key: string;
+    text: string;
+    tone: AnnounceTone;
+    priority: number;
+    cooldownS: number;
+  }[],
   /** Kills of units worth at least this much scrap get their own banner. */
   bigKillValue: 350,
   bigKillCooldownS: 15,
@@ -96,7 +126,7 @@ export const CALLOUTS = {
    */
   bannersPerMinute: 6,
   /** Losing a unit worth this much (or a rank-2 veteran) gets a radio line. */
-  bigLossValue: 350
+  bigLossValue: 350,
 } as const;
 
 export interface CalloutHooks {
@@ -143,7 +173,11 @@ export class CalloutVoice {
   /** A kill banner: past the minute's budget the flavour is dropped, and it holds back the next kill banner. */
   banner(a: Announcement, t: number): void {
     // (a busy minute keeps its headlines and drops the flavour)
-    if ((a.priority ?? 2) >= 2 && this.bannersWithin(t) >= CALLOUTS.bannersPerMinute) return;
+    if (
+      (a.priority ?? 2) >= 2 &&
+      this.bannersWithin(t) >= CALLOUTS.bannersPerMinute
+    )
+      return;
     this.lastKillBanner = t;
     this.show(a, t);
   }
@@ -166,7 +200,8 @@ export class CalloutVoice {
 
   /** Banners shown in the 60 s up to `t` (older ones are forgotten). */
   private bannersWithin(t: number): number {
-    while (this.shown.length > 0 && t - this.shown[0]! >= 60) this.shown.shift();
+    while (this.shown.length > 0 && t - this.shown[0]! >= 60)
+      this.shown.shift();
     return this.shown.length;
   }
 }

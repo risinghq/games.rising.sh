@@ -1,5 +1,5 @@
-import * as THREE from 'three';
-import { scratch } from './emission.js';
+import * as THREE from "three";
+import { scratch } from "./emission.js";
 
 export interface CorePlaceOpts {
   rx?: number;
@@ -13,7 +13,12 @@ export interface CorePlaceOpts {
 // The local transform of one primitive: translation, YXZ rotation and scale. Returns null when
 // the options ask for none, so emit() skips the matrix work. A missing or zero scale counts as
 // no scale. The returned matrix is shared scratch and is valid until the next call.
-export function placeL(x: number, y: number, z: number, options: CorePlaceOpts): THREE.Matrix4 | null {
+export function placeL(
+  x: number,
+  y: number,
+  z: number,
+  options: CorePlaceOpts,
+): THREE.Matrix4 | null {
   const { rx = 0, ry = 0, rz = 0 } = options;
   const isRotated = rx || ry || rz;
   const isScaled = options.sx || options.sy || options.sz;

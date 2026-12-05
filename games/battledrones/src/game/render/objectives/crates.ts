@@ -3,7 +3,13 @@ import { OBJECTIVES } from "../../../sim/balance";
 import { CRATE_NAMES } from "../../../sim/objectives";
 import type { Crate, CrateReward, FxEvent } from "../../../sim/types";
 import { discMat, glowMat } from "../../three/materials";
-import { chuteGeometry, crateDef, instance, modelMesh, type ModelInstance } from "../../three/models";
+import {
+  chuteGeometry,
+  crateDef,
+  instance,
+  modelMesh,
+  type ModelInstance,
+} from "../../three/models";
 import { Ease } from "../../three/tween";
 import { announceDrop } from "./announcements";
 import { beamTexture, pillarGeo } from "./beam";
@@ -31,8 +37,17 @@ export class CrateViews {
   private crates = new Map<number, CrateView>();
   private announced = new Set<number>();
   /** Scratch points for a landing chevron and the fogged crate's diamond. */
-  private chev = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
-  private diamond = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+  private chev = [
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+  ];
+  private diamond = [
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+  ];
 
   constructor(private env: ObjectiveEnv) {}
 
@@ -68,7 +83,7 @@ export class CrateViews {
         root.position.y = y0 - k * 0.5;
         v.glowMat.opacity = g0 * (1 - k);
       },
-      done: () => this.dispose(v)
+      done: () => this.dispose(v),
     });
   }
 
@@ -84,20 +99,42 @@ export class CrateViews {
     const ours = mine || opts.spectator;
     fx.pulse(x, y, ours ? GOLD : 0xff8a7a, 1.8);
     this.env.sound("crate", x, y, mine ? 1 : 0.6, mine ? 0.35 : 0);
-    const color = opts.spectator ? TEAM_CSS[ev.faction] : mine ? "#ffd66e" : "#ff9a8a";
-    if (opts.visibleAt(x, y)) this.floatLabel(x, y, rewardLabel(ev.reward, ev.amount, ev.scrap), color, ours ? 20 : 15);
+    const color = opts.spectator
+      ? TEAM_CSS[ev.faction]
+      : mine
+        ? "#ffd66e"
+        : "#ff9a8a";
+    if (opts.visibleAt(x, y))
+      this.floatLabel(
+        x,
+        y,
+        rewardLabel(ev.reward, ev.amount, ev.scrap),
+        color,
+        ours ? 20 : 15,
+      );
     for (const id of ev.unitIds) {
       const u = this.env.world.units.get(id);
-      if (u && opts.seesUnit(u)) fx.pulse(u.x, u.y, ev.reward === "repair" ? 0x7ef29b : GOLD, 0.9);
+      if (u && opts.seesUnit(u))
+        fx.pulse(u.x, u.y, ev.reward === "repair" ? 0x7ef29b : GOLD, 0.9);
     }
     if (!opts.spectator) this.notifyClaim(ev, mine);
   }
 
-  private notifyClaim(ev: Extract<FxEvent, { type: "crateClaimed" }>, mine: boolean): void {
+  private notifyClaim(
+    ev: Extract<FxEvent, { type: "crateClaimed" }>,
+    mine: boolean,
+  ): void {
     const { opts } = this.env;
-    if (!mine) return opts.notify(`📦 Enemy grabbed a crate: ${CRATE_NAMES[ev.reward]}`, "bad");
+    if (!mine)
+      return opts.notify(
+        `📦 Enemy grabbed a crate: ${CRATE_NAMES[ev.reward]}`,
+        "bad",
+      );
     if (this.env.onScreen(ev.x, ev.y)) return;
-    const what = ev.scrap > 0 && ev.reward !== "scrap" ? `${CRATE_NAMES[ev.reward]} (+${Math.round(ev.scrap)} scrap)` : CRATE_NAMES[ev.reward];
+    const what =
+      ev.scrap > 0 && ev.reward !== "scrap"
+        ? `${CRATE_NAMES[ev.reward]} (+${Math.round(ev.scrap)} scrap)`
+        : CRATE_NAMES[ev.reward];
     opts.notify(`📦 Crate secured: ${what}`, "good");
   }
 
@@ -108,29 +145,51 @@ export class CrateViews {
     root.visible = true;
     const g0 = v.glowMat.opacity;
     this.env.v.tweens.add({
-      dur: 320, ease: Ease.quadOut,
+      dur: 320,
+      ease: Ease.quadOut,
       update: (k) => {
         root.scale.setScalar(1 + 0.6 * k);
         root.position.y = v.h + k * 0.6;
         v.glowMat.opacity = g0 * (1 - k);
         v.glow.scale.setScalar(1.6 + 2.4 * k);
       },
-      done: () => this.dispose(v)
+      done: () => this.dispose(v),
     });
   }
 
   /** Reward pop: a bold label that bounces up from the crate and drifts away. */
-  private floatLabel(x: number, y: number, text: string, color: string, cssPx: number): void {
+  private floatLabel(
+    x: number,
+    y: number,
+    text: string,
+    color: string,
+    cssPx: number,
+  ): void {
     const { v } = this.env;
-    const l = v.screen.label({ x, y, h: v.terrain.surfaceAt(x, y) + 0.7, text, size: cssPx, color, stroke: "#1b1306", scale: 0.6 });
-    v.tweens.add({ dur: 200, ease: Ease.backOut, update: (k) => (l.scale = 0.6 + 0.4 * k) });
+    const l = v.screen.label({
+      x,
+      y,
+      h: v.terrain.surfaceAt(x, y) + 0.7,
+      text,
+      size: cssPx,
+      color,
+      stroke: "#1b1306",
+      scale: 0.6,
+    });
     v.tweens.add({
-      dur: 1000, delay: 1100, ease: Ease.quadIn,
+      dur: 200,
+      ease: Ease.backOut,
+      update: (k) => (l.scale = 0.6 + 0.4 * k),
+    });
+    v.tweens.add({
+      dur: 1000,
+      delay: 1100,
+      ease: Ease.quadIn,
       update: (k) => {
         l.dy = -cssPx * 1.8 * k;
         l.alpha = 1 - k;
       },
-      done: () => v.screen.remove(l)
+      done: () => v.screen.remove(l),
     });
   }
 
@@ -155,7 +214,17 @@ export class CrateViews {
     pillar.scale.set(0.9, 14, 1);
     pillar.renderOrder = 8;
     this.env.group.add(crate.root, chute, glow, pillar);
-    const v: CrateView = { c, crate, chute, glow, glowMat: gm, pillar, pillarMat: pm, h, landed: false };
+    const v: CrateView = {
+      c,
+      crate,
+      chute,
+      glow,
+      glowMat: gm,
+      pillar,
+      pillarMat: pm,
+      h,
+      landed: false,
+    };
     this.crates.set(c.id, v);
     return v;
   }
@@ -209,13 +278,18 @@ export class CrateViews {
     chute.visible = true;
     const from = new THREE.Vector3(x, v.h + 0.45, y);
     this.env.v.tweens.add({
-      dur: 900, ease: Ease.quadIn,
+      dur: 900,
+      ease: Ease.quadIn,
       update: (k) => {
-        chute.position.set(from.x + k * 0.9, from.y - k * 0.35, from.z - k * 0.2);
+        chute.position.set(
+          from.x + k * 0.9,
+          from.y - k * 0.35,
+          from.z - k * 0.2,
+        );
         chute.scale.set(1 - 0.3 * k, Math.max(0.05, 1 - k), 1 - 0.3 * k);
         chute.rotation.set(0, 0, k * 1.1);
       },
-      done: () => (chute.visible = false)
+      done: () => (chute.visible = false),
     });
   }
 
@@ -240,7 +314,10 @@ export class CrateViews {
     const c = v.c;
     const { x, y } = c;
     const g = this.env.v.over;
-    const k = Math.min(1, Math.max(0, 1 - left / (c.landTick - c.announcedTick)));
+    const k = Math.min(
+      1,
+      Math.max(0, 1 - left / (c.landTick - c.announcedTick)),
+    );
     const r = 0.95 - 0.25 * k;
     g.fillStyle(GOLD, 0.08 + 0.08 * pulse).fillCircle(x, y, r);
     g.lineStyle(2.5, GOLD, 0.65 + 0.3 * pulse).strokeCircle(x, y, r);
@@ -281,7 +358,9 @@ export class CrateViews {
     const hgt = (1 - e) * (1 - e * 0.35);
     const sway = Math.sin(this.env.time * 0.004 + c.id) * 0.2 * hgt;
     const height = v.h + FALL_H * hgt;
-    this.env.v.over.fillStyle(0x000000, 0.12 + 0.3 * e).fillEllipse(x + 0.1, y + 0.1, 0.5 + 0.8 * hgt, 0.5 + 0.8 * hgt);
+    this.env.v.over
+      .fillStyle(0x000000, 0.12 + 0.3 * e)
+      .fillEllipse(x + 0.1, y + 0.1, 0.5 + 0.8 * hgt, 0.5 + 0.8 * hgt);
     const root = v.crate.root;
     root.visible = true;
     root.position.set(x + sway * 0.4, height, y);
@@ -297,14 +376,23 @@ export class CrateViews {
     const c = v.c;
     const { x, y } = c;
     const g = this.env.v.over;
-    const ttl = Math.min(1, Math.max(0, (c.expireTick - now) / (c.expireTick - c.landTick)));
+    const ttl = Math.min(
+      1,
+      Math.max(0, (c.expireTick - now) / (c.expireTick - c.landTick)),
+    );
     const hurry = ttl < 10 / OBJECTIVES.drops.ttl;
     const blink = hurry ? 0.5 + 0.5 * Math.sin(this.env.time * 0.02) : pulse;
     v.glowMat.opacity = 0.32 + 0.25 * blink;
     v.glow.scale.setScalar(1.5 + 0.3 * blink);
     const rr = 0.78;
     g.lineStyle(6, RING_DARK, 0.6, 0).strokeCircle(x, y, rr);
-    g.lineStyle(3.5, hurry ? 0xff7a4a : GOLD, 0.95, 0).arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ttl);
+    g.lineStyle(3.5, hurry ? 0xff7a4a : GOLD, 0.95, 0).arc(
+      x,
+      y,
+      rr,
+      -Math.PI / 2,
+      -Math.PI / 2 + Math.PI * 2 * ttl,
+    );
     if (this.env.opts.visibleAt(x, y)) return;
     const d = this.env.px(x, y, 8 + 2 * blink);
     const pts = this.diamond;
@@ -319,8 +407,13 @@ export class CrateViews {
 }
 
 /** The pop text for a claimed crate. */
-function rewardLabel(reward: CrateReward, amount: number, scrap: number): string {
-  const extra = scrap > 0 && reward !== "scrap" ? `  +${Math.round(scrap)}` : "";
+function rewardLabel(
+  reward: CrateReward,
+  amount: number,
+  scrap: number,
+): string {
+  const extra =
+    scrap > 0 && reward !== "scrap" ? `  +${Math.round(scrap)}` : "";
   switch (reward) {
     case "scrap":
       return `+${Math.round(scrap)}`;

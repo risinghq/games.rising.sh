@@ -7,13 +7,23 @@ import { createWorld } from "../src/sim/create-world";
 import { spawnBuilding, spawnUnit } from "../src/sim/world";
 
 function hit(w: World, u: Unit, attackerId: number): void {
-  w.fx.push({ type: "hit", faction: u.faction, id: u.id, x: u.x, y: u.y, building: false, attackerId });
+  w.fx.push({
+    type: "hit",
+    faction: u.faction,
+    id: u.id,
+    x: u.x,
+    y: u.y,
+    building: false,
+    attackerId,
+  });
 }
 
 describe("Goliath base alerts in the arena", () => {
   it("recognizes an airborne Armada base without revealing nearby hidden enemies", () => {
     const w = createMapWorld("archipelago", { seed: 42, mutators: ["armada"] });
-    const g = [...w.units.values()].find((u) => u.faction === "blue" && u.goliath)!;
+    const g = [...w.units.values()].find(
+      (u) => u.faction === "blue" && u.goliath,
+    )!;
     expect(w.buildings.size).toBe(0);
     expect(g.goliath!.lift!.phase).toBe("carrying");
     const visible = spawnUnit(w, "goliath", "red", g.x + 7, g.y);
@@ -28,20 +38,29 @@ describe("Goliath base alerts in the arena", () => {
   });
 
   it("wakes a waiting Armada commander as enemies approach its Goliaths", () => {
-    const a = new Arena({ map: "archipelago", seed: 42, mutators: ["armada"], seats: { blue: parseSeat("agent"), red: parseSeat("agent") } });
+    const a = new Arena({
+      map: "archipelago",
+      seed: 42,
+      mutators: ["armada"],
+      seats: { blue: parseSeat("agent"), red: parseSeat("agent") },
+    });
     a.resolve();
     a.wait("blue", 4);
     a.endRound("red");
     a.advance();
     expect(a.round).toBe(2);
     expect(a.turnOpen("blue")).toBe(false);
-    const g = [...a.w.units.values()].find((u) => u.faction === "blue" && u.goliath)!;
+    const g = [...a.w.units.values()].find(
+      (u) => u.faction === "blue" && u.goliath,
+    )!;
     spawnUnit(a.w, "wasp", "red", g.x + 4, g.y);
     a.endRound("red");
     a.advance();
     expect(a.round).toBe(3);
     expect(a.turnOpen("blue")).toBe(true);
-    expect(a.observe("blue")).toMatch(/Your wait was cut short:.*enemies are near your base/);
+    expect(a.observe("blue")).toMatch(
+      /Your wait was cut short:.*enemies are near your base/,
+    );
   });
 
   it("reports a hit to an owned Goliath without exposing an unseen attacker", () => {
@@ -54,7 +73,9 @@ describe("Goliath base alerts in the arena", () => {
     log.tick(w);
     expect([...log.urgent]).toEqual(["goliath"]);
     const news = log.take(w).join("\n");
-    expect(news).toContain(`UNDER ATTACK: goliath #${g.id} at 10,10 (1 hit, attacker unseen)`);
+    expect(news).toContain(
+      `UNDER ATTACK: goliath #${g.id} at 10,10 (1 hit, attacker unseen)`,
+    );
     expect(news).not.toContain("lancer");
     expect(log.urgent.size).toBe(0);
   });
@@ -63,7 +84,21 @@ describe("Goliath base alerts in the arena", () => {
     const w = createWorld(40, 40);
     const g = spawnUnit(w, "goliath", "blue", 10, 10);
     w.units.delete(g.id);
-    w.fx.push({ type: "death", id: g.id, faction: "blue", unitKind: "goliath", buildingKind: null, x: g.x, y: g.y, air: false, value: 1600, killerId: null, killerKind: null, rank: 0, kills: 0 });
+    w.fx.push({
+      type: "death",
+      id: g.id,
+      faction: "blue",
+      unitKind: "goliath",
+      buildingKind: null,
+      x: g.x,
+      y: g.y,
+      air: false,
+      value: 1600,
+      killerId: null,
+      killerKind: null,
+      rank: 0,
+      kills: 0,
+    });
     w.tick = 1;
     const log = new SideLog("blue");
     log.tick(w);
@@ -76,7 +111,15 @@ describe("Goliath base alerts in the arena", () => {
     const hq = spawnBuilding(w, "hq", "blue", 2, 2);
     const harvester = spawnUnit(w, "harvester", "blue", 7, 7);
     const stinger = spawnUnit(w, "stinger", "blue", 8, 8);
-    w.fx.push({ type: "hit", faction: "blue", id: hq.id, x: 3.5, y: 3.5, building: true, attackerId: 999 });
+    w.fx.push({
+      type: "hit",
+      faction: "blue",
+      id: hq.id,
+      x: 3.5,
+      y: 3.5,
+      building: true,
+      attackerId: 999,
+    });
     hit(w, harvester, 999);
     hit(w, stinger, 999);
     w.tick = 1;

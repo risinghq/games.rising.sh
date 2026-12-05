@@ -1,12 +1,20 @@
 // ---- reading the text: lines into areas and objects ---------------------------------------------------
-import { EditorKind, EditorLineTokens, EditorObject, EditorParseError, EditorParseResult, EditorParsedArea, EditorToken } from '../../types.js';
-import { AK, AKA } from '../../catalogue/kinds.js';
-import { atokenize } from './tokenize.js';
-import { didYouMean } from './suggest.js';
-import { readHeader, readProps } from './props.js';
+import {
+  EditorKind,
+  EditorLineTokens,
+  EditorObject,
+  EditorParseError,
+  EditorParseResult,
+  EditorParsedArea,
+  EditorToken,
+} from "../../types.js";
+import { AK, AKA } from "../../catalogue/kinds.js";
+import { atokenize } from "./tokenize.js";
+import { didYouMean } from "./suggest.js";
+import { readHeader, readProps } from "./props.js";
 
-
-const KIND_REQUIRED_MESSAGE = "Each line starts with what it is, like tree or house.";
+const KIND_REQUIRED_MESSAGE =
+  "Each line starts with what it is, like tree or house.";
 const MIN_POINTS_IN_LINE = 2;
 
 // One pass over the text: the area being filled and the object that indented lines continue.
@@ -32,7 +40,11 @@ function newParseState(): ParseState {
   return state;
 }
 
-function reportTokenizerError(state: ParseState, line: number, err: EditorLineTokens["err"]) {
+function reportTokenizerError(
+  state: ParseState,
+  line: number,
+  err: EditorLineTokens["err"],
+) {
   if (err) state.report(line, err.c0, err.c1, err.msg);
 }
 
@@ -66,7 +78,8 @@ function newObject(
     comment: comment ? comment.text : "",
   };
   // "orchard" is a grove, "cottage" a house
-  if (AKA[word] && kind.variants && kind.variants.includes(word)) obj.variant = word;
+  if (AKA[word] && kind.variants && kind.variants.includes(word))
+    obj.variant = word;
   return obj;
 }
 
@@ -95,7 +108,10 @@ function readObjectLine(
   readProps(obj, toks, 1, line, state.report);
   delete obj._named;
   if (kind.variants && !obj.variant) obj.variant = kind.def;
-  if (kind.multi && (!obj.p.points || obj.p.points.length < MIN_POINTS_IN_LINE)) {
+  if (
+    kind.multi &&
+    (!obj.p.points || obj.p.points.length < MIN_POINTS_IN_LINE)
+  ) {
     const message = `A ${kind.label.toLowerCase()} needs at least two points, like points 0,0 6,2`;
     state.report(line, head.c0, head.c1, message);
     return;
@@ -137,7 +153,8 @@ export function aparse(text: string): EditorParseResult {
     .split("\n")
     .forEach((raw, line) => readTextLine(state, raw, line));
   // a line with a mistake in it isn't built until it's put right
-  for (const area of state.areas) area.objs = area.objs.filter((obj: EditorObject) => !obj.bad);
+  for (const area of state.areas)
+    area.objs = area.objs.filter((obj: EditorObject) => !obj.bad);
   const [first, ...more] = state.areas;
   return { ...first, more };
 }

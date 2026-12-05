@@ -10,7 +10,15 @@ export const HEAT = {
   /** Heat left after one second (exponential decay). */
   decayPerS: 0.85,
   /** Heat added per event. */
-  heat: { hitHq: 0.6, hitBuilding: 0.45, hitHarvester: 0.45, hitUnit: 0.35, ownShot: 0.2, ownDeath: 0.6, kill: 0.4 },
+  heat: {
+    hitHq: 0.6,
+    hitBuilding: 0.45,
+    hitHarvester: 0.45,
+    hitUnit: 0.35,
+    ownShot: 0.2,
+    ownDeath: 0.6,
+    kill: 0.4,
+  },
   /** A cluster of cells is a hotspot once its heat passes this. */
   hot: 1,
   /** Cells colder than this are ignored when clustering. */
@@ -18,7 +26,7 @@ export const HEAT = {
   /** Hotspots closer than this (tiles) merge into one. */
   mergeTiles: 8,
   /** Edge arrows shown at most. */
-  maxArrows: 3
+  maxArrows: 3,
 } as const;
 
 /** What a hotspot is about. */
@@ -108,7 +116,8 @@ export class HeatMap {
         // heat where our shooter is (we always know that), not at a target in the fog
         this.add(ev.x, ev.y, 0, H.ownShot);
       } else if (ev.type === "death" && !spectator && ev.unitKind) {
-        if (ev.faction === player) this.add(ev.x, ev.y, ev.unitKind === "harvester" ? 2 : 1, H.ownDeath);
+        if (ev.faction === player)
+          this.add(ev.x, ev.y, ev.unitKind === "harvester" ? 2 : 1, H.ownDeath);
         else if (ev.killerId !== null && !strike) {
           // (our calldown's kills: we aimed it, so no "Attack" arrow — and never one at our own HQ)
           // a kill heats up where our killer stands (the victim may have been in the fog)
@@ -124,7 +133,13 @@ export class HeatMap {
     }
   }
 
-  private add(x: number, y: number, cls: number, heat: number, hq?: Faction): void {
+  private add(
+    x: number,
+    y: number,
+    cls: number,
+    heat: number,
+    hq?: Faction,
+  ): void {
     const C = HEAT.cell;
     const cx = Math.floor(x / C);
     const cy = Math.floor(y / C);
@@ -162,19 +177,36 @@ export class HeatMap {
     const warm = [...this.cells.entries()]
       .filter(([, c]) => c.w >= HEAT.warm)
       .sort((a, b) => b[1].w - a[1].w);
-    type Cluster = { key: number; byClass: number[]; sx: number; sy: number; w: number; hq?: Faction };
+    type Cluster = {
+      key: number;
+      byClass: number[];
+      sx: number;
+      sy: number;
+      w: number;
+      hq?: Faction;
+    };
     const clusters: Cluster[] = [];
     for (const [key, c] of warm) {
       const x = c.sx / c.w;
       const y = c.sy / c.w;
-      const into = clusters.find((k) => Math.hypot(k.sx / k.w - x, k.sy / k.w - y) <= HEAT.mergeTiles);
+      const into = clusters.find(
+        (k) => Math.hypot(k.sx / k.w - x, k.sy / k.w - y) <= HEAT.mergeTiles,
+      );
       if (into) {
         for (let i = 0; i < 5; i++) into.byClass[i]! += c.byClass[i]!;
         into.sx += c.sx;
         into.sy += c.sy;
         into.w += c.w;
         into.hq ??= c.hq;
-      } else clusters.push({ key, byClass: [...c.byClass], sx: c.sx, sy: c.sy, w: c.w, hq: c.hq });
+      } else
+        clusters.push({
+          key,
+          byClass: [...c.byClass],
+          sx: c.sx,
+          sy: c.sy,
+          w: c.w,
+          hq: c.hq,
+        });
     }
     const out: Hotspot[] = [];
     for (const k of clusters) {
@@ -194,8 +226,12 @@ export class HeatMap {
         x: k.sx / k.w,
         y: k.sy / k.w,
         heat: k.w,
-        label: spectator ? (cls === 4 ? `${k.hq ? SIDE_NAME[k.hq] : "Blue"} HQ` : "Fight") : CLASS_LABEL[cls]!,
-        priority: CLASS_PRIORITY[cls]! + Math.min(9, k.w)
+        label: spectator
+          ? cls === 4
+            ? `${k.hq ? SIDE_NAME[k.hq] : "Blue"} HQ`
+            : "Fight"
+          : CLASS_LABEL[cls]!,
+        priority: CLASS_PRIORITY[cls]! + Math.min(9, k.w),
       });
     }
     return out.sort((a, b) => b.priority - a.priority);
@@ -209,7 +245,14 @@ export class HeatMap {
 export function mergeHotspots(heat: Hotspot[], inbound: Hotspot[]): Hotspot[] {
   const out = [...heat];
   for (const ib of inbound)
-    if (!heat.some((h) => h.kind !== "attack" && Math.hypot(h.x - ib.x, h.y - ib.y) <= HEAT.mergeTiles)) out.push(ib);
+    if (
+      !heat.some(
+        (h) =>
+          h.kind !== "attack" &&
+          Math.hypot(h.x - ib.x, h.y - ib.y) <= HEAT.mergeTiles,
+      )
+    )
+      out.push(ib);
   return out.sort((a, b) => b.priority - a.priority);
 }
 

@@ -36,7 +36,7 @@ export class Topple {
     private readonly host: GoliathHost,
     private readonly rig: GoliathRig,
     private readonly pose: GoliathPose,
-    face: number
+    face: number,
   ) {
     // it falls across the screen (east or west, a little toward the camera), where a fall reads best:
     // over the edge of a foot, about the axis square to that way (taken into its own turned space)
@@ -62,16 +62,28 @@ export class Topple {
   /** Topple and sink: true once it has gone (remove and dispose it then). */
   step(dtMs: number, gx: number, gy: number, visible: boolean): boolean {
     this.t += dtMs;
-    return this.liquid ? this.swallow(dtMs, gx, gy, visible) : this.fall(dtMs, visible);
+    return this.liquid
+      ? this.swallow(dtMs, gx, gy, visible)
+      : this.fall(dtMs, visible);
   }
 
   /** Swallowed: it tips and goes under. */
-  private swallow(dtMs: number, gx: number, gy: number, visible: boolean): boolean {
+  private swallow(
+    dtMs: number,
+    gx: number,
+    gy: number,
+    visible: boolean,
+  ): boolean {
     const k = clamp01(this.t / SINK_MS);
     const body = this.rig.j.body;
     body.rotation.set(0.4 * k, 0, 0.6 * k * this.sign);
     body.position.set(0, -3.2 * k * k, 0);
-    if (visible && Math.random() < dtMs / 120) this.host.fx.splash(gx + (Math.random() - 0.5), gy + (Math.random() - 0.5), 2);
+    if (visible && Math.random() < dtMs / 120)
+      this.host.fx.splash(
+        gx + (Math.random() - 0.5),
+        gy + (Math.random() - 0.5),
+        2,
+      );
     this.rig.update(this.deadPose(dtMs, 1, 0));
     return k >= 1;
   }
@@ -82,8 +94,16 @@ export class Topple {
     // staggering: knees buckling, sparks and small blasts across its body
     const stagger = clamp01(this.t / STAGGER_MS);
     if (this.t < STAGGER_MS && visible && Math.random() < dtMs / 90) {
-      const j = (["torso", "shoulderL", "shoulderR", "pelvis"] as const)[Math.floor(Math.random() * 4)]!;
-      const p = p3(this.rig.point(j, [(Math.random() - 0.5) * 0.4, 0.3, (Math.random() - 0.5) * 0.4], tmp));
+      const j = (["torso", "shoulderL", "shoulderR", "pelvis"] as const)[
+        Math.floor(Math.random() * 4)
+      ]!;
+      const p = p3(
+        this.rig.point(
+          j,
+          [(Math.random() - 0.5) * 0.4, 0.3, (Math.random() - 0.5) * 0.4],
+          tmp,
+        ),
+      );
       fx.sparks(p, 5);
       fx.flash(p, 0.5, 0xffb347, 0.7);
     }
@@ -110,7 +130,17 @@ export class Topple {
     if (this.smokeT > 0) return;
     const lie = clamp01((this.t - STAGGER_MS - FALL_MS) / LIE_MS);
     this.smokeT = 140 + lie * 260;
-    this.host.fx.buildingSmoke(p3(this.rig.point("torso", [(Math.random() - 0.5) * 0.6, 0.6, (Math.random() - 0.5) * 0.4], tmp)), lie < 0.5, true);
+    this.host.fx.buildingSmoke(
+      p3(
+        this.rig.point(
+          "torso",
+          [(Math.random() - 0.5) * 0.6, 0.6, (Math.random() - 0.5) * 0.4],
+          tmp,
+        ),
+      ),
+      lie < 0.5,
+      true,
+    );
   }
 
   /** How a dead Goliath holds itself: knees going, arms limp, eye out. */
@@ -132,7 +162,9 @@ export class Topple {
     const fx = this.host.fx;
     const p = this.rig.point("torso", [0, 0.4, 0], tmp);
     fx.slam(p.x, p.z, 2.6);
-    this.host.v.tweens.after(120, () => fx.plume(p.x, p.z, this.host.v.terrain.surfaceAt(p.x, p.z) + 0.4, 1.3, 5));
+    this.host.v.tweens.after(120, () =>
+      fx.plume(p.x, p.z, this.host.v.terrain.surfaceAt(p.x, p.z) + 0.4, 1.3, 5),
+    );
     fx.sound("topple", p.x, p.z);
     setVariant(this.rig.root, "burnt");
     const rig = this.host.v.rig;

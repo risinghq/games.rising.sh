@@ -6,7 +6,14 @@ import { setupSurvival, type SurvivalOptions } from "../modes/survival";
 import { setupObjectives } from "../objectives";
 import { setupOp } from "../ops";
 import { applyOpener, spawnStartUnits, type OpenerId } from "../openers";
-import { applyMutators, applySpawnRank, bannedBy, makeRules, rulesOf, type MutatorId } from "../rules";
+import {
+  applyMutators,
+  applySpawnRank,
+  bannedBy,
+  makeRules,
+  rulesOf,
+  type MutatorId,
+} from "../rules";
 import { FACTIONS, QUARTER, turnPoint, turnTile } from "../sides";
 import { dropPoint, stowAboard } from "../transport";
 import type { Faction, World } from "../types";
@@ -63,7 +70,10 @@ export function createMapWorld(id: string, opts: MatchOptions = {}): World {
   // (west of blue's, east of red's: the mirror image, snapped onto ground a
   // squad can stand on in the side's own frame)
   const squads = (["blue", "red"] as const).map((f) => {
-    const at = f === "blue" ? { x: hx - 1.5, y: hy + 1.5 } : { x: def.size - hx + 1.5, y: def.size - hy - 1.5 };
+    const at =
+      f === "blue"
+        ? { x: hx - 1.5, y: hy + 1.5 }
+        : { x: def.size - hx + 1.5, y: def.size - hy - 1.5 };
     const p = dropPoint(w, f, at.x, at.y) ?? at;
     return spawnUnit(w, "trooper", f, p.x, p.y);
   });
@@ -73,7 +83,10 @@ export function createMapWorld(id: string, opts: MatchOptions = {}): World {
   if (skirmish) applyMapRules(w, def);
   if (rulesOf(w).islands) {
     // home land outlives the HQ (it falls, or Nomads never builds one): world.ts onHomeLand
-    const tile = (x: number, y: number): [number, number] => [x + (hs >> 1), y + (hs >> 1)];
+    const tile = (x: number, y: number): [number, number] => [
+      x + (hs >> 1),
+      y + (hs >> 1),
+    ];
     w.rules!.homeTiles = { blue: tile(hx, hy), red: tile(rx, ry) };
   }
   if (skirmish && rulesOf(w).nomads) nomadStart(w); // (the HQs become anchored Goliaths)
@@ -88,7 +101,9 @@ export function createMapWorld(id: string, opts: MatchOptions = {}): World {
   if (extra.length)
     for (const u of starters) {
       const ids = spawnStartUnits(w, u.faction, extra, u);
-      const condor = ids.map((id) => w.units.get(id)!).find((c) => c.kind === "condor");
+      const condor = ids
+        .map((id) => w.units.get(id)!)
+        .find((c) => c.kind === "condor");
       if (condor && skirmish && def.startUnits?.includes("condor")) {
         condor.free = true; // the map's, not bought
         if (def.squadAboard) stowAboard(w, condor, u);
@@ -120,7 +135,8 @@ function setupFourCorners(w: World, def: MapDef, opts: MatchOptions): World {
   const S = def.size;
   const [hx, hy] = def.hq;
   const hs = BUILDINGS.hq.size;
-  const turned = (f: Faction, x: number, y: number) => turnPoint(QUARTER[f], S, S, x, y);
+  const turned = (f: Faction, x: number, y: number) =>
+    turnPoint(QUARTER[f], S, S, x, y);
   for (const f of FACTIONS) {
     const [tx, ty] = turnTile(QUARTER[f], S, S, hx, hy, hs);
     spawnBuilding(w, "hq", f, tx, ty);
@@ -145,7 +161,8 @@ function setupFourCorners(w: World, def: MapDef, opts: MatchOptions): World {
   const starters = armada ? [] : squads;
   for (const u of starters) applySpawnRank(w, u);
   const extra = rulesOf(w).startUnits;
-  if (extra.length) for (const u of starters) spawnStartUnits(w, u.faction, extra, u);
+  if (extra.length)
+    for (const u of starters) spawnStartUnits(w, u.faction, extra, u);
   for (const f of FACTIONS) {
     const o = opts.openers?.[f];
     if (o && !armada) applyOpener(w, f, o);
@@ -156,14 +173,24 @@ function setupFourCorners(w: World, def: MapDef, opts: MatchOptions): World {
 
 /** The map's own match rules (skirmish): its start units, HQ trickle and free Condors. */
 function applyMapRules(w: World, def: MapDef): void {
-  if (!def.startUnits?.length && def.hqTrickle === undefined && !def.lifeline && !def.islands) return;
+  if (
+    !def.startUnits?.length &&
+    def.hqTrickle === undefined &&
+    !def.lifeline &&
+    !def.islands
+  )
+    return;
   const r = w.rules ? { ...w.rules } : makeRules([]);
   w.rules = r;
   // (Goliath Armada: the Goliaths' Condors are all a side starts with)
-  const extra = r.armada ? [] : (def.startUnits ?? []).filter((k) => !bannedBy(w, k));
-  r.startUnits = [...r.startUnits, ...extra.filter((k) => !r.startUnits.includes(k))];
+  const extra = r.armada
+    ? []
+    : (def.startUnits ?? []).filter((k) => !bannedBy(w, k));
+  r.startUnits = [
+    ...r.startUnits,
+    ...extra.filter((k) => !r.startUnits.includes(k)),
+  ];
   if (def.hqTrickle !== undefined) r.hqTrickle = def.hqTrickle;
   if (def.lifeline && !bannedBy(w, "condor")) r.lifeline = true;
   if (def.islands) r.islands = true;
 }
-

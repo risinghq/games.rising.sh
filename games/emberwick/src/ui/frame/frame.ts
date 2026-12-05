@@ -1,14 +1,31 @@
 // ---- frame: the per-frame UI update, in dependency order -----------------------------------------------------------------------
-import { renderer } from '../../world/scene.js';
-import { $ } from '../shared.js';
-import { frameUpdateClock, frameUpdateDayLabel, frameUpdatePartyPortraits } from './clock.js';
-import { frameUpdateBannerTimeout, frameUpdatePlaceLabel, frameUpdateRegionBanners } from './place.js';
-import { frameUpdatePrompt, frameUpdateToasts, frameUpdateTypewriter } from './prompt_text_toasts.js';
-import { frameUpdateBubbles } from './bubbles.js';
-import { frameUpdateObjectivePointer } from './pointer.js';
-import { frameUpdateBossBar, frameUpdateIdleChatter, frameUpdateMap, frameUpdateWarmth } from './status.js';
-import { frameUpdateStats } from './stats.js';
-import { UI } from '../compose.js';
+import { renderer } from "../../world/scene.js";
+import { $ } from "../shared.js";
+import {
+  frameUpdateClock,
+  frameUpdateDayLabel,
+  frameUpdatePartyPortraits,
+} from "./clock.js";
+import {
+  frameUpdateBannerTimeout,
+  frameUpdatePlaceLabel,
+  frameUpdateRegionBanners,
+} from "./place.js";
+import {
+  frameUpdatePrompt,
+  frameUpdateToasts,
+  frameUpdateTypewriter,
+} from "./prompt_text_toasts.js";
+import { frameUpdateBubbles } from "./bubbles.js";
+import { frameUpdateObjectivePointer } from "./pointer.js";
+import {
+  frameUpdateBossBar,
+  frameUpdateIdleChatter,
+  frameUpdateMap,
+  frameUpdateWarmth,
+} from "./status.js";
+import { frameUpdateStats } from "./stats.js";
+import { UI } from "../compose.js";
 
 export const frameUI = {
   update(dt: number, _t: number) {

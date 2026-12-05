@@ -1,14 +1,14 @@
-import { EditorKind } from '../areas/types.js';
-import { AK } from '../areas/catalogue/kinds.js';
-import { EDIT, EditorTool } from './types_state.js';
-import { edGhostClear } from './ghost.js';
-import { edFinishLine, edSetTool } from './objects.js';
-import { edRollLooks } from './tool_looks.js';
-import { edHint } from './view_slot.js';
-import { edField } from './inspector_controls/basic.js';
-import { edChoice } from './inspector_controls/choice_color.js';
-import { edRot } from './inspector_controls/rotation.js';
-import { edAppendKindHeader } from './inspector/kind_header.js';
+import { EditorKind } from "../areas/types.js";
+import { AK } from "../areas/catalogue/kinds.js";
+import { EDIT, EditorTool } from "./types_state.js";
+import { edGhostClear } from "./ghost.js";
+import { edFinishLine, edSetTool } from "./objects.js";
+import { edRollLooks } from "./tool_looks.js";
+import { edHint } from "./view_slot.js";
+import { edField } from "./inspector_controls/basic.js";
+import { edChoice } from "./inspector_controls/choice_color.js";
+import { edRot } from "./inspector_controls/rotation.js";
+import { edAppendKindHeader } from "./inspector/kind_header.js";
 
 export function edToolInspector(box: HTMLElement): void {
   const tool = EDIT.tool!;
@@ -20,13 +20,17 @@ export function edToolInspector(box: HTMLElement): void {
   box.appendChild(fields);
 
   if (kind.variants) {
-    const variantControl = edChoice(kind.variants, tool.variant || kind.def, (variant) => {
-      tool.variant = variant;
-      (EDIT.lastVar ||= {})[kind.name] = variant;
-      edRollLooks(tool);
-      edGhostClear();
-      edHint();
-    });
+    const variantControl = edChoice(
+      kind.variants,
+      tool.variant || kind.def,
+      (variant) => {
+        tool.variant = variant;
+        (EDIT.lastVar ||= {})[kind.name] = variant;
+        edRollLooks(tool);
+        edGhostClear();
+        edHint();
+      },
+    );
     fields.appendChild(edField("kind", variantControl));
   }
 
@@ -82,9 +86,11 @@ export function edCount(kind: string, count: number): string {
   const label = AK[kind].label.toLowerCase();
   const several = count > 1;
   if (kind === "clear") return several ? `${count} clearings` : "a clearing";
-  if (kind === "flatten") return several ? `${count} levelled patches` : "a levelled patch";
+  if (kind === "flatten")
+    return several ? `${count} levelled patches` : "a levelled patch";
   if (kind === "npc") return several ? `${count} people` : "1 person";
-  if (/s$/.test(label) || kind === "sheep") return several ? `${label} ×${count}` : label;
+  if (/s$/.test(label) || kind === "sheep")
+    return several ? `${label} ×${count}` : label;
 
   const pluralSuffix = /(ch|sh|x)$/.test(label) ? "es" : "s";
   return several ? `${count} ${label}${pluralSuffix}` : `1 ${label}`;

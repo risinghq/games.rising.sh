@@ -19,8 +19,19 @@ const GRUDGE_SECS = 70;
  * the map is symmetric, so it is our spot turned onto their corner (a duel's:
  * the mirror image).
  */
-export function homeOf(w: World, faction: Faction, rival: Faction, origin: { x: number; y: number }): { x: number; y: number } {
-  return turnPoint((QUARTER[rival] - QUARTER[faction] + 4) & 3, w.width, w.height, origin.x, origin.y);
+export function homeOf(
+  w: World,
+  faction: Faction,
+  rival: Faction,
+  origin: { x: number; y: number },
+): { x: number; y: number } {
+  return turnPoint(
+    (QUARTER[rival] - QUARTER[faction] + 4) & 3,
+    w.width,
+    w.height,
+    origin.x,
+    origin.y,
+  );
 }
 
 /**
@@ -31,7 +42,13 @@ export function homeOf(w: World, faction: Faction, rival: Faction, origin: { x: 
  * (its HQ's health, when we have seen it), with a seeded shuffle so four
  * commanders don't all pile onto the same one. Knocked-out sides are skipped.
  */
-export function pickFocus(w: World, faction: Faction, s: AiState, origin: { x: number; y: number }, raiders: Map<Faction, number>): Faction | null {
+export function pickFocus(
+  w: World,
+  faction: Faction,
+  s: AiState,
+  origin: { x: number; y: number },
+  raiders: Map<Faction, number>,
+): Faction | null {
   const rivals = rivalsOf(w, faction).filter((f) => !isOut(w, f));
   if (rivals.length === 0) return null;
   let grudge: Faction | null = null;
@@ -48,15 +65,23 @@ export function pickFocus(w: World, faction: Faction, s: AiState, origin: { x: n
     s.focus = grudge;
     return grudge;
   }
-  if (s.focus && rivals.includes(s.focus) && w.tick < (s.focusUntil ?? 0)) return s.focus;
+  if (s.focus && rivals.includes(s.focus) && w.tick < (s.focusUntil ?? 0))
+    return s.focus;
   let best: Faction | null = null;
   let bestScore = Infinity;
   for (const f of rivals) {
     const home = homeOf(w, faction, f, origin);
-    const hq = knownBuildings(w, faction).find((kb) => kb.kind === "hq" && kb.faction === f);
+    const hq = knownBuildings(w, faction).find(
+      (kb) => kb.kind === "hq" && kb.faction === f,
+    );
     const live = hq ? w.buildings.get(hq.id) : undefined;
-    const health = live && isVisible(w, faction, hq!.tx + 1, hq!.ty + 1) ? live.hp / BUILDINGS.hq.hp : 1;
-    const score = dist(origin.x, origin.y, home.x, home.y) * (0.6 + 0.4 * health) + rand(s) * 18;
+    const health =
+      live && isVisible(w, faction, hq!.tx + 1, hq!.ty + 1)
+        ? live.hp / BUILDINGS.hq.hp
+        : 1;
+    const score =
+      dist(origin.x, origin.y, home.x, home.y) * (0.6 + 0.4 * health) +
+      rand(s) * 18;
     if (score < bestScore) {
       bestScore = score;
       best = f;
@@ -68,7 +93,11 @@ export function pickFocus(w: World, faction: Faction, s: AiState, origin: { x: n
 }
 
 /** A free-for-all: each rival's threat value raiding our base (within DEFENSE_RADIUS of it), for pickFocus. */
-export function raidersAt(w: World, threats: readonly Threat[], home: { x: number; y: number }): Map<Faction, number> {
+export function raidersAt(
+  w: World,
+  threats: readonly Threat[],
+  home: { x: number; y: number },
+): Map<Faction, number> {
   const out = new Map<Faction, number>();
   for (const t of threats) {
     const f = w.units.get(t.id)?.faction;

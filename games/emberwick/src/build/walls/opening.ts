@@ -1,14 +1,14 @@
-import * as THREE from 'three';
-import { shade } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { Batch } from '../../core/geometry/batches.js';
-import { B } from '../../core/geometry/builder.js';
-import { box } from '../../core/geometry/primitives.js';
-import { colBox } from '../../core/physics.js';
-import { GeomColor, MET, WOOD } from '../../props/context.js';
-import { flowerBox } from '../../props/lights_plants.js';
-import { DOORS, GeomOpening, withLocal } from '../building_state.js';
-import { WallPlan, addWallPiece } from './wall_plan.js';
+import * as THREE from "three";
+import { shade } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { Batch } from "../../core/geometry/batches.js";
+import { B } from "../../core/geometry/builder.js";
+import { box } from "../../core/geometry/primitives.js";
+import { colBox } from "../../core/physics.js";
+import { GeomColor, MET, WOOD } from "../../props/context.js";
+import { flowerBox } from "../../props/lights_plants.js";
+import { DOORS, GeomOpening, withLocal } from "../building_state.js";
+import { WallPlan, addWallPiece } from "./wall_plan.js";
 
 const OPENING_FRAME_WIDTH = 0.09;
 
@@ -76,13 +76,19 @@ function addWindow(
     PAT.PLANK,
   );
   box(op.x, sillY, 0, 0.05, height, 0.06, frameColor);
-  if (op.h > 0.9) box(op.x, sillY + height * 0.55, 0, op.w, 0.05, 0.06, frameColor);
+  if (op.h > 0.9)
+    box(op.x, sillY + height * 0.55, 0, op.w, 0.05, 0.06, frameColor);
   addWindowGlass(plan, op, sillY, height);
   if (op.shutters) addWindowShutters(t, op, sillY, height, op.shutters);
   if (op.flowers) flowerBox(op.x, sillY - 0.3, t / 2 + 0.12, 0, op.w + 0.1);
 }
 
-function addWindowGlass(plan: WallPlan, op: GeomOpening, sillY: number, height: number) {
+function addWindowGlass(
+  plan: WallPlan,
+  op: GeomOpening,
+  sillY: number,
+  height: number,
+) {
   const glassBatch = plan.group.glass();
   const stained = (op.glass || "lead") === "stained";
   box(
@@ -109,29 +115,81 @@ function addWindowShutters(
     B.push(op.x + s * (op.w / 2 + 0.02), sillY, t / 2 + 0.02, s * -0.35);
     const x = s * (op.w / 4 + 0.02);
     box(x, 0, 0.03, op.w / 2 + 0.04, height, 0.04, color, PAT.PLANK);
-    box(x, height * 0.25, 0.055, op.w / 2 - 0.06, 0.05, 0.02, shade(color, 0.7));
+    box(
+      x,
+      height * 0.25,
+      0.055,
+      op.w / 2 - 0.06,
+      0.05,
+      0.02,
+      shade(color, 0.7),
+    );
     box(x, height * 0.7, 0.055, op.w / 2 - 0.06, 0.05, 0.02, shade(color, 0.7));
     B.pop();
   }
 }
 
 // A door is its own mesh so it can swing: it hangs from a hinge at its left edge.
-function addDoor(plan: WallPlan, op: GeomOpening, sillY: number, lintelY: number) {
+function addDoor(
+  plan: WallPlan,
+  op: GeomOpening,
+  sillY: number,
+  lintelY: number,
+) {
   const height = lintelY - sillY;
   const width = op.w;
   const hinge = B.m
     .clone()
-    .multiply(new THREE.Matrix4().makeTranslation(op.x - width / 2 + 0.02, sillY, 0));
+    .multiply(
+      new THREE.Matrix4().makeTranslation(op.x - width / 2 + 0.02, sillY, 0),
+    );
   const doorBatch = new Batch();
   withLocal(() => {
     B.to(doorBatch);
     const color = op.color ?? WOOD.red;
-    box(width / 2 - 0.02, 0, 0, width - 0.06, height - 0.03, 0.07, color, PAT.PLANK, { occ: 1 });
+    box(
+      width / 2 - 0.02,
+      0,
+      0,
+      width - 0.06,
+      height - 0.03,
+      0.07,
+      color,
+      PAT.PLANK,
+      { occ: 1 },
+    );
     for (const y of [0.25, height - 0.45]) {
-      box(width / 2 - 0.02, y, 0.045, width - 0.16, 0.08, 0.02, MET.iron, PAT.METAL);
+      box(
+        width / 2 - 0.02,
+        y,
+        0.045,
+        width - 0.16,
+        0.08,
+        0.02,
+        MET.iron,
+        PAT.METAL,
+      );
     }
-    box(width - 0.2, height * 0.47, 0.06, 0.05, 0.12, 0.04, MET.brass, PAT.METAL);
-    box(width - 0.2, height * 0.47, -0.06, 0.05, 0.12, 0.04, MET.brass, PAT.METAL);
+    box(
+      width - 0.2,
+      height * 0.47,
+      0.06,
+      0.05,
+      0.12,
+      0.04,
+      MET.brass,
+      PAT.METAL,
+    );
+    box(
+      width - 0.2,
+      height * 0.47,
+      -0.06,
+      0.05,
+      0.12,
+      0.04,
+      MET.brass,
+      PAT.METAL,
+    );
   });
   const mesh = new THREE.Mesh(doorBatch.toGeometry(), plan.group.mat);
   mesh.castShadow = true;

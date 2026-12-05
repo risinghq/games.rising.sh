@@ -1,10 +1,10 @@
-import { R, TAU, lerp, rnd } from '../../core/shared.js';
-import { B } from '../../core/geometry/builder.js';
-import { cyl, sph } from '../../core/geometry/primitives.js';
-import { WATER_Y } from '../../core/physics.js';
-import { POND, RIVER } from '../../core/terrain/layout.js';
-import { VEG } from '../../world/scene.js';
-import { reeds } from '../../world/trees_and_props.js';
+import { R, TAU, lerp, rnd } from "../../core/shared.js";
+import { B } from "../../core/geometry/builder.js";
+import { cyl, sph } from "../../core/geometry/primitives.js";
+import { WATER_Y } from "../../core/physics.js";
+import { POND, RIVER } from "../../core/terrain/layout.js";
+import { VEG } from "../../world/scene.js";
+import { reeds } from "../../world/trees_and_props.js";
 
 const POND_LILY_COUNT = 10;
 const POND_LILY_PAD_COLOR = 0x4a7a3a;
@@ -37,9 +37,14 @@ function scatterPondLilies() {
       r = rnd(1.5, POND.r - 2);
     const x = POND.x + Math.cos(a) * r,
       z = POND.z + Math.sin(a) * r;
-    cyl(x, WATER_Y + 0.02, z, 0.38, 0.38, 0.02, 9, POND_LILY_PAD_COLOR, 0, { occ: 0 });
+    cyl(x, WATER_Y + 0.02, z, 0.38, 0.38, 0.02, 9, POND_LILY_PAD_COLOR, 0, {
+      occ: 0,
+    });
     if (R() < POND_LILY_FLOWER_CHANCE)
-      sph(x + 0.1, WATER_Y + 0.08, z, 0.07, POND_LILY_FLOWER_COLOR, 0, { det: 0, occ: 0 });
+      sph(x + 0.1, WATER_Y + 0.08, z, 0.07, POND_LILY_FLOWER_COLOR, 0, {
+        det: 0,
+        occ: 0,
+      });
   }
 }
 
@@ -47,7 +52,11 @@ function scatterPondReeds() {
   const reedRadius = POND.r - POND_REED_INSET;
   for (let i = 0; i < POND_REED_COUNT; i++) {
     const a = rnd(0, TAU);
-    reeds(POND.x + Math.cos(a) * reedRadius, POND.z + Math.sin(a) * reedRadius, 5);
+    reeds(
+      POND.x + Math.cos(a) * reedRadius,
+      POND.z + Math.sin(a) * reedRadius,
+      5,
+    );
   }
 }
 

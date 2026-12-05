@@ -28,10 +28,26 @@ const rng = (seed: number) => {
 };
 
 /** Ticks a second each phone stepped over `seconds` once both had played `warmS`, the D pairing picked, and the stall in that span. */
-function pace(air: Air, seconds: number, o: { warmS?: number; stepMs?: number } = {}) {
+function pace(
+  air: Air,
+  seconds: number,
+  o: { warmS?: number; stepMs?: number } = {},
+) {
   const phones = (["host", "guest"] as const).map((role, i) => ({
-    s: new Session({ transport: i ? air.b : air.a, role, build: 0x5eed, random: rng(i + 3), adaptMode: false, ...(i ? {} : { host: { map: "riverlands", mutators: [] } }) }),
-    frameMs: i ? 16.6 : 1000 / 60, next: 0, last: 0, acc: 0, pumpAt: 0, cardsAt: null as number | null
+    s: new Session({
+      transport: i ? air.b : air.a,
+      role,
+      build: 0x5eed,
+      random: rng(i + 3),
+      adaptMode: false,
+      ...(i ? {} : { host: { map: "riverlands", mutators: [] } }),
+    }),
+    frameMs: i ? 16.6 : 1000 / 60,
+    next: 0,
+    last: 0,
+    acc: 0,
+    pumpAt: 0,
+    cardsAt: null as number | null,
   }));
   let from: { at: number; ticks: number[]; stalls: number[] } | null = null;
   let playing: number | null = null;
@@ -53,7 +69,8 @@ function pace(air: Air, seconds: number, o: { warmS?: number; stepMs?: number } 
       s.pump();
       if (s.phase === "pairing") {
         const st = s.pairing.state();
-        if (st.phase === "picking" && now - (p.cardsAt ??= now) > 500) s.pick(st.offered[0]!);
+        if (st.phase === "picking" && now - (p.cardsAt ??= now) > 500)
+          s.pick(st.offered[0]!);
       } else if (s.phase === "starting") s.beginMatch(0x1234);
       const ls = s.lockstep;
       if (ls) {
@@ -73,7 +90,11 @@ function pace(air: Air, seconds: number, o: { warmS?: number; stepMs?: number } 
     const st = status();
     if (playing === null && st.every((x) => x && x.tick > 0)) playing = now;
     if (!from && playing !== null && now - playing >= (o.warmS ?? 20) * 1000)
-      from = { at: now, ticks: st.map((x) => x!.tick), stalls: st.map((x) => x!.stallMs) };
+      from = {
+        at: now,
+        ticks: st.map((x) => x!.tick),
+        stalls: st.map((x) => x!.stallMs),
+      };
     if (from && now - from.at >= seconds * 1000) break;
   }
   if (!from) throw new Error("the match never got going");
@@ -82,7 +103,7 @@ function pace(air: Air, seconds: number, o: { warmS?: number; stepMs?: number } 
   return {
     tps: st.map((x, i) => ((x!.tick - from!.ticks[i]!) * 1000) / span),
     stallMs: st.map((x, i) => x!.stallMs - from!.stalls[i]!),
-    delay: phones[0]!.s.result()!.delay
+    delay: phones[0]!.s.result()!.delay,
   };
 }
 
@@ -93,29 +114,55 @@ describe("the speed trim", () => {
   // built at the top of the per-tick sawtooth (at a seal, before the step), so each phone saw its friend ahead.
   // Robust on the low plan (400 ms packets, four builds a packet) is the case that comparing with the newest frame
   // built, rather than the one on the air, ran fast (1.6–2.9%)
-  const air = (o: PacketAirOptions) => new PacketAir({ seed: 7, clockOffsetMs: [0, 31_337], mode: "robust", ...o });
+  const air = (o: PacketAirOptions) =>
+    new PacketAir({
+      seed: 7,
+      clockOffsetMs: [0, 31_337],
+      mode: "robust",
+      ...o,
+    });
   const LOW = { plan: "low", periodMs: { fast: 200, robust: 400 } } as const;
   const cases: [string, PacketAirOptions, number][] = [
     ["fast, 400 ms", { latencyMs: 400 }, 6],
     ["robust, 250 ms", { latencyMs: 250, snrDb: 10 }, 5],
     ["robust, 400 ms", { latencyMs: 400, snrDb: 10 }, 7],
     ["the low plan's fast, 300 ms", { latencyMs: 300, ...LOW }, 6],
-    ["the low plan's robust, 300 ms", { latencyMs: 300, snrDb: 10, ...LOW }, 8]
+    ["the low plan's robust, 300 ms", { latencyMs: 300, snrDb: 10, ...LOW }, 8],
   ];
   for (const [label, o, D] of cases)
-    it(`runs at 1× over three minutes with slack to spare: ${label}`, { timeout: 120_000 }, () => {
-      const r = pace(air(o), 180);
-      expect(r.delay).toBe(D);
-      for (const tps of r.tps) expect(Math.abs(tps - 10), `${tps} ticks a second`).toBeLessThan(0.01);
-      for (const ms of r.stallMs) expect(ms).toBeLessThanOrEqual(150);
-    });
+    it(
+      `runs at 1× over three minutes with slack to spare: ${label}`,
+      { timeout: 120_000 },
+      () => {
+        const r = pace(air(o), 180);
+        expect(r.delay).toBe(D);
+        for (const tps of r.tps)
+          expect(Math.abs(tps - 10), `${tps} ticks a second`).toBeLessThan(
+            0.01,
+          );
+        for (const ms of r.stallMs) expect(ms).toBeLessThanOrEqual(150);
+      },
+    );
 
-  it("runs at 1× over the modem: RoomLink, the high plan's fast start, a tick of D to spare", { timeout: 180_000 }, () => {
-    // (fast at D = 5 where 4 would do: the round trip pairing measured is of the lobby's robust packets. The guest's
-    // clock runs 100 ppm fast, so its ticks a second, on its own clock, read the air's a hair slow)
-    const r = pace(new RoomLink({ seed: 5, distanceCm: 20, b: { sampleRate: 44100, ppm: 100 } }), 100, { stepMs: 4 });
-    expect(r.delay).toBe(5);
-    for (const tps of r.tps) expect(Math.abs(tps - 10), `${tps} ticks a second`).toBeLessThan(0.01);
-    for (const ms of r.stallMs) expect(ms).toBeLessThanOrEqual(150);
-  });
+  it(
+    "runs at 1× over the modem: RoomLink, the high plan's fast start, a tick of D to spare",
+    { timeout: 180_000 },
+    () => {
+      // (fast at D = 5 where 4 would do: the round trip pairing measured is of the lobby's robust packets. The guest's
+      // clock runs 100 ppm fast, so its ticks a second, on its own clock, read the air's a hair slow)
+      const r = pace(
+        new RoomLink({
+          seed: 5,
+          distanceCm: 20,
+          b: { sampleRate: 44100, ppm: 100 },
+        }),
+        100,
+        { stepMs: 4 },
+      );
+      expect(r.delay).toBe(5);
+      for (const tps of r.tps)
+        expect(Math.abs(tps - 10), `${tps} ticks a second`).toBeLessThan(0.01);
+      for (const ms of r.stallMs) expect(ms).toBeLessThanOrEqual(150);
+    },
+  );
 });

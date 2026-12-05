@@ -15,7 +15,7 @@ export function buildWater(
   field: Heightfield,
   look: BiomeLook,
   edge: EdgeUniforms,
-  time: { value: number }
+  time: { value: number },
 ): void {
   const geometry = waterGeometry(world, field);
   if (!geometry) return;
@@ -25,17 +25,26 @@ export function buildWater(
     roughness: lava ? 0.92 : look.liquid === 2 ? 0.34 : 0.24,
     metalness: 0,
     transparent: !lava,
-    depthWrite: lava
+    depthWrite: lava,
   });
   const uniforms: LiquidUniforms = {
     ...edge,
     uShallow: { value: new THREE.Color(look.shallow) },
     uDeep: { value: new THREE.Color(look.deep) },
-    uAbyss: { value: look.abyss !== undefined ? new THREE.Color(look.abyss) : new THREE.Color(look.deep).multiplyScalar(0.55) },
+    uAbyss: {
+      value:
+        look.abyss !== undefined
+          ? new THREE.Color(look.abyss)
+          : new THREE.Color(look.deep).multiplyScalar(0.55),
+    },
     uMode: { value: look.liquid },
-    uWT: time
+    uWT: time,
   };
-  const water = fogged(mat, { key: `water${look.liquid}`, clouds: !lava, also: (s) => patchLiquid(s, uniforms) });
+  const water = fogged(mat, {
+    key: `water${look.liquid}`,
+    clouds: !lava,
+    also: (s) => patchLiquid(s, uniforms),
+  });
   const mesh = new THREE.Mesh(geometry, water);
   mesh.receiveShadow = !lava;
   mesh.renderOrder = 2;
@@ -50,15 +59,21 @@ function wetCells(field: Heightfield, cols: number, rows: number): Uint8Array {
       const x = i * STEP;
       const z = j * STEP;
       const lo = Math.min(
-        field.heightAt(x, z), field.heightAt(x + STEP, z), field.heightAt(x, z + STEP), field.heightAt(x + STEP, z + STEP),
-        field.heightAt(x + STEP / 2, z + STEP / 2)
+        field.heightAt(x, z),
+        field.heightAt(x + STEP, z),
+        field.heightAt(x, z + STEP),
+        field.heightAt(x + STEP, z + STEP),
+        field.heightAt(x + STEP / 2, z + STEP / 2),
       );
       wet[j * cols + i] = lo < WATER_LEVEL - 0.005 ? 1 : 0;
     }
   return wet;
 }
 
-function waterGeometry(world: World, field: Heightfield): THREE.BufferGeometry | null {
+function waterGeometry(
+  world: World,
+  field: Heightfield,
+): THREE.BufferGeometry | null {
   const pos: number[] = [];
   const depth: number[] = [];
   const idx: number[] = [];
@@ -79,7 +94,8 @@ function waterGeometry(world: World, field: Heightfield): THREE.BufferGeometry |
   const wet = wetCells(field, cols, rows);
   // the rivers carry on into the skirt (a skirt cell is wet if the cell it mirrors is) until
   // its flattening land rises over them, FLAT tiles out; the shader thins them away before that
-  const cell = (k: number, n: number) => (k < 0 ? -k - 1 : k >= n ? 2 * n - k - 1 : k);
+  const cell = (k: number, n: number) =>
+    k < 0 ? -k - 1 : k >= n ? 2 * n - k - 1 : k;
   const skirt = Math.round(FLAT / STEP);
   for (let j = -skirt; j < rows + skirt; j++)
     for (let i = -skirt; i < cols + skirt; i++) {
@@ -96,7 +112,13 @@ function waterGeometry(world: World, field: Heightfield): THREE.BufferGeometry |
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("aDepth", new THREE.Float32BufferAttribute(depth, 1));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  g.setAttribute(
+    "normal",
+    new THREE.Float32BufferAttribute(
+      pos.map((_, i) => (i % 3 === 1 ? 1 : 0)),
+      3,
+    ),
+  );
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;

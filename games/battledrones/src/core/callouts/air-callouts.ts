@@ -35,14 +35,20 @@ export class AirCallouts {
   private scan(t: number): void {
     const h = this.v.h;
     const w = h.world;
-    const sides: readonly Faction[] = h.spectator ? sidesOf(w) : rivalsOf(w, h.player);
+    const sides: readonly Faction[] = h.spectator
+      ? sidesOf(w)
+      : rivalsOf(w, h.player);
     for (const f of sides) {
       let spotted: { x: number; y: number } | null = null;
       for (const u of w.units.values()) {
         if (u.faction !== f) continue;
         const st = UNITS[u.kind];
         if (st.domain !== "air" || st.targets === "none") continue;
-        if (!h.spectator && !isVisible(w, h.player, Math.floor(u.x), Math.floor(u.y))) continue;
+        if (
+          !h.spectator &&
+          !isVisible(w, h.player, Math.floor(u.x), Math.floor(u.y))
+        )
+          continue;
         spotted = { x: u.x, y: u.y };
         break;
       }
@@ -50,8 +56,21 @@ export class AirCallouts {
         if (this.armed[f]) {
           this.armed[f] = false;
           const key = h.spectator ? `air-${f}` : "enemy-air";
-          const text = h.spectator ? `${SIDE[f]} aircraft inbound` : "Enemy aircraft detected";
-          this.v.say({ key, text, priority: h.spectator ? 2 : 1, tone: "bad", x: spotted.x, y: spotted.y, caption: true }, t);
+          const text = h.spectator
+            ? `${SIDE[f]} aircraft inbound`
+            : "Enemy aircraft detected";
+          this.v.say(
+            {
+              key,
+              text,
+              priority: h.spectator ? 2 : 1,
+              tone: "bad",
+              x: spotted.x,
+              y: spotted.y,
+              caption: true,
+            },
+            t,
+          );
         }
         this.seen[f] = t;
       } else if (t - this.seen[f] > CALLOUTS.airRearmS) this.armed[f] = true;

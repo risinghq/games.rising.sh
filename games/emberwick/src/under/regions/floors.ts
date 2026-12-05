@@ -1,13 +1,18 @@
 // ---- regions: floors, steps and walkable surfaces ---------------------------------------------------------------------------------
-import * as THREE from 'three';
-import { shade } from '../../core/shared.js';
-import { B } from '../../core/geometry/builder.js';
-import { quad, tris } from '../../core/geometry/primitives.js';
-import { CoreWalkSurface, PHYS, gridAdd, walkPolyW } from '../../core/physics.js';
-import { stairs } from '../../build/stairs_fixtures.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { RegionUnderRegion, ugBatch } from '../state.js';
-import { ugFloorAt } from './shapes.js';
+import * as THREE from "three";
+import { shade } from "../../core/shared.js";
+import { B } from "../../core/geometry/builder.js";
+import { quad, tris } from "../../core/geometry/primitives.js";
+import {
+  CoreWalkSurface,
+  PHYS,
+  gridAdd,
+  walkPolyW,
+} from "../../core/physics.js";
+import { stairs } from "../../build/stairs_fixtures.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { RegionUnderRegion, ugBatch } from "../state.js";
+import { ugFloorAt } from "./shapes.js";
 
 const UG_FLOOR_SKIRT_DEPTH = 0.4,
   UG_FLOOR_SKIRT_SHADE = 0.6,
@@ -36,9 +41,11 @@ export function ugFloor(r: RegionUnderRegion) {
     let A = pts[i],
       Bq = pts[j],
       Cq = pts[k];
-    const facesDown = (Bq[0] - A[0]) * (Cq[1] - A[1]) - (Bq[1] - A[1]) * (Cq[0] - A[0]) > 0;
+    const facesDown =
+      (Bq[0] - A[0]) * (Cq[1] - A[1]) - (Bq[1] - A[1]) * (Cq[0] - A[0]) > 0;
     if (facesDown) [Bq, Cq] = [Cq, Bq];
-    for (const p of [A, Bq, Cq]) V.push(p[0], ugFloorAt(r, p[0], p[1]) + lift, p[1]);
+    for (const p of [A, Bq, Cq])
+      V.push(p[0], ugFloorAt(r, p[0], p[1]) + lift, p[1]);
   }
   tris(V, r.floorC ?? st.floor, r.floorPat ?? st.floorPat, { uv: 0, occ: 0 });
   const skirtColor = shade(st.floor, UG_FLOOR_SKIRT_SHADE);
@@ -70,23 +77,46 @@ export function ugSteps(r: RegionUnderRegion) {
     high = Math.max(s.ya, s.yb);
   const ry = Math.atan2(up ? dx : -dx, up ? dz : -dz);
   ugBeginRegionBatch(r);
-  stairs((s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2, ry, s.w + UG_STEP_WIDTH_PAD, L, low, high, {
-    open: "none",
-    c: r.stepC ?? UG_STEP_COLOR,
-  });
+  stairs(
+    (s.a[0] + s.b[0]) / 2,
+    (s.a[1] + s.b[1]) / 2,
+    ry,
+    s.w + UG_STEP_WIDTH_PAD,
+    L,
+    low,
+    high,
+    {
+      open: "none",
+      c: r.stepC ?? UG_STEP_COLOR,
+    },
+  );
 }
 
 export function ugWalkables(r: RegionUnderRegion) {
   if (!r.walk) return;
   if (r.stairs) return; // stairs() registers its own ramp
   if (r.ramp && r.seg) {
-    walkRampW(r.seg.a, r.seg.b, r.seg.w + UG_RAMP_WIDTH_PAD, r.seg.ya, r.seg.yb, "ug");
+    walkRampW(
+      r.seg.a,
+      r.seg.b,
+      r.seg.w + UG_RAMP_WIDTH_PAD,
+      r.seg.ya,
+      r.seg.yb,
+      "ug",
+    );
     return;
   }
   walkPolyW(r.pts, r.y, null, "ug");
 }
 
-export function walkRampW(a: RegionPoint, b: RegionPoint, w: number, ya: number, yb: number, tag: string) {
+export function walkRampW(
+  a: RegionPoint,
+  b: RegionPoint,
+  w: number,
+  ya: number,
+  yb: number,
+  tag: string,
+) {
   const dx = b[0] - a[0],
     dz = b[1] - a[1],
     L = Math.hypot(dx, dz),

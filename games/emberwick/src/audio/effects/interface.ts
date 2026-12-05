@@ -1,5 +1,5 @@
 // Interface and world sounds: menu clicks, quest and bell chimes, movement.
-import { RulesAudio } from '../index.js';
+import { RulesAudio } from "../index.js";
 
 export const AUDIO_INTERFACE_EFFECTS = {
   blip(this: RulesAudio, value = 2): void {
@@ -36,14 +36,24 @@ export const AUDIO_INTERFACE_EFFECTS = {
         attackSeconds: 0.005,
         echo: true,
       });
-      this.tone(196 * 2.76, 2.0, { type: "sine", volume: 0.05, delaySeconds, echo: true });
+      this.tone(196 * 2.76, 2.0, {
+        type: "sine",
+        volume: 0.05,
+        delaySeconds,
+        echo: true,
+      });
       this.tone(196 * 5.4, 1.0, { type: "sine", volume: 0.025, delaySeconds });
     }
   },
 
   quest(this: RulesAudio): void {
     this.tone(587, 0.4, { type: "triangle", volume: 0.07 });
-    this.tone(880, 0.7, { type: "triangle", volume: 0.07, delaySeconds: 0.14, echo: true });
+    this.tone(880, 0.7, {
+      type: "triangle",
+      volume: 0.07,
+      delaySeconds: 0.14,
+      echo: true,
+    });
   },
 
   dash(this: RulesAudio): void {
@@ -57,7 +67,8 @@ export const AUDIO_INTERFACE_EFFECTS = {
   },
 
   step(this: RulesAudio, surface: string): void {
-    const frequencyHz = surface === "wood" ? 900 : surface === "stone" ? 1800 : 500;
+    const frequencyHz =
+      surface === "wood" ? 900 : surface === "stone" ? 1800 : 500;
     this.noise(0.07, {
       startFrequencyHz: frequencyHz,
       volume: 0.035,

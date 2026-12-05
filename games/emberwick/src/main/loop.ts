@@ -1,37 +1,40 @@
-import { V3, dampf } from '../core/shared.js';
-import { SU } from '../core/materials/pattern_ids_uniforms.js';
-import { ANIMS } from '../props/context.js';
-import { camera, renderer, scene } from '../world/scene.js';
-import { sky } from '../world/sky.js';
-import { updateAnimals } from '../chars/animals.js';
-import { PS } from '../systems/particles.js';
-import { updateGlows } from '../systems/lighting/glows.js';
-import { updateLights } from '../systems/lighting/light_pool.js';
-import { applyTime } from '../systems/lighting/day_night.js';
-import { updateSun } from '../systems/lighting/shadow.js';
-import { updateCutaway } from '../systems/cutaway.js';
-import { updateOcclusionUniforms, updateUnderground } from '../systems/underground.js';
-import { CAM, updateCamera } from '../systems/camera.js';
-import { updatePlayer } from '../systems/player.js';
-import { updateCompanions } from '../systems/companions.js';
-import { updateNPCs } from '../systems/npcs.js';
-import { INTERACT } from '../systems/interaction_state.js';
-import { updateInteract } from '../systems/interaction.js';
-import { updateEffects } from '../systems/effects.js';
-import { updateDoors } from '../systems/doors.js';
-import { UI } from '../ui/compose.js';
-import { G, updateClock } from '../state.js';
-import { updateWaits } from '../dialog/waits.js';
-import { updateMovers } from '../dialog/movers.js';
-import { updateFires } from '../magic/fires.js';
-import { updateMagic } from '../magic/update.js';
-import { updateEnemies } from '../combat/enemy-updates.js';
-import { AUDIO } from '../audio/audio.js';
-import { storyUpdate } from '../scenes/update.js';
-import { DARK } from '../finale/midnight-field/state.js';
-import { EDITOR } from '../editor/api.js';
-import { adaptResolution } from './renderer.js';
-import { READY } from './ready.js';
+import { V3, dampf } from "../core/shared.js";
+import { SU } from "../core/materials/pattern_ids_uniforms.js";
+import { ANIMS } from "../props/context.js";
+import { camera, renderer, scene } from "../world/scene.js";
+import { sky } from "../world/sky.js";
+import { updateAnimals } from "../chars/animals.js";
+import { PS } from "../systems/particles.js";
+import { updateGlows } from "../systems/lighting/glows.js";
+import { updateLights } from "../systems/lighting/light_pool.js";
+import { applyTime } from "../systems/lighting/day_night.js";
+import { updateSun } from "../systems/lighting/shadow.js";
+import { updateCutaway } from "../systems/cutaway.js";
+import {
+  updateOcclusionUniforms,
+  updateUnderground,
+} from "../systems/underground.js";
+import { CAM, updateCamera } from "../systems/camera.js";
+import { updatePlayer } from "../systems/player.js";
+import { updateCompanions } from "../systems/companions.js";
+import { updateNPCs } from "../systems/npcs.js";
+import { INTERACT } from "../systems/interaction_state.js";
+import { updateInteract } from "../systems/interaction.js";
+import { updateEffects } from "../systems/effects.js";
+import { updateDoors } from "../systems/doors.js";
+import { UI } from "../ui/compose.js";
+import { G, updateClock } from "../state.js";
+import { updateWaits } from "../dialog/waits.js";
+import { updateMovers } from "../dialog/movers.js";
+import { updateFires } from "../magic/fires.js";
+import { updateMagic } from "../magic/update.js";
+import { updateEnemies } from "../combat/enemy-updates.js";
+import { AUDIO } from "../audio/audio.js";
+import { storyUpdate } from "../scenes/update.js";
+import { DARK } from "../finale/midnight-field/state.js";
+import { EDITOR } from "../editor/api.js";
+import { adaptResolution } from "./renderer.js";
+import { READY } from "./ready.js";
 
 const MAX_FRAME_SECONDS = 0.05;
 const MIN_FRAME_SECONDS = 0.0005;
@@ -49,7 +52,10 @@ export function frame(now: number): void {
     last = now;
     return;
   }
-  const dt = Math.min(MAX_FRAME_SECONDS, Math.max(MIN_FRAME_SECONDS, (now - last) / 1000));
+  const dt = Math.min(
+    MAX_FRAME_SECONDS,
+    Math.max(MIN_FRAME_SECONDS, (now - last) / 1000),
+  );
   last = now;
   const t = (SU.uTime.value += dt);
   SU.uWind.value = windStrength(t);

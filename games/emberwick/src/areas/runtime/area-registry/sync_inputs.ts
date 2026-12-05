@@ -1,10 +1,16 @@
 // ---- area registry: reading an area's text into objects, keys and handles ---------------------------------------------------------
-import { EditorArea, EditorHandle, EditorObject } from '../../types.js';
-import { AK } from '../../catalogue/kinds.js';
-import { slug } from '../../catalogue/ground.js';
-import { aparse } from '../../text/read/parse.js';
+import { EditorArea, EditorHandle, EditorObject } from "../../types.js";
+import { AK } from "../../catalogue/kinds.js";
+import { slug } from "../../catalogue/ground.js";
+import { aparse } from "../../text/read/parse.js";
 
-const AREA_DEFAULT_HEADER = { name: "Unnamed place", x: 0, z: 0, r: 24, title: "" },
+const AREA_DEFAULT_HEADER = {
+    name: "Unnamed place",
+    x: 0,
+    z: 0,
+    r: 24,
+    title: "",
+  },
   AREA_MISSING_HEADER_MESSAGE =
     'The text should begin with an area line, like: area "Name" at 0, 0 radius 24',
   AREA_SECOND_AREA_MESSAGE =
@@ -19,9 +25,20 @@ export function applyParse(area: EditorArea, parsed: AreaParse) {
   area.objs = parsed.objs;
   area.errs = parsed.errs.slice();
   if (!parsed.hdr)
-    area.errs.unshift({ line: 0, c0: 0, c1: 0, msg: AREA_MISSING_HEADER_MESSAGE, warn: true });
+    area.errs.unshift({
+      line: 0,
+      c0: 0,
+      c1: 0,
+      msg: AREA_MISSING_HEADER_MESSAGE,
+      warn: true,
+    });
   if (parsed.more.length) {
-    area.errs.push({ line: parsed.more[0].line0, c0: 0, c1: 4, msg: AREA_SECOND_AREA_MESSAGE });
+    area.errs.push({
+      line: parsed.more[0].line0,
+      c0: 0,
+      c1: 4,
+      msg: AREA_SECOND_AREA_MESSAGE,
+    });
   }
 }
 
@@ -31,14 +48,16 @@ export function assignObjectKeys(objects: EditorObject[]) {
   for (const object of objects) {
     const base = (object.name && slug(object.name)) || object.kind;
     seen[base] = (seen[base] || 0) + 1;
-    object.key = seen[base] > 1 || !object.name ? `${base}-${seen[base]}` : base;
+    object.key =
+      seen[base] > 1 || !object.name ? `${base}-${seen[base]}` : base;
   }
 }
 
 // Two objects with the same signature build the same world, so an edit that leaves it alone keeps its handle.
 function handleSignature(area: EditorArea, object: EditorObject): string {
   const header = area.hdr!,
-    unnamedWayfireOwner = object.kind === "wayfire" && !object.name ? header.name : "";
+    unnamedWayfireOwner =
+      object.kind === "wayfire" && !object.name ? header.name : "";
   return JSON.stringify([
     object.kind,
     object.variant,
@@ -52,7 +71,9 @@ function handleSignature(area: EditorArea, object: EditorObject): string {
   ]);
 }
 
-function groupHandlesBySignature(handles: EditorHandle[]): Map<string, EditorHandle[]> {
+function groupHandlesBySignature(
+  handles: EditorHandle[],
+): Map<string, EditorHandle[]> {
   const groups = new Map<string, EditorHandle[]>();
   for (const handle of handles) {
     const group = groups.get(handle.sig);
@@ -62,7 +83,11 @@ function groupHandlesBySignature(handles: EditorHandle[]): Map<string, EditorHan
   return groups;
 }
 
-function newEditorHandle(area: EditorArea, object: EditorObject, sig: string): EditorHandle {
+function newEditorHandle(
+  area: EditorArea,
+  object: EditorObject,
+  sig: string,
+): EditorHandle {
   return {
     area,
     obj: object,

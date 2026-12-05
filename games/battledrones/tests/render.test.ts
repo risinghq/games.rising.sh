@@ -14,8 +14,18 @@ import { spawnUnit } from "../src/sim/world";
 
 // The entity renderer headless: a real scene graph, a stubbed view (flat ground), no WebGL. Its light
 // pools want a canvas texture: a do-nothing canvas stands in for the DOM.
-const noop: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop });
-(globalThis as { document?: unknown }).document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => noop, style: {} }) };
+const noop: unknown = new Proxy(function () {}, {
+  get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : noop),
+  apply: () => noop,
+});
+(globalThis as { document?: unknown }).document ??= {
+  createElement: () => ({
+    width: 0,
+    height: 0,
+    getContext: () => noop,
+    style: {},
+  }),
+};
 
 const FRAME = 1000 / 60;
 
@@ -30,13 +40,18 @@ interface Rig {
 }
 
 /** A renderer for blue that sees only x < 20 (and draws enemy units it's shown by `shown`). */
-function setup(o: { shown?: (u: Unit) => boolean; friendly?: (f: string) => boolean } = {}): Rig {
+function setup(
+  o: { shown?: (u: Unit) => boolean; friendly?: (f: string) => boolean } = {},
+): Rig {
   const w = createWorld(64, 64);
   w.tick = 50;
   const fxCalls = new Map<string, number>();
   const fx = new Proxy({} as Record<string | symbol, unknown>, {
-    get: (t, k) => (k in t ? t[k] : () => fxCalls.set(String(k), (fxCalls.get(String(k)) ?? 0) + 1)),
-    set: (t, k, v) => ((t[k] = v), true)
+    get: (t, k) =>
+      k in t
+        ? t[k]
+        : () => fxCalls.set(String(k), (fxCalls.get(String(k)) ?? 0) + 1),
+    set: (t, k, v) => ((t[k] = v), true),
   });
   const out: Rig = { r: null!, w, fx: fxCalls, thinned: [], sync: () => {} };
   const view = {
@@ -45,10 +60,11 @@ function setup(o: { shown?: (u: Unit) => boolean; friendly?: (f: string) => bool
       groundAt: () => 0,
       surfaceAt: () => 0,
       heightAt: () => 0,
-      thinCanopy: (pts: ArrayLike<number>, n: number) => (out.thinned = Array.from(pts).slice(0, n * 2))
+      thinCanopy: (pts: ArrayLike<number>, n: number) =>
+        (out.thinned = Array.from(pts).slice(0, n * 2)),
     },
     tweens: { add: () => {} },
-    rig: { zoom: 45, pitchFor: () => 1 }
+    rig: { zoom: 45, pitchFor: () => 1 },
   };
   const visibleAt = (x: number) => x < 20;
   const r = new EntityRenderer(
@@ -58,7 +74,7 @@ function setup(o: { shown?: (u: Unit) => boolean; friendly?: (f: string) => bool
     visibleAt,
     () => false,
     o.friendly ?? ((f) => f === "blue"),
-    o.shown ?? ((u) => visibleAt(u.x))
+    o.shown ?? ((u) => visibleAt(u.x)),
   );
   const prev = new Map<number, { x: number; y: number }>();
   out.r = r;
@@ -68,7 +84,19 @@ function setup(o: { shown?: (u: Unit) => boolean; friendly?: (f: string) => bool
   return out;
 }
 
-const views = (r: EntityRenderer) => (r as unknown as { views: Map<number, { squad: SquadRig | null; face: number; condor: { riders: Map<number, unknown> } | null }> }).views;
+const views = (r: EntityRenderer) =>
+  (
+    r as unknown as {
+      views: Map<
+        number,
+        {
+          squad: SquadRig | null;
+          face: number;
+          condor: { riders: Map<number, unknown> } | null;
+        }
+      >;
+    }
+  ).views;
 const rigOf = (r: EntityRenderer, id: number) => views(r).get(id)!.squad!;
 /** Each robot's world position on the ground (x, z). */
 function robots(rig: SquadRig): [number, number][] {
@@ -98,13 +126,22 @@ describe("squads out of sight (R8)", () => {
     const c = spawnUnit(w, "condor", "red", 45, 30);
     sync();
     const s = spawnUnit(w, "rocket-squad", "red", 45, 31);
-    r.onFx({ type: "disembark", faction: "red", carrierId: c.id, unitIds: [s.id], x: 45, y: 31, bailout: false } as FxEvent);
+    r.onFx({
+      type: "disembark",
+      faction: "red",
+      carrierId: c.id,
+      unitIds: [s.id],
+      x: 45,
+      y: 31,
+      bailout: false,
+    } as FxEvent);
     sync(30);
     s.x = s.y = 12;
     sync();
     const rig = rigOf(r, s.id);
     expect(rig.bots.every((b) => !b.trip)).toBe(true);
-    for (const [x, z] of robots(rig)) expect(Math.hypot(x - 12, z - 12)).toBeLessThan(0.5);
+    for (const [x, z] of robots(rig))
+      expect(Math.hypot(x - 12, z - 12)).toBeLessThan(0.5);
     expect(fx.get("landing") ?? 0).toBe(0);
   });
 
@@ -124,7 +161,9 @@ describe("squads out of sight (R8)", () => {
   });
 
   it("a Sniper Team hidden in the woods in our sight settles without a spark", () => {
-    const { r, w, fx, sync } = setup({ shown: (u) => u.kind !== "sniper" && u.x < 20 });
+    const { r, w, fx, sync } = setup({
+      shown: (u) => u.kind !== "sniper" && u.x < 20,
+    });
     const u = spawnUnit(w, "sniper", "red", 10, 10);
     sync(5);
     u.hp = UNITS.sniper.hp * 0.4;
@@ -162,9 +201,16 @@ describe("a squad turning to fire (R10)", () => {
       step(w, []);
       const before = robots(rigOf(r, s.id));
       if (s.firedTick !== fired)
-        for (const ev of w.fx) if (ev.type === "shot" && ev.sourceId === s.id) r.fired(ev.sourceId, Math.atan2(ev.tx - ev.x, -(ev.ty - ev.y)));
+        for (const ev of w.fx)
+          if (ev.type === "shot" && ev.sourceId === s.id)
+            r.fired(ev.sourceId, Math.atan2(ev.tx - ev.x, -(ev.ty - ev.y)));
       sync();
-      if (s.firedTick !== fired) jump = Math.max(...robots(rigOf(r, s.id)).map(([x, z], i) => Math.hypot(x - before[i]![0], z - before[i]![1])));
+      if (s.firedTick !== fired)
+        jump = Math.max(
+          ...robots(rigOf(r, s.id)).map(([x, z], i) =>
+            Math.hypot(x - before[i]![0], z - before[i]![1]),
+          ),
+        );
     }
     expect(jump).toBeGreaterThan(0);
     expect(jump).toBeLessThan(0.15);
@@ -211,7 +257,9 @@ describe("GPU resources of views that go (L11)", () => {
     w.units.delete(p.id);
     c.passengers = [p];
     sync(3);
-    const pool = (views(r).get(c.id)!.condor as unknown as { poolMat: THREE.Material }).poolMat;
+    const pool = (
+      views(r).get(c.id)!.condor as unknown as { poolMat: THREE.Material }
+    ).poolMat;
     const poolGone = vi.spyOn(pool, "dispose");
     w.units.delete(hidden.id);
     sync();
@@ -243,9 +291,18 @@ describe("woods thinned over squads (Q2)", () => {
 
   /** One tree per spot, as a single instanced mesh. */
   function woods(spots: { x: number; y: number; s: number }[]) {
-    const mesh = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), spots.length);
+    const mesh = new THREE.InstancedMesh(
+      new THREE.BufferGeometry(),
+      new THREE.MeshBasicMaterial(),
+      spots.length,
+    );
     const canopy = new Canopy(32, 32, [{ mesh, spots }]);
-    return { canopy, attr: mesh.geometry.getAttribute("canopy") as THREE.InstancedBufferAttribute };
+    return {
+      canopy,
+      attr: mesh.geometry.getAttribute(
+        "canopy",
+      ) as THREE.InstancedBufferAttribute,
+    };
   }
 
   it("clears the canopy over and in front of a squad (toward the camera), leaves the rest, and lets it grow back", () => {
@@ -254,7 +311,7 @@ describe("woods thinned over squads (Q2)", () => {
       { x: 10, y: 10, s: 1 },
       { x: 10, y: 10.9, s: 1 },
       { x: 10, y: 9.1, s: 1 },
-      { x: 20, y: 20, s: 1 }
+      { x: 20, y: 20, s: 1 },
     ]);
     const cot = 0.7;
     for (let i = 0; i < 30; i++) canopy.thin([10, 10], 1, cot, FRAME);
@@ -281,16 +338,39 @@ describe("an Uplink's capture bar", () => {
     const over: unknown = new Proxy(function () {}, {
       get: (_t, k) =>
         k === "lineStyle"
-          ? (wd: number, c: number) => ((width = wd), (colour = c), width === 8 && out.push(null), over)
+          ? (wd: number, c: number) => (
+              (width = wd),
+              (colour = c),
+              width === 8 && out.push(null),
+              over
+            )
           : k === "arc"
             ? () => (width === 5 && (out[out.length - 1] = colour), over)
-            : () => over
+            : () => over,
     });
-    const view = { scene: new THREE.Scene(), terrain: { surfaceAt: () => 0 }, tweens: { add: () => {} }, rig: { worldPerPx: () => 0.03 }, over };
-    const r = new ObjectiveRenderer(view as never, w, new Proxy({}, { get: () => () => undefined }) as never, {
-      player: "blue", spectator: true, visibleAt: () => true, seesUnit: () => true, earshot: () => 1,
-      alert: () => {}, notify: () => {}, ping: () => {}, hint: () => {}
-    });
+    const view = {
+      scene: new THREE.Scene(),
+      terrain: { surfaceAt: () => 0 },
+      tweens: { add: () => {} },
+      rig: { worldPerPx: () => 0.03 },
+      over,
+    };
+    const r = new ObjectiveRenderer(
+      view as never,
+      w,
+      new Proxy({}, { get: () => () => undefined }) as never,
+      {
+        player: "blue",
+        spectator: true,
+        visibleAt: () => true,
+        seesUnit: () => true,
+        earshot: () => 1,
+        alert: () => {},
+        notify: () => {},
+        ping: () => {},
+        hint: () => {},
+      },
+    );
     const frame = () => {
       out = [];
       r.sync(16, 1);
@@ -299,16 +379,36 @@ describe("an Uplink's capture bar", () => {
     return { r, frame };
   }
   const barColours = (w: World) => headless(w).frame();
-  const TEAM = { blue: 0x4fa3ff, red: 0xff5a4a, green: 0x4fd86a, purple: 0xb070ff };
+  const TEAM = {
+    blue: 0x4fa3ff,
+    red: 0xff5a4a,
+    green: 0x4fd86a,
+    purple: 0xb070ff,
+  };
 
   it("is the colour of the side whose bar it is on a four-player map, held or being taken", () => {
     const w = createMapWorld("compass-rose", { seed: 1, objectives: true });
     const [a, b, c, d] = w.objectives.uplinks;
     Object.assign(a!, { owner: "purple", bar: "purple", progress: 100 });
-    Object.assign(b!, { owner: null, bar: "green", progress: 40, pushing: "green" });
-    Object.assign(c!, { owner: "red", bar: "red", progress: 70, pushing: "blue" });
+    Object.assign(b!, {
+      owner: null,
+      bar: "green",
+      progress: 40,
+      pushing: "green",
+    });
+    Object.assign(c!, {
+      owner: "red",
+      bar: "red",
+      progress: 70,
+      pushing: "blue",
+    });
     Object.assign(d!, { owner: null, bar: null, progress: 0 });
-    expect(barColours(w).slice(0, 4)).toEqual([TEAM.purple, TEAM.green, TEAM.red, null]);
+    expect(barColours(w).slice(0, 4)).toEqual([
+      TEAM.purple,
+      TEAM.green,
+      TEAM.red,
+      null,
+    ]);
   });
 
   it("is blue's above zero and red's below on a two-player map, as before", () => {
@@ -323,18 +423,38 @@ describe("an Uplink's capture bar", () => {
   it("follows the world after a replay's seek puts it back to a saved copy (new Uplink and crate objects)", () => {
     const w = createMapWorld("compass-rose", { seed: 1, objectives: true });
     const saved = structuredClone(w);
-    Object.assign(saved.objectives.uplinks[0]!, { owner: "green", bar: "green", progress: 100 });
-    saved.objectives.crates.push({ id: 900, x: 30, y: 30, reward: "scrap", drop: 0, announcedTick: 0, landTick: 0, expireTick: 9999 });
+    Object.assign(saved.objectives.uplinks[0]!, {
+      owner: "green",
+      bar: "green",
+      progress: 100,
+    });
+    saved.objectives.crates.push({
+      id: 900,
+      x: 30,
+      y: 30,
+      reward: "scrap",
+      drop: 0,
+      announcedTick: 0,
+      landTick: 0,
+      expireTick: 9999,
+    });
     const { r, frame } = headless(w);
     expect(frame()[0]).toBeNull();
     restoreWorld(w, saved);
     r.resync();
     expect(frame()[0]).toBe(TEAM.green);
-    const crates = (r as unknown as { crates: { crates: Map<number, { landed: boolean }> } }).crates.crates;
+    const crates = (
+      r as unknown as { crates: { crates: Map<number, { landed: boolean }> } }
+    ).crates.crates;
     expect([...crates.keys()]).toEqual([900]);
     expect(crates.get(900)!.landed).toBe(true);
     // (and back again: the crate goes, the Uplink is neutral)
-    restoreWorld(w, structuredClone(createMapWorld("compass-rose", { seed: 1, objectives: true })));
+    restoreWorld(
+      w,
+      structuredClone(
+        createMapWorld("compass-rose", { seed: 1, objectives: true }),
+      ),
+    );
     r.resync();
     expect(frame()[0]).toBeNull();
     expect(crates.size).toBe(0);

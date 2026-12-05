@@ -27,6 +27,7 @@ export function pnBits(seed: number, n: number, out: Uint8Array): void {
 /** The PN bits of packets 0…count−1, `n` each, back to back. */
 export function pnTable(count: number, n: number): Uint8Array {
   const t = new Uint8Array(count * n);
-  for (let p = 0; p < count; p++) pnBits(pnSeed(p), n, t.subarray(p * n, (p + 1) * n));
+  for (let p = 0; p < count; p++)
+    pnBits(pnSeed(p), n, t.subarray(p * n, (p + 1) * n));
   return t;
 }

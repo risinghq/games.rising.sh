@@ -32,7 +32,10 @@ function ruler(cols: number, scale: number, pad: number): string[] {
  * 64 tiles are drawn at half size (each character is 2×2 tiles: resources
  * win, then the commonest terrain).
  */
-export function asciiMap(w: World, side: Faction): { text: string; scale: number } {
+export function asciiMap(
+  w: World,
+  side: Faction,
+): { text: string; scale: number } {
   const fr = frameOf(w, side);
   const scale = w.width > 64 ? 2 : 1;
   const cols = Math.ceil(w.width / scale);
@@ -45,7 +48,10 @@ export function asciiMap(w: World, side: Faction): { text: string; scale: number
     const [fx, fy] = fr.topLeft("hq", b.tx, b.ty);
     for (let dy = 0; dy < size; dy++)
       for (let dx = 0; dx < size; dx++)
-        mark.set(key(Math.floor((fx + dx) / scale), Math.floor((fy + dy) / scale)), b.faction === side ? "@" : "&");
+        mark.set(
+          key(Math.floor((fx + dx) / scale), Math.floor((fy + dy) / scale)),
+          b.faction === side ? "@" : "&",
+        );
   }
   for (const l of w.objectives.uplinks) {
     const [fx, fy] = fr.tile(l.x, l.y);

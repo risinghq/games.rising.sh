@@ -8,59 +8,105 @@ export function renderObservation(o: Observation, x: ObserveExtras): string {
   const held = o.uplinks.filter((l) => l.owner === "ours").length;
   L.push(
     `ROUND ${x.round}/${x.lastRound}  T ${clock(o.tick)}  scrap ${o.scrap}  charge ${o.meter}/${POWERS.meterMax}` +
-      (o.uplinks.length ? `  uplinks ${held}/${o.uplinks.length}` : "")
+      (o.uplinks.length ? `  uplinks ${held}/${o.uplinks.length}` : ""),
   );
-  if (o.winner) L.push(o.winner === "draw" ? "THE BATTLE IS OVER: A DRAW." : o.winner === o.side ? "THE BATTLE IS OVER: YOU WON." : "THE BATTLE IS OVER: YOU LOST.");
+  if (o.winner)
+    L.push(
+      o.winner === "draw"
+        ? "THE BATTLE IS OVER: A DRAW."
+        : o.winner === o.side
+          ? "THE BATTLE IS OVER: YOU WON."
+          : "THE BATTLE IS OVER: YOU LOST.",
+    );
   if (o.pending)
     L.push(
       o.pending.ready
         ? `CONSTRUCTION ${o.pending.kind} ready, placing it${x.placeAt ? ` at ${x.placeAt.join(",")}` : ""}`
-        : `CONSTRUCTION ${o.pending.kind} ${o.pending.pct}% (ready in ${o.pending.secs}s)${x.placeAt ? `, goes at ${x.placeAt.join(",")}` : ""}`
+        : `CONSTRUCTION ${o.pending.kind} ${o.pending.pct}% (ready in ${o.pending.secs}s)${x.placeAt ? `, goes at ${x.placeAt.join(",")}` : ""}`,
     );
   else L.push("CONSTRUCTION idle: you can start a building");
   L.push("BUILDINGS");
   for (const b of o.buildings) {
     const bits = [`#${b.id} ${b.kind} ${b.x},${b.y} ${b.hp}%`];
-    if (b.queue.length) bits.push(`queue ${b.queue.map((q, i) => (i === 0 ? `${q.kind}(${q.secs}s)` : q.kind)).join(",")}`);
+    if (b.queue.length)
+      bits.push(
+        `queue ${b.queue.map((q, i) => (i === 0 ? `${q.kind}(${q.secs}s)` : q.kind)).join(",")}`,
+      );
     if (b.rally) bits.push(`rally ${b.rally.join(",")}`);
     if (b.stunned) bits.push("EMP-stunned");
     L.push("  " + bits.join(" "));
   }
   L.push("UNITS" + (o.units.length ? "" : " none"));
   const groups = new Map<UnitKind, OwnUnit[]>();
-  for (const u of o.units) groups.set(u.kind, [...(groups.get(u.kind) ?? []), u]);
+  for (const u of o.units)
+    groups.set(u.kind, [...(groups.get(u.kind) ?? []), u]);
   for (const [kind, us] of groups)
     L.push(
       `  ${kind} ×${us.length}: ` +
-        us.map((u) => [`#${u.id} ${u.x},${u.y} ${u.hp}% ${u.order}`, u.rank ? `★${u.rank}` : "", ...u.extra].filter(Boolean).join(" ")).join("; ")
+        us
+          .map((u) =>
+            [
+              `#${u.id} ${u.x},${u.y} ${u.hp}% ${u.order}`,
+              u.rank ? `★${u.rank}` : "",
+              ...u.extra,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          )
+          .join("; "),
     );
   L.push("ENEMY SEEN" + (o.enemies.length ? "" : " none"));
-  for (const e of o.enemies) L.push(`  #${e.id} ${e.kind} ${e.x},${e.y} ${e.hp}%${e.rank ? ` ★${e.rank}` : ""}${e.airborne === undefined ? "" : e.airborne ? " airborne" : " grounded"}`);
-  L.push("ENEMY BUILDINGS (as last seen)" + (o.enemyBuildings.length ? "" : " none"));
-  for (const b of o.enemyBuildings) L.push(`  #${b.id} ${b.kind} ${b.x},${b.y}${b.hp !== null ? ` ${b.hp}% in sight` : ""}`);
+  for (const e of o.enemies)
+    L.push(
+      `  #${e.id} ${e.kind} ${e.x},${e.y} ${e.hp}%${e.rank ? ` ★${e.rank}` : ""}${e.airborne === undefined ? "" : e.airborne ? " airborne" : " grounded"}`,
+    );
+  L.push(
+    "ENEMY BUILDINGS (as last seen)" + (o.enemyBuildings.length ? "" : " none"),
+  );
+  for (const b of o.enemyBuildings)
+    L.push(
+      `  #${b.id} ${b.kind} ${b.x},${b.y}${b.hp !== null ? ` ${b.hp}% in sight` : ""}`,
+    );
   if (o.uplinks.length) {
     L.push("UPLINKS");
     for (const l of o.uplinks) {
       const bits = [`#${l.id} ${l.x},${l.y} ${l.owner ?? "neutral"}`];
       if (l.contested) bits.push("contested");
-      else if (l.taking) bits.push(`(${l.taking === "us" ? "we are" : "enemy is"} taking it, bar ${l.bar > 0 ? "+" : ""}${l.bar})`);
-      if (l.infantryOnly) bits.push(`island: infantry only${l.owner ? (l.crewed ? ", crewed" : ", uncrewed: not paying") : ""}`);
+      else if (l.taking)
+        bits.push(
+          `(${l.taking === "us" ? "we are" : "enemy is"} taking it, bar ${l.bar > 0 ? "+" : ""}${l.bar})`,
+        );
+      if (l.infantryOnly)
+        bits.push(
+          `island: infantry only${l.owner ? (l.crewed ? ", crewed" : ", uncrewed: not paying") : ""}`,
+        );
       L.push("  " + bits.join(" "));
     }
   }
-  const powerLine = o.powers.map((p) => `${p.name}${p.cost ? `(${p.cost})` : ""} ${p.status === "ready" ? "READY" : p.status.replace(/^.*?(needs|recharging|comes online)/i, "$1")}`);
+  const powerLine = o.powers.map(
+    (p) =>
+      `${p.name}${p.cost ? `(${p.cost})` : ""} ${p.status === "ready" ? "READY" : p.status.replace(/^.*?(needs|recharging|comes online)/i, "$1")}`,
+  );
   L.push(`CALLDOWNS ${powerLine.join("; ")}`);
   if (o.strikes.length) {
     L.push("STRIKE WARNINGS");
-    for (const s of o.strikes) L.push(`  ${s.ours ? "our" : "ENEMY"} ${s.power} at ${s.x},${s.y} radius ${s.radius}, lands in ${s.landsIn}s`);
+    for (const s of o.strikes)
+      L.push(
+        `  ${s.ours ? "our" : "ENEMY"} ${s.power} at ${s.x},${s.y} radius ${s.radius}, lands in ${s.landsIn}s`,
+      );
   }
   if (o.crates.length) {
     L.push("SUPPLY CRATES (first non-harvester unit to touch one claims it)");
-    for (const c of o.crates) L.push(`  #${c.id} ${c.reward} at ${c.x},${c.y} ${c.landsIn > 0 ? `lands in ${c.landsIn}s` : `landed, burns out in ${c.expiresIn}s`}`);
+    for (const c of o.crates)
+      L.push(
+        `  #${c.id} ${c.reward} at ${c.x},${c.y} ${c.landsIn > 0 ? `lands in ${c.landsIn}s` : `landed, burns out in ${c.expiresIn}s`}`,
+      );
   }
   if (o.wrecks.length) {
     const shown = o.wrecks.slice(0, 12);
-    L.push(`WRECKS in sight (drive a ground unit over one to salvage it): ${shown.map((k) => `${k.value} at ${k.x},${k.y}${k.hot ? " (hot)" : ""}`).join("; ")}${o.wrecks.length > shown.length ? "; …" : ""}`);
+    L.push(
+      `WRECKS in sight (drive a ground unit over one to salvage it): ${shown.map((k) => `${k.value} at ${k.x},${k.y}${k.hot ? " (hot)" : ""}`).join("; ")}${o.wrecks.length > shown.length ? "; …" : ""}`,
+    );
   }
   if (x.news?.length) {
     L.push(`SINCE YOUR LAST TURN`);
@@ -70,7 +116,10 @@ export function renderObservation(o: Observation, x: ObserveExtras): string {
     L.push("YOUR LAST ORDERS");
     for (const r of x.results) L.push("  " + r);
   }
-  if (x.waiting) L.push(`(waiting: ${x.waiting} more round${x.waiting > 1 ? "s" : ""} skipped unless something urgent happens)`);
+  if (x.waiting)
+    L.push(
+      `(waiting: ${x.waiting} more round${x.waiting > 1 ? "s" : ""} skipped unless something urgent happens)`,
+    );
   L.push(`YOUR NOTES: ${x.notes?.trim() ? x.notes : "(none yet)"}`);
   return L.join("\n");
 }

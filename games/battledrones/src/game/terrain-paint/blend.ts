@@ -26,7 +26,14 @@ export class Blend {
   }
 
   /** `ci`, `cj`: the tile under the warped point; `dx`, `dy`: the point's offset from its centre, clamped to ±0.5. */
-  spline(grid: Uint8Array, size: number, ci: number, cj: number, dx: number, dy: number): void {
+  spline(
+    grid: Uint8Array,
+    size: number,
+    ci: number,
+    cj: number,
+    dx: number,
+    dy: number,
+  ): void {
     const { splineX: bx, splineY: by } = this;
     bx[0] = 0.5 * (0.5 - dx) * (0.5 - dx);
     bx[1] = 0.75 - dx * dx;
@@ -65,6 +72,7 @@ export class Blend {
       this.weight[q] = m4 * m4;
       total += this.weight[q]!;
     }
-    for (let q = 0; q < this.count; q++) this.weight[q] = this.weight[q]! / total;
+    for (let q = 0; q < this.count; q++)
+      this.weight[q] = this.weight[q]! / total;
   }
 }

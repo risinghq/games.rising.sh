@@ -42,7 +42,13 @@ export interface Pose {
 }
 
 /** Moving on its feet: the run cycle, the carry swinging with the stride, blending to the aim. */
-export function walkPose(s: Spec, bot: Bot, move: number, time: number, st: RigState): Pose {
+export function walkPose(
+  s: Spec,
+  bot: Bot,
+  move: number,
+  time: number,
+  st: RigState,
+): Pose {
   const m = bot.seat ? 0 : move;
   const a = bot.aim;
   // (1 with the left foot out in front, -1 the right: the arms and shoulders swing against the legs)
@@ -51,7 +57,8 @@ export function walkPose(s: Spec, bot: Bot, move: number, time: number, st: RigS
   const idle = (1 - m) * (1 - a);
   const C = s.carry;
   const A = s.aim;
-  const torsoX = lerp(C.torso, A.torso, a) + s.lean * m * (1 - a * 0.5) + bot.recoil * 0.1;
+  const torsoX =
+    lerp(C.torso, A.torso, a) + s.lean * m * (1 - a * 0.5) + bot.recoil * 0.1;
   const torsoY = 0.14 * sa * m;
   return {
     ...legs,
@@ -84,7 +91,13 @@ export function riseOf(bot: Bot, ready: number): number {
  * Riding: sat on the bench, hands on knees, weapon upright, looking about; or
  * stood up facing the ramp, weapon ready, as it opens for the drop.
  */
-export function seatedPose(p: Pose, s: Spec, bot: Bot, up: number, time: number): void {
+export function seatedPose(
+  p: Pose,
+  s: Spec,
+  bot: Bot,
+  up: number,
+  time: number,
+): void {
   const C = s.carry;
   const sit = 1 - up;
   p.thL = p.thR = 1.5 * sit;
@@ -106,7 +119,13 @@ export function seatedPose(p: Pose, s: Spec, bot: Bot, up: number, time: number)
  * Shot down: it topples over, crumpling, lies a moment, then sinks away.
  * `onLand` fires once as it hits the ground. Returns true when it has sunk out of sight.
  */
-export function fallPose(p: Pose, s: Spec, bot: Bot, dt: number, onLand: () => void): boolean {
+export function fallPose(
+  p: Pose,
+  s: Spec,
+  bot: Bot,
+  dt: number,
+  onLand: () => void,
+): boolean {
   bot.fallT += dt;
   const ft = Math.max(0, bot.fallT);
   const k = Math.min(1, ft / FALL_MS);
@@ -162,10 +181,18 @@ export function writeBones(bot: Bot, p: Pose, s: Spec): void {
   g.rotation.set(p.gx, p.gy, p.gz);
   const at0 = C.gunAt;
   const at1 = bot.seat ? C.gunAt : A.gunAt;
-  g.position.set(lerp(at0[0], at1[0], bot.aim), lerp(at0[1], at1[1], bot.aim), lerp(at0[2], at1[2], bot.aim));
+  g.position.set(
+    lerp(at0[0], at1[0], bot.aim),
+    lerp(at0[1], at1[1], bot.aim),
+    lerp(at0[2], at1[2], bot.aim),
+  );
   if (bot.recoil > 0) {
     // the kick drives the weapon straight back along its own axis
     tmpE.set(p.gx, p.gy, p.gz, "ZYX");
-    g.position.add(tmpV.set(0, 0, bot.recoil * 0.018).applyQuaternion(tmpQ.setFromEuler(tmpE)));
+    g.position.add(
+      tmpV
+        .set(0, 0, bot.recoil * 0.018)
+        .applyQuaternion(tmpQ.setFromEuler(tmpE)),
+    );
   }
 }

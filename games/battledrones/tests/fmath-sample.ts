@@ -7,7 +7,8 @@ const view = new DataView(new ArrayBuffer(8));
 
 export function fmathDigest(n = 50_000): string {
   let seed = 12345;
-  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const rnd = () =>
+    (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   let h = 0x811c9dc5;
   const add = (x: number) => {
     view.setFloat64(0, x);
@@ -27,5 +28,6 @@ export function fmathDigest(n = 50_000): string {
 }
 
 // run directly (bun tests/fmath-sample.ts, or vite-node): print the digest
-const argv = (globalThis as { process?: { argv: string[] } }).process?.argv ?? [];
+const argv =
+  (globalThis as { process?: { argv: string[] } }).process?.argv ?? [];
 if (argv.some((a) => a.endsWith("fmath-sample.ts"))) console.log(fmathDigest());

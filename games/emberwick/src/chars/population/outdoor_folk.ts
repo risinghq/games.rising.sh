@@ -1,11 +1,16 @@
-import { CoreVec2, PI } from '../../core/shared.js';
-import { DOCK } from '../../village/state.js';
-import { ActorLook } from '../types.js';
-import { Character } from '../character.js';
-import { patrolling, playingTag, pushedOutward, seated } from './placement.js';
-import { spawnParty } from './party.js';
-import { spawnInnFolk } from './inn_folk.js';
-import { spawnChapelAndWeaverFolk, spawnShopFolk, spawnSmith, spawnTowerFolk } from './workshop_folk.js';
+import { CoreVec2, PI } from "../../core/shared.js";
+import { DOCK } from "../../village/state.js";
+import { ActorLook } from "../types.js";
+import { Character } from "../character.js";
+import { patrolling, playingTag, pushedOutward, seated } from "./placement.js";
+import { spawnParty } from "./party.js";
+import { spawnInnFolk } from "./inn_folk.js";
+import {
+  spawnChapelAndWeaverFolk,
+  spawnShopFolk,
+  spawnSmith,
+  spawnTowerFolk,
+} from "./workshop_folk.js";
 
 const GROCER_STALL: CoreVec2 = [-5.6, 5.2];
 // How far from the stall the grocer stands, further out from the fountain.
@@ -77,14 +82,20 @@ function spawnKids(): void {
     mode: "circle",
     circle: playingTag(0.9),
     look: kidLook(0x6a3a1e, "braids", 0x8a3a5a),
-    lines: ["Tag! You're it!", "The lanterns come on at dusk. It's the best bit."],
+    lines: [
+      "Tag! You're it!",
+      "The lanterns come on at dusk. It's the best bit.",
+    ],
     amb: ["You're it!", "Wait up!"],
   });
 }
 
 function spawnGreta(): void {
   const [stallX, stallZ] = GROCER_STALL;
-  const [grocerX, grocerZ] = pushedOutward(GROCER_STALL, GROCER_OFFSET_FROM_STALL);
+  const [grocerX, grocerZ] = pushedOutward(
+    GROCER_STALL,
+    GROCER_OFFSET_FROM_STALL,
+  );
   new Character({
     id: "greta",
     name: "Greta",

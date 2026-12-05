@@ -28,17 +28,46 @@ function light(b: ModelBuilder, at: Vec3, s: number): void {
 }
 
 /** A leg: hip ball and thigh (thigh joint), shin, knee cap and boot (shin joint). */
-function legs(P: Parts, s: Spec, w: number, knee: number, boot: [number, number, number]): void {
+function legs(
+  P: Parts,
+  s: Spec,
+  w: number,
+  knee: number,
+  boot: [number, number, number],
+): void {
   const ankle = s.hipY - s.thigh - s.shin;
-  for (const [th, sh] of [[J.thighL, J.shinL], [J.thighR, J.shinR]] as const) {
+  for (const [th, sh] of [
+    [J.thighL, J.shinL],
+    [J.thighR, J.shinR],
+  ] as const) {
     let b = pb();
-    b.cyl(w * 0.5, w * 0.5, w * 1.1, 6, [0, 0, 0], R_JOINT, { rot: [0, 0, Math.PI / 2] });
-    b.block(w, s.thigh + 0.008, w * 1.15, [0, -s.thigh / 2 - 0.002, 0], R_MID, { bevel: w * 0.2 });
+    b.cyl(w * 0.5, w * 0.5, w * 1.1, 6, [0, 0, 0], R_JOINT, {
+      rot: [0, 0, Math.PI / 2],
+    });
+    b.block(w, s.thigh + 0.008, w * 1.15, [0, -s.thigh / 2 - 0.002, 0], R_MID, {
+      bevel: w * 0.2,
+    });
     P[th] = b.build();
     b = pb();
-    b.block(w * 0.95, s.shin * 0.85, w * 1.05, [0, -s.shin * 0.5, 0.002], R_DARK, { bevel: w * 0.18 });
-    b.block(w * 0.8, 0.026, knee, [0, -0.004, -w * 0.55], R_LIGHT, { bevel: 0.005 });
-    b.block(boot[0], boot[1], boot[2], [0, -s.shin - ankle + boot[1] / 2, -boot[2] * 0.18], GM_D, { bevel: 0.006, edge: 1.6 });
+    b.block(
+      w * 0.95,
+      s.shin * 0.85,
+      w * 1.05,
+      [0, -s.shin * 0.5, 0.002],
+      R_DARK,
+      { bevel: w * 0.18 },
+    );
+    b.block(w * 0.8, 0.026, knee, [0, -0.004, -w * 0.55], R_LIGHT, {
+      bevel: 0.005,
+    });
+    b.block(
+      boot[0],
+      boot[1],
+      boot[2],
+      [0, -s.shin - ankle + boot[1] / 2, -boot[2] * 0.18],
+      GM_D,
+      { bevel: 0.006, edge: 1.6 },
+    );
     P[sh] = b.build();
   }
 }
@@ -48,8 +77,12 @@ function arms(P: Parts, s: Spec, w: number): void {
   for (const j of [J.armL, J.armR]) {
     const b = pb();
     b.sphere(w * 0.62, [0, 0, 0], R_JOINT, { w: 6, h: 4 });
-    b.block(w, s.arm * 0.5, w * 1.1, [0, -s.arm * 0.29, 0], R_MID, { bevel: w * 0.2 });
-    b.block(w * 1.12, s.arm * 0.46, w * 1.2, [0, -s.arm * 0.74, 0], R_DARK, { bevel: w * 0.2 });
+    b.block(w, s.arm * 0.5, w * 1.1, [0, -s.arm * 0.29, 0], R_MID, {
+      bevel: w * 0.2,
+    });
+    b.block(w * 1.12, s.arm * 0.46, w * 1.2, [0, -s.arm * 0.74, 0], R_DARK, {
+      bevel: w * 0.2,
+    });
     b.box(w * 0.85, w * 0.7, w * 0.9, [0, -s.arm, -0.002], R_JOINT);
     P[j] = b.build();
   }
@@ -67,20 +100,33 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
     // torso: a chest that widens to the shoulders, a light chest plate, the backpack with a team top
     b = pb();
     b.block(0.064, 0.03, 0.046, [0, 0.008, 0], R_JOINT, { bevel: 0.008 });
-    b.block(0.098, 0.07, 0.066, [0, 0.055, 0], R_MID, { taper: -0.16, bevel: 0.012 });
+    b.block(0.098, 0.07, 0.066, [0, 0.055, 0], R_MID, {
+      taper: -0.16,
+      bevel: 0.012,
+    });
     b.block(0.066, 0.038, 0.012, [0, 0.058, -0.035], R_LIGHT, { bevel: 0.005 });
     light(b, [0.022, 0.07, -0.042], 0.011);
     b.block(0.076, 0.062, 0.036, [0, 0.054, 0.049], R_DARK, { bevel: 0.008 });
-    b.block(0.082, 0.016, 0.042, [0, 0.092, 0.05], t.main, { bevel: 0.006, edge: 1.4 });
+    b.block(0.082, 0.016, 0.042, [0, 0.092, 0.05], t.main, {
+      bevel: 0.006,
+      edge: 1.4,
+    });
     light(b, [-0.024, 0.068, 0.068], 0.01);
     b.drum(0.027, 0.022, 0.014, 6, [0, 0.096, 0], GM_D);
     // the big team shoulder pads, sloping out: the squad's colour from above
     for (const sx of [-1, 1])
-      b.block(0.054, 0.03, 0.068, [sx * 0.071, 0.084, 0.002], t.main, { rot: [0, 0, -sx * 0.3], bevel: 0.01, edge: 1.45 });
+      b.block(0.054, 0.03, 0.068, [sx * 0.071, 0.084, 0.002], t.main, {
+        rot: [0, 0, -sx * 0.3],
+        bevel: 0.01,
+        edge: 1.45,
+      });
     P[J.torso] = b.build();
     // head: a helmet with a wraparound amber visor, a team crest and a whip antenna
     b = pb();
-    b.block(0.054, 0.046, 0.056, [0, 0.026, 0.002], R_LIGHT, { bevel: 0.012, edge: 1.3 });
+    b.block(0.054, 0.046, 0.056, [0, 0.026, 0.002], R_LIGHT, {
+      bevel: 0.012,
+      edge: 1.3,
+    });
     b.box(0.05, 0.014, 0.014, [0, 0.026, -0.024], AMBER, { glow: 1 });
     b.box(0.058, 0.01, 0.03, [0, 0.026, -0.008], AMBER, { glow: 0.8 });
     b.box(0.014, 0.006, 0.05, [0, 0.051, 0.004], t.main);
@@ -112,21 +158,34 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
     // a barrel chest, a rocket rack on the back, oversized pads
     b = pb();
     b.block(0.08, 0.03, 0.056, [0, 0.008, 0], R_JOINT, { bevel: 0.009 });
-    b.block(0.124, 0.074, 0.08, [0, 0.056, -0.002], R_MID, { taper: -0.1, bevel: 0.014 });
+    b.block(0.124, 0.074, 0.08, [0, 0.056, -0.002], R_MID, {
+      taper: -0.1,
+      bevel: 0.014,
+    });
     b.block(0.084, 0.044, 0.012, [0, 0.058, -0.044], R_LIGHT, { bevel: 0.006 });
     b.box(0.06, 0.008, 0.004, [0, 0.07, -0.051], AMBER, { glow: 0.85 });
     b.block(0.094, 0.064, 0.04, [0, 0.052, 0.058], R_DARK, { bevel: 0.009 });
-    b.block(0.1, 0.014, 0.046, [0, 0.09, 0.058], t.main, { bevel: 0.006, edge: 1.4 });
+    b.block(0.1, 0.014, 0.046, [0, 0.09, 0.058], t.main, {
+      bevel: 0.006,
+      edge: 1.4,
+    });
     for (const x of [-0.03, 0, 0.03]) {
       b.cyl(0.0095, 0.0095, 0.045, 6, [x, 0.1, 0.06], WHITE);
       b.cone(0.0095, 0.018, 6, [x, 0.13, 0.06], 0xc84a3a);
     }
     for (const sx of [-1, 1])
-      b.block(0.066, 0.036, 0.082, [sx * 0.086, 0.086, 0.002], t.main, { rot: [0, 0, -sx * 0.26], bevel: 0.012, edge: 1.45 });
+      b.block(0.066, 0.036, 0.082, [sx * 0.086, 0.086, 0.002], t.main, {
+        rot: [0, 0, -sx * 0.26],
+        bevel: 0.012,
+        edge: 1.45,
+      });
     P[J.torso] = b.build();
     // a squat helm sunk between the pads, a slit visor and a team brow
     b = pb();
-    b.block(0.052, 0.04, 0.054, [0, 0.022, 0.004], R_LIGHT, { bevel: 0.012, edge: 1.3 });
+    b.block(0.052, 0.04, 0.054, [0, 0.022, 0.004], R_LIGHT, {
+      bevel: 0.012,
+      edge: 1.3,
+    });
     b.box(0.046, 0.01, 0.012, [0, 0.02, -0.022], AMBER, { glow: 1 });
     b.box(0.054, 0.008, 0.02, [0, 0.036, -0.016], t.main);
     P[J.head] = b.build();
@@ -136,7 +195,9 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
     b.tube(0.027, 0.25, 8, [0, 0, -0.03], GM);
     b.tube(0.03, 0.045, 8, [0, 0, 0.03], t.main);
     b.tube(0.031, 0.022, 8, [0, 0, -0.15], GM_D);
-    b.cone(0.022, 0.034, 8, [0, 0, -0.142], WHITE, { rot: [-Math.PI / 2, 0, 0] });
+    b.cone(0.022, 0.034, 8, [0, 0, -0.142], WHITE, {
+      rot: [-Math.PI / 2, 0, 0],
+    });
     b.cone(0.034, 0.03, 8, [0, 0, 0.1], GM_D, { rot: [-Math.PI / 2, 0, 0] });
     b.block(0.022, 0.022, 0.05, [-0.034, 0.012, -0.05], GM_D, { bevel: 0.005 });
     light(b, [-0.034, 0.014, -0.078], 0.01);
@@ -154,25 +215,50 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
     legs(P, s, 0.03, 0.012, [0.04, 0.02, 0.066]);
     // a lean frame under a ragged camouflage shroud, a team mantle over the shoulders
     b = pb();
-    b.block(0.07, 0.07, 0.054, [0, 0.042, 0], GM_D, { taper: -0.12, bevel: 0.01 });
+    b.block(0.07, 0.07, 0.054, [0, 0.042, 0], GM_D, {
+      taper: -0.12,
+      bevel: 0.01,
+    });
     const camo = [0x5c6640, 0x6f6a45, 0x454c31, 0x7c7650];
-    b.cone(0.078, 0.12, 6, [0, 0.04, 0.006], camo[0]!, { rot: [0, Math.PI / 6, 0] });
+    b.cone(0.078, 0.12, 6, [0, 0.04, 0.006], camo[0]!, {
+      rot: [0, Math.PI / 6, 0],
+    });
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2 + 0.4;
-      b.box(0.036, 0.075, 0.006, [Math.sin(a) * 0.058, 0.02, Math.cos(a) * 0.058 + 0.008], camo[(i + 1) % 4]!, {
-        rot: [Math.cos(a) * 0.32, a, -Math.sin(a) * 0.32]
-      });
+      b.box(
+        0.036,
+        0.075,
+        0.006,
+        [Math.sin(a) * 0.058, 0.02, Math.cos(a) * 0.058 + 0.008],
+        camo[(i + 1) % 4]!,
+        {
+          rot: [Math.cos(a) * 0.32, a, -Math.sin(a) * 0.32],
+        },
+      );
     }
     // the shroud's tail hangs to the knees behind
-    b.box(0.08, 0.12, 0.008, [0, -0.005, 0.07], camo[2]!, { rot: [0.22, 0, 0] });
-    b.box(0.03, 0.1, 0.009, [-0.03, -0.03, 0.078], camo[3]!, { rot: [0.2, 0.2, 0.08] });
-    b.box(0.03, 0.11, 0.009, [0.028, -0.035, 0.076], camo[1]!, { rot: [0.24, -0.2, -0.08] });
-    b.drum(0.06, 0.042, 0.026, 8, [0, 0.086, 0.004], t.main, { bevel: 0.009, edge: 1.45 });
+    b.box(0.08, 0.12, 0.008, [0, -0.005, 0.07], camo[2]!, {
+      rot: [0.22, 0, 0],
+    });
+    b.box(0.03, 0.1, 0.009, [-0.03, -0.03, 0.078], camo[3]!, {
+      rot: [0.2, 0.2, 0.08],
+    });
+    b.box(0.03, 0.11, 0.009, [0.028, -0.035, 0.076], camo[1]!, {
+      rot: [0.24, -0.2, -0.08],
+    });
+    b.drum(0.06, 0.042, 0.026, 8, [0, 0.086, 0.004], t.main, {
+      bevel: 0.009,
+      edge: 1.45,
+    });
     b.box(0.042, 0.054, 0.006, [0, 0.06, 0.054], t.main, { rot: [0.32, 0, 0] });
     P[J.torso] = b.build();
     // the hood: a dark face and one amber scope-eye
     b = pb();
-    b.sphere(0.032, [0, 0.028, 0.006], camo[2]!, { w: 7, h: 5, scale: [1, 1.12, 1.15] });
+    b.sphere(0.032, [0, 0.028, 0.006], camo[2]!, {
+      w: 7,
+      h: 5,
+      scale: [1, 1.12, 1.15],
+    });
     b.cone(0.022, 0.03, 5, [0, 0.052, 0.024], camo[0]!, { rot: [0.9, 0, 0] });
     b.box(0.014, 0.008, 0.052, [0, 0.064, 0.008], t.main);
     b.box(0.036, 0.03, 0.012, [0, 0.024, -0.024], GM_D);
@@ -183,14 +269,16 @@ const PARTS: Record<BotKind, (t: Team) => Parts> = {
     b = pb();
     b.block(0.02, 0.026, 0.13, [0, 0.004, -0.03], GM_D, { bevel: 0.005 });
     b.box(0.016, 0.022, 0.06, [0, 0.0, 0.06], GM);
-    for (const x of [-0.006, 0.006]) b.box(0.005, 0.009, 0.17, [x, 0.006, -0.18], GM_L);
-    for (const z of [-0.12, -0.17, -0.22]) b.box(0.02, 0.016, 0.006, [0, 0.006, z], AMBER, { glow: 0.9 });
+    for (const x of [-0.006, 0.006])
+      b.box(0.005, 0.009, 0.17, [x, 0.006, -0.18], GM_L);
+    for (const z of [-0.12, -0.17, -0.22])
+      b.box(0.02, 0.016, 0.006, [0, 0.006, z], AMBER, { glow: 0.9 });
     b.tube(0.009, 0.07, 6, [0, 0.026, -0.04], GM);
     b.box(0.012, 0.012, 0.004, [0, 0.026, -0.076], AMBER, { glow: 1 });
     b.box(0.012, 0.028, 0.012, [0, -0.02, -0.01], GM_D);
     P[J.gun] = b.build();
     return P;
-  }
+  },
 };
 
 const partsCache = new Map<string, Parts>();
@@ -233,4 +321,3 @@ export function squadGeo(kind: BotKind, f: Faction): THREE.BufferGeometry {
   squadGeos.set(key, geo);
   return geo;
 }
-

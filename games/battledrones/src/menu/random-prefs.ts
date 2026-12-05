@@ -1,5 +1,11 @@
 /** The random-map card's saved picks, and the text a player types or pastes to choose a map. */
-import { BIOMES, RANDOM_PREFIX, parseRandomMapId, randomMapId, seedFromText } from "../sim/mapgen";
+import {
+  BIOMES,
+  RANDOM_PREFIX,
+  parseRandomMapId,
+  randomMapId,
+  seedFromText,
+} from "../sim/mapgen";
 import type { Biome } from "../sim/types";
 
 const RANDOM_KEY = "battledrones.randommaps";
@@ -14,12 +20,19 @@ export interface RandomPrefs {
 export function loadRandomPrefs(): RandomPrefs {
   const prefs: RandomPrefs = { biome: null, recent: [] };
   try {
-    const s = JSON.parse(localStorage.getItem(RANDOM_KEY) ?? "{}") as Partial<RandomPrefs>;
+    const s = JSON.parse(
+      localStorage.getItem(RANDOM_KEY) ?? "{}",
+    ) as Partial<RandomPrefs>;
     if (BIOMES.includes(s.biome as Biome)) prefs.biome = s.biome!;
     // (names are kept so the chips don't regrow six maps on every menu visit)
     if (Array.isArray(s.recent))
       prefs.recent = s.recent
-        .filter((r) => typeof r?.id === "string" && typeof r.name === "string" && parseRandomMapId(r.id) !== null)
+        .filter(
+          (r) =>
+            typeof r?.id === "string" &&
+            typeof r.name === "string" &&
+            parseRandomMapId(r.id) !== null,
+        )
         .slice(0, RECENT_MAX);
   } catch {
     /* storage unavailable — start fresh */

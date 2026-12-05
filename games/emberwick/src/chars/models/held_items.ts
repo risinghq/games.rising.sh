@@ -1,12 +1,18 @@
 // ---- items a humanoid holds in one hand ---------------------------------------------------------
 // Each item is drawn in the hand's local space, which hangs below the wrist.
-import { PI, V3 } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { ball, box, cyl, lathe, sph, torus } from '../../core/geometry/primitives.js';
-import { MET, WOOD, flame } from '../../props/context.js';
-import { ActorLookFull, ActorRig } from '../types.js';
-import { cone, partMesh } from './parts.js';
-
+import { PI, V3 } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import {
+  ball,
+  box,
+  cyl,
+  lathe,
+  sph,
+  torus,
+} from "../../core/geometry/primitives.js";
+import { MET, WOOD, flame } from "../../props/context.js";
+import { ActorLookFull, ActorRig } from "../types.js";
+import { cone, partMesh } from "./parts.js";
 
 const HAND_FORWARD = 0.02;
 const RIGHT_HAND = 1;
@@ -91,7 +97,10 @@ function drawBasket(): void {
     b.wickerColor,
     PAT.STRAW,
   );
-  torus(0, 0.03, 0.06, 0.15, 0.012, 3, 8, b.handleColor, 0, { ry: PI / 2, arc: PI });
+  torus(0, 0.03, 0.06, 0.15, 0.012, 3, 8, b.handleColor, 0, {
+    ry: PI / 2,
+    arc: PI,
+  });
   ball(0.05, 0.05, 0.06, 0.05, b.appleColor, 0);
   ball(-0.05, 0.05, 0.08, 0.05, b.pearColor, 0);
 }
@@ -117,7 +126,9 @@ function drawCandle(): void {
 
 function drawKnittingNeedles(): void {
   for (const side of [-1, 1]) {
-    cyl(side * 0.04, 0, 0.1, 0.006, 0.006, 0.28, 4, 0xc8b08a, 0, { rz: side * 0.6 });
+    cyl(side * 0.04, 0, 0.1, 0.006, 0.006, 0.28, 4, 0xc8b08a, 0, {
+      rz: side * 0.6,
+    });
   }
   ball(0, -0.05, 0.12, 0.06, 0xb83a5a, PAT.NOISE);
 }
@@ -147,7 +158,11 @@ const HELD_ITEMS: Record<string, HeldItem> = {
 };
 
 // Hangs the held item under the wrist and records the staff's glowing orb.
-export function attachHeldItem(rig: ActorRig, look: ActorLookFull, armLen: number): void {
+export function attachHeldItem(
+  rig: ActorRig,
+  look: ActorLookFull,
+  armLen: number,
+): void {
   const spec = look.item ? HELD_ITEMS[look.item] : undefined;
   if (!spec) return;
   const arm = spec.hand === RIGHT_HAND ? rig.armR : rig.armL;

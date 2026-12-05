@@ -1,6 +1,7 @@
 /** The easing and angle helpers the renderers, the score and the model page share. */
 
-export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
+export const lerp = (a: number, b: number, k: number): number =>
+  a + (b - a) * k;
 
 export const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 

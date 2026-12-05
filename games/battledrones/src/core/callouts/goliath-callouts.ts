@@ -5,7 +5,12 @@
  * and banner budget are the shared CalloutVoice's.
  */
 import { goliathsOf } from "../../sim/goliath";
-import type { Faction, FxEvent, GoliathWeapon, PowerKind } from "../../sim/types";
+import type {
+  Faction,
+  FxEvent,
+  GoliathWeapon,
+  PowerKind,
+} from "../../sim/types";
 import { hqOf } from "../../sim/world";
 import { baseGoliath } from "../awareness";
 import { powerName, powerPhrase } from "../calldown-credit";
@@ -14,14 +19,23 @@ import { CALLOUTS, CalloutVoice, SIDE } from "./voice";
 /** The Goliath's counters, as its rollout banner names them (GOLIATH.md tunes it against these). */
 export const GOLIATH_COUNTERS = "Rocket Squads, Wasps, Lancers, Hornets";
 /** Spoken names of the weapon systems a Goliath can lose (the machine guns never go offline). */
-const GOLIATH_WORD: Partial<Record<GoliathWeapon, string>> = { mortars: "mortars", laser: "laser", cannons: "cannons" };
+const GOLIATH_WORD: Partial<Record<GoliathWeapon, string>> = {
+  mortars: "mortars",
+  laser: "laser",
+  cannons: "cannons",
+};
 /** "mortars", "mortars and laser", "mortars, laser and cannons". */
 const listWords = (xs: readonly string[]): string =>
-  xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+  xs.length <= 1
+    ? (xs[0] ?? "")
+    : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
 export class GoliathCallouts {
   /** Each Goliath's weapon systems as last announced, so a reboot knocked back down isn't "down" twice. */
-  private weaponState = new Map<number, Partial<Record<GoliathWeapon, "online" | "offline">>>();
+  private weaponState = new Map<
+    number,
+    Partial<Record<GoliathWeapon, "online" | "offline">>
+  >();
   /** Goliaths whose lift just dropped them to their death: their death says "lost in the drop". */
   private droppedDead = new Set<number>();
 
@@ -46,7 +60,18 @@ export class GoliathCallouts {
     if (h.spectator) {
       const key = `goliath-attack-${ev.faction}`;
       if (last && this.v.ready(key, t, 40))
-        this.v.say({ key, text: `${SIDE[ev.faction]} Goliath under attack`, priority: 1, tone: "bad", x: ev.x, y: ev.y, caption: true }, t);
+        this.v.say(
+          {
+            key,
+            text: `${SIDE[ev.faction]} Goliath under attack`,
+            priority: 1,
+            tone: "bad",
+            x: ev.x,
+            y: ev.y,
+            caption: true,
+          },
+          t,
+        );
       return;
     }
     if (ev.faction !== h.player) return;
@@ -54,10 +79,22 @@ export class GoliathCallouts {
     const seen = h.onScreen(ev.x, ev.y);
     // a walking Goliath fighting where the player is looking is no news
     if (seen && !baseGoliath(w, g)) return;
-    const cd = CALLOUTS.cooldownS[seen ? "goliath-attack-seen" : "goliath-attack"];
+    const cd =
+      CALLOUTS.cooldownS[seen ? "goliath-attack-seen" : "goliath-attack"];
     if (!this.v.ready("goliath-attack", t, cd)) return;
     // (the HUD's own "under attack" toast shows it: no caption)
-    this.v.say({ key: "goliath-attack", text: "Our Goliath is under attack", priority: last ? 0 : 1, tone: "bad", x: ev.x, y: ev.y, caption: false }, t);
+    this.v.say(
+      {
+        key: "goliath-attack",
+        text: "Our Goliath is under attack",
+        priority: last ? 0 : 1,
+        tone: "bad",
+        x: ev.x,
+        y: ev.y,
+        caption: false,
+      },
+      t,
+    );
     this.v.start("units-attack", t);
   }
 
@@ -70,14 +107,27 @@ export class GoliathCallouts {
     if (w.winner) return; // our last one: the defeat line says it
     const last = !hqOf(w, h.player);
     const left = goliathsOf(w, h.player).length;
-    const parts = [dropped ? "Lost in the drop" : null, last && left > 0 ? (left === 1 ? "Our last Goliath fights on" : `${left} Goliaths left`) : null];
+    const parts = [
+      dropped ? "Lost in the drop" : null,
+      last && left > 0
+        ? left === 1
+          ? "Our last Goliath fights on"
+          : `${left} Goliaths left`
+        : null,
+    ];
     const sub = parts.filter((x): x is string => !!x).join(" · ");
     this.v.raise(
       {
-        key: "goliath-lost", text: "Goliath lost", tone: "bad", priority: last ? 0 : 1, x: ev.x, y: ev.y,
-        ...(sub ? { sub } : {}), ...(dropped ? { say: "Goliath lost in the drop" } : {})
+        key: "goliath-lost",
+        text: "Goliath lost",
+        tone: "bad",
+        priority: last ? 0 : 1,
+        x: ev.x,
+        y: ev.y,
+        ...(sub ? { sub } : {}),
+        ...(dropped ? { say: "Goliath lost in the drop" } : {}),
       },
-      t
+      t,
     );
   }
 
@@ -87,29 +137,63 @@ export class GoliathCallouts {
    * to it). It names what is left when the HQ is already gone. The blow that
    * decides the match is left to the winner line and the finale.
    */
-  kill(ev: Extract<FxEvent, { type: "death" }>, killer: Faction, t: number, power: PowerKind | null): void {
+  kill(
+    ev: Extract<FxEvent, { type: "death" }>,
+    killer: Faction,
+    t: number,
+    power: PowerKind | null,
+  ): void {
     const h = this.v.h;
     const w = h.world;
     if (w.winner) return;
     const victim = ev.faction;
     const label = ev.rank >= 3 ? "Elite Goliath" : "Goliath";
     const left = goliathsOf(w, victim).length;
-    const leftNote = hqOf(w, victim) || left === 0 ? null : left === 1 ? "One Goliath left" : `${left} Goliaths left`;
-    const dropped = this.droppedDead.has(ev.id) ? "Dropped from its lift" : null;
-    const parts = (xs: (string | null)[]) => xs.filter((x): x is string => !!x).join(" · ");
+    const leftNote =
+      hqOf(w, victim) || left === 0
+        ? null
+        : left === 1
+          ? "One Goliath left"
+          : `${left} Goliaths left`;
+    const dropped = this.droppedDead.has(ev.id)
+      ? "Dropped from its lift"
+      : null;
+    const parts = (xs: (string | null)[]) =>
+      xs.filter((x): x is string => !!x).join(" · ");
     if (h.spectator) {
-      const sub = parts([`${SIDE[killer]} scores`, power ? powerName(power) : dropped, leftNote]);
-      this.v.banner({ key: "kill-goliath", text: `${SIDE[victim]} ${label} down`, sub, tone: "epic", priority: 1, x: ev.x, y: ev.y }, t);
+      const sub = parts([
+        `${SIDE[killer]} scores`,
+        power ? powerName(power) : dropped,
+        leftNote,
+      ]);
+      this.v.banner(
+        {
+          key: "kill-goliath",
+          text: `${SIDE[victim]} ${label} down`,
+          sub,
+          tone: "epic",
+          priority: 1,
+          x: ev.x,
+          y: ev.y,
+        },
+        t,
+      );
       return;
     }
     const sub = parts([power ? powerName(power) : dropped, leftNote]);
     const how = power ? ` by ${powerPhrase(power)}` : "";
     this.v.banner(
       {
-        key: "kill-goliath", text: `${label} down`, say: `Enemy ${label} destroyed${how}`, tone: "epic", priority: 1, x: ev.x, y: ev.y,
-        ...(sub ? { sub } : {})
+        key: "kill-goliath",
+        text: `${label} down`,
+        say: `Enemy ${label} destroyed${how}`,
+        tone: "epic",
+        priority: 1,
+        x: ev.x,
+        y: ev.y,
+        ...(sub ? { sub } : {}),
       },
-      t
+      t,
     );
   }
 
@@ -126,17 +210,48 @@ export class GoliathCallouts {
       const key = `${started ? "goliath-build" : "goliath-soon"}-${f}`;
       if (this.v.ready(key, t, 20))
         this.v.say(
-          { key, text: `${SIDE[f]} Goliath ${started ? "in production" : "nearly complete"}`, priority: started ? 2 : 3, tone: "info", x: ev.x, y: ev.y, caption: true },
-          t
+          {
+            key,
+            text: `${SIDE[f]} Goliath ${started ? "in production" : "nearly complete"}`,
+            priority: started ? 2 : 3,
+            tone: "info",
+            x: ev.x,
+            y: ev.y,
+            caption: true,
+          },
+          t,
         );
       return;
     }
     if (f === h.player) return;
     if (started) {
       if (this.v.ready("enemy-goliath-build", t))
-        this.v.raise({ key: "enemy-goliath-build", text: "Enemy Goliath in production", sub: "Their Gantry has started one", tone: "bad", priority: 1, x: ev.x, y: ev.y }, t);
+        this.v.raise(
+          {
+            key: "enemy-goliath-build",
+            text: "Enemy Goliath in production",
+            sub: "Their Gantry has started one",
+            tone: "bad",
+            priority: 1,
+            x: ev.x,
+            y: ev.y,
+          },
+          t,
+        );
     } else if (this.v.ready("enemy-goliath-soon", t))
-      this.v.say({ key: "enemy-goliath-soon", text: "Enemy Goliath nearly complete", priority: 1, tone: "bad", x: ev.x, y: ev.y, caption: true, staleS: 6 }, t);
+      this.v.say(
+        {
+          key: "enemy-goliath-soon",
+          text: "Enemy Goliath nearly complete",
+          priority: 1,
+          tone: "bad",
+          x: ev.x,
+          y: ev.y,
+          caption: true,
+          staleS: 6,
+        },
+        t,
+      );
   }
 
   /**
@@ -150,12 +265,45 @@ export class GoliathCallouts {
     const f = ev.faction;
     if (h.spectator) {
       const key = `goliath-field-${f}`;
-      if (this.v.ready(key, t, 10)) this.v.raise({ key, text: `${SIDE[f]} Goliath on the field`, tone: "epic", priority: 2, x: ev.x, y: ev.y }, t);
+      if (this.v.ready(key, t, 10))
+        this.v.raise(
+          {
+            key,
+            text: `${SIDE[f]} Goliath on the field`,
+            tone: "epic",
+            priority: 2,
+            x: ev.x,
+            y: ev.y,
+          },
+          t,
+        );
     } else if (f === h.player) {
       if (this.v.ready("goliath-ready", t))
-        this.v.say({ key: "goliath-ready", text: "Goliath ready", priority: 1, tone: "good", x: ev.x, y: ev.y, caption: true }, t);
+        this.v.say(
+          {
+            key: "goliath-ready",
+            text: "Goliath ready",
+            priority: 1,
+            tone: "good",
+            x: ev.x,
+            y: ev.y,
+            caption: true,
+          },
+          t,
+        );
     } else if (this.v.ready("enemy-goliath", t))
-      this.v.raise({ key: "enemy-goliath", text: "Enemy Goliath on the field", sub: `Counter: ${GOLIATH_COUNTERS}`, tone: "bad", priority: 1, x: ev.x, y: ev.y }, t);
+      this.v.raise(
+        {
+          key: "enemy-goliath",
+          text: "Enemy Goliath on the field",
+          sub: `Counter: ${GOLIATH_COUNTERS}`,
+          tone: "bad",
+          priority: 1,
+          x: ev.x,
+          y: ev.y,
+        },
+        t,
+      );
   }
 
   /**
@@ -169,18 +317,62 @@ export class GoliathCallouts {
     if (h.spectator) {
       const key = `goliath-dig-${f}`;
       if (ev.mode === "anchoring" && this.v.ready(key, t, 20))
-        this.v.say({ key, text: `${SIDE[f]} Goliath digging in`, priority: 2, tone: "info", x: ev.x, y: ev.y, caption: true }, t);
+        this.v.say(
+          {
+            key,
+            text: `${SIDE[f]} Goliath digging in`,
+            priority: 2,
+            tone: "info",
+            x: ev.x,
+            y: ev.y,
+            caption: true,
+          },
+          t,
+        );
       return;
     }
     if (f === h.player) {
       if (ev.mode === "anchored" && this.v.ready("goliath-anchored", t))
-        this.v.say({ key: "goliath-anchored", text: "Goliath anchored", priority: 3, tone: "good", x: ev.x, y: ev.y, caption: !h.onScreen(ev.x, ev.y) }, t);
+        this.v.say(
+          {
+            key: "goliath-anchored",
+            text: "Goliath anchored",
+            priority: 3,
+            tone: "good",
+            x: ev.x,
+            y: ev.y,
+            caption: !h.onScreen(ev.x, ev.y),
+          },
+          t,
+        );
       return;
     }
     if (ev.mode === "anchoring" && this.v.ready("enemy-goliath-dig", t))
-      this.v.say({ key: "enemy-goliath-dig", text: "Enemy Goliath digging in", priority: 2, tone: "bad", x: ev.x, y: ev.y, caption: true }, t);
+      this.v.say(
+        {
+          key: "enemy-goliath-dig",
+          text: "Enemy Goliath digging in",
+          priority: 2,
+          tone: "bad",
+          x: ev.x,
+          y: ev.y,
+          caption: true,
+        },
+        t,
+      );
     else if (ev.mode === "packing" && this.v.ready("enemy-goliath-pack", t))
-      this.v.say({ key: "enemy-goliath-pack", text: "Enemy Goliath packing up", priority: 3, tone: "info", x: ev.x, y: ev.y, caption: true }, t);
+      this.v.say(
+        {
+          key: "enemy-goliath-pack",
+          text: "Enemy Goliath packing up",
+          priority: 3,
+          tone: "info",
+          x: ev.x,
+          y: ev.y,
+          caption: true,
+        },
+        t,
+      );
   }
 
   /**
@@ -190,10 +382,16 @@ export class GoliathCallouts {
    * the queue isn't overwritten by "laser down"; a reboot knocked back down
    * is not news (it never came back).
    */
-  weapons(list: readonly Extract<FxEvent, { type: "goliathWeapon" }>[], t: number): void {
+  weapons(
+    list: readonly Extract<FxEvent, { type: "goliathWeapon" }>[],
+    t: number,
+  ): void {
     const h = this.v.h;
     if (h.world.winner) return;
-    const news = new Map<string, { ev: (typeof list)[number]; weapons: GoliathWeapon[] }>();
+    const news = new Map<
+      string,
+      { ev: (typeof list)[number]; weapons: GoliathWeapon[] }
+    >();
     for (const ev of list) {
       if (ev.state === "rebooting" || !GOLIATH_WORD[ev.weapon]) continue;
       let st = this.weaponState.get(ev.id);
@@ -212,7 +410,11 @@ export class GoliathCallouts {
       const mine = !h.spectator && f === h.player;
       // each system's own key and cooldown, per side and direction
       const keyOf = (k: GoliathWeapon) =>
-        h.spectator ? `goliath-${k}-${f}` : mine ? `goliath-${k}-${down ? "down" : "up"}` : `enemy-goliath-${k}${down ? "" : "-up"}`;
+        h.spectator
+          ? `goliath-${k}-${f}`
+          : mine
+            ? `goliath-${k}-${down ? "down" : "up"}`
+            : `enemy-goliath-${k}${down ? "" : "-up"}`;
       if (h.spectator && !down) continue; // (casters call the losses)
       const fresh = weapons.filter((k) => this.v.ready(keyOf(k), t, cd));
       if (fresh.length === 0) continue;
@@ -220,11 +422,66 @@ export class GoliathCallouts {
       const what = listWords(fresh.map((k) => GOLIATH_WORD[k]!));
       const key = fresh.map(keyOf).join("+");
       const at = { x: ev.x, y: ev.y };
-      if (h.spectator) this.v.say({ key, text: `${SIDE[f]} Goliath: ${what} down`, priority: 2, tone: "info", ...at, caption: true }, t);
-      else if (mine && down) this.v.say({ key, text: `Goliath ${what} offline`, priority: 1, tone: "bad", ...at, caption: true }, t);
-      else if (mine) this.v.say({ key, text: `Goliath ${what} back online`, priority: 3, tone: "good", ...at, caption: !h.onScreen(ev.x, ev.y) }, t);
-      else if (down) this.v.say({ key, text: `Enemy Goliath: ${what} down!`, priority: 2, tone: "good", ...at, caption: true }, t);
-      else this.v.say({ key, text: `Enemy Goliath ${what} back online`, priority: 2, tone: "bad", ...at, caption: true }, t);
+      if (h.spectator)
+        this.v.say(
+          {
+            key,
+            text: `${SIDE[f]} Goliath: ${what} down`,
+            priority: 2,
+            tone: "info",
+            ...at,
+            caption: true,
+          },
+          t,
+        );
+      else if (mine && down)
+        this.v.say(
+          {
+            key,
+            text: `Goliath ${what} offline`,
+            priority: 1,
+            tone: "bad",
+            ...at,
+            caption: true,
+          },
+          t,
+        );
+      else if (mine)
+        this.v.say(
+          {
+            key,
+            text: `Goliath ${what} back online`,
+            priority: 3,
+            tone: "good",
+            ...at,
+            caption: !h.onScreen(ev.x, ev.y),
+          },
+          t,
+        );
+      else if (down)
+        this.v.say(
+          {
+            key,
+            text: `Enemy Goliath: ${what} down!`,
+            priority: 2,
+            tone: "good",
+            ...at,
+            caption: true,
+          },
+          t,
+        );
+      else
+        this.v.say(
+          {
+            key,
+            text: `Enemy Goliath ${what} back online`,
+            priority: 2,
+            tone: "bad",
+            ...at,
+            caption: true,
+          },
+          t,
+        );
     }
   }
 
@@ -245,19 +502,70 @@ export class GoliathCallouts {
     const at = { x: ev.x, y: ev.y };
     if (h.spectator) {
       const key = `goliath-${hooked ? "airborne" : "dropped"}-${f}`;
-      if (this.v.ready(key, t, 20)) this.v.say({ key, text: `${SIDE[f]} Goliath ${hooked ? "airborne" : "dropped!"}`, priority: 2, tone: "info", ...at, caption: true }, t);
+      if (this.v.ready(key, t, 20))
+        this.v.say(
+          {
+            key,
+            text: `${SIDE[f]} Goliath ${hooked ? "airborne" : "dropped!"}`,
+            priority: 2,
+            tone: "info",
+            ...at,
+            caption: true,
+          },
+          t,
+        );
       return;
     }
     if (f === h.player) {
       if (hooked && this.v.ready("goliath-airborne", t))
-        this.v.say({ key: "goliath-airborne", text: "Goliath airborne", priority: 3, tone: "good", ...at, caption: !h.onScreen(ev.x, ev.y) }, t);
+        this.v.say(
+          {
+            key: "goliath-airborne",
+            text: "Goliath airborne",
+            priority: 3,
+            tone: "good",
+            ...at,
+            caption: !h.onScreen(ev.x, ev.y),
+          },
+          t,
+        );
       else if (!hooked && this.v.ready("goliath-dropped", t))
-        this.v.say({ key: "goliath-dropped", text: "Goliath dropped!", priority: 1, tone: "bad", ...at, caption: true }, t);
+        this.v.say(
+          {
+            key: "goliath-dropped",
+            text: "Goliath dropped!",
+            priority: 1,
+            tone: "bad",
+            ...at,
+            caption: true,
+          },
+          t,
+        );
       return;
     }
     if (hooked && this.v.ready("enemy-goliath-airborne", t))
-      this.v.say({ key: "enemy-goliath-airborne", text: "Enemy Goliath airborne", priority: 2, tone: "bad", ...at, caption: true }, t);
+      this.v.say(
+        {
+          key: "enemy-goliath-airborne",
+          text: "Enemy Goliath airborne",
+          priority: 2,
+          tone: "bad",
+          ...at,
+          caption: true,
+        },
+        t,
+      );
     else if (!hooked && this.v.ready("enemy-goliath-dropped", t))
-      this.v.say({ key: "enemy-goliath-dropped", text: "Enemy Goliath dropped!", priority: 2, tone: "good", ...at, caption: true }, t);
+      this.v.say(
+        {
+          key: "enemy-goliath-dropped",
+          text: "Enemy Goliath dropped!",
+          priority: 2,
+          tone: "good",
+          ...at,
+          caption: true,
+        },
+        t,
+      );
   }
 }

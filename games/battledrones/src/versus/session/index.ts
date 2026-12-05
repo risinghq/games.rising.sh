@@ -7,6 +7,6 @@ export {
   FAST_AFTER_MS,
   ROBUST_AFTER_MS,
   RX_SILENT_MS,
-  SWITCH_HOLD_MS
+  SWITCH_HOLD_MS,
 } from "./mode-rule";
 export type { ModeReason } from "./mode-rule";

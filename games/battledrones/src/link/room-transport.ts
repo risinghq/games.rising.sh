@@ -26,10 +26,18 @@
 import { ModemCore, type ModemConfig, type SlotEvent } from "./modem/core";
 import { PACKET_SYMBOLS, timing, type Timing } from "./modem/params";
 import { Room, type RoomEndpoint, type RoomOptions } from "./sim/room";
-import type { BandPlan, LinkPacket, LinkStats, LinkTransport, ModemMode, OutFrame } from "./transport";
+import type {
+  BandPlan,
+  LinkPacket,
+  LinkStats,
+  LinkTransport,
+  ModemMode,
+  OutFrame,
+} from "./transport";
 
 /** Frames from a packet's first DFT window (RxPacket.sample) to its last sample: the back-off, P − 1 whole symbols and a useful part. */
-const tailFrames = (t: Timing, plan: BandPlan, mode: ModemMode): number => t.backoff + (PACKET_SYMBOLS[plan][mode] - 1) * t.ts + t.N;
+const tailFrames = (t: Timing, plan: BandPlan, mode: ModemMode): number =>
+  t.backoff + (PACKET_SYMBOLS[plan][mode] - 1) * t.ts + t.N;
 
 export interface RoomLinkOptions extends RoomOptions {
   /** The host's band plan (default high). */
@@ -73,7 +81,13 @@ class RoomEnd implements LinkTransport, RoomEndpoint {
     }
     for (const p of this.modem.take()) {
       const at = (p.sample + tailFrames(this.t, p.plan, p.mode)) * ms;
-      this.inbox.push({ bits: p.bits, nbits: p.nbits, snrDb: p.snrDb, at, session: p.session });
+      this.inbox.push({
+        bits: p.bits,
+        nbits: p.nbits,
+        snrDb: p.snrDb,
+        at,
+        session: p.session,
+      });
       this.lastAt = at;
     }
     this.modem.takeGaps();
@@ -120,10 +134,11 @@ class RoomEnd implements LinkTransport, RoomEndpoint {
       rxBad: s.rxBad,
       txMode: s.txMode,
       rxMode: s.rxMode,
-      sinceRx: this.lastAt === null ? Infinity : Math.max(0, this.now() - this.lastAt),
+      sinceRx:
+        this.lastAt === null ? Infinity : Math.max(0, this.now() - this.lastAt),
       ownSnrDb: s.ownSnrDb,
       loopbackMs: s.loopbackMs,
-      plan: s.plan
+      plan: s.plan,
     };
   }
 
@@ -146,8 +161,20 @@ export class RoomLink {
   constructor(o: RoomLinkOptions = {}) {
     const plan = o.plan ?? "high";
     const rate = (s: RoomOptions["a"]) => s?.sampleRate ?? 48000;
-    const host = new RoomEnd(this, 0, { sampleRate: rate(o.a), plan, tx: "host", rx: "guest", gain: o.gain });
-    const guest = new RoomEnd(this, 1, { sampleRate: rate(o.b), plan, tx: "guest", rx: o.guestRx ?? "host", gain: o.gain });
+    const host = new RoomEnd(this, 0, {
+      sampleRate: rate(o.a),
+      plan,
+      tx: "host",
+      rx: "guest",
+      gain: o.gain,
+    });
+    const guest = new RoomEnd(this, 1, {
+      sampleRate: rate(o.b),
+      plan,
+      tx: "guest",
+      rx: o.guestRx ?? "host",
+      gain: o.gain,
+    });
     if (o.mode) for (const e of [host, guest]) e.modem.setTxMode(o.mode);
     this.a = host;
     this.b = guest;

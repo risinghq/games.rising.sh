@@ -1,6 +1,5 @@
 // ---- humanoid proportions ----------------------------------------------------------------------
-import { ActorLookFull } from '../types.js';
-
+import { ActorLookFull } from "../types.js";
 
 export const DEFAULT_HUMANOID_LOOK = {
   skin: 0xe0b08a,

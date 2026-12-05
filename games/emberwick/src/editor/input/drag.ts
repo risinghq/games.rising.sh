@@ -1,12 +1,20 @@
 // ---- editor input: dragging objects, points and areas ---------------------------------------------------------------------------
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { EditorHandle, EditorPoint } from '../../areas/types.js';
-import { aheader } from '../../areas/text/write.js';
-import { EDIT, EditorDrag, editorRuntime } from '../types_state.js';
-import { edGround } from '../camera_pick.js';
-import { edRibbon } from '../overlay/ribbon.js';
-import { edRebuildOv } from '../overlay/rebuild.js';
-import { edCommit, edLines, edObjCopy, edReplaceObj, edSelect, edSetArea, edSnap } from '../objects.js';
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { EditorHandle, EditorPoint } from "../../areas/types.js";
+import { aheader } from "../../areas/text/write.js";
+import { EDIT, EditorDrag, editorRuntime } from "../types_state.js";
+import { edGround } from "../camera_pick.js";
+import { edRibbon } from "../overlay/ribbon.js";
+import { edRebuildOv } from "../overlay/rebuild.js";
+import {
+  edCommit,
+  edLines,
+  edObjCopy,
+  edReplaceObj,
+  edSelect,
+  edSetArea,
+  edSnap,
+} from "../objects.js";
 
 const DRAG_PREVIEW_ORDER = 26,
   DRAG_PREVIEW_LIFT = 0.15,
@@ -70,7 +78,8 @@ function moveObjectPreview(d: EditorDrag, ground: { x: number; z: number }) {
     sz = edSnapRel(h, d.dz!, "z");
   const ax = h.anchor ? h.anchor.x : ground.x,
     az = h.anchor ? h.anchor.z : ground.z;
-  if (h.group) h.group.position.set(sx, terrainH(ax + sx, az + sz) - terrainH(ax, az), sz);
+  if (h.group)
+    h.group.position.set(sx, terrainH(ax + sx, az + sz) - terrainH(ax, az), sz);
   d.sx = sx;
   d.sz = sz;
   if (EDIT.selMesh) EDIT.selMesh.position.set(sx, 0, sz);
@@ -109,7 +118,8 @@ function bendPointPreview(d: EditorDrag) {
   clearDragPreview(d);
   const runtime = editorRuntime();
   if (!runtime) return;
-  const width = o.kind === "path" ? (o.p.width ?? 2.4) : DRAG_PREVIEW_POINT_WIDTH;
+  const width =
+    o.kind === "path" ? (o.p.width ?? 2.4) : DRAG_PREVIEW_POINT_WIDTH;
   d.preview = edRibbon(pts, false, width, runtime.mats.draw, {
     order: DRAG_PREVIEW_ORDER,
     lift: DRAG_PREVIEW_LIFT,
@@ -144,7 +154,10 @@ function commitObjectMove(d: EditorDrag) {
     edRebuildOv();
     return;
   }
-  const shift = ([x, z]: EditorPoint): EditorPoint => [edSnap(x + sx), edSnap(z + sz)];
+  const shift = ([x, z]: EditorPoint): EditorPoint => [
+    edSnap(x + sx),
+    edSnap(z + sz),
+  ];
   const c = edObjCopy(i);
   if (c.p.at) c.p.at = [edSnap(c.p.at![0] + sx), edSnap(c.p.at![1] + sz)];
   if (c.p.points) c.p.points = c.p.points!.map(shift);

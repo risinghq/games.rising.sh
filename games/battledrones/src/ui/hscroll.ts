@@ -21,7 +21,12 @@ export function scrollCue(row: HTMLElement): ScrollCue {
     b.className = `hs-btn hs-${side}`;
     b.setAttribute("aria-label", label);
     b.textContent = side === "l" ? "‹" : "›";
-    b.addEventListener("click", () => row.scrollBy({ left: (side === "l" ? -0.8 : 0.8) * row.clientWidth, behavior: "smooth" }));
+    b.addEventListener("click", () =>
+      row.scrollBy({
+        left: (side === "l" ? -0.8 : 0.8) * row.clientWidth,
+        behavior: "smooth",
+      }),
+    );
     wrap.appendChild(b);
     return b;
   };
@@ -35,9 +40,14 @@ export function scrollCue(row: HTMLElement): ScrollCue {
     wrap.classList.toggle("more-r", !row.hidden && row.scrollLeft < max - 4);
   };
   row.addEventListener("scroll", update, { passive: true });
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(row);
+  if (typeof ResizeObserver !== "undefined")
+    new ResizeObserver(update).observe(row);
   else window.addEventListener("resize", update);
-  new MutationObserver(update).observe(row, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(update).observe(row, {
+    childList: true,
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
   requestAnimationFrame(update);
 
   return {
@@ -45,9 +55,13 @@ export function scrollCue(row: HTMLElement): ScrollCue {
       if (!card || row.hidden || row.clientWidth === 0) return;
       const r = row.getBoundingClientRect();
       const c = card.getBoundingClientRect();
-      const left = row.scrollLeft + (c.left + c.width / 2) - (r.left + r.width / 2);
-      row.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
+      const left =
+        row.scrollLeft + (c.left + c.width / 2) - (r.left + r.width / 2);
+      row.scrollTo({
+        left: Math.max(0, left),
+        behavior: smooth ? "smooth" : "auto",
+      });
       update();
-    }
+    },
   };
 }

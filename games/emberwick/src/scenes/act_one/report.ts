@@ -1,24 +1,29 @@
 // ---- act one: the report to Thom, the gathering in the square, and Hilda's forge ---------------
-import { PI, lerp } from '../../core/shared.js';
-import { CHARS } from '../../chars/models/parts.js';
-import { PARTY, player } from '../../chars/population/placement.js';
-import { PS, _pc, burst } from '../../systems/particles.js';
-import { TIME } from '../../systems/lighting/time_keys.js';
-import { CAM } from '../../systems/camera.js';
-import { G, giveSpark, q, qSet } from '../../state.js';
-import { wait } from '../../dialog/waits.js';
-import { choose, say } from '../../dialog/dialogue.js';
-import { cutscene } from '../../dialog/cutscene.js';
-import { camFocus } from '../../dialog/camera.js';
-import { fadeIn, fadeOut } from '../../dialog/fades.js';
-import { MAGIC } from '../../magic/magic-types-config.js';
-import { fireById } from '../../magic/fires.js';
-import { _lp } from '../../magic/lantern.js';
-import { AUDIO } from '../../audio/audio.js';
-import { BR, EL, N, StoryFire, StoryID } from '../../story/types-and-helpers.js';
-import { face, goHome, putAt } from '../../world/shared-types-helpers.js';
-import { partyNear } from '../shared.js';
-
+import { PI, lerp } from "../../core/shared.js";
+import { CHARS } from "../../chars/models/parts.js";
+import { PARTY, player } from "../../chars/population/placement.js";
+import { PS, _pc, burst } from "../../systems/particles.js";
+import { TIME } from "../../systems/lighting/time_keys.js";
+import { CAM } from "../../systems/camera.js";
+import { G, giveSpark, q, qSet } from "../../state.js";
+import { wait } from "../../dialog/waits.js";
+import { choose, say } from "../../dialog/dialogue.js";
+import { cutscene } from "../../dialog/cutscene.js";
+import { camFocus } from "../../dialog/camera.js";
+import { fadeIn, fadeOut } from "../../dialog/fades.js";
+import { MAGIC } from "../../magic/magic-types-config.js";
+import { fireById } from "../../magic/fires.js";
+import { _lp } from "../../magic/lantern.js";
+import { AUDIO } from "../../audio/audio.js";
+import {
+  BR,
+  EL,
+  N,
+  StoryFire,
+  StoryID,
+} from "../../story/types-and-helpers.js";
+import { face, goHome, putAt } from "../../world/shared-types-helpers.js";
+import { partyNear } from "../shared.js";
 
 const REPORT_FADE_SECONDS = 0.7;
 const SQUARE_GATHERING_MIN_HOUR = 18.7;
@@ -31,24 +36,45 @@ export async function sceneReport(): Promise<void> {
   const rook = N("rook")!;
   await cutscene("report", async () => {
     face(thom, player);
-    await say(thom, `You've been down in the tower. Pell's face says you found something.`);
-    await choose(["Orrin took the Hearthstone himself.", "The candles showed us: Orrin took it."]);
+    await say(
+      thom,
+      `You've been down in the tower. Pell's face says you found something.`,
+    );
+    await choose([
+      "Orrin took the Hearthstone himself.",
+      "The candles showed us: Orrin took it.",
+    ]);
     await say(thom, `Orrin? No. No, he wouldn't…`);
-    await say(thom, `…He would. The old fool. He's been at me about it all year.`);
+    await say(
+      thom,
+      `…He would. The old fool. He's been at me about it all year.`,
+    );
     await say(EL(), `About what?`);
     await say(
       thom,
       `About whether I'm too old to carry it. Whether it's too cold a job for an old man.`,
     );
     await say(BR(), `Your hands are shaking.`);
-    await say(thom, `It's autumn, Master Dwarf. Everybody's hands are shaking.`);
+    await say(
+      thom,
+      `It's autumn, Master Dwarf. Everybody's hands are shaking.`,
+    );
     await fadeOut(REPORT_FADE_SECONDS);
     TIME.h = Math.max(TIME.h, SQUARE_GATHERING_MIN_HOUR);
     gatherSquare();
-    partyNear(SQUARE_PARTY_SPOT.x, SQUARE_PARTY_SPOT.z, SQUARE_PARTY_SPOT.facing);
+    partyNear(
+      SQUARE_PARTY_SPOT.x,
+      SQUARE_PARTY_SPOT.z,
+      SQUARE_PARTY_SPOT.facing,
+    );
     await wait(0.2);
     await fadeIn(0.9);
-    camFocus(SQUARE_CAMERA.x, SQUARE_CAMERA.y, SQUARE_CAMERA.z, SQUARE_CAMERA.distance);
+    camFocus(
+      SQUARE_CAMERA.x,
+      SQUARE_CAMERA.y,
+      SQUARE_CAMERA.z,
+      SQUARE_CAMERA.distance,
+    );
     await say(thom, `Friends. Friends! Listen to me.`);
     await say(
       thom,
@@ -63,7 +89,10 @@ export async function sceneReport(): Promise<void> {
       `At midnight we gather on the Long Field, as we always have. If the stone comes home, we will have our Kindling. If it doesn't…`,
     );
     await wait(0.9);
-    await say(thom, `…then we will be cold together. And that is better than being cold alone.`);
+    await say(
+      thom,
+      `…then we will be cold together. And that is better than being cold alone.`,
+    );
     await say(N("greta")!, `And the gloam, Elder? It's nearly dark.`);
     await say(
       rook,
@@ -88,7 +117,8 @@ export async function sceneReport(): Promise<void> {
 function sendVillagersHome(): void {
   for (const c of CHARS) {
     const isInParty = PARTY.some((member) => member === c);
-    if (isInParty || !c.spawn || c.echo || c.id === "troll" || c.id === "orrin") continue;
+    if (isInParty || !c.spawn || c.echo || c.id === "troll" || c.id === "orrin")
+      continue;
     goHome(c);
   }
 }
@@ -115,7 +145,9 @@ const SQUARE_CROWD: [StoryID, number, number][] = [
 
 function gatherSquare(): void {
   const thom = N("thom")!;
-  putAt(thom, THOM_SQUARE_SPOT.x, THOM_SQUARE_SPOT.z, THOM_SQUARE_SPOT.facing, { act: null });
+  putAt(thom, THOM_SQUARE_SPOT.x, THOM_SQUARE_SPOT.z, THOM_SQUARE_SPOT.facing, {
+    act: null,
+  });
   for (const [id, x, z] of SQUARE_CROWD) {
     const villager = N(id);
     if (!villager) continue;

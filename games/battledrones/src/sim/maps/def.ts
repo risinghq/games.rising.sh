@@ -77,5 +77,7 @@ export interface RandomMapInfo {
 
 /** Why a mutator can't be played on this map (null: it can). */
 export function mapBansMutator(def: MapDef, id: MutatorId): string | null {
-  return def.bannedMutators?.includes(id) ? `Not on ${def.name}: ${def.banReason ?? "island Uplinks need Condors and infantry"}` : null;
+  return def.bannedMutators?.includes(id)
+    ? `Not on ${def.name}: ${def.banReason ?? "island Uplinks need Condors and infantry"}`
+    : null;
 }

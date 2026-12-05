@@ -1,7 +1,7 @@
 // Receipts (plan §3.12): the consequence of a choice, said later through the queue.
-import { T } from '../tuning.js';
-import type { State, Ctx, ReceiptIn } from '../types.js';
-import { moment } from './moments.js';
+import { T } from "../tuning.js";
+import type { State, Ctx, ReceiptIn } from "../types.js";
+import { moment } from "./moments.js";
 
 // ------------------------------------------------------------ [foundation] receipts (plan §3.12)
 // The consequence of a choice, said later at a visible event ("Stump girl's creaking. Told you."). The choice handler files it
@@ -16,9 +16,22 @@ export function receipt(s: State, r: ReceiptIn) {
   return true;
 }
 export function receiptsDue(s: State, ctx: Ctx) {
-  const R = s.story.receipts, d = s.clock.day, r = R[0];
-  if (!r || r.due > d || s.story.moments.some((m) => m.kind === 'receipt')) return;
-  if (s.story.receiptDay != null && d - s.story.receiptDay < T.story.receiptGapDays) return;
+  const R = s.story.receipts,
+    d = s.clock.day,
+    r = R[0];
+  if (!r || r.due > d || s.story.moments.some((m) => m.kind === "receipt"))
+    return;
+  if (
+    s.story.receiptDay != null &&
+    d - s.story.receiptDay < T.story.receiptGapDays
+  )
+    return;
   R.shift();
-  moment(s, ctx, { id: `receipt:${r.id}`, kind: 'receipt', handler: r.kind, data: { ...r.data, receipt: r.id }, say: r.say });
+  moment(s, ctx, {
+    id: `receipt:${r.id}`,
+    kind: "receipt",
+    handler: r.kind,
+    data: { ...r.data, receipt: r.id },
+    say: r.say,
+  });
 }

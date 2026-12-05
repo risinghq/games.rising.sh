@@ -1,7 +1,12 @@
 // ---- what the phases of a rectangular building share: its plan, wall sides and style ----
-import { PI } from '../../core/shared.js';
-import { GeomVec2 } from '../../props/context.js';
-import { Building, GeomRectSpec, GeomWallSide, GeomWallStyle } from '../building_state.js';
+import { PI } from "../../core/shared.js";
+import { GeomVec2 } from "../../props/context.js";
+import {
+  Building,
+  GeomRectSpec,
+  GeomWallSide,
+  GeomWallStyle,
+} from "../building_state.js";
 
 export const WALL_SIDES: GeomWallSide[] = ["S", "N", "E", "W"];
 export const FOUNDATION_STONE = 0x8b857a;
@@ -30,12 +35,36 @@ interface RectSide {
   conv: (v: number) => number;
 }
 
-export function rectSides(width: number, depth: number, t: number): Record<GeomWallSide, RectSide> {
+export function rectSides(
+  width: number,
+  depth: number,
+  t: number,
+): Record<GeomWallSide, RectSide> {
   return {
-    S: { pos: [0, depth / 2 - t / 2], ry: 0, len: width, conv: (x: number) => x },
-    N: { pos: [0, -depth / 2 + t / 2], ry: PI, len: width, conv: (x: number) => -x },
-    E: { pos: [width / 2 - t / 2, 0], ry: PI / 2, len: depth - 2 * t, conv: (z: number) => -z },
-    W: { pos: [-width / 2 + t / 2, 0], ry: -PI / 2, len: depth - 2 * t, conv: (z: number) => z },
+    S: {
+      pos: [0, depth / 2 - t / 2],
+      ry: 0,
+      len: width,
+      conv: (x: number) => x,
+    },
+    N: {
+      pos: [0, -depth / 2 + t / 2],
+      ry: PI,
+      len: width,
+      conv: (x: number) => -x,
+    },
+    E: {
+      pos: [width / 2 - t / 2, 0],
+      ry: PI / 2,
+      len: depth - 2 * t,
+      conv: (z: number) => -z,
+    },
+    W: {
+      pos: [-width / 2 + t / 2, 0],
+      ry: -PI / 2,
+      len: depth - 2 * t,
+      conv: (z: number) => z,
+    },
   };
 }
 

@@ -15,11 +15,17 @@ export function recruits(condor: Unit, ctx: CondorContext, n: number): Unit[] {
   return ctx.army
     .filter(
       (u) =>
-        isInfantry(u.kind) && u.kind !== "sniper" && (u.order.type === "idle" || u.order.type === "attackMove") &&
+        isInfantry(u.kind) &&
+        u.kind !== "sniper" &&
+        (u.order.type === "idle" || u.order.type === "attackMove") &&
         !ctx.used.has(u.id) &&
         u.hp >= UNITS[u.kind].hp * CONDOR_AI.minHp &&
-        dist(u.x, u.y, condor.x, condor.y) <= CONDOR_AI.reach && dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= CONDOR_AI.reach
+        dist(u.x, u.y, condor.x, condor.y) <= CONDOR_AI.reach &&
+        dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= CONDOR_AI.reach,
     )
-    .sort((a, b) => dist(a.x, a.y, condor.x, condor.y) - dist(b.x, b.y, condor.x, condor.y))
+    .sort(
+      (a, b) =>
+        dist(a.x, a.y, condor.x, condor.y) - dist(b.x, b.y, condor.x, condor.y),
+    )
     .slice(0, n);
 }

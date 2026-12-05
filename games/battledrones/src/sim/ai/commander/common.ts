@@ -1,5 +1,12 @@
 import { TICK_RATE, UNITS } from "../../balance";
-import type { Building, Domain, TargetDomain, Unit, UnitKind, World } from "../../types";
+import type {
+  Building,
+  Domain,
+  TargetDomain,
+  Unit,
+  UnitKind,
+  World,
+} from "../../types";
 import { dist } from "../../world";
 import type { AiState } from "./strategy";
 
@@ -21,36 +28,59 @@ export const GUARD_RADIUS = 5;
 export const STAGE_RADIUS = 6;
 /** The army (the Condor is transport, not a combat unit: ai/condor.ts flies it). */
 export const COMBAT_KINDS: UnitKind[] = [
-  "stinger", "flak-crawler", "mortar", "mastodon", "lancer", "wasp", "raptor", "hornet", "mender",
-  "trooper", "rocket-squad", "sniper"
+  "stinger",
+  "flak-crawler",
+  "mortar",
+  "mastodon",
+  "lancer",
+  "wasp",
+  "raptor",
+  "hornet",
+  "mender",
+  "trooper",
+  "rocket-squad",
+  "sniper",
 ];
 
 export const INFANTRY_KINDS: UnitKind[] = ["trooper", "rocket-squad", "sniper"];
 
-export const mirror = (w: World, x: number, y: number) => ({ x: w.width - x, y: w.height - y });
+export const mirror = (w: World, x: number, y: number) => ({
+  x: w.width - x,
+  y: w.height - y,
+});
 
 /** Ids of units an earlier step of this pass has already ordered. */
 export type Claimed = Set<number>;
 
 /** Units with no order, not yet claimed by an earlier step of this pass. */
-export const idleArmy = (army: Unit[], used: Claimed): Unit[] => army.filter((u) => u.order.type === "idle" && !used.has(u.id));
+export const idleArmy = (army: Unit[], used: Claimed): Unit[] =>
+  army.filter((u) => u.order.type === "idle" && !used.has(u.id));
 
 export const canHitDomain = (targets: TargetDomain, domain: Domain): boolean =>
   targets === "both" || targets === domain;
 
-export const value = (units: Unit[]) => units.reduce((v, u) => v + UNITS[u.kind].cost, 0);
+export const value = (units: Unit[]) =>
+  units.reduce((v, u) => v + UNITS[u.kind].cost, 0);
 
 export function rand(s: AiState): number {
   s.rng = (s.rng * 1103515245 + 12345) & 0x7fffffff;
   return s.rng / 0x7fffffff;
 }
 
-export const fabCount = (bs: Building[]) => bs.filter((b) => b.kind === "fab-plant").length;
-
+export const fabCount = (bs: Building[]) =>
+  bs.filter((b) => b.kind === "fab-plant").length;
 
 /** A point `d` tiles from `from` toward the enemy HQ (or the map mirror). */
-export function towardEnemy(w: World, from: { x: number; y: number }, d: number, to?: { x: number; y: number }) {
+export function towardEnemy(
+  w: World,
+  from: { x: number; y: number },
+  d: number,
+  to?: { x: number; y: number },
+) {
   const target = to ?? mirror(w, from.x, from.y);
   const len = Math.max(1, dist(from.x, from.y, target.x, target.y));
-  return { x: from.x + ((target.x - from.x) / len) * d, y: from.y + ((target.y - from.y) / len) * d };
+  return {
+    x: from.x + ((target.x - from.x) / len) * d,
+    y: from.y + ((target.y - from.y) / len) * d,
+  };
 }

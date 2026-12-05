@@ -6,8 +6,13 @@ export interface LiftInFlight {
   condors: readonly number[];
 }
 
-const isLiftOrder = (c: Command): c is Extract<Command, { type: "move" | "attackMove" | "unload" | "stop" }> =>
-  c.type === "move" || c.type === "attackMove" || c.type === "unload" || c.type === "stop";
+const isLiftOrder = (
+  c: Command,
+): c is Extract<Command, { type: "move" | "attackMove" | "unload" | "stop" }> =>
+  c.type === "move" ||
+  c.type === "attackMove" ||
+  c.type === "unload" ||
+  c.type === "stop";
 
 /**
  * Lift groups first. The codec splits a long unit list into pieces the
@@ -28,11 +33,16 @@ const isLiftOrder = (c: Command): c is Extract<Command, { type: "move" | "attack
  * hooks on or is on its way (Controller.ahead), so this is for orders made
  * otherwise (an AI driving the Controller, as the tests do).
  */
-export function liftGroupsFirst(w: World, cmds: readonly Command[], inFlight: readonly LiftInFlight[] = []): Command[] {
+export function liftGroupsFirst(
+  w: World,
+  cmds: readonly Command[],
+  inFlight: readonly LiftInFlight[] = [],
+): Command[] {
   const out: Command[] = [];
   const sent = inFlight.slice();
   for (const c of cmds) {
-    if (c.type === "lift") sent.push({ goliathId: c.goliathId, condors: c.unitIds });
+    if (c.type === "lift")
+      sent.push({ goliathId: c.goliathId, condors: c.unitIds });
     if (!isLiftOrder(c)) {
       out.push(c);
       continue;
@@ -45,9 +55,12 @@ export function liftGroupsFirst(w: World, cmds: readonly Command[], inFlight: re
       // its Condors: the lift's while it hooks on, and those any lift on its way names
       const lift = g.goliath.lift;
       const condors = new Set(lift?.phase === "hooking" ? lift.carriers : []);
-      for (const l of sent) if (l.goliathId === id) for (const cid of l.condors) condors.add(cid);
+      for (const l of sent)
+        if (l.goliathId === id) for (const cid of l.condors) condors.add(cid);
       const ids = [id];
-      for (const cid of c.unitIds) if (condors.has(cid) && !grouped.has(cid) && !ids.includes(cid)) ids.push(cid);
+      for (const cid of c.unitIds)
+        if (condors.has(cid) && !grouped.has(cid) && !ids.includes(cid))
+          ids.push(cid);
       if (ids.length === 1) continue; // (its Condors not named: it waits, as a single order would leave it)
       for (const i of ids) grouped.add(i);
       groups.push(ids);

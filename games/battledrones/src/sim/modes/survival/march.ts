@@ -10,7 +10,8 @@ export function tickMarches(w: World, s: SurvivalState): void {
   for (const id of s.members.keys()) if (!w.units.has(id)) s.members.delete(id);
   for (const m of s.marches) {
     const units: Unit[] = [];
-    for (const [id, wave] of s.members) if (wave === m.wave) units.push(w.units.get(id)!);
+    for (const [id, wave] of s.members)
+      if (wave === m.wave) units.push(w.units.get(id)!);
     const queued = s.pending.some((p) => p.wave === m.wave);
     if (units.length === 0) {
       if (!queued) m.started = -1; // nothing left to lead
@@ -27,12 +28,22 @@ export function tickMarches(w: World, s: SurvivalState): void {
       m.y = obj.y;
     }
     const engaged = units.some(
-      (u) => u.autoTargetId !== null || u.order.type === "attack" || w.tick - u.damagedTick < 3 * TICK_RATE
+      (u) =>
+        u.autoTargetId !== null ||
+        u.order.type === "attack" ||
+        w.tick - u.damagedTick < 3 * TICK_RATE,
     );
-    const arrived = units.some((u) => dist(u.x, u.y, m.x, m.y) < SURVIVAL.releaseDist);
-    if (engaged || arrived || w.tick - m.started > SURVIVAL.marchTimeout * TICK_RATE) {
+    const arrived = units.some(
+      (u) => dist(u.x, u.y, m.x, m.y) < SURVIVAL.releaseDist,
+    );
+    if (
+      engaged ||
+      arrived ||
+      w.tick - m.started > SURVIVAL.marchTimeout * TICK_RATE
+    ) {
       // release: every unit picks its own target from here
-      for (const u of units) orderWaveUnit(u, objective(w, s, m.theme, u.x, u.y));
+      for (const u of units)
+        orderWaveUnit(u, objective(w, s, m.theme, u.x, u.y));
       m.started = -1;
       continue;
     }
@@ -56,6 +67,7 @@ export function tickMarches(w: World, s: SurvivalState): void {
 /** Is this unit still marching with its wave (not free to pick targets)? */
 export function marching(s: SurvivalState, u: Unit): March | null {
   const wave = s.members.get(u.id);
-  return wave === undefined ? null : s.marches.find((m) => m.wave === wave) ?? null;
+  return wave === undefined
+    ? null
+    : (s.marches.find((m) => m.wave === wave) ?? null);
 }
-

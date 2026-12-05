@@ -1,9 +1,8 @@
 // ---- the save code: a copyable text form of the save, and the pause menu --------------------------
-import { CAM } from '../../systems/camera.js';
-import { $ } from '../shared.js';
-import { UI } from '../compose.js';
-import { G, SAVE_KEY, saveGame } from '../../state.js';
-
+import { CAM } from "../../systems/camera.js";
+import { $ } from "../shared.js";
+import { UI } from "../compose.js";
+import { G, SAVE_KEY, saveGame } from "../../state.js";
 
 const SAVE_CODE_PREFIX = "EMBERWICK-SAVE-1:";
 const SAVE_FORMAT_VERSION = 2;
@@ -12,7 +11,8 @@ const SAVE_FORMAT_VERSION = 2;
 export function mapSaveCodeOf(json: string): string {
   const bytes = new TextEncoder().encode(json);
   let binary = "";
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes.length; i++)
+    binary += String.fromCharCode(bytes[i]);
   return SAVE_CODE_PREFIX + btoa(binary);
 }
 
@@ -25,7 +25,9 @@ function mapDecodeSaveCode(text: string) {
   if (!match) return null;
   try {
     const binary = atob(match[1].replace(/\s+/g, ""));
-    const json = new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+    const json = new TextDecoder().decode(
+      Uint8Array.from(binary, (c) => c.charCodeAt(0)),
+    );
     return mapAsSaveData(JSON.parse(json));
   } catch (e) {
     return null;

@@ -16,7 +16,15 @@ import { LinkGuard, type GuardPlan, type LinkGuardOptions } from "./guard";
 import { GLUE, setCompressor } from "./compressor";
 import type { SfxName } from "./names";
 import { RECIPES } from "./recipes";
-import { AUDIO_SETTINGS_KEY, BUS_GAIN, LEGACY_MUTE_KEY, MASTER_GAIN, parseAudioSettings, type AudioChannel, type AudioSettings } from "./settings";
+import {
+  AUDIO_SETTINGS_KEY,
+  BUS_GAIN,
+  LEGACY_MUTE_KEY,
+  MASTER_GAIN,
+  parseAudioSettings,
+  type AudioChannel,
+  type AudioSettings,
+} from "./settings";
 import { BATTLE, DUCKS, GAP, PRIORITY } from "./voicing";
 
 /** What the music and voice layers need from the engine once audio is unlocked. */
@@ -75,7 +83,9 @@ export class Sfx {
       const wake = () => {
         if (document.hidden) return;
         // creating the context outside an activating gesture leaves it suspended (and warns)
-        const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+        const ua = (
+          navigator as Navigator & { userActivation?: { isActive: boolean } }
+        ).userActivation;
         if (ua && !ua.isActive) return;
         if (!this.ctx) {
           if (this.wantUnlock) this.unlock();
@@ -95,7 +105,12 @@ export class Sfx {
   /** The live engine, once unlock() has created it. */
   get engine(): AudioEngine | null {
     if (!this.ctx || !this.buses || !this.duckNode || !this.noise) return null;
-    return { ctx: this.ctx, musicIn: this.duckNode, voiceIn: this.buses.voice, noise: this.noise };
+    return {
+      ctx: this.ctx,
+      musicIn: this.duckNode,
+      voiceIn: this.buses.voice,
+      noise: this.noise,
+    };
   }
 
   /** Is this bus audible right now (not muted and switched on)? */
@@ -114,7 +129,10 @@ export class Sfx {
       void this.ctx.resume();
       return;
     }
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AC =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
     this.master = this.ctx.createGain();
@@ -190,7 +208,8 @@ export class Sfx {
   }
 
   private applyGuard(): void {
-    if (this.ctx && this.master && this.comp) this.guard.apply(this.ctx, this.master, this.comp);
+    if (this.ctx && this.master && this.comp)
+      this.guard.apply(this.ctx, this.master, this.comp);
   }
 
   /** Run `fn` with the engine as soon as audio is unlocked (now, if it already is). */
@@ -209,14 +228,24 @@ export class Sfx {
 
   setMuted(m: boolean): void {
     this.settings.muted = m;
-    if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : MASTER_GAIN, this.ctx.currentTime, 0.05);
+    if (this.master && this.ctx)
+      this.master.gain.setTargetAtTime(
+        m ? 0 : MASTER_GAIN,
+        this.ctx.currentTime,
+        0.05,
+      );
     this.saved();
   }
 
   /** Switch one bus (Music / SFX / Voice) on or off. */
   setChannel(ch: AudioChannel, on: boolean): void {
     this.settings[ch] = on;
-    if (this.buses && this.ctx) this.buses[ch].gain.setTargetAtTime(on ? BUS_GAIN[ch] : 0, this.ctx.currentTime, 0.08);
+    if (this.buses && this.ctx)
+      this.buses[ch].gain.setTargetAtTime(
+        on ? BUS_GAIN[ch] : 0,
+        this.ctx.currentTime,
+        0.08,
+      );
     this.saved();
   }
 
@@ -273,7 +302,8 @@ export class Sfx {
     const minGap = (GAP[name] ?? 0.05) * (BATTLE.has(name) ? this.tempo : 1);
     if (now - (this.last.get(name) ?? -1) < minGap) return;
     // feedback cues keep two reserved voices so a loud battle can't swallow them
-    if (this.voices > (PRIORITY.has(name) ? 16 : this.tempo > 1 ? 11 : 14)) return;
+    if (this.voices > (PRIORITY.has(name) ? 16 : this.tempo > 1 ? 11 : 14))
+      return;
     this.last.set(name, now);
     const duck = DUCKS[name];
     if (duck && vol >= 0.25) this.duck(duck[0] * Math.min(1, vol), duck[1]);
@@ -282,10 +312,13 @@ export class Sfx {
     out.connect(this.buses.sfx);
     this.voices++;
     const dur = RECIPES[name](ctx, out, now, this.noise!, pitch);
-    setTimeout(() => {
-      this.voices--;
-      out.disconnect();
-    }, (dur + 0.1) * 1000);
+    setTimeout(
+      () => {
+        this.voices--;
+        out.disconnect();
+      },
+      (dur + 0.1) * 1000,
+    );
   }
 }
 

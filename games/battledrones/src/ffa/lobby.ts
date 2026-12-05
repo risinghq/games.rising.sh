@@ -8,7 +8,11 @@
  * the four-player chunk.
  */
 import qrcode from "qrcode-generator";
-import { DIFFICULTY, type Difficulty, type StrategyName } from "../sim/ai/commander";
+import {
+  DIFFICULTY,
+  type Difficulty,
+  type StrategyName,
+} from "../sim/ai/commander";
 import { mapById } from "../sim/maps";
 import { OPENERS, OPENER_IDS, type OpenerId } from "../sim/openers";
 import { MUTATORS, type MutatorId } from "../sim/rules";
@@ -22,13 +26,16 @@ import "./lobby.css";
 
 declare const __FFA_HASH__: string | undefined;
 /** The build a friend's page must match (vite.config.ts): the sim and this code. */
-export const ffaBuild = (): string => (typeof __FFA_HASH__ === "string" ? __FFA_HASH__.slice(0, 12) : "dev");
+export const ffaBuild = (): string =>
+  typeof __FFA_HASH__ === "string" ? __FFA_HASH__.slice(0, 12) : "dev";
 
 const NAME_KEY = "battledrones.name";
 /** `?relay=ws://localhost:<port>`: a relay on this machine instead of the deployed one (tools/ffa-smoke.mjs). Nothing else. */
 const relayUrl = (): string | undefined => {
   const u = new URLSearchParams(location.search).get("relay");
-  return u && /^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u) ? u : undefined;
+  return u && /^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u)
+    ? u
+    : undefined;
 };
 
 export { FFA_REMATCH_KEY };
@@ -52,7 +59,11 @@ export interface HostLobbyOptions extends LobbyHooks {
   code?: string;
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"]/g,
+    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!,
+  );
 
 function loadName(): string {
   try {
@@ -95,9 +106,14 @@ async function copyText(text: string, btn: HTMLElement): Promise<void> {
 
 async function shareText(url: string, btn: HTMLElement): Promise<void> {
   try {
-    await navigator.share({ title: "Battle Drones", text: "Join my four-player Battle Drones battle!", url });
+    await navigator.share({
+      title: "Battle Drones",
+      text: "Join my four-player Battle Drones battle!",
+      url,
+    });
   } catch (e) {
-    if (!(e instanceof Error && e.name === "AbortError")) await copyText(url, btn);
+    if (!(e instanceof Error && e.name === "AbortError"))
+      await copyText(url, btn);
   }
 }
 
@@ -111,13 +127,22 @@ function openLobbySheet(host: HTMLElement): HTMLElement {
   return wrap.querySelector<HTMLElement>(".ffa-sheet")!;
 }
 
-const ruleLine = (map: string, mutators: readonly MutatorId[], difficulty: Difficulty): string => {
-  const muts = mutators.map((id) => `${MUTATORS[id].icon} ${MUTATORS[id].name}`).join(" · ");
+const ruleLine = (
+  map: string,
+  mutators: readonly MutatorId[],
+  difficulty: Difficulty,
+): string => {
+  const muts = mutators
+    .map((id) => `${MUTATORS[id].icon} ${MUTATORS[id].name}`)
+    .join(" · ");
   return `${esc(mapById(map).name)} · AI seats: ${DIFFICULTY[difficulty].label}${muts ? ` · ${esc(muts)}` : ""}`;
 };
 
 const pickChips = (pick: OpenerId | null): string =>
-  OPENER_IDS.map((id) => `<button data-pick="${id}" class="${pick === id ? "on" : ""}" aria-pressed="${pick === id}">${OPENERS[id].name}</button>`).join("");
+  OPENER_IDS.map(
+    (id) =>
+      `<button data-pick="${id}" class="${pick === id ? "on" : ""}" aria-pressed="${pick === id}">${OPENERS[id].name}</button>`,
+  ).join("");
 
 /** One seat row: its colour, who sits there, their pick and link. */
 function seatRow(v: SeatView, me: number, extra = ""): string {
@@ -126,7 +151,11 @@ function seatRow(v: SeatView, me: number, extra = ""): string {
     v.kind === "open"
       ? `<span class="ffa-open">Open · an AI plays if nobody joins</span>`
       : `<span>${esc(v.name)}${v.seat === me ? " (you)" : v.kind === "host" ? " (host)" : ""}${
-          v.kind === "friend" ? (v.online ? ` <em class="on">● here</em>` : ` <em class="off">● away</em>`) : ""
+          v.kind === "friend"
+            ? v.online
+              ? ` <em class="on">● here</em>`
+              : ` <em class="off">● away</em>`
+            : ""
         }${v.pick ? ` · ${OPENERS[v.pick].name}` : ""}</span>`;
   return `<div class="ffa-seat ${v.side}" data-seat="${v.seat}"><i class="ffa-dot" style="background:${SIDE_CSS[v.side]}"></i><div class="ffa-who">${side}${who}</div>${extra}</div>`;
 }
@@ -144,10 +173,14 @@ export function showHostLobby(o: HostLobbyOptions): void {
     difficulty: o.difficulty,
     strategy: () => {
       const pool = DIFFICULTY[o.difficulty].pool;
-      return o.strategy() ?? pool[Math.floor(Math.random() * pool.length)] ?? "balanced";
+      return (
+        o.strategy() ??
+        pool[Math.floor(Math.random() * pool.length)] ??
+        "balanced"
+      );
     },
     random: Math.random,
-    ...(relayUrl() ? { url: relayUrl()! } : {})
+    ...(relayUrl() ? { url: relayUrl()! } : {}),
   });
   const name = loadName();
   if (name) host.setName(name);
@@ -175,7 +208,10 @@ export function showHostLobby(o: HostLobbyOptions): void {
           v.kind === "open"
             ? `<div class="ffa-acts">${canShare() ? `<button class="cta" data-share="${v.seat}">📤</button>` : ""}<button class="cta alt" data-copy="${v.seat}">📋 Link</button><button class="cta alt${qrSeat === v.seat ? " on" : ""}" data-qr="${v.seat}">QR</button></div>`
             : "";
-        const qr = qrSeat === v.seat && v.kind === "open" ? `<div class="ffa-qr" aria-label="QR code of ${SIDE_NAME[v.side]}'s invite link">${qrSvg(invite(v.seat))}</div>` : "";
+        const qr =
+          qrSeat === v.seat && v.kind === "open"
+            ? `<div class="ffa-qr" aria-label="QR code of ${SIDE_NAME[v.side]}'s invite link">${qrSvg(invite(v.seat))}</div>`
+            : "";
         return seatRow(v, 0, acts) + qr;
       })
       .join("");
@@ -224,13 +260,16 @@ export function showHostLobby(o: HostLobbyOptions): void {
   const timer = setInterval(render, 1000);
   render();
 
-  sheet.querySelector<HTMLInputElement>("#ffa-name")!.addEventListener("change", (e) => {
-    const v = (e.target as HTMLInputElement).value.trim();
-    saveName(v);
-    host.setName(v);
-  });
+  sheet
+    .querySelector<HTMLInputElement>("#ffa-name")!
+    .addEventListener("change", (e) => {
+      const v = (e.target as HTMLInputElement).value.trim();
+      saveName(v);
+      host.setName(v);
+    });
   picksEl.addEventListener("click", (e) => {
-    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-pick]")?.dataset.pick as OpenerId | undefined;
+    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-pick]")
+      ?.dataset.pick as OpenerId | undefined;
     if (id) host.setPick(id);
   });
   seatsEl.addEventListener("click", (e) => {
@@ -261,9 +300,10 @@ export function showHostLobby(o: HostLobbyOptions): void {
 const GUEST_END: Record<string, string> = {
   left: "The host closed the battle.",
   desync: "The battle went out of sync.",
-  version: "Your page and the host's run different versions: reload both pages, then try again.",
+  version:
+    "Your page and the host's run different versions: reload both pages, then try again.",
   started: "That battle started without this seat.",
-  error: "The connection to the battle was lost."
+  error: "The connection to the battle was lost.",
 };
 
 /** A friend's join screen for an invite link: their name and Join, then the lobby as the host shows it. */
@@ -283,7 +323,11 @@ export function showJoin(o: LobbyHooks & { code: string; seat: number }): void {
     guest?.leave();
     guest?.close();
     finish();
-    history.replaceState(history.state, "", location.pathname + location.search);
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search,
+    );
     o.onClose();
   };
   const you = `<b style="color:${SIDE_CSS[side]}">${SIDE_NAME[side]}</b>`;
@@ -310,14 +354,22 @@ export function showJoin(o: LobbyHooks & { code: string; seat: number }): void {
     const g = guest;
     if (!g || done) return;
     if (g.phase === "ended") {
-      draw(`<p class="duel-err">${esc(GUEST_END[g.ended?.why ?? "error"]!)}</p>${g.ended?.message ? `<p class="sh-note">${esc(g.ended.message)}</p>` : ""}`);
+      draw(
+        `<p class="duel-err">${esc(GUEST_END[g.ended?.why ?? "error"]!)}</p>${g.ended?.message ? `<p class="sh-note">${esc(g.ended.message)}</p>` : ""}`,
+      );
       sheet.querySelector("#ffa-menu")!.textContent = "Close";
       return;
     }
     if (g.phase === "joining") {
-      draw(`<p class="duel-status">${
-        g.hostFinishing ? "The host is still on the last battle's report: waiting for their Rematch…" : g.socket.state === "open" ? "Waiting for the host…" : "Connecting…"
-      }</p>`);
+      draw(
+        `<p class="duel-status">${
+          g.hostFinishing
+            ? "The host is still on the last battle's report: waiting for their Rematch…"
+            : g.socket.state === "open"
+              ? "Waiting for the host…"
+              : "Connecting…"
+        }</p>`,
+      );
       return;
     }
     const lobby = g.lobby!;
@@ -330,7 +382,8 @@ export function showJoin(o: LobbyHooks & { code: string; seat: number }): void {
       <p class="duel-status">Waiting for the host to start…</p>`);
   };
   body.addEventListener("click", (e) => {
-    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-pick]")?.dataset.pick as OpenerId | undefined;
+    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-pick]")
+      ?.dataset.pick as OpenerId | undefined;
     if (id && guest) guest.setPick(id);
   });
 
@@ -338,7 +391,13 @@ export function showJoin(o: LobbyHooks & { code: string; seat: number }): void {
     const n = sheet.querySelector<HTMLInputElement>("#ffa-name")!.value.trim();
     saveName(n);
     try {
-      guest = new FfaGuest({ code: o.code, seat: o.seat, build: ffaBuild(), name: n || SIDE_NAME[side], ...(relayUrl() ? { url: relayUrl()! } : {}) });
+      guest = new FfaGuest({
+        code: o.code,
+        seat: o.seat,
+        build: ffaBuild(),
+        name: n || SIDE_NAME[side],
+        ...(relayUrl() ? { url: relayUrl()! } : {}),
+      });
     } catch (e) {
       body.innerHTML = `<p class="duel-err">${esc(e instanceof Error ? e.message : String(e))}</p>`;
       return;
@@ -362,7 +421,12 @@ export function takeRematch(): FfaRematch | null {
     const raw = sessionStorage.getItem(FFA_REMATCH_KEY);
     sessionStorage.removeItem(FFA_REMATCH_KEY);
     const p = JSON.parse(raw ?? "null") as FfaRematch | null;
-    return p && typeof p.code === "string" && typeof p.map === "string" && Array.isArray(p.mutators) ? p : null;
+    return p &&
+      typeof p.code === "string" &&
+      typeof p.map === "string" &&
+      Array.isArray(p.mutators)
+      ? p
+      : null;
   } catch {
     return null;
   }

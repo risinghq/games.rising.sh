@@ -1,11 +1,11 @@
-import { TAU, pick, rnd } from '../../core/shared.js';
-import { groundAt } from '../../core/terrain/ground.js';
-import { PS, _pc } from '../../systems/particles.js';
-import { G } from '../../state.js';
-import { RulesEnemy, RulesEnemyOptions } from './types.js';
-import { COMBAT, ENEMY } from './state_stats.js';
-import { makeGloamMesh } from './gloam_mesh.js';
-import { AUDIO } from '../../audio/audio.js';
+import { TAU, pick, rnd } from "../../core/shared.js";
+import { groundAt } from "../../core/terrain/ground.js";
+import { PS, _pc } from "../../systems/particles.js";
+import { G } from "../../state.js";
+import { RulesEnemy, RulesEnemyOptions } from "./types.js";
+import { COMBAT, ENEMY } from "./state_stats.js";
+import { makeGloamMesh } from "./gloam_mesh.js";
+import { AUDIO } from "../../audio/audio.js";
 
 const ENEMY_SPAWN_ATTACK_DELAY = [0.3, 1] as const;
 const ENEMY_SPAWN_CLOCK_RANGE = 10;
@@ -19,7 +19,12 @@ const ENEMY_SPARK_COLORS = [0xb08aff, 0x7a52d8, 0xe0d0ff];
 const ENEMY_FLAME_BONUS_SHADE = 1;
 const ENEMY_FLAME_BONUS_GLOAMLING = 0.5;
 
-export function spawnEnemy(type: string, x: number, z: number, o: RulesEnemyOptions = {}): RulesEnemy {
+export function spawnEnemy(
+  type: string,
+  x: number,
+  z: number,
+  o: RulesEnemyOptions = {},
+): RulesEnemy {
   const T = ENEMY[type]!;
   const m = makeGloamMesh(type);
   const y = groundAt(x, z, 60).h;
@@ -108,7 +113,10 @@ export function killEnemy(e: RulesEnemy, quiet = false): void {
   spawnDeathSmoke(e);
   spawnDeathSparks(e);
   if (G.flags.lantern) {
-    const bonus = e.type === "shade" ? ENEMY_FLAME_BONUS_SHADE : ENEMY_FLAME_BONUS_GLOAMLING;
+    const bonus =
+      e.type === "shade"
+        ? ENEMY_FLAME_BONUS_SHADE
+        : ENEMY_FLAME_BONUS_GLOAMLING;
     G.flame = Math.min(G.flameMax, G.flame + bonus);
   }
 }

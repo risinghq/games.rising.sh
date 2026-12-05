@@ -1,4 +1,10 @@
-import { DIFFICULTY, STRATEGIES, type AiState, type Difficulty, type StrategyName } from "../sim/ai/commander";
+import {
+  DIFFICULTY,
+  STRATEGIES,
+  type AiState,
+  type Difficulty,
+  type StrategyName,
+} from "../sim/ai/commander";
 import { opAiState } from "../sim/ops";
 import { MUTATORS, makeRules, rulesOf, strategyFits } from "../sim/rules";
 import type { Faction, World } from "../sim/types";
@@ -22,8 +28,12 @@ export function aiStrategy(difficulty: Difficulty): StrategyName | undefined {
   const muts = activeMutators();
   if (muts.length === 0) return undefined;
   const rules = makeRules(muts);
-  const pool = DIFFICULTY[difficulty].pool.filter((n) => strategyFits(STRATEGIES[n], rules));
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : "balanced";
+  const pool = DIFFICULTY[difficulty].pool.filter((n) =>
+    strategyFits(STRATEGIES[n], rules),
+  );
+  return pool.length
+    ? pool[Math.floor(Math.random() * pool.length)]
+    : "balanced";
 }
 
 /** Seed for the AI's tie-breaks: the Daily Op's (same match for everyone) or random. */
@@ -38,7 +48,8 @@ function mutatorLine(w: World, sep = " · "): string {
 }
 
 /** An op's enemy commander (null outside ops, or when the op has none: waves or no enemy). */
-export const opEnemyAi = (): AiState | null => (gameMode.op ? opAiState(gameMode.op, aiSeed(1)) : null);
+export const opEnemyAi = (): AiState | null =>
+  gameMode.op ? opAiState(gameMode.op, aiSeed(1)) : null;
 
 /** Opening banner naming the Daily Op and/or the mutators in play. */
 export function announceRules(w: World): void {
@@ -51,7 +62,7 @@ export function announceRules(w: World): void {
     text: d ? `Daily Op #${d.number}` : "Mutators active",
     sub: line,
     tone: "info",
-    priority: 1
+    priority: 1,
   });
 }
 
@@ -62,6 +73,6 @@ export function settleCareer(w: World, pov: Faction): Settlement | null {
   return settleMatch(w, {
     pov,
     difficulty: w.survival?.difficulty ?? gameMode.difficulty,
-    daily: d ? { day: d.day, number: d.number } : null
+    daily: d ? { day: d.day, number: d.number } : null,
   });
 }

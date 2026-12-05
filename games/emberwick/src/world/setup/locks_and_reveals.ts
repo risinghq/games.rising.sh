@@ -1,11 +1,11 @@
 // ---- setup: fires that wait for the story, and what the player discovers by walking up -------------------------------------------
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { UG, UGP } from '../../under/state.js';
-import { G, q } from '../../state.js';
-import { REVEALS } from '../../magic/magic-types-config.js';
-import { fireById, setFireLit } from '../../magic/fires.js';
-import { LOCKED_MSG } from '../../magic/kindling.js';
-import { dispelCryptWall } from '../barrow.js';
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { UG, UGP } from "../../under/state.js";
+import { G, q } from "../../state.js";
+import { REVEALS } from "../../magic/magic-types-config.js";
+import { fireById, setFireLit } from "../../magic/fires.js";
+import { LOCKED_MSG } from "../../magic/kindling.js";
+import { dispelCryptWall } from "../barrow.js";
 
 const HOLLOW_BRAZIER_COUNT = 4,
   KINDLING_STONE_COUNT = 7;
@@ -24,7 +24,11 @@ export function lockFires(): void {
 
   const hollowMessage = () =>
     "A cold brazier, full of grey ash. It will take fire once the Hollow wakes.";
-  LOCKED_MSG.hollow0 = LOCKED_MSG.hollow1 = LOCKED_MSG.hollow2 = LOCKED_MSG.hollow3 = hollowMessage;
+  LOCKED_MSG.hollow0 =
+    LOCKED_MSG.hollow1 =
+    LOCKED_MSG.hollow2 =
+    LOCKED_MSG.hollow3 =
+      hollowMessage;
   for (let k = 0; k < HOLLOW_BRAZIER_COUNT; k++) {
     const brazier = fireById("hollow" + k);
     if (brazier) brazier.locked = "hollowAwake";
@@ -50,7 +54,11 @@ export function addStoryReveals(): void {
     z: UGP.cryptWall.z,
     r: CRYPT_WALL_REVEAL.radius,
     show(k: number): void {
-      if (k > CRYPT_WALL_REVEAL.threshold && UG.zone === "crypt" && !G.flags.cryptWall)
+      if (
+        k > CRYPT_WALL_REVEAL.threshold &&
+        UG.zone === "crypt" &&
+        !G.flags.cryptWall
+      )
         dispelCryptWall();
     },
   });
@@ -59,7 +67,8 @@ export function addStoryReveals(): void {
     z: UGP.hatInvisible.z,
     r: INVISIBLE_HAT_REVEAL.radius,
     show(k: number): void {
-      if (k > INVISIBLE_HAT_REVEAL.threshold && UG.zone === "vault") G.flags.sawInvisible = true;
+      if (k > INVISIBLE_HAT_REVEAL.threshold && UG.zone === "vault")
+        G.flags.sawInvisible = true;
     },
   });
   REVEALS.push({

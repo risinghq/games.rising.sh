@@ -3,7 +3,14 @@
 // that played them (git commit, a hash of src/sim/**).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BattleRecord } from "../../src/arena/record";
@@ -13,7 +20,12 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 /** sha256 of every file under the given src directories or files (sorted paths and contents). */
 function treeHash(root: string, dirs: string[]): string {
   const h = createHash("sha256");
-  const walk = (p: string): string[] => (statSync(p).isDirectory() ? readdirSync(p).sort().flatMap((n) => walk(join(p, n))) : [p]);
+  const walk = (p: string): string[] =>
+    statSync(p).isDirectory()
+      ? readdirSync(p)
+          .sort()
+          .flatMap((n) => walk(join(p, n)))
+      : [p];
   for (const d of dirs) {
     let files: string[] = [];
     try {
@@ -38,7 +50,13 @@ export function simHash(root = ROOT): string {
 
 /** The sim plus the sound-duel code (SOUND-DUEL.md): two phones pair only when this matches. */
 export function duelHash(root = ROOT): string {
-  return treeHash(root, ["src/sim", "src/versus", "src/link", "src/net", "src/core/local-side.ts"]);
+  return treeHash(root, [
+    "src/sim",
+    "src/versus",
+    "src/link",
+    "src/net",
+    "src/core/local-side.ts",
+  ]);
 }
 
 /** The sim plus the four-player online code (FFA.md "Build check"): a friend's page joins only when this matches. */
@@ -48,16 +66,32 @@ export function ffaHash(root = ROOT): string {
 
 export function gitCommit(root = ROOT): string | null {
   try {
-    return execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
   } catch {
     return null;
   }
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/^(ai|openai|anthropic|llm):/, "").replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/^(ai|openai|anthropic|llm):/, "")
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 32);
 
 /** battles/2026-10-11-riverlands-42-gpt-6-luna-vs-ai-rush-hard.json (with -2, -3… if taken). */
-export function recordPath(dir: string, map: string, seed: number, blue: string, red: string): string {
+export function recordPath(
+  dir: string,
+  map: string,
+  seed: number,
+  blue: string,
+  red: string,
+): string {
   mkdirSync(dir, { recursive: true });
   const day = new Date().toISOString().slice(0, 10);
   const base = `${day}-${map}-${seed}-${slug(blue)}-vs-${slug(red)}`;

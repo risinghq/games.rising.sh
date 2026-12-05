@@ -1,8 +1,19 @@
 import type { Faction } from "../../sim/types";
-import { addOutcome, moveOutcome, readTally, withOutcome, type DuelOutcome, type DuelTally } from "../records";
+import {
+  addOutcome,
+  moveOutcome,
+  readTally,
+  withOutcome,
+  type DuelOutcome,
+  type DuelTally,
+} from "../records";
 import type { FeedEnv } from "./env";
 
-export const outcomeOf = (winner: Faction | "draw", local: Faction): DuelOutcome => (winner === "draw" ? "draw" : winner === local ? "win" : "loss");
+export const outcomeOf = (
+  winner: Faction | "draw",
+  local: Faction,
+): DuelOutcome =>
+  winner === "draw" ? "draw" : winner === local ? "win" : "loss";
 
 /**
  * The win/loss record's entry for this match. It is written as soon as the
@@ -19,7 +30,7 @@ export class Standing {
 
   constructor(
     private readonly practice: boolean,
-    private readonly store: FeedEnv["local"]
+    private readonly store: FeedEnv["local"],
   ) {}
 
   /** The outcome counted (null: not yet; the stand-in a hidden page counted isn't one). */
@@ -41,11 +52,15 @@ export class Standing {
     }
     if (this.standIn) {
       this.standIn = false;
-      if (o !== this.settled && !this.practice) this.tally = moveOutcome(this.settled, o, this.store);
+      if (o !== this.settled && !this.practice)
+        this.tally = moveOutcome(this.settled, o, this.store);
       this.settled = o;
       return;
     }
-    const decided = this.settled === "win" || this.settled === "loss" || this.settled === "draw";
+    const decided =
+      this.settled === "win" ||
+      this.settled === "loss" ||
+      this.settled === "draw";
     if (o !== "noContest" || !decided) return;
     if (!this.practice) this.tally = moveOutcome(this.settled, o, this.store);
     this.settled = o;
@@ -66,6 +81,9 @@ export class Standing {
 
   /** The record as it stands, or as it will be once `now` (the lockstep's outcome, if any) is counted. */
   tallyNow(now: DuelOutcome | null): DuelTally {
-    return this.tally ?? (now ? withOutcome(readTally(this.store), now) : readTally(this.store));
+    return (
+      this.tally ??
+      (now ? withOutcome(readTally(this.store), now) : readTally(this.store))
+    );
   }
 }

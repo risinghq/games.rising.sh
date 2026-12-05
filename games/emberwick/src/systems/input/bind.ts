@@ -1,6 +1,11 @@
-import { KEYS } from './state.js';
-import { onKeyDown } from './keyboard.js';
-import { onPointerDown, onPointerMove, onPointerUp, onWheel } from './pointer.js';
+import { KEYS } from "./state.js";
+import { onKeyDown } from "./keyboard.js";
+import {
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onWheel,
+} from "./pointer.js";
 
 export function bindInput(el: HTMLElement) {
   addEventListener("keydown", onKeyDown);

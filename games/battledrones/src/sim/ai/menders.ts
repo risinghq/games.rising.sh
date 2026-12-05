@@ -42,7 +42,7 @@ export const MENDER_AI = {
   /** A Goliath this far (tiles) from home keeps one Mender by it even when whole. */
   goliathAway: 10,
   /** A Mender this close (tiles) to a Goliath's centre is there (its reach is 3; the Goliath's radius 1). */
-  goliathStand: 1.6
+  goliathStand: 1.6,
 };
 
 /**
@@ -60,19 +60,29 @@ export function planMenders(
   home: { x: number; y: number },
   enemyHq: { x: number; y: number },
   goliaths: readonly Unit[] = [],
-  w?: World
+  w?: World,
 ): Command[] {
   const cmds: Command[] = [];
   const menders = army.filter((u) => u.kind === "mender" && !used.has(u.id));
   if (menders.length === 0) return cmds;
   // (a Goliath handed in with the army is served as one too)
-  const allGoliaths = [...goliaths, ...army.filter((u) => !!u.goliath && !goliaths.includes(u))];
+  const allGoliaths = [
+    ...goliaths,
+    ...army.filter((u) => !!u.goliath && !goliaths.includes(u)),
+  ];
   const others = army.filter((u) => u.kind !== "mender" && !u.goliath);
   const company = (u: Unit) =>
-    others.reduce((v, o) => (dist(o.x, o.y, u.x, u.y) <= MENDER_AI.company ? v + UNITS[o.kind].cost : v), 0);
+    others.reduce(
+      (v, o) =>
+        dist(o.x, o.y, u.x, u.y) <= MENDER_AI.company
+          ? v + UNITS[o.kind].cost
+          : v,
+      0,
+    );
   // a lone unit deep in enemy ground (a raider, the last of a wave): not worth following in there
   const safe = (u: Unit) =>
-    dist(u.x, u.y, enemyHq.x, enemyHq.y) > MENDER_AI.deep || company(u) >= MENDER_AI.deepCompany;
+    dist(u.x, u.y, enemyHq.x, enemyHq.y) > MENDER_AI.deep ||
+    company(u) >= MENDER_AI.deepCompany;
   const hp = (u: Unit) => u.hp / UNITS[u.kind].hp;
   const wounded = others.filter((u) => hp(u) < MENDER_AI.wounded && safe(u));
   const moving = others.filter((u) => u.order.type !== "idle" && safe(u));
@@ -87,11 +97,26 @@ export function planMenders(
     }
   }
   /** Mender `m` toward `goal` (attack-moving after a unit, moving home), unless it's there or on its way. */
-  const go = (m: Unit, goal: { x: number; y: number }, near: number, follow: boolean) => {
+  const go = (
+    m: Unit,
+    goal: { x: number; y: number },
+    near: number,
+    follow: boolean,
+  ) => {
     if (dist(m.x, m.y, goal.x, goal.y) <= near) return; // there: heal whatever's in reach
     const o = m.order;
-    if ((o.type === "move" || o.type === "attackMove") && dist(o.x, o.y, goal.x, goal.y) <= near) return; // on its way
-    cmds.push({ type: follow ? "attackMove" : "move", faction, unitIds: [m.id], x: goal.x, y: goal.y });
+    if (
+      (o.type === "move" || o.type === "attackMove") &&
+      dist(o.x, o.y, goal.x, goal.y) <= near
+    )
+      return; // on its way
+    cmds.push({
+      type: follow ? "attackMove" : "move",
+      faction,
+      unitIds: [m.id],
+      x: goal.x,
+      y: goal.y,
+    });
   };
 
   // --- Goliaths first: repair brings their weapons back ----------------------
@@ -99,7 +124,10 @@ export function planMenders(
   const take = (g: Unit, n: number) => {
     const picks = free
       .filter((m) => dist(m.x, m.y, g.x, g.y) <= MENDER_AI.goliathReach)
-      .sort((a, b) => dist(a.x, a.y, g.x, g.y) - dist(b.x, b.y, g.x, g.y) || a.id - b.id)
+      .sort(
+        (a, b) =>
+          dist(a.x, a.y, g.x, g.y) - dist(b.x, b.y, g.x, g.y) || a.id - b.id,
+      )
       .slice(0, n);
     for (const m of picks) {
       free.splice(free.indexOf(m), 1);
@@ -107,14 +135,23 @@ export function planMenders(
       go(m, g, MENDER_AI.goliathStand, true); // (over it: every side of it is in reach)
     }
   };
-  const repairable = allGoliaths.filter((g) => !isLifted(g) && !(w && isStunned(w, g.id)));
+  const repairable = allGoliaths.filter(
+    (g) => !isLifted(g) && !(w && isStunned(w, g.id)),
+  );
   const hurt = repairable
     .filter((g) => repairUrgency(g) > 0 || hp(g) < MENDER_AI.wounded)
-    .sort((a, b) => repairUrgency(b) - repairUrgency(a) || hp(a) - hp(b) || a.id - b.id);
+    .sort(
+      (a, b) =>
+        repairUrgency(b) - repairUrgency(a) || hp(a) - hp(b) || a.id - b.id,
+    );
   for (const g of hurt) take(g, MENDER_AI.goliath);
   // …and one by each Goliath out in the field, whole or not
   for (const g of [...repairable].sort((a, b) => a.id - b.id))
-    if (!hurt.includes(g) && dist(g.x, g.y, home.x, home.y) > MENDER_AI.goliathAway) take(g, 1);
+    if (
+      !hurt.includes(g) &&
+      dist(g.x, g.y, home.x, home.y) > MENDER_AI.goliathAway
+    )
+      take(g, 1);
 
   for (const m of free) {
     used.add(m.id);

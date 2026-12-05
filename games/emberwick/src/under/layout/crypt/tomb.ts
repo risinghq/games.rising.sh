@@ -1,15 +1,14 @@
 // ---- Ada's tomb, the name plaques and the lights around them ----
-import { PI } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../../core/geometry/builder.js';
-import { ball, box, cyl } from '../../../core/geometry/primitives.js';
-import { colBox } from '../../../core/physics.js';
-import { light } from '../../../props/context.js';
-import { kfire } from '../../../reg_b/region-types-paths.js';
-import { UGP } from '../../state.js';
-import { cobweb, rubble } from '../../props/cave.js';
-import { STONE_PALE } from './layout.js';
-
+import { PI } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../../core/geometry/builder.js";
+import { ball, box, cyl } from "../../../core/geometry/primitives.js";
+import { colBox } from "../../../core/physics.js";
+import { light } from "../../../props/context.js";
+import { kfire } from "../../../reg_b/region-types-paths.js";
+import { UGP } from "../../state.js";
+import { cobweb, rubble } from "../../props/cave.js";
+import { STONE_PALE } from "./layout.js";
 
 const PLAQUE_COUNT = 7;
 const PLAQUE_ARC_START = PI * 0.62;
@@ -42,7 +41,14 @@ const CANDLE_LIGHT = {
 const CANDLES_OFFSET_X = 1.62;
 const CANDLES_HEIGHT = 0.55;
 const TOMB_GLOW_HEIGHT = 2.6;
-const TOMB_GLOW = { color: 0x8ab0d8, int: 1.2, range: 7, flick: 0.03, glow: 0, prio: 0 };
+const TOMB_GLOW = {
+  color: 0x8ab0d8,
+  int: 1.2,
+  range: 7,
+  flick: 0.03,
+  glow: 0,
+  prio: 0,
+};
 const COBWEB = { x: 7.4, rise: 2.5, z: 1.1, spin: -PI / 4, size: 0.8 };
 
 // The names of the founders, on an arc facing the tomb.
@@ -70,7 +76,16 @@ export function buildTomb(c: { x: number; z: number }) {
   box(c.x - 0.1, 0.95, c.z, 1.6, 0.18, 0.5, EFFIGY_STONE, PAT.STONE);
   ball(c.x + 0.85, 1.08, c.z, 0.16, EFFIGY_STONE, PAT.STONE);
   for (const arm of [-1, 1])
-    box(c.x - 0.6, 0.98, c.z + arm * 0.12, 0.9, 0.06, 0.1, EFFIGY_STONE, PAT.STONE);
+    box(
+      c.x - 0.6,
+      0.98,
+      c.z + arm * 0.12,
+      0.9,
+      0.06,
+      0.1,
+      EFFIGY_STONE,
+      PAT.STONE,
+    );
   box(c.x + 0.25, 1.13, c.z, 0.18, 0.2, 0.18, 0xc0b89a, PAT.STONE);
   colBox(c.x, c.z, 2.5, 1.2, -0.2, 1.2);
   for (const [ox, oz] of TOMB_LEG_OFFSETS) {
@@ -81,10 +96,21 @@ export function buildTomb(c: { x: number; z: number }) {
   rubble(c.x + 1.2, c.z - 2.9, 5, 0.4, RUBBLE_COLOR);
 }
 
-export function lightTomb(c: { x: number; z: number }, floorY: number, dx: number, dz: number) {
+export function lightTomb(
+  c: { x: number; z: number },
+  floorY: number,
+  dx: number,
+  dz: number,
+) {
   const candles = B.wp(c.x - CANDLES_OFFSET_X, floorY + CANDLES_HEIGHT, c.z);
   kfire("ada", "ghost", candles.x, candles.y, candles.z, CANDLE_LIGHT);
   UGP.adaTomb = { x: c.x, z: c.z, y: floorY };
   light(c.x, floorY + TOMB_GLOW_HEIGHT, c.z, TOMB_GLOW);
-  cobweb(dx - COBWEB.x, floorY + COBWEB.rise, dz - COBWEB.z, COBWEB.spin, COBWEB.size);
+  cobweb(
+    dx - COBWEB.x,
+    floorY + COBWEB.rise,
+    dz - COBWEB.z,
+    COBWEB.spin,
+    COBWEB.size,
+  );
 }

@@ -1,9 +1,9 @@
 // The hanging sign stands perpendicular to the facade, with a lantern either side of the door.
-import { PI } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { box, cyl, sph } from '../../core/geometry/primitives.js';
-import { MET, WOOD } from '../../props/context.js';
-import { wallLantern } from '../../props/lights_plants.js';
+import { PI } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { box, cyl, sph } from "../../core/geometry/primitives.js";
+import { MET, WOOD } from "../../props/context.js";
+import { wallLantern } from "../../props/lights_plants.js";
 
 export function hangInnSign() {
   wallLantern(-3.55, 1.95, 0.15, 0, { int: 5 });

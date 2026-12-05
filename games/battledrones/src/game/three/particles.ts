@@ -122,8 +122,33 @@ const col = new THREE.Color();
 
 function blank(): Particle {
   return {
-    x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 1, t: 0, size0: 1, size1: 1, alpha0: 1, alpha1: 0,
-    r: 1, g: 1, b: 1, r1: 1, g1: 1, b1: 1, tex: 0, rot: 0, spin: 0, gravity: 0, drag: 1, flat: false, fadeIn: 0, fadeFast: false, easeOut: false
+    x: 0,
+    y: 0,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    life: 1,
+    t: 0,
+    size0: 1,
+    size1: 1,
+    alpha0: 1,
+    alpha1: 0,
+    r: 1,
+    g: 1,
+    b: 1,
+    r1: 1,
+    g1: 1,
+    b1: 1,
+    tex: 0,
+    rot: 0,
+    spin: 0,
+    gravity: 0,
+    drag: 1,
+    flat: false,
+    fadeIn: 0,
+    fadeFast: false,
+    easeOut: false,
   };
 }
 
@@ -138,7 +163,12 @@ class Pool {
   private geo: THREE.InstancedBufferGeometry;
   private attrs: THREE.InstancedBufferAttribute[];
 
-  constructor(readonly cap: number, map: THREE.Texture, additive: boolean, order: number) {
+  constructor(
+    readonly cap: number,
+    map: THREE.Texture,
+    additive: boolean,
+    order: number,
+  ) {
     const quad = new THREE.PlaneGeometry(1, 1);
     const geo = new THREE.InstancedBufferGeometry();
     geo.index = quad.index;
@@ -147,9 +177,15 @@ class Pool {
     this.pos = new Float32Array(cap * 3);
     this.color = new Float32Array(cap * 4);
     this.misc = new Float32Array(cap * 3);
-    const aPos = new THREE.InstancedBufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage);
-    const aColor = new THREE.InstancedBufferAttribute(this.color, 4).setUsage(THREE.DynamicDrawUsage);
-    const aMisc = new THREE.InstancedBufferAttribute(this.misc, 3).setUsage(THREE.DynamicDrawUsage);
+    const aPos = new THREE.InstancedBufferAttribute(this.pos, 3).setUsage(
+      THREE.DynamicDrawUsage,
+    );
+    const aColor = new THREE.InstancedBufferAttribute(this.color, 4).setUsage(
+      THREE.DynamicDrawUsage,
+    );
+    const aMisc = new THREE.InstancedBufferAttribute(this.misc, 3).setUsage(
+      THREE.DynamicDrawUsage,
+    );
     geo.setAttribute("iPos", aPos);
     geo.setAttribute("iColor", aColor);
     geo.setAttribute("iMisc", aMisc);
@@ -165,7 +201,7 @@ class Pool {
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       polygonOffset: true,
       polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2
+      polygonOffsetUnits: -2,
     });
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;
@@ -227,7 +263,9 @@ class Pool {
       }
       const k = p.t / p.life;
       const sk = p.easeOut ? 1 - (1 - k) * (1 - k) : k;
-      let a = p.alpha0 + (p.alpha1 - p.alpha0) * (p.fadeFast ? 1 - (1 - k) * (1 - k) : k);
+      let a =
+        p.alpha0 +
+        (p.alpha1 - p.alpha0) * (p.fadeFast ? 1 - (1 - k) * (1 - k) : k);
       if (p.fadeIn > 0 && k < p.fadeIn) a *= k / p.fadeIn;
       this.pos[n * 3] = p.x;
       this.pos[n * 3 + 1] = p.y;
@@ -280,7 +318,16 @@ export class Particles {
   }
 
   /** One particle with full control (the end tint defaults to the start tint). */
-  spawn(p: Partial<Particle> & { x: number; y: number; z: number; life: number; tex: number }, additive = false): void {
+  spawn(
+    p: Partial<Particle> & {
+      x: number;
+      y: number;
+      z: number;
+      life: number;
+      tex: number;
+    },
+    additive = false,
+  ): void {
     const pool = this.pool(additive, p.flat);
     const full = Object.assign(pool.take(), p);
     if (p.r1 === undefined) {
@@ -314,7 +361,9 @@ export class Particles {
       p.size1 = size * (cfg.grow ? rand(cfg.grow) : 1);
       p.alpha0 = al[0];
       p.alpha1 = al[1];
-      col.setHex(cfg.tints[Math.floor(Math.random() * cfg.tints.length)] ?? 0xffffff);
+      col.setHex(
+        cfg.tints[Math.floor(Math.random() * cfg.tints.length)] ?? 0xffffff,
+      );
       p.r = col.r;
       p.g = col.g;
       p.b = col.b;
@@ -322,8 +371,10 @@ export class Particles {
       p.r1 = col.r;
       p.g1 = col.g;
       p.b1 = col.b;
-      p.tex = cfg.tex2 !== undefined && Math.random() < 0.5 ? cfg.tex2 : cfg.tex;
-      p.rot = rotMax > 0 ? (Math.random() - 0.5) * 2 * Math.min(Math.PI, rotMax) : 0;
+      p.tex =
+        cfg.tex2 !== undefined && Math.random() < 0.5 ? cfg.tex2 : cfg.tex;
+      p.rot =
+        rotMax > 0 ? (Math.random() - 0.5) * 2 * Math.min(Math.PI, rotMax) : 0;
       p.spin = cfg.spin ? (Math.random() - 0.5) * cfg.spin : 0;
       p.gravity = cfg.gravity ?? 0;
       p.drag = cfg.drag ?? 1;
@@ -345,7 +396,6 @@ export class Particles {
   get load(): number {
     return this.norm.count / this.norm.cap;
   }
-
 }
 
 export { TEX };

@@ -44,7 +44,8 @@ export class Speaker {
     for (let k = -K; k <= K; k++) {
       const ideal = k === 0 ? 0.5 : Math.sin((Math.PI * k) / 2) / (Math.PI * k);
       const r = k / K;
-      this.h[k + K] = ideal * (i0(beta * Math.sqrt(Math.max(0, 1 - r * r))) / i0(beta));
+      this.h[k + K] =
+        ideal * (i0(beta * Math.sqrt(Math.max(0, 1 - r * r))) / i0(beta));
     }
     this.hx = new Float64Array(K + BLOCK);
     this.hw = new Float64Array(2 * K + 2 * BLOCK);
@@ -62,7 +63,8 @@ export class Speaker {
       // the 2× pair centred on base sample c = (newest − (K+1)/2): x[c], and the interpolation between c and c + 1
       const qc = K + i - (K + 1) / 2;
       let odd = 0;
-      for (let k = 1; k <= K; k += 2) odd += h[K + k]! * (hx[qc - (k - 1) / 2]! + hx[qc + (k + 1) / 2]!);
+      for (let k = 1; k <= K; k += 2)
+        odd += h[K + k]! * (hx[qc - (k - 1) / 2]! + hx[qc + (k + 1) / 2]!);
       const u = hx[qc]!;
       const v = 2 * odd;
       const u2 = u * u;
@@ -72,7 +74,8 @@ export class Speaker {
       // low-pass at 2× and keep the even samples
       const e = K + 2 * i + 1;
       let y = 0.5 * hw[e]!;
-      for (let k = 1; k <= K; k += 2) y += h[K + k]! * (hw[e - k]! + hw[e + k]!);
+      for (let k = 1; k <= K; k += 2)
+        y += h[K + k]! * (hw[e - k]! + hw[e + k]!);
       buf[off + i] = y;
     }
     hx.copyWithin(0, n, n + K);

@@ -1,10 +1,10 @@
 // ---- frame: clock, sun/moon arc and day label -----------------------------------------------------------------------------------
-import { PI, clamp } from '../../core/shared.js';
-import { PARTY } from '../../chars/population/placement.js';
-import { TIME } from '../../systems/lighting/time_keys.js';
-import { $ } from '../shared.js';
-import { UI } from '../compose.js';
-import { G } from '../../state.js';
+import { PI, clamp } from "../../core/shared.js";
+import { PARTY } from "../../chars/population/placement.js";
+import { TIME } from "../../systems/lighting/time_keys.js";
+import { $ } from "../shared.js";
+import { UI } from "../compose.js";
+import { G } from "../../state.js";
 
 const FRAME_SUNRISE_HOUR = 5.6,
   FRAME_SUNSET_HOUR = 18.9,
@@ -31,14 +31,16 @@ function frameClockText(hour: number): string {
 
 // How far the sun (by day) or moon (by night) has travelled along its arc, 0 to 1.
 function frameArcProgress(hour: number): number {
-  if (!frameIsNight(hour)) return clamp((hour - FRAME_SUNRISE_HOUR) / FRAME_DAY_HOURS, 0, 1);
+  if (!frameIsNight(hour))
+    return clamp((hour - FRAME_SUNRISE_HOUR) / FRAME_DAY_HOURS, 0, 1);
   const sinceSunset = (hour < 12 ? hour + 24 : hour) - FRAME_SUNSET_HOUR;
   return sinceSunset / FRAME_NIGHT_HOURS;
 }
 
 function frameDayLabel(hour: number): string {
   if (G.ending) return "The morning after";
-  if (hour < FRAME_MIDNIGHT_UNTIL || hour > FRAME_MIDNIGHT_FROM) return "Midnight";
+  if (hour < FRAME_MIDNIGHT_UNTIL || hour > FRAME_MIDNIGHT_FROM)
+    return "Midnight";
   return frameIsNight(hour) ? "Harvest Night" : "Harvest Eve";
 }
 
@@ -49,13 +51,20 @@ export function frameUpdateClock() {
   $("clockTime").textContent = frameClockText(hour);
   dot.setAttribute(
     "cx",
-    (FRAME_ARC_CENTER_X - Math.cos(progress * PI) * FRAME_ARC_RADIUS_X).toFixed(1),
+    (FRAME_ARC_CENTER_X - Math.cos(progress * PI) * FRAME_ARC_RADIUS_X).toFixed(
+      1,
+    ),
   );
   dot.setAttribute(
     "cy",
-    (FRAME_ARC_BASE_Y - Math.sin(progress * PI) * FRAME_ARC_RADIUS_Y).toFixed(1),
+    (FRAME_ARC_BASE_Y - Math.sin(progress * PI) * FRAME_ARC_RADIUS_Y).toFixed(
+      1,
+    ),
   );
-  dot.setAttribute("fill", frameIsNight(hour) ? FRAME_MOON_COLOR : FRAME_SUN_COLOR);
+  dot.setAttribute(
+    "fill",
+    frameIsNight(hour) ? FRAME_MOON_COLOR : FRAME_SUN_COLOR,
+  );
 }
 
 export function frameUpdateDayLabel() {

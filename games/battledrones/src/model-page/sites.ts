@@ -1,18 +1,35 @@
 import * as THREE from "three";
-import { chuteGeometry, crateDef, instance, modelMesh, uplinkDef } from "../game/three/models";
+import {
+  chuteGeometry,
+  crateDef,
+  instance,
+  modelMesh,
+  uplinkDef,
+} from "../game/three/models";
 import { discMat } from "../game/three/materials";
 import type { Faction } from "../sim/types";
 import type { Model } from "./model";
 
 // the objectives' colours (game/render/objectives/)
-const HOLDER: Record<Faction, number> = { blue: 0x4fa3ff, red: 0xff5a4a, green: 0x4fd86a, purple: 0xb070ff };
+const HOLDER: Record<Faction, number> = {
+  blue: 0x4fa3ff,
+  red: 0xff5a4a,
+  green: 0x4fd86a,
+  purple: 0xb070ff,
+};
 const NEUTRAL = 0xe8c66a;
 const GOLD = 0xffd66e;
 
 /** A flat glow disc on the ground, `size` tiles across. */
-function groundGlow(color: number, size: number): { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial } {
+function groundGlow(
+  color: number,
+  size: number,
+): { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial } {
   const mat = discMat(color, 0);
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    mat,
+  );
   mesh.position.y = 0.04;
   mesh.scale.setScalar(size);
   mesh.renderOrder = 3;
@@ -31,9 +48,23 @@ export function uplink(f: Faction): Model {
   const glow = groundGlow(NEUTRAL, 3.2);
   root.add(glow.mesh);
   // the capture bar: a ring round the platform on a dark track (game/render/objectives/ draws it on the ground)
-  const track = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.46, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0b0f16, transparent: true, opacity: 0.62, depthWrite: false }));
+  const track = new THREE.Mesh(
+    new THREE.RingGeometry(1.3, 1.46, 64).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({
+      color: 0x0b0f16,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+    }),
+  );
   track.position.y = 0.03;
-  const barMat = new THREE.MeshBasicMaterial({ color: HOLDER[f], transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
+  const barMat = new THREE.MeshBasicMaterial({
+    color: HOLDER[f],
+    transparent: true,
+    opacity: 0.95,
+    depthWrite: false,
+    toneMapped: false,
+  });
   const bar = new THREE.Mesh(new THREE.BufferGeometry(), barMat);
   bar.position.y = 0.035;
   root.add(track, bar);
@@ -44,7 +75,14 @@ export function uplink(f: Faction): Model {
     filled = p;
     bar.geometry.dispose();
     // (filled clockwise from north, seen from above)
-    bar.geometry = new THREE.RingGeometry(1.31, 1.45, 64, 1, Math.PI / 2 - Math.PI * 2 * p, Math.PI * 2 * p).rotateX(-Math.PI / 2);
+    bar.geometry = new THREE.RingGeometry(
+      1.31,
+      1.45,
+      64,
+      1,
+      Math.PI / 2 - Math.PI * 2 * p,
+      Math.PI * 2 * p,
+    ).rotateX(-Math.PI / 2);
   };
   return {
     root,
@@ -63,7 +101,7 @@ export function uplink(f: Faction): Model {
       barMat.color.setHex(HOLDER[f]);
       setBar(anim === "Neutral" ? 0 : owned ? 1 : Math.min(1, capture));
       return [0, 0];
-    }
+    },
   };
 }
 
@@ -94,6 +132,6 @@ export function crate(): Model {
       glow.mat.opacity = e < 1 ? 0.15 * e : 0.32 + 0.25 * pulse;
       glow.mesh.scale.setScalar(e < 1 ? 1.6 : 1.5 + 0.3 * pulse);
       return [0, 0];
-    }
+    },
   };
 }

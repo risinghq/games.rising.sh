@@ -18,77 +18,118 @@
 // fx: tap/squash on a row (bounce), patch/ripe (sparkle), patch/watered (splashes), patch/squish (green pop),
 //     patch/cut, patch/restock, patch/planted, patch/cleared, patch/honeyCollected, patch/swarm, patch/volunteer.
 // Sets K.bloom (blossom positions) so the bees commute to flowering rows.
-import * as THREE from 'three';
-import { PI, clamp, PG, PG_WART, PG_LO, PG_WART_LO, lodFar } from '../kit.js';
-import { bugsShown } from '../../sim/hunt.js';
-import { brambleGrazed } from '../../sim/mischief.js';
-import type { State } from '../../sim/types.js';
-import type { Kit } from '../types.js';
-import { createBiscuitRun } from './biscuit.js';
-import { animateBugs } from './bugs.js';
-import { N } from './constants.js';
-import type { PatchContext } from './context.js';
-import { createFlags } from './flags.js';
-import { createPatchFx } from './fx.js';
-import { buildLayout } from './layout.js';
-import { createPools, disposePools, refreshRowPools } from './pools.js';
-import { animateGlints, animateJars, animateSwarm } from './props.js';
-import { drawPumpkins } from './pumpkins.js';
-import { drawRow, rowSignature } from './rows.js';
-import { newRowState, type RowLike, type RowView } from './types.js';
-import { DEMO_ROWS, view } from './view.js';
-import { drawVolunteer, volunteerSignature } from './volunteer.js';
+import * as THREE from "three";
+import { PI, clamp, PG, PG_WART, PG_LO, PG_WART_LO, lodFar } from "../kit.js";
+import { bugsShown } from "../../sim/hunt.js";
+import { brambleGrazed } from "../../sim/mischief.js";
+import type { State } from "../../sim/types.js";
+import type { Kit } from "../types.js";
+import { createBiscuitRun } from "./biscuit.js";
+import { animateBugs } from "./bugs.js";
+import { N } from "./constants.js";
+import type { PatchContext } from "./context.js";
+import { createFlags } from "./flags.js";
+import { createPatchFx } from "./fx.js";
+import { buildLayout } from "./layout.js";
+import { createPools, disposePools, refreshRowPools } from "./pools.js";
+import { animateGlints, animateJars, animateSwarm } from "./props.js";
+import { drawPumpkins } from "./pumpkins.js";
+import { drawRow, rowSignature } from "./rows.js";
+import { newRowState, type RowLike, type RowView } from "./types.js";
+import { DEMO_ROWS, view } from "./view.js";
+import { drawVolunteer, volunteerSignature } from "./volunteer.js";
 
 export default function createPatchView(K: Kit) {
-  const root = new THREE.Group(); root.name = 'patch'; K.scene.add(root);
-  const P = createPools(root), L = buildLayout(), rows = Array.from({ length: N }, newRowState);
+  const root = new THREE.Group();
+  root.name = "patch";
+  K.scene.add(root);
+  const P = createPools(root),
+    L = buildLayout(),
+    rows = Array.from({ length: N }, newRowState);
   const ctx: PatchContext = { K, P, L, rows };
-  const flags = createFlags(K, root, L, rows), run = createBiscuitRun(K);
-  let perkPending = false, pileSig = '', volunteerSig = '';
+  const flags = createFlags(K, root, L, rows),
+    run = createBiscuitRun(K);
+  let perkPending = false,
+    pileSig = "",
+    volunteerSig = "";
   const lod = { far: false };
   const bloomPts: THREE.Vector3[] = [];
 
   function paintSoil(r: number, w: RowView, moisture: number) {
-    const wet = clamp((moisture - 0.2) / 0.6, 0, 1), key = !w.open ? 'scrub' : 'soil' + Math.round(wet * 10), S = rows[r];
+    const wet = clamp((moisture - 0.2) / 0.6, 0, 1),
+      key = !w.open ? "scrub" : "soil" + Math.round(wet * 10),
+      S = rows[r];
     if (!S || key === S.soil) return;
     S.soil = key;
-    K.world.paintRow(r, w.open ? 'soil' : 'scrub', wet);
+    K.world.paintRow(r, w.open ? "soil" : "scrub", wet);
   }
 
   function sync(s: State | null, dt: number, t: number) {
     // the field's pumpkins: their far-off twins while they are a few pixels across (instances keep their matrices)
     const far = lodFar(lod, K.cam?.pxPerUnit ?? Infinity);
-    P.pumps.geometry = far ? PG_LO : PG; P.warts.geometry = far ? PG_WART_LO : PG_WART;
+    P.pumps.geometry = far ? PG_LO : PG;
+    P.warts.geometry = far ? PG_WART_LO : PG_WART;
     const sim: RowLike[] = s?.patch?.rows || (s?.patch ? [] : DEMO_ROWS);
-    const moisture = s?.patch?.wet ? s.patch.moisture ?? 0.6 : 0.6;
-    let dirty = false, bloomDirty = false;
-    if (perkPending) { perkPending = false; for (const S of rows) if (S.dryDrawn) S.perk = 1e-3; }
+    const moisture = s?.patch?.wet ? (s.patch.moisture ?? 0.6) : 0.6;
+    let dirty = false,
+      bloomDirty = false;
+    if (perkPending) {
+      perkPending = false;
+      for (const S of rows) if (S.dryDrawn) S.perk = 1e-3;
+    }
     const furrowed = !!s?.patch && (!!s.unlocks?.patch || s.clock.year > 1);
     for (let r = 0; r < N; r++) {
-      const w = view(sim[r] ?? (s?.patch ? { open: r < 4 } : null)), S = rows[r];
+      const w = view(sim[r] ?? (s?.patch ? { open: r < 4 } : null)),
+        S = rows[r];
       if (!S) continue;
-      w.grazed = w.open || !s ? 0 : brambleGrazed(s, r);               // [A] Pamela's bites
+      w.grazed = w.open || !s ? 0 : brambleGrazed(s, r); // [A] Pamela's bites
       w.furrow = furrowed;
       w.flag = s?.patch ? flags.label(s, r, sim[r], w) : null;
-      if (S.perk > 0) { S.perk += dt; if (S.perk > 0.9) S.perk = 0; }
+      if (S.perk > 0) {
+        S.perk += dt;
+        if (S.perk > 0.9) S.perk = 0;
+      }
       if (S.bounce > 0) S.bounce = Math.max(0, S.bounce - dt * 2.5);
       const bounce = S.bounce > 0 ? Math.sin(S.bounce * PI * 3) * S.bounce : 0;
       const sig = rowSignature(w, S, moisture, bounce);
       paintSoil(r, w, moisture);
       S.bugs = w.open ? bugsShown(w.bugs) : 0;
-      S.shiny = w.shiny; S.w = w;
+      S.shiny = w.shiny;
+      S.w = w;
       if (sig === S.sig) continue;
-      if (S.sig.split('|').slice(0, 4).join() !== sig.split('|').slice(0, 4).join()) bloomDirty = true;
-      S.sig = sig; dirty = true;
+      if (
+        S.sig.split("|").slice(0, 4).join() !==
+        sig.split("|").slice(0, 4).join()
+      )
+        bloomDirty = true;
+      S.sig = sig;
+      dirty = true;
       drawRow(ctx, r, w, moisture, bounce);
     }
-    const pile = s?.patch ? `${JSON.stringify(s.patch.barn)}|${s.owned?.loft ? 1 : 0}` : '', volunteer = volunteerSignature(s);
-    if (pile !== pileSig || volunteer !== volunteerSig) { pileSig = pile; dirty = true; }
-    if (volunteer !== volunteerSig) { volunteerSig = volunteer; drawVolunteer(ctx, s); }
-    if (dirty) { drawPumpkins(ctx, s); refreshRowPools(P, rows, !!volunteer); }
+    const pile = s?.patch
+        ? `${JSON.stringify(s.patch.barn)}|${s.owned?.loft ? 1 : 0}`
+        : "",
+      volunteer = volunteerSignature(s);
+    if (pile !== pileSig || volunteer !== volunteerSig) {
+      pileSig = pile;
+      dirty = true;
+    }
+    if (volunteer !== volunteerSig) {
+      volunteerSig = volunteer;
+      drawVolunteer(ctx, s);
+    }
+    if (dirty) {
+      drawPumpkins(ctx, s);
+      refreshRowPools(P, rows, !!volunteer);
+    }
     if (bloomDirty) {
       bloomPts.length = 0;
-      for (let r = 0; r < N; r++) { const w = rows[r]?.w, lay = L[r]; if (lay && w?.open && w.planted && w.prog >= 38 && w.prog < 62) bloomPts.push(...lay.bloom); }
+      for (let r = 0; r < N; r++) {
+        const w = rows[r]?.w,
+          lay = L[r];
+        if (lay && w?.open && w.planted && w.prog >= 38 && w.prog < 62)
+          bloomPts.push(...lay.bloom);
+      }
       K.bloom = bloomPts;
     }
     flags.draw(dt, t);
@@ -100,10 +141,14 @@ export default function createPatchView(K: Kit) {
   }
 
   return {
-    sync, root,
-    fx: createPatchFx(ctx, flags, run, () => { perkPending = true; }),
+    sync,
+    root,
+    fx: createPatchFx(ctx, flags, run, () => {
+      perkPending = true;
+    }),
     dispose() {
-      K.scene.remove(root); K.bloom = null;
+      K.scene.remove(root);
+      K.bloom = null;
       run.release();
       disposePools(P);
       flags.dispose();

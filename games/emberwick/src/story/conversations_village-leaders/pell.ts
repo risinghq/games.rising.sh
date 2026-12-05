@@ -1,12 +1,18 @@
 // ---- village leaders: Pell, the apprentice --------------------------------------------------------
-import { G, q } from '../../state.js';
-import { say } from '../../dialog/dialogue.js';
-import { StoryCharacter, StoryConversation } from '../types-and-helpers.js';
-import { MAIN_STAGE_BEFORE_MIDNIGHT } from '../quests/main.js';
-import { oneOf } from '../conversation-primitives.js';
-import { MAIN_STAGE_EMPTY_CRADLE, MAIN_STAGE_FILL_LANTERN, MAIN_STAGE_KINDLING_STONES, MAIN_STAGE_WARM_LANTERN, MAIN_STAGE_WHAT_ORRIN_DID } from './stages.js';
-import { sceneLantern } from '../../scenes/act_one/arrival.js';
-import { ENDLINES } from '../../finale/epilogue.js';
+import { G, q } from "../../state.js";
+import { say } from "../../dialog/dialogue.js";
+import { StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import { MAIN_STAGE_BEFORE_MIDNIGHT } from "../quests/main.js";
+import { oneOf } from "../conversation-primitives.js";
+import {
+  MAIN_STAGE_EMPTY_CRADLE,
+  MAIN_STAGE_FILL_LANTERN,
+  MAIN_STAGE_KINDLING_STONES,
+  MAIN_STAGE_WARM_LANTERN,
+  MAIN_STAGE_WHAT_ORRIN_DID,
+} from "./stages.js";
+import { sceneLantern } from "../../scenes/act_one/arrival.js";
+import { ENDLINES } from "../../finale/epilogue.js";
 
 async function pellTellsOfTheWestRoad(c: StoryCharacter): Promise<void> {
   G.flags.pellWest = true;
@@ -48,7 +54,11 @@ export function talkPell(c: StoryCharacter): StoryConversation | null {
         c,
         `The undercroft stairs are behind me. Mind Fizzwick, he bites. Verbally.`,
       ));
-    if (m >= MAIN_STAGE_WHAT_ORRIN_DID && m < MAIN_STAGE_KINDLING_STONES && !G.flags.pellWest)
+    if (
+      m >= MAIN_STAGE_WHAT_ORRIN_DID &&
+      m < MAIN_STAGE_KINDLING_STONES &&
+      !G.flags.pellWest
+    )
       return pellTellsOfTheWestRoad(c);
     await oneOf(c, pellIdleLines(m));
   };

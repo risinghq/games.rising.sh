@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GestureRecognizer, STRAND_PX, TAP_SLOP_PX, isHoldRelease, strandedPointers } from "../src/game/gestures";
+import {
+  GestureRecognizer,
+  STRAND_PX,
+  TAP_SLOP_PX,
+  isHoldRelease,
+  strandedPointers,
+} from "../src/game/gestures";
 
 function makeCallbacks() {
   return {
@@ -11,12 +17,23 @@ function makeCallbacks() {
     onPan: vi.fn(),
     onPinch: vi.fn(),
     onRightClick: vi.fn(),
-    onWheel: vi.fn()
+    onWheel: vi.fn(),
   };
 }
 
-const touch = (id: number, x: number, y: number) => ({ id, x, y, pointerType: "touch" as const });
-const mouse = (x: number, y: number, button = 0) => ({ id: 1, x, y, pointerType: "mouse" as const, button });
+const touch = (id: number, x: number, y: number) => ({
+  id,
+  x,
+  y,
+  pointerType: "touch" as const,
+});
+const mouse = (x: number, y: number, button = 0) => ({
+  id: 1,
+  x,
+  y,
+  pointerType: "mouse" as const,
+  button,
+});
 
 describe("touch gestures", () => {
   let cb: ReturnType<typeof makeCallbacks>;
@@ -99,7 +116,9 @@ describe("touch gestures", () => {
     expect(box()).toBe(false);
     expect(cb.onTap).not.toHaveBeenCalled();
     // the line is the tap slop
-    expect(isHoldRelease(100, 100, 100 + TAP_SLOP_PX * 0.7, 100 + TAP_SLOP_PX * 0.7)).toBe(true);
+    expect(
+      isHoldRelease(100, 100, 100 + TAP_SLOP_PX * 0.7, 100 + TAP_SLOP_PX * 0.7),
+    ).toBe(true);
     expect(isHoldRelease(100, 100, 100 + TAP_SLOP_PX + 1, 100)).toBe(false);
   });
 
@@ -148,7 +167,10 @@ describe("touch gestures", () => {
     g.down(touch(2, 200, 100), 20);
     g.move(touch(1, 100, 140), 60);
     g.move(touch(2, 200, 140), 61);
-    const totalDy = cb.onPan.mock.calls.reduce((s: number, c: number[]) => s + c[1]!, 0);
+    const totalDy = cb.onPan.mock.calls.reduce(
+      (s: number, c: number[]) => s + c[1]!,
+      0,
+    );
     expect(totalDy).toBeCloseTo(40, 0);
   });
 
@@ -217,21 +239,38 @@ describe("touch gestures", () => {
 
 describe("strandedPointers", () => {
   const at = (x: number, y: number) => ({ clientX: x, clientY: y });
-  const tracked = (...ps: [number, number, number][]) => new Map(ps.map(([id, x, y]) => [id, { x, y }]));
+  const tracked = (...ps: [number, number, number][]) =>
+    new Map(ps.map(([id, x, y]) => [id, { x, y }]));
 
   it("keeps pointers with a finger under them and strands the rest", () => {
     expect(strandedPointers(tracked(), [at(10, 10)])).toEqual([]);
-    expect(strandedPointers(tracked([1, 100, 100], [2, 300, 300]), [at(102, 99), at(300, 300)])).toEqual([]);
-    expect(strandedPointers(tracked([1, 4, 200], [2, 300, 150]), [at(300, 150)])).toEqual([1]);
+    expect(
+      strandedPointers(tracked([1, 100, 100], [2, 300, 300]), [
+        at(102, 99),
+        at(300, 300),
+      ]),
+    ).toEqual([]);
+    expect(
+      strandedPointers(tracked([1, 4, 200], [2, 300, 150]), [at(300, 150)]),
+    ).toEqual([1]);
     expect(strandedPointers(tracked([1, 4, 200]), [])).toEqual([1]);
-    expect(strandedPointers(tracked([1, 100, 100]), [at(100 + STRAND_PX + 1, 100)])).toEqual([1]);
+    expect(
+      strandedPointers(tracked([1, 100, 100]), [at(100 + STRAND_PX + 1, 100)]),
+    ).toEqual([1]);
   });
 
   it("one finger vouches for one pointer: a lost pointer can't hide under a new finger", () => {
     // the new finger (2) landed 20 px from the lost one (1): pointerdown came first, so 2 is tracked too
-    expect(strandedPointers(tracked([1, 280, 150], [2, 300, 150]), [at(300, 150)])).toEqual([1]);
+    expect(
+      strandedPointers(tracked([1, 280, 150], [2, 300, 150]), [at(300, 150)]),
+    ).toEqual([1]);
     // two real fingers close together both stay
-    expect(strandedPointers(tracked([1, 280, 150], [2, 300, 150]), [at(281, 150), at(300, 151)])).toEqual([]);
+    expect(
+      strandedPointers(tracked([1, 280, 150], [2, 300, 150]), [
+        at(281, 150),
+        at(300, 151),
+      ]),
+    ).toEqual([]);
   });
 });
 

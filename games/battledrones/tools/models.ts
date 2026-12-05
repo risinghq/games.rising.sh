@@ -25,10 +25,27 @@
 // squad kind shows one of its robots, weapon up.
 import * as THREE from "three";
 import { Stage } from "../src/game/three/stage";
-import { buildingDef, crateDef, instance, pileDef, podDef, uplinkDef, unitDef, unitScale, chuteGeometry, modelMesh, rubbleGeometry } from "../src/game/three/models";
+import {
+  buildingDef,
+  crateDef,
+  instance,
+  pileDef,
+  podDef,
+  uplinkDef,
+  unitDef,
+  unitScale,
+  chuteGeometry,
+  modelMesh,
+  rubbleGeometry,
+} from "../src/game/three/models";
 import { TRACK } from "../src/game/three/model-kit";
 import { GoliathRig, type GoliathPose } from "../src/game/three/goliath";
-import { J, baySeats, SquadRig, type BotKind } from "../src/game/three/infantry";
+import {
+  J,
+  baySeats,
+  SquadRig,
+  type BotKind,
+} from "../src/game/three/infantry";
 import { setVariant } from "../src/game/three/materials";
 import { ModelBuilder } from "../src/game/three/builder";
 import { PORTRAIT_UNITS, PORTRAIT_BUILDINGS } from "../src/game/assets";
@@ -36,9 +53,15 @@ import { UNITS } from "../src/sim/balance";
 import type { Faction, UnitKind } from "../src/sim/types";
 
 const q = new URLSearchParams(location.search);
-const stage = new Stage(document.getElementById("game")!, Math.min(2, devicePixelRatio));
+const stage = new Stage(
+  document.getElementById("game")!,
+  Math.min(2, devicePixelRatio),
+);
 stage.setBiome((q.get("biome") as "temperate") ?? "temperate");
-const plate = new THREE.Mesh(new THREE.PlaneGeometry(40, 34), new THREE.MeshLambertMaterial({ color: 0x5b6b3a }));
+const plate = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 34),
+  new THREE.MeshLambertMaterial({ color: 0x5b6b3a }),
+);
 plate.rotation.x = -Math.PI / 2;
 plate.position.set(9, 0, 2);
 plate.receiveShadow = true;
@@ -49,7 +72,9 @@ const icon = q.get("icon");
 const turn = Number(q.get("turn") ?? 0);
 /** ?head=rad: a turret or radar head turned clockwise on its mount (the Radar's dish faces the viewer so). */
 const head = Number(q.get("head") ?? 0);
-const facs = (icon ? q.get("faction") ?? "blue" : q.get("faction") ?? "blue,red").split(",") as Faction[];
+const facs = (
+  icon ? (q.get("faction") ?? "blue") : (q.get("faction") ?? "blue,red")
+).split(",") as Faction[];
 const only = icon ? "icon" : q.get("only");
 const anim = q.get("anim") ?? "walk";
 const BOTS: BotKind[] = ["trooper", "rocket-squad", "sniper"];
@@ -63,7 +88,15 @@ const cface = -Number(q.get("cface") ?? 0.35);
 let iconRoot: THREE.Object3D | null = null;
 
 /** A Condor at (x, z), `y` up, riders aboard, its ramp `ramp` of the way open. */
-function condor(f: Faction, x: number, y: number, z: number, load: BotKind[], ramp: number, face = cface): void {
+function condor(
+  f: Faction,
+  x: number,
+  y: number,
+  z: number,
+  load: BotKind[],
+  ramp: number,
+  face = cface,
+): void {
   const c = instance(unitDef("condor", f));
   const s = unitScale("condor");
   c.root.scale.setScalar(s);
@@ -84,7 +117,14 @@ function condor(f: Faction, x: number, y: number, z: number, load: BotKind[], ra
 }
 
 /** A Goliath rig at (x, z) facing `face` (rad, sim-style: clockwise from north), posed once. */
-function goliath(f: Faction, x: number, z: number, face: number, pose: Partial<GoliathPose> = {}, y = 0): GoliathRig {
+function goliath(
+  f: Faction,
+  x: number,
+  z: number,
+  face: number,
+  pose: Partial<GoliathPose> = {},
+  y = 0,
+): GoliathRig {
   const r = new GoliathRig(f);
   r.root.scale.setScalar(unitScale("goliath"));
   r.root.position.set(x, y, z);
@@ -93,7 +133,21 @@ function goliath(f: Faction, x: number, z: number, face: number, pose: Partial<G
   stage.scene.add(r.root);
   return r;
 }
-const REST_POSE: GoliathPose = { dt: 0, speed: 0, lower: 0, spikes: 0, unfold: 0, yaw: 0, pitch: 0, droop: 0, pods: 0, eye: 1, hang: 0, crane: 0, look: 0 };
+const REST_POSE: GoliathPose = {
+  dt: 0,
+  speed: 0,
+  lower: 0,
+  spikes: 0,
+  unfold: 0,
+  yaw: 0,
+  pitch: 0,
+  droop: 0,
+  pods: 0,
+  eye: 1,
+  hang: 0,
+  crane: 0,
+  look: 0,
+};
 /** Walking Goliaths, animated by at(). */
 const walkers: { rig: GoliathRig; x: number }[] = [];
 /** A dark lift cable from a to b (the gallery's own: the game's live in render/goliath.ts). */
@@ -102,7 +156,10 @@ function cableBetween(a: THREE.Vector3, b: THREE.Vector3): void {
   g.box(1, 1, 1, [0, 0.5, 0], TRACK);
   const m = modelMesh(g.build(), false);
   m.position.copy(a);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  m.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    b.clone().sub(a).normalize(),
+  );
   m.scale.set(0.022, a.distanceTo(b), 0.022);
   stage.scene.add(m);
 }
@@ -121,20 +178,32 @@ facs.forEach((f, fi) => {
       g.root.rotation.y = -turn;
       stage.scene.add(g.root);
       iconRoot = g.root;
-    } else if (icon === "goliath") iconRoot = goliath(f, 0, 0, Math.PI + turn, { yaw: 0 }).root;
+    } else if (icon === "goliath")
+      iconRoot = goliath(f, 0, 0, Math.PI + turn, { yaw: 0 }).root;
     else if (BOTS.includes(icon as BotKind) && q.get("solo") !== null) {
       // one robot of the squad, weapon up
       const r = new SquadRig(icon as BotKind, f, 3, 1);
-      for (let i = 0; i < 40; i++) r.update({ dt: 16, speed: 0, aim: 1, pitch: 0, alive: 1 });
+      for (let i = 0; i < 40; i++)
+        r.update({ dt: 16, speed: 0, aim: 1, pitch: 0, alive: 1 });
       // (the others are shrunk to points at their slots: gather them into this one, out of its framing)
       const up = r.bots.find((b) => !b.gone)!;
-      for (const b of r.bots) if (b.gone) b.b[J.root]!.position.copy(up.b[J.root]!.position);
+      for (const b of r.bots)
+        if (b.gone) b.b[J.root]!.position.copy(up.b[J.root]!.position);
       r.root.rotation.y = -turn;
       stage.scene.add(r.root);
       iconRoot = r.root;
-    } else if ((PORTRAIT_BUILDINGS as string[]).includes(icon!) || icon === "uplink" || icon === "supply-crate") {
+    } else if (
+      (PORTRAIT_BUILDINGS as string[]).includes(icon!) ||
+      icon === "uplink" ||
+      icon === "supply-crate"
+    ) {
       // a building or objective as the map shows it
-      const d = icon === "uplink" ? uplinkDef() : icon === "supply-crate" ? crateDef() : buildingDef(icon as never, f);
+      const d =
+        icon === "uplink"
+          ? uplinkDef()
+          : icon === "supply-crate"
+            ? crateDef()
+            : buildingDef(icon as never, f);
       const b = instance(d);
       b.root.rotation.y = -turn;
       if (b.turret) b.turret.rotation.y = -head;
@@ -176,12 +245,21 @@ facs.forEach((f, fi) => {
       c.body.rotation.y = -Math.PI / 2;
       stage.scene.add(c.root);
       for (const n of [-0.16, 0.16]) {
-        const a = lifted.point(side ? "shoulderR" : "shoulderL", [side ? 0.1 : -0.1, 0.24, n], new THREE.Vector3());
+        const a = lifted.point(
+          side ? "shoulderR" : "shoulderL",
+          [side ? 0.1 : -0.1, 0.24, n],
+          new THREE.Vector3(),
+        );
         cableBetween(a, new THREE.Vector3(hx, c.root.position.y - 0.08, cz));
       }
     }
     // toppled forward over its toes, burnt
-    const dead = goliath(f, 24.5, z, -Math.PI / 2, { droop: 1, pods: -0.45, eye: 0, lower: 0.5 });
+    const dead = goliath(f, 24.5, z, -Math.PI / 2, {
+      droop: 1,
+      pods: -0.45,
+      eye: 0,
+      lower: 0.5,
+    });
     const body = dead.j.body;
     const pivot = new THREE.Vector3(0, 0, -0.5);
     body.rotation.set(-(Math.PI / 2 - 0.1), 0, 0);
@@ -219,7 +297,12 @@ facs.forEach((f, fi) => {
       P.lightsOff!.visible = i < 1;
       P.blink!.visible = i === 4 || i === 5;
       const working = i >= 1 && i <= 3;
-      P.jib!.rotation.set(working ? 0 : 0.03, working ? (i === 1 ? 0.72 : 2.11) : Math.PI, 0, "YXZ");
+      P.jib!.rotation.set(
+        working ? 0 : 0.03,
+        working ? (i === 1 ? 0.72 : 2.11) : Math.PI,
+        0,
+        "YXZ",
+      );
       P.cable!.visible = P.hook!.visible = P.plate!.visible = working;
       const r = i === 1 ? 0.53 : 1.51;
       const drop = i === 1 ? 2.6 : 1.1;
@@ -229,7 +312,14 @@ facs.forEach((f, fi) => {
       if (i === 5) {
         // rollout: the arms swung clear, the finished Goliath stepping off the cradle
         P.armL!.rotation.y = P.armR!.rotation.y = 1.45;
-        goliath(f, x, z + (f === "red" ? -1.2 : 1.2), f === "red" ? 0 : Math.PI, {}, 0.1);
+        goliath(
+          f,
+          x,
+          z + (f === "red" ? -1.2 : 1.2),
+          f === "red" ? 0 : Math.PI,
+          {},
+          0.1,
+        );
       }
       if (building && i <= 3) {
         P.armL!.rotation.y = 0.1;
@@ -240,13 +330,36 @@ facs.forEach((f, fi) => {
   }
   if (only === "condor-ring") {
     // every heading, loaded, ramp up and down by turns
-    for (let i = 0; i < 6; i++) condor(f, i * 2.1, 1.35, fi * 2.4, i % 3 ? ["trooper", "rocket-squad"] : ["sniper", "trooper"], i % 2, (-i * Math.PI) / 3);
+    for (let i = 0; i < 6; i++)
+      condor(
+        f,
+        i * 2.1,
+        1.35,
+        fi * 2.4,
+        i % 3 ? ["trooper", "rocket-squad"] : ["sniper", "trooper"],
+        i % 2,
+        (-i * Math.PI) / 3,
+      );
     return;
   }
   if (only === "condor") {
     const z = fi * 2.6;
-    condor(f, 0, 0.62, z, fi ? ["sniper", "trooper"] : ["trooper", "rocket-squad"], 1);
-    condor(f, 2.4, 1.35, z, fi ? ["rocket-squad", "trooper"] : ["trooper", "sniper"], 0);
+    condor(
+      f,
+      0,
+      0.62,
+      z,
+      fi ? ["sniper", "trooper"] : ["trooper", "rocket-squad"],
+      1,
+    );
+    condor(
+      f,
+      2.4,
+      1.35,
+      z,
+      fi ? ["rocket-squad", "trooper"] : ["trooper", "sniper"],
+      0,
+    );
     condor(f, 4.8, 1.35, z, [], 0);
     const ti = instance(unitDef("mastodon", f));
     ti.root.scale.setScalar(unitScale("mastodon"));
@@ -275,7 +388,11 @@ facs.forEach((f, fi) => {
       if (inst.turret) inst.turret.rotation.y = 0.6;
       if (inst.cargo) inst.cargo.visible = true;
       const w = box.setFromObject(inst.root).max.x - box.min.x;
-      inst.root.position.set(x + w / 2, AIR.includes(k) ? 0.9 : 0, fi * 2.2 - 1.4);
+      inst.root.position.set(
+        x + w / 2,
+        AIR.includes(k) ? 0.9 : 0,
+        fi * 2.2 - 1.4,
+      );
       x += w + 0.35;
       stage.scene.add(inst.root);
     });
@@ -289,7 +406,14 @@ facs.forEach((f, fi) => {
       yard.push(at);
     });
     // a loaded Condor, ramp down, hovering low beside them
-    condor(f, 10.6, 0.75, fi * 1.9 - 4.4, fi ? ["sniper", "trooper"] : ["trooper", "rocket-squad"], 1);
+    condor(
+      f,
+      10.6,
+      0.75,
+      fi * 1.9 - 4.4,
+      fi ? ["sniper", "trooper"] : ["trooper", "rocket-squad"],
+      1,
+    );
   }
   if (only !== "units" && !only?.startsWith("condor"))
     PORTRAIT_BUILDINGS.forEach((k, i) => {
@@ -299,8 +423,18 @@ facs.forEach((f, fi) => {
       stage.scene.add(inst.root);
     });
 });
-if (!only?.startsWith("condor") && only !== "goliath" && only !== "gantry" && only !== "icon") {
-  const extras = [instance(uplinkDef()), instance(crateDef()), instance(podDef("blue")), instance(podDef("blue", true))];
+if (
+  !only?.startsWith("condor") &&
+  only !== "goliath" &&
+  only !== "gantry" &&
+  only !== "icon"
+) {
+  const extras = [
+    instance(uplinkDef()),
+    instance(crateDef()),
+    instance(podDef("blue")),
+    instance(podDef("blue", true)),
+  ];
   extras.forEach((e, i) => {
     e.root.position.set(-4, 0, -1 + i * 2.4);
     stage.scene.add(e.root);
@@ -329,16 +463,25 @@ function at(t: number): void {
       if (anim === "walk" && only !== "condor") {
         // march east along the lane, round and round
         y.rig.root.rotation.y = -Math.PI / 2;
-        y.rig.root.position.x = y.x + ((now / 1000) * speed) % 2.6;
+        y.rig.root.position.x = y.x + (((now / 1000) * speed) % 2.6);
       }
       const cyc = (n + 2) * 1400;
-      const alive = anim === "fall" ? Math.max(0, n - Math.floor((now % cyc) / 1400)) : n;
+      const alive =
+        anim === "fall" ? Math.max(0, n - Math.floor((now % cyc) / 1400)) : n;
       y.rig.update({ dt, speed, aim: anim === "aim" ? 1 : 0, pitch: 0, alive });
     }
-    for (const r of riders) r.rig.update({ dt, speed: 0, aim: 0, pitch: 0, alive: r.rig.spec.n, ready: r.ready });
+    for (const r of riders)
+      r.rig.update({
+        dt,
+        speed: 0,
+        aim: 0,
+        pitch: 0,
+        alive: r.rig.spec.n,
+        ready: r.ready,
+      });
     // Goliaths walking east along their row, round and round
     for (const g of walkers) {
-      g.rig.root.position.x = g.x + ((now / 1000) * 1.0) % 3;
+      g.rig.root.position.x = g.x + (((now / 1000) * 1.0) % 3);
       g.rig.update({ ...REST_POSE, dt, speed: 1, ground: () => 0 });
     }
   }
@@ -348,11 +491,22 @@ if (freeze !== null) at(Number(freeze));
 
 stage.rig.bounds = { x0: -100, y0: -100, x1: 100, y1: 100 };
 const pitch = q.get("pitch");
-if (pitch !== null) stage.rig.pitchFor = () => THREE.MathUtils.degToRad(Number(pitch));
+if (pitch !== null)
+  stage.rig.pitchFor = () => THREE.MathUtils.degToRad(Number(pitch));
 stage.rig.zoom = Number(q.get("zoom") ?? 46);
 // (the Goliath and Gantry line-ups open centred on themselves; an icon on the model)
-const home = only === "goliath" ? [16, 2] : only === "gantry" ? [9, 1.5] : only === "icon" ? [0, 0] : [7, 4];
-stage.rig.centerOn(Number(q.get("x") ?? home[0]), Number(q.get("y") ?? home[1]));
+const home =
+  only === "goliath"
+    ? [16, 2]
+    : only === "gantry"
+      ? [9, 1.5]
+      : only === "icon"
+        ? [0, 0]
+        : [7, 4];
+stage.rig.centerOn(
+  Number(q.get("x") ?? home[0]),
+  Number(q.get("y") ?? home[1]),
+);
 if (iconRoot && q.get("zoom") === null) frameIcon(iconRoot);
 
 /**
@@ -364,22 +518,33 @@ if (iconRoot && q.get("zoom") === null) frameIcon(iconRoot);
 function frameIcon(o: THREE.Object3D): void {
   const rig = stage.rig;
   o.updateMatrixWorld(true);
-  o.traverse((m) => (m as THREE.SkinnedMesh).isSkinnedMesh && (m as THREE.SkinnedMesh).computeBoundingBox());
+  o.traverse(
+    (m) =>
+      (m as THREE.SkinnedMesh).isSkinnedMesh &&
+      (m as THREE.SkinnedMesh).computeBoundingBox(),
+  );
   const b = new THREE.Box3().setFromObject(o, true);
   const c = b.getCenter(new THREE.Vector3());
   // (the ground point the camera looks at to put the middle at the centre, at this zoom's pitch)
-  const look = () => rig.centerOn(c.x, c.z - c.y / Math.tan(rig.pitchFor(rig.zoom)));
+  const look = () =>
+    rig.centerOn(c.x, c.z - c.y / Math.tan(rig.pitchFor(rig.zoom)));
   for (let i = 0; i < 4; i++) {
     look();
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
     for (const x of [b.min.x, b.max.x])
       for (const y of [b.min.y, b.max.y])
         for (const z of [b.min.z, b.max.z]) {
           const p = rig.project(x, z, y);
-          x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x);
-          y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+          x0 = Math.min(x0, p.x);
+          x1 = Math.max(x1, p.x);
+          y0 = Math.min(y0, p.y);
+          y1 = Math.max(y1, p.y);
         }
-    rig.zoom *= (0.8 * Math.min(innerWidth, innerHeight)) / Math.max(x1 - x0, y1 - y0);
+    rig.zoom *=
+      (0.8 * Math.min(innerWidth, innerHeight)) / Math.max(x1 - x0, y1 - y0);
   }
   look();
 }
@@ -393,5 +558,7 @@ const loop = () => {
 };
 loop();
 addEventListener("resize", () => stage.resize());
-(window as unknown as { ready: boolean; gallery: { at(ms: number): void } }).ready = true;
+(
+  window as unknown as { ready: boolean; gallery: { at(ms: number): void } }
+).ready = true;
 (window as unknown as { gallery: { at(ms: number): void } }).gallery = { at };

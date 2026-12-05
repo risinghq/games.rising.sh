@@ -50,7 +50,11 @@ export interface OverlayState {
   /** A resign is on its way (it lands D ticks after the tap). */
   resigning: boolean;
   /** `why`: after a failed tap, the rig's reason and what to do about it (null: the cover's own words). */
-  reconnect: { phase: ReconnectPhase; leave: boolean; why: string | null } | null;
+  reconnect: {
+    phase: ReconnectPhase;
+    leave: boolean;
+    why: string | null;
+  } | null;
   /** Menu or Rematch was tapped: the end goes out for up to 2 s first. */
   leaving: boolean;
 }
@@ -71,27 +75,47 @@ const STALL_TEXT: Record<StallKind, { text: string; sub: string | null }> = {
   wait: { text: "Waiting for your friend…", sub: null },
   load: { text: "Waiting for your friend to load…", sub: null },
   paused: { text: "Friend paused", sub: "or switched away" },
-  lost: { text: "Signal lost: bring the phones closer", sub: null }
+  lost: { text: "Signal lost: bring the phones closer", sub: null },
 };
 /** An online duel's lost link: no phones to bring closer. */
-const LOST_ONLINE = { text: "Connection lost: reconnecting…", sub: "Check this phone's internet connection" };
+const LOST_ONLINE = {
+  text: "Connection lost: reconnecting…",
+  sub: "Check this phone's internet connection",
+};
 
 const COVER_TEXT: Record<ReconnectPhase, { text: string; sub: string }> = {
-  lost: { text: "Tap to reconnect the sound link", sub: "The phone stopped its microphone or sound" },
+  lost: {
+    text: "Tap to reconnect the sound link",
+    sub: "The phone stopped its microphone or sound",
+  },
   trying: { text: "Reconnecting…", sub: "Allow the microphone if asked" },
-  failed: { text: "That didn't work: tap to try again", sub: "Allow the microphone if asked" },
-  settling: { text: "Listening…", sub: "The match goes on in a moment" }
+  failed: {
+    text: "That didn't work: tap to try again",
+    sub: "Allow the microphone if asked",
+  },
+  settling: { text: "Listening…", sub: "The match goes on in a moment" },
 };
 
 /** The cover's words for a phase: after a failed tap, `why` in place of the generic line when there is one. */
-function coverWords(phase: ReconnectPhase, why: string | null): { text: string; sub: string } {
+function coverWords(
+  phase: ReconnectPhase,
+  why: string | null,
+): { text: string; sub: string } {
   const t = COVER_TEXT[phase];
   return phase === "failed" && why ? { text: t.text, sub: why } : t;
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"]/g,
+    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!,
+  );
 
-export function mountDuelOverlay(root: HTMLElement, hooks: OverlayHooks, online = false): DuelOverlay {
+export function mountDuelOverlay(
+  root: HTMLElement,
+  hooks: OverlayHooks,
+  online = false,
+): DuelOverlay {
   const stack = document.createElement("div");
   stack.className = "duel-ov";
   // (the edge arrows steer around it: ui/awareness.ts)
@@ -112,7 +136,8 @@ export function mountDuelOverlay(root: HTMLElement, hooks: OverlayHooks, online 
     <button class="cta alt warn duel-cover-leave" hidden>Leave (no result)</button>`;
   root.appendChild(cover);
 
-  const q = <T extends HTMLElement>(el: HTMLElement, sel: string) => el.querySelector<T>(sel)!;
+  const q = <T extends HTMLElement>(el: HTMLElement, sel: string) =>
+    el.querySelector<T>(sel)!;
   const stall = q(stack, ".duel-stall");
   const stallText = q(stall, "b");
   const stallSub = q(stall, "small");
@@ -125,7 +150,8 @@ export function mountDuelOverlay(root: HTMLElement, hooks: OverlayHooks, online 
   const coverLeave = q<HTMLButtonElement>(cover, ".duel-cover-leave");
 
   // keep these touches off the battlefield
-  for (const el of [stack, cover]) el.addEventListener("pointerdown", (e) => e.stopPropagation());
+  for (const el of [stack, cover])
+    el.addEventListener("pointerdown", (e) => e.stopPropagation());
   /** Leave asks twice: the first tap arms it for 3 s. */
   let armedUntil = 0;
   const leaveTap = (btn: HTMLButtonElement) => {
@@ -143,7 +169,9 @@ export function mountDuelOverlay(root: HTMLElement, hooks: OverlayHooks, online 
     e.stopPropagation();
     leaveTap(coverLeave);
   });
-  q(cover, ".duel-cover-box").addEventListener("click", () => hooks.reconnect());
+  q(cover, ".duel-cover-box").addEventListener("click", () =>
+    hooks.reconnect(),
+  );
 
   let last = "";
   return {
@@ -155,7 +183,10 @@ export function mountDuelOverlay(root: HTMLElement, hooks: OverlayHooks, online 
       // (the end screen covers a stall: only the leaving pill is worth showing over it)
       stall.hidden = !s.stall || s.leaving;
       if (s.stall) {
-        const t = online && s.stall.kind === "lost" ? LOST_ONLINE : STALL_TEXT[s.stall.kind];
+        const t =
+          online && s.stall.kind === "lost"
+            ? LOST_ONLINE
+            : STALL_TEXT[s.stall.kind];
         stallText.textContent = t.text;
         stallSub.hidden = !t.sub;
         stallSub.textContent = t.sub ?? "";
@@ -171,7 +202,10 @@ export function mountDuelOverlay(root: HTMLElement, hooks: OverlayHooks, online 
         const t = coverWords(s.reconnect.phase, s.reconnect.why);
         coverText.textContent = t.text;
         coverSub.textContent = t.sub;
-        cover.classList.toggle("busy", s.reconnect.phase === "trying" || s.reconnect.phase === "settling");
+        cover.classList.toggle(
+          "busy",
+          s.reconnect.phase === "trying" || s.reconnect.phase === "settling",
+        );
       }
       coverLeave.hidden = !s.reconnect?.leave;
       if (!armed) coverLeave.textContent = "Leave (no result)";
@@ -179,7 +213,7 @@ export function mountDuelOverlay(root: HTMLElement, hooks: OverlayHooks, online 
     destroy() {
       stack.remove();
       cover.remove();
-    }
+    },
   };
 }
 
@@ -202,27 +236,36 @@ export interface DuelReportView {
    * every order would read and the pause menu already shows. Both leave this
    * phone's own pause out, and both count a friend's (it stalls this phone).
    */
-  link: { good: number; bad: number; stallMs: number; orders: { meanMs: number; worstMs: number } | null };
+  link: {
+    good: number;
+    bad: number;
+    stallMs: number;
+    orders: { meanMs: number; worstMs: number } | null;
+  };
 }
 
-const SYNC_TEXT: Record<DuelReportView["sync"], { text: string; cls: string }> = {
-  pending: { text: "Checking sync…", cls: "pending" },
-  ok: { text: "In sync ✓", cls: "ok" },
-  unverified: { text: "Not verified", cls: "pending" },
-  desync: { text: "Out of sync: no contest", cls: "bad" },
-  left: { text: "Friend left: no result", cls: "bad" },
-  lost: { text: "You left: no result", cls: "bad" }
-};
+const SYNC_TEXT: Record<DuelReportView["sync"], { text: string; cls: string }> =
+  {
+    pending: { text: "Checking sync…", cls: "pending" },
+    ok: { text: "In sync ✓", cls: "ok" },
+    unverified: { text: "Not verified", cls: "pending" },
+    desync: { text: "Out of sync: no contest", cls: "bad" },
+    left: { text: "Friend left: no result", cls: "bad" },
+    lost: { text: "You left: no result", cls: "bad" },
+  };
 
-const secs = (ms: number) => (ms < 10_000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`);
+const secs = (ms: number) =>
+  ms < 10_000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`;
 /** Under a second in ms, then in seconds. */
 const span = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : secs(ms));
 
 /** The order delay's rows: "Order delay" "620 ms average" and "Slowest order" "1.4 s" ("–" before any order). */
-export function orderRows(o: DuelReportView["link"]["orders"]): [string, string][] {
+export function orderRows(
+  o: DuelReportView["link"]["orders"],
+): [string, string][] {
   return [
     ["Order delay", o ? `${span(o.meanMs)} average` : "–"],
-    ["Slowest order", o ? span(o.worstMs) : "–"]
+    ["Slowest order", o ? span(o.worstMs) : "–"],
   ];
 }
 
@@ -233,7 +276,9 @@ function syncLine(v: DuelReportView): string {
 
 /** What changes while the report is up: the end check, the friend back in the lobby, the reconnect. */
 function liveLines(v: DuelReportView): string {
-  const back = v.friendInLobby ? `<p class="duel-back">Your friend is back in the lobby: tap Rematch</p>` : "";
+  const back = v.friendInLobby
+    ? `<p class="duel-back">Your friend is back in the lobby: tap Rematch</p>`
+    : "";
   return syncLine(v) + back + relinkLine(v);
 }
 
@@ -262,7 +307,11 @@ function recordLine(v: DuelReportView): string {
  * read when the report renders and every 250 ms after, until the report goes.
  * The reconnect button calls `hooks.reconnect` inside the tap.
  */
-export function duelReportSection(view: () => DuelReportView, hooks: Pick<OverlayHooks, "reconnect">, online = false): ReportSection {
+export function duelReportSection(
+  view: () => DuelReportView,
+  hooks: Pick<OverlayHooks, "reconnect">,
+  online = false,
+): ReportSection {
   return {
     id: "duel",
     // (first in the left column: right under the result, where "Checking sync…" is seen)
@@ -276,7 +325,9 @@ export function duelReportSection(view: () => DuelReportView, hooks: Pick<Overla
         <table class="duel-link">
           <tr><td>Packets heard</td><td>${l.good} good · ${l.bad} bad</td></tr>
           <tr><td>Waiting on the link</td><td>${secs(l.stallMs)}</td></tr>
-          ${orderRows(l.orders).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}
+          ${orderRows(l.orders)
+            .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
+            .join("")}
         </table>`;
     },
     mount: (el) => {
@@ -284,7 +335,11 @@ export function duelReportSection(view: () => DuelReportView, hooks: Pick<Overla
       if (!live) return;
       let shown = live.innerHTML;
       live.addEventListener("click", (e) => {
-        if (e.target instanceof Element && e.target.closest("button.duel-relink")) hooks.reconnect();
+        if (
+          e.target instanceof Element &&
+          e.target.closest("button.duel-relink")
+        )
+          hooks.reconnect();
       });
       const timer = window.setInterval(() => {
         if (!el.isConnected) return window.clearInterval(timer);
@@ -292,6 +347,6 @@ export function duelReportSection(view: () => DuelReportView, hooks: Pick<Overla
         const html = liveLines(v) + recordLine(v);
         if (html !== shown) live.innerHTML = shown = html;
       }, 250);
-    }
+    },
   };
 }

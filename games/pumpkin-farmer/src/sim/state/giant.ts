@@ -1,6 +1,6 @@
 // Giant state: the plant, its measures, history and the notebook.
-import type { FeedId } from './core.js';
-import type { Genome } from './genetics.js';
+import type { FeedId } from "./core.js";
+import type { Genome } from "./genetics.js";
 
 export interface GiantSeed {
   id: string;
@@ -219,7 +219,7 @@ export interface Giant extends GiantPlant {
   knocks: number;
   thirsty: boolean;
   lastRecord: GiantLastRecord | null;
-  mutation: 'white' | 'stripe' | null;
+  mutation: "white" | "stripe" | null;
   tipNext: number;
   tipPending: GiantTipPending | null;
   tipRitual: number;

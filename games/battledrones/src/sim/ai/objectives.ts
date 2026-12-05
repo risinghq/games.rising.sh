@@ -70,7 +70,11 @@ const unfinished = (l: Uplink, f: Faction) => {
  * (Island relays only infantry can take are the airlift's, ai/airlift/:
  * its garrisons are held there.)
  */
-export function objectiveHolds(w: World, faction: Faction, s: AiState): number[] {
+export function objectiveHolds(
+  w: World,
+  faction: Faction,
+  s: AiState,
+): number[] {
   const o = w.objectives;
   if (o.uplinks.length === 0 && o.crates.length === 0) return [];
   const m = memo(s);
@@ -87,7 +91,13 @@ export function objectiveHolds(w: World, faction: Faction, s: AiState): number[]
   for (const l of o.uplinks) {
     if (!unfinished(l, faction) && !l.contested) continue;
     for (const u of w.units.values())
-      if (u.faction === faction && u.kind !== "harvester" && u.order.type === "idle" && inZone(u, l)) out.push(u.id);
+      if (
+        u.faction === faction &&
+        u.kind !== "harvester" &&
+        u.order.type === "idle" &&
+        inZone(u, l)
+      )
+        out.push(u.id);
   }
   for (const [cid, ids] of m.runners) {
     const c = o.crates.find((x) => x.id === cid);
@@ -120,7 +130,13 @@ export interface ObjectiveContext {
 const value = (us: Unit[]) => us.reduce((v, u) => v + UNITS[u.kind].cost, 0);
 
 /** Visible armed enemy value within `r` of a point (what a squad would have to beat there). */
-function enemyValueNear(w: World, faction: Faction, x: number, y: number, r: number): number {
+function enemyValueNear(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+  r: number,
+): number {
   let v = 0;
   for (const u of w.units.values()) {
     if (u.faction === faction || UNITS[u.kind].dps <= 0) continue;
@@ -135,16 +151,26 @@ const aaCover = (w: World, faction: Faction, x: number, y: number): boolean =>
   aaStrengthAt(aaSources(w, faction), x, y) >= AA_COVER;
 
 /** Can unit `u` get into Uplink `l`'s zone (on foot, tracks or hover: an island relay's moat stops it)? */
-const canReach = (w: World, u: Unit, l: { x: number; y: number }, r = OBJECTIVES.uplink.radius): boolean =>
-  canGetWithin(w, moveClassOf(u.kind), u.x, u.y, l.x, l.y, r);
+const canReach = (
+  w: World,
+  u: Unit,
+  l: { x: number; y: number },
+  r = OBJECTIVES.uplink.radius,
+): boolean => canGetWithin(w, moveClassOf(u.kind), u.x, u.y, l.x, l.y, r);
 
 /** Orders for Uplinks (garrisons, capture squads) and supply crates. */
-export function planObjectives(w: World, faction: Faction, s: AiState, ctx: ObjectiveContext): Command[] {
+export function planObjectives(
+  w: World,
+  faction: Faction,
+  s: AiState,
+  ctx: ObjectiveContext,
+): Command[] {
   const o = w.objectives;
   const cmds: Command[] = [];
   if (o.uplinks.length === 0 && o.crates.length === 0) return cmds;
   const m = memo(s);
-  const free = () => ctx.army.filter((u) => u.order.type === "idle" && !ctx.used.has(u.id));
+  const free = () =>
+    ctx.army.filter((u) => u.order.type === "idle" && !ctx.used.has(u.id));
   const take = (u: Unit) => ctx.used.add(u.id);
 
   // --- garrisons: one cheap unit parked on every Uplink we hold -----------
@@ -154,35 +180,62 @@ export function planObjectives(w: World, faction: Faction, s: AiState, ctx: Obje
     const posted = m.garrison.get(l.id);
     const pu = posted !== undefined ? w.units.get(posted) : undefined;
     if (pu && inZone(pu, l, POST_SLACK)) continue;
-    if (pu && pu.order.type === "idle" && !ctx.used.has(pu.id) && dist(pu.x, pu.y, l.x, l.y) < 14) {
+    if (
+      pu &&
+      pu.order.type === "idle" &&
+      !ctx.used.has(pu.id) &&
+      dist(pu.x, pu.y, l.x, l.y) < 14
+    ) {
       // wandered off (chased something): back to its post
       take(pu);
-      cmds.push({ type: "attackMove", faction, unitIds: [pu.id], x: l.x, y: l.y });
+      cmds.push({
+        type: "attackMove",
+        faction,
+        unitIds: [pu.id],
+        x: l.x,
+        y: l.y,
+      });
       continue;
     }
     const cands = free()
       .filter(
         (u) =>
-          UNITS[u.kind].domain === "ground" && u.kind !== "mortar" && dist(u.x, u.y, l.x, l.y) < 14 &&
-          captureWeight(l, u.kind) > 0 && canReach(w, u, l)
+          UNITS[u.kind].domain === "ground" &&
+          u.kind !== "mortar" &&
+          dist(u.x, u.y, l.x, l.y) < 14 &&
+          captureWeight(l, u.kind) > 0 &&
+          canReach(w, u, l),
       )
       .sort((a, b) => {
         const za = inZone(a, l) ? 0 : 1;
         const zb = inZone(b, l) ? 0 : 1;
-        return za - zb || UNITS[a.kind].cost - UNITS[b.kind].cost || dist(a.x, a.y, l.x, l.y) - dist(b.x, b.y, l.x, l.y);
+        return (
+          za - zb ||
+          UNITS[a.kind].cost - UNITS[b.kind].cost ||
+          dist(a.x, a.y, l.x, l.y) - dist(b.x, b.y, l.x, l.y)
+        );
       });
     const g = cands[0];
     if (!g) continue;
     m.garrison.set(l.id, g.id);
     take(g);
-    if (!inZone(g, l)) cmds.push({ type: "attackMove", faction, unitIds: [g.id], x: l.x, y: l.y });
+    if (!inZone(g, l))
+      cmds.push({
+        type: "attackMove",
+        faction,
+        unitIds: [g.id],
+        x: l.x,
+        y: l.y,
+      });
   }
 
   // --- crates: the nearest free units race for every announced crate --------
   const reach = s.difficulty === "easy" ? CRATE_REACH_EASY : CRATE_REACH;
   // (a drop's two crates land together: the one on our own side first, for both sides alike)
   const home = (c: Crate) => dist(c.x, c.y, ctx.hqC.x, ctx.hqC.y);
-  for (const c of [...o.crates].sort((a, b) => a.landTick - b.landTick || home(a) - home(b)))
+  for (const c of [...o.crates].sort(
+    (a, b) => a.landTick - b.landTick || home(a) - home(b),
+  ))
     planCrate(w, faction, c, m, ctx, free, cmds, reach);
 
   // --- capture squads: take the best Uplink we don't hold -------------------
@@ -191,17 +244,33 @@ export function planObjectives(w: World, faction: Faction, s: AiState, ctx: Obje
   const armyValue = value(ctx.army);
   const near = (l: Uplink) => dist(l.x, l.y, ctx.hqC.x, ctx.hqC.y);
   const far = (l: Uplink) => dist(l.x, l.y, ctx.enemyHqPos.x, ctx.enemyHqPos.y);
-  const ownFlank = [...o.uplinks].sort((a, b) => near(a) - far(a) - (near(b) - far(b)))[0];
+  const ownFlank = [...o.uplinks].sort(
+    (a, b) => near(a) - far(a) - (near(b) - far(b)),
+  )[0];
   const targets = o.uplinks
     // (island relays only a Condor's squads reach: the airlift's business, ai/airlift/)
-    .filter((l) => !l.infantryOnly && (l.owner !== faction || (l.pushing !== null && l.pushing !== faction)))
+    .filter(
+      (l) =>
+        !l.infantryOnly &&
+        (l.owner !== faction || (l.pushing !== null && l.pushing !== faction)),
+    )
     // Boom only holds its own flank (the relay nearest its base); everyone else contests everything
     .filter((l) => s.strategy.name !== "boom" || l === ownFlank)
     // Easy takes neutral relays but never comes to take yours
     .filter((l) => s.difficulty !== "easy" || l.owner === null)
     .map((l) => {
-      const centre = s.strategy.name === "ironclad" ? dist(l.x, l.y, w.width / 2, w.height / 2) * 0.5 : 0;
-      return { l, score: near(l) - 0.5 * far(l) + centre + enemyValueNear(w, faction, l.x, l.y, SCAN_RADIUS) / 100 };
+      const centre =
+        s.strategy.name === "ironclad"
+          ? dist(l.x, l.y, w.width / 2, w.height / 2) * 0.5
+          : 0;
+      return {
+        l,
+        score:
+          near(l) -
+          0.5 * far(l) +
+          centre +
+          enemyValueNear(w, faction, l.x, l.y, SCAN_RADIUS) / 100,
+      };
     })
     .sort((a, b) => a.score - b.score);
   for (const { l } of targets) {
@@ -210,22 +279,40 @@ export function planObjectives(w: World, faction: Faction, s: AiState, ctx: Obje
       (u) =>
         captureWeight(l, u.kind) > 0 &&
         (inZone(u, l, 1) ||
-          ((u.order.type === "attackMove" || u.order.type === "move") && hypot(u.order.x - l.x, u.order.y - l.y) <= 3))
+          ((u.order.type === "attackMove" || u.order.type === "move") &&
+            hypot(u.order.x - l.x, u.order.y - l.y) <= 3)),
     );
-    const need = Math.max(UPLINK_SQUAD, 1.3 * enemyValueNear(w, faction, l.x, l.y, SCAN_RADIUS));
+    const need = Math.max(
+      UPLINK_SQUAD,
+      1.3 * enemyValueNear(w, faction, l.x, l.y, SCAN_RADIUS),
+    );
     if (value(mine) >= need) continue; // already on its way / holding it
     if (ctx.mode === "assault" && armyValue < ASSAULT_SPARE * need) continue;
-    if (sent && w.tick - sent.tick < RESEND_TICKS && sent.ids.some((id) => w.units.has(id))) continue;
+    if (
+      sent &&
+      w.tick - sent.tick < RESEND_TICKS &&
+      sent.ids.some((id) => w.units.has(id))
+    )
+      continue;
     // recruits: nearest first; the economy guard keeps what it needs
     let guardSpare =
-      value(ctx.army.filter((u) => dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 5)) - ctx.guardNeed;
+      value(
+        ctx.army.filter(
+          (u) => dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 5,
+        ),
+      ) - ctx.guardNeed;
     // nearest first, robot infantry (twice the capture weight) as if half as far
-    const turn = (u: Unit) => dist(u.x, u.y, l.x, l.y) / Math.max(1, captureWeight(l, u.kind));
+    const turn = (u: Unit) =>
+      dist(u.x, u.y, l.x, l.y) / Math.max(1, captureWeight(l, u.kind));
     const pool = free()
       .filter(
         (u) =>
-          u.kind !== "mender" && u.kind !== "mortar" && u.kind !== "scout" && u.kind !== "sniper" &&
-          captureWeight(l, u.kind) > 0 && canReach(w, u, l)
+          u.kind !== "mender" &&
+          u.kind !== "mortar" &&
+          u.kind !== "scout" &&
+          u.kind !== "sniper" &&
+          captureWeight(l, u.kind) > 0 &&
+          canReach(w, u, l),
       )
       .sort((a, b) => turn(a) - turn(b));
     const squad: Unit[] = [];
@@ -243,7 +330,13 @@ export function planObjectives(w: World, faction: Faction, s: AiState, ctx: Obje
     if (v < need || squad.length === 0) continue; // can't field enough: try the next one
     squad.forEach(take);
     m.sent.set(l.id, { tick: w.tick, ids: squad.map((u) => u.id) });
-    cmds.push({ type: "attackMove", faction, unitIds: squad.map((u) => u.id), x: l.x, y: l.y });
+    cmds.push({
+      type: "attackMove",
+      faction,
+      unitIds: squad.map((u) => u.id),
+      x: l.x,
+      y: l.y,
+    });
     break; // one squad per decision pass
   }
   return cmds;
@@ -258,7 +351,7 @@ function planCrate(
   ctx: ObjectiveContext,
   free: () => Unit[],
   cmds: Command[],
-  reach: number
+  reach: number,
 ): void {
   // someone's still on it: alive, and at the crate or still heading there
   const onIt = (m.runners.get(c.id) ?? []).some((id) => {
@@ -266,17 +359,28 @@ function planCrate(
     if (!u) return false;
     if (hypot(u.x - c.x, u.y - c.y) <= 2) return true;
     const o = u.order;
-    return (o.type === "move" || o.type === "attackMove") && hypot(o.x - c.x, o.y - c.y) <= 1;
+    return (
+      (o.type === "move" || o.type === "attackMove") &&
+      hypot(o.x - c.x, o.y - c.y) <= 1
+    );
   });
   if (onIt) return;
   const secsLeft = (c.expireTick - w.tick) / TICK_RATE;
   const enemyNear = enemyValueNear(w, faction, c.x, c.y, 6);
   const etaOf = (u: Unit) => {
     const d = dist(u.x, u.y, c.x, c.y);
-    return (d * (UNITS[u.kind].domain === "air" ? 1 : 1.3)) / UNITS[u.kind].speed;
+    return (
+      (d * (UNITS[u.kind].domain === "air" ? 1 : 1.3)) / UNITS[u.kind].speed
+    );
   };
   const pool = free()
-    .filter((u) => u.kind !== "mender" && dist(u.x, u.y, c.x, c.y) <= reach && etaOf(u) < secsLeft - 2 && canReach(w, u, c, 0.8))
+    .filter(
+      (u) =>
+        u.kind !== "mender" &&
+        dist(u.x, u.y, c.x, c.y) <= reach &&
+        etaOf(u) < secsLeft - 2 &&
+        canReach(w, u, c, 0.8),
+    )
     .sort((a, b) => etaOf(a) - etaOf(b));
   if (pool.length === 0) return;
   const need = Math.max(1, 1.2 * enemyNear);
@@ -291,7 +395,10 @@ function planCrate(
   const airValue = value(squad.filter((u) => UNITS[u.kind].domain === "air"));
   if (airValue > v / 2 && aaCover(w, faction, c.x, c.y)) return; // drones into flak: no
   for (const u of squad) ctx.used.add(u.id);
-  m.runners.set(c.id, squad.map((u) => u.id));
+  m.runners.set(
+    c.id,
+    squad.map((u) => u.id),
+  );
   // a straight race while it's quiet there; fight through if it isn't
   const type = enemyNear > 0 ? "attackMove" : "move";
   cmds.push({ type, faction, unitIds: squad.map((u) => u.id), x: c.x, y: c.y });

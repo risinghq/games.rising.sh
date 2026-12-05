@@ -32,20 +32,33 @@ export interface Kernels {
   tNorm: number;
 }
 
-export function bandWindow(t: Timing, tables: BandTables, M: number, Md: number): BandWindow {
+export function bandWindow(
+  t: Timing,
+  tables: BandTables,
+  M: number,
+  Md: number,
+): BandWindow {
   const b = tables.band;
   const binHz = t.sr / M;
   const kLo = Math.floor((b.loHz - WINDOW_MARGIN_HZ) / binHz);
-  if (Math.ceil((b.hiHz + WINDOW_MARGIN_HZ) / binHz) - kLo >= Md) throw new Error("band too wide for the correlator window");
+  if (Math.ceil((b.hiHz + WINDOW_MARGIN_HZ) / binHz) - kLo >= Md)
+    throw new Error("band too wide for the correlator window");
   return {
     kLo,
     inLo: Math.ceil(b.loHz / binHz) - kLo,
-    inHi: Math.floor(b.hiHz / binHz) + 1 - kLo
+    inHi: Math.floor(b.hiHz / binHz) + 1 - kLo,
   };
 }
 
 /** The band-pass `h` and both sync templates, as kernels over the band's window. */
-export function bandKernels(t: Timing, tables: BandTables, M: number, Md: number, kLo: number, h: Float64Array): Kernels {
+export function bandKernels(
+  t: Timing,
+  tables: BandTables,
+  M: number,
+  Md: number,
+  kLo: number,
+  h: Float64Array,
+): Kernels {
   const fft = new FFT(M);
   const windowSpectrum = (x: Float64Array): [Float64Array, Float64Array] => {
     const re = new Float64Array(M);
@@ -71,7 +84,11 @@ export function bandKernels(t: Timing, tables: BandTables, M: number, Md: number
 }
 
 /** The sync symbol's useful part: the sum of the band's data tones at the pattern's phases. */
-function syncTemplate(t: Timing, tables: BandTables, mode: ModemMode): Float64Array {
+function syncTemplate(
+  t: Timing,
+  tables: BandTables,
+  mode: ModemMode,
+): Float64Array {
   const b = tables.band;
   const phases = tables.sync[mode];
   const out = new Float64Array(t.N);
@@ -96,6 +113,7 @@ function syncTemplate(t: Timing, tables: BandTables, mode: ModemMode): Float64Ar
 
 function convolve(x: Float64Array, h: Float64Array): Float64Array {
   const y = new Float64Array(x.length + h.length - 1);
-  for (let i = 0; i < x.length; i++) for (let j = 0; j < h.length; j++) y[i + j] = y[i + j]! + x[i]! * h[j]!;
+  for (let i = 0; i < x.length; i++)
+    for (let j = 0; j < h.length; j++) y[i + j] = y[i + j]! + x[i]! * h[j]!;
   return y;
 }

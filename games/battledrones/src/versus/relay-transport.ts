@@ -43,7 +43,15 @@
  *    this transport's.
  */
 import { CRC_INIT, crc16, crcKey } from "../link/modem/crc";
-import { nextFrameIndex, type BandRole, type LinkPacket, type LinkStats, type LinkTransport, type ModemMode, type OutFrame } from "../link/transport";
+import {
+  nextFrameIndex,
+  type BandRole,
+  type LinkPacket,
+  type LinkStats,
+  type LinkTransport,
+  type ModemMode,
+  type OutFrame,
+} from "../link/transport";
 
 /** The page functions the relay goes through. */
 export interface RelayWindow {
@@ -73,7 +81,10 @@ export interface RelayOptions {
 }
 
 /** Packet period per mode (ms), as the modem's high plan. */
-const RELAY_PERIOD_MS: Readonly<Record<ModemMode, number>> = { fast: 100, robust: 200 };
+const RELAY_PERIOD_MS: Readonly<Record<ModemMode, number>> = {
+  fast: 100,
+  robust: 200,
+};
 /** The packet clock's own timer (ms). */
 const TICK_MS = 20;
 /** No packet for this long: unlocked. */
@@ -85,7 +96,8 @@ const other = (r: BandRole): BandRole => (r === "host" ? "guest" : "host");
 /** MSB-first bits as one 0/1 per element, for crc16. */
 function unpack(bytes: Uint8Array, nbits: number): Uint8Array {
   const out = new Uint8Array(nbits);
-  for (let i = 0; i < nbits; i++) out[i] = (bytes[i >> 3]! >> (7 - (i & 7))) & 1;
+  for (let i = 0; i < nbits; i++)
+    out[i] = (bytes[i >> 3]! >> (7 - (i & 7))) & 1;
   return out;
 }
 
@@ -103,7 +115,11 @@ const fromBase64 = (s: string): Uint8Array => {
 };
 
 /** A frame for the wire: its bytes, the CRC-16 under `init`, and the mode byte (base64). */
-export function encodeRelayPacket(frame: { bits: Uint8Array; nbits: number }, init: number, mode: ModemMode): string {
+export function encodeRelayPacket(
+  frame: { bits: Uint8Array; nbits: number },
+  init: number,
+  mode: ModemMode,
+): string {
   const n = (frame.nbits + 7) >> 3;
   const out = new Uint8Array(n + 3);
   out.set(frame.bits.subarray(0, n));
@@ -117,8 +133,12 @@ export function encodeRelayPacket(frame: { bits: Uint8Array; nbits: number }, in
 }
 
 /** A packet off the wire: the frame, its CRC and the sender's mode (null: malformed). */
-export function decodeRelayPacket(base64: string, nbits: number): { bits: Uint8Array; nbits: number; crc: number; mode: ModemMode } | null {
-  if (!Number.isInteger(nbits) || nbits < 2 || typeof base64 !== "string") return null;
+export function decodeRelayPacket(
+  base64: string,
+  nbits: number,
+): { bits: Uint8Array; nbits: number; crc: number; mode: ModemMode } | null {
+  if (!Number.isInteger(nbits) || nbits < 2 || typeof base64 !== "string")
+    return null;
   let raw: Uint8Array;
   try {
     raw = fromBase64(base64);
@@ -127,7 +147,12 @@ export function decodeRelayPacket(base64: string, nbits: number): { bits: Uint8A
   }
   const n = (nbits + 7) >> 3;
   if (raw.length !== n + 3) return null;
-  return { bits: raw.slice(0, n), nbits, crc: (raw[n]! << 8) | raw[n + 1]!, mode: raw[n + 2] === 1 ? "fast" : "robust" };
+  return {
+    bits: raw.slice(0, n),
+    nbits,
+    crc: (raw[n]! << 8) | raw[n + 1]!,
+    mode: raw[n + 2] === 1 ? "fast" : "robust",
+  };
 }
 
 export class RelayTransport implements LinkTransport {
@@ -153,7 +178,8 @@ export class RelayTransport implements LinkTransport {
   private lastRxAt: number | null = null;
   private rxMode: ModemMode | null = null;
   private closed = false;
-  private readonly onIn = (base64: string, nbits: number): void => this.receive(base64, nbits);
+  private readonly onIn = (base64: string, nbits: number): void =>
+    this.receive(base64, nbits);
 
   constructor(o: RelayOptions) {
     this.role = o.role;
@@ -164,8 +190,15 @@ export class RelayTransport implements LinkTransport {
     this.mode = this.nextMode = o.mode ?? "robust";
     this.nextSlot = this.clock();
     this.win.__duelIn = this.onIn;
-    this.timers = o.timers === undefined ? { setInterval: (fn, ms) => setInterval(fn, ms), clearInterval: (h) => clearInterval(h as number) } : o.timers;
-    if (this.timers) this.timer = this.timers.setInterval(() => this.tick(), TICK_MS);
+    this.timers =
+      o.timers === undefined
+        ? {
+            setInterval: (fn, ms) => setInterval(fn, ms),
+            clearInterval: (h) => clearInterval(h as number),
+          }
+        : o.timers;
+    if (this.timers)
+      this.timer = this.timers.setInterval(() => this.tick(), TICK_MS);
   }
 
   /** The page has a __duelOut to send through. */
@@ -181,7 +214,8 @@ export class RelayTransport implements LinkTransport {
     this.mode = this.nextMode;
     const period = RELAY_PERIOD_MS[this.mode];
     // (more than a period missed: one packet, and the period starts over from now)
-    this.nextSlot = now - this.nextSlot >= period ? now + period : this.nextSlot + period;
+    this.nextSlot =
+      now - this.nextSlot >= period ? now + period : this.nextSlot + period;
     this.slotsOut.push(now);
     if (this.slotsOut.length > 256) this.slotsOut.shift();
     const frames = this.frames;
@@ -208,8 +242,12 @@ export class RelayTransport implements LinkTransport {
     if (this.closed) return;
     if (!frames.length) throw new RangeError("send() needs at least one frame");
     this.frames = frames.map(({ bits, nbits, key }, i) => {
-      if (nbits > this.cap || nbits < 0) throw new RangeError(`a ${nbits}-bit frame in a ${this.cap}-bit packet`);
-      if (i > 0 && key <= frames[i - 1]!.key) throw new RangeError("frame keys must ascend");
+      if (nbits > this.cap || nbits < 0)
+        throw new RangeError(
+          `a ${nbits}-bit frame in a ${this.cap}-bit packet`,
+        );
+      if (i > 0 && key <= frames[i - 1]!.key)
+        throw new RangeError("frame keys must ascend");
       return { bits: bits.slice(0, (nbits + 7) >> 3), nbits, key };
     });
   }
@@ -239,7 +277,8 @@ export class RelayTransport implements LinkTransport {
   }
 
   stats(): LinkStats {
-    const since = this.lastRxAt === null ? Infinity : this.clock() - this.lastRxAt;
+    const since =
+      this.lastRxAt === null ? Infinity : this.clock() - this.lastRxAt;
     return {
       locked: !this.closed && since < LOCK_MS,
       snrDb: this.closed || this.lastRxAt === null ? null : this.snr,
@@ -250,14 +289,15 @@ export class RelayTransport implements LinkTransport {
       sinceRx: since,
       ownSnrDb: null,
       loopbackMs: null,
-      plan: "high"
+      plan: "high",
     };
   }
 
   close(): void {
     if (this.closed) return;
     this.closed = true;
-    if (this.timers && this.timer !== null) this.timers.clearInterval(this.timer);
+    if (this.timers && this.timer !== null)
+      this.timers.clearInterval(this.timer);
     if (this.win.__duelIn === this.onIn) delete this.win.__duelIn;
     this.frames = null;
     this.inbox.length = 0;
@@ -275,7 +315,10 @@ export class RelayTransport implements LinkTransport {
     const bitList = unpack(p.bits, p.nbits);
     // (each key only for its own type, as the modem decides: a session key of 0xFFFF must not take the lobby's frames)
     const game = p.bits[0]! >> 6 === TYPE_GAME;
-    const session = game && this.rxKey !== null && crc16(bitList, p.nbits, this.rxKey) === p.crc;
+    const session =
+      game &&
+      this.rxKey !== null &&
+      crc16(bitList, p.nbits, this.rxKey) === p.crc;
     const plain = !game && crc16(bitList, p.nbits, CRC_INIT) === p.crc;
     if (!session && !plain) {
       this.rxBad++;

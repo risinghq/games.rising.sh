@@ -16,6 +16,11 @@ export function worldRandom(w: World, salt: string, ...keys: number[]): number {
 }
 
 /** Integer in [0, n) derived from the match seed and the given keys. */
-export function worldPick(w: World, n: number, salt: string, ...keys: number[]): number {
+export function worldPick(
+  w: World,
+  n: number,
+  salt: string,
+  ...keys: number[]
+): number {
   return seededPick(w.seed, n, salt, ...keys);
 }

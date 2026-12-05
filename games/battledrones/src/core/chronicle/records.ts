@@ -1,8 +1,13 @@
-import type { BuildingKind, Faction, PerSide, PowerKind, UnitKind } from "../../sim/types";
+import type {
+  BuildingKind,
+  Faction,
+  PerSide,
+  PowerKind,
+  UnitKind,
+} from "../../sim/types";
 
 /** Sample every 5 s of game time. */
 export const SAMPLE_TICKS = 50;
-
 
 export interface Sample {
   /** Game seconds. */
@@ -69,7 +74,14 @@ export interface HeroRec {
  * HQ that fell while its Goliath fought on (GOLIATH.md: the match goes on),
  * and Robot Love's ending, two Goliaths falling in love (a draw).
  */
-export type MomentKind = "first-blood" | "battle" | "turn" | "lead" | "goliath" | "hq" | "love";
+export type MomentKind =
+  | "first-blood"
+  | "battle"
+  | "turn"
+  | "lead"
+  | "goliath"
+  | "hq"
+  | "love";
 
 export interface Moment {
   kind: MomentKind;

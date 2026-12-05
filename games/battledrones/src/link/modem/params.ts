@@ -9,7 +9,12 @@
  * not (the 1.25 ms crossfade and taper, the 1 ms back-off) are rounded on
  * each phone, which never affects what the other phone hears.
  */
-import { PAYLOAD_BITS, type BandPlan, type BandRole, type ModemMode } from "../transport";
+import {
+  PAYLOAD_BITS,
+  type BandPlan,
+  type BandRole,
+  type ModemMode,
+} from "../transport";
 
 /** Tone k sits at 25·k Hz: an exact DFT bin of the 40 ms symbol at 44.1 and 48 kHz alike. */
 const TONE_HZ = 25;
@@ -31,15 +36,18 @@ const MAX_GAIN = 1.5;
 export const CLIP = 0.9;
 
 /** First and last tone index of each band. */
-const BAND_TONES: Record<BandPlan, Record<BandRole, readonly [number, number]>> = {
+const BAND_TONES: Record<
+  BandPlan,
+  Record<BandRole, readonly [number, number]>
+> = {
   high: { host: [381, 500], guest: [639, 758] },
-  low: { host: [201, 260], guest: [321, 380] }
+  low: { host: [201, 260], guest: [321, 380] },
 };
 
 /** Symbols per packet. */
 export const PACKET_SYMBOLS: Record<BandPlan, Record<ModemMode, number>> = {
   high: { fast: 2, robust: 4 },
-  low: { fast: 4, robust: 8 }
+  low: { fast: 4, robust: 8 },
 };
 
 /** The lowest rate each plan works at (its top tone stays clear of Nyquist). */
@@ -47,7 +55,8 @@ export const MIN_RATE: Record<BandPlan, number> = { high: 44100, low: 24000 };
 
 /** Why a sample rate can't carry a plan, or null when it can. */
 export function rateProblem(sr: number, plan: BandPlan): string | null {
-  if (Number.isInteger(sr) && sr % 100 === 0 && sr >= MIN_RATE[plan]) return null;
+  if (Number.isInteger(sr) && sr % 100 === 0 && sr >= MIN_RATE[plan])
+    return null;
   return `This phone's audio runs at ${sr} Hz, which the sound link can't use`;
 }
 
@@ -79,7 +88,7 @@ export function timing(sr: number): Timing {
     // β/2 is a duration too (0.625 ms), rounded on its own so the fold halves are whole samples
     beta: 2 * Math.round(0.000625 * sr),
     backoff: Math.round(0.001 * sr),
-    superframe: SUPERFRAME_SYMBOLS * ts
+    superframe: SUPERFRAME_SYMBOLS * ts,
   };
 }
 
@@ -111,7 +120,17 @@ export function band(plan: BandPlan, role: BandRole): Band {
     hz[i] = TONE_HZ * (k0 + i);
     (i % PILOT_EVERY === 0 ? pilots : data).push(i);
   }
-  return { plan, role, k, hz, pilots: Int32Array.from(pilots), data: Int32Array.from(data), T: data.length, loHz: TONE_HZ * k0, hiHz: TONE_HZ * k1 };
+  return {
+    plan,
+    role,
+    k,
+    hz,
+    pilots: Int32Array.from(pilots),
+    data: Int32Array.from(data),
+    T: data.length,
+    loHz: TONE_HZ * k0,
+    hiHz: TONE_HZ * k1,
+  };
 }
 
 /** A packet's geometry for one plan and mode. */
@@ -138,7 +157,8 @@ export function shape(plan: BandPlan, mode: ModemMode): Shape {
   const coded = P * T * b;
   const steps = coded / 2;
   const capacity = steps - CRC_BITS - TAIL_BITS;
-  if (capacity !== PAYLOAD_BITS[plan]) throw new Error(`modem capacity ${capacity} ≠ PAYLOAD_BITS.${plan}`);
+  if (capacity !== PAYLOAD_BITS[plan])
+    throw new Error(`modem capacity ${capacity} ≠ PAYLOAD_BITS.${plan}`);
   const [ilA, ilB] = T === 105 ? [8, 56] : [17, 4];
   return { plan, mode, P, T, b, coded, steps, capacity, ilA, ilB };
 }
@@ -149,7 +169,10 @@ export function shape(plan: BandPlan, mode: ModemMode): Shape {
  */
 export function syncPhases(T: number, mode: ModemMode): Float64Array {
   const sgn = mode === "robust" ? 1 : -1;
-  return Float64Array.from({ length: T }, (_, i) => sgn * ((Math.PI * i * i) / T));
+  return Float64Array.from(
+    { length: T },
+    (_, i) => sgn * ((Math.PI * i * i) / T),
+  );
 }
 
 /**
@@ -158,7 +181,10 @@ export function syncPhases(T: number, mode: ModemMode): Float64Array {
  * crest factor too.
  */
 export function pilotPhases(count: number): Float64Array {
-  return Float64Array.from({ length: count }, (_, j) => (Math.PI * j * j) / count + Math.PI / 4);
+  return Float64Array.from(
+    { length: count },
+    (_, j) => (Math.PI * j * j) / count + Math.PI / 4,
+  );
 }
 
 /**
@@ -173,5 +199,7 @@ export function clampGain(gain: number | undefined, fallback: number): number {
 
 /** Per-tone amplitude that puts a band of `tones` equal tones at BAND_RMS_DBFS × gain. */
 export function toneAmplitude(tones: number, gain: number): number {
-  return Math.pow(10, BAND_RMS_DBFS / 20) * clampGain(gain, 1) * Math.sqrt(2 / tones);
+  return (
+    Math.pow(10, BAND_RMS_DBFS / 20) * clampGain(gain, 1) * Math.sqrt(2 / tones)
+  );
 }

@@ -12,11 +12,23 @@ export interface Objective {
   mobile: boolean;
 }
 
-const PRODUCTION = new Set(["fab-plant", "airpad", "assembly-bay", "tech-lab", "depot"]);
+const PRODUCTION = new Set([
+  "fab-plant",
+  "airpad",
+  "assembly-bay",
+  "tech-lab",
+  "depot",
+]);
 const DEFENCES = new Set(["turret", "sam-site"]);
 
 /** Nearest defender building matching `filter` to (x, y). */
-export function nearestBuilding(w: World, s: SurvivalState, x: number, y: number, filter?: (b: Building) => boolean): Objective | null {
+export function nearestBuilding(
+  w: World,
+  s: SurvivalState,
+  x: number,
+  y: number,
+  filter?: (b: Building) => boolean,
+): Objective | null {
   let best: Objective | null = null;
   let bestD = Infinity;
   for (const b of w.buildings.values()) {
@@ -31,7 +43,12 @@ export function nearestBuilding(w: World, s: SurvivalState, x: number, y: number
   return best;
 }
 
-export function nearestHarvester(w: World, s: SurvivalState, x: number, y: number): Objective | null {
+export function nearestHarvester(
+  w: World,
+  s: SurvivalState,
+  x: number,
+  y: number,
+): Objective | null {
   let best: Objective | null = null;
   let bestD = Infinity;
   for (const u of w.units.values()) {
@@ -51,7 +68,13 @@ export function nearestHarvester(w: World, s: SurvivalState, x: number, y: numbe
  * the defences, columns and bot swarms overrun the nearest structure,
  * bosses go for the HQ.
  */
-export function objective(w: World, s: SurvivalState, theme: WaveTheme, x: number, y: number): Objective | null {
+export function objective(
+  w: World,
+  s: SurvivalState,
+  theme: WaveTheme,
+  x: number,
+  y: number,
+): Objective | null {
   const any = () => nearestBuilding(w, s, x, y);
   const hq = () => {
     const b = hqOf(w, s.defender);
@@ -61,11 +84,17 @@ export function objective(w: World, s: SurvivalState, theme: WaveTheme, x: numbe
   };
   switch (theme) {
     case "air":
-      return nearestHarvester(w, s, x, y) ?? nearestBuilding(w, s, x, y, (b) => PRODUCTION.has(b.kind)) ?? any();
+      return (
+        nearestHarvester(w, s, x, y) ??
+        nearestBuilding(w, s, x, y, (b) => PRODUCTION.has(b.kind)) ??
+        any()
+      );
     case "artillery":
       return nearestBuilding(w, s, x, y, (b) => DEFENCES.has(b.kind)) ?? any();
     case "mixed":
-      return nearestBuilding(w, s, x, y, (b) => PRODUCTION.has(b.kind)) ?? any();
+      return (
+        nearestBuilding(w, s, x, y, (b) => PRODUCTION.has(b.kind)) ?? any()
+      );
     case "boss":
       return hq() ?? any();
     case "armour":
@@ -89,7 +118,11 @@ export function orderWaveUnit(u: Unit, obj: Objective | null): void {
  * can see within sight + 2 tiles, squads first (a rail-rifle barely
  * scratches armour and does next to nothing to buildings).
  */
-export function sniperPrey(w: World, s: SurvivalState, u: Unit): Objective | null {
+export function sniperPrey(
+  w: World,
+  s: SurvivalState,
+  u: Unit,
+): Objective | null {
   const reach = UNITS[u.kind].sight + 2;
   let best: Objective | null = null;
   let bestScore = Infinity;
@@ -107,11 +140,16 @@ export function sniperPrey(w: World, s: SurvivalState, u: Unit): Objective | nul
 }
 
 /** Nearest ally a support unit should shadow (`ground`: walkers only), and how far it is. */
-export function nearestBuddy(w: World, u: Unit, ground: boolean): { buddy: Unit | null; d: number } {
+export function nearestBuddy(
+  w: World,
+  u: Unit,
+  ground: boolean,
+): { buddy: Unit | null; d: number } {
   let buddy: Unit | null = null;
   let bestD = Infinity;
   for (const o of w.units.values()) {
-    if (o.faction !== u.faction || o.id === u.id || o.kind === "sniper") continue;
+    if (o.faction !== u.faction || o.id === u.id || o.kind === "sniper")
+      continue;
     const ot = UNITS[o.kind].targets;
     if (ot !== "ground" && ot !== "both") continue;
     if (ground && UNITS[o.kind].domain !== "ground") continue;
@@ -123,4 +161,3 @@ export function nearestBuddy(w: World, u: Unit, ground: boolean): { buddy: Unit 
   }
   return { buddy, d: bestD };
 }
-

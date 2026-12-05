@@ -12,8 +12,12 @@ describe("skirmish map", () => {
     expect(hqOf(w, "blue")).not.toBeNull();
     expect(hqOf(w, "red")).not.toBeNull();
     const units = [...w.units.values()];
-    expect(units.filter((u) => u.faction === "blue" && u.kind === "harvester")).toHaveLength(1);
-    expect(units.filter((u) => u.faction === "red" && u.kind === "harvester")).toHaveLength(1);
+    expect(
+      units.filter((u) => u.faction === "blue" && u.kind === "harvester"),
+    ).toHaveLength(1);
+    expect(
+      units.filter((u) => u.faction === "red" && u.kind === "harvester"),
+    ).toHaveLength(1);
     let scrapTiles = 0;
     for (let ty = 0; ty < w.height; ty++)
       for (let tx = 0; tx < w.width; tx++)
@@ -29,18 +33,25 @@ describe("skirmish map", () => {
 describe("building construction (C&C sidebar flow)", () => {
   it("deducts cost, ticks down, becomes ready, and places on valid ground", () => {
     const w = createSkirmishWorld();
-    step(w, [{ type: "startBuilding", faction: "blue", building: "fab-plant" }]);
-    expect(w.factions.blue.scrap).toBe(ECONOMY.startingScrap - BUILDINGS["fab-plant"].cost);
+    step(w, [
+      { type: "startBuilding", faction: "blue", building: "fab-plant" },
+    ]);
+    expect(w.factions.blue.scrap).toBe(
+      ECONOMY.startingScrap - BUILDINGS["fab-plant"].cost,
+    );
     expect(w.factions.blue.pending?.kind).toBe("fab-plant");
     expect(w.factions.blue.pending?.ready).toBe(false);
 
-    for (let i = 0; i < BUILDINGS["fab-plant"].buildTime * TICK_RATE; i++) step(w, []);
+    for (let i = 0; i < BUILDINGS["fab-plant"].buildTime * TICK_RATE; i++)
+      step(w, []);
     expect(w.factions.blue.pending?.ready).toBe(true);
 
     // Near the blue HQ (HQ at 4,40 size 3), clear of the starting harvester.
     step(w, [{ type: "placeBuilding", faction: "blue", tx: 8, ty: 44 }]);
     expect(w.factions.blue.pending).toBeNull();
-    const placed = [...w.buildings.values()].find((b) => b.kind === "fab-plant");
+    const placed = [...w.buildings.values()].find(
+      (b) => b.kind === "fab-plant",
+    );
     expect(placed?.faction).toBe("blue");
   });
 
@@ -52,7 +63,8 @@ describe("building construction (C&C sidebar flow)", () => {
     step(w, [{ type: "placeBuilding", faction: "blue", tx: 8, ty: 44 }]);
     expect(w.buildings.size).toBe(before);
 
-    for (let i = 0; i < BUILDINGS.turret.buildTime * TICK_RATE; i++) step(w, []);
+    for (let i = 0; i < BUILDINGS.turret.buildTime * TICK_RATE; i++)
+      step(w, []);
     // far from any friendly building
     step(w, [{ type: "placeBuilding", faction: "blue", tx: 30, ty: 10 }]);
     expect(w.buildings.size).toBe(before);
@@ -71,7 +83,9 @@ describe("building construction (C&C sidebar flow)", () => {
     const w = createSkirmishWorld();
     step(w, [{ type: "startBuilding", faction: "blue", building: "turret" }]);
     const afterFirst = w.factions.blue.scrap;
-    step(w, [{ type: "startBuilding", faction: "blue", building: "fab-plant" }]);
+    step(w, [
+      { type: "startBuilding", faction: "blue", building: "fab-plant" },
+    ]);
     expect(w.factions.blue.scrap).toBe(afterFirst); // rejected, no charge
     step(w, [{ type: "cancelBuilding", faction: "blue" }]);
     expect(w.factions.blue.scrap).toBe(ECONOMY.startingScrap);
@@ -92,11 +106,21 @@ describe("unit production", () => {
     const w = createSkirmishWorld();
     const hq = hqOf(w, "blue")!;
     const unitsBefore = w.units.size;
-    step(w, [{ type: "produce", faction: "blue", buildingId: hq.id, unit: "harvester" }]);
-    expect(w.factions.blue.scrap).toBe(ECONOMY.startingScrap - UNITS.harvester.cost);
+    step(w, [
+      {
+        type: "produce",
+        faction: "blue",
+        buildingId: hq.id,
+        unit: "harvester",
+      },
+    ]);
+    expect(w.factions.blue.scrap).toBe(
+      ECONOMY.startingScrap - UNITS.harvester.cost,
+    );
     expect(hq.queue).toHaveLength(1);
 
-    for (let i = 0; i < UNITS.harvester.buildTime * TICK_RATE + 1; i++) step(w, []);
+    for (let i = 0; i < UNITS.harvester.buildTime * TICK_RATE + 1; i++)
+      step(w, []);
     expect(hq.queue).toHaveLength(0);
     expect(w.units.size).toBe(unitsBefore + 1);
     const spawned = [...w.units.values()].at(-1)!;
@@ -109,7 +133,9 @@ describe("unit production", () => {
   it("rejects producing a unit at the wrong building type", () => {
     const w = createSkirmishWorld();
     const hq = hqOf(w, "blue")!;
-    step(w, [{ type: "produce", faction: "blue", buildingId: hq.id, unit: "wasp" }]);
+    step(w, [
+      { type: "produce", faction: "blue", buildingId: hq.id, unit: "wasp" },
+    ]);
     expect(hq.queue).toHaveLength(0);
     expect(w.factions.blue.scrap).toBe(ECONOMY.startingScrap);
   });
@@ -119,11 +145,22 @@ describe("unit production", () => {
     w.factions.blue.scrap = 1000;
     const hq = hqOf(w, "blue")!;
     step(w, [
-      { type: "produce", faction: "blue", buildingId: hq.id, unit: "harvester" },
-      { type: "produce", faction: "blue", buildingId: hq.id, unit: "harvester" }
+      {
+        type: "produce",
+        faction: "blue",
+        buildingId: hq.id,
+        unit: "harvester",
+      },
+      {
+        type: "produce",
+        faction: "blue",
+        buildingId: hq.id,
+        unit: "harvester",
+      },
     ]);
     expect(hq.queue).toHaveLength(2);
-    for (let i = 0; i < UNITS.harvester.buildTime * TICK_RATE + 1; i++) step(w, []);
+    for (let i = 0; i < UNITS.harvester.buildTime * TICK_RATE + 1; i++)
+      step(w, []);
     expect(hq.queue).toHaveLength(1); // only the head ticks down
   });
 });

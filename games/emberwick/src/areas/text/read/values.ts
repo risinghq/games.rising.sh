@@ -1,9 +1,15 @@
 // ---- reading the text: the value after a setting -----------------------------------------------------
-import { clamp } from '../../../core/shared.js';
-import { EditorObject, EditorParseError, EditorPoint, EditorPropSpec, EditorScriptLine, EditorToken } from '../../types.js';
-import { AC_NAMES } from '../../catalogue/colors.js';
-import { didYouMean } from './suggest.js';
-
+import { clamp } from "../../../core/shared.js";
+import {
+  EditorObject,
+  EditorParseError,
+  EditorPoint,
+  EditorPropSpec,
+  EditorScriptLine,
+  EditorToken,
+} from "../../types.js";
+import { AC_NAMES } from "../../catalogue/colors.js";
+import { didYouMean } from "./suggest.js";
 
 const DEGREES_IN_TURN = 360;
 const SIZE_WORD = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/;
@@ -40,7 +46,11 @@ function readPair(site: ValueSite, i: number): number {
   const east = numberAt(site, i);
   const south = numberAt(site, i + 1);
   if (east === null || south === null) {
-    reject(site, `${site.key} needs two numbers: east and south, like ${site.key} 4, -2`, i);
+    reject(
+      site,
+      `${site.key} needs two numbers: east and south, like ${site.key} 4, -2`,
+      i,
+    );
     return east === null ? i : i + 1;
   }
   site.obj.p[site.key] = [east, south];
@@ -54,7 +64,13 @@ function clampToRange(site: ValueSite, value: number, index: number): number {
   const high = spec.max as number;
   if (spec.min !== undefined && (value < low || value > high)) {
     const token = site.toks[index];
-    site.report(site.line, token.c0, token.c1, `${key} goes from ${low} to ${high}.`, true);
+    site.report(
+      site.line,
+      token.c0,
+      token.c1,
+      `${key} goes from ${low} to ${high}.`,
+      true,
+    );
     value = clamp(value, low, high);
   }
   return spec.t === "int" ? Math.round(value) : value;
@@ -106,9 +122,18 @@ function readSize(site: ValueSite, i: number): number {
   const high = spec.max as EditorPoint;
   if (width < low[0] || depth < low[1] || width > high[0] || depth > high[1]) {
     const message = `${key} goes from ${low[0]}x${low[1]} to ${high[0]}x${high[1]}.`;
-    site.report(site.line, site.toks[i].c0, site.toks[next - 1].c1, message, true);
+    site.report(
+      site.line,
+      site.toks[i].c0,
+      site.toks[next - 1].c1,
+      message,
+      true,
+    );
   }
-  site.obj.p[key] = [clamp(width, low[0], high[0]), clamp(depth, low[1], high[1])];
+  site.obj.p[key] = [
+    clamp(width, low[0], high[0]),
+    clamp(depth, low[1], high[1]),
+  ];
   return next;
 }
 
@@ -127,7 +152,11 @@ function readColor(site: ValueSite, i: number): number {
     delete obj.p[key];
     return i + 1;
   }
-  return reject(site, `${key} needs a colour, like ${key} #b83a30 or ${key} red`, i);
+  return reject(
+    site,
+    `${key} needs a colour, like ${key} #b83a30 or ${key} red`,
+    i,
+  );
 }
 
 // A word that is not one of the options is reported, and skipped.
@@ -141,7 +170,12 @@ function readChoice(site: ValueSite, i: number): number {
     return i + 1;
   }
   if (token && token.t === "word") {
-    site.report(site.line, token.c0, token.c1, listing + didYouMean(token.v, options));
+    site.report(
+      site.line,
+      token.c0,
+      token.c1,
+      listing + didYouMean(token.v, options),
+    );
     return i + 1;
   }
   return reject(site, listing, i);
@@ -154,7 +188,11 @@ function quotedWordsAt(site: ValueSite, i: number): string | null {
 }
 
 function rejectMissingWords(site: ValueSite, i: number): number {
-  return reject(site, `${site.key} needs some words in quotes, like ${site.key} "…"`, i);
+  return reject(
+    site,
+    `${site.key} needs some words in quotes, like ${site.key} "…"`,
+    i,
+  );
 }
 
 function readText(site: ValueSite, i: number): number {
@@ -193,11 +231,20 @@ function readPoints(site: ValueSite, i: number): number {
   }
   if (numberAt(site, next) !== null) {
     const stray = site.toks[next];
-    site.report(site.line, stray.c0, stray.c1, "Points come in pairs: east, south.");
+    site.report(
+      site.line,
+      stray.c0,
+      stray.c1,
+      "Points come in pairs: east, south.",
+    );
     next++;
   }
   if (!pairs.length)
-    return reject(site, `${key} needs pairs of numbers, like ${key} 0,0 6,2 10,8`, i);
+    return reject(
+      site,
+      `${key} needs pairs of numbers, like ${key} 0,0 6,2 10,8`,
+      i,
+    );
   const points = site.obj.p[key] as EditorPoint[] | undefined;
   site.obj.p[key] = [...(points || []), ...pairs];
   return next;

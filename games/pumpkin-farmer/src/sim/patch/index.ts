@@ -39,153 +39,341 @@
 //   primeStock, fullness, take, rowsWithPrime, barnStock, barnTake, restockRow, cutToBarn, varietiesInPrime,
 //   truckedShare, firstImpressionBad, varietyBonus, noteUnmet, honeyTake, fadMul, fadTolerance, shinyAt, shinyGrab,
 //   displayVariety, yieldOf, projectDemand.
-export { VARIETIES, yieldOf } from './ctx.js';
-export { PATCH_LINES } from './lines.js';
-export { displayVariety } from './rows.js';
-export { hurt } from './growth.js';
-export { barnCap, barnFree } from './barn.js';
-export { primeStock, fullness, displayCount, take, rowsWithPrime, barnStock, barnTake, restockRow, cutToBarn, refreshRows, varietiesInPrime, truckedShare, firstImpressionBad, varietyBonus, noteUnmet, honeyTake, fadMul, fadTolerance, shinyAt, shinyGrab } from './stock.js';
-export { bugSpot, startSwarm } from './shinies.js';
-export { projectRow, ghost, stateOn, projectDemand } from './projection.js';
-export { projectSeason } from './forecast.js';
-export type { TimelineCohort, Projection } from './projection.js';
-export { forecastBar } from './forecast.js';
-export { reportCards } from './report.js';
-export { unlockedVarieties, gransPlan } from './planting.js';
-export { cutAdvice } from './barnGoal.js';
-export { bestChip, nextSale, softCuts } from './bots.js';
-export { tableWindow, SPANS, targetDay, reachOf, dayForRipe, rowTargets, ghostTargets, dragSpan, spanText, tableDefault, lessonStep, gesturesFor } from './table.js';
-export { askGran, shelf } from './crates.js';
-export type { CrateCause, Crate } from './crates.js';
-export { honeyPinDue } from './honeyLesson.js';
-export { lastOctLine } from './plan.js';
-import { T } from '../tuning.js';
-import { isWeekend } from '../calendar.js';
-import { PLACES } from '../layout.js';
-import { fill, own } from '../util.js';
-import { canAfford } from '../economy.js';
-import { isActive } from '../events.js';
-import type { SimModule, State, Ctx, Action } from '../types.js';
-import { ACTIONS, orderTrucked } from './actions.js';
-import { barnDay, barnSummary } from './barn.js';
-import { setBarnGoal } from './barnGoal.js';
-import { BEATS } from './beats.js';
-import { beaCuts, botCare, botPlan } from './bots.js';
-import { CAT, D, FJ, JUN1, P, SEP1, STALE_GOALS, SY, grows, live, rowCentre, specOf } from './ctx.js';
-import { EVENTS } from './events.js';
-import { makeFad, revealFad } from './fads.js';
-import { fogJobCard, fogJobDue } from './fogJob.js';
-import { ageRow, frozen, growRow, hurt } from './growth.js';
-import { honeyDay, syncHives } from './hives.js';
-import { honeyWeek } from './honeyLesson.js';
-import { freshB, isPlanned } from './lessonState.js';
-import { PATCH_LINES as LINES } from './lines.js';
-import { MOMENTS, sowing } from './moments.js';
-import { bugsDay, infectMildew, mildewDay } from './pests.js';
-import { planMorning } from './plan.js';
-import { plantNow } from './planting.js';
-import { newReport } from './report.js';
-import { freshRow, growing, ownsRow, planted, refresh, rowsOf } from './rows.js';
-import { shinyEnd } from './shinies.js';
-import { take } from './stock.js';
-import { moistureDay } from './water.js';
+export { VARIETIES, yieldOf } from "./ctx.js";
+export { PATCH_LINES } from "./lines.js";
+export { displayVariety } from "./rows.js";
+export { hurt } from "./growth.js";
+export { barnCap, barnFree } from "./barn.js";
+export {
+  primeStock,
+  fullness,
+  displayCount,
+  take,
+  rowsWithPrime,
+  barnStock,
+  barnTake,
+  restockRow,
+  cutToBarn,
+  refreshRows,
+  varietiesInPrime,
+  truckedShare,
+  firstImpressionBad,
+  varietyBonus,
+  noteUnmet,
+  honeyTake,
+  fadMul,
+  fadTolerance,
+  shinyAt,
+  shinyGrab,
+} from "./stock.js";
+export { bugSpot, startSwarm } from "./shinies.js";
+export { projectRow, ghost, stateOn, projectDemand } from "./projection.js";
+export { projectSeason } from "./forecast.js";
+export type { TimelineCohort, Projection } from "./projection.js";
+export { forecastBar } from "./forecast.js";
+export { reportCards } from "./report.js";
+export { unlockedVarieties, gransPlan } from "./planting.js";
+export { cutAdvice } from "./barnGoal.js";
+export { bestChip, nextSale, softCuts } from "./bots.js";
+export {
+  tableWindow,
+  SPANS,
+  targetDay,
+  reachOf,
+  dayForRipe,
+  rowTargets,
+  ghostTargets,
+  dragSpan,
+  spanText,
+  tableDefault,
+  lessonStep,
+  gesturesFor,
+} from "./table.js";
+export { askGran, shelf } from "./crates.js";
+export type { CrateCause, Crate } from "./crates.js";
+export { honeyPinDue } from "./honeyLesson.js";
+export { lastOctLine } from "./plan.js";
+import { T } from "../tuning.js";
+import { isWeekend } from "../calendar.js";
+import { PLACES } from "../layout.js";
+import { fill, own } from "../util.js";
+import { canAfford } from "../economy.js";
+import { isActive } from "../events.js";
+import type { SimModule, State, Ctx, Action } from "../types.js";
+import { ACTIONS, orderTrucked } from "./actions.js";
+import { barnDay, barnSummary } from "./barn.js";
+import { setBarnGoal } from "./barnGoal.js";
+import { BEATS } from "./beats.js";
+import { beaCuts, botCare, botPlan } from "./bots.js";
+import {
+  CAT,
+  D,
+  FJ,
+  JUN1,
+  P,
+  SEP1,
+  STALE_GOALS,
+  SY,
+  grows,
+  live,
+  rowCentre,
+  specOf,
+} from "./ctx.js";
+import { EVENTS } from "./events.js";
+import { makeFad, revealFad } from "./fads.js";
+import { fogJobCard, fogJobDue } from "./fogJob.js";
+import { ageRow, frozen, growRow, hurt } from "./growth.js";
+import { honeyDay, syncHives } from "./hives.js";
+import { honeyWeek } from "./honeyLesson.js";
+import { freshB, isPlanned } from "./lessonState.js";
+import { PATCH_LINES as LINES } from "./lines.js";
+import { MOMENTS, sowing } from "./moments.js";
+import { bugsDay, infectMildew, mildewDay } from "./pests.js";
+import { planMorning } from "./plan.js";
+import { plantNow } from "./planting.js";
+import { newReport } from "./report.js";
+import {
+  freshRow,
+  growing,
+  ownsRow,
+  planted,
+  refresh,
+  rowsOf,
+} from "./rows.js";
+import { shinyEnd } from "./shinies.js";
+import { take } from "./stock.js";
+import { moistureDay } from "./water.js";
 
 // ------------------------------------------------------------ the module
 export function initPatch(s: State) {
   s.patch = {
     rows: Array.from({ length: P.rows }, (_, r) => freshRow(ownsRow(s, r))),
-    moisture: P.moisture.start, wet: false, watered: 0, firstPlant: null,
-    barn: {}, barnLots: [], hives: P.hives.start, freeHives: 0, honeyJars: 0, honeyReady: 0, honeyTotal: 0,
-    fad: null, nextFad: null, shinies: [], volunteer: null, swarm: null, trucked: [], barnGoal: null, seq: 0,
-    hist: {}, report: newReport(s.clock.year), lastReport: null,
-    shelfLast: null, sown: {}, b: freshB(),             // [B] the crates as of this morning, this year's sowings, the lessons
+    moisture: P.moisture.start,
+    wet: false,
+    watered: 0,
+    firstPlant: null,
+    barn: {},
+    barnLots: [],
+    hives: P.hives.start,
+    freeHives: 0,
+    honeyJars: 0,
+    honeyReady: 0,
+    honeyTotal: 0,
+    fad: null,
+    nextFad: null,
+    shinies: [],
+    volunteer: null,
+    swarm: null,
+    trucked: [],
+    barnGoal: null,
+    seq: 0,
+    hist: {},
+    report: newReport(s.clock.year),
+    lastReport: null,
+    shelfLast: null,
+    sown: {},
+    b: freshB(), // [B] the crates as of this morning, this year's sowings, the lessons
   };
 }
 
 export default {
-  id: 'patch',
-  init(s) { initPatch(s); syncHives(s); },
+  id: "patch",
+  init(s) {
+    initPatch(s);
+    syncHives(s);
+  },
   newYear(s: State) {
     const pa = s.patch;
     pa.lastReport = pa.report;
     pa.rows = pa.rows.map((_, r) => freshRow(ownsRow(s, r)));
-    Object.assign(pa, { moisture: P.moisture.start, wet: false, firstPlant: null, volunteer: null, swarm: null, trucked: [], barnGoal: null, barnDay: null, hist: {},
-      report: newReport(s.clock.year), barnLots: [], barn: {}, honeyReady: 0, honeyTotal: 0, watered: 0, shelfLast: null, sown: {}, b: freshB() });
+    Object.assign(pa, {
+      moisture: P.moisture.start,
+      wet: false,
+      firstPlant: null,
+      volunteer: null,
+      swarm: null,
+      trucked: [],
+      barnGoal: null,
+      barnDay: null,
+      hist: {},
+      report: newReport(s.clock.year),
+      barnLots: [],
+      barn: {},
+      honeyReady: 0,
+      honeyTotal: 0,
+      watered: 0,
+      shelfLast: null,
+      sown: {},
+      b: freshB(),
+    });
     pa.shinies = [];
-    pa.fad = pa.nextFad?.year === s.clock.year ? pa.nextFad : makeFad(s, s.clock.year);
+    pa.fad =
+      pa.nextFad?.year === s.clock.year ? pa.nextFad : makeFad(s, s.clock.year);
     pa.nextFad = null;
     syncHives(s);
   },
   moments: MOMENTS,
   phase(s, ctx, _from, to) {
-    if (to === 'october') {
-      for (const [r, row] of rowsOf(s).entries()) if (row.bugs > 0) { row.bugs = 0; ctx.emit({ type: 'patch/bugsCleared', row: r }); }
+    if (to === "october") {
+      for (const [r, row] of rowsOf(s).entries())
+        if (row.bugs > 0) {
+          row.bugs = 0;
+          ctx.emit({ type: "patch/bugsCleared", row: r });
+        }
     }
-    if (to === 'winter') {
-      for (const [r, row] of rowsOf(s).entries()) { const R = s.patch.report.rows[r]; if (R) R.green = row.stock.green; }
+    if (to === "winter") {
+      for (const [r, row] of rowsOf(s).entries()) {
+        const R = s.patch.report.rows[r];
+        if (R) R.green = row.stock.green;
+      }
       s.patch.nextFad = makeFad(s, s.clock.year + 1);
     }
   },
   dayStart(s: State, ctx: Ctx) {
     if (!live(s)) return;
-    const pa = s.patch, d = s.clock.day;
+    const pa = s.patch,
+      d = s.clock.day;
     syncHives(s);
-    rowsOf(s).forEach((row, r) => { if (!row.open && ownsRow(s, r)) Object.assign(row, freshRow(true)); });
+    rowsOf(s).forEach((row, r) => {
+      if (!row.open && ownsRow(s, r)) Object.assign(row, freshRow(true));
+    });
     // scheduled plantings happen in the morning: [B] each one a sowing day (a moment), or in pea soup the June fog job's question
     rowsOf(s).forEach((row, r) => {
       if (!row.plan || row.plan.day > d) return;
-      if (fogJobDue(s, r)) { fogJobCard(s, ctx, r); return; }
-      const v = row.plan.variety, waited = row.plan.waited;
+      if (fogJobDue(s, r)) {
+        fogJobCard(s, ctx, r);
+        return;
+      }
+      const v = row.plan.variety,
+        waited = row.plan.waited;
       row.plan = null;
-      if (plantNow(s, ctx, r, v)) { if (waited && s.weather.f >= FJ.f) row.slow = FJ.slowDays; sowing(s, ctx, r); }
-      else ctx.emit({ type: 'toast', text: fill(LINES.toast.cantAfford, { row: r + 1 }), cls: 'bad', icon: 'coin' });
+      if (plantNow(s, ctx, r, v)) {
+        if (waited && s.weather.f >= FJ.f) row.slow = FJ.slowDays;
+        sowing(s, ctx, r);
+      } else
+        ctx.emit({
+          type: "toast",
+          text: fill(LINES.toast.cantAfford, { row: r + 1 }),
+          cls: "bad",
+          icon: "coin",
+        });
     });
     if (grows(s)) planMorning(s, ctx);
     honeyWeek(s, ctx);
     // trucked-in lots arrive at the barn door
     for (const t of pa.trucked.filter((x) => x.day <= d)) {
-      pa.barnLots.push({ v: 'classic', n: t.n, age: 2, st: 'prime', sa: 0, tr: true });
+      pa.barnLots.push({
+        v: "classic",
+        n: t.n,
+        age: 2,
+        st: "prime",
+        sa: 0,
+        tr: true,
+      });
       pa.report.trucked.n += t.n;
-      ctx.emit({ type: 'patch/trucked', n: t.n });
-      ctx.emit({ type: 'toast', text: fill(LINES.toast.trucked, { n: t.n }), cls: 'event', icon: 'barn' });
+      ctx.emit({ type: "patch/trucked", n: t.n });
+      ctx.emit({
+        type: "toast",
+        text: fill(LINES.toast.trucked, { n: t.n }),
+        cls: "event",
+        icon: "barn",
+      });
     }
     pa.trucked = pa.trucked.filter((x) => x.day > d);
     barnSummary(s);
     // the shiny window, the swarm that got away, the volunteer ripening, the fad news
-    for (const sh of pa.shinies) if (sh.state === 'field' && d > sh.until) {
-      shinyEnd(s, sh.id, 'lost');
-      ctx.emit({ type: 'toast', text: fill(LINES.toast.shinyLost, { row: (sh.row ?? 0) + 1 }), cls: 'warn' });
+    for (const sh of pa.shinies)
+      if (sh.state === "field" && d > sh.until) {
+        shinyEnd(s, sh.id, "lost");
+        ctx.emit({
+          type: "toast",
+          text: fill(LINES.toast.shinyLost, { row: (sh.row ?? 0) + 1 }),
+          cls: "warn",
+        });
+      }
+    if (pa.swarm && !isActive(s, "swarm")) {
+      pa.swarm = null;
+      ctx.emit({ type: "toast", text: LINES.toast.swarmGone, cls: "" });
+      ctx.emit({ type: "patch/swarm", state: "gone" });
     }
-    if (pa.swarm && !isActive(s, 'swarm')) { pa.swarm = null; ctx.emit({ type: 'toast', text: LINES.toast.swarmGone, cls: '' }); ctx.emit({ type: 'patch/swarm', state: 'gone' }); }
-    if (pa.volunteer?.state === 'growing' && d >= D(CAT.volunteer_vine.ripe)) {
-      pa.volunteer.state = 'ripe';
-      ctx.emit({ type: 'toast', text: fill(LINES.toast.volunteerRipe, { spot: own(LINES.spots, pa.volunteer.spot) ?? '' }), cls: 'event', icon: 'pumpkin' });
+    if (pa.volunteer?.state === "growing" && d >= D(CAT.volunteer_vine.ripe)) {
+      pa.volunteer.state = "ripe";
+      ctx.emit({
+        type: "toast",
+        text: fill(LINES.toast.volunteerRipe, {
+          spot: own(LINES.spots, pa.volunteer.spot) ?? "",
+        }),
+        cls: "event",
+        icon: "pumpkin",
+      });
     }
-    if (s.clock.year >= 3 && pa.fad && !pa.fad.revealed && d >= D(T.species.fads.reveal) && grows(s)) revealFad(s, ctx, false);
+    if (
+      s.clock.year >= 3 &&
+      pa.fad &&
+      !pa.fad.revealed &&
+      d >= D(T.species.fads.reveal) &&
+      grows(s)
+    )
+      revealFad(s, ctx, false);
     // year 2: mildew is forced by Jul 25 so the lesson always lands
-    if (s.clock.year === P.mildew.fromYear && !s.unlocks.mildew && grows(s) && d >= D(P.mildew.forceBy)) {
-      let r = -1, k = -1;
+    if (
+      s.clock.year === P.mildew.fromYear &&
+      !s.unlocks.mildew &&
+      grows(s) &&
+      d >= D(P.mildew.forceBy)
+    ) {
+      let r = -1,
+        k = -1;
       for (const [i, row] of rowsOf(s).entries()) {
-        const m = planted(row) && row.stage !== 'done' ? specOf(row.variety)?.mildew : undefined;
-        if (m !== undefined && m > k) { k = m; r = i; }
+        const m =
+          planted(row) && row.stage !== "done"
+            ? specOf(row.variety)?.mildew
+            : undefined;
+        if (m !== undefined && m > k) {
+          k = m;
+          r = i;
+        }
       }
       const target = rowsOf(s)[r];
       if (target && !target.mildew) infectMildew(s, ctx, r, target);
     }
     // the barn lesson's goal waits ("with no new dialogue") for the first fruit that would go soft before it sells, then
     // follows it day by day (the count grows as cohorts ripen); it lapses at the end of September (story.js)
-    const cutDay = grows(s) || (s.clock.phase === 'october' && !isWeekend(d));
-    if (cutDay && pa.barnGoal === 'waiting' && (!s.story.goal || STALE_GOALS.has(s.story.goal.id))) setBarnGoal(s, ctx);
-    else if (cutDay && pa.barnGoal === 'set' && s.story.goal?.id === 'barn' && !setBarnGoal(s, ctx, true)) {
-      ctx.goalLapse('barn', ['gran', LINES.gran.barnMissed]);
-      pa.barnGoal = 'done';
+    const cutDay = grows(s) || (s.clock.phase === "october" && !isWeekend(d));
+    if (
+      cutDay &&
+      pa.barnGoal === "waiting" &&
+      (!s.story.goal || STALE_GOALS.has(s.story.goal.id))
+    )
+      setBarnGoal(s, ctx);
+    else if (
+      cutDay &&
+      pa.barnGoal === "set" &&
+      s.story.goal?.id === "barn" &&
+      !setBarnGoal(s, ctx, true)
+    ) {
+      ctx.goalLapse("barn", ["gran", LINES.gran.barnMissed]);
+      pa.barnGoal = "done";
     }
     // a bug or mildew goal whose row cleared some other way (it ripened, the ladybugs came) lets go
-    const g = s.story.goal, tg = g?.target, gr = tg?.kind === 'row' && typeof tg.id === 'number' ? rowsOf(s)[tg.id] : null;
-    if (g?.id === 'bugs' && !gr?.bugs) ctx.goalLapse('bugs');
-    if (g?.id === 'milk' && !gr?.mildew) ctx.goalLapse('milk', false);
+    const g = s.story.goal,
+      tg = g?.target,
+      gr =
+        tg?.kind === "row" && typeof tg.id === "number"
+          ? rowsOf(s)[tg.id]
+          : null;
+    if (g?.id === "bugs" && !gr?.bugs) ctx.goalLapse("bugs");
+    if (g?.id === "milk" && !gr?.mildew) ctx.goalLapse("milk", false);
     // the forecast bar's past: what each row really was, day by day from Sep 1
-    if (d >= SEP1) rowsOf(s).forEach((row, r) => { if (row.open) (pa.hist[r] ||= [])[d - SEP1] = [row.stock.green, row.stock.prime, row.stock.soft]; });
+    if (d >= SEP1)
+      rowsOf(s).forEach((row, r) => {
+        if (row.open)
+          (pa.hist[r] ||= [])[d - SEP1] = [
+            row.stock.green,
+            row.stock.prime,
+            row.stock.soft,
+          ];
+      });
   },
   dayEnd(s: State, ctx) {
     if (!live(s)) return;
@@ -193,10 +381,11 @@ export default {
     const rows = rowsOf(s);
     rows.forEach((row, r) => {
       if (planted(row) && row.plantedDay <= s.clock.day) {
-        const dry = !frozen(s) && s.patch.moisture < P.moisture.dry && growing(row);
+        const dry =
+          !frozen(s) && s.patch.moisture < P.moisture.dry && growing(row);
         ageRow(s, row);
         growRow(s, ctx, r, row);
-        if (dry) hurt(s, row, P.moisture.dryHealth, 'dry');
+        if (dry) hurt(s, row, P.moisture.dryHealth, "dry");
         if (grows(s)) bugsDay(s, ctx, r, row);
         mildewDay(s, ctx, r, row);
       } else if (row.fruit.length) ageRow(s, row);
@@ -212,43 +401,90 @@ export default {
       const sh = s.patch.shinies.find((x) => x.id === card.data.shiny);
       if (!sh) return undefined;
       const C = CAT.shiny;
-      if (sh.row != null) { take(s, sh.row, sh.v, 1); const row = rowsOf(s)[sh.row]; if (row) row.shiny = null; }
-      if (choice === 'sell') {
-        const amt = Math.round((specOf(sh.v)?.price ?? 0) * C.sellMul);
-        sh.state = 'sold'; ctx.money(amt, 'shiny');
-        ctx.emit({ type: 'toast', text: fill(LINES.toast.soldShiny, { amt: `$${amt}` }), cls: 'good', icon: 'coin' });
-        ctx.emit({ type: 'coins', amount: amt, ...(sh.row != null ? rowCentre(sh.row) : PLACES.stand) });
-        ctx.emit({ type: 'sound', name: 'ching', pitch: 1.2 });
-      } else if (choice === 'display') {
-        sh.state = 'display';
-        ctx.emit({ type: 'toast', text: LINES.toast.displayShiny, cls: 'good', icon: 'sparkle' });
-      } else {
-        sh.state = 'auction'; sh.value = own(C.kinds, sh.kind);
-        ctx.emit({ type: 'toast', text: LINES.toast.auctionShiny, cls: 'good', icon: 'scale' });
+      if (sh.row != null) {
+        take(s, sh.row, sh.v, 1);
+        const row = rowsOf(s)[sh.row];
+        if (row) row.shiny = null;
       }
-      ctx.emit({ type: 'patch/shiny', id: sh.id, row: sh.row, kind: sh.kind, state: sh.state });
+      if (choice === "sell") {
+        const amt = Math.round((specOf(sh.v)?.price ?? 0) * C.sellMul);
+        sh.state = "sold";
+        ctx.money(amt, "shiny");
+        ctx.emit({
+          type: "toast",
+          text: fill(LINES.toast.soldShiny, { amt: `$${amt}` }),
+          cls: "good",
+          icon: "coin",
+        });
+        ctx.emit({
+          type: "coins",
+          amount: amt,
+          ...(sh.row != null ? rowCentre(sh.row) : PLACES.stand),
+        });
+        ctx.emit({ type: "sound", name: "ching", pitch: 1.2 });
+      } else if (choice === "display") {
+        sh.state = "display";
+        ctx.emit({
+          type: "toast",
+          text: LINES.toast.displayShiny,
+          cls: "good",
+          icon: "sparkle",
+        });
+      } else {
+        sh.state = "auction";
+        sh.value = own(C.kinds, sh.kind);
+        ctx.emit({
+          type: "toast",
+          text: LINES.toast.auctionShiny,
+          cls: "good",
+          icon: "scale",
+        });
+      }
+      ctx.emit({
+        type: "patch/shiny",
+        id: sh.id,
+        row: sh.row,
+        kind: sh.kind,
+        state: sh.state,
+      });
       return undefined;
     },
     parking_lot_offer(s, _card, choice, ctx) {
-      const m = /^lots(\d)$/.exec(choice || '');
+      const m = /^lots(\d)$/.exec(choice || "");
       if (m) orderTrucked(s, ctx, Number(m[1]));
       return undefined;
     },
     // [B] the empty-row question (rulings R14): one tap sows it this morning; anything else leaves it resting
     emptyRow(s, card, choice, ctx) {
-      const { row: r, variety: v } = card.data, row = rowsOf(s)[r], spec = specOf(v);
-      if (choice !== 'plant' || !spec || !row?.open || isPlanned(row) || !canAfford(s, spec.seed)) return undefined;
+      const { row: r, variety: v } = card.data,
+        row = rowsOf(s)[r],
+        spec = specOf(v);
+      if (
+        choice !== "plant" ||
+        !spec ||
+        !row?.open ||
+        isPlanned(row) ||
+        !canAfford(s, spec.seed)
+      )
+        return undefined;
       if (plantNow(s, ctx, r, v)) sowing(s, ctx, r, true);
       return undefined;
     },
     // [B] the June fog job (rulings R8): sow into the cold (a slow start) or wait a day
     fogjob(s, card, choice, ctx) {
-      const r = card.data.row, row = rowsOf(s)[r];
+      const r = card.data.row,
+        row = rowsOf(s)[r];
       if (!row?.plan) return undefined;
-      if (choice === 'wait') { row.plan = { ...row.plan, day: s.clock.day + 1, waited: true }; return undefined; }
+      if (choice === "wait") {
+        row.plan = { ...row.plan, day: s.clock.day + 1, waited: true };
+        return undefined;
+      }
       const v = row.plan.variety;
       row.plan = null;
-      if (plantNow(s, ctx, r, v)) { row.slow = FJ.slowDays; sowing(s, ctx, r, true); }
+      if (plantNow(s, ctx, r, v)) {
+        row.slow = FJ.slowDays;
+        sowing(s, ctx, r, true);
+      }
       return undefined;
     },
   },
@@ -256,18 +492,37 @@ export default {
   events: EVENTS,
   goals: { honey: (s) => s.patch.honeyReady >= 1 },
   bot(s, _ctx, P_) {
-    if (!P_ || P_.name === 'idle' || !live(s)) return undefined;
-    if (s.clock.phase === 'october' && isWeekend(s.clock.day) && s.clock.minute % 60) return undefined;   // weekends: look in hourly
+    if (!P_ || P_.name === "idle" || !live(s)) return undefined;
+    if (
+      s.clock.phase === "october" &&
+      isWeekend(s.clock.day) &&
+      s.clock.minute % 60
+    )
+      return undefined; // weekends: look in hourly
     const acts: Action[] = [];
     // (year 1 from the Table's day, May 20; later years from a week before the window, as before the Table)
-    if (s.unlocks.patch && grows(s) && s.clock.day >= (s.clock.year > 1 ? JUN1 - 7 : D(SY.plant))) acts.push(...botPlan(s, P_));
+    if (
+      s.unlocks.patch &&
+      grows(s) &&
+      s.clock.day >= (s.clock.year > 1 ? JUN1 - 7 : D(SY.plant))
+    )
+      acts.push(...botPlan(s, P_));
     acts.push(...botCare(s, P_));
     return acts;
   },
   summary(s: State) {
     const R = s.patch.report.rows.flatMap((x) => (x ? [x] : []));
-    const tot = (k: 'set' | 'sold' | 'soldSoft' | 'soft' | 'rotten' | 'clusters') => R.reduce((a, x) => a + x[k], 0);
-    return { patchSet: tot('set'), patchSold: tot('sold') + tot('soldSoft'), patchSoft: tot('soft'), patchRotten: tot('rotten'),
-      patchClusters: tot('clusters'), shinies: s.patch.shinies.filter((x) => x.year === s.clock.year).length, honey: s.patch.honeyTotal };
+    const tot = (
+      k: "set" | "sold" | "soldSoft" | "soft" | "rotten" | "clusters",
+    ) => R.reduce((a, x) => a + x[k], 0);
+    return {
+      patchSet: tot("set"),
+      patchSold: tot("sold") + tot("soldSoft"),
+      patchSoft: tot("soft"),
+      patchRotten: tot("rotten"),
+      patchClusters: tot("clusters"),
+      shinies: s.patch.shinies.filter((x) => x.year === s.clock.year).length,
+      honey: s.patch.honeyTotal,
+    };
   },
 } satisfies SimModule;

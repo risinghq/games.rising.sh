@@ -30,7 +30,10 @@ export interface Frame {
   worldTopLeft(kind: BuildingKind, fx: number, fy: number): [number, number];
 }
 
-export function frameOf(w: Pick<World, "width" | "height">, side: Faction): Frame {
+export function frameOf(
+  w: Pick<World, "width" | "height">,
+  side: Faction,
+): Frame {
   const W = w.width;
   const H = w.height;
   const flip = side === "red";
@@ -43,20 +46,31 @@ export function frameOf(w: Pick<World, "width" | "height">, side: Faction): Fram
     pt: (x, y) => (flip ? { x: W - x, y: H - y } : { x, y }),
     tile: (x, y) => {
       const p = flip ? { x: W - x, y: H - y } : { x, y };
-      return [clamp(Math.floor(p.x), 0, W - 1), clamp(Math.floor(p.y), 0, H - 1)];
+      return [
+        clamp(Math.floor(p.x), 0, W - 1),
+        clamp(Math.floor(p.y), 0, H - 1),
+      ];
     },
     center: (fx, fy) => {
       const x = Math.floor(fx) + 0.5;
       const y = Math.floor(fy) + 0.5;
       return flip ? { x: W - x, y: H - y } : { x, y };
     },
-    worldTile: (fx, fy) => (flip ? [W - 1 - Math.floor(fx), H - 1 - Math.floor(fy)] : [Math.floor(fx), Math.floor(fy)]),
-    topLeft: (kind, tx, ty) => (flip ? [W - tx - size(kind), H - ty - size(kind)] : [tx, ty]),
-    worldTopLeft: (kind, fx, fy) => (flip ? [W - Math.floor(fx) - size(kind), H - Math.floor(fy) - size(kind)] : [Math.floor(fx), Math.floor(fy)])
+    worldTile: (fx, fy) =>
+      flip
+        ? [W - 1 - Math.floor(fx), H - 1 - Math.floor(fy)]
+        : [Math.floor(fx), Math.floor(fy)],
+    topLeft: (kind, tx, ty) =>
+      flip ? [W - tx - size(kind), H - ty - size(kind)] : [tx, ty],
+    worldTopLeft: (kind, fx, fy) =>
+      flip
+        ? [W - Math.floor(fx) - size(kind), H - Math.floor(fy) - size(kind)]
+        : [Math.floor(fx), Math.floor(fy)],
   };
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.max(lo, Math.min(hi, v));
 
 export const enemyOf = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
 

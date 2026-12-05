@@ -1,9 +1,15 @@
 // ---- regions: building them from rectangles, segments and corridors --------------------------------------------------------------
-import { PI, clamp } from '../../core/shared.js';
-import { polyBounds } from '../../core/physics.js';
-import { segDist } from '../../core/terrain/natural_height.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { RegionUnderOptions, RegionUnderRegion, RegionUnderShape, UGR, UGS } from '../state.js';
+import { PI, clamp } from "../../core/shared.js";
+import { polyBounds } from "../../core/physics.js";
+import { segDist } from "../../core/terrain/natural_height.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import {
+  RegionUnderOptions,
+  RegionUnderRegion,
+  RegionUnderShape,
+  UGR,
+  UGS,
+} from "../state.js";
 
 const UG_RAMP_MIN_RISE = 0.004,
   UG_CORRIDOR_LIFT = -0.006,
@@ -25,7 +31,11 @@ function polyArea(pts: RegionPoint[]) {
 export function ugFloorAt(r: RegionUnderRegion, x: number, z: number) {
   if (!r.ramp) return r.y;
   const ramp = r.ramp,
-    t = clamp(((x - ramp.a[0]) * ramp.dx! + (z - ramp.a[1]) * ramp.dz!) / ramp.L2!, 0, 1);
+    t = clamp(
+      ((x - ramp.a[0]) * ramp.dx! + (z - ramp.a[1]) * ramp.dz!) / ramp.L2!,
+      0,
+      1,
+    );
   return ramp.ya + (ramp.yb - ramp.ya) * t;
 }
 
@@ -71,7 +81,13 @@ export function ugRegion(o: RegionUnderOptions) {
   return r;
 }
 
-export function ugRect(cx: number, cz: number, w: number, d: number, o: RegionUnderShape & { y: number }) {
+export function ugRect(
+  cx: number,
+  cz: number,
+  w: number,
+  d: number,
+  o: RegionUnderShape & { y: number },
+) {
   const x0 = cx - w / 2,
     x1 = cx + w / 2,
     z0 = cz - d / 2,
@@ -112,7 +128,12 @@ export function ugSeg(
 }
 
 // An octagonal plate that fills the outside of a bend.
-function ugJoint(p: RegionPoint, w: number, y: number, o: RegionUnderShape = {}) {
+function ugJoint(
+  p: RegionPoint,
+  w: number,
+  y: number,
+  o: RegionUnderShape = {},
+) {
   const step = (2 * PI) / UG_JOINT_SIDES,
     half = step / 2;
   const R = w / 2 / Math.cos(half);
@@ -143,8 +164,10 @@ export function ugCorridor(
     );
     // joints fill the outside of bends; never at the top of a stair, where a flat plate would trip you
     const topOfStair =
-      (stairs.includes(i - 1) && ys[i] > ys[i - 1]) || (stairs.includes(i) && ys[i] > ys[i + 1]);
-    if (i > 0 && !topOfStair) out.push(ugJoint(pts[i], w, ys[i], { ...o, stairs: false }));
+      (stairs.includes(i - 1) && ys[i] > ys[i - 1]) ||
+      (stairs.includes(i) && ys[i] > ys[i + 1]);
+    if (i > 0 && !topOfStair)
+      out.push(ugJoint(pts[i], w, ys[i], { ...o, stairs: false }));
   }
   return out;
 }

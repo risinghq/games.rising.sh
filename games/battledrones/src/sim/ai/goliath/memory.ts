@@ -1,10 +1,19 @@
 // What the Goliath AI remembers between passes: sites, plans and the memo.
-import { type BuildingKind } from '../../types';
-import type { AiState } from '../commander';
-import { type Cluster } from './fields';
+import { type BuildingKind } from "../../types";
+import type { AiState } from "../commander";
+import { type Cluster } from "./fields";
 
 export type P = { x: number; y: number };
-export type Phase = "muster" | "march" | "lift" | "dig" | "hold" | "pack" | "siege" | "retreat" | "guard";
+export type Phase =
+  | "muster"
+  | "march"
+  | "lift"
+  | "dig"
+  | "hold"
+  | "pack"
+  | "siege"
+  | "retreat"
+  | "guard";
 
 export interface Site {
   kind: "field" | "relay" | "front";
@@ -78,8 +87,21 @@ export function memo(s: AiState): Memo {
   let m = memos.get(s);
   if (!m) {
     m = {
-      plans: new Map(), fund: 0, tally: null, income: [], home: null, outpost: null, lastOutpost: -1e9,
-      lastOrder: -1e9, gantryFail: -1e9, gantryUp: false, gantriesLost: 0, noRoom: -1e9, hunts: new Map(), clusters: null, avoid: []
+      plans: new Map(),
+      fund: 0,
+      tally: null,
+      income: [],
+      home: null,
+      outpost: null,
+      lastOutpost: -1e9,
+      lastOrder: -1e9,
+      gantryFail: -1e9,
+      gantryUp: false,
+      gantriesLost: 0,
+      noRoom: -1e9,
+      hunts: new Map(),
+      clusters: null,
+      avoid: [],
     };
     memos.set(s, m);
   }

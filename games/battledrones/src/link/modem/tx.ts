@@ -28,10 +28,23 @@
  * a cut frame would pass its CRC as something nobody sent. Its packet goes
  * out as zeros instead, and the rotation moves on past it.
  */
-import { nextFrameIndex, type BandPlan, type BandRole, type ModemMode, type OutFrame } from "../transport";
+import {
+  nextFrameIndex,
+  type BandPlan,
+  type BandRole,
+  type ModemMode,
+  type OutFrame,
+} from "../transport";
 import { convEncode } from "./conv";
 import { CRC_INIT, crc16 } from "./crc";
-import { CLIP, CRC_BITS, SUPERFRAME_SYMBOLS, toneAmplitude, type Shape, type Timing } from "./params";
+import {
+  CLIP,
+  CRC_BITS,
+  SUPERFRAME_SYMBOLS,
+  toneAmplitude,
+  type Shape,
+  type Timing,
+} from "./params";
 import { bandKey, type BandTables } from "./tables";
 
 /**
@@ -67,7 +80,10 @@ export interface SyncMark {
 
 export class Transmitter {
   private readonly t: Timing;
-  private readonly byPlan: Record<BandPlan, Record<BandRole, BandTables | undefined>>;
+  private readonly byPlan: Record<
+    BandPlan,
+    Record<BandRole, BandTables | undefined>
+  >;
   private tb: BandTables;
   private gain: number;
   private pendingBand: BandTables | null = null;
@@ -89,9 +105,15 @@ export class Transmitter {
   /** The payload list: frame i's bits one per byte from i·PAYLOAD_ROOM (zero-padded), its length and its key. */
   private readonly payload = new Uint8Array(MAX_PAYLOADS * PAYLOAD_ROOM);
   private readonly payloadBits = new Int32Array(MAX_PAYLOADS);
-  private readonly keys: { key: number }[] = Array.from({ length: MAX_PAYLOADS }, () => ({ key: 0 }));
+  private readonly keys: { key: number }[] = Array.from(
+    { length: MAX_PAYLOADS },
+    () => ({ key: 0 }),
+  );
   /** The first n of `keys` for every n, made once, so the rotation rule reads exactly the list held without one being built per packet. */
-  private readonly keyLists: { key: number }[][] = Array.from({ length: MAX_PAYLOADS + 1 }, (_, n) => this.keys.slice(0, n));
+  private readonly keyLists: { key: number }[][] = Array.from(
+    { length: MAX_PAYLOADS + 1 },
+    (_, n) => this.keys.slice(0, n),
+  );
   private payloadCount = 0;
   /** The key the last packet carried, once one has (it survives a new list). */
   private lastKey = 0;
@@ -114,14 +136,30 @@ export class Transmitter {
   readonly slotKey = new Float64Array(64);
   slotCount = 0;
   /** The last few syncs sent (for the self-monitor), newest at (syncHead − 1) mod 8. */
-  readonly syncs: SyncMark[] = Array.from({ length: 8 }, () => ({ useful: -Infinity, mode: "robust" as ModemMode }));
+  readonly syncs: SyncMark[] = Array.from({ length: 8 }, () => ({
+    useful: -Infinity,
+    mode: "robust" as ModemMode,
+  }));
   syncHead = 0;
 
-  constructor(t: Timing, bands: Map<string, BandTables>, plan: BandPlan, role: BandRole, gain: number, mode: ModemMode) {
+  constructor(
+    t: Timing,
+    bands: Map<string, BandTables>,
+    plan: BandPlan,
+    role: BandRole,
+    gain: number,
+    mode: ModemMode,
+  ) {
     this.t = t;
     this.byPlan = {
-      high: { host: bands.get(bandKey("high", "host")), guest: bands.get(bandKey("high", "guest")) },
-      low: { host: bands.get(bandKey("low", "host")), guest: bands.get(bandKey("low", "guest")) }
+      high: {
+        host: bands.get(bandKey("high", "host")),
+        guest: bands.get(bandKey("high", "guest")),
+      },
+      low: {
+        host: bands.get(bandKey("low", "host")),
+        guest: bands.get(bandKey("low", "guest")),
+      },
     };
     this.tb = this.bandOf(plan, role);
     this.gain = gain;
@@ -132,7 +170,8 @@ export class Transmitter {
     this.prev = new Bank(max);
     this.phase = new Float64Array(max);
     this.fadeIn = new Float64Array(t.tw);
-    for (let i = 0; i < t.tw; i++) this.fadeIn[i] = 0.5 - 0.5 * Math.cos((Math.PI * (i + 0.5)) / t.tw);
+    for (let i = 0; i < t.tw; i++)
+      this.fadeIn[i] = 0.5 - 0.5 * Math.cos((Math.PI * (i + 0.5)) / t.tw);
     this.accCur = new Float64Array(1024);
     this.accPrev = new Float64Array(1024);
   }
@@ -162,7 +201,8 @@ export class Transmitter {
     for (let f = 0; f < frames.length; f++) {
       const { bits, nbits, key } = frames[f]!;
       const base = f * PAYLOAD_ROOM;
-      for (let i = 0; i < nbits; i++) this.payload[base + i] = (bits[i >> 3]! >> (7 - (i & 7))) & 1;
+      for (let i = 0; i < nbits; i++)
+        this.payload[base + i] = (bits[i >> 3]! >> (7 - (i & 7))) & 1;
       this.payload.fill(0, base + nbits, base + PAYLOAD_ROOM);
       this.payloadBits[f] = nbits;
       this.keys[f]!.key = key;
@@ -206,7 +246,8 @@ export class Transmitter {
   /** The frame counter went back: a jump, and the syncs already sent belong to a timeline that is gone. */
   resetTimeline(): void {
     this.jumped();
-    for (let i = 0; i < this.syncs.length; i++) this.syncs[i]!.useful = -Infinity;
+    for (let i = 0; i < this.syncs.length; i++)
+      this.syncs[i]!.useful = -Infinity;
   }
 
   /** Output samples out[off … off + len − 1], frames frame … frame + len − 1. */
@@ -252,7 +293,8 @@ export class Transmitter {
     if (this.j === 0) {
       this.mode = this.pendingMode;
       const sync = tb.sync[this.mode];
-      for (let p = 0; p < b.pilots.length; p++) this.phase[b.pilots[p]!] = tb.pilot[p]!;
+      for (let p = 0; p < b.pilots.length; p++)
+        this.phase[b.pilots[p]!] = tb.pilot[p]!;
       for (let d = 0; d < b.T; d++) this.phase[b.data[d]!] = sync[d]!;
       const m = this.syncs[this.syncHead]!;
       m.useful = f + this.t.cp;
@@ -292,7 +334,10 @@ export class Transmitter {
     let nbits = 0;
     let key = NaN;
     if (this.payloadCount > 0) {
-      const i = nextFrameIndex(this.keyLists[this.payloadCount]!, this.sentKey ? this.lastKey : null);
+      const i = nextFrameIndex(
+        this.keyLists[this.payloadCount]!,
+        this.sentKey ? this.lastKey : null,
+      );
       // its turn is taken either way, so the rotation goes on past a payload that no longer fits
       this.lastKey = this.keys[i]!.key;
       this.sentKey = true;
@@ -302,10 +347,15 @@ export class Transmitter {
         key = this.lastKey;
       }
     }
-    for (let i = 0; i < cap; i++) info[i] = i < nbits ? this.payload[from + i]! : 0;
+    for (let i = 0; i < cap; i++)
+      info[i] = i < nbits ? this.payload[from + i]! : 0;
     // a game frame (type 01) uses the session CRC once there is one
     const game = info[0] === 0 && info[1] === 1;
-    const crc = crc16(info, cap, game && this.sessionKey !== null ? this.sessionKey : CRC_INIT);
+    const crc = crc16(
+      info,
+      cap,
+      game && this.sessionKey !== null ? this.sessionKey : CRC_INIT,
+    );
     for (let i = 0; i < CRC_BITS; i++) info[cap + i] = (crc >> (15 - i)) & 1;
     info.fill(0, cap + CRC_BITS, sh.steps);
     convEncode(info, sh.steps, this.coded);
@@ -313,7 +363,8 @@ export class Transmitter {
     for (let j = 0; j < sh.coded; j++) this.slots[slotOf[j]!] = this.coded[j]!;
     const pn = tb.pn[this.mode];
     const base = index * sh.coded;
-    for (let s = 0; s < sh.coded; s++) this.slots[s] = this.slots[s]! ^ pn[base + s]!;
+    for (let s = 0; s < sh.coded; s++)
+      this.slots[s] = this.slots[s]! ^ pn[base + s]!;
     if (this.slotCount < this.slotFrames.length) {
       this.slotFrames[this.slotCount] = f;
       this.slotIndex[this.slotCount] = this.txPackets;
@@ -328,7 +379,9 @@ export class Transmitter {
     const b = this.tb.band;
     const T = sh.T;
     if (sh.b === 1) {
-      for (let t = 0; t < T; t++) if (this.slots[s * T + t]) this.phase[b.data[t]!] = this.phase[b.data[t]!]! + Math.PI;
+      for (let t = 0; t < T; t++)
+        if (this.slots[s * T + t])
+          this.phase[b.data[t]!] = this.phase[b.data[t]!]! + Math.PI;
     } else {
       for (let t = 0; t < T; t++) {
         const o = (s * T + t) * 2;
@@ -347,7 +400,7 @@ export class Transmitter {
     const tw = this.t.tw;
     const acc = this.accCur;
     const accP = this.accPrev;
-    for (let s = i0; s < i1; ) {
+    for (let s = i0; s < i1;) {
       const m = Math.min(i1 - s, acc.length);
       const off = f + (s - i0) - this.symStart;
       acc.fill(0, 0, m);
@@ -359,7 +412,8 @@ export class Transmitter {
         if (this.prev.on) {
           accP.fill(0, 0, k);
           this.run(this.prev, accP, k);
-          for (let i = 0; i < k; i++) acc[i] = fin[off + i]! * acc[i]! + (1 - fin[off + i]!) * accP[i]!;
+          for (let i = 0; i < k; i++)
+            acc[i] = fin[off + i]! * acc[i]! + (1 - fin[off + i]!) * accP[i]!;
         } else {
           for (let i = 0; i < k; i++) acc[i] = fin[off + i]! * acc[i]!;
         }

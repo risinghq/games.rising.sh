@@ -1,35 +1,45 @@
 // Holding the heart through midnight: the Wood's last, worst grab.
 // The scene runs in three parts: the setup cutscene, the timed battle in 05_midnight-battle.ts,
 // and the midnight cutscene that ends the game.
-import { PI } from '../core/shared.js';
-import { KFIRES, SITES } from '../reg_b/region-types-paths.js';
-import { player } from '../chars/population/placement.js';
-import { burst } from '../systems/particles.js';
-import { TIME } from '../systems/lighting/time_keys.js';
-import { CAM } from '../systems/camera.js';
-import { teleportParty } from '../systems/companions.js';
-import { fixPartyY } from '../ui/support.js';
-import { UI } from '../ui/compose.js';
-import { G, qSet } from '../state.js';
-import { wait } from '../dialog/waits.js';
-import { say } from '../dialog/dialogue.js';
-import { cutscene } from '../dialog/cutscene.js';
-import { walkTo } from '../dialog/movers.js';
-import { camFrame } from '../dialog/camera.js';
-import { MAGIC } from '../magic/magic-types-config.js';
-import { setFireLit } from '../magic/fires.js';
-import { COMBAT } from '../combat/enemy-core/state_stats.js';
-import { killEnemy } from '../combat/enemy-core/enemy_lifecycle.js';
-import { AUDIO } from '../audio/audio.js';
-import { BR, EL, N, StoryCharacter, StoryFire } from '../story/types-and-helpers.js';
-import { STORY, StoryField, face } from '../world/shared-types-helpers.js';
-import { FIELD } from '../world/npc-state.js';
-import { heartMesh } from '../scenes/shared.js';
-import { DARK, FINALE } from './midnight-field/state.js';
-import { endGame } from './endings.js';
-import { FIRST_REINFORCEMENT_DELAY, FIRST_SLAM_DELAY, MIDNIGHT_BATTLE_SECONDS, NEVER_SNUFFED_FIRES } from './midnight-battle.js';
-import { dissolveHart } from './hart-dissolve.js';
-
+import { PI } from "../core/shared.js";
+import { KFIRES, SITES } from "../reg_b/region-types-paths.js";
+import { player } from "../chars/population/placement.js";
+import { burst } from "../systems/particles.js";
+import { TIME } from "../systems/lighting/time_keys.js";
+import { CAM } from "../systems/camera.js";
+import { teleportParty } from "../systems/companions.js";
+import { fixPartyY } from "../ui/support.js";
+import { UI } from "../ui/compose.js";
+import { G, qSet } from "../state.js";
+import { wait } from "../dialog/waits.js";
+import { say } from "../dialog/dialogue.js";
+import { cutscene } from "../dialog/cutscene.js";
+import { walkTo } from "../dialog/movers.js";
+import { camFrame } from "../dialog/camera.js";
+import { MAGIC } from "../magic/magic-types-config.js";
+import { setFireLit } from "../magic/fires.js";
+import { COMBAT } from "../combat/enemy-core/state_stats.js";
+import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { AUDIO } from "../audio/audio.js";
+import {
+  BR,
+  EL,
+  N,
+  StoryCharacter,
+  StoryFire,
+} from "../story/types-and-helpers.js";
+import { STORY, StoryField, face } from "../world/shared-types-helpers.js";
+import { FIELD } from "../world/npc-state.js";
+import { heartMesh } from "../scenes/shared.js";
+import { DARK, FINALE } from "./midnight-field/state.js";
+import { endGame } from "./endings.js";
+import {
+  FIRST_REINFORCEMENT_DELAY,
+  FIRST_SLAM_DELAY,
+  MIDNIGHT_BATTLE_SECONDS,
+  NEVER_SNUFFED_FIRES,
+} from "./midnight-battle.js";
+import { dissolveHart } from "./hart-dissolve.js";
 
 export async function finaleHold(kind: "old" | "wick"): Promise<void> {
   const field = FIELD();
@@ -50,7 +60,10 @@ export async function finaleHold(kind: "old" | "wick"): Promise<void> {
   endGame(kind);
 }
 
-async function thomTakesTheHeart(thom: StoryCharacter, field: StoryField): Promise<void> {
+async function thomTakesTheHeart(
+  thom: StoryCharacter,
+  field: StoryField,
+): Promise<void> {
   await say(thom, `Thank you.`);
   G.items.heart = false;
   MAGIC.tint = null;
@@ -126,11 +139,16 @@ async function midnightScene(
   CAM.shake = 0.6;
   DARK.to = 0;
   UI.fade(0, 2.2);
-  camFrame(isThom ? [bonfire, thom, orrin, marta] : [bonfire, player, BR(), EL(), marta], {
-    min: 12,
-    max: 28,
-    rate: 1.4,
-  });
+  camFrame(
+    isThom
+      ? [bonfire, thom, orrin, marta]
+      : [bonfire, player, BR(), EL(), marta],
+    {
+      min: 12,
+      max: 28,
+      rate: 1.4,
+    },
+  );
   killEveryEnemy();
   dissolveHart(false);
   await wait(2.2);

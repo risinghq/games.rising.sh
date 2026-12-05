@@ -24,7 +24,10 @@ export function edChoice(
 
   const select = document.createElement("select");
   select.innerHTML = options
-    .map((option) => `<option${option === currentValue ? " selected" : ""}>${option}</option>`)
+    .map(
+      (option) =>
+        `<option${option === currentValue ? " selected" : ""}>${option}</option>`,
+    )
     .join("");
   select.addEventListener("change", () => {
     onChange(select.value);

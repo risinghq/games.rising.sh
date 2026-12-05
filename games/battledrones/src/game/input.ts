@@ -1,5 +1,10 @@
 import { PLAYER, type Controller, type TapHit } from "../core/controller";
-import { GestureRecognizer, isHoldRelease, strandedPointers, type GesturePointer } from "./gestures";
+import {
+  GestureRecognizer,
+  isHoldRelease,
+  strandedPointers,
+  type GesturePointer,
+} from "./gestures";
 import type { MatchCamera } from "./match-camera";
 import type { MatchOverlay } from "./overlay";
 import type { PlacementView } from "./placement-view";
@@ -72,7 +77,8 @@ export class MatchInput {
       onPanEnd: () => d.camera.endPan(),
       onPinch: (scale, cx, cy) => d.camera.pinch(scale, cx, cy),
       onRightClick: (sx, sy) => this.rightClick(sx, sy),
-      onWheel: (deltaY, sx, sy) => d.camera.zoomBy(deltaY > 0 ? 0.85 : 1.18, sx, sy)
+      onWheel: (deltaY, sx, sy) =>
+        d.camera.zoomBy(deltaY > 0 ? 0.85 : 1.18, sx, sy),
     });
     this.bindPointer();
     this.bindKeys();
@@ -103,7 +109,11 @@ export class MatchInput {
     return this.d.rig.ground(sx, sy);
   }
 
-  private tap(sx: number, sy: number, type: GesturePointer["pointerType"]): void {
+  private tap(
+    sx: number,
+    sy: number,
+    type: GesturePointer["pointerType"],
+  ): void {
     const d = this.d;
     if (d.place.tap(sx, sy, type)) return; // placing: move the ghost / build
     const p = this.worldAt(sx, sy);
@@ -119,7 +129,10 @@ export class MatchInput {
     if (this.shift) return d.ctrl.toggleUnit(hit.id); // quick Shift+clicks each toggle a unit
     const kind = d.world.units.get(hit.id)?.kind;
     const ids = [...d.world.units.values()]
-      .filter((u) => u.faction === PLAYER && u.kind === kind && d.rig.onScreen(u.x, u.y))
+      .filter(
+        (u) =>
+          u.faction === PLAYER && u.kind === kind && d.rig.onScreen(u.x, u.y),
+      )
       .map((u) => u.id);
     d.ctrl.selectUnits(ids);
   }
@@ -144,7 +157,7 @@ export class MatchInput {
       x0: Math.min(start.x0, sx),
       y0: Math.min(start.y0, sy),
       x1: Math.max(start.x0, sx),
-      y1: Math.max(start.y0, sy)
+      y1: Math.max(start.y0, sy),
     });
     if (ids.length === 0) return;
     if (this.shift) d.ctrl.addUnits(ids); // Shift+drag adds to the selection
@@ -157,7 +170,9 @@ export class MatchInput {
     const inBox = [...world.units.values()].filter((u) => {
       if (u.faction !== PLAYER) return false;
       const p = entities.pos(u.id);
-      const s = p ? rig.project(p.x, p.y, (p.h + p.top) / 2) : rig.project(u.x, u.y);
+      const s = p
+        ? rig.project(p.x, p.y, (p.h + p.top) / 2)
+        : rig.project(u.x, u.y);
       return s.x >= box.x0 && s.x <= box.x1 && s.y >= box.y0 && s.y <= box.y1;
     });
     const army = inBox.filter((u) => u.kind !== "harvester");
@@ -177,20 +192,34 @@ export class MatchInput {
     // and on our own Goliath with two empty Condors selected lifts it
     if (hit.kind === "ownUnit" && d.ctrl.boardTap(hit.id)) return;
     // right-click never re-selects; own entities count as ground
-    if (hit.kind === "ownUnit" || hit.kind === "ownBuilding") hit = { kind: "ground" };
+    if (hit.kind === "ownUnit" || hit.kind === "ownBuilding")
+      hit = { kind: "ground" };
     d.ctrl.tapWorld(p.x, p.y, hit);
   }
 
   // -------------------------------------------------------- DOM events ---
 
-  private on<K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions): void {
+  private on<K extends keyof HTMLElementEventMap>(
+    el: HTMLElement,
+    type: K,
+    fn: (e: HTMLElementEventMap[K]) => void,
+    opts?: AddEventListenerOptions,
+  ): void {
     el.addEventListener(type, fn as EventListener, opts);
-    this.unbind.push(() => el.removeEventListener(type, fn as EventListener, opts));
+    this.unbind.push(() =>
+      el.removeEventListener(type, fn as EventListener, opts),
+    );
   }
 
-  private onWindow<K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void, opts?: AddEventListenerOptions): void {
+  private onWindow<K extends keyof WindowEventMap>(
+    type: K,
+    fn: (e: WindowEventMap[K]) => void,
+    opts?: AddEventListenerOptions,
+  ): void {
     window.addEventListener(type, fn as EventListener, opts);
-    this.unbind.push(() => window.removeEventListener(type, fn as EventListener, opts));
+    this.unbind.push(() =>
+      window.removeEventListener(type, fn as EventListener, opts),
+    );
   }
 
   private toPointer(e: PointerEvent): GesturePointer {
@@ -200,7 +229,7 @@ export class MatchInput {
       x: e.clientX - r.left,
       y: e.clientY - r.top,
       pointerType: (e.pointerType || "mouse") as GesturePointer["pointerType"],
-      button: e.button
+      button: e.button,
     };
   }
 
@@ -221,7 +250,8 @@ export class MatchInput {
         /* synthetic events can't be captured */
       }
       camera.stopGlide(); // touching the map stops any glide
-      if (e.pointerType === "touch") this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (e.pointerType === "touch")
+        this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const p = this.toPointer(e);
       this.aim(p);
       if (place.down(p)) return; // a finger on the ghost drags it
@@ -264,7 +294,7 @@ export class MatchInput {
         }
         this.gest.forget(gone, performance.now());
       },
-      { capture: true, passive: true }
+      { capture: true, passive: true },
     );
     this.on(
       canvas,
@@ -275,7 +305,7 @@ export class MatchInput {
         const r = canvas.getBoundingClientRect();
         this.gest.wheel(e.deltaY, e.clientX - r.left, e.clientY - r.top);
       },
-      { passive: false }
+      { passive: false },
     );
   }
 
@@ -330,5 +360,8 @@ export class MatchInput {
 
 function isTyping(e: KeyboardEvent): boolean {
   const t = e.target as HTMLElement | null;
-  return !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+  return (
+    !!t &&
+    (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)
+  );
 }

@@ -2,7 +2,14 @@ import { DIFFICULTY, STRATEGIES, type Difficulty } from "../sim/ai/commander";
 import { AWARDS, MEDALS, MEDAL_IDS, type MedalId } from "../sim/awards";
 import { MAPS, mapById, mapBansMutator } from "../sim/maps";
 import { isRandomMapId } from "../sim/mapgen";
-import { MUTATORS, MUTATOR_IDS, bannedBy, rulesOf, toggleMutator, type MutatorId } from "../sim/rules";
+import {
+  MUTATORS,
+  MUTATOR_IDS,
+  bannedBy,
+  rulesOf,
+  toggleMutator,
+  type MutatorId,
+} from "../sim/rules";
 import type { BuildingKind, Faction, UnitKind, World } from "../sim/types";
 import { sfx } from "../core/audio";
 import { mapAssetBase } from "../game/assets";
@@ -20,7 +27,7 @@ import {
   settlementOf,
   starCount,
   type CareerData,
-  type Settlement
+  type Settlement,
 } from "../core/career";
 import { dailyOp, today, type DailyOp } from "../core/daily";
 import { gameMode } from "../core/mode";
@@ -36,7 +43,11 @@ import { SIDE_NAME } from "../core/side-style";
  * Data and math live in src/core/career.ts; nothing here touches the sim.
  */
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"]/g,
+    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!,
+  );
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 /** A map's name (built-in or generated); an id this build doesn't know stays as is (mapById would fall back to the first map). */
 const mapName = (id: string) => {
@@ -60,7 +71,8 @@ function starPath(cx: number, cy: number, r: number): string {
 /** A rank's shoulder badge: chevrons (enlisted), bars (officers), stars (command). */
 function insigniaSvg(index: number): string {
   const tier = index <= 3 ? "enl" : index <= 5 ? "off" : "cmd";
-  const col = tier === "enl" ? "#e0a75e" : tier === "off" ? "#d5deec" : "#ffd66e";
+  const col =
+    tier === "enl" ? "#e0a75e" : tier === "off" ? "#d5deec" : "#ffd66e";
   let inner = "";
   if (index === 0) inner = `<circle cx="20" cy="20" r="4" fill="${col}"/>`;
   else if (index <= 3)
@@ -77,11 +89,24 @@ function insigniaSvg(index: number): string {
     const n = index - 5;
     const spots: [number, number, number][][] = [
       [[20, 20, 8.5]],
-      [[13.5, 20, 6], [26.5, 20, 6]],
-      [[11.5, 22, 5], [20, 15.5, 5], [28.5, 22, 5]],
-      [[14, 15, 5], [26, 15, 5], [14, 26, 5], [26, 26, 5]]
+      [
+        [13.5, 20, 6],
+        [26.5, 20, 6],
+      ],
+      [
+        [11.5, 22, 5],
+        [20, 15.5, 5],
+        [28.5, 22, 5],
+      ],
+      [
+        [14, 15, 5],
+        [26, 15, 5],
+        [14, 26, 5],
+        [26, 26, 5],
+      ],
     ];
-    for (const [x, y, r] of spots[n - 1]!) inner += `<path d="${starPath(x, y, r)}" fill="${col}"/>`;
+    for (const [x, y, r] of spots[n - 1]!)
+      inner += `<path d="${starPath(x, y, r)}" fill="${col}"/>`;
   }
   return `<svg class="insignia ${tier}" viewBox="0 0 40 40" aria-hidden="true">
     <path d="M20 2 L36 8 V20 C36 30 28.5 35.5 20 38.5 C11.5 35.5 4 30 4 20 V8 Z" class="ins-shield"/>${inner}</svg>`;
@@ -97,7 +122,10 @@ export function starsText(mask: number): string {
 function rankBadgeHtml(c: CareerData): string {
   const r = rankOf(c.xp);
   const medals = MEDAL_IDS.reduce((n, id) => n + (c.medals[id] ? 1 : 0), 0);
-  const xpLine = r.next === null ? `${fmt(c.xp)} XP · top rank` : `${fmt(c.xp)} / ${fmt(r.next)} XP`;
+  const xpLine =
+    r.next === null
+      ? `${fmt(c.xp)} XP · top rank`
+      : `${fmt(c.xp)} / ${fmt(r.next)} XP`;
   return `${insigniaSvg(r.index)}
     <span class="rb-t"><b>${r.name}</b><span class="rb-xp">${xpLine}</span></span>
     <span class="rb-medals" title="Medals earned">🏅 ${medals}/${MEDAL_IDS.length}</span>
@@ -108,7 +136,12 @@ function dailyHtml(op: DailyOp, c: CareerData): string {
   const day = today();
   const streak = currentStreak(c, day);
   const wonToday = c.daily.lastWin === op.day;
-  const muts = op.mutators.map((id) => `<span class="dl-mut">${MUTATORS[id].icon} ${MUTATORS[id].name}</span>`).join("");
+  const muts = op.mutators
+    .map(
+      (id) =>
+        `<span class="dl-mut">${MUTATORS[id].icon} ${MUTATORS[id].name}</span>`,
+    )
+    .join("");
   return `
     <div class="dl-head">
       <span class="dl-tag">📅 Daily Op #${op.number}</span>
@@ -128,11 +161,16 @@ function dailyHtml(op: DailyOp, c: CareerData): string {
 
 function mutButtonHtml(): string {
   const on = gameMode.mutators;
-  if (on.length === 0) return `<span class="mb-k">🧪 Mutators</span><span class="mb-v">Off</span>`;
+  if (on.length === 0)
+    return `<span class="mb-k">🧪 Mutators</span><span class="mb-v">Off</span>`;
   // (one the picked map can't be played with is left out of its matches: struck through)
   const def = mapById(gameMode.mapId);
   const names = on
-    .map((id) => (mapBansMutator(def, id) ? `<s>${MUTATORS[id].icon} ${MUTATORS[id].name}</s>` : `${MUTATORS[id].icon} ${MUTATORS[id].name}`))
+    .map((id) =>
+      mapBansMutator(def, id)
+        ? `<s>${MUTATORS[id].icon} ${MUTATORS[id].name}</s>`
+        : `${MUTATORS[id].icon} ${MUTATORS[id].name}`,
+    )
     .join(" · ");
   const live = on.some((id) => !mapBansMutator(def, id));
   return `<span class="mb-k">🧪</span><span class="mb-v on">${names}</span>${live ? `<span class="mb-n">no stars</span>` : ""}`;
@@ -149,7 +187,10 @@ export interface MenuCareer {
  * Fill the menu's career slots: `#rankbadge`, `#dailyop`, and every
  * `.mutbtn` (one sits in the main column, a twin in the landscape side panel).
  */
-export function mountMenuCareer(menu: HTMLElement, hooks: { playDaily(op: DailyOp): void; changed(): void }): MenuCareer {
+export function mountMenuCareer(
+  menu: HTMLElement,
+  hooks: { playDaily(op: DailyOp): void; changed(): void },
+): MenuCareer {
   let career = loadCareer();
   const op = dailyOp(today());
   const badge = menu.querySelector<HTMLElement>("#rankbadge");
@@ -167,7 +208,9 @@ export function mountMenuCareer(menu: HTMLElement, hooks: { playDaily(op: DailyO
   };
   if (daily) {
     daily.innerHTML = dailyHtml(op, career);
-    daily.querySelector("#dl-play")?.addEventListener("click", () => hooks.playDaily(op));
+    daily
+      .querySelector("#dl-play")
+      ?.addEventListener("click", () => hooks.playDaily(op));
   }
   badge?.addEventListener("click", () => {
     sfx.play("click", 0.5);
@@ -184,11 +227,16 @@ export function mountMenuCareer(menu: HTMLElement, hooks: { playDaily(op: DailyO
   sync();
   return {
     sync,
-    starsFor: (mapId) => career.stars[recordKey(mapId, gameMode.difficulty)] ?? 0
+    starsFor: (mapId) =>
+      career.stars[recordKey(mapId, gameMode.difficulty)] ?? 0,
   };
 }
 
-export function openSheet(host: HTMLElement, cls: string, html: string): HTMLElement {
+export function openSheet(
+  host: HTMLElement,
+  cls: string,
+  html: string,
+): HTMLElement {
   host.querySelector(".sheet-wrap")?.remove();
   const wrap = document.createElement("div");
   wrap.className = "sheet-wrap";
@@ -198,7 +246,9 @@ export function openSheet(host: HTMLElement, cls: string, html: string): HTMLEle
   wrap.addEventListener("click", (e) => {
     if (e.target === wrap) close();
   });
-  wrap.querySelectorAll(".sheet-close").forEach((b) => b.addEventListener("click", close));
+  wrap
+    .querySelectorAll(".sheet-close")
+    .forEach((b) => b.addEventListener("click", close));
   return wrap;
 }
 
@@ -219,7 +269,7 @@ function showMutatorSheet(host: HTMLElement, onDone: () => void): void {
      <p class="sh-sub">Twist the rules of your next skirmish. Both sides play by them.</p>
      <div class="mutgrid">${chips}</div>
      <p class="sh-note">Mutated matches earn XP and medals but no map stars.</p>
-     <div class="sh-actions"><button class="cta alt" id="mut-clear">Clear all</button><button class="cta sheet-close" id="mut-done">Done</button></div>`
+     <div class="sh-actions"><button class="cta alt" id="mut-clear">Clear all</button><button class="cta sheet-close" id="mut-done">Done</button></div>`,
   );
   const refresh = () =>
     wrap.querySelectorAll<HTMLElement>(".mutchip").forEach((el) => {
@@ -230,12 +280,19 @@ function showMutatorSheet(host: HTMLElement, onDone: () => void): void {
   wrap.querySelectorAll<HTMLElement>(".mutchip").forEach((el) =>
     el.addEventListener("click", () => {
       // (can't be played on the picked map: it may be switched off, never on)
-      if (el.classList.contains("blocked") && !gameMode.mutators.includes(el.dataset.id as MutatorId)) return;
-      gameMode.mutators = toggleMutator(gameMode.mutators, el.dataset.id as MutatorId);
+      if (
+        el.classList.contains("blocked") &&
+        !gameMode.mutators.includes(el.dataset.id as MutatorId)
+      )
+        return;
+      gameMode.mutators = toggleMutator(
+        gameMode.mutators,
+        el.dataset.id as MutatorId,
+      );
       sfx.play("click", 0.5);
       refresh();
       onDone();
-    })
+    }),
   );
   wrap.querySelector("#mut-clear")!.addEventListener("click", () => {
     gameMode.mutators = [];
@@ -245,7 +302,10 @@ function showMutatorSheet(host: HTMLElement, onDone: () => void): void {
 }
 
 /** The Career sheet: rank ladder, medals, map stars, Last Stand bests, Daily streak. */
-function showCareerSheet(host: HTMLElement, c: CareerData = loadCareer()): void {
+function showCareerSheet(
+  host: HTMLElement,
+  c: CareerData = loadCareer(),
+): void {
   const r = rankOf(c.xp);
   const day = today();
   const diffs = Object.keys(DIFFICULTY) as Difficulty[];
@@ -255,29 +315,40 @@ function showCareerSheet(host: HTMLElement, c: CareerData = loadCareer()): void 
     return `<div class="medalcell${n ? " got" : ""}"><em>${m.icon}</em><b>${m.name}</b><small>${m.desc}</small>${n ? `<span class="cnt">×${n}</span>` : ""}</div>`;
   }).join("");
   // (built-in maps only: the total is out of MAPS.length × 9)
-  const totalStars = Object.entries(c.stars).reduce((s, [k, m]) => s + (isRandomMapId(k) ? 0 : starCount(m)), 0);
+  const totalStars = Object.entries(c.stars).reduce(
+    (s, [k, m]) => s + (isRandomMapId(k) ? 0 : starCount(m)),
+    0,
+  );
   // maps with their own ★★ time (the Archipelago: 12:00)
   const ownTimes = MAPS.filter((m) => m.starSecs !== undefined)
-    .map((m) => ` (${starLabelsFor(m.id)[1]!.replace("Win in under ", "")} on ${m.name})`)
+    .map(
+      (m) =>
+        ` (${starLabelsFor(m.id)[1]!.replace("Win in under ", "")} on ${m.name})`,
+    )
     .join("");
   const starRows = MAPS.map(
-    (m) => `<tr><td>${m.name}</td>${diffs
-      .map((d) => {
-        const mask = c.stars[recordKey(m.id, d)] ?? 0;
-        return `<td class="st${mask ? " got" : ""}">${starsText(mask)}</td>`;
-      })
-      .join("")}</tr>`
+    (m) =>
+      `<tr><td>${m.name}</td>${diffs
+        .map((d) => {
+          const mask = c.stars[recordKey(m.id, d)] ?? 0;
+          return `<td class="st${mask ? " got" : ""}">${starsText(mask)}</td>`;
+        })
+        .join("")}</tr>`,
   ).join("");
-  const lsRows = MAPS.filter((m) => m.lastStand !== false).map(
-    (m) => `<tr><td>${m.name}</td>${diffs
-      .map((d) => {
-        const b = loadBest(m.id, d);
-        return `<td>${b ? `🛡 ${b.best}` : "—"}</td>`;
-      })
-      .join("")}</tr>`
-  ).join("");
+  const lsRows = MAPS.filter((m) => m.lastStand !== false)
+    .map(
+      (m) =>
+        `<tr><td>${m.name}</td>${diffs
+          .map((d) => {
+            const b = loadBest(m.id, d);
+            return `<td>${b ? `🛡 ${b.best}` : "—"}</td>`;
+          })
+          .join("")}</tr>`,
+    )
+    .join("");
   const ladder = RANKS.map(
-    (k, i) => `<li class="${i < r.index ? "past" : i === r.index ? "now" : ""}">${insigniaSvg(i)}<span>${k.name}</span><small>${fmt(k.xp)}</small></li>`
+    (k, i) =>
+      `<li class="${i < r.index ? "past" : i === r.index ? "now" : ""}">${insigniaSvg(i)}<span>${k.name}</span><small>${fmt(k.xp)}</small></li>`,
   ).join("");
   openSheet(
     host,
@@ -304,7 +375,7 @@ function showCareerSheet(host: HTMLElement, c: CareerData = loadCareer()): void 
      <table class="cs-table"><tr><th></th>${diffs.map((d) => `<th>${diffName(d)}</th>`).join("")}</tr>${lsRows}</table>
      <h3>Ranks</h3><ol class="ladder">${ladder}</ol>
      <p class="sh-note">XP: wins 100 · losses 30 (× Easy 1 / Normal 1.5 / Hard 2.2) · 25 per medal · Last Stand 10 per wave · Daily Op win +100 · Ops 60 per clear, +100 the first time, +40 per new star. Spectated games don't count.</p>
-     <div class="sh-actions"><button class="cta sheet-close">Close</button></div>`
+     <div class="sh-actions"><button class="cta sheet-close">Close</button></div>`,
   );
 }
 
@@ -315,12 +386,17 @@ function rulesLine(w: World): string {
   const parts: string[] = [];
   const d = gameMode.daily;
   if (d) parts.push(`📅 Daily Op #${d.number}`);
-  for (const id of rulesOf(w).mutators) parts.push(`${MUTATORS[id].icon} ${MUTATORS[id].name}`);
+  for (const id of rulesOf(w).mutators)
+    parts.push(`${MUTATORS[id].icon} ${MUTATORS[id].name}`);
   return parts.join(" · ");
 }
 
 /** Build buttons: a kind the mutators disable shows ⛔ rather than the tech lock. */
-export function markBanned(lock: HTMLElement, w: World, kind: UnitKind | BuildingKind): void {
+export function markBanned(
+  lock: HTMLElement,
+  w: World,
+  kind: UnitKind | BuildingKind,
+): void {
   const icon = bannedBy(w, kind, PLAYER) ? "⛔" : "🔒";
   if (lock.textContent !== icon) lock.textContent = icon;
 }
@@ -331,7 +407,12 @@ export function pauseRulesHtml(w: World): string {
   return line ? `<p class="rulesline">${esc(line)}</p>` : "";
 }
 
-function medalChip(id: MedalId, i: number, first: boolean, side?: Faction): string {
+function medalChip(
+  id: MedalId,
+  i: number,
+  first: boolean,
+  side?: Faction,
+): string {
   const m = MEDALS[id];
   return `<span class="medal${side ? ` ${side}` : ""}" style="--i:${i}" title="${esc(m.desc)}"><em>${m.icon}</em><span><b>${m.name}</b><small>${m.desc}</small></span>${first ? `<i class="md-new">NEW</i>` : ""}</span>`;
 }
@@ -340,8 +421,14 @@ function medalChip(id: MedalId, i: number, first: boolean, side?: Faction): stri
 function noMedalLine(s: Settlement): string {
   const waves = s.result.waves ?? 0;
   if (s.result.kind === "survival") {
-    const next = waves < AWARDS.holdoutWaves ? MEDALS.holdout : waves < AWARDS.unbreakableWaves ? MEDALS.unbreakable : null;
-    if (next) return `Next medal: ${next.icon} ${next.name} — ${next.desc.replace("Last Stand: ", "")}`;
+    const next =
+      waves < AWARDS.holdoutWaves
+        ? MEDALS.holdout
+        : waves < AWARDS.unbreakableWaves
+          ? MEDALS.unbreakable
+          : null;
+    if (next)
+      return `Next medal: ${next.icon} ${next.name} — ${next.desc.replace("Last Stand: ", "")}`;
   }
   return "No medals this time — the Career sheet lists what to aim for.";
 }
@@ -350,7 +437,9 @@ function noMedalLine(s: Settlement): string {
 export function careerBlockHtml(s: Settlement, rules: string): string {
   const r0 = s.rankBefore;
   const res = s.result;
-  const lines = s.lines.map((l) => `<span>${esc(l.label)} <b>+${l.xp}</b></span>`).join("");
+  const lines = s.lines
+    .map((l) => `<span>${esc(l.label)} <b>+${l.xp}</b></span>`)
+    .join("");
   const medals = s.medals.length
     ? `<div class="cr-medals">${s.medals.map((id, i) => medalChip(id, i, s.firstMedals.includes(id))).join("")}</div>`
     : res.kind === "op"
@@ -359,15 +448,22 @@ export function careerBlockHtml(s: Settlement, rules: string): string {
   let stars = "";
   if (res.kind === "skirmish") {
     const where = `${mapName(res.mapId)} · ${diffName(res.difficulty)}`;
-    if (res.mutators.length > 0 || res.daily !== null) stars = `<p class="cr-stars dim">Mutated match: no map stars</p>`;
-    else if (isRandomMapId(res.mapId)) stars = `<p class="cr-stars dim">${esc(where)} · generated map: no map stars</p>`;
+    if (res.mutators.length > 0 || res.daily !== null)
+      stars = `<p class="cr-stars dim">Mutated match: no map stars</p>`;
+    else if (isRandomMapId(res.mapId))
+      stars = `<p class="cr-stars dim">${esc(where)} · generated map: no map stars</p>`;
     else {
       const gained = s.starsAfter & ~s.starsBefore;
       const labels = starLabelsFor(res.mapId);
       const cells = [1, 2, 4]
-        .map((b, i) => `<i class="${s.starsAfter & b ? "on" : ""}${gained & b ? " new" : ""}" title="${labels[i]}">${s.starsAfter & b ? "★" : "☆"}</i>`)
+        .map(
+          (b, i) =>
+            `<i class="${s.starsAfter & b ? "on" : ""}${gained & b ? " new" : ""}" title="${labels[i]}">${s.starsAfter & b ? "★" : "☆"}</i>`,
+        )
         .join("");
-      const note = gained ? labels.filter((_, i) => gained & (1 << i)).join(" · ") : "";
+      const note = gained
+        ? labels.filter((_, i) => gained & (1 << i)).join(" · ")
+        : "";
       stars = `<p class="cr-stars"><span class="cr-st">${cells}</span><span>${where}${note ? ` <em>New: ${note.toLowerCase()}</em>` : ""}</span></p>`;
     }
   }
@@ -387,10 +483,15 @@ export function careerBlockHtml(s: Settlement, rules: string): string {
     ${medals}${stars}${daily}`;
 }
 
-const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+const reduced = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 /** Animate the block: count the XP up, fill the bar, celebrate a promotion, pop medals in. */
-export function mountCareerBlock(el: HTMLElement, s: Settlement, startDelay = 500): void {
+export function mountCareerBlock(
+  el: HTMLElement,
+  s: Settlement,
+  startDelay = 500,
+): void {
   const bar = el.querySelector<HTMLElement>(".cr-bar i");
   const gain = el.querySelector<HTMLElement>(".cr-gain .n");
   const xpBox = el.querySelector<HTMLElement>(".cr-xp");
@@ -402,7 +503,8 @@ export function mountCareerBlock(el: HTMLElement, s: Settlement, startDelay = 50
     bar.style.width = `${(after.progress * 100).toFixed(1)}%`;
   };
   // (Rematch and Main menu reload the page, so pending timers need no cleanup)
-  const at = (ms: number, fn: () => void) => window.setTimeout(() => el.isConnected && fn(), ms);
+  const at = (ms: number, fn: () => void) =>
+    window.setTimeout(() => el.isConnected && fn(), ms);
   if (reduced()) {
     finish();
     if (s.rankedUp) promote();
@@ -419,7 +521,9 @@ export function mountCareerBlock(el: HTMLElement, s: Settlement, startDelay = 50
     requestAnimationFrame(tick);
     at(startDelay, () => {
       bar.style.transition = `width ${s.rankedUp ? 0.8 : 1.1}s cubic-bezier(0.3, 0.7, 0.3, 1)`;
-      bar.style.width = s.rankedUp ? "100%" : `${(after.progress * 100).toFixed(1)}%`;
+      bar.style.width = s.rankedUp
+        ? "100%"
+        : `${(after.progress * 100).toFixed(1)}%`;
     });
     if (s.rankedUp)
       at(startDelay + 850, () => {
@@ -436,10 +540,16 @@ export function mountCareerBlock(el: HTMLElement, s: Settlement, startDelay = 50
   const medalStart = startDelay + (s.rankedUp ? 1800 : 1150);
   medals.forEach((m, i) => {
     m.style.setProperty("--md", `${medalStart + i * 380}ms`);
-    if (!reduced()) at(medalStart + i * 380, () => sfx.play(i === medals.length - 1 ? "rank" : "click", 0.7));
+    if (!reduced())
+      at(medalStart + i * 380, () =>
+        sfx.play(i === medals.length - 1 ? "rank" : "click", 0.7),
+      );
   });
   el.querySelectorAll<HTMLElement>(".cr-stars i.new").forEach((st, i) =>
-    st.style.setProperty("--md", `${medalStart + medals.length * 380 + i * 250}ms`)
+    st.style.setProperty(
+      "--md",
+      `${medalStart + medals.length * 380 + i * 250}ms`,
+    ),
   );
 
   function promote(): void {
@@ -489,6 +599,9 @@ addReportSection({
   mount(el, ctx) {
     const s = ctx.spectator ? null : settlementOf(ctx.world);
     if (s) mountCareerBlock(el, s, 700);
-    else el.querySelectorAll<HTMLElement>(".medal").forEach((m, i) => m.style.setProperty("--md", `${600 + i * 200}ms`));
-  }
+    else
+      el.querySelectorAll<HTMLElement>(".medal").forEach((m, i) =>
+        m.style.setProperty("--md", `${600 + i * 200}ms`),
+      );
+  },
 });

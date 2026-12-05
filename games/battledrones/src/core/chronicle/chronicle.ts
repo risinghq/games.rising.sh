@@ -1,9 +1,22 @@
 import { TICK_RATE, UNITS } from "../../sim/balance";
 import type { Faction, FxEvent, World } from "../../sim/types";
 import { buildingCenter, hqOf } from "../../sim/world";
-import { FACTIONS, isMulti, otherSide, perSide, sidesOf } from "../../sim/sides";
+import {
+  FACTIONS,
+  isMulti,
+  otherSide,
+  perSide,
+  sidesOf,
+} from "../../sim/sides";
 import { CalldownCredit } from "../calldown-credit";
-import { SAMPLE_TICKS, type DeathRec, type HeroRec, type MapRefs, type Sample, type StrikeRec } from "./records";
+import {
+  SAMPLE_TICKS,
+  type DeathRec,
+  type HeroRec,
+  type MapRefs,
+  type Sample,
+  type StrikeRec,
+} from "./records";
 
 // ------------------------------------------------------------- recorder ---
 
@@ -29,11 +42,14 @@ export class Chronicle {
   /** Units and buildings completed, per side and kind. */
   readonly built: Record<Faction, Record<string, number>> = perSide(() => ({}));
   /** Game second each building kind was first completed. */
-  readonly firstBuilt: Record<Faction, Record<string, number>> = perSide(() => ({}));
+  readonly firstBuilt: Record<Faction, Record<string, number>> = perSide(
+    () => ({}),
+  );
   /** Goliaths each side started with (Nomads: one each, never "built"). */
   readonly startGoliaths: Record<Faction, number> = perSide(() => 0);
   /** Factory samples: total, and idle while the side could afford a unit. */
-  readonly factories: Record<Faction, { total: number; idleRich: number }> = perSide(() => ({ total: 0, idleRich: 0 }));
+  readonly factories: Record<Faction, { total: number; idleRich: number }> =
+    perSide(() => ({ total: 0, idleRich: 0 }));
   readonly refs: MapRefs;
   /** The sides playing (a four-player map's four, sim/sides.ts). */
   readonly sides: readonly Faction[];
@@ -55,7 +71,8 @@ export class Chronicle {
       if (b) hq[f] = buildingCenter(b);
     }
     this.refs = { width: w.width, height: w.height, hq };
-    for (const u of w.units.values()) if (u.goliath) this.startGoliaths[u.faction]++;
+    for (const u of w.units.values())
+      if (u.goliath) this.startGoliaths[u.faction]++;
     this.sample();
   }
 
@@ -76,9 +93,23 @@ export class Chronicle {
       // (what there was to dodge: every other side's units under it)
       let exposed = 0;
       for (const u of this.w.units.values())
-        if (u.faction !== ev.faction && Math.hypot(u.x - ev.x, u.y - ev.y) <= ev.radius) exposed++;
+        if (
+          u.faction !== ev.faction &&
+          Math.hypot(u.x - ev.x, u.y - ev.y) <= ev.radius
+        )
+          exposed++;
       this.strikes.push({
-        id: ev.id, t: this.t, faction: ev.faction, power: ev.power, x: ev.x, y: ev.y, exposed, hits: 0, units: 0, buildings: 0, value: 0
+        id: ev.id,
+        t: this.t,
+        faction: ev.faction,
+        power: ev.power,
+        x: ev.x,
+        y: ev.y,
+        exposed,
+        hits: 0,
+        units: 0,
+        buildings: 0,
+        value: 0,
       });
     } else if (ev.type === "calldownImpact") {
       const st = this.strikes.find((s) => s.id === ev.id);
@@ -87,12 +118,24 @@ export class Chronicle {
       // (a knocked-out side's forces self-destructing are no one's kills: not the story)
       if (this.out.some((o) => o.faction === ev.faction)) return;
       this.deaths.push({
-        t: this.t, x: ev.x, y: ev.y, faction: ev.faction, unitKind: ev.unitKind, buildingKind: ev.buildingKind,
-        value: ev.value, killerKind: ev.killerKind, byBuilding: !by && ev.killerId !== null && ev.killerKind === null,
-        power: by?.power ?? null, strike: by?.calldownId ?? null,
-        by: isMulti(this.w) ? by?.faction ?? ev.by ?? null : otherSide(ev.faction)
+        t: this.t,
+        x: ev.x,
+        y: ev.y,
+        faction: ev.faction,
+        unitKind: ev.unitKind,
+        buildingKind: ev.buildingKind,
+        value: ev.value,
+        killerKind: ev.killerKind,
+        byBuilding: !by && ev.killerId !== null && ev.killerKind === null,
+        power: by?.power ?? null,
+        strike: by?.calldownId ?? null,
+        by: isMulti(this.w)
+          ? (by?.faction ?? ev.by ?? null)
+          : otherSide(ev.faction),
       });
-      const st = by ? this.strikes.find((s) => s.id === by.calldownId) : undefined;
+      const st = by
+        ? this.strikes.find((s) => s.id === by.calldownId)
+        : undefined;
       if (st) {
         if (ev.buildingKind) st.buildings++;
         else st.units++;
@@ -100,12 +143,20 @@ export class Chronicle {
       }
       if (ev.unitKind && ev.kills > 0) {
         const rec: HeroRec = {
-          id: ev.id, faction: ev.faction, kind: ev.unitKind, kills: ev.kills, rank: ev.rank, alive: false, diedAt: this.t
+          id: ev.id,
+          faction: ev.faction,
+          kind: ev.unitKind,
+          kills: ev.kills,
+          rank: ev.rank,
+          alive: false,
+          diedAt: this.t,
         };
-        if (betterHero(rec, this.fallen[ev.faction])) this.fallen[ev.faction] = rec;
+        if (betterHero(rec, this.fallen[ev.faction]))
+          this.fallen[ev.faction] = rec;
       }
     } else if (ev.type === "built") {
-      const kind = this.w.units.get(ev.id)?.kind ?? this.w.buildings.get(ev.id)?.kind;
+      const kind =
+        this.w.units.get(ev.id)?.kind ?? this.w.buildings.get(ev.id)?.kind;
       if (!kind) return;
       const b = this.built[ev.faction];
       b[kind] = (b[kind] ?? 0) + 1;
@@ -124,22 +175,32 @@ export class Chronicle {
     const harvesters = perSide(() => 0);
     for (const u of w.units.values()) {
       if (u.kind === "harvester") harvesters[u.faction]++;
-      else army[u.faction] += (UNITS[u.kind].cost * Math.max(0, u.hp)) / UNITS[u.kind].hp;
+      else
+        army[u.faction] +=
+          (UNITS[u.kind].cost * Math.max(0, u.hp)) / UNITS[u.kind].hp;
       // squads riding in a Condor still count toward the army
-      for (const p of u.passengers ?? []) army[p.faction] += (UNITS[p.kind].cost * Math.max(0, p.hp)) / UNITS[p.kind].hp;
+      for (const p of u.passengers ?? [])
+        army[p.faction] +=
+          (UNITS[p.kind].cost * Math.max(0, p.hp)) / UNITS[p.kind].hp;
     }
     for (const b of w.buildings.values()) {
       // (no Gantry: it builds one Goliath at a time and idles between them by design)
-      if (b.kind !== "fab-plant" && b.kind !== "airpad" && b.kind !== "assembly-bay") continue;
+      if (
+        b.kind !== "fab-plant" &&
+        b.kind !== "airpad" &&
+        b.kind !== "assembly-bay"
+      )
+        continue;
       const fc = this.factories[b.faction];
       fc.total++;
-      if (b.queue.length === 0 && w.factions[b.faction].scrap >= 150) fc.idleRich++;
+      if (b.queue.length === 0 && w.factions[b.faction].scrap >= 150)
+        fc.idleRich++;
     }
     const s: Sample = {
       t: this.t,
       army,
       bank: perSide((f) => Math.floor(w.factions[f].scrap)),
-      harvesters
+      harvesters,
     };
     const last = this.samples[this.samples.length - 1];
     if (last && last.t === s.t) this.samples[this.samples.length - 1] = s;
@@ -156,8 +217,16 @@ export class Chronicle {
   /** The record so far (a copy), to put back with restore() when a replay rewinds the world to this tick. */
   snapshot(): ChronicleSnapshot {
     return structuredClone({
-      samples: this.samples, deaths: this.deaths, strikes: this.strikes, built: this.built, firstBuilt: this.firstBuilt,
-      factories: this.factories, out: this.out, love: this.love, fallen: this.fallen, finished: this.finished
+      samples: this.samples,
+      deaths: this.deaths,
+      strikes: this.strikes,
+      built: this.built,
+      firstBuilt: this.firstBuilt,
+      factories: this.factories,
+      out: this.out,
+      love: this.love,
+      fallen: this.fallen,
+      finished: this.finished,
     });
   }
 
@@ -193,7 +262,15 @@ export class Chronicle {
     for (const u of this.w.units.values())
       for (const x of u.passengers?.length ? [u, ...u.passengers] : [u]) {
         if (x.kills <= 0) continue;
-        const rec: HeroRec = { id: x.id, faction: x.faction, kind: x.kind, kills: x.kills, rank: x.rank, alive: true, diedAt: null };
+        const rec: HeroRec = {
+          id: x.id,
+          faction: x.faction,
+          kind: x.kind,
+          kills: x.kills,
+          rank: x.rank,
+          alive: true,
+          diedAt: null,
+        };
         if (betterHero(rec, best[x.faction])) best[x.faction] = rec;
       }
     return best;

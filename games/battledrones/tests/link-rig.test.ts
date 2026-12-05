@@ -5,9 +5,28 @@
 // page's visibility, timers on a manual clock) and of the WorkletTransport.
 import { describe, expect, it, vi } from "vitest";
 import type { ModemConfig, ModemStats } from "../src/link/modem/core";
-import { LEAVE_AFTER_FAILURES, openRig, RECOVERED_MS, RigError, RIG_MESSAGES, type MicMode, type RigEnv, type RigTransport } from "../src/link/rig";
-import { PAYLOAD_BITS, type BandPlan, type LinkPacket, type LinkStats, type ModemMode, type OutFrame } from "../src/link/transport";
-import { WorkletTransport, type WorkletTransportOptions } from "../src/link/worklet-transport";
+import {
+  LEAVE_AFTER_FAILURES,
+  openRig,
+  RECOVERED_MS,
+  RigError,
+  RIG_MESSAGES,
+  type MicMode,
+  type RigEnv,
+  type RigTransport,
+} from "../src/link/rig";
+import {
+  PAYLOAD_BITS,
+  type BandPlan,
+  type LinkPacket,
+  type LinkStats,
+  type ModemMode,
+  type OutFrame,
+} from "../src/link/transport";
+import {
+  WorkletTransport,
+  type WorkletTransportOptions,
+} from "../src/link/worklet-transport";
 import type { FromWorklet, ToWorklet } from "../src/link/worklet-protocol";
 
 /** Let promise callbacks run (the rig's async steps between fake-timer ticks). */
@@ -18,7 +37,10 @@ async function settle(): Promise<void> {
 class Clock {
   t = 1000;
   private seq = 0;
-  private timers = new Map<number, { at: number; fn: () => void; every: number | null }>();
+  private timers = new Map<
+    number,
+    { at: number; fn: () => void; every: number | null }
+  >();
   now = () => this.t;
   setTimeout = (fn: () => void, ms: number) => this.add(fn, ms, null);
   setInterval = (fn: () => void, ms: number) => this.add(fn, ms, ms);
@@ -35,8 +57,11 @@ class Clock {
     // what is already under way may set timers first
     await settle();
     for (;;) {
-      let next: [number, { at: number; fn: () => void; every: number | null }] | null = null;
-      for (const e of this.timers) if (e[1].at <= end && (!next || e[1].at < next[1].at)) next = e;
+      let next:
+        | [number, { at: number; fn: () => void; every: number | null }]
+        | null = null;
+      for (const e of this.timers)
+        if (e[1].at <= end && (!next || e[1].at < next[1].at)) next = e;
       if (!next) break;
       const [id, tm] = next;
       this.t = Math.max(this.t, tm.at);
@@ -117,7 +142,11 @@ class FakeCtx extends Emitter {
     return {};
   }
   createBufferSource(): object {
-    return { buffer: null, connect: () => undefined, start: () => this.silentStarts++ };
+    return {
+      buffer: null,
+      connect: () => undefined,
+      start: () => this.silentStarts++,
+    };
   }
   createMediaStreamSource(s: FakeStream): FakeSource {
     const src = new FakeSource(s);
@@ -172,13 +201,23 @@ class FakeDevices extends Emitter {
   readonly held: (() => void)[] = [];
   devices = [
     { kind: "audioinput", deviceId: "mic" },
-    { kind: "audiooutput", deviceId: "speaker" }
+    { kind: "audiooutput", deviceId: "speaker" },
   ];
   getUserMedia(c: MediaStreamConstraints): Promise<MediaStream> {
-    if (this.answer === "deny") return Promise.reject(Object.assign(new Error("denied"), { name: "NotAllowedError" }));
-    if (this.answer === "missing") return Promise.reject(Object.assign(new Error("none"), { name: "NotFoundError" }));
-    if (this.answer === "hang") return new Promise<MediaStream>(() => undefined);
-    if (this.answer === "hold") return new Promise<MediaStream>((r) => this.held.push(() => r(this.grant(c))));
+    if (this.answer === "deny")
+      return Promise.reject(
+        Object.assign(new Error("denied"), { name: "NotAllowedError" }),
+      );
+    if (this.answer === "missing")
+      return Promise.reject(
+        Object.assign(new Error("none"), { name: "NotFoundError" }),
+      );
+    if (this.answer === "hang")
+      return new Promise<MediaStream>(() => undefined);
+    if (this.answer === "hold")
+      return new Promise<MediaStream>((r) =>
+        this.held.push(() => r(this.grant(c))),
+      );
     return Promise.resolve(this.grant(c));
   }
   private grant(c: MediaStreamConstraints): MediaStream {
@@ -188,7 +227,9 @@ class FakeDevices extends Emitter {
     return s as unknown as MediaStream;
   }
   enumerateDevices(): Promise<MediaDeviceInfo[]> {
-    return Promise.resolve(this.devices.map((d) => ({ ...d })) as unknown as MediaDeviceInfo[]);
+    return Promise.resolve(
+      this.devices.map((d) => ({ ...d })) as unknown as MediaDeviceInfo[],
+    );
   }
 }
 
@@ -196,17 +237,28 @@ class FakeWakeLock {
   requests = 0;
   /** How the next requests are answered. */
   answer: "grant" | "refuse" = "grant";
-  sentinels: { released: boolean; release(): Promise<void>; addEventListener(): void }[] = [];
-  request(): Promise<{ released: boolean; release(): Promise<void>; addEventListener(): void }> {
+  sentinels: {
+    released: boolean;
+    release(): Promise<void>;
+    addEventListener(): void;
+  }[] = [];
+  request(): Promise<{
+    released: boolean;
+    release(): Promise<void>;
+    addEventListener(): void;
+  }> {
     this.requests++;
-    if (this.answer === "refuse") return Promise.reject(Object.assign(new Error("refused"), { name: "NotAllowedError" }));
+    if (this.answer === "refuse")
+      return Promise.reject(
+        Object.assign(new Error("refused"), { name: "NotAllowedError" }),
+      );
     const s = {
       released: false,
       release() {
         s.released = true;
         return Promise.resolve();
       },
-      addEventListener() {}
+      addEventListener() {},
     };
     this.sentinels.push(s);
     return Promise.resolve(s);
@@ -232,7 +284,7 @@ class FakeTransport {
   constructor(
     readonly ctx: FakeCtx,
     readonly cfg: ModemConfig,
-    opts: WorkletTransportOptions
+    opts: WorkletTransportOptions,
   ) {
     this.clock = opts.clock!;
     this.t0 = opts.t0 ?? this.clock();
@@ -248,7 +300,11 @@ class FakeTransport {
   }
   /** Refuses a frame over capacity(), as WorkletTransport does. */
   send(frames: readonly OutFrame[]): void {
-    for (const f of frames) if (f.nbits > this.capacity()) throw new RangeError(`a frame of ${f.nbits} bits; the band carries ${this.capacity()}`);
+    for (const f of frames)
+      if (f.nbits > this.capacity())
+        throw new RangeError(
+          `a frame of ${f.nbits} bits; the band carries ${this.capacity()}`,
+        );
     this.sent.push([...frames]);
   }
   detectedPlan(): BandPlan | null {
@@ -270,7 +326,18 @@ class FakeTransport {
     this.keys.push([h, g]);
   }
   stats(): LinkStats {
-    return { locked: false, snrDb: null, rxOk: 0, rxBad: 0, txMode: "robust", rxMode: null, sinceRx: Infinity, ownSnrDb: null, loopbackMs: null, plan: this.cfg.plan };
+    return {
+      locked: false,
+      snrDb: null,
+      rxOk: 0,
+      rxBad: 0,
+      txMode: "robust",
+      rxMode: null,
+      sinceRx: Infinity,
+      ownSnrDb: null,
+      loopbackMs: null,
+      plan: this.cfg.plan,
+    };
   }
   close(): void {
     this.closed = true;
@@ -317,10 +384,24 @@ function world(): World {
   const devices = new FakeDevices();
   const wake = new FakeWakeLock();
   const session = { type: "auto" };
-  const doc = Object.assign(new Emitter(), { visibilityState: "visible" as DocumentVisibilityState });
+  const doc = Object.assign(new Emitter(), {
+    visibilityState: "visible" as DocumentVisibilityState,
+  });
   const w: World = {
-    clock, devices, wake, session, doc, contexts: [], nextCtx: {}, rateAfterMic: undefined, ctxRates: [], sessionAtContext: [], noAudio: false, worklet: "ok", heldWorklets: [],
-    env: null as unknown as RigEnv
+    clock,
+    devices,
+    wake,
+    session,
+    doc,
+    contexts: [],
+    nextCtx: {},
+    rateAfterMic: undefined,
+    ctxRates: [],
+    sessionAtContext: [],
+    noAudio: false,
+    worklet: "ok",
+    heldWorklets: [],
+    env: null as unknown as RigEnv,
   };
   w.env = {
     navigator: { mediaDevices: devices, wakeLock: wake, audioSession: session },
@@ -348,14 +429,24 @@ function world(): World {
         : w.worklet === "ok"
           ? Promise.resolve()
           : Promise.reject(new Error("404")),
-    createTransport: (ctx, cfg, opts) => new FakeTransport(ctx as unknown as FakeCtx, cfg, opts) as unknown as RigTransport
+    createTransport: (ctx, cfg, opts) =>
+      new FakeTransport(
+        ctx as unknown as FakeCtx,
+        cfg,
+        opts,
+      ) as unknown as RigTransport,
   };
   return w;
 }
 
-const open = (w: World, micMode: MicMode = "raw") => openRig({ micMode, env: w.env });
+const open = (w: World, micMode: MicMode = "raw") =>
+  openRig({ micMode, env: w.env });
 const HOST = { plan: "high", tx: "host", rx: "guest" } as const;
-const frame = (key: number): OutFrame => ({ bits: new Uint8Array([0x80 | key, 1, 2]), nbits: 24, key });
+const frame = (key: number): OutFrame => ({
+  bits: new Uint8Array([0x80 | key, 1, 2]),
+  nbits: 24,
+  key,
+});
 
 describe("opening the rig", () => {
   it("does the gesture's part synchronously: session, context, resume, a silent sample, wake lock, microphone", () => {
@@ -369,8 +460,13 @@ describe("opening the rig", () => {
     expect(w.wake.requests).toBe(1);
     expect(w.devices.streams).toHaveLength(1);
     expect(w.devices.streams[0]!.constraints).toEqual({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } },
-      video: false
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: { ideal: 1 },
+      },
+      video: false,
     });
     expect(rig.state).toBe("opening");
     rig.close();
@@ -383,7 +479,10 @@ describe("opening the rig", () => {
     expect(rig.state).toBe("running");
     expect(rig.hasWakeLock).toBe(true);
     expect(rig.wakeLockSupported).toBe(true);
-    expect((w.devices.streams[0]!.constraints.audio as MediaTrackConstraints).echoCancellation).toBe(true);
+    expect(
+      (w.devices.streams[0]!.constraints.audio as MediaTrackConstraints)
+        .echoCancellation,
+    ).toBe(true);
     // a 1-sample buffer per resume in a gesture, the second resume after the microphone
     expect(w.contexts[0]!.resumes).toBe(1);
     rig.close();
@@ -426,13 +525,18 @@ describe("opening the rig", () => {
     expect(w.wake.sentinels.every((s) => s.released)).toBe(true);
     expect(rig.lastError?.reason).toBe("mic-refused");
     // createLink reports the same
-    await expect(rig.createLink(HOST)).rejects.toMatchObject({ reason: "mic-refused" });
+    await expect(rig.createLink(HOST)).rejects.toMatchObject({
+      reason: "mic-refused",
+    });
   });
 
   it("names a missing microphone, a missing Web Audio and a missing AudioWorklet", async () => {
     let w = world();
     w.devices.answer = "missing";
-    await expect(open(w).ready).rejects.toMatchObject({ reason: "no-mic", message: RIG_MESSAGES["no-mic"] });
+    await expect(open(w).ready).rejects.toMatchObject({
+      reason: "no-mic",
+      message: RIG_MESSAGES["no-mic"],
+    });
     w = world();
     w.noAudio = true;
     const r = open(w);
@@ -476,9 +580,17 @@ describe("the link", () => {
     let w = world();
     w.nextCtx = { sampleRate: 22050 };
     let rig = open(w);
-    expect(rig.rateProblem("high")).toBe("This phone's audio runs at 22050 Hz, which the sound link can't use");
-    const err = await rig.createLink({ ...HOST, plan: "low" }).catch((e: unknown) => e);
-    expect(err).toMatchObject({ reason: "rate", message: "This phone's audio runs at 22050 Hz, which the sound link can't use" });
+    expect(rig.rateProblem("high")).toBe(
+      "This phone's audio runs at 22050 Hz, which the sound link can't use",
+    );
+    const err = await rig
+      .createLink({ ...HOST, plan: "low" })
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({
+      reason: "rate",
+      message:
+        "This phone's audio runs at 22050 Hz, which the sound link can't use",
+    });
     w = world();
     w.nextCtx = { sampleRate: 32000 };
     rig = open(w);
@@ -488,7 +600,10 @@ describe("the link", () => {
     w = world();
     w.worklet = "fail";
     rig = open(w);
-    await expect(rig.createLink(HOST)).rejects.toMatchObject({ reason: "update", message: "A new version is ready: reload this phone (and your friend's)" });
+    await expect(rig.createLink(HOST)).rejects.toMatchObject({
+      reason: "update",
+      message: "A new version is ready: reload this phone (and your friend's)",
+    });
     rig.close();
   });
 
@@ -545,10 +660,19 @@ describe("the link", () => {
     w.devices.micRates = [16000];
     const gum = w.devices.getUserMedia.bind(w.devices);
     let n = 0;
-    w.devices.getUserMedia = (c) => (n++ === 0 ? gum(c) : Promise.reject(Object.assign(new Error("denied"), { name: "NotAllowedError" })));
+    w.devices.getUserMedia = (c) =>
+      n++ === 0
+        ? gum(c)
+        : Promise.reject(
+            Object.assign(new Error("denied"), { name: "NotAllowedError" }),
+          );
     rig = open(w);
     expect(await rig.ready).toBe("running");
-    await expect(rig.createLink(HOST)).rejects.toMatchObject({ reason: "rate", message: "This phone's microphone runs at 16000 Hz, which the sound link can't use" });
+    await expect(rig.createLink(HOST)).rejects.toMatchObject({
+      reason: "rate",
+      message:
+        "This phone's microphone runs at 16000 Hz, which the sound link can't use",
+    });
     rig.close();
   });
 
@@ -557,8 +681,15 @@ describe("the link", () => {
     w.nextCtx = { sampleRate: 16000 };
     const rig = open(w);
     await rig.ready;
-    expect(w.contexts.map((c) => [c.sampleRate, c.state])).toEqual([[16000, "running"], [16000, "closed"]]);
-    await expect(rig.createLink(HOST)).rejects.toMatchObject({ reason: "rate", message: "This phone's audio runs at 16000 Hz, which the sound link can't use" });
+    expect(w.contexts.map((c) => [c.sampleRate, c.state])).toEqual([
+      [16000, "running"],
+      [16000, "closed"],
+    ]);
+    await expect(rig.createLink(HOST)).rejects.toMatchObject({
+      reason: "rate",
+      message:
+        "This phone's audio runs at 16000 Hz, which the sound link can't use",
+    });
     rig.close();
   });
 
@@ -566,13 +697,19 @@ describe("the link", () => {
     let w = world();
     w.devices.micRate = 16000;
     let rig = open(w);
-    await expect(rig.createLink(HOST)).rejects.toMatchObject({ reason: "rate", message: "This phone's microphone runs at 16000 Hz, which the sound link can't use" });
+    await expect(rig.createLink(HOST)).rejects.toMatchObject({
+      reason: "rate",
+      message:
+        "This phone's microphone runs at 16000 Hz, which the sound link can't use",
+    });
     rig.close();
     // 32 kHz carries the low plan, not the high one; a reported 48 kHz (or none) is fine
     w = world();
     w.devices.micRate = 32000;
     rig = open(w);
-    await expect(rig.createLink(HOST)).rejects.toMatchObject({ reason: "rate" });
+    await expect(rig.createLink(HOST)).rejects.toMatchObject({
+      reason: "rate",
+    });
     await rig.createLink({ ...HOST, plan: "low" });
     rig.close();
     w = world();
@@ -622,7 +759,13 @@ describe("the lifecycle", () => {
     const link = await rig.createLink(HOST);
     const lost: string[] = [];
     rig.onLost((r) => lost.push(r));
-    return { rig, link, lost, ctx: w.contexts[0]!, track: w.devices.streams[0]!.track };
+    return {
+      rig,
+      link,
+      lost,
+      ctx: w.contexts[0]!,
+      track: w.devices.streams[0]!.track,
+    };
   }
 
   it("fires onLost once for a track muted more than 1 s", async () => {
@@ -741,7 +884,13 @@ describe("the lifecycle", () => {
     expect(w.contexts).toHaveLength(1);
     // an unread packet waits in the old transport
     const old = FakeTransport.made[0]!;
-    old.inbox.push({ bits: new Uint8Array([0x40]), nbits: 8, snrDb: 20, at: 5, session: true });
+    old.inbox.push({
+      bits: new Uint8Array([0x40]),
+      nbits: 8,
+      snrDb: 20,
+      at: 5,
+      session: true,
+    });
     // second tap: a new context, a new node on the old clock
     ok = rig.reconnect();
     expect(w.contexts).toHaveLength(2);
@@ -770,7 +919,11 @@ describe("the lifecycle", () => {
       const w = world();
       const rig = open(w);
       await rig.ready;
-      const link = await rig.createLink({ plan: "high", tx: "guest", rx: "detect" });
+      const link = await rig.createLink({
+        plan: "high",
+        tx: "guest",
+        rx: "detect",
+      });
       // detecting, the link offers what either plan carries
       expect(link.capacity()).toBe(186);
       FakeTransport.made[0]!.found = plan;
@@ -783,7 +936,12 @@ describe("the lifecycle", () => {
         w.contexts[k - 1]!.set("closed");
         expect(await rig.reconnect(), `${plan}, rebuild ${k}`).toBe(true);
         const fresh = FakeTransport.made[k]!;
-        expect(fresh.cfg).toEqual({ plan, tx: "guest", rx: "host", sampleRate: 48000 });
+        expect(fresh.cfg).toEqual({
+          plan,
+          tx: "guest",
+          rx: "host",
+          sampleRate: 48000,
+        });
         expect(fresh.sent).toHaveLength(1);
         expect(fresh.sent[0]!.map((f) => f.nbits)).toEqual([24, bits]);
         expect(fresh.keys).toEqual([[7, 9]]);
@@ -836,30 +994,50 @@ describe("the lifecycle", () => {
     await rig.setMicMode("ec");
     expect(rig.micMode).toBe("ec");
     expect(w.devices.streams).toHaveLength(2);
-    expect((w.devices.streams[1]!.constraints.audio as MediaTrackConstraints).echoCancellation).toBe(true);
+    expect(
+      (w.devices.streams[1]!.constraints.audio as MediaTrackConstraints)
+        .echoCancellation,
+    ).toBe(true);
     expect(w.devices.streams[0]!.track.stopped).toBe(true);
     expect(w.contexts[0]!.sources[1]!.to).toBe(FakeTransport.made[0]!.node);
     expect(w.contexts[0]!.sources[0]!.to).toBeNull();
     // a refused request asks for the old mode again, and keeps it
     const gum = w.devices.getUserMedia.bind(w.devices);
     let refuse = 1;
-    w.devices.getUserMedia = (c) => (refuse-- > 0 ? Promise.reject(Object.assign(new Error("denied"), { name: "NotAllowedError" })) : gum(c));
-    await expect(rig.setMicMode("raw")).rejects.toMatchObject({ reason: "mic-refused" });
+    w.devices.getUserMedia = (c) =>
+      refuse-- > 0
+        ? Promise.reject(
+            Object.assign(new Error("denied"), { name: "NotAllowedError" }),
+          )
+        : gum(c);
+    await expect(rig.setMicMode("raw")).rejects.toMatchObject({
+      reason: "mic-refused",
+    });
     expect(rig.micMode).toBe("ec");
     expect(w.devices.streams[1]!.track.stopped).toBe(true);
     const back = w.devices.streams[2]!;
-    expect((back.constraints.audio as MediaTrackConstraints).echoCancellation).toBe(true);
-    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({ stream: back, to: FakeTransport.made[0]!.node });
+    expect(
+      (back.constraints.audio as MediaTrackConstraints).echoCancellation,
+    ).toBe(true);
+    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({
+      stream: back,
+      to: FakeTransport.made[0]!.node,
+    });
     await w.clock.advance(300);
     expect(rig.state).toBe("running");
     // refused both times: no microphone, which the watch reports once the switch is over (the overlay's tap asks again)
     refuse = 2;
-    await expect(rig.setMicMode("raw")).rejects.toMatchObject({ reason: "mic-refused" });
+    await expect(rig.setMicMode("raw")).rejects.toMatchObject({
+      reason: "mic-refused",
+    });
     await w.clock.advance(200);
     expect(rig.lost).toBe("track-ended");
     expect(await rig.reconnect()).toBe(true);
     expect(rig.micMode).toBe("ec");
-    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({ stream: w.devices.streams[3], to: FakeTransport.made[0]!.node });
+    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({
+      stream: w.devices.streams[3],
+      to: FakeTransport.made[0]!.node,
+    });
     rig.close();
   });
 
@@ -870,7 +1048,9 @@ describe("the lifecycle", () => {
     const live: number[] = [];
     const gum = w.devices.getUserMedia.bind(w.devices);
     w.devices.getUserMedia = (c) => {
-      live.push(w.devices.streams.filter((s) => s.track.readyState === "live").length);
+      live.push(
+        w.devices.streams.filter((s) => s.track.readyState === "live").length,
+      );
       return gum(c);
     };
     w.devices.answer = "hold";
@@ -884,13 +1064,19 @@ describe("the lifecycle", () => {
     w.devices.held[0]!();
     await switched;
     expect(rig.micMode).toBe("ec");
-    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({ stream: w.devices.streams[1], to: FakeTransport.made[0]!.node });
+    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({
+      stream: w.devices.streams[1],
+      to: FakeTransport.made[0]!.node,
+    });
     // two switches at once: the second waits for the first, and the last one asked for holds
     w.devices.answer = "grant";
     await Promise.all([rig.setMicMode("raw"), rig.setMicMode("ec")]);
     expect(live).toEqual([0, 0, 0]);
     expect(rig.micMode).toBe("ec");
-    expect((w.devices.streams[3]!.constraints.audio as MediaTrackConstraints).echoCancellation).toBe(true);
+    expect(
+      (w.devices.streams[3]!.constraints.audio as MediaTrackConstraints)
+        .echoCancellation,
+    ).toBe(true);
     await w.clock.advance(300);
     expect(lost).toEqual([]);
     // a request that doesn't come back: after 3 s the watch calls the microphone gone (the overlay's tap asks again)
@@ -908,17 +1094,28 @@ describe("the lifecycle", () => {
     const { rig, lost } = await running(w);
     // the new mode's comes at 16 kHz, the old mode's again at 48
     w.devices.micRates = [16000, 48000];
-    await expect(rig.setMicMode("ec")).rejects.toMatchObject({ reason: "rate", message: "This phone's microphone runs at 16000 Hz, which the sound link can't use" });
+    await expect(rig.setMicMode("ec")).rejects.toMatchObject({
+      reason: "rate",
+      message:
+        "This phone's microphone runs at 16000 Hz, which the sound link can't use",
+    });
     expect(rig.micMode).toBe("raw");
     expect(w.devices.streams[1]!.track.stopped).toBe(true);
     const back = w.devices.streams[2]!;
-    expect((back.constraints.audio as MediaTrackConstraints).echoCancellation).toBe(false);
-    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({ stream: back, to: FakeTransport.made[0]!.node });
+    expect(
+      (back.constraints.audio as MediaTrackConstraints).echoCancellation,
+    ).toBe(false);
+    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({
+      stream: back,
+      to: FakeTransport.made[0]!.node,
+    });
     await w.clock.advance(300);
     expect(lost).toEqual([]);
     // both at 16 kHz: none is taken, and the watch reports the microphone gone
     w.devices.micRate = 16000;
-    await expect(rig.setMicMode("ec")).rejects.toMatchObject({ reason: "rate" });
+    await expect(rig.setMicMode("ec")).rejects.toMatchObject({
+      reason: "rate",
+    });
     expect(w.devices.streams.slice(3).every((s) => s.track.stopped)).toBe(true);
     await w.clock.advance(200);
     expect(lost).toEqual(["track-ended"]);
@@ -957,7 +1154,14 @@ describe("the lifecycle", () => {
       const asked = w.devices.streams[1]!;
       expect(asked.track.stopped, bad).toBe(true);
       // (at a low rate, settleRate's second try made one more: no higher, so let go at once)
-      expect(w.contexts.slice(1).map((c) => [c.sampleRate, c.state])).toEqual(bad === "rate" ? [[16000, "closed"], [16000, "closed"]] : [[48000, "closed"]]);
+      expect(w.contexts.slice(1).map((c) => [c.sampleRate, c.state])).toEqual(
+        bad === "rate"
+          ? [
+              [16000, "closed"],
+              [16000, "closed"],
+            ]
+          : [[48000, "closed"]],
+      );
       rig.close();
       expect(asked.track.readyState).toBe("ended");
     }
@@ -1136,7 +1340,10 @@ describe("the lifecycle", () => {
     const { rig, lost } = await running(w);
     const node = FakeTransport.made[0]!.node;
     // a headset connects: input and output move to it, at 16 kHz
-    w.devices.devices.push({ kind: "audioinput", deviceId: "headset" }, { kind: "audiooutput", deviceId: "headset" });
+    w.devices.devices.push(
+      { kind: "audioinput", deviceId: "headset" },
+      { kind: "audiooutput", deviceId: "headset" },
+    );
     w.devices.micRate = 16000;
     w.devices.emit("devicechange");
     await w.clock.advance(300);
@@ -1145,20 +1352,29 @@ describe("the lifecycle", () => {
       expect(await rig.reconnect(), `tap ${i}`).toBe(false);
       expect(w.devices.streams).toHaveLength(1 + i);
       expect(w.devices.streams[i]!.track.stopped).toBe(true);
-      expect(rig.lastError).toMatchObject({ reason: "rate", message: "This phone's microphone runs at 16000 Hz, which the sound link can't use" });
+      expect(rig.lastError).toMatchObject({
+        reason: "rate",
+        message:
+          "This phone's microphone runs at 16000 Hz, which the sound link can't use",
+      });
       expect(rig.failures).toBe(i);
       expect(rig.state).toBe("lost");
       expect(w.contexts[0]!.sources.at(-1)!.stream).toBe(w.devices.streams[0]);
     }
     // the headset goes: the next tap's microphone carries it
-    w.devices.devices = w.devices.devices.filter((d) => d.deviceId !== "headset");
+    w.devices.devices = w.devices.devices.filter(
+      (d) => d.deviceId !== "headset",
+    );
     w.devices.micRate = 48000;
     w.devices.emit("devicechange");
     await settle();
     expect(await rig.reconnect()).toBe(true);
     expect(rig.failures).toBe(0);
     expect(rig.lastError).toBeNull();
-    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({ stream: w.devices.streams[3], to: node });
+    expect(w.contexts[0]!.sources.at(-1)).toMatchObject({
+      stream: w.devices.streams[3],
+      to: node,
+    });
     expect(w.devices.streams[0]!.track.stopped).toBe(true);
     rig.close();
 
@@ -1173,7 +1389,10 @@ describe("the lifecycle", () => {
     r.ctx.resumeMode = "run";
     expect(await r.rig.reconnect()).toBe(true);
     expect(w2.devices.streams).toHaveLength(2);
-    expect(w2.contexts[0]!.sources.at(-1)).toMatchObject({ stream: w2.devices.streams[1], to: FakeTransport.made[0]!.node });
+    expect(w2.contexts[0]!.sources.at(-1)).toMatchObject({
+      stream: w2.devices.streams[1],
+      to: FakeTransport.made[0]!.node,
+    });
     r.rig.close();
   });
 
@@ -1186,13 +1405,20 @@ describe("the lifecycle", () => {
     // the context made in the tap holds the session's stale low rate; one made once the microphone is in reads the true one
     w.ctxRates = [16000, 48000];
     expect(await rig.reconnect()).toBe(true);
-    expect(w.contexts.map((c) => [c.sampleRate, c.state])).toEqual([[48000, "closed"], [16000, "closed"], [48000, "running"]]);
+    expect(w.contexts.map((c) => [c.sampleRate, c.state])).toEqual([
+      [48000, "closed"],
+      [16000, "closed"],
+      [48000, "running"],
+    ]);
     expect(rig.ctx).toBe(w.contexts[2] as unknown);
     expect(w.contexts[2]!.silentStarts).toBe(1);
     const fresh = FakeTransport.made[1]!;
     expect(fresh.cfg).toMatchObject({ sampleRate: 48000 });
     expect(fresh.sent[0]!.map((f) => f.key)).toEqual([2]);
-    expect(w.contexts[2]!.sources[0]).toMatchObject({ stream: w.devices.streams[1], to: fresh.node });
+    expect(w.contexts[2]!.sources[0]).toMatchObject({
+      stream: w.devices.streams[1],
+      to: fresh.node,
+    });
     expect(w.contexts[1]!.sources).toEqual([]);
     rig.close();
   });
@@ -1206,7 +1432,7 @@ describe("a modem that stops", () => {
       posted: [] as ToWorklet[],
       postMessage(m: ToWorklet) {
         this.posted.push(m);
-      }
+      },
     };
     onprocessorerror: (() => void) | null = null;
     connect(): void {}
@@ -1226,7 +1452,7 @@ describe("a modem that stops", () => {
           const n = new ModemNode();
           nodes.push(n);
           return n as unknown as AudioWorkletNode;
-        }
+        },
       });
     const rig = open(w);
     await rig.ready;
@@ -1236,8 +1462,16 @@ describe("a modem that stops", () => {
     return { rig, link, nodes, lost };
   }
 
-  const STOPPED: FromWorklet = { t: "error", message: "the modem stopped: boom", fatal: true };
-  const REFUSED: FromWorklet = { t: "error", message: "a list of 0 payloads (1 to 8)", fatal: false };
+  const STOPPED: FromWorklet = {
+    t: "error",
+    message: "the modem stopped: boom",
+    fatal: true,
+  };
+  const REFUSED: FromWorklet = {
+    t: "error",
+    message: "a list of 0 payloads (1 to 8)",
+    fatal: false,
+  };
 
   it("counts a tap after which the modem stops again at once as failed, so Leave comes; one that held RECOVERED_MS starts the count afresh", async () => {
     const w = world();
@@ -1278,7 +1512,10 @@ describe("a modem that stops", () => {
     expect(rig.state).toBe("running");
     // it stopped: the link's onError hears why first, then the rig calls the link lost, at once and once
     nodes[0]!.from(STOPPED);
-    expect(heard).toEqual(["a list of 0 payloads (1 to 8) (losses so far: 0)", "the modem stopped: boom (losses so far: 0)"]);
+    expect(heard).toEqual([
+      "a list of 0 payloads (1 to 8) (losses so far: 0)",
+      "the modem stopped: boom (losses so far: 0)",
+    ]);
     expect(lost).toEqual(["modem"]);
     expect([rig.state, rig.lost]).toEqual(["lost", "modem"]);
     nodes[0]!.onprocessorerror?.();
@@ -1298,7 +1535,7 @@ describe("a modem that stops", () => {
     expect(nodes[1]!.port.posted.filter((m) => m.t !== "skip")).toEqual([
       { t: "payload", frames: [frame(1), frame(5)] },
       { t: "mode", mode: "fast" },
-      { t: "session", hostNonce: 7, guestNonce: 9 }
+      { t: "session", hostNonce: 7, guestNonce: 9 },
     ]);
     expect(w.contexts[1]!.sources[0]!.to).toBe(nodes[1]);
     // the new modem's processor fails: lost again, and the next tap rebuilds again
@@ -1306,10 +1543,16 @@ describe("a modem that stops", () => {
     await w.clock.advance(500);
     expect(lost).toEqual(["modem"]);
     nodes[1]!.onprocessorerror?.();
-    expect(heard.at(-1)).toBe("the sound link's audio processor failed (losses so far: 1)");
+    expect(heard.at(-1)).toBe(
+      "the sound link's audio processor failed (losses so far: 1)",
+    );
     expect(lost).toEqual(["modem", "modem"]);
     expect(await rig.reconnect()).toBe(true);
-    expect([w.contexts.length, nodes.length, rig.state]).toEqual([3, 3, "running"]);
+    expect([w.contexts.length, nodes.length, rig.state]).toEqual([
+      3,
+      3,
+      "running",
+    ]);
     rig.close();
   });
 
@@ -1358,16 +1601,30 @@ describe("a modem that stops", () => {
     // one can: rebuilt rather than resumed
     w.noAudio = false;
     expect(await rig.reconnect()).toBe(true);
-    expect([w.contexts.length, nodes.length, rig.failures, ctx.state]).toEqual([2, 2, 0, "closed"]);
+    expect([w.contexts.length, nodes.length, rig.failures, ctx.state]).toEqual([
+      2,
+      2,
+      0,
+      "closed",
+    ]);
     rig.close();
   });
 });
 
 describe("the wake lock", () => {
   /** Open with browserEnv's navigator: the browser's globals stubbed (`helpers`: the engine has Iterator helpers, new in iOS 18.4). */
-  function openWithBrowserNavigator(w: World, nav: { standalone?: boolean; maxTouchPoints?: number }, helpers: boolean) {
+  function openWithBrowserNavigator(
+    w: World,
+    nav: { standalone?: boolean; maxTouchPoints?: number },
+    helpers: boolean,
+  ) {
     const { navigator: _, ...env } = w.env;
-    vi.stubGlobal("navigator", { mediaDevices: w.devices, wakeLock: w.wake, audioSession: w.session, ...nav });
+    vi.stubGlobal("navigator", {
+      mediaDevices: w.devices,
+      wakeLock: w.wake,
+      audioSession: w.session,
+      ...nav,
+    });
     vi.stubGlobal("document", w.doc);
     if (!helpers) vi.stubGlobal("Iterator", undefined);
     try {
@@ -1378,13 +1635,17 @@ describe("the wake lock", () => {
   }
 
   it("counts as missing in an iOS Home Screen app before 18.4, where it is there but does nothing (the lobby says to set Auto-Lock to Never)", async () => {
-    const cases: [{ standalone?: boolean; maxTouchPoints?: number }, boolean, boolean][] = [
+    const cases: [
+      { standalone?: boolean; maxTouchPoints?: number },
+      boolean,
+      boolean,
+    ][] = [
       [{ standalone: true, maxTouchPoints: 5 }, false, false],
       [{ standalone: true, maxTouchPoints: 5 }, true, true],
       // Safari itself, a Mac's Dock web app, and other browsers
       [{ standalone: false, maxTouchPoints: 5 }, false, true],
       [{ standalone: true, maxTouchPoints: 0 }, false, true],
-      [{ maxTouchPoints: 5 }, true, true]
+      [{ maxTouchPoints: 5 }, true, true],
     ];
     for (const [nav, helpers, works] of cases) {
       const w = world();

@@ -32,32 +32,51 @@ function arg(name: string): string | undefined {
 }
 
 const names = Object.keys(STRATEGIES) as StrategyName[];
-const pairs = names.flatMap((a, i) => names.slice(i + 1).map((b) => [a, b] as const));
+const pairs = names.flatMap((a, i) =>
+  names.slice(i + 1).map((b) => [a, b] as const),
+);
 const roster = MAPS.flatMap((m, i) =>
-  Array.from({ length: PAIRS_PER_MAP }, (_, k) => pairs[(i * PAIRS_PER_MAP + k) % pairs.length]!).flatMap(
-    ([a, b]) => [[m.id, a, b] as const, [m.id, b, a] as const],
-  ),
+  Array.from(
+    { length: PAIRS_PER_MAP },
+    (_, k) => pairs[(i * PAIRS_PER_MAP + k) % pairs.length]!,
+  ).flatMap(([a, b]) => [[m.id, a, b] as const, [m.id, b, a] as const]),
 );
 const rounds = Number(arg("--rounds") ?? ROUNDS);
 
 function play(shard: number, shards: number): Outcome[] {
-  return planBatch(roster, rounds, shard, shards).map(({ item: [map, b, r], job }) => {
-    const m = playMatch(map, b, r, jobSeed(7000, job), 11 + job.index * 2);
-    return { winner: m.winner, minutes: m.min };
-  });
+  return planBatch(roster, rounds, shard, shards).map(
+    ({ item: [map, b, r], job }) => {
+      const m = playMatch(map, b, r, jobSeed(7000, job), 11 + job.index * 2);
+      return { winner: m.winner, minutes: m.min };
+    },
+  );
 }
 
 function worker(shard: number, shards: number): Promise<Outcome[]> {
   const script = fileURLToPath(import.meta.url);
-  const args = [process.argv[1]!, script, "--rounds", String(rounds), "--shard", `${shard}/${shards}`];
+  const args = [
+    process.argv[1]!,
+    script,
+    "--rounds",
+    String(rounds),
+    "--shard",
+    `${shard}/${shards}`,
+  ];
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, args, { stdio: ["ignore", "pipe", "inherit"] });
+    const child = spawn(process.execPath, args, {
+      stdio: ["ignore", "pipe", "inherit"],
+    });
     let out = "";
     child.stdout.on("data", (d) => (out += d));
     child.on("error", reject);
     child.on("close", (code) =>
       code === 0
-        ? resolve(out.split("\n").filter(Boolean).map((l) => JSON.parse(l) as Outcome))
+        ? resolve(
+            out
+              .split("\n")
+              .filter(Boolean)
+              .map((l) => JSON.parse(l) as Outcome),
+          )
         : reject(new Error(`gate worker ${shard}/${shards} exited ${code}`)),
     );
   });
@@ -69,7 +88,11 @@ if (shardArg) {
   for (const o of play(shard, shards)) console.log(JSON.stringify(o));
 } else {
   const shards = availableParallelism();
-  const matches = (await Promise.all(Array.from({ length: shards }, (_, i) => worker(i, shards)))).flat();
+  const matches = (
+    await Promise.all(
+      Array.from({ length: shards }, (_, i) => worker(i, shards)),
+    )
+  ).flat();
   const summary = summarize(matches, ["blue", "red"]);
   console.log(formatSummary(summary));
   const failures = gateFailures(summary, ["blue", "red"], THRESHOLDS);

@@ -46,10 +46,17 @@ export interface SalvageContext {
 }
 
 /** Orders that send idle ground units (and harvesters at work) to scoop up nearby wrecks. */
-export function planSalvage(w: World, faction: Faction, ctx: SalvageContext): Command[] {
+export function planSalvage(
+  w: World,
+  faction: Faction,
+  ctx: SalvageContext,
+): Command[] {
   const cmds: Command[] = [];
   const loot = w.wrecks.filter(
-    (r) => r.hot <= 0 && r.ttl > MIN_TTL && isVisible(w, faction, Math.floor(r.x), Math.floor(r.y))
+    (r) =>
+      r.hot <= 0 &&
+      r.ttl > MIN_TTL &&
+      isVisible(w, faction, Math.floor(r.x), Math.floor(r.y)),
   );
   if (loot.length === 0) return cmds;
 
@@ -67,18 +74,33 @@ export function planSalvage(w: World, faction: Faction, ctx: SalvageContext): Co
     return st.dps > 0 && st.targets !== "air";
   });
   const safe = (r: Wreck): boolean => {
-    for (const e of enemies) if (hypot(e.x - r.x, e.y - r.y) <= DANGER_RADIUS) return false;
+    for (const e of enemies)
+      if (hypot(e.x - r.x, e.y - r.y) <= DANGER_RADIUS) return false;
     for (const kb of defences) {
       const st = BUILDINGS[kb.kind];
-      const d = hypot(kb.tx + st.size / 2 - r.x, kb.ty + st.size / 2 - r.y) - st.size / 2;
+      const d =
+        hypot(kb.tx + st.size / 2 - r.x, kb.ty + st.size / 2 - r.y) -
+        st.size / 2;
       if (d <= st.range + 2) return false;
     }
     for (const u of ctx.army)
-      if (w.tick - u.damagedTick < CALM_TICKS && hypot(u.x - r.x, u.y - r.y) <= CALM_RADIUS) return false;
+      if (
+        w.tick - u.damagedTick < CALM_TICKS &&
+        hypot(u.x - r.x, u.y - r.y) <= CALM_RADIUS
+      )
+        return false;
     for (const h of ctx.harvesters)
-      if (w.tick - h.damagedTick < CALM_TICKS && hypot(h.x - r.x, h.y - r.y) <= CALM_RADIUS) return false;
+      if (
+        w.tick - h.damagedTick < CALM_TICKS &&
+        hypot(h.x - r.x, h.y - r.y) <= CALM_RADIUS
+      )
+        return false;
     for (const b of ctx.buildings)
-      if (w.tick - b.damagedTick < CALM_TICKS && distToBuilding(b, r.x, r.y) <= CALM_RADIUS) return false;
+      if (
+        w.tick - b.damagedTick < CALM_TICKS &&
+        distToBuilding(b, r.x, r.y) <= CALM_RADIUS
+      )
+        return false;
     return true;
   };
   const claimed = new Set<number>();
@@ -86,21 +108,36 @@ export function planSalvage(w: World, faction: Faction, ctx: SalvageContext): Co
     claimed.add(r.id);
     ctx.used.add(u.id);
     // attack-move: a sweeper still answers anything that shows up on the way
-    cmds.push({ type: u.kind === "harvester" ? "move" : "attackMove", faction, unitIds: [u.id], x: r.x, y: r.y });
+    cmds.push({
+      type: u.kind === "harvester" ? "move" : "attackMove",
+      faction,
+      unitIds: [u.id],
+      x: r.x,
+      y: r.y,
+    });
   };
   // richest wrecks first (ties: oldest), each to the nearest free sweeper
-  const ranked = loot.filter(safe).sort((a, b) => b.value - a.value || a.ttl - b.ttl);
+  const ranked = loot
+    .filter(safe)
+    .sort((a, b) => b.value - a.value || a.ttl - b.ttl);
   if (ranked.length === 0) return cmds;
 
   // harvesters on their way out, digging or heading home grab a wreck that's close by
   for (const h of ctx.harvesters) {
     if (ctx.used.has(h.id) || w.tick - h.damagedTick < CALM_TICKS) continue;
     const o = h.order;
-    if (!(o.type === "idle" || (o.type === "harvest" && o.phase !== "unloading"))) continue;
+    if (
+      !(o.type === "idle" || (o.type === "harvest" && o.phase !== "unloading"))
+    )
+      continue;
     let best: Wreck | null = null;
     let bestD = HARVESTER_DIVERT;
     for (const r of ranked) {
-      if (claimed.has(r.id) || !canGetWithin(w, "ground", h.x, h.y, r.x, r.y, SALVAGE.pickupRadius)) continue;
+      if (
+        claimed.has(r.id) ||
+        !canGetWithin(w, "ground", h.x, h.y, r.x, r.y, SALVAGE.pickupRadius)
+      )
+        continue;
       const d = hypot(r.x - h.x, r.y - h.y);
       if (d < bestD) {
         bestD = d;
@@ -113,7 +150,10 @@ export function planSalvage(w: World, faction: Faction, ctx: SalvageContext): Co
   if (ctx.threatened) return cmds;
   const radius = ctx.assault ? ASSAULT_SWEEP_RADIUS : SWEEP_RADIUS;
   const sweepers = ctx.army.filter(
-    (u) => !ctx.used.has(u.id) && u.order.type === "idle" && UNITS[u.kind].domain === "ground"
+    (u) =>
+      !ctx.used.has(u.id) &&
+      u.order.type === "idle" &&
+      UNITS[u.kind].domain === "ground",
   );
   let sent = 0;
   for (const r of ranked) {
@@ -124,7 +164,18 @@ export function planSalvage(w: World, faction: Faction, ctx: SalvageContext): Co
     for (const u of sweepers) {
       if (ctx.used.has(u.id)) continue;
       // (a wreck across the water, or on an island: not for this unit)
-      if (!canGetWithin(w, moveClassOf(u.kind), u.x, u.y, r.x, r.y, SALVAGE.pickupRadius)) continue;
+      if (
+        !canGetWithin(
+          w,
+          moveClassOf(u.kind),
+          u.x,
+          u.y,
+          r.x,
+          r.y,
+          SALVAGE.pickupRadius,
+        )
+      )
+        continue;
       const d = hypot(u.x - r.x, u.y - r.y);
       if (d < bestD) {
         bestD = d;

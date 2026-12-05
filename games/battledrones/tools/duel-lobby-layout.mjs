@@ -28,19 +28,36 @@ import { fileURLToPath } from "node:url";
 
 const SHOT_DIR = process.env.SMOKE_SHOT_DIR ?? "/tmp";
 const MIME = {
-  ".html": "text/html", ".js": "text/javascript", ".css": "text/css",
-  ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".json": "application/json",
-  ".webmanifest": "application/manifest+json"
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
 };
 /** Portrait and landscape phones (the smallest first), a tablet and a desktop window. */
 const SIZES = [
-  [320, 568], [375, 667], [390, 844], [568, 320], [640, 360], [667, 320], [667, 375], [740, 360], [844, 390], [932, 430], [1024, 768],
-  [1280, 800]
+  [320, 568],
+  [375, 667],
+  [390, 844],
+  [568, 320],
+  [640, 360],
+  [667, 320],
+  [667, 375],
+  [740, 360],
+  [844, 390],
+  [932, 430],
+  [1024, 768],
+  [1280, 800],
 ];
 /** The stall pill's lines (src/versus/hud.ts STALL_TEXT) and its Leave, armed or not. */
 const STALLS = [
-  ["Waiting for your friend…", null], ["Waiting for your friend to load…", null], ["Friend paused", "or switched away"],
-  ["Signal lost: bring the phones closer", null]
+  ["Waiting for your friend…", null],
+  ["Waiting for your friend to load…", null],
+  ["Friend paused", "or switched away"],
+  ["Signal lost: bring the phones closer", null],
 ];
 const LEAVES = [null, "Leave (no result)", "Tap again to leave"];
 const args = process.argv.slice(2);
@@ -49,13 +66,21 @@ const where = args.find((a) => !a.startsWith("--"));
 let server = null;
 let base = where && /^https?:/.test(where) ? where : null;
 if (!base) {
-  const root = resolve(where ?? join(dirname(fileURLToPath(import.meta.url)), "../dist"));
+  const root = resolve(
+    where ?? join(dirname(fileURLToPath(import.meta.url)), "../dist"),
+  );
   server = createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (p.endsWith("/")) p += "index.html";
     const file = join(root, p);
-    if (!existsSync(file)) { res.writeHead(404); res.end("nf"); return; }
-    res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream" });
+    if (!existsSync(file)) {
+      res.writeHead(404);
+      res.end("nf");
+      return;
+    }
+    res.writeHead(200, {
+      "content-type": MIME[extname(file)] ?? "application/octet-stream",
+    });
     res.end(readFileSync(file));
   });
   await new Promise((r) => server.listen(0, r));
@@ -63,10 +88,17 @@ if (!base) {
 }
 const url = new URL("?duel=loop", base).href;
 
-const exe = ["/opt/pw-browsers/chromium-1194/chrome-linux/chrome"].find((p) => existsSync(p));
+const exe = ["/opt/pw-browsers/chromium-1194/chrome-linux/chrome"].find((p) =>
+  existsSync(p),
+);
 const browser = await chromium.launch({
   executablePath: exe,
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+  args: [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+  ],
 });
 const problems = [];
 
@@ -81,18 +113,38 @@ function inspect() {
   const sheet = document.querySelector(".duelsheet");
   if (!sheet) return ["no sheet"];
   const bar = sheet.querySelector(".duel-actions");
-  const name = (el) => el.dataset.id ?? el.dataset.act + (el.dataset.v ? `=${el.dataset.v}` : "");
-  const what = (el) => (typeof el.className === "string" && el.className) || el.tagName.toLowerCase();
+  const name = (el) =>
+    el.dataset.id ?? el.dataset.act + (el.dataset.v ? `=${el.dataset.v}` : "");
+  const what = (el) =>
+    (typeof el.className === "string" && el.className) ||
+    el.tagName.toLowerCase();
   const W = document.documentElement.clientWidth;
-  if (document.documentElement.scrollWidth > W + 1) out.push(`the page scrolls sideways (${document.documentElement.scrollWidth} > ${W})`);
-  if (sheet.scrollWidth > sheet.clientWidth + 1) out.push(`the sheet scrolls sideways (${sheet.scrollWidth} > ${sheet.clientWidth})`);
+  if (document.documentElement.scrollWidth > W + 1)
+    out.push(
+      `the page scrolls sideways (${document.documentElement.scrollWidth} > ${W})`,
+    );
+  if (sheet.scrollWidth > sheet.clientWidth + 1)
+    out.push(
+      `the sheet scrolls sideways (${sheet.scrollWidth} > ${sheet.clientWidth})`,
+    );
   const sr = sheet.getBoundingClientRect();
-  if (sr.left < -1 || sr.right > W + 1 || sr.top < -1 || sr.bottom > innerHeight + 1)
-    out.push(`the sheet leaves the screen: ${[sr.left, sr.top, sr.right, sr.bottom].map(Math.round)}`);
+  if (
+    sr.left < -1 ||
+    sr.right > W + 1 ||
+    sr.top < -1 ||
+    sr.bottom > innerHeight + 1
+  )
+    out.push(
+      `the sheet leaves the screen: ${[sr.left, sr.top, sr.right, sr.bottom].map(Math.round)}`,
+    );
   // (a closed Advanced keeps its buttons laid out but hidden: checkVisibility says so)
   const shown = (el) => {
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true });
+    return (
+      r.width > 0 &&
+      r.height > 0 &&
+      el.checkVisibility({ visibilityProperty: true })
+    );
   };
   const targets = [...sheet.querySelectorAll("[data-act]")].filter(shown);
   const floating = (el) => !!bar && bar.contains(el);
@@ -101,20 +153,37 @@ function inspect() {
     const r = el.getBoundingClientRect();
     if (floating(el)) return { l: r.left, t: r.top, r: r.right, b: r.bottom };
     const s = sheet.getBoundingClientRect();
-    return { l: r.left - s.left, t: r.top - s.top + sheet.scrollTop, r: r.right - s.left, b: r.bottom - s.top + sheet.scrollTop };
+    return {
+      l: r.left - s.left,
+      t: r.top - s.top + sheet.scrollTop,
+      r: r.right - s.left,
+      b: r.bottom - s.top + sheet.scrollTop,
+    };
   };
-  const within = (a, b) => a.l >= b.l - 1 && a.t >= b.t - 1 && a.r <= b.r + 1 && a.b <= b.b + 1;
-  const overlap = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
+  const within = (a, b) =>
+    a.l >= b.l - 1 && a.t >= b.t - 1 && a.r <= b.r + 1 && a.b <= b.b + 1;
+  const overlap = (a, b) =>
+    Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 &&
+    Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
   /** The pieces of a target a player reads or aims at: its children, and every leaf inside them. */
-  const pieces = (el) => [...el.querySelectorAll("*")].filter((c) => shown(c) && (c.children.length === 0 || c.parentElement === el));
+  const pieces = (el) =>
+    [...el.querySelectorAll("*")].filter(
+      (c) => shown(c) && (c.children.length === 0 || c.parentElement === el),
+    );
   for (const t of targets) {
     const tb = box(t);
     for (const c of pieces(t))
-      if (!within(box(c), tb)) out.push(`${name(t)}: its ${what(c)} spills out (${JSON.stringify(box(c))} outside ${JSON.stringify(tb)})`);
+      if (!within(box(c), tb))
+        out.push(
+          `${name(t)}: its ${what(c)} spills out (${JSON.stringify(box(c))} outside ${JSON.stringify(tb)})`,
+        );
   }
   for (let i = 0; i < targets.length; i++)
     for (let j = i + 1; j < targets.length; j++)
-      if (floating(targets[i]) === floating(targets[j]) && overlap(box(targets[i]), box(targets[j])))
+      if (
+        floating(targets[i]) === floating(targets[j]) &&
+        overlap(box(targets[i]), box(targets[j]))
+      )
         out.push(`${name(targets[i])} and ${name(targets[j])} overlap`);
   for (const t of targets) {
     for (const c of [t, ...pieces(t)]) {
@@ -122,13 +191,17 @@ function inspect() {
       if (!floating(t)) {
         // scroll the piece to the middle of what the sheet shows above its buttons bar
         const top = sheet.getBoundingClientRect().top + sheet.clientTop;
-        const bottom = bar ? bar.getBoundingClientRect().top : top + sheet.clientHeight;
+        const bottom = bar
+          ? bar.getBoundingClientRect().top
+          : top + sheet.clientHeight;
         sheet.scrollTop += r.top + r.height / 2 - (top + bottom) / 2;
         r = c.getBoundingClientRect();
         const y = r.top + r.height / 2;
         const barTop = bar ? bar.getBoundingClientRect().top : Infinity;
         if (y < top || y > Math.min(bottom, barTop)) {
-          out.push(`${name(t)}: its ${what(c)} can't be scrolled clear of the buttons`);
+          out.push(
+            `${name(t)}: its ${what(c)} can't be scrolled clear of the buttons`,
+          );
           continue;
         }
       }
@@ -139,7 +212,10 @@ function inspect() {
         continue;
       }
       const hit = document.elementFromPoint(x, y)?.closest("[data-act]");
-      if (hit !== t) out.push(`${name(t)}: a tap on its ${what(c)} lands on ${hit ? name(hit) : "nothing"}`);
+      if (hit !== t)
+        out.push(
+          `${name(t)}: a tap on its ${what(c)} lands on ${hit ? name(hit) : "nothing"}`,
+        );
     }
   }
   sheet.scrollTop = 0;
@@ -163,12 +239,23 @@ function inspectPill({ stalls, leaves, keep }) {
   const H = innerHeight;
   const shown = (el) => {
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    return (
+      r.width > 0 &&
+      r.height > 0 &&
+      el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+    );
   };
-  const name = (el) => el.id || el.getAttribute("aria-label") || el.title || el.textContent.trim().slice(0, 20) || el.className;
-  const targets = [...document.querySelectorAll("#hud button, #hud [role=button], #hud .chip, #hud .minimap-wrap, #hud .selpanel")].filter(
-    (el) => !el.closest(".duel-ov, .duel-cover") && shown(el)
-  );
+  const name = (el) =>
+    el.id ||
+    el.getAttribute("aria-label") ||
+    el.title ||
+    el.textContent.trim().slice(0, 20) ||
+    el.className;
+  const targets = [
+    ...document.querySelectorAll(
+      "#hud button, #hud [role=button], #hud .chip, #hud .minimap-wrap, #hud .selpanel",
+    ),
+  ].filter((el) => !el.closest(".duel-ov, .duel-cover") && shown(el));
   const hidden = [...ov.children].map((c) => c.hidden);
   for (const c of ov.children) c.hidden = true;
   let last = null;
@@ -188,10 +275,14 @@ function inspectPill({ stalls, leaves, keep }) {
       ov.prepend(p);
       const b = p.getBoundingClientRect();
       const what = `"${text}"${leave ? ` with "${leave}"` : ""} at ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`;
-      if (b.left < 0 || b.top < 0 || b.right > W || b.bottom > H) out.push(`${what} leaves the screen`);
+      if (b.left < 0 || b.top < 0 || b.right > W || b.bottom > H)
+        out.push(`${what} leaves the screen`);
       for (const t of targets) {
         const r = t.getBoundingClientRect();
-        if (Math.min(r.right, b.right) - Math.max(r.left, b.left) > 0.5 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 0.5)
+        if (
+          Math.min(r.right, b.right) - Math.max(r.left, b.left) > 0.5 &&
+          Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 0.5
+        )
           out.push(`${what} covers ${name(t)}`);
       }
     }
@@ -203,20 +294,29 @@ function inspectPill({ stalls, leaves, keep }) {
 }
 
 for (const [w, h] of SIZES) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, serviceWorkers: "block" });
+  const ctx = await browser.newContext({
+    viewport: { width: w, height: h },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    serviceWorkers: "block",
+  });
   const page = await ctx.newPage();
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   page.on("pageerror", (e) => errors.push(String(e)));
   const at = `${w}x${h}`;
   const shot = async (step) => {
-    if (shots) await page.screenshot({ path: `${SHOT_DIR}/lobby-${step}-${at}.png` });
+    if (shots)
+      await page.screenshot({ path: `${SHOT_DIR}/lobby-${step}-${at}.png` });
   };
   const check = async (step) => {
     // (the sheet's and the cards' entrance animations: measured once they're over)
     await page.waitForTimeout(700);
     await shot(step);
-    for (const p of await page.evaluate(inspect)) problems.push(`${at} ${step}: ${p}`);
+    for (const p of await page.evaluate(inspect))
+      problems.push(`${at} ${step}: ${p}`);
   };
   await page.goto(url, { waitUntil: "networkidle" });
   await page.waitForSelector("#play-duel:not([disabled])", { timeout: 30000 });
@@ -228,22 +328,36 @@ for (const [w, h] of SIZES) {
   await check("cards");
   if (shots) {
     // (what a player sees scrolled down to the cards, for the eye)
-    await page.evaluate(() => document.querySelector(".duel-cards")?.scrollIntoView({ block: "start" }));
+    await page.evaluate(() =>
+      document.querySelector(".duel-cards")?.scrollIntoView({ block: "start" }),
+    );
     await page.waitForTimeout(100);
     await shot("cards-scrolled");
   }
   await page.locator(".duel-cards .op-card").first().tap();
-  await page.waitForFunction(() => window.__duel?.state === "match", null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__duel?.state === "match", null, {
+    timeout: 60000,
+  });
   await page.waitForSelector(".duel-ov", { state: "attached", timeout: 30000 });
   // (the HUD settles: the banner's slot is measured, the opening hints come)
   await page.waitForTimeout(1500);
-  for (const p of await page.evaluate(inspectPill, { stalls: STALLS, leaves: LEAVES, keep: false })) problems.push(`${at} stall pill: ${p}`);
+  for (const p of await page.evaluate(inspectPill, {
+    stalls: STALLS,
+    leaves: LEAVES,
+    keep: false,
+  }))
+    problems.push(`${at} stall pill: ${p}`);
   if (shots) {
     // (the tallest: Signal lost with Leave)
-    await page.evaluate(inspectPill, { stalls: STALLS.slice(-1), leaves: LEAVES.slice(1, 2), keep: true });
+    await page.evaluate(inspectPill, {
+      stalls: STALLS.slice(-1),
+      leaves: LEAVES.slice(1, 2),
+      keep: true,
+    });
     await shot("stall");
   }
-  if (errors.length) problems.push(`${at}: console errors: ${errors.join(" | ")}`);
+  if (errors.length)
+    problems.push(`${at}: console errors: ${errors.join(" | ")}`);
   await ctx.close();
   console.log(`${at}: checked`);
 }

@@ -1,8 +1,7 @@
 // ---- map canvases: sizes, palette and shared drawing helpers -------------------------------------
-import { PI, TAU } from '../../core/shared.js';
-import { player } from '../../chars/population/placement.js';
-import { MAPR } from '../shared.js';
-
+import { PI, TAU } from "../../core/shared.js";
+import { player } from "../../chars/population/placement.js";
+import { MAPR } from "../shared.js";
 
 export const MAP_TEXTURE_SIZE = 1024;
 export const MAP_CELL_SIZE = 2.4;
@@ -52,17 +51,33 @@ export const UNDERGROUND_FALLBACK_STYLE = "earth";
 export const UNDERGROUND_WALL_WIDTH = 3;
 
 // World coordinates to pixels on a square canvas that covers the map area.
-export function mapProjector(canvasSize: number): (x: number, z: number) => [number, number] {
+export function mapProjector(
+  canvasSize: number,
+): (x: number, z: number) => [number, number] {
   const metersPerPixel = MAPR.size / canvasSize;
-  return (x, z) => [(x - MAPR.x0) / metersPerPixel, (z - MAPR.z0) / metersPerPixel];
+  return (x, z) => [
+    (x - MAPR.x0) / metersPerPixel,
+    (z - MAPR.z0) / metersPerPixel,
+  ];
 }
 
-export function mapCircle(g: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+export function mapCircle(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+) {
   g.beginPath();
   g.arc(x, y, radius, 0, TAU);
 }
 
-export function mapDot(g: CanvasRenderingContext2D, x: number, y: number, radius: number, fill: string) {
+export function mapDot(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  fill: string,
+) {
   g.fillStyle = fill;
   mapCircle(g, x, y, radius);
   g.fill();
@@ -108,7 +123,11 @@ export function mapPlayerArrow(
 }
 
 // The tracked objective: a diamond centred on the current origin.
-export function mapTargetDiamond(g: CanvasRenderingContext2D, half: number, lineWidth: number) {
+export function mapTargetDiamond(
+  g: CanvasRenderingContext2D,
+  half: number,
+  lineWidth: number,
+) {
   g.rotate(PI / 4);
   g.fillStyle = MAP_TARGET_FILL;
   g.strokeStyle = MAP_TARGET_OUTLINE;

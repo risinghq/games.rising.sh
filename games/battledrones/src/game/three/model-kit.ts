@@ -27,11 +27,12 @@ export const TEAMS: Record<Faction, Team> = {
   red: { main: 0xe0322e, dark: 0x8c1c16, light: 0xff7a62 },
   // (a four-player map's other two: emerald and violet, clear of the amber lights and the gold of neutral Uplinks)
   green: { main: 0x1fae4c, dark: 0x0f5c28, light: 0x6fe08f },
-  purple: { main: 0x8a42f0, dark: 0x4a1f94, light: 0xbb8cff }
+  purple: { main: 0x8a42f0, dark: 0x4a1f94, light: 0xbb8cff },
 };
 
 /** Whose paint a team palette is. */
-export const teamFaction = (t: Team): Faction => (Object.keys(TEAMS) as Faction[]).find((f) => TEAMS[f] === t) ?? "blue";
+export const teamFaction = (t: Team): Faction =>
+  (Object.keys(TEAMS) as Faction[]).find((f) => TEAMS[f] === t) ?? "blue";
 
 /** A spinning part: geometry pivoting at its own origin, placed at `at`, spinning about `axis`. */
 export interface Rotor {
@@ -63,7 +64,10 @@ export interface ModelDef {
    * parent's space (another part, or the hull), its geometry built about
    * that pivot. Parents come first.
    */
-  parts?: Record<string, { geo: THREE.BufferGeometry; at: Vec3; parent?: string }>;
+  parts?: Record<
+    string,
+    { geo: THREE.BufferGeometry; at: Vec3; parent?: string }
+  >;
   /** Model height, for labels and bars. */
   height: number;
 }
@@ -87,10 +91,25 @@ export function rearRing(t: Team): number {
 }
 
 /** A barrel of length `len` from base point `at`, pitched up by `pitch`, along -Z. */
-export function barrel(b: ModelBuilder, at: Vec3, r: number, len: number, pitch: number, hex: number, seg = 6): void {
+export function barrel(
+  b: ModelBuilder,
+  at: Vec3,
+  r: number,
+  len: number,
+  pitch: number,
+  hex: number,
+  seg = 6,
+): void {
   const dy = Math.sin(pitch);
   const dz = -Math.cos(pitch);
-  b.tube(r, len, seg, [at[0], at[1] + (dy * len) / 2, at[2] + (dz * len) / 2], hex, { rot: [pitch, 0, 0] });
+  b.tube(
+    r,
+    len,
+    seg,
+    [at[0], at[1] + (dy * len) / 2, at[2] + (dz * len) / 2],
+    hex,
+    { rot: [pitch, 0, 0] },
+  );
 }
 
 /** End of a pitched barrel. */
@@ -98,25 +117,57 @@ export function barrelTip(at: Vec3, len: number, pitch: number): Vec3 {
   return [at[0], at[1] + Math.sin(pitch) * len, at[2] - Math.cos(pitch) * len];
 }
 
-export function wheels(b: ModelBuilder, x: number, y: number, r: number, w: number, zs: number[]): void {
+export function wheels(
+  b: ModelBuilder,
+  x: number,
+  y: number,
+  r: number,
+  w: number,
+  zs: number[],
+): void {
   for (const z of zs) {
     b.cyl(r, r, w, 10, [x, y, z], TRACK, { rot: [0, 0, Math.PI / 2] });
     b.cyl(r, r, w, 10, [-x, y, z], TRACK, { rot: [0, 0, Math.PI / 2] });
-    b.cyl(r * 0.45, r * 0.45, w + 0.01, 6, [x, y, z], GM_L, { rot: [0, 0, Math.PI / 2] });
-    b.cyl(r * 0.45, r * 0.45, w + 0.01, 6, [-x, y, z], GM_L, { rot: [0, 0, Math.PI / 2] });
+    b.cyl(r * 0.45, r * 0.45, w + 0.01, 6, [x, y, z], GM_L, {
+      rot: [0, 0, Math.PI / 2],
+    });
+    b.cyl(r * 0.45, r * 0.45, w + 0.01, 6, [-x, y, z], GM_L, {
+      rot: [0, 0, Math.PI / 2],
+    });
   }
 }
 
 /** A tracked running gear: track block, road wheels and a team fender. */
-export function tracks(b: ModelBuilder, x: number, w: number, h: number, len: number, z = 0, fender?: number): void {
+export function tracks(
+  b: ModelBuilder,
+  x: number,
+  w: number,
+  h: number,
+  len: number,
+  z = 0,
+  fender?: number,
+): void {
   for (const s of [1, -1]) {
-    b.block(w, h, len, [s * x, h / 2 + 0.01, z], TRACK, { bevel: h * 0.3, edge: 1.8 });
+    b.block(w, h, len, [s * x, h / 2 + 0.01, z], TRACK, {
+      bevel: h * 0.3,
+      edge: 1.8,
+    });
     const n = Math.max(3, Math.round(len / 0.16));
     for (let i = 0; i < n; i++) {
       const wz = z - len / 2 + (len * (i + 0.5)) / n;
-      b.cyl(h * 0.32, h * 0.32, w + 0.012, 8, [s * x, h * 0.42, wz], GM_D, { rot: [0, 0, Math.PI / 2] });
+      b.cyl(h * 0.32, h * 0.32, w + 0.012, 8, [s * x, h * 0.42, wz], GM_D, {
+        rot: [0, 0, Math.PI / 2],
+      });
     }
-    if (fender !== undefined) b.block(w + 0.03, 0.03, len * 0.86, [s * x, h + 0.025, z + len * 0.03], fender, { bevel: 0.012, edge: 1.35 });
+    if (fender !== undefined)
+      b.block(
+        w + 0.03,
+        0.03,
+        len * 0.86,
+        [s * x, h + 0.025, z + len * 0.03],
+        fender,
+        { bevel: 0.012, edge: 1.35 },
+      );
   }
 }
 
@@ -125,7 +176,10 @@ export function light(b: ModelBuilder, at: Vec3, s = 0.03, hex = AMBER): void {
 }
 
 /** A rotor: two crossed blades and a hub. */
-export function rotorGeo(r: number, axis: "y" | "z" = "y"): THREE.BufferGeometry {
+export function rotorGeo(
+  r: number,
+  axis: "y" | "z" = "y",
+): THREE.BufferGeometry {
   const b = new ModelBuilder();
   const rot: Vec3 = axis === "z" ? [Math.PI / 2, 0, 0] : [0, 0, 0];
   b.box(r * 2, 0.008, r * 0.18, [0, 0, 0], 0x1a1c1f, { rot });
@@ -140,32 +194,78 @@ export function sided(pts: [number, number][], s: number): [number, number][] {
 }
 
 /** A tapered octagonal skirt, flat faces to the front, back and sides, `w` × `d` at its foot. */
-export function skirt(b: ModelBuilder, w: number, d: number, h: number, taper: number, at: Vec3, hex: number, glow = 0): void {
+export function skirt(
+  b: ModelBuilder,
+  w: number,
+  d: number,
+  h: number,
+  taper: number,
+  at: Vec3,
+  hex: number,
+  glow = 0,
+): void {
   const k = 1 / Math.cos(Math.PI / 8);
-  b.add(new THREE.CylinderGeometry(1 - taper, 1, h, 8, 1, false, Math.PI / 8), at, hex, { scale: [(w / 2) * k, 1, (d / 2) * k], glow });
+  b.add(
+    new THREE.CylinderGeometry(1 - taper, 1, h, 8, 1, false, Math.PI / 8),
+    at,
+    hex,
+    { scale: [(w / 2) * k, 1, (d / 2) * k], glow },
+  );
 }
 
 /** A glowing jet nozzle pointing back (+Z) at `at`. */
 export function nozzle(b: ModelBuilder, at: Vec3, r: number): void {
   b.tube(r, 0.06, 8, at, GM_D);
-  b.sphere(r * 0.85, [at[0], at[1], at[2] + 0.03], EXHAUST, { glow: 1, w: 6, h: 4, scale: [1, 1, 0.7] });
+  b.sphere(r * 0.85, [at[0], at[1], at[2] + 0.03], EXHAUST, {
+    glow: 1,
+    w: 6,
+    h: 4,
+    scale: [1, 1, 0.7],
+  });
 }
 
 /** An air-to-air missile along -Z: white body, team nose, dark cruciform tail fins. */
-export function missile(b: ModelBuilder, at: Vec3, len: number, t: Team, r = 0.018): void {
+export function missile(
+  b: ModelBuilder,
+  at: Vec3,
+  len: number,
+  t: Team,
+  r = 0.018,
+): void {
   const [x, y, z] = at;
   b.tube(r, len, 6, at, WHITE);
-  b.cone(r, r * 2.6, 6, [x, y, z - len / 2 - r * 1.3], t.main, { rot: [-Math.PI / 2, 0, 0] });
+  b.cone(r, r * 2.6, 6, [x, y, z - len / 2 - r * 1.3], t.main, {
+    rot: [-Math.PI / 2, 0, 0],
+  });
   b.box(r * 3.4, 0.004, r * 1.8, [x, y, z + len / 2 - r], GM_D);
   b.box(0.004, r * 3.4, r * 1.8, [x, y, z + len / 2 - r], GM_D);
 }
 
 /** A round strut from `a` to `c` (legs, stabilisers). */
-export function strut(m: ModelBuilder, a: Vec3, c: Vec3, r: number, hex: number): void {
+export function strut(
+  m: ModelBuilder,
+  a: Vec3,
+  c: Vec3,
+  r: number,
+  hex: number,
+): void {
   const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
   const len = d.length();
-  const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
-  m.cyl(r, r, len, 6, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2], hex, { rot: [e.x, e.y, e.z] });
+  const e = new THREE.Euler().setFromQuaternion(
+    new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      d.normalize(),
+    ),
+  );
+  m.cyl(
+    r,
+    r,
+    len,
+    6,
+    [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2],
+    hex,
+    { rot: [e.x, e.y, e.z] },
+  );
 }
 
 /** A standing shell: grey case, amber tip. */
@@ -186,17 +286,32 @@ export interface CrawlerLeg {
   tripod: 0 | 1;
   angle: number;
 }
-export const CRAWLER_LEGS: readonly CrawlerLeg[] = ([1, -1] as const).flatMap((side) =>
-  [-0.8, 0, 0.8].map((angle, i): CrawlerLeg => ({ name: `leg${side > 0 ? "R" : "L"}${i}`, side, tripod: (side > 0) === (i !== 1) ? 0 : 1, angle }))
+export const CRAWLER_LEGS: readonly CrawlerLeg[] = ([1, -1] as const).flatMap(
+  (side) =>
+    [-0.8, 0, 0.8].map((angle, i): CrawlerLeg => ({
+      name: `leg${side > 0 ? "R" : "L"}${i}`,
+      side,
+      tripod: side > 0 === (i !== 1) ? 0 : 1,
+      angle,
+    })),
 );
-
 
 /**
  * The Condor's troop bay, in model space: deck and bench-top heights, the
  * gunwales' top, the benches' x, the bay's inner width, the front and rear of
  * its open roof (z), and the ramp's hinge under the tail and its width.
  */
-export const CONDOR_BAY = { floor: -0.1, bench: -0.064, wall: 0.0, benchX: 0.136, w: 0.34, z0: -0.31, z1: 0.17, ramp: 0.34, rampW: 0.27 };
+export const CONDOR_BAY = {
+  floor: -0.1,
+  bench: -0.064,
+  wall: 0.0,
+  benchX: 0.136,
+  w: 0.34,
+  z0: -0.31,
+  z1: 0.17,
+  ramp: 0.34,
+  rampW: 0.27,
+};
 
 const defs = new Map<string, ModelDef>();
 

@@ -13,7 +13,12 @@
 // ended its turn (built-in AI seats never hold one up); scripted seats play
 // in-process.
 import { randomBytes } from "node:crypto";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "node:http";
 import type { Arena } from "../../src/arena/match";
 import { DUEL_SIDES } from "../../src/sim/sides";
 import { playScripted, type Script } from "../../src/arena/scripted";
@@ -32,7 +37,12 @@ export interface ServeOptions {
 
 export interface ArenaServer {
   server: Server;
-  urls: { blue: string; red: string; control: string; mcp: { blue: string; red: string } };
+  urls: {
+    blue: string;
+    red: string;
+    control: string;
+    mcp: { blue: string; red: string };
+  };
   /** Resolves when the battle is over. */
   done: Promise<void>;
   close(): Promise<void>;
@@ -42,34 +52,60 @@ export interface ArenaServer {
 export const TOOL_DEFS = [
   {
     name: "briefing",
-    description: "Rules, the order reference, the unit and building tables, the map and the three opener cards. Call this once, first.",
-    inputSchema: { type: "object", properties: {} }
+    description:
+      "Rules, the order reference, the unit and building tables, the map and the three opener cards. Call this once, first.",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     name: "observe",
-    description: "What your side can see now: scrap, buildings, units, enemies in sight, enemy buildings as last seen, Uplinks, calldowns, what happened since your last turn and your notes.",
-    inputSchema: { type: "object", properties: {} }
+    description:
+      "What your side can see now: scrap, buildings, units, enemies in sight, enemy buildings as last seen, Uplinks, calldowns, what happened since your last turn and your notes.",
+    inputSchema: { type: "object", properties: {} },
   },
   {
     name: "look",
-    description: "A close-up text map around x, y (in your own coordinates) with the units you can see on it.",
-    inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, r: { type: "integer", default: 6 } }, required: ["x", "y"] }
+    description:
+      "A close-up text map around x, y (in your own coordinates) with the units you can see on it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        x: { type: "integer" },
+        y: { type: "integer" },
+        r: { type: "integer", default: 6 },
+      },
+      required: ["x", "y"],
+    },
   },
   {
     name: "orders",
-    description: 'Give orders, for example [{"attack": [97, 83], "target": 23}, {"build": "sam-site"}]. Returns ok, or the reason, for each one.',
-    inputSchema: { type: "object", properties: { orders: { type: "array", items: { type: "object" } } }, required: ["orders"] }
+    description:
+      'Give orders, for example [{"attack": [97, 83], "target": 23}, {"build": "sam-site"}]. Returns ok, or the reason, for each one.',
+    inputSchema: {
+      type: "object",
+      properties: { orders: { type: "array", items: { type: "object" } } },
+      required: ["orders"],
+    },
   },
   {
     name: "end_round",
-    description: "End your turn. notes (up to 2000 characters) come back to you next round. radio (up to 120 characters) is heard by spectators only. Returns your next observation once the round has played.",
-    inputSchema: { type: "object", properties: { notes: { type: "string" }, radio: { type: "string" } }, required: ["notes"] }
+    description:
+      "End your turn. notes (up to 2000 characters) come back to you next round. radio (up to 120 characters) is heard by spectators only. Returns your next observation once the round has played.",
+    inputSchema: {
+      type: "object",
+      properties: { notes: { type: "string" }, radio: { type: "string" } },
+      required: ["notes"],
+    },
   },
   {
     name: "wait",
-    description: "End your turn and skip the next rounds - 1, unless something urgent happens first. Returns your next observation.",
-    inputSchema: { type: "object", properties: { rounds: { type: "integer" } }, required: ["rounds"] }
-  }
+    description:
+      "End your turn and skip the next rounds - 1, unless something urgent happens first. Returns your next observation.",
+    inputSchema: {
+      type: "object",
+      properties: { rounds: { type: "integer" } },
+      required: ["rounds"],
+    },
+  },
 ];
 
 const token = () => randomBytes(12).toString("hex");
@@ -87,11 +123,16 @@ function readBody(req: IncomingMessage): Promise<string> {
   });
 }
 
-export async function serveArena(arena: Arena, opts: ServeOptions): Promise<ArenaServer> {
+export async function serveArena(
+  arena: Arena,
+  opts: ServeOptions,
+): Promise<ArenaServer> {
   const log = opts.log ?? (() => {});
   const seatTokens: Record<Faction, string> = { blue: token(), red: token() };
   const controlToken = token();
-  const bySeatToken = new Map<string, Faction>(DUEL_SIDES.map((s) => [seatTokens[s], s]));
+  const bySeatToken = new Map<string, Faction>(
+    DUEL_SIDES.map((s) => [seatTokens[s], s]),
+  );
   let waiters: (() => void)[] = [];
   let finish!: () => void;
   const done = new Promise<void>((ok) => (finish = ok));
@@ -120,7 +161,9 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
       if (arena.over || !arena.allEnded()) break;
       arena.resolve();
       moved = true;
-      log(`round ${arena.round} at ${arena.status("blue").time}${arena.over ? `: over (${arena.record.end!.winner ?? "draw"}, ${arena.record.end!.reason})` : ""}`);
+      log(
+        `round ${arena.round} at ${arena.status("blue").time}${arena.over ? `: over (${arena.record.end!.winner ?? "draw"}, ${arena.record.end!.reason})` : ""}`,
+      );
       opts.onRound?.();
     }
     if (moved) armTimer();
@@ -136,33 +179,57 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
     timer = setTimeout(() => {
       if (arena.round !== round || arena.over) return;
       log(`round ${round}: turn timeout, ending open turns`);
-      for (const s of DUEL_SIDES) if (arena.turnOpen(s)) arena.endRound(s, undefined, undefined, "timeout");
+      for (const s of DUEL_SIDES)
+        if (arena.turnOpen(s))
+          arena.endRound(s, undefined, undefined, "timeout");
       pump();
     }, opts.turnTimeout * 1000);
   };
 
   /** A seat's tool call → its text answer. */
-  const tool = async (side: Faction, name: string, a: Record<string, unknown>): Promise<string> => {
+  const tool = async (
+    side: Faction,
+    name: string,
+    a: Record<string, unknown>,
+  ): Promise<string> => {
     switch (name) {
       case "briefing":
         return arena.briefing(side);
       case "observe":
-        return arena.over ? `${arena.result(side)}\n\n${arena.observe(side)}` : arena.observe(side);
+        return arena.over
+          ? `${arena.result(side)}\n\n${arena.observe(side)}`
+          : arena.observe(side);
       case "look":
-        return arena.look(side, Number(a.x), Number(a.y), a.r === undefined ? undefined : Number(a.r));
+        return arena.look(
+          side,
+          Number(a.x),
+          Number(a.y),
+          a.r === undefined ? undefined : Number(a.r),
+        );
       case "orders":
         return arena.orders(side, a.orders ?? []);
       case "end_round":
       case "wait": {
         const msg =
           name === "wait"
-            ? arena.wait(side, Number(a.rounds ?? 1), typeof a.notes === "string" ? a.notes : undefined)
-            : arena.endRound(side, typeof a.notes === "string" ? a.notes : undefined, typeof a.radio === "string" ? a.radio : undefined, typeof a.how === "string" ? a.how : "end_round");
+            ? arena.wait(
+                side,
+                Number(a.rounds ?? 1),
+                typeof a.notes === "string" ? a.notes : undefined,
+              )
+            : arena.endRound(
+                side,
+                typeof a.notes === "string" ? a.notes : undefined,
+                typeof a.radio === "string" ? a.radio : undefined,
+                typeof a.how === "string" ? a.how : "end_round",
+              );
         pump();
         if (a.wait === false) return msg;
         // play on: block until this seat's next turn opens, and hand it the new observation
         await until(() => arena.over || arena.turnOpen(side));
-        return arena.over ? arena.result(side) : `${msg}\n\n${arena.observe(side)}`;
+        return arena.over
+          ? arena.result(side)
+          : `${msg}\n\n${arena.observe(side)}`;
       }
     }
     throw new HttpError(404, `no tool "${name}"`);
@@ -175,7 +242,10 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
       const body = req.method === "POST" ? await readBody(req) : "";
       const json = () => {
         try {
-          return (body.trim() ? JSON.parse(body) : {}) as Record<string, unknown>;
+          return (body.trim() ? JSON.parse(body) : {}) as Record<
+            string,
+            unknown
+          >;
         } catch {
           throw new HttpError(400, "body must be JSON");
         }
@@ -194,23 +264,42 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
       if (parts[0] === "mcp" && parts.length === 2) {
         const side = bySeatToken.get(parts[1]!);
         if (!side) throw new HttpError(403, "unknown seat");
-        if (req.method === "GET") return send(res, 405, { error: "no server-initiated stream: POST JSON-RPC" });
+        if (req.method === "GET")
+          return send(res, 405, {
+            error: "no server-initiated stream: POST JSON-RPC",
+          });
         if (req.method === "DELETE") return send(res, 200, {});
         return mcp(res, json(), side);
       }
       if (parts[0] === "control" && parts[1] === controlToken) {
         const name = parts[2];
-        if (name === "state") return send(res, 200, { round: arena.round, over: arena.over, end: arena.record.end, blue: arena.status("blue"), red: arena.status("red") });
+        if (name === "state")
+          return send(res, 200, {
+            round: arena.round,
+            over: arena.over,
+            end: arena.record.end,
+            blue: arena.status("blue"),
+            red: arena.status("red"),
+          });
         if (name === "record") return send(res, 200, arena.record);
         const a = json();
         const side = a.side === "red" ? "red" : "blue";
         if (name === "seat_info") {
-          arena.setSeatInfo(side, { ...(typeof a.player === "string" ? { player: a.player } : {}), ...(a.settings && typeof a.settings === "object" ? { settings: a.settings as Record<string, unknown> } : {}) });
+          arena.setSeatInfo(side, {
+            ...(typeof a.player === "string" ? { player: a.player } : {}),
+            ...(a.settings && typeof a.settings === "object"
+              ? { settings: a.settings as Record<string, unknown> }
+              : {}),
+          });
           opts.onRound?.();
           return send(res, 200, { ok: true });
         }
         if (name === "usage") {
-          arena.addUsage(side, a as Record<string, number>, typeof a.round === "number" ? a.round : undefined);
+          arena.addUsage(
+            side,
+            a as Record<string, number>,
+            typeof a.round === "number" ? a.round : undefined,
+          );
           opts.onRound?.();
           return send(res, 200, { ok: true });
         }
@@ -231,7 +320,11 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
   });
 
   /** MCP over Streamable HTTP, the small part a tools-only client needs: initialize, tools/list, tools/call, ping. */
-  const mcp = async (res: ServerResponse, msg: Record<string, unknown> | Record<string, unknown>[], side: Faction) => {
+  const mcp = async (
+    res: ServerResponse,
+    msg: Record<string, unknown> | Record<string, unknown>[],
+    side: Faction,
+  ) => {
     const one = async (m: Record<string, unknown>) => {
       const id = m.id;
       const params = (m.params ?? {}) as Record<string, unknown>;
@@ -240,10 +333,13 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
       switch (m.method) {
         case "initialize":
           return ok({
-            protocolVersion: typeof params.protocolVersion === "string" ? params.protocolVersion : "2025-06-18",
+            protocolVersion:
+              typeof params.protocolVersion === "string"
+                ? params.protocolVersion
+                : "2025-06-18",
             capabilities: { tools: {} },
             serverInfo: { name: "battledrones-arena", version: "0.1" },
-            instructions: `You command the ${side} side of a Battle Drones battle. Call briefing first, then play rounds (observe, look, orders, end_round) until the battle is over.`
+            instructions: `You command the ${side} side of a Battle Drones battle. Call briefing first, then play rounds (observe, look, orders, end_round) until the battle is over.`,
           });
         case "ping":
           return ok({});
@@ -252,14 +348,25 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
         case "tools/call": {
           const name = String(params.name);
           try {
-            const text = await tool(side, name, (params.arguments ?? {}) as Record<string, unknown>);
+            const text = await tool(
+              side,
+              name,
+              (params.arguments ?? {}) as Record<string, unknown>,
+            );
             return ok({ content: [{ type: "text", text }] });
           } catch (e) {
-            return ok({ content: [{ type: "text", text: (e as Error).message }], isError: true });
+            return ok({
+              content: [{ type: "text", text: (e as Error).message }],
+              isError: true,
+            });
           }
         }
         default:
-          return { jsonrpc: "2.0", id, error: { code: -32601, message: `method not found: ${m.method}` } };
+          return {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32601, message: `method not found: ${m.method}` },
+          };
       }
     };
     if (Array.isArray(msg)) {
@@ -291,7 +398,10 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
       blue: `${base}/seat/${seatTokens.blue}`,
       red: `${base}/seat/${seatTokens.red}`,
       control: `${base}/control/${controlToken}`,
-      mcp: { blue: `${base}/mcp/${seatTokens.blue}`, red: `${base}/mcp/${seatTokens.red}` }
+      mcp: {
+        blue: `${base}/mcp/${seatTokens.blue}`,
+        red: `${base}/mcp/${seatTokens.red}`,
+      },
     },
     done,
     close: () =>
@@ -299,12 +409,15 @@ export async function serveArena(arena: Arena, opts: ServeOptions): Promise<Aren
         if (timer) clearTimeout(timer);
         server.closeAllConnections();
         server.close(() => ok());
-      })
+      }),
   };
 }
 
 class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
     super(message);
   }
 }

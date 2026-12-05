@@ -52,15 +52,28 @@ export class Capture {
       else {
         this.inGap = false;
         const end = t0 + g.at + g.ms;
-        this.okSince = this.okSince === null ? end : Math.max(this.okSince, end);
+        this.okSince =
+          this.okSince === null ? end : Math.max(this.okSince, end);
       }
     }
   }
 
   /** Milliseconds of gap-free capture so far; 0 while a gap is open, or the context or the microphone isn't live. */
-  okMs(now: number, link: RigLink | null, ctx: AudioContext | null, track: MediaStreamTrack | null): number {
+  okMs(
+    now: number,
+    link: RigLink | null,
+    ctx: AudioContext | null,
+    track: MediaStreamTrack | null,
+  ): number {
     this.pull(link);
-    if (this.okSince === null || this.inGap || !ctx || ctx.state !== "running" || this.runningSince === null) return 0;
+    if (
+      this.okSince === null ||
+      this.inGap ||
+      !ctx ||
+      ctx.state !== "running" ||
+      this.runningSince === null
+    )
+      return 0;
     if (!track || track.readyState !== "live" || track.muted) return 0;
     return Math.max(0, now - Math.max(this.okSince, this.runningSince));
   }

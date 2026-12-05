@@ -1,4 +1,10 @@
-import { GOLIATH, INFANTRY as INF, LIFELINE, OBJECTIVES, POWERS } from "../sim/balance";
+import {
+  GOLIATH,
+  INFANTRY as INF,
+  LIFELINE,
+  OBJECTIVES,
+  POWERS,
+} from "../sim/balance";
 
 /** The rules, as the help text in the pause menu and on the start screen. */
 export const HELP_HTML = `
@@ -22,4 +28,3 @@ export const HELP_HTML = `
   <h3>Terrain</h3><p>Roads are fast, mud and woods are slow, woods give cover. Water blocks tanks — Lancers hover across, aircraft fly over everything; the open sea round the Archipelago's islands stops Lancers too. Infantry walk through woods and mud at full speed but can't cross water or rock.</p>
   <h3>Camera</h3><p>Drag to pan, pinch to zoom, tap the minimap to jump. Pulsing arrows at the screen edge point at fights you can't see (red: you're being hit) — tap one to fly there, or tap ⚡ to cycle through them. Watching AI vs AI, the 🎥 cinematic camera (key C) follows the action by itself; pan or zoom and it hands the camera to you, taking it back a few seconds later.</p>
   <h3>Speed</h3><p>Tap the <b>1×</b> chip by the clock for 1.5× or 2×; hold the clock to fast-forward at 3×.</p>`;
-

@@ -1,7 +1,7 @@
-import { MOUTH } from '../../core/terrain/layout.js';
-import { hayBale, lampPost } from '../../props/specialty_fixtures.js';
-import { cart, woodpile } from '../../props/outdoor.js';
-import { addPath } from '../../world/ground.js';
+import { MOUTH } from "../../core/terrain/layout.js";
+import { hayBale, lampPost } from "../../props/specialty_fixtures.js";
+import { cart, woodpile } from "../../props/outdoor.js";
+import { addPath } from "../../world/ground.js";
 
 const LAMP_POST_SPOTS: [number, number][] = [
   [-13, 6.6],
@@ -150,7 +150,10 @@ export function placeLampPosts() {
 
 export function addRoadPaths() {
   for (const { width, points } of ROAD_PATHS) addPath(width, points);
-  addPath(MOUTH_PATH_WIDTH, [...MOUTH_PATH_APPROACH, [MOUTH.x, MOUTH.z + MOUTH_PATH_END_OFFSET_Z]]);
+  addPath(MOUTH_PATH_WIDTH, [
+    ...MOUTH_PATH_APPROACH,
+    [MOUTH.x, MOUTH.z + MOUTH_PATH_END_OFFSET_Z],
+  ]);
 }
 
 export function placeRoadsideProps() {

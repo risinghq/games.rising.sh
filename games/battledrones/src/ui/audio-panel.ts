@@ -13,7 +13,7 @@ const TOGGLES: { id: "muted" | AudioChannel; icon: string; label: string }[] = [
   { id: "muted", icon: "🔊", label: "Sound" },
   { id: "music", icon: "🎵", label: "Music" },
   { id: "sfx", icon: "💥", label: "Effects" },
-  { id: "voice", icon: "🗣", label: "Voice" }
+  { id: "voice", icon: "🗣", label: "Voice" },
 ];
 
 /** Render the toggles into `host`; returns a cleanup function. */
@@ -23,7 +23,7 @@ export function mountAudioToggles(host: HTMLElement): () => void {
   host.setAttribute("aria-label", "Sound settings");
   host.innerHTML = TOGGLES.map(
     (t) =>
-      `<button class="snd" data-k="${t.id}" aria-pressed="false"><span class="si">${t.icon}</span><span class="sl">${t.label}</span></button>`
+      `<button class="snd" data-k="${t.id}" aria-pressed="false"><span class="si">${t.icon}</span><span class="sl">${t.label}</span></button>`,
   ).join("");
   const sync = () => {
     const s = sfx.settings;
@@ -39,7 +39,11 @@ export function mountAudioToggles(host: HTMLElement): () => void {
         const chirps = on && !s.speech;
         b.querySelector(".sl")!.textContent = chirps ? "Chirps" : "Voice";
         b.querySelector(".si")!.textContent = chirps ? "🤖" : "🗣";
-        b.title = chirps ? "Unit chirps and radio codes, no speech (tap to turn off)" : on ? "Announcer speech and unit chirps (tap for chirps only)" : "Voice off (tap to turn on)";
+        b.title = chirps
+          ? "Unit chirps and radio codes, no speech (tap to turn off)"
+          : on
+            ? "Announcer speech and unit chirps (tap for chirps only)"
+            : "Voice off (tap to turn on)";
       }
     });
   };
@@ -64,7 +68,7 @@ export function mountAudioToggles(host: HTMLElement): () => void {
         return;
       } else sfx.setChannel(k, !sfx.settings[k]);
       sfx.play("click", 0.5);
-    })
+    }),
   );
   sync();
   return sfx.onChange(sync);

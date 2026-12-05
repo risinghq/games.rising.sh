@@ -1,6 +1,6 @@
 // The decision-card contract: what each card kind carries in s.story.cards. A sim module raises one with
 // ctx.card({ kind, data }) and answers it in its cards[kind] handler; the UI draws it from ui/cards.ts.
-import type { CrawlGuesse } from './state.js';
+import type { CrawlGuesse } from "./state.js";
 
 export interface CardChoice {
   id: string;
@@ -9,7 +9,11 @@ export interface CardChoice {
   primary?: boolean;
 }
 
-export interface Spot { x: number; y: number; z: number }
+export interface Spot {
+  x: number;
+  y: number;
+  z: number;
+}
 
 /** What every card shows. A kind adds its own fields. */
 export interface CardBase {
@@ -25,9 +29,22 @@ export interface CardBase {
   at?: Spot;
 }
 
-export interface Moon { phase: number; fromFull: number; full: boolean }
-export interface Boast { id: string; name: string; est: number | null }
-export interface DayWeather { day: number; f: number; heat: number; rain: number }
+export interface Moon {
+  phase: number;
+  fromFull: number;
+  full: boolean;
+}
+export interface Boast {
+  id: string;
+  name: string;
+  est: number | null;
+}
+export interface DayWeather {
+  day: number;
+  f: number;
+  heat: number;
+  rain: number;
+}
 
 export interface CardData {
   crawl: CardBase & {
@@ -51,9 +68,16 @@ export interface CardData {
     chances: { open: number; paws: number };
     moon: Moon;
   };
-  cull: CardBase & { plot: number; names: string[]; nameMax: number; twins: boolean; color: string; shape: string };
+  cull: CardBase & {
+    plot: number;
+    names: string[];
+    nameMax: number;
+    twins: boolean;
+    color: string;
+    shape: string;
+  };
   crier: CardBase & { judges: string; est: number; boasts: Boast[] };
-  mischief: CardBase & { kind: 'possum' | 'pamela'; spot?: string };
+  mischief: CardBase & { kind: "possum" | "pamela"; spot?: string };
   shiny: CardBase & { kind: string; shiny: string };
   parking_lot_offer: CardBase;
   emptyRow: CardBase & { row: number; variety: string };
@@ -84,6 +108,12 @@ export interface CardData {
 
 export type CardKind = keyof CardData;
 /** A card as raised: its kind and that kind's data. */
-export type CardIn = { [K in CardKind]: { kind: K; data: CardData[K] } }[CardKind];
-export type CardOf<K extends CardKind> = { id: string; kind: K; data: CardData[K] };
+export type CardIn = {
+  [K in CardKind]: { kind: K; data: CardData[K] };
+}[CardKind];
+export type CardOf<K extends CardKind> = {
+  id: string;
+  kind: K;
+  data: CardData[K];
+};
 export type Card = { [K in CardKind]: CardOf<K> }[CardKind];

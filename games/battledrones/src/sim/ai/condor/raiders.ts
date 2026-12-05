@@ -14,14 +14,22 @@ import { CONDOR_AI } from "./tuning";
  * it, so they fight whatever turns up). They rejoin the army when the raid
  * time is up.
  */
-export function planRaiders(w: World, faction: Faction, m: CondorMemo, ctx: CondorContext, cmds: Command[]): void {
+export function planRaiders(
+  w: World,
+  faction: Faction,
+  m: CondorMemo,
+  ctx: CondorContext,
+  cmds: Command[],
+): void {
   if (m.raiders.length === 0) return;
   m.raiders = m.raiders.filter((id) => w.units.has(id));
   if (w.tick >= m.raidUntil) {
     m.raiders = []; // back to the army
     return;
   }
-  const idle = m.raiders.map((id) => w.units.get(id)!).filter((u) => u.order.type === "idle" && u.autoTargetId === null);
+  const idle = m.raiders
+    .map((id) => w.units.get(id)!)
+    .filter((u) => u.order.type === "idle" && u.autoTargetId === null);
   if (idle.length === 0) return;
   const cx = idle.reduce((a, u) => a + u.x, 0) / idle.length;
   const cy = idle.reduce((a, u) => a + u.y, 0) / idle.length;
@@ -42,10 +50,17 @@ export function planRaiders(w: World, faction: Faction, m: CondorMemo, ctx: Cond
     if (kb.kind !== "depot") continue;
     const size = BUILDINGS[kb.kind].size;
     const d = dist(kb.tx + size / 2, kb.ty + size / 2, cx, cy);
-    if (d <= CONDOR_AI.chase && (!depot || d < depot.d)) depot = { x: kb.tx + size / 2, y: kb.ty + size / 2, d };
+    if (d <= CONDOR_AI.chase && (!depot || d < depot.d))
+      depot = { x: kb.tx + size / 2, y: kb.ty + size / 2, d };
   }
   const goal = depot ?? m.field;
   if (!goal || dist(goal.x, goal.y, cx, cy) <= 2) return; // holding the field: wait for the harvesters
   for (const id of ids) ctx.used.add(id);
-  cmds.push({ type: "attackMove", faction, unitIds: ids, x: goal.x, y: goal.y });
+  cmds.push({
+    type: "attackMove",
+    faction,
+    unitIds: ids,
+    x: goal.x,
+    y: goal.y,
+  });
 }

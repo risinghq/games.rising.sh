@@ -8,7 +8,13 @@ import { Tweens } from "./tween";
 import type { View } from "./view";
 
 /** The 3D view of a world: the stage, its terrain, particles and the three layers of ground marks. */
-export function createView(parent: HTMLElement, dpr: number, world: World, art: TerrainArt | null, uncharted: boolean): View {
+export function createView(
+  parent: HTMLElement,
+  dpr: number,
+  world: World,
+  art: TerrainArt | null,
+  uncharted: boolean,
+): View {
   const stage = new Stage(parent, dpr);
   stage.setBiome(world.biome);
   const terrain = new Terrain3D(world, PLAYER, art, { uncharted });
@@ -21,5 +27,17 @@ export function createView(parent: HTMLElement, dpr: number, world: World, art: 
   const over = new GroundGfx(rig, heightAt, { order: 9 });
   const top = new GroundGfx(rig, heightAt, { onTop: true });
   stage.scene.add(ground.mesh, over.mesh, top.mesh);
-  return { stage, scene: stage.scene, rig, tweens: new Tweens(), particles, terrain, screen: stage.screen, ground, over, top, dpr };
+  return {
+    stage,
+    scene: stage.scene,
+    rig,
+    tweens: new Tweens(),
+    particles,
+    terrain,
+    screen: stage.screen,
+    ground,
+    over,
+    top,
+    dpr,
+  };
 }

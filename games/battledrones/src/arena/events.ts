@@ -38,7 +38,8 @@ export class SideLog {
   private notes: string[] = [];
   private airSeen = new Set<number>();
   private salvage = 0;
-  private start: { harvested: number; uplinks: number; crates: number } | null = null;
+  private start: { harvested: number; uplinks: number; crates: number } | null =
+    null;
   /** Urgent things since the last take(), for `wait`. */
   urgent = new Set<Urgent>();
 
@@ -55,7 +56,12 @@ export class SideLog {
     // enemy aircraft spotted for the first time (the announcer's "Enemy aircraft detected")
     if (w.tick % 5 === 0) {
       for (const u of w.units.values()) {
-        if (u.faction === side || UNITS[u.kind].domain !== "air" || this.airSeen.has(u.id)) continue;
+        if (
+          u.faction === side ||
+          UNITS[u.kind].domain !== "air" ||
+          this.airSeen.has(u.id)
+        )
+          continue;
         if (!unitSeenBy(w, side, u)) continue;
         this.airSeen.add(u.id);
         const [x, y] = fr.tile(u.x, u.y);
@@ -74,13 +80,17 @@ export class SideLog {
         if (ev.faction === side) {
           // A lethal hit has already removed the unit before this log sees its hit event.
           if (ev.unitKind === "goliath") this.urgent.add("goliath");
-          if (ev.buildingKind) this.lostAt.push(`${what} #${ev.id} at ${at(ev.x, ev.y)}`);
+          if (ev.buildingKind)
+            this.lostAt.push(`${what} #${ev.id} at ${at(ev.x, ev.y)}`);
           else push(this.lost, what, ev.id);
         } else {
           const ours = ev.killerId !== null && isOurs(w, side, ev.killerId);
           if (ours || isVisible(w, side, Math.floor(ev.x), Math.floor(ev.y))) {
             this.killed.set(what, (this.killed.get(what) ?? 0) + 1);
-            if (ev.buildingKind) this.say(`Destroyed enemy ${what} #${ev.id} at ${at(ev.x, ev.y)}`);
+            if (ev.buildingKind)
+              this.say(
+                `Destroyed enemy ${what} #${ev.id} at ${at(ev.x, ev.y)}`,
+              );
           }
         }
         break;
@@ -90,7 +100,10 @@ export class SideLog {
         const u = w.units.get(ev.id);
         const b = w.buildings.get(ev.id);
         if (u) push(this.built, u.kind, u.id);
-        else if (b) this.finished.push(`${b.kind} #${b.id} at ${fr.topLeft(b.kind, b.tx, b.ty).join(",")}`);
+        else if (b)
+          this.finished.push(
+            `${b.kind} #${b.id} at ${fr.topLeft(b.kind, b.tx, b.ty).join(",")}`,
+          );
         break;
       }
       case "hit": {
@@ -101,34 +114,56 @@ export class SideLog {
         if (!b && u?.kind !== "harvester" && !u?.goliath) break;
         if (b?.kind === "hq") this.urgent.add("hq");
         if (u?.goliath) this.urgent.add("goliath");
-        const label = b ? `${b.kind} #${b.id} at ${fr.topLeft(b.kind, b.tx, b.ty).join(",")}` : `${u!.kind} #${ev.id} at ${at(ev.x, ev.y)}`;
-        const a = this.attacked.get(ev.id) ?? { label, hits: 0, by: new Set<string>() };
+        const label = b
+          ? `${b.kind} #${b.id} at ${fr.topLeft(b.kind, b.tx, b.ty).join(",")}`
+          : `${u!.kind} #${ev.id} at ${at(ev.x, ev.y)}`;
+        const a = this.attacked.get(ev.id) ?? {
+          label,
+          hits: 0,
+          by: new Set<string>(),
+        };
         a.hits++;
         const attacker = w.units.get(ev.attackerId);
-        if (attacker && attacker.faction !== side && unitSeenBy(w, side, attacker)) a.by.add(attacker.kind);
+        if (
+          attacker &&
+          attacker.faction !== side &&
+          unitSeenBy(w, side, attacker)
+        )
+          a.by.add(attacker.kind);
         this.attacked.set(ev.id, a);
         break;
       }
       case "rankUp": {
         const u = w.units.get(ev.id);
-        if (u?.faction === side) this.say(`${u.kind} #${u.id} ranked up to ★${u.rank}`);
+        if (u?.faction === side)
+          this.say(`${u.kind} #${u.id} ranked up to ★${u.rank}`);
         break;
       }
       case "calldown": {
         const who = ev.faction === side ? "Our" : "ENEMY";
         if (ev.faction !== side) this.urgent.add("strike");
-        this.say(`${who} ${POWER_NAMES[ev.power]} called at ${at(ev.x, ev.y)} (radius ${ev.radius}), lands at ${clockOf(ev.landTick)}`);
+        this.say(
+          `${who} ${POWER_NAMES[ev.power]} called at ${at(ev.x, ev.y)} (radius ${ev.radius}), lands at ${clockOf(ev.landTick)}`,
+        );
         break;
       }
       case "calldownImpact": {
         if (ev.power === "barrage") break; // (one per shell: the telegraph said enough)
         const who = ev.faction === side ? "Our" : "Enemy";
-        const crew = ev.power === "droppod" && ev.faction === side ? ` (crew ${ev.unitIds.map((i) => "#" + i).join(" ")})` : "";
-        this.say(`${who} ${POWER_NAMES[ev.power]} landed at ${at(ev.x, ev.y)}: ${ev.hits} hit${crew}`);
+        const crew =
+          ev.power === "droppod" && ev.faction === side
+            ? ` (crew ${ev.unitIds.map((i) => "#" + i).join(" ")})`
+            : "";
+        this.say(
+          `${who} ${POWER_NAMES[ev.power]} landed at ${at(ev.x, ev.y)}: ${ev.hits} hit${crew}`,
+        );
         break;
       }
       case "stun":
-        if (ev.faction === side) this.say(`EMP: ${ev.ids.length} of ours stunned at ${at(ev.x, ev.y)} until ${clockOf(ev.until)}`);
+        if (ev.faction === side)
+          this.say(
+            `EMP: ${ev.ids.length} of ours stunned at ${at(ev.x, ev.y)} until ${clockOf(ev.until)}`,
+          );
         break;
       case "powerOnline":
         if (ev.faction === side) this.say(`${POWER_NAMES[ev.power]} is online`);
@@ -142,11 +177,19 @@ export class SideLog {
         break;
       }
       case "crateIncoming":
-        this.say(`Supply drop inbound: ${CRATE_NAMES[ev.reward]} crate #${ev.id} at ${at(ev.x, ev.y)}, lands ${clockOf(ev.landTick)}`);
+        this.say(
+          `Supply drop inbound: ${CRATE_NAMES[ev.reward]} crate #${ev.id} at ${at(ev.x, ev.y)}, lands ${clockOf(ev.landTick)}`,
+        );
         break;
       case "crateClaimed":
-        if (ev.faction === side) this.say(`We claimed crate #${ev.id} (${CRATE_NAMES[ev.reward]})${ev.scrap ? `: +${Math.round(ev.scrap)} scrap` : ""}`);
-        else this.say(`The enemy claimed crate #${ev.id} at ${at(ev.x, ev.y)} (${CRATE_NAMES[ev.reward]})`);
+        if (ev.faction === side)
+          this.say(
+            `We claimed crate #${ev.id} (${CRATE_NAMES[ev.reward]})${ev.scrap ? `: +${Math.round(ev.scrap)} scrap` : ""}`,
+          );
+        else
+          this.say(
+            `The enemy claimed crate #${ev.id} at ${at(ev.x, ev.y)} (${CRATE_NAMES[ev.reward]})`,
+          );
         break;
       case "crateExpired":
         this.say(`Crate #${ev.id} at ${at(ev.x, ev.y)} burnt out unclaimed`);
@@ -155,10 +198,16 @@ export class SideLog {
         if (ev.faction === side) this.salvage += ev.value;
         break;
       case "lifeline":
-        if (ev.faction === side) this.say(`A free Condor #${ev.id} flew in at ${at(ev.x, ev.y)}${ev.squad ? " with a Trooper Squad aboard" : ""}`);
+        if (ev.faction === side)
+          this.say(
+            `A free Condor #${ev.id} flew in at ${at(ev.x, ev.y)}${ev.squad ? " with a Trooper Squad aboard" : ""}`,
+          );
         break;
       case "disembark":
-        if (ev.faction === side && ev.bailout) this.say(`Condor #${ev.carrierId} shot down: squads ${ev.unitIds.map((i) => "#" + i).join(" ")} bailed out at ${at(ev.x, ev.y)}`);
+        if (ev.faction === side && ev.bailout)
+          this.say(
+            `Condor #${ev.carrierId} shot down: squads ${ev.unitIds.map((i) => "#" + i).join(" ")} bailed out at ${at(ev.x, ev.y)}`,
+          );
         break;
     }
   }
@@ -172,25 +221,51 @@ export class SideLog {
   private income(w: World) {
     const f = w.factions[this.side];
     const o = w.objectives.stats[this.side];
-    return { harvested: f.stats.scrapHarvested, uplinks: o.uplinkScrap, crates: o.crateScrap };
+    return {
+      harvested: f.stats.scrapHarvested,
+      uplinks: o.uplinkScrap,
+      crates: o.crateScrap,
+    };
   }
 
   /** The digest since the last call, as lines, and start a new one. */
   take(w: World): string[] {
     const out: string[] = [];
     const fr = frameOf(w, this.side);
-    const fmt = (m: Map<string, number[]>) => [...m].map(([k, ids]) => `${ids.length} ${k} (${ids.map((i) => "#" + i).join(" ")})`).join(", ");
-    if (this.lost.size || this.lostAt.length) out.push(`LOST: ${[fmt(this.lost), ...this.lostAt].filter(Boolean).join(", ")}`);
-    if (this.killed.size) out.push(`KILLED: ${[...this.killed].map(([k, n]) => `${n} ${k}`).join(", ")}`);
-    if (this.built.size || this.finished.length) out.push(`BUILT: ${[fmt(this.built), ...this.finished].filter(Boolean).join(", ")}`);
+    const fmt = (m: Map<string, number[]>) =>
+      [...m]
+        .map(
+          ([k, ids]) =>
+            `${ids.length} ${k} (${ids.map((i) => "#" + i).join(" ")})`,
+        )
+        .join(", ");
+    if (this.lost.size || this.lostAt.length)
+      out.push(
+        `LOST: ${[fmt(this.lost), ...this.lostAt].filter(Boolean).join(", ")}`,
+      );
+    if (this.killed.size)
+      out.push(
+        `KILLED: ${[...this.killed].map(([k, n]) => `${n} ${k}`).join(", ")}`,
+      );
+    if (this.built.size || this.finished.length)
+      out.push(
+        `BUILT: ${[fmt(this.built), ...this.finished].filter(Boolean).join(", ")}`,
+      );
     for (const a of this.attacked.values())
-      out.push(`UNDER ATTACK: ${a.label} (${a.hits} hit${a.hits > 1 ? "s" : ""}${a.by.size ? ` by ${[...a.by].join(", ")}` : ", attacker unseen"})`);
+      out.push(
+        `UNDER ATTACK: ${a.label} (${a.hits} hit${a.hits > 1 ? "s" : ""}${a.by.size ? ` by ${[...a.by].join(", ")}` : ", attacker unseen"})`,
+      );
     const near = nearBase(w, this.side);
     if (near.length) {
       const kinds = new Map<UnitKind, number>();
       for (const u of near) kinds.set(u.kind, (kinds.get(u.kind) ?? 0) + 1);
-      const c = near.reduce((s, u) => ({ x: s.x + u.x / near.length, y: s.y + u.y / near.length }), { x: 0, y: 0 });
-      out.push(`ENEMIES NEAR YOUR BASE: ${[...kinds].map(([k, n]) => `${n} ${k}`).join(", ")} around ${fr.tile(c.x, c.y).join(",")}`);
+      const c = near.reduce(
+        (s, u) => ({ x: s.x + u.x / near.length, y: s.y + u.y / near.length }),
+        { x: 0, y: 0 },
+      );
+      out.push(
+        `ENEMIES NEAR YOUR BASE: ${[...kinds].map(([k, n]) => `${n} ${k}`).join(", ")} around ${fr.tile(c.x, c.y).join(",")}`,
+      );
     }
     out.push(...this.notes);
     if (this.start) {
@@ -199,8 +274,10 @@ export class SideLog {
         [now.harvested - this.start.harvested, "harvested"],
         [now.uplinks - this.start.uplinks, "from Uplinks"],
         [now.crates - this.start.crates, "from crates"],
-        [this.salvage, "salvaged"]
-      ].filter(([v]) => (v as number) >= 1).map(([v, what]) => `+${Math.round(v as number)} ${what}`);
+        [this.salvage, "salvaged"],
+      ]
+        .filter(([v]) => (v as number) >= 1)
+        .map(([v, what]) => `+${Math.round(v as number)} ${what}`);
       if (parts.length) out.push(`INCOME: ${parts.join(", ")}`);
     }
     this.lost.clear();
@@ -220,14 +297,18 @@ export class SideLog {
 /** Visible armed enemy units within NEAR_BASE tiles of `side`'s buildings, harvesters or Goliaths. */
 export function nearBase(w: World, side: Faction) {
   const guards: { x: number; y: number }[] = [];
-  for (const b of w.buildings.values()) if (b.faction === side) guards.push({ x: b.tx + 1, y: b.ty + 1 });
-  for (const u of w.units.values()) if (u.faction === side && (u.kind === "harvester" || u.goliath)) guards.push(u);
+  for (const b of w.buildings.values())
+    if (b.faction === side) guards.push({ x: b.tx + 1, y: b.ty + 1 });
+  for (const u of w.units.values())
+    if (u.faction === side && (u.kind === "harvester" || u.goliath))
+      guards.push(u);
   const out = [];
   for (const u of w.units.values()) {
     if (u.faction === side || u.faction !== enemyOf(side)) continue;
     const st = UNITS[u.kind];
     if ((st.targets === "none" || st.dps <= 0) && !st.capacity) continue;
-    if (!guards.some((g) => Math.hypot(g.x - u.x, g.y - u.y) <= NEAR_BASE)) continue;
+    if (!guards.some((g) => Math.hypot(g.x - u.x, g.y - u.y) <= NEAR_BASE))
+      continue;
     if (!unitSeenBy(w, side, u)) continue;
     out.push(u);
   }

@@ -3,7 +3,13 @@ import { canPlaceBuilding, inBaseRange } from "./economy";
 import { anchoredGoliaths } from "./goliath";
 import { hash32, saltOf } from "./rand";
 import { MUTATORS, applySpawnRank, bannedBy, rulesOf } from "./rules";
-import { Terrain, type BuildingKind, type Faction, type UnitKind, type World } from "./types";
+import {
+  Terrain,
+  type BuildingKind,
+  type Faction,
+  type UnitKind,
+  type World,
+} from "./types";
 import {
   buildingCenter,
   hqOf,
@@ -15,7 +21,7 @@ import {
   spawnBuilding,
   spawnUnit,
   terrainAt,
-  type SideFrame
+  type SideFrame,
 } from "./world";
 // type-only: the AI module imports the sim, never the other way round at runtime
 import type { StrategyName } from "./strategy-types";
@@ -57,7 +63,7 @@ export const OPENERS: Record<OpenerId, OpenerDef> = {
     units: ["stinger", "stinger", "stinger"],
     harvesters: 2,
     // an army at 0:00 is worth more than it costs: pay for it out of the bank
-    scrap: -100
+    scrap: -100,
   },
   industry: {
     id: "industry",
@@ -67,7 +73,7 @@ export const OPENERS: Record<OpenerId, OpenerDef> = {
     building: "fab-plant",
     units: [],
     harvesters: 3,
-    scrap: 200
+    scrap: 200,
   },
   airwing: {
     id: "airwing",
@@ -79,8 +85,8 @@ export const OPENERS: Record<OpenerId, OpenerDef> = {
     // tanks), so the wing carries a third Wasp
     units: ["wasp", "wasp", "wasp"],
     harvesters: 2,
-    scrap: 0
-  }
+    scrap: 0,
+  },
 };
 
 export const OPENER_IDS: OpenerId[] = ["blitz", "industry", "airwing"];
@@ -104,7 +110,11 @@ export function openerValue(id: OpenerId): number {
  * commanders take the Air Wing; Balanced picks any of the three and
  * Ironclad either ground opener, seeded so a match replays identically.
  */
-export function pickAiOpener(strategy: StrategyName, seed: number, faction: Faction): OpenerId {
+export function pickAiOpener(
+  strategy: StrategyName,
+  seed: number,
+  faction: Faction,
+): OpenerId {
   const roll = hash32(seed, saltOf("opener"), FACTIONS.indexOf(faction));
   switch (strategy) {
     case "rush":
@@ -122,7 +132,11 @@ export function pickAiOpener(strategy: StrategyName, seed: number, faction: Fact
 }
 
 /** Why this side can't take this opener under the match rules (a banned factory or crew), or null. */
-export function openerBlocked(w: World, faction: Faction, id: OpenerId): string | null {
+export function openerBlocked(
+  w: World,
+  faction: Faction,
+  id: OpenerId,
+): string | null {
   if (rulesOf(w).armada) return `Disabled: ${MUTATORS.armada.name}`; // (a side starts with its Goliaths and nothing else)
   const o = OPENERS[id];
   for (const kind of [o.building, ...o.units]) {
@@ -133,7 +147,11 @@ export function openerBlocked(w: World, faction: Faction, id: OpenerId): string 
 }
 
 /** `preferred` if the rules allow it, else the first opener they do (null if none). */
-export function allowedOpener(w: World, faction: Faction, preferred: OpenerId): OpenerId | null {
+export function allowedOpener(
+  w: World,
+  faction: Faction,
+  preferred: OpenerId,
+): OpenerId | null {
   if (!openerBlocked(w, faction, preferred)) return preferred;
   return OPENER_IDS.find((id) => !openerBlocked(w, faction, id)) ?? null;
 }
@@ -153,7 +171,11 @@ export interface AppliedOpener {
  * map rotated 180°, exactly how maps are mirrored), with the same scan
  * order and tie-breaks, so both sides get mirror-image setups.
  */
-export function applyOpener(w: World, faction: Faction, id: OpenerId): AppliedOpener {
+export function applyOpener(
+  w: World,
+  faction: Faction,
+  id: OpenerId,
+): AppliedOpener {
   const o = OPENERS[id];
   const out: AppliedOpener = { buildingId: null, unitIds: [] };
   const base = basePoint(w, faction);
@@ -183,11 +205,25 @@ export function applyOpener(w: World, faction: Faction, id: OpenerId): AppliedOp
   }
 
   // extra harvesters line up between the HQ and its field
-  const have = [...w.units.values()].filter((u) => u.faction === faction && u.kind === "harvester").length;
-  const harvestAt = field ? toward(hqC, { x: field.x + 0.5, y: field.y + 0.5 }, 2.6) : hqC;
+  const have = [...w.units.values()].filter(
+    (u) => u.faction === faction && u.kind === "harvester",
+  ).length;
+  const harvestAt = field
+    ? toward(hqC, { x: field.x + 0.5, y: field.y + 0.5 }, 2.6)
+    : hqC;
   for (let i = have; i < o.harvesters; i++) {
     const p = freeSpot(w, fr, "harvester", harvestAt, hqC);
-    if (p) out.unitIds.push(spawnFacing(w, faction, "harvester", fr, p, field ? { x: field.x + 0.5, y: field.y + 0.5 } : centre).id);
+    if (p)
+      out.unitIds.push(
+        spawnFacing(
+          w,
+          faction,
+          "harvester",
+          fr,
+          p,
+          field ? { x: field.x + 0.5, y: field.y + 0.5 } : centre,
+        ).id,
+      );
   }
 
   w.factions[faction].scrap += o.scrap;
@@ -196,7 +232,11 @@ export function applyOpener(w: World, faction: Faction, id: OpenerId): AppliedOp
   if (field) {
     const [wx, wy] = fr.tile(field.x, field.y, 1);
     for (const u of w.units.values())
-      if (u.faction === faction && u.kind === "harvester" && u.order.type === "idle")
+      if (
+        u.faction === faction &&
+        u.kind === "harvester" &&
+        u.order.type === "idle"
+      )
         u.order = { type: "harvest", fieldX: wx, fieldY: wy, phase: "toField" };
   }
   return out;
@@ -210,7 +250,12 @@ export function applyOpener(w: World, faction: Faction, id: OpenerId): AppliedOp
  * doesn't hide them. Searched in the side's own frame, where every HQ sits
  * bottom left, so both sides get mirror-image setups.
  */
-export function spawnStartUnits(w: World, faction: Faction, kinds: readonly UnitKind[], near: Pt): number[] {
+export function spawnStartUnits(
+  w: World,
+  faction: Faction,
+  kinds: readonly UnitKind[],
+  near: Pt,
+): number[] {
   const fr = frame(w, faction);
   const at = fr.toFrame(near);
   const centre = { x: w.width / 2, y: w.height / 2 };
@@ -224,12 +269,24 @@ export function spawnStartUnits(w: World, faction: Faction, kinds: readonly Unit
 }
 
 /** Where applyOpener would put a `kind` for this side right now (world tile), or null. */
-export function predictOpenerSite(w: World, faction: Faction, kind: BuildingKind): { tx: number; ty: number } | null {
+export function predictOpenerSite(
+  w: World,
+  faction: Faction,
+  kind: BuildingKind,
+): { tx: number; ty: number } | null {
   const base = basePoint(w, faction);
   if (!base) return null;
   const fr = frame(w, faction);
   const hqC = fr.toFrame(base);
-  const site = findSite(w, faction, fr, kind, hqC, nearestResourceInFrame(w, fr, hqC), { x: w.width / 2, y: w.height / 2 });
+  const site = findSite(
+    w,
+    faction,
+    fr,
+    kind,
+    hqC,
+    nearestResourceInFrame(w, fr, hqC),
+    { x: w.width / 2, y: w.height / 2 },
+  );
   if (!site) return null;
   const [tx, ty] = fr.tile(site.fx, site.fy, BUILDINGS[kind].size);
   return { tx, ty };
@@ -238,7 +295,10 @@ export function predictOpenerSite(w: World, faction: Faction, kind: BuildingKind
 // ------------------------------------------------------------ internals ---
 
 /** Where a side's base is (world coords): its HQ's centre, or under Nomads its anchored Goliath. */
-function basePoint(w: World, faction: Faction): { x: number; y: number } | null {
+function basePoint(
+  w: World,
+  faction: Faction,
+): { x: number; y: number } | null {
   const hq = hqOf(w, faction);
   if (hq) return buildingCenter(hq);
   const g = anchoredGoliaths(w, faction)[0];
@@ -281,7 +341,10 @@ function segDist(p: Pt, a: Pt, b: Pt): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const L = dx * dx + dy * dy;
-  const t = L > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)) : 0;
+  const t =
+    L > 0
+      ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L))
+      : 0;
   return hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
 }
 
@@ -297,7 +360,7 @@ function findSite(
   kind: BuildingKind,
   hqC: Pt,
   field: Pt | null,
-  centre: Pt
+  centre: Pt,
 ): { fx: number; fy: number } | null {
   const size = BUILDINGS[kind].size;
   const anchor = toward(hqC, centre, 4.5);
@@ -313,12 +376,16 @@ function findSite(
       const c = { x: fx + size / 2, y: fy + size / 2 };
       let score = dist(c, anchor);
       // leave a free ring round the HQ for docking harvesters
-      const gap = Math.max(Math.abs(c.x - hqC.x) - (1.5 + size / 2), Math.abs(c.y - hqC.y) - (1.5 + size / 2));
+      const gap = Math.max(
+        Math.abs(c.x - hqC.x) - (1.5 + size / 2),
+        Math.abs(c.y - hqC.y) - (1.5 + size / 2),
+      );
       if (gap < 1) score += 6;
       // and keep off the HQ→field haul route, and off the roads
       if (fieldC && segDist(c, hqC, fieldC) < size / 2 + 1) score += 4;
       for (let dy = 0; dy < size; dy++)
-        for (let dx = 0; dx < size; dx++) if (terrainAt(w, tx + dx, ty + dy) === Terrain.Road) score += 0.75;
+        for (let dx = 0; dx < size; dx++)
+          if (terrainAt(w, tx + dx, ty + dy) === Terrain.Road) score += 0.75;
       if (score < bestScore) {
         bestScore = score;
         best = { fx, fy };
@@ -336,7 +403,7 @@ function walledIn(w: World, tx: number, ty: number, size: number): boolean {
       [tx + i, ty - 1],
       [tx + i, ty + size],
       [tx - 1, ty + i],
-      [tx + size, ty + i]
+      [tx + size, ty + i],
     ] as [number, number][]) {
       if (!inBounds(w, x, y)) continue;
       total++;
@@ -349,7 +416,13 @@ function walledIn(w: World, tx: number, ty: number, size: number): boolean {
  * The open tile centre nearest `target` (frame coords) where a `kind` can
  * stand without overlapping anyone, searched in rings around `around`.
  */
-function freeSpot(w: World, fr: Frame, kind: UnitKind, target: Pt, around: Pt): Pt | null {
+function freeSpot(
+  w: World,
+  fr: Frame,
+  kind: UnitKind,
+  target: Pt,
+  around: Pt,
+): Pt | null {
   const mc = moveClassOf(kind);
   const cands: { p: Pt; d: number }[] = [];
   const cx = Math.floor(around.x);
@@ -360,7 +433,10 @@ function freeSpot(w: World, fr: Frame, kind: UnitKind, target: Pt, around: Pt): 
       // only harvesters belong on the scrap fields
       const [tx, ty] = fr.tile(Math.floor(p.x), Math.floor(p.y), 1);
       const onField = inBounds(w, tx, ty) && isResource(w, ty * w.width + tx);
-      cands.push({ p, d: dist(p, target) + (onField && kind !== "harvester" ? 3 : 0) });
+      cands.push({
+        p,
+        d: dist(p, target) + (onField && kind !== "harvester" ? 3 : 0),
+      });
     }
   // stable sort: ties keep frame scan order, so both sides choose alike
   cands.sort((a, b) => a.d - b.d);
@@ -368,11 +444,19 @@ function freeSpot(w: World, fr: Frame, kind: UnitKind, target: Pt, around: Pt): 
     const [tx, ty] = fr.tile(Math.floor(p.x), Math.floor(p.y), 1);
     if (!inBounds(w, tx, ty)) continue;
     // aircraft can hover anywhere but still don't park on rooftops
-    if (mc === "air" ? w.occupancy[ty * w.width + tx] !== 0 : !passable(w, tx, ty, mc)) continue;
+    if (
+      mc === "air"
+        ? w.occupancy[ty * w.width + tx] !== 0
+        : !passable(w, tx, ty, mc)
+    )
+      continue;
     const wp = fr.toWorld(p);
     let clear = true;
     for (const u of w.units.values())
-      if ((UNITS[u.kind].domain === "air") === (mc === "air") && hypot(u.x - wp.x, u.y - wp.y) < 0.9) {
+      if (
+        (UNITS[u.kind].domain === "air") === (mc === "air") &&
+        hypot(u.x - wp.x, u.y - wp.y) < 0.9
+      ) {
         clear = false;
         break;
       }
@@ -381,7 +465,14 @@ function freeSpot(w: World, fr: Frame, kind: UnitKind, target: Pt, around: Pt): 
   return null;
 }
 
-function spawnFacing(w: World, faction: Faction, kind: UnitKind, fr: Frame, p: Pt, look: Pt) {
+function spawnFacing(
+  w: World,
+  faction: Faction,
+  kind: UnitKind,
+  fr: Frame,
+  p: Pt,
+  look: Pt,
+) {
   const wp = fr.toWorld(p);
   const wl = fr.toWorld(look);
   const u = spawnUnit(w, kind, faction, wp.x, wp.y);

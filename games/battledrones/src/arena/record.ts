@@ -65,8 +65,17 @@ export interface BattleEnd {
  * Love). The sound duel's duelEnd (src/versus/records.ts, which may not
  * import this) says the same; tests/resign.test.ts holds them together.
  */
-export function endOf(tick: number, winner: Faction | "draw", resigned?: Faction | null): BattleEnd {
-  if (winner === "draw") return { tick, winner: null, reason: resigned === null ? "resign" : "love" };
+export function endOf(
+  tick: number,
+  winner: Faction | "draw",
+  resigned?: Faction | null,
+): BattleEnd {
+  if (winner === "draw")
+    return {
+      tick,
+      winner: null,
+      reason: resigned === null ? "resign" : "love",
+    };
   return { tick, winner, reason: resigned ? "resign" : "hq" };
 }
 
@@ -116,7 +125,6 @@ export interface Upgrade {
   at: string;
 }
 
-
 // ------------------------------------------------------------------- replay ---
 
 export interface ReplayResult {
@@ -130,13 +138,20 @@ export interface ReplayResult {
  * Re-run a record from its setup and commands, checking the hash trail.
  * `until` stops early (a tick); `onTick` sees the world after every step.
  */
-export function replay(r: BattleRecord, opts: { until?: number; onTick?: (w: World) => void } = {}): ReplayResult {
+export function replay(
+  r: BattleRecord,
+  opts: { until?: number; onTick?: (w: World) => void } = {},
+): ReplayResult {
   const w = setupWorld(r);
   const byTick = new Map<number, Command[]>();
-  for (const [tick, , cmds] of r.turns) byTick.set(tick, [...(byTick.get(tick) ?? []), ...cmds]);
+  for (const [tick, , cmds] of r.turns)
+    byTick.set(tick, [...(byTick.get(tick) ?? []), ...cmds]);
   const hashes = new Map(r.hashes);
   // (an unfinished record: as far as it was played; one from before `tick` was kept: its last checkpoint)
-  const end = Math.min(opts.until ?? Infinity, r.end?.tick ?? r.tick ?? Math.max(0, ...r.hashes.map((h) => h[0])));
+  const end = Math.min(
+    opts.until ?? Infinity,
+    r.end?.tick ?? r.tick ?? Math.max(0, ...r.hashes.map((h) => h[0])),
+  );
   let divergedAt: number | null = null;
   let checked = 0;
   while (w.tick < end && !w.winner) {
@@ -165,12 +180,17 @@ export function replay(r: BattleRecord, opts: { until?: number; onTick?: (w: Wor
  * models' notes, orders and radio lines stay as they were played; `upgraded`
  * keeps what the record said before, its ending included.
  */
-export function resimulate(r: BattleRecord, code: { commit: string | null; sim: string | null }): BattleRecord {
+export function resimulate(
+  r: BattleRecord,
+  code: { commit: string | null; sim: string | null },
+): BattleRecord {
   const w = setupWorld(r);
   const byTick = new Map<number, Command[]>();
-  for (const [tick, , cmds] of r.turns) byTick.set(tick, [...(byTick.get(tick) ?? []), ...cmds]);
+  for (const [tick, , cmds] of r.turns)
+    byTick.set(tick, [...(byTick.get(tick) ?? []), ...cmds]);
   // (a draw on time stays a draw on time; a finished battle plays on until an HQ falls; an unfinished one as far as it went)
-  const limit = r.end?.reason === "time" ? r.end.tick : r.end ? r.maxTicks : r.tick;
+  const limit =
+    r.end?.reason === "time" ? r.end.tick : r.end ? r.maxTicks : r.tick;
   const hashes: [number, string][] = [];
   while (w.tick < limit && !w.winner) {
     step(w, byTick.get(w.tick) ?? []);
@@ -179,7 +199,11 @@ export function resimulate(r: BattleRecord, code: { commit: string | null; sim: 
   const end: BattleEnd | null = w.winner
     ? endOf(w.tick, w.winner, w.resigned)
     : r.end
-      ? { tick: w.tick, winner: null, reason: r.end.reason === "aborted" ? "aborted" : "time" }
+      ? {
+          tick: w.tick,
+          winner: null,
+          reason: r.end.reason === "aborted" ? "aborted" : "time",
+        }
       : null;
   return {
     ...r,
@@ -190,6 +214,13 @@ export function resimulate(r: BattleRecord, code: { commit: string | null; sim: 
     hashes,
     tick: w.tick,
     end,
-    upgraded: [...(r.upgraded ?? []), { from: { commit: r.commit, sim: r.sim }, end: r.end, at: new Date().toISOString() }]
+    upgraded: [
+      ...(r.upgraded ?? []),
+      {
+        from: { commit: r.commit, sim: r.sim },
+        end: r.end,
+        at: new Date().toISOString(),
+      },
+    ],
   };
 }

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { HINTS, HintQueue } from "../src/core/hints";
 
 /** Run the queue for `secs` in 0.1 s steps, collecting what it shows. */
-function run(q: HintQueue, secs: number, quiet: (t: number) => boolean = () => false): { id: string; t: number }[] {
+function run(
+  q: HintQueue,
+  secs: number,
+  quiet: (t: number) => boolean = () => false,
+): { id: string; t: number }[] {
   const out: { id: string; t: number }[] = [];
   for (let i = 0; i < Math.round(secs * 10); i++) {
     const h = q.update(0.1, quiet(q.now));
@@ -19,13 +23,18 @@ describe("hint queue", () => {
     q.offer({ id: "calldowns", msg: "c", priority: HINTS.priority.calldowns });
     const shown = run(q, 40);
     expect(shown.map((s) => s.id)).toEqual(["tut-0", "calldowns", "salvage"]);
-    for (let i = 1; i < shown.length; i++) expect(shown[i]!.t - shown[i - 1]!.t).toBeGreaterThanOrEqual(HINTS.gapS - 1e-6);
+    for (let i = 1; i < shown.length; i++)
+      expect(shown[i]!.t - shown[i - 1]!.t).toBeGreaterThanOrEqual(
+        HINTS.gapS - 1e-6,
+      );
   });
 
   it("ignores a duplicate offer while one is waiting, and calls onShow once when shown", () => {
     const q = new HintQueue();
     let shown = 0;
-    expect(q.offer({ id: "a", msg: "1", priority: 1, onShow: () => shown++ })).toBe(true);
+    expect(
+      q.offer({ id: "a", msg: "1", priority: 1, onShow: () => shown++ }),
+    ).toBe(true);
     expect(q.offer({ id: "a", msg: "2", priority: 1 })).toBe(false);
     expect(q.update(0.1, false)?.msg).toBe("1");
     expect(shown).toBe(1);
@@ -65,7 +74,9 @@ describe("hint queue", () => {
     q.offer({ id: "first", msg: "x", priority: 2 });
     q.update(0.1, false);
     let ready = false;
-    const offer = () => ready && q.offer({ id: "calldowns", msg: "c", priority: 3, valid: () => ready });
+    const offer = () =>
+      ready &&
+      q.offer({ id: "calldowns", msg: "c", priority: 3, valid: () => ready });
     ready = true;
     offer();
     ready = false;

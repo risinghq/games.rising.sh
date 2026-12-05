@@ -1,57 +1,71 @@
-import { IS_TOUCH } from '../core/shared.js';
-import { worldMat } from '../core/materials/world_material.js';
-import { B } from '../core/geometry/builder.js';
-import { bakeTerrain } from '../core/terrain/height_cache.js';
-import { fadeGroups } from '../core/fade_groups.js';
-import { addEmitter } from '../core/emitters.js';
-import { OUT, VEG, camera, renderer, scene } from '../world/scene.js';
-import { buildTerrain } from '../world/terrain.js';
-import { buildWater } from '../world/water.js';
-import { buildGrass } from '../world/grass_lifecycle.js';
-import { buildMountain } from '../world/mountain.js';
-import { buildIVeg } from '../reg_a/instancing.js';
-import { defineVegKinds } from '../reg_a/ground-cover-kinds.js';
-import { buildRegionStructures } from '../reg_b/region-structures.js';
-import { buildSouthfields } from '../reg_b/southfields/build.js';
-import { buildNorthWatch } from '../reg_b/north-watch.js';
-import { buildBeacons } from '../reg_b/beacons.js';
-import { buildFen } from '../reg_c/wisp-fen.js';
-import { buildDowns } from '../reg_c/barrow-downs/downs.js';
-import { buildGloamwood } from '../reg_c/gloamwood.js';
-import { buildUnderground } from '../under/layout/build.js';
-import { buildCaveMouth } from '../under/cave_mouth.js';
-import { buildVillage } from '../village/assembly.js';
-import { buildOutdoors } from '../village/outdoors/build.js';
-import { scatterVegetation } from '../village/vegetation_scatter.js';
-import { spawnPeople } from '../chars/population/outdoor_folk.js';
-import { spawnAnimals } from '../chars/population/animals.js';
-import { spawnUgAnimals, spawnUnderground } from '../chars/underground.js';
-import { initParticles } from '../systems/particles.js';
-import { initGlows } from '../systems/lighting/glows.js';
-import { ORB } from '../systems/lighting/light_pool.js';
-import { applyTime } from '../systems/lighting/day_night.js';
-import { collectSurface } from '../systems/underground.js';
-import { bindInput } from '../systems/input/bind.js';
-import { teleportParty } from '../systems/companions.js';
-import { $ } from '../ui/shared.js';
-import { UI } from '../ui/compose.js';
-import { assembleUI } from '../ui/assemble.js';
-import { assembleEditor } from '../editor/assemble.js';
-import { initFires } from '../magic/fires.js';
-import { initMagic } from '../magic/lantern.js';
-import { initMagicWorld } from '../magic/magic-world.js';
-import { setupStory } from '../world/setup/setup_story.js';
-import { AREAS } from '../areas/runtime/area-registry/registry.js';
-import { BOOT_PIXEL_RATIO_CAP, MAX_DPR, nextFrame, resize } from './renderer.js';
-import { markReady } from './ready.js';
+import { IS_TOUCH } from "../core/shared.js";
+import { worldMat } from "../core/materials/world_material.js";
+import { B } from "../core/geometry/builder.js";
+import { bakeTerrain } from "../core/terrain/height_cache.js";
+import { fadeGroups } from "../core/fade_groups.js";
+import { addEmitter } from "../core/emitters.js";
+import { OUT, VEG, camera, renderer, scene } from "../world/scene.js";
+import { buildTerrain } from "../world/terrain.js";
+import { buildWater } from "../world/water.js";
+import { buildGrass } from "../world/grass_lifecycle.js";
+import { buildMountain } from "../world/mountain.js";
+import { buildIVeg } from "../reg_a/instancing.js";
+import { defineVegKinds } from "../reg_a/ground-cover-kinds.js";
+import { buildRegionStructures } from "../reg_b/region-structures.js";
+import { buildSouthfields } from "../reg_b/southfields/build.js";
+import { buildNorthWatch } from "../reg_b/north-watch.js";
+import { buildBeacons } from "../reg_b/beacons.js";
+import { buildFen } from "../reg_c/wisp-fen.js";
+import { buildDowns } from "../reg_c/barrow-downs/downs.js";
+import { buildGloamwood } from "../reg_c/gloamwood.js";
+import { buildUnderground } from "../under/layout/build.js";
+import { buildCaveMouth } from "../under/cave_mouth.js";
+import { buildVillage } from "../village/assembly.js";
+import { buildOutdoors } from "../village/outdoors/build.js";
+import { scatterVegetation } from "../village/vegetation_scatter.js";
+import { spawnPeople } from "../chars/population/outdoor_folk.js";
+import { spawnAnimals } from "../chars/population/animals.js";
+import { spawnUgAnimals, spawnUnderground } from "../chars/underground.js";
+import { initParticles } from "../systems/particles.js";
+import { initGlows } from "../systems/lighting/glows.js";
+import { ORB } from "../systems/lighting/light_pool.js";
+import { applyTime } from "../systems/lighting/day_night.js";
+import { collectSurface } from "../systems/underground.js";
+import { bindInput } from "../systems/input/bind.js";
+import { teleportParty } from "../systems/companions.js";
+import { $ } from "../ui/shared.js";
+import { UI } from "../ui/compose.js";
+import { assembleUI } from "../ui/assemble.js";
+import { assembleEditor } from "../editor/assemble.js";
+import { initFires } from "../magic/fires.js";
+import { initMagic } from "../magic/lantern.js";
+import { initMagicWorld } from "../magic/magic-world.js";
+import { setupStory } from "../world/setup/setup_story.js";
+import { AREAS } from "../areas/runtime/area-registry/registry.js";
+import {
+  BOOT_PIXEL_RATIO_CAP,
+  MAX_DPR,
+  nextFrame,
+  resize,
+} from "./renderer.js";
+import { markReady } from "./ready.js";
 
 const BOOT_T0: number = performance.now();
 const btime = (label: string): void =>
-  console.debug(`[boot] ${label} ${((performance.now() - BOOT_T0) / 1000).toFixed(2)}s`);
+  console.debug(
+    `[boot] ${label} ${((performance.now() - BOOT_T0) / 1000).toFixed(2)}s`,
+  );
 
 const GRASS_DENSITY = IS_TOUCH ? 0.55 : 1;
 const VEG_ROUGHNESS = 0.92;
-const ORB_LIGHT = { color: 0xa8dcff, int: 1.5, range: 6, flick: 0.05, glow: 0.5, prio: 4 };
+const ORB_LIGHT = {
+  color: 0xa8dcff,
+  int: 1.5,
+  range: 6,
+  flick: 0.05,
+  glow: 0.5,
+  prio: 4,
+};
 const BOOT_PARTY_SPOT = { x: -3.6, z: -14.4, facing: 0 };
 
 // Shows a title on the loading screen and lets the browser paint it before the next heavy step.

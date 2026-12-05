@@ -1,4 +1,4 @@
-import { EmberwickUI } from './contract.js';
+import { EmberwickUI } from "./contract.js";
 
 // The UI object every module calls into. It starts empty so that no panel imports another
 // panel's module: assemble.ts fills it at boot.

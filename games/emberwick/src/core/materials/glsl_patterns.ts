@@ -1,5 +1,5 @@
 // GLSL for every surface pattern; pattern(k, ...) is selected by the per-vertex pattern id.
-export const GLSL_PATTERNS = /* glsl */`
+export const GLSL_PATTERNS = /* glsl */ `
 float patA = 1.0;
 float patR = 0.0;
 float gapm(float x, float w, float fw){ float d = 0.5 - abs(fract(x) - 0.5); float a = fw * 0.85 + 1e-4; return 1.0 - smoothstep(w - a, w + a, d); }
@@ -167,4 +167,3 @@ float pattern(int k, vec2 uv, vec3 wp, vec2 fw, inout vec3 c){
   return 0.0;
 }
 `;
-

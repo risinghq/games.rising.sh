@@ -14,14 +14,25 @@ import {
   type Goal,
   type GoalEval,
   type OpDef,
-  type OpStatus
+  type OpStatus,
 } from "../sim/ops";
 import { GROUND_COMBAT, MUTATORS } from "../sim/rules";
 import type { World } from "../sim/types";
 import { sfx } from "../core/audio";
 import { mapAssetBase } from "../game/assets";
-import { loadCareer, opUnlocked, opsCompleted, settlementOf, starCount, type CareerData } from "../core/career";
-import { addReportSection, type ReportContext, type ReportOpts } from "./report";
+import {
+  loadCareer,
+  opUnlocked,
+  opsCompleted,
+  settlementOf,
+  starCount,
+  type CareerData,
+} from "../core/career";
+import {
+  addReportSection,
+  type ReportContext,
+  type ReportOpts,
+} from "./report";
 
 /**
  * Ops UI: the menu's op cards and briefing sheet, the in-match goal pill
@@ -29,7 +40,11 @@ import { addReportSection, type ReportContext, type ReportOpts } from "./report"
  * end screen's star row. The sim owns the rules (src/sim/ops.ts).
  */
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"]/g,
+    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!,
+  );
 const mapName = (id: string) => MAPS.find((m) => m.id === id)?.name ?? id;
 const STAR_KEYS = ["★", "★★", "★★★"];
 
@@ -37,20 +52,39 @@ const STAR_KEYS = ["★", "★★", "★★★"];
 function enemyLine(op: OpDef): string {
   if (op.ai === "survival") return "Last Stand waves";
   if (!op.ai) return "a static garrison";
-  const name = { balanced: "Balanced", rush: "Rush", airswarm: "Air Swarm", boom: "Boom", skyforce: "Skyforce", ironclad: "Ironclad" }[op.ai.strategy];
+  const name = {
+    balanced: "Balanced",
+    rush: "Rush",
+    airswarm: "Air Swarm",
+    boom: "Boom",
+    skyforce: "Skyforce",
+    ironclad: "Ironclad",
+  }[op.ai.strategy];
   return `vs ${name} · ${DIFFICULTY[op.ai.difficulty].label}`;
 }
 
 /** "★★☆" for a star mask. */
-const starRow = (mask: number) => [1, 2, 4].map((b) => (mask & b ? "★" : "☆")).join("");
+const starRow = (mask: number) =>
+  [1, 2, 4].map((b) => (mask & b ? "★" : "☆")).join("");
 
 /** Star conditions as list items: what each star needs (and which you hold). */
 function starListHtml(op: OpDef, mask: number, live?: OpStatus): string {
-  const rows: { text: string; cls: string }[] = [{ text: "Complete the op", cls: mask & 1 ? "got" : "" }];
+  const rows: { text: string; cls: string }[] = [
+    { text: "Complete the op", cls: mask & 1 ? "got" : "" },
+  ];
   op.stars.forEach((g, i) => {
     const bit = 2 << i;
     const e = live?.stars[i]?.eval;
-    const cls = mask & bit ? "got" : e ? (e.state === "failed" ? "lost" : e.state === "done" || e.state === "ok" ? "ok" : "") : "";
+    const cls =
+      mask & bit
+        ? "got"
+        : e
+          ? e.state === "failed"
+            ? "lost"
+            : e.state === "done" || e.state === "ok"
+              ? "ok"
+              : ""
+          : "";
     rows.push({ text: goalText(g, true), cls });
   });
   return `<ul class="op-starlist">${rows.map((r, i) => `<li class="${r.cls}"><b>${STAR_KEYS[i]}</b><span>${esc(r.text)}</span></li>`).join("")}</ul>`;
@@ -96,7 +130,13 @@ function goalListHtml(op: OpDef, live?: OpStatus): string {
   return `<ul class="op-goals">${op.goals
     .map((g, i) => {
       const e = live?.goals[i]?.eval;
-      const cls = e ? (e.state === "failed" ? "lost" : e.state === "done" ? "got" : "") : "";
+      const cls = e
+        ? e.state === "failed"
+          ? "lost"
+          : e.state === "done"
+            ? "got"
+            : ""
+        : "";
       return `<li class="${cls}"><em>${goalIcon(g)}</em><span>${esc(goalText(g))}</span>${e ? `<b>${esc(e.value)}</b>` : ""}</li>`;
     })
     .join("")}</ul>`;
@@ -106,17 +146,31 @@ function goalListHtml(op: OpDef, live?: OpStatus): string {
 function rulesNote(op: OpDef): string {
   const bits: string[] = [];
   const bans = op.rules?.playerBans;
-  if (bans?.units?.length === Object.keys(UNITS).length && bans.buildings?.length) bits.push("⛔ No production");
+  if (
+    bans?.units?.length === Object.keys(UNITS).length &&
+    bans.buildings?.length
+  )
+    bits.push("⛔ No production");
   else {
-    if (bans?.buildings?.length) bits.push(`⛔ No ${bans.buildings.map((k) => `${BUILDINGS[k].name}s`).join(", ")}`);
+    if (bans?.buildings?.length)
+      bits.push(
+        `⛔ No ${bans.buildings.map((k) => `${BUILDINGS[k].name}s`).join(", ")}`,
+      );
     // every ground combat kind reads "ground units"; anything else banned (the Condor) is named
-    const ground = !!bans?.units && GROUND_COMBAT.every((k) => bans.units!.includes(k));
-    const named = (bans?.units ?? []).filter((k) => !ground || !GROUND_COMBAT.includes(k)).map((k) => `${UNITS[k].name}s`);
-    if (bans?.units?.length) bits.push(`⛔ No ${[...(ground ? ["ground units"] : []), ...named].join(", ")}`);
+    const ground =
+      !!bans?.units && GROUND_COMBAT.every((k) => bans.units!.includes(k));
+    const named = (bans?.units ?? [])
+      .filter((k) => !ground || !GROUND_COMBAT.includes(k))
+      .map((k) => `${UNITS[k].name}s`);
+    if (bans?.units?.length)
+      bits.push(
+        `⛔ No ${[...(ground ? ["ground units"] : []), ...named].join(", ")}`,
+      );
   }
   if (op.rules?.playerIncome === 0) bits.push("❄ No income");
   if (op.rules?.calldowns === false) bits.push("⚡ No calldowns");
-  for (const id of op.rules?.mutators ?? []) bits.push(`${MUTATORS[id].icon} ${MUTATORS[id].name}`);
+  for (const id of op.rules?.mutators ?? [])
+    bits.push(`${MUTATORS[id].icon} ${MUTATORS[id].name}`);
   return bits.join(" · ");
 }
 
@@ -135,7 +189,12 @@ export interface OpsHud {
  * the other conditions and three live stars below. Tapping it opens the
  * objectives card (all goals and star conditions, live).
  */
-export function createOpsHud(pill: HTMLElement, root: HTMLElement, w: World, opts: { rematch(token: string): void }): OpsHud {
+export function createOpsHud(
+  pill: HTMLElement,
+  root: HTMLElement,
+  w: World,
+  opts: { rematch(token: string): void },
+): OpsHud {
   const op = opById(w.ops!.id)!;
   pill.hidden = false;
   root.classList.add("has-ops");
@@ -155,7 +214,8 @@ export function createOpsHud(pill: HTMLElement, root: HTMLElement, w: World, opt
   const place = () => {
     const corner = landscape.matches;
     if (corner && pill.parentElement !== root) root.insertBefore(pill, card);
-    else if (!corner && topbar && pill.parentElement !== topbar) topbar.appendChild(pill);
+    else if (!corner && topbar && pill.parentElement !== topbar)
+      topbar.appendChild(pill);
     pill.classList.toggle("corner", corner);
     card.classList.toggle("corner", corner);
   };
@@ -199,22 +259,40 @@ export function createOpsHud(pill: HTMLElement, root: HTMLElement, w: World, opt
       label = "Destroy HQ";
       value = timer ? timer.eval.value : main.eval.value;
     }
-    const others = st.goals.filter((g) => g !== main && !(main.goal.type === "destroyHq" && g === timer)).map((g) => compact(g.goal, g.eval));
+    const others = st.goals
+      .filter(
+        (g) => g !== main && !(main.goal.type === "destroyHq" && g === timer),
+      )
+      .map((g) => compact(g.goal, g.eval));
     if (main.goal.type === "destroyHq") {
       // their HQ's health, once we have seen it
-      const known = [...w.fog[w.ops!.player].known.values()].some((b) => b.kind === "hq" && b.faction === w.ops!.enemy);
+      const known = [...w.fog[w.ops!.player].known.values()].some(
+        (b) => b.kind === "hq" && b.faction === w.ops!.enemy,
+      );
       others.unshift(known ? `HQ ${main.eval.value}` : "HQ unseen");
     }
     // nothing else to track: show the star conditions' progress instead
-    if (others.length === 0) for (const g of st.stars) if (g.eval.state !== "failed") others.push(compact(g.goal, g.eval));
+    if (others.length === 0)
+      for (const g of st.stars)
+        if (g.eval.state !== "failed") others.push(compact(g.goal, g.eval));
     const sub = others.join(" · ") || op.title;
     const live = (e: GoalEval | undefined, i: number) => {
       if (i === 0) return st.result?.won ? "on" : "";
       if (!e) return "";
-      return e.state === "failed" ? "lost" : e.state === "done" || e.state === "ok" ? "on" : "";
+      return e.state === "failed"
+        ? "lost"
+        : e.state === "done" || e.state === "ok"
+          ? "on"
+          : "";
     };
-    const cls = [live(undefined, 0), live(st.stars[0]?.eval, 1), live(st.stars[1]?.eval, 2)];
-    const urgent = (timer && timer.eval.progress < 0.17) || (main.goal.type === "survive" && main.eval.progress > 0.83);
+    const cls = [
+      live(undefined, 0),
+      live(st.stars[0]?.eval, 1),
+      live(st.stars[1]?.eval, 2),
+    ];
+    const urgent =
+      (timer && timer.eval.progress < 0.17) ||
+      (main.goal.type === "survive" && main.eval.progress > 0.83);
     const key = `${label}|${value}|${sub}|${cls.join(",")}|${urgent}`;
     if (key === lastKey) return;
     lastKey = key;
@@ -234,27 +312,34 @@ export function createOpsHud(pill: HTMLElement, root: HTMLElement, w: World, opt
     const career = loadCareer();
     const actions: ReportOpts["actions"] = [];
     if (won && nxt && opUnlocked(career, nxt.id))
-      actions.push({ id: "op-next", label: `▶ Next: ${nxt.title}`, on: () => opts.rematch(`op:${nxt.id}`) });
+      actions.push({
+        id: "op-next",
+        label: `▶ Next: ${nxt.title}`,
+        on: () => opts.rematch(`op:${nxt.id}`),
+      });
     return {
       head: {
         title: won ? "OP COMPLETE" : "OP FAILED",
         cls: won ? "win" : "lose",
-        sub: `Op ${opIndex(op.id) + 1} · ${op.title} · ${mapName(op.map)} · ${fmtClock(r?.secs ?? 0)}`
+        sub: `Op ${opIndex(op.id) + 1} · ${op.title} · ${mapName(op.map)} · ${fmtClock(r?.secs ?? 0)}`,
       },
       actions,
-      rematchLabel: won ? "↻ Replay" : "↻ Retry"
+      rematchLabel: won ? "↻ Replay" : "↻ Retry",
     };
   }
 
   update();
   return {
     update,
-    pauseLine: () => `Op ${opIndex(op.id) + 1} · ${op.title} · ${enemyLine(op)}`,
+    pauseLine: () =>
+      `Op ${opIndex(op.id) + 1} · ${op.title} · ${enemyLine(op)}`,
     pauseHtml: () => {
       const st = opStatus(w);
-      return st ? `<div class="op-pause">${goalListHtml(op, st)}${starListHtml(op, 0, st)}</div>` : "";
+      return st
+        ? `<div class="op-pause">${goalListHtml(op, st)}${starListHtml(op, 0, st)}</div>`
+        : "";
     },
-    reportOpts
+    reportOpts,
   };
 }
 
@@ -269,12 +354,15 @@ function opSectionHtml(ctx: ReportContext): string | null {
   const mask = r?.stars ?? 0;
   const before = s?.op?.starsBefore ?? 0;
   const stars = [1, 2, 4]
-    .map((b, i) => `<i class="${mask & b ? "on" : ""}${mask & b && !(before & b) ? " new" : ""}" style="--i:${i}">${mask & b ? "★" : "☆"}</i>`)
+    .map(
+      (b, i) =>
+        `<i class="${mask & b ? "on" : ""}${mask & b && !(before & b) ? " new" : ""}" style="--i:${i}">${mask & b ? "★" : "☆"}</i>`,
+    )
     .join("");
   const best = s?.op ? s.op.starsAfter : mask;
   const rec = loadCareer().ops[op.id];
   const bestLine =
-    rec && (rec.stars & 1)
+    rec && rec.stars & 1
       ? `<p class="op-best">Best ${starRow(best)}${rec.bestSecs !== null ? ` · ${fmtClock(rec.bestSecs)}` : ""} · ${rec.plays} attempt${rec.plays === 1 ? "" : "s"}</p>`
       : "";
   const unlocked = s?.op?.unlocked ? opById(s.op.unlocked) : null;
@@ -295,11 +383,16 @@ addReportSection({
   render: opSectionHtml,
   mount(el) {
     // new stars pop in after the headline
-    el.querySelectorAll<HTMLElement>(".op-bigstars i.new").forEach((star, i) => {
-      star.style.setProperty("--md", `${650 + i * 260}ms`);
-      window.setTimeout(() => el.isConnected && sfx.play(i === 0 ? "rank" : "click", 0.7), 650 + i * 260);
-    });
-  }
+    el.querySelectorAll<HTMLElement>(".op-bigstars i.new").forEach(
+      (star, i) => {
+        star.style.setProperty("--md", `${650 + i * 260}ms`);
+        window.setTimeout(
+          () => el.isConnected && sfx.play(i === 0 ? "rank" : "click", 0.7),
+          650 + i * 260,
+        );
+      },
+    );
+  },
 });
 
 // -------------------------------------------------------------------- menu ---
@@ -336,14 +429,23 @@ function cardHtml(op: OpDef, c: CareerData): string {
  * card per op, map-card style). Tapping a card selects it; tapping the
  * selected one (or Play) opens its briefing sheet.
  */
-export function mountMenuOps(menu: HTMLElement, hooks: { start(op: OpDef): void; selectedId(): string; select(id: string): void }): MenuOps {
+export function mountMenuOps(
+  menu: HTMLElement,
+  hooks: {
+    start(op: OpDef): void;
+    selectedId(): string;
+    select(id: string): void;
+  },
+): MenuOps {
   const sum = menu.querySelector<HTMLElement>("#opsum");
   const cards = menu.querySelector<HTMLElement>("#opcards");
   const blurb = menu.querySelector<HTMLElement>("#opblurb");
   let career = loadCareer();
   const locked = (op: OpDef) => !opUnlocked(career, op.id);
   /** Default pick: the first open op not yet completed. */
-  const fallback = () => OPS.find((o) => !locked(o) && !((career.ops[o.id]?.stars ?? 0) & 1)) ?? OPS[0]!;
+  const fallback = () =>
+    OPS.find((o) => !locked(o) && !((career.ops[o.id]?.stars ?? 0) & 1)) ??
+    OPS[0]!;
   const selected = () => opById(hooks.selectedId()) ?? fallback();
 
   const render = () => {
@@ -358,7 +460,7 @@ export function mountMenuOps(menu: HTMLElement, hooks: { start(op: OpDef): void;
           if (selected().id === op.id && !locked(op)) return openBrief(op);
           hooks.select(op.id);
           sync();
-        })
+        }),
       );
     }
   };
@@ -370,7 +472,12 @@ export function mountMenuOps(menu: HTMLElement, hooks: { start(op: OpDef): void;
       el.classList.toggle("on", on);
       // bring the picked card into view (the row scrolls sideways on phones)
       if (on && cards && !scrolled && cards.offsetParent) {
-        cards.scrollLeft = Math.max(0, el.offsetLeft - cards.offsetLeft - (cards.clientWidth - el.offsetWidth) / 2);
+        cards.scrollLeft = Math.max(
+          0,
+          el.offsetLeft -
+            cards.offsetLeft -
+            (cards.clientWidth - el.offsetWidth) / 2,
+        );
         scrolled = true;
       }
     });
@@ -417,7 +524,9 @@ export function mountMenuOps(menu: HTMLElement, hooks: { start(op: OpDef): void;
       if (e.target === wrap) close();
     });
     wrap.querySelector(".sheet-close")?.addEventListener("click", close);
-    wrap.querySelector("#ob-start")?.addEventListener("click", () => hooks.start(op));
+    wrap
+      .querySelector("#ob-start")
+      ?.addEventListener("click", () => hooks.start(op));
   }
 
   render();
@@ -427,6 +536,6 @@ export function mountMenuOps(menu: HTMLElement, hooks: { start(op: OpDef): void;
     sync,
     selected,
     locked,
-    openBrief
+    openBrief,
   };
 }

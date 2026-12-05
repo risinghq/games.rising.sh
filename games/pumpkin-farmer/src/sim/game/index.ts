@@ -11,15 +11,12 @@
 //   - only threats drop the speed (alert, T.clock.threats); Skip also stops on out-events that ask it to (stopsSkip)
 //   - a hands-on close-up holds the clock (s.clock.hands, hands/open | hands/close; transient: always saved as null)
 //   - clock/skip { to } skips at most to that day (the Next-stop chip's target)
-import './core.js';
-export { makeCtx } from './ctx.js';
-export { createGame } from './create.js';
-export type { NewGameOpts } from './create.js';
-export { speedRules } from './speed.js';
-export { isBlocked, isHeld, advanceDays, advanceTicks } from './clock.js';
-export { dispatch } from './actions.js';
-export type { DispatchResult } from './actions.js';
-export { Game } from './wrapper.js';
-
-
-
+import "./core.js";
+export { makeCtx } from "./ctx.js";
+export { createGame } from "./create.js";
+export type { NewGameOpts } from "./create.js";
+export { speedRules } from "./speed.js";
+export { isBlocked, isHeld, advanceDays, advanceTicks } from "./clock.js";
+export { dispatch } from "./actions.js";
+export type { DispatchResult } from "./actions.js";
+export { Game } from "./wrapper.js";

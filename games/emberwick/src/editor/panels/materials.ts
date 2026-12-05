@@ -1,8 +1,7 @@
 // ---- overlay materials and shared marker geometry ----------------------------------------------
-import { worldMat } from '../../core/materials/world_material.js';
-import { EditorMats } from '../types_state.js';
-import { edMat } from '../overlay/material.js';
-
+import { worldMat } from "../../core/materials/world_material.js";
+import { EditorMats } from "../types_state.js";
+import { edMat } from "../overlay/material.js";
 
 export const DOT_RADIUS = 0.28;
 export const DOT_WIDTH_SEGMENTS = 12;
@@ -34,6 +33,10 @@ export function edBuildMaterials(): EditorMats {
     gloam: edMat(GLOAM_PURPLE, 0.6),
     clear: edMat(PARCHMENT, 0.45),
     water: edMat(WATER_BLUE, 0.6),
-    ghost: worldMat({ transparent: true, opacity: GHOST_OPACITY, depthWrite: false }),
+    ghost: worldMat({
+      transparent: true,
+      opacity: GHOST_OPACITY,
+      depthWrite: false,
+    }),
   };
 }

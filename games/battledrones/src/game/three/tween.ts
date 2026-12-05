@@ -18,7 +18,7 @@ export const Ease = {
     const c1 = 1.70158;
     const c3 = c1 + 1;
     return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);
-  }
+  },
 } satisfies Record<string, Ease>;
 
 export interface TweenSpec {
@@ -81,5 +81,4 @@ export class Tweens {
     }
     this.list = live.concat(this.list);
   }
-
 }

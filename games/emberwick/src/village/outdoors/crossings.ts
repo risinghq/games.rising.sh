@@ -1,16 +1,16 @@
 // Stone bridge over the river on the east road. The deck climbs from each bank to a flat
 // span; the arch under the span is cut from the water level up to the deck.
-import { PI, lerp } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, quad } from '../../core/geometry/primitives.js';
-import { WATER_Y, addColW, walkRamp, walkRect } from '../../core/physics.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { WOOD } from '../../props/context.js';
-import { barrel, crate } from '../../props/interior_fixtures.js';
-import { lampPost } from '../../props/specialty_fixtures.js';
-import { OUT } from '../../world/scene.js';
-import { DOCK } from '../state.js';
+import { PI, lerp } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, quad } from "../../core/geometry/primitives.js";
+import { WATER_Y, addColW, walkRamp, walkRect } from "../../core/physics.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { WOOD } from "../../props/context.js";
+import { barrel, crate } from "../../props/interior_fixtures.js";
+import { lampPost } from "../../props/specialty_fixtures.js";
+import { OUT } from "../../world/scene.js";
+import { DOCK } from "../state.js";
 
 const STONE_BRIDGE = {
   z: 6.6,
@@ -44,7 +44,15 @@ interface BridgeProfile {
 }
 
 function bridgeProfile(): BridgeProfile {
-  const { z, westX, eastX, spanStartX, spanEndX, minSpanHeight, spanClearance } = STONE_BRIDGE;
+  const {
+    z,
+    westX,
+    eastX,
+    spanStartX,
+    spanEndX,
+    minSpanHeight,
+    spanClearance,
+  } = STONE_BRIDGE;
   const westY = Math.max(0, terrainH(westX, z)),
     eastY = Math.max(0, terrainH(eastX, z));
   const spanY = Math.max(minSpanHeight, Math.max(westY, eastY) + spanClearance);
@@ -83,9 +91,19 @@ function addBridgeSegment(i: number, profile: BridgeProfile) {
       ? WATER_Y + Math.sin(u * PI) * (profile.spanY - archClearance - WATER_Y)
       : deepestBottom;
   const bottom = Math.min(archBottom, top - 0.5);
-  box(xm, bottom, z, x1 - x0 + 0.02, top - 0.02 - bottom, width, BRIDGE_STONE_COLOR, PAT.STONE, {
-    uv: 0,
-  });
+  box(
+    xm,
+    bottom,
+    z,
+    x1 - x0 + 0.02,
+    top - 0.02 - bottom,
+    width,
+    BRIDGE_STONE_COLOR,
+    PAT.STONE,
+    {
+      uv: 0,
+    },
+  );
   quad(
     [x0, y0 + 0.01, z + roadHalf],
     [x1, y1 + 0.01, z + roadHalf],
@@ -128,7 +146,16 @@ function addBridgeEndPosts(profile: BridgeProfile) {
 }
 
 function addBridgeWalkways(profile: BridgeProfile) {
-  const { z, westX, eastX, spanStartX, spanEndX, width, walkInset, parapetInset } = STONE_BRIDGE;
+  const {
+    z,
+    westX,
+    eastX,
+    spanStartX,
+    spanEndX,
+    width,
+    walkInset,
+    parapetInset,
+  } = STONE_BRIDGE;
   const walkWidth = width - walkInset;
   walkRamp(
     (westX + spanStartX) / 2,
@@ -139,7 +166,13 @@ function addBridgeWalkways(profile: BridgeProfile) {
     profile.spanY,
     PI / 2,
   );
-  walkRect((spanStartX + spanEndX) / 2, z, spanEndX - spanStartX, walkWidth, profile.spanY);
+  walkRect(
+    (spanStartX + spanEndX) / 2,
+    z,
+    spanEndX - spanStartX,
+    walkWidth,
+    profile.spanY,
+  );
   walkRamp(
     (spanEndX + eastX) / 2,
     z,

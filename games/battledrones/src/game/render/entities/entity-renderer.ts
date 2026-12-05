@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { BUILDINGS } from "../../../sim/balance";
-import type { Building, FxEvent, Unit, WeaponFx, World } from "../../../sim/types";
+import type {
+  Building,
+  FxEvent,
+  Unit,
+  WeaponFx,
+  World,
+} from "../../../sim/types";
 import { eliteUniform } from "../../three/materials";
 import { type P3, type View } from "../../three/view";
 import { Ease } from "../../three/tween";
@@ -79,42 +85,61 @@ export class EntityRenderer {
      * Should this enemy unit be drawn? Default: its tile is visible. (A Sniper
      * Team hidden in woods isn't, though its tile is: wire the sim's unitSeenBy.)
      */
-    private unitShown: ((u: Unit) => boolean) | null = null
+    private unitShown: ((u: Unit) => boolean) | null = null,
   ) {
     v.scene.add(this.group);
     fx.squads = {
       shooters: (id, wfx) => this.shooters(id, wfx),
       fire: (id, i) => this.squadFire(id, i),
-      diedAt: (x, y) => this.squadDiedAt(x, y)
+      diedAt: (x, y) => this.squadDiedAt(x, y),
     };
     const stage: Stage = { v, world, fx, group: this.group, views: this.views };
     this.host = {
-      v, world, fx, group: this.group,
+      v,
+      world,
+      fx,
+      group: this.group,
       unitPose: (id) => {
         const o = this.views.get(id);
         return o?.kind === "unit" ? o : null;
-      }
+      },
     };
     const condors: CondorHost = {
-      v, fx, isFriendly,
-      traffic: { boarders: this.boarders, dropped: this.dropped, boarded: this.boarded }
+      v,
+      fx,
+      isFriendly,
+      traffic: {
+        boarders: this.boarders,
+        dropped: this.dropped,
+        boarded: this.boarded,
+      },
     };
     this.buildings = new BuildingViews(v, world, fx, this.group, this.host, {
       visibleAt,
       shown: buildingShown,
-      isFriendly
+      isFriendly,
     });
-    this.factory = new UnitFactory(stage, this.host, { dropped: this.dropped, rolledOut: this.rolledOut }, visibleAt);
+    this.factory = new UnitFactory(
+      stage,
+      this.host,
+      { dropped: this.dropped, rolledOut: this.rolledOut },
+      visibleAt,
+    );
     this.motion = new UnitMotion(stage, {
-      isFriendly, visibleAt, condors, flashes: this.flashes,
+      isFriendly,
+      visibleAt,
+      condors,
+      flashes: this.flashes,
       unitShown: () => this.unitShown,
-      lovers: () => this.lovers
+      lovers: () => this.lovers,
     });
     this.departures = new Departures(stage, this.boarded);
     // (a Goliath's mortar shells leave its shoulder pods)
     fx.shellFrom = (id) => {
       const o = this.views.get(id);
-      return o?.kind === "unit" && o.goliath && o.visible ? o.goliath.shellFrom() : null;
+      return o?.kind === "unit" && o.goliath && o.visible
+        ? o.goliath.shellFrom()
+        : null;
     };
   }
 
@@ -125,18 +150,54 @@ export class EntityRenderer {
   // ------------------------------------------------------------- queries ---
 
   /** Rendered position of an entity: body (x, y, h) and ground (gx, gy). */
-  pos(id: number): { x: number; y: number; h: number; gx: number; gy: number; top: number } | null {
+  pos(id: number): {
+    x: number;
+    y: number;
+    h: number;
+    gx: number;
+    gy: number;
+    top: number;
+  } | null {
     const v = this.views.get(id);
     if (!v) return null;
-    if (v.kind === "unit") return { x: v.gx, y: v.gy, h: v.bh, gx: v.gx, gy: v.gy, top: v.bh + v.top };
-    return { x: v.cx, y: v.cy, h: v.base + 0.4, gx: v.cx, gy: v.cy, top: v.base + v.top };
+    if (v.kind === "unit")
+      return {
+        x: v.gx,
+        y: v.gy,
+        h: v.bh,
+        gx: v.gx,
+        gy: v.gy,
+        top: v.bh + v.top,
+      };
+    return {
+      x: v.cx,
+      y: v.cy,
+      h: v.base + 0.4,
+      gx: v.cx,
+      gy: v.cy,
+      top: v.base + v.top,
+    };
   }
 
   /** Last rendered pose of a unit (wrecks start from it). */
-  pose(id: number): { gx: number; gy: number; bh: number; face: number; aim: number; visible: boolean } | null {
+  pose(id: number): {
+    gx: number;
+    gy: number;
+    bh: number;
+    face: number;
+    aim: number;
+    visible: boolean;
+  } | null {
     const v = this.views.get(id);
     if (!v || v.kind !== "unit") return null;
-    return { gx: v.gx, gy: v.gy, bh: v.bh, face: v.face, aim: v.aim, visible: v.visible };
+    return {
+      gx: v.gx,
+      gy: v.gy,
+      bh: v.bh,
+      face: v.face,
+      aim: v.aim,
+      visible: v.visible,
+    };
   }
 
   isShown(id: number): boolean {
@@ -207,7 +268,16 @@ export class EntityRenderer {
       return;
     }
     // (a remembered building out of sight keeps its last-seen look)
-    if (!v.seen || !this.flashes.hit(id, now, JUICE.buildingFlashMs, JUICE.buildingFlashGapMs)) return;
+    if (
+      !v.seen ||
+      !this.flashes.hit(
+        id,
+        now,
+        JUICE.buildingFlashMs,
+        JUICE.buildingFlashGapMs,
+      )
+    )
+      return;
     v.warmUntil = now + JUICE.buildingFlashMs;
   }
 
@@ -222,8 +292,15 @@ export class EntityRenderer {
         if (this.visibleAt(ev.x, ev.y)) this.fx.wash(ev.x, ev.y, 2);
         break;
       case "disembark":
-        for (const id of ev.unitIds) this.dropped.set(id, { carrierId: ev.carrierId, x: ev.x, y: ev.y, bailout: ev.bailout });
-        if (this.visibleAt(ev.x, ev.y)) this.fx.wash(ev.x, ev.y, ev.bailout ? 2 : 5);
+        for (const id of ev.unitIds)
+          this.dropped.set(id, {
+            carrierId: ev.carrierId,
+            x: ev.x,
+            y: ev.y,
+            bailout: ev.bailout,
+          });
+        if (this.visibleAt(ev.x, ev.y))
+          this.fx.wash(ev.x, ev.y, ev.bailout ? 2 : 5);
         break;
       case "crush":
         if (this.visibleAt(ev.x, ev.y)) this.fx.crush(ev.x, ev.y);
@@ -261,7 +338,8 @@ export class EntityRenderer {
     for (const u of this.world.units.values()) {
       if (!u.goliath) continue;
       const v = this.views.get(u.id);
-      if (v?.kind === "unit" && v.goliath && v.visible) v.goliath.marks(g, u, selected.has(u.id), this.isFriendly(u.faction));
+      if (v?.kind === "unit" && v.goliath && v.visible)
+        v.goliath.marks(g, u, selected.has(u.id), this.isFriendly(u.faction));
     }
   }
 
@@ -284,13 +362,26 @@ export class EntityRenderer {
   /** A squad on show just left the field near (x, y) without boarding anything: it died there. */
   private squadDiedAt(x: number, y: number): boolean {
     for (const [id, v] of this.views)
-      if (v.kind === "unit" && v.squad && v.visible && !this.world.units.has(id) && !this.boarded.has(id) && Math.hypot(v.sx - x, v.sy - y) < 0.6)
+      if (
+        v.kind === "unit" &&
+        v.squad &&
+        v.visible &&
+        !this.world.units.has(id) &&
+        !this.boarded.has(id) &&
+        Math.hypot(v.sx - x, v.sy - y) < 0.6
+      )
         return true;
     return false;
   }
 
   /** Units with ranks, for the chevrons the overlay draws (one record, refilled per unit: read it before the next). */
-  *ranked(): Generator<{ x: number; y: number; h: number; rank: number; pop: number }> {
+  *ranked(): Generator<{
+    x: number;
+    y: number;
+    h: number;
+    rank: number;
+    pop: number;
+  }> {
     const r = this.rankRec;
     for (const v of this.views.values())
       if (v.kind === "unit" && v.visible && v.rank > 0) {
@@ -305,7 +396,11 @@ export class EntityRenderer {
 
   // ------------------------------------------------------------- sync ---
 
-  sync(alpha: number, prev: Map<number, { x: number; y: number }>, dtMs: number): void {
+  sync(
+    alpha: number,
+    prev: Map<number, { x: number; y: number }>,
+    dtMs: number,
+  ): void {
     const w = this.world;
     // (a replay seek back: what's gone just isn't there yet, and a love scene that hasn't happened is off)
     const rewound = w.tick < this.lastTick;
@@ -333,16 +428,31 @@ export class EntityRenderer {
     for (const u of this.world.units.values())
       if (u.order.type === "board") {
         const c = this.world.units.get(u.order.carrierId);
-        if (c && Math.hypot(c.x - u.x, c.y - u.y) < 2.5) this.boarders.add(c.id);
+        if (c && Math.hypot(c.x - u.x, c.y - u.y) < 2.5)
+          this.boarders.add(c.id);
       }
   }
 
-  private syncUnits(prev: Map<number, { x: number; y: number }>, alpha: number, dtMs: number, turnK: number): void {
+  private syncUnits(
+    prev: Map<number, { x: number; y: number }>,
+    alpha: number,
+    dtMs: number,
+    turnK: number,
+  ): void {
     for (const u of this.world.units.values()) {
       this.seen.add(u.id);
-      const v = (this.views.get(u.id) as UnitView | undefined) ?? this.factory.create(u);
+      const v =
+        (this.views.get(u.id) as UnitView | undefined) ??
+        this.factory.create(u);
       const p = prev.get(u.id) ?? u;
-      this.motion.update(u, v, p.x + (u.x - p.x) * alpha, p.y + (u.y - p.y) * alpha, dtMs, turnK);
+      this.motion.update(
+        u,
+        v,
+        p.x + (u.x - p.x) * alpha,
+        p.y + (u.y - p.y) * alpha,
+        dtMs,
+        turnK,
+      );
     }
   }
 
@@ -378,8 +488,12 @@ export class EntityRenderer {
    */
   private remembered(id: number, v: BuildingView): boolean {
     return (
-      v.visible && !this.sold.has(id) && !this.isFriendly(v.faction) && !this.world.winner &&
-      !BUILDINGS[v.bkind].alwaysVisible && !this.buildings.footprintSeen(v)
+      v.visible &&
+      !this.sold.has(id) &&
+      !this.isFriendly(v.faction) &&
+      !this.world.winner &&
+      !BUILDINGS[v.bkind].alwaysVisible &&
+      !this.buildings.footprintSeen(v)
     );
   }
 
@@ -393,14 +507,19 @@ export class EntityRenderer {
     // packed up: it sinks back into the ground
     const y0 = root.position.y;
     this.v.tweens.add({
-      dur: 380, ease: Ease.quadIn,
+      dur: 380,
+      ease: Ease.quadIn,
       update: (k) => {
         root.position.y = y0 - k * v.top * 0.9;
         root.scale.setScalar(1 - k * 0.15);
       },
-      done: () => this.group.remove(root)
+      done: () => this.group.remove(root),
     });
-    for (let i = 0; i < 5; i++) this.fx.dust(v.cx + (Math.random() - 0.5) * v.size, v.cy + (Math.random() - 0.5) * v.size);
+    for (let i = 0; i < 5; i++)
+      this.fx.dust(
+        v.cx + (Math.random() - 0.5) * v.size,
+        v.cy + (Math.random() - 0.5) * v.size,
+      );
   }
 
   /** The woods thin over squads on show (ours, and enemies we can see), so they aren't lost under the trees. */
@@ -414,7 +533,11 @@ export class EntityRenderer {
         n++;
       }
     const rig = this.v.rig;
-    this.v.terrain.thinCanopy(pts, n, 1 / Math.tan(rig.pitchFor(rig.zoom)), dtMs);
+    this.v.terrain.thinCanopy(
+      pts,
+      n,
+      1 / Math.tan(rig.pitchFor(rig.zoom)),
+      dtMs,
+    );
   }
-
 }

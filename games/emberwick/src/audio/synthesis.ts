@@ -1,4 +1,4 @@
-import { RulesAudio, RulesNoiseOptions, RulesToneOptions } from './/index.js';
+import { RulesAudio, RulesNoiseOptions, RulesToneOptions } from ".//index.js";
 
 export const AUDIO_SYNTHESIS = {
   tone(
@@ -10,7 +10,8 @@ export const AUDIO_SYNTHESIS = {
     if (!this.enabled || !this.context || !this.effectsGain) return;
 
     const context = this.context;
-    const startAt = (options.startAt ?? context.currentTime) + (options.delaySeconds || 0);
+    const startAt =
+      (options.startAt ?? context.currentTime) + (options.delaySeconds || 0);
     if (
       !Number.isFinite(frequencyHz) ||
       !Number.isFinite(startAt) ||
@@ -23,16 +24,28 @@ export const AUDIO_SYNTHESIS = {
     oscillator.type = options.type || "sine";
     oscillator.frequency.setValueAtTime(frequencyHz, startAt);
     if (options.endFrequencyMultiplier) {
-      const endFrequencyHz = Math.max(20, frequencyHz * options.endFrequencyMultiplier);
-      oscillator.frequency.exponentialRampToValueAtTime(endFrequencyHz, startAt + durationSeconds);
+      const endFrequencyHz = Math.max(
+        20,
+        frequencyHz * options.endFrequencyMultiplier,
+      );
+      oscillator.frequency.exponentialRampToValueAtTime(
+        endFrequencyHz,
+        startAt + durationSeconds,
+      );
     }
 
     const envelope = context.createGain();
     const attackSeconds = options.attackSeconds ?? 0.005;
     const peakVolume = options.volume ?? 0.2;
     envelope.gain.setValueAtTime(0.0001, startAt);
-    envelope.gain.exponentialRampToValueAtTime(peakVolume, startAt + attackSeconds);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSeconds);
+    envelope.gain.exponentialRampToValueAtTime(
+      peakVolume,
+      startAt + attackSeconds,
+    );
+    envelope.gain.exponentialRampToValueAtTime(
+      0.0001,
+      startAt + durationSeconds,
+    );
 
     let output: AudioNode = oscillator;
     if (options.lowPassFrequencyHz) {
@@ -51,11 +64,22 @@ export const AUDIO_SYNTHESIS = {
     oscillator.stop(startAt + durationSeconds + 0.05);
   },
 
-  noise(this: RulesAudio, durationSeconds: number, options: RulesNoiseOptions = {}): void {
-    if (!this.enabled || !this.context || !this.noiseBuffer || !this.effectsGain) return;
+  noise(
+    this: RulesAudio,
+    durationSeconds: number,
+    options: RulesNoiseOptions = {},
+  ): void {
+    if (
+      !this.enabled ||
+      !this.context ||
+      !this.noiseBuffer ||
+      !this.effectsGain
+    )
+      return;
 
     const context = this.context;
-    const startAt = (options.startAt ?? context.currentTime) + (options.delaySeconds || 0);
+    const startAt =
+      (options.startAt ?? context.currentTime) + (options.delaySeconds || 0);
     const source = context.createBufferSource();
     source.buffer = this.noiseBuffer;
     source.playbackRate.value = options.playbackRate || 1;
@@ -78,7 +102,10 @@ export const AUDIO_SYNTHESIS = {
       peakVolume,
       startAt + (options.attackSeconds ?? 0.01),
     );
-    envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSeconds);
+    envelope.gain.exponentialRampToValueAtTime(
+      0.0001,
+      startAt + durationSeconds,
+    );
 
     source.connect(filter);
     filter.connect(envelope);

@@ -18,10 +18,18 @@ export interface DropPlan {
 }
 
 /** Is a drop point held by more armed ground enemies than squads worth `value` could take on? */
-export function guarded(enemies: readonly Sighting[], value: number, p: { x: number; y: number }): boolean {
+export function guarded(
+  enemies: readonly Sighting[],
+  value: number,
+  p: { x: number; y: number },
+): boolean {
   let v = 0;
   for (const e of enemies)
-    if (UNITS[e.kind].dps > 0 && UNITS[e.kind].domain === "ground" && dist(e.x, e.y, p.x, p.y) <= CONDOR_AI.guardRadius)
+    if (
+      UNITS[e.kind].dps > 0 &&
+      UNITS[e.kind].domain === "ground" &&
+      dist(e.x, e.y, p.x, p.y) <= CONDOR_AI.guardRadius
+    )
       v += UNITS[e.kind].cost;
   return v > value * CONDOR_AI.guardShare;
 }
@@ -42,19 +50,27 @@ export function planDrop(
   c: Unit,
   hqC: { x: number; y: number },
   enemies: readonly Sighting[],
-  value: number
+  value: number,
 ): DropPlan | null {
   const { covered, clear } = airspace(w, faction, enemies);
   // harvester lines, nearest to us first
   const lines: { x: number; y: number }[] = [];
-  for (const e of enemies) if (e.kind === "harvester") lines.push({ x: e.x, y: e.y }); // (in sight: none is remembered)
-  for (const kb of knownBuildings(w, faction)) if (kb.kind === "depot") lines.push({ x: kb.tx + 1, y: kb.ty + 1 });
+  for (const e of enemies)
+    if (e.kind === "harvester") lines.push({ x: e.x, y: e.y }); // (in sight: none is remembered)
+  for (const kb of knownBuildings(w, faction))
+    if (kb.kind === "depot") lines.push({ x: kb.tx + 1, y: kb.ty + 1 });
   if (lines.length === 0) {
     // their home field: the mirror image of ours
     const own = nearestScrapTile(w, hqC.x, hqC.y, faction);
-    lines.push(own ? { x: w.width - own.x - 0.5, y: w.height - own.y - 0.5 } : { x: w.width - hqC.x, y: w.height - hqC.y });
+    lines.push(
+      own
+        ? { x: w.width - own.x - 0.5, y: w.height - own.y - 0.5 }
+        : { x: w.width - hqC.x, y: w.height - hqC.y },
+    );
   }
-  lines.sort((a, b) => dist(a.x, a.y, hqC.x, hqC.y) - dist(b.x, b.y, hqC.x, hqC.y));
+  lines.sort(
+    (a, b) => dist(a.x, a.y, hqC.x, hqC.y) - dist(b.x, b.y, hqC.x, hqC.y),
+  );
   const ANGLES = [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1];
   for (const t of lines.slice(0, 4)) {
     // approach from our side of it
@@ -64,10 +80,14 @@ export function planDrop(
     for (const a of ANGLES) {
       const dx = ux * cos(a) - uy * sin(a);
       const dy = ux * sin(a) + uy * cos(a);
-      const drop = inMap(w, { x: t.x + dx * CONDOR_AI.standoff, y: t.y + dy * CONDOR_AI.standoff });
+      const drop = inMap(w, {
+        x: t.x + dx * CONDOR_AI.standoff,
+        y: t.y + dy * CONDOR_AI.standoff,
+      });
       if (covered(drop.x, drop.y) || guarded(enemies, value, drop)) continue;
       const waypoint = route(w, c, drop, clear);
-      if (waypoint !== undefined) return { drop, waypoint, line: t, goal: null };
+      if (waypoint !== undefined)
+        return { drop, waypoint, line: t, goal: null };
     }
   }
   return null;
@@ -81,18 +101,26 @@ export function planDrop(
  * there are clear of anti-air; they then follow it to where it's headed.
  * Squads walk at half a tank's speed: this is how they keep up with a wave.
  */
-export function frontDrop(w: World, faction: Faction, c: Unit, ctx: CondorContext, enemies: readonly Sighting[]): DropPlan | null {
+export function frontDrop(
+  w: World,
+  faction: Faction,
+  c: Unit,
+  ctx: CondorContext,
+  enemies: readonly Sighting[],
+): DropPlan | null {
   const { hqC } = ctx;
   const pushing = ctx.army.filter(
     (u) =>
-      u.kind !== "mender" && (u.order.type === "attack" || u.order.type === "attackMove") &&
-      dist(u.x, u.y, hqC.x, hqC.y) > CONDOR_AI.frontFrom
+      u.kind !== "mender" &&
+      (u.order.type === "attack" || u.order.type === "attackMove") &&
+      dist(u.x, u.y, hqC.x, hqC.y) > CONDOR_AI.frontFrom,
   );
   let lead: Unit | null = null;
   let leadValue = 0;
   for (const u of pushing) {
     let v = 0;
-    for (const o of pushing) if (dist(o.x, o.y, u.x, u.y) <= 5) v += UNITS[o.kind].cost;
+    for (const o of pushing)
+      if (dist(o.x, o.y, u.x, u.y) <= 5) v += UNITS[o.kind].cost;
     if (v > leadValue) {
       leadValue = v;
       lead = u;
@@ -111,7 +139,7 @@ export function frontDrop(w: World, faction: Faction, c: Unit, ctx: CondorContex
   const back = Math.max(0.01, dist(lead.x, lead.y, hqC.x, hqC.y));
   const drop = inMap(w, {
     x: lead.x + ((hqC.x - lead.x) / back) * CONDOR_AI.frontBack,
-    y: lead.y + ((hqC.y - lead.y) / back) * CONDOR_AI.frontBack
+    y: lead.y + ((hqC.y - lead.y) / back) * CONDOR_AI.frontBack,
   });
   const { covered, clear } = airspace(w, faction, enemies);
   if (covered(drop.x, drop.y)) return null;

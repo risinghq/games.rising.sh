@@ -31,13 +31,18 @@ export function startResult(s: StartInput): PairingResult {
   return {
     role: s.role,
     local: s.local,
-    setup: { map: config.mapId, seed: matchSeed(s.hostNonce, s.guestNonce), mutators: config.mutators.slice(), openers },
+    setup: {
+      map: config.mapId,
+      seed: matchSeed(s.hostNonce, s.guestNonce),
+      mutators: config.mutators.slice(),
+      openers,
+    },
     delay: config.delay,
     fast: config.fast,
     hostNonce: s.hostNonce,
     guestNonce: s.guestNonce,
     plan: s.plan,
     mapId: config.mapId,
-    config
+    config,
   };
 }

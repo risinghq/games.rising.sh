@@ -1,8 +1,7 @@
 // Reusable vertex sources: flat triangle lists with positions, normals and bounds, cached by key
 // so a shape built many times is built once.
-import * as THREE from 'three';
-import { CoreVec3, V3, hash2 } from '../shared.js';
-
+import * as THREE from "three";
+import { CoreVec3, V3, hash2 } from "../shared.js";
 
 export interface CoreGeoSrc {
   pos: ArrayLike<number>;
@@ -14,7 +13,11 @@ export interface CoreGeoSrc {
 
 const sourceCache = new Map<string, CoreGeoSrc>();
 
-export function boxSrc(width: number, height: number, depth: number): CoreGeoSrc {
+export function boxSrc(
+  width: number,
+  height: number,
+  depth: number,
+): CoreGeoSrc {
   const key = `b${width.toFixed(3)},${height.toFixed(3)},${depth.toFixed(3)}`;
   const cached = sourceCache.get(key);
   if (cached) return cached;
@@ -28,7 +31,13 @@ export function boxSrc(width: number, height: number, depth: number): CoreGeoSrc
 
   const positions: number[] = [];
   const normals: number[] = [];
-  const addFace = (a: CoreVec3, b: CoreVec3, c: CoreVec3, d: CoreVec3, normal: CoreVec3) => {
+  const addFace = (
+    a: CoreVec3,
+    b: CoreVec3,
+    c: CoreVec3,
+    d: CoreVec3,
+    normal: CoreVec3,
+  ) => {
     positions.push(...a, ...b, ...c, ...a, ...c, ...d);
     for (let i = 0; i < 6; i++) normals.push(...normal);
   };
@@ -66,7 +75,11 @@ export function geoArrays(geometry: THREE.BufferGeometry): CoreGeoSrc {
 }
 
 // `flat` recomputes normals per face. Pass false to keep the normals the geometry came with.
-export function geoSrc(key: string, makeGeometry: () => THREE.BufferGeometry, flat = true): CoreGeoSrc {
+export function geoSrc(
+  key: string,
+  makeGeometry: () => THREE.BufferGeometry,
+  flat = true,
+): CoreGeoSrc {
   const cached = sourceCache.get(key);
   if (cached) return cached;
 
@@ -87,7 +100,10 @@ function hash3f(x: number, y: number, z: number): number {
 
 // Pushes each vertex along its direction from the origin by up to `amount`. Normals and bounds
 // stay as they were.
-export function jitterGeo(geometry: THREE.BufferGeometry, amount: number): void {
+export function jitterGeo(
+  geometry: THREE.BufferGeometry,
+  amount: number,
+): void {
   const positions = geometry.getAttribute("position");
   const vertex = new V3();
   for (let i = 0; i < positions.count; i++) {

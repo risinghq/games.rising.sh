@@ -40,7 +40,14 @@ export const AIRLIFT = {
    * How much each personality shies away from relays nearer the enemy than
    * itself (0: goes anywhere, 1: home isles first).
    */
-  caution: { balanced: 0.5, rush: 0.5, airswarm: 0.6, boom: 1, skyforce: 0.6, ironclad: 0.6 } as Record<StrategyName, number>,
+  caution: {
+    balanced: 0.5,
+    rush: 0.5,
+    airswarm: 0.6,
+    boom: 1,
+    skyforce: 0.6,
+    ironclad: 0.6,
+  } as Record<StrategyName, number>,
   /**
    * Robot infantry share of the force a commander keeps on these maps at
    * least, on top of the squads the airlift is waiting for (which the
@@ -78,5 +85,5 @@ export const AIRLIFT = {
   /** …and at least this much scrap… */
   strikeMin: 380,
   /** …go no more often than this (s) at one relay. */
-  strikeEvery: 20
+  strikeEvery: 20,
 };

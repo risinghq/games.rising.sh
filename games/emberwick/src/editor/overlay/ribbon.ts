@@ -1,11 +1,10 @@
 // ---- a flat ribbon lying on the ground along a line --------------------------------------------
-import * as THREE from 'three';
-import { TAU, lerp } from '../../core/shared.js';
-import { WATER_Y } from '../../core/physics.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { EditorPoint } from '../../areas/types.js';
-import { EditorOpts } from '../types_state.js';
-
+import * as THREE from "three";
+import { TAU, lerp } from "../../core/shared.js";
+import { WATER_Y } from "../../core/physics.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { EditorPoint } from "../../areas/types.js";
+import { EditorOpts } from "../types_state.js";
 
 const RIBBON_STEP = 0.8;
 const RIBBON_LIFT = 0.07;
@@ -34,7 +33,13 @@ function pushRibbonQuad(
 }
 
 // Round joints, so a bent line doesn't crack at its corners.
-function pushRoundJoint(P: number[], x: number, z: number, y: number, radius: number) {
+function pushRoundJoint(
+  P: number[],
+  x: number,
+  z: number,
+  y: number,
+  radius: number,
+) {
   for (let k = 0; k < ROUND_JOINT_SEGMENTS; k++) {
     const a0 = (k / ROUND_JOINT_SEGMENTS) * TAU;
     const a1 = ((k + 1) / ROUND_JOINT_SEGMENTS) * TAU;
@@ -81,7 +86,8 @@ export function edRibbon(
     run += length;
   }
   if (o.round) {
-    for (const [x, z] of seq) pushRoundJoint(P, x, z, ribbonGroundY(x, z, lift), w / 2);
+    for (const [x, z] of seq)
+      pushRoundJoint(P, x, z, ribbonGroundY(x, z, lift), w / 2);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));

@@ -19,7 +19,11 @@ import { clamp01, lerp } from "../../../core/ease";
  */
 
 /** The crane's stops: the plate rack and over the cradle (slew from the mast, trolley out along the jib, hook drop). */
-const RACK = { slew: Math.atan2(0.35, 0.4), r: Math.hypot(0.35, 0.4), drop: 3.36 };
+const RACK = {
+  slew: Math.atan2(0.35, 0.4),
+  r: Math.hypot(0.35, 0.4),
+  drop: 3.36,
+};
 const MECH = { slew: Math.atan2(1.3, -0.77), r: Math.hypot(1.3, 0.77) };
 /** The cradle's deck and the crane's jib above the pad (tiles), and the top of the half-built mech at each stage (model units). */
 const CRADLE_H = 0.285;
@@ -58,7 +62,7 @@ export class GantryView {
     private b: Building,
     private cx: number,
     private cy: number,
-    private base: number
+    private base: number,
   ) {
     clearOfFog(m.root);
     m.parts.jib!.rotation.order = "YXZ";
@@ -107,7 +111,8 @@ export class GantryView {
       const fresh = stage > this.stage && stage >= 0 && this.shown;
       this.show(stage);
       // (a stage goes on in a shower of sparks)
-      if (fresh && visible && !stunned) for (let i = 0; i < 4; i++) this.weld(true);
+      if (fresh && visible && !stunned)
+        for (let i = 0; i < 4; i++) this.weld(true);
     }
     this.shown = true;
     // ---- rollout: the arms swing clear while it walks off, then back
@@ -115,7 +120,12 @@ export class GantryView {
     if (this.roll >= 0) {
       this.roll += dtMs;
       const r = this.roll;
-      open = r < ROLL_OPEN ? Ease.sineInOut(r / ROLL_OPEN) : r < ROLL_HOLD ? 1 : 1 - Ease.sineInOut(clamp01((r - ROLL_HOLD) / ROLL_CLOSE));
+      open =
+        r < ROLL_OPEN
+          ? Ease.sineInOut(r / ROLL_OPEN)
+          : r < ROLL_HOLD
+            ? 1
+            : 1 - Ease.sineInOut(clamp01((r - ROLL_HOLD) / ROLL_CLOSE));
       if (r > ROLL_HOLD + ROLL_CLOSE) this.roll = -1;
     }
     const nod = building && stage <= 2 ? Math.sin(this.work / 700) * 0.12 : 0;
@@ -125,23 +135,44 @@ export class GantryView {
     const lit = building || this.roll >= 0;
     P.lightsOn!.visible = lit;
     P.lightsOff!.visible = !lit;
-    P.blink!.visible = (building && stage === 3 && this.work % 900 < 450) || (this.roll >= 0 && this.roll % 500 < 250);
+    P.blink!.visible =
+      (building && stage === 3 && this.work % 900 < 450) ||
+      (this.roll >= 0 && this.roll % 500 < 250);
     // ---- the crane: folded up when idle, working the plates from the rack to the cradle while it builds
     const working = building && stage <= 2;
-    this.craneOut += ((working ? 1 : 0) - this.craneOut) * (1 - Math.exp(-(dtMs / 1000) * 1.5));
+    this.craneOut +=
+      ((working ? 1 : 0) - this.craneOut) *
+      (1 - Math.exp(-(dtMs / 1000) * 1.5));
     const jib = P.jib!;
     const c = (this.work / 6000) % 1;
     // the cycle: out to the rack and down, up with a plate, over the cradle, down onto the mech, up empty
-    const toMech = c < 0.3 ? 0 : c < 0.55 ? Ease.sineInOut((c - 0.3) / 0.25) : c < 0.85 ? 1 : 1 - Ease.sineInOut((c - 0.85) / 0.15);
+    const toMech =
+      c < 0.3
+        ? 0
+        : c < 0.55
+          ? Ease.sineInOut((c - 0.3) / 0.25)
+          : c < 0.85
+            ? 1
+            : 1 - Ease.sineInOut((c - 0.85) / 0.15);
     const slew = lerp(RACK.slew, MECH.slew, toMech);
     const r = lerp(RACK.r, MECH.r, toMech);
     // (the plate comes down just over the top of what's built so far)
-    const mechTop = CRADLE_H + unitScale("goliath") * STAGE_TOP[Math.max(0, stage)]!;
+    const mechTop =
+      CRADLE_H + unitScale("goliath") * STAGE_TOP[Math.max(0, stage)]!;
     const dropTo = lerp(RACK.drop, JIB_H - mechTop - 0.35, toMech);
-    const dip = c < 0.3 ? Math.sin((c / 0.3) * Math.PI) : c >= 0.55 && c < 0.85 ? Math.sin(((c - 0.55) / 0.3) * Math.PI) : 0;
+    const dip =
+      c < 0.3
+        ? Math.sin((c / 0.3) * Math.PI)
+        : c >= 0.55 && c < 0.85
+          ? Math.sin(((c - 0.55) / 0.3) * Math.PI)
+          : 0;
     const drop = lerp(0.4, dropTo, dip * 0.85 + 0.15);
     // (parked, the jib lies along the east tower; working, it slews out over the pad)
-    jib.rotation.set(0.03 * (1 - this.craneOut), lerp(Math.PI, slew, this.craneOut), 0);
+    jib.rotation.set(
+      0.03 * (1 - this.craneOut),
+      lerp(Math.PI, slew, this.craneOut),
+      0,
+    );
     const hookOut = this.craneOut > 0.85;
     P.cable!.visible = P.hook!.visible = hookOut;
     P.cable!.position.set(0, 0, -r);
@@ -169,7 +200,14 @@ export class GantryView {
         this.steamT = 160 + Math.random() * 200;
         const s = unitScale("goliath");
         const sx = (Math.random() < 0.5 ? -0.45 : 0.45) * s;
-        this.host.fx.steam({ x: this.cx + sx, y: this.cy + 0.3 * (this.b.faction === "red" ? 1 : -1), h: this.base + CRADLE_H + 1.9 * s }, 1);
+        this.host.fx.steam(
+          {
+            x: this.cx + sx,
+            y: this.cy + 0.3 * (this.b.faction === "red" ? 1 : -1),
+            h: this.base + CRADLE_H + 1.9 * s,
+          },
+          1,
+        );
       }
     }
   }
@@ -180,8 +218,13 @@ export class GantryView {
     const top = STAGE_TOP[Math.max(0, this.stage)]! * 0.9;
     const h = this.base + CRADLE_H + (0.2 + Math.random() * (top - 0.2)) * s;
     const side = Math.random() < 0.5 ? -1 : 1;
-    const p = { x: this.cx + side * (0.25 + Math.random() * 0.4) * s, y: this.cy + (Math.random() - 0.5) * 0.5 * s, h };
+    const p = {
+      x: this.cx + side * (0.25 + Math.random() * 0.4) * s,
+      y: this.cy + (Math.random() - 0.5) * 0.5 * s,
+      h,
+    };
     this.host.fx.weld(p, loud ? 9 : 4);
-    if (loud || Math.random() < 0.15) this.host.fx.sound("weld", p.x, p.y, loud ? 0.7 : 0.4);
+    if (loud || Math.random() < 0.15)
+      this.host.fx.sound("weld", p.x, p.y, loud ? 0.7 : 0.4);
   }
 }

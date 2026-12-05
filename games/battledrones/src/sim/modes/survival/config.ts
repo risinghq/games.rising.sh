@@ -3,7 +3,10 @@ import type { RegularTheme, SurvivalDifficulty } from "../../survival-types";
 /** Every tunable number of the mode (kept here so it merges cleanly). */
 export const SURVIVAL = {
   /** Seconds before the first wave lands, by difficulty. */
-  firstWave: { easy: 110, normal: 95, hard: 85 } as Record<SurvivalDifficulty, number>,
+  firstWave: { easy: 110, normal: 95, hard: 85 } as Record<
+    SurvivalDifficulty,
+    number
+  >,
   /** Seconds from one wave spawning to the next. */
   interval: 50,
   /** …and after a boss wave. */
@@ -16,7 +19,10 @@ export const SURVIVAL = {
   budgetBase: 240,
   budgetGrowth: 228,
   budgetExp: 1.4,
-  budgetMult: { easy: 0.7, normal: 1, hard: 1.3 } as Record<SurvivalDifficulty, number>,
+  budgetMult: { easy: 0.7, normal: 1, hard: 1.3 } as Record<
+    SurvivalDifficulty,
+    number
+  >,
   /**
    * The regular themes. Each block of five waves plays four of them in a
    * seeded order, then a boss; with five themes one sits each block out, in
@@ -66,6 +72,5 @@ export const SURVIVAL = {
    * bonus already pays for a wave beaten; the defender's own losses still
    * leave normal wrecks.
    */
-  waveWreckShare: 0.05
+  waveWreckShare: 0.05,
 };
-

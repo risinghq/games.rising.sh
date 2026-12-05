@@ -27,7 +27,12 @@ function flood(g: Uint8Array, from: number): Int32Array {
     const i = q[h++]!;
     const x = i % S;
     const y = (i / S) | 0;
-    for (const j of [x > 0 ? i - 1 : -1, x < S - 1 ? i + 1 : -1, y > 0 ? i - S : -1, y < S - 1 ? i + S : -1])
+    for (const j of [
+      x > 0 ? i - 1 : -1,
+      x < S - 1 ? i + 1 : -1,
+      y > 0 ? i - S : -1,
+      y < S - 1 ? i + S : -1,
+    ])
       if (j >= 0 && d[j]! < 0 && isGround(g[j]!)) {
         d[j] = d[i]! + 1;
         q[n++] = j;
@@ -40,7 +45,10 @@ function flood(g: Uint8Array, from: number): Int32Array {
  * Measure the ground between the HQs. With no path, null; unless `force`,
  * which carves a bridged corridor down the HQ diagonal so every id yields a map.
  */
-export function measureReach({ w, def, p, bc }: GrowContext, force: boolean): Reach | null {
+export function measureReach(
+  { w, def, p, bc }: GrowContext,
+  force: boolean,
+): Reach | null {
   const blueTile = Math.floor(bc[1]) * S + Math.floor(bc[0]);
   const redTile = S * S - 1 - blueTile;
   clearBase(w, def);

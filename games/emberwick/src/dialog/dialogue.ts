@@ -1,11 +1,18 @@
-import { Character } from '../chars/character.js';
-import { PARTY } from '../chars/population/placement.js';
-import { CAM } from '../systems/camera.js';
-import { UI } from '../ui/compose.js';
-import { RulesDialogChoice, RulesDialogChoiceInput, RulesDialogState, RulesDialogueActor, RulesDialogueSpeaker, RulesSpeaker } from './types.js';
-import { SCENE } from './scene.js';
-import { camKeep } from './camera.js';
-import { AUDIO } from '../audio/audio.js';
+import { Character } from "../chars/character.js";
+import { PARTY } from "../chars/population/placement.js";
+import { CAM } from "../systems/camera.js";
+import { UI } from "../ui/compose.js";
+import {
+  RulesDialogChoice,
+  RulesDialogChoiceInput,
+  RulesDialogState,
+  RulesDialogueActor,
+  RulesDialogueSpeaker,
+  RulesSpeaker,
+} from "./types.js";
+import { SCENE } from "./scene.js";
+import { camKeep } from "./camera.js";
+import { AUDIO } from "../audio/audio.js";
 
 export const DLG: RulesDialogState = {
   active: false,
@@ -28,12 +35,19 @@ export function speakerOf(who: RulesDialogueSpeaker): RulesSpeaker {
   if (who === "you") return { name: "You", title: "", cls: "you" };
   if (who === "nar") return { name: "", title: "", cls: "nar" };
   if (typeof who === "string") return { name: who, title: "", cls: "" };
-  const cls = PARTY.includes(who as Character) ? "party" : who.ghost ? "ghost" : "";
+  const cls = PARTY.includes(who as Character)
+    ? "party"
+    : who.ghost
+      ? "ghost"
+      : "";
   return { name: who.name, title: who.title || "", cls };
 }
 
 // The voice blip is pitched by the speaker's id, so each character sounds the same every time.
-function blipFor(who: RulesDialogueSpeaker, character: RulesDialogueActor | null): number {
+function blipFor(
+  who: RulesDialogueSpeaker,
+  character: RulesDialogueActor | null,
+): number {
   if (who === "you") return 0;
   if (character?.id) return (character.id.charCodeAt(0) % BLIP_PITCHES) + 1;
   return NARRATOR_BLIP;
@@ -67,14 +81,21 @@ const isOffered = (option: string | RulesDialogChoiceInput): boolean =>
   typeof option === "string" || option.if === undefined || Boolean(option.if);
 
 // Resolves with the index into `opts`, not into the choices that were shown.
-export function choose(opts: Array<string | RulesDialogChoiceInput>): Promise<number> {
+export function choose(
+  opts: Array<string | RulesDialogChoiceInput>,
+): Promise<number> {
   return new Promise<number>((resolve) => {
-    const offeredIndexes = opts.map((_, i) => i).filter((i) => isOffered(opts[i]));
+    const offeredIndexes = opts
+      .map((_, i) => i)
+      .filter((i) => isOffered(opts[i]));
     const list: RulesDialogChoice[] = offeredIndexes.map((i) => {
       const option = opts[i];
       return typeof option === "string" ? { t: option } : { ...option };
     });
-    DLG.choices = { list, res: (shown: number) => resolve(offeredIndexes[shown]) };
+    DLG.choices = {
+      list,
+      res: (shown: number) => resolve(offeredIndexes[shown]),
+    };
     DLG.sel = 0;
     UI.dlgChoices(list);
   });

@@ -1,13 +1,13 @@
 // ---- frame: warmth, boss bar, idle chatter, map redraw --------------------------------------------------------------------------
-import { R, clamp, pick } from '../../core/shared.js';
-import { PARTY, player } from '../../chars/population/placement.js';
-import { CAM } from '../../systems/camera.js';
-import { $ } from '../shared.js';
-import { idleLines } from '../support.js';
-import { UI } from '../compose.js';
-import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/scene.js';
-import { COMBAT } from '../../combat/enemy-core/state_stats.js';
+import { R, clamp, pick } from "../../core/shared.js";
+import { PARTY, player } from "../../chars/population/placement.js";
+import { CAM } from "../../systems/camera.js";
+import { $ } from "../shared.js";
+import { idleLines } from "../support.js";
+import { UI } from "../compose.js";
+import { DLG } from "../../dialog/dialogue.js";
+import { SCENE } from "../../dialog/scene.js";
+import { COMBAT } from "../../combat/enemy-core/state_stats.js";
 
 const FRAME_COLD_BELOW = 0.4,
   FRAME_DEFAULT_WARMTH = 10,
@@ -21,16 +21,22 @@ const FRAME_COLD_BELOW = 0.4,
   FRAME_MAP_REDRAW_SECONDS = 1 / 20;
 
 function framePlayerWarmthFraction(): number {
-  return (player.warmth ?? FRAME_DEFAULT_WARMTH) / (player.warmthMax ?? FRAME_DEFAULT_WARMTH);
+  return (
+    (player.warmth ?? FRAME_DEFAULT_WARMTH) /
+    (player.warmthMax ?? FRAME_DEFAULT_WARMTH)
+  );
 }
 
 export function frameUpdateWarmth() {
   const warmth = framePlayerWarmthFraction();
   if (UI.warmEl) {
-    (UI.warmEl.firstElementChild as HTMLElement).style.width = (warmth * 100).toFixed(1) + "%";
+    (UI.warmEl.firstElementChild as HTMLElement).style.width =
+      (warmth * 100).toFixed(1) + "%";
     UI.warmEl.classList.toggle("cold", warmth < FRAME_COLD_BELOW);
   }
-  const frost = COMBAT.hurtFx * FRAME_FROST_HURT_WEIGHT + (1 - warmth) * FRAME_FROST_COLD_WEIGHT;
+  const frost =
+    COMBAT.hurtFx * FRAME_FROST_HURT_WEIGHT +
+    (1 - warmth) * FRAME_FROST_COLD_WEIGHT;
   $("frost").style.opacity = clamp(frost, 0, 1).toFixed(2);
 }
 
@@ -48,7 +54,10 @@ export function frameUpdateBossBar() {
 // Standing still long enough makes a party member speak; moving resets the count.
 export function frameUpdateIdleChatter(dt: number) {
   const standingStill =
-    player.speed < FRAME_IDLE_STILL_SPEED && !DLG.active && !SCENE.active && !CAM.intro;
+    player.speed < FRAME_IDLE_STILL_SPEED &&
+    !DLG.active &&
+    !SCENE.active &&
+    !CAM.intro;
   UI.idle = (UI.idle || 0) + (standingStill ? dt : -UI.idle);
   if (UI.idle <= FRAME_IDLE_CHATTER_AFTER) return;
   UI.idle = FRAME_IDLE_COOLDOWN;

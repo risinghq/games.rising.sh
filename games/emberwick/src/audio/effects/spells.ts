@@ -1,5 +1,5 @@
 // Spell sounds: casting, healing, revealing, wisps, sparks, bolts and visions.
-import { RulesAudio } from '../index.js';
+import { RulesAudio } from "../index.js";
 
 export const AUDIO_SPELL_EFFECTS = {
   whoosh(this: RulesAudio, kind: string): void {
@@ -36,7 +36,11 @@ export const AUDIO_SPELL_EFFECTS = {
   },
 
   fizzle(this: RulesAudio): void {
-    this.noise(0.25, { startFrequencyHz: 2400, endFrequencyHz: 300, volume: 0.08 });
+    this.noise(0.25, {
+      startFrequencyHz: 2400,
+      endFrequencyHz: 300,
+      volume: 0.08,
+    });
   },
 
   mend(this: RulesAudio): void {
@@ -63,7 +67,11 @@ export const AUDIO_SPELL_EFFECTS = {
       attackSeconds: 0.01,
       quality: 0.4,
     });
-    this.tone(110, 0.5, { type: "sine", volume: 0.3, endFrequencyMultiplier: 0.5 });
+    this.tone(110, 0.5, {
+      type: "sine",
+      volume: 0.3,
+      endFrequencyMultiplier: 0.5,
+    });
     this.tone(880, 0.4, {
       type: "triangle",
       volume: 0.05,
@@ -85,7 +93,12 @@ export const AUDIO_SPELL_EFFECTS = {
   },
 
   wisp(this: RulesAudio): void {
-    this.tone(660, 0.8, { type: "sine", volume: 0.06, endFrequencyMultiplier: 2.2, echo: true });
+    this.tone(660, 0.8, {
+      type: "sine",
+      volume: 0.06,
+      endFrequencyMultiplier: 2.2,
+      echo: true,
+    });
     this.tone(990, 0.6, {
       type: "triangle",
       volume: 0.03,
@@ -130,7 +143,11 @@ export const AUDIO_SPELL_EFFECTS = {
   },
 
   bolt(this: RulesAudio): void {
-    this.tone(1400, 0.25, { type: "sine", volume: 0.04, endFrequencyMultiplier: 0.5 });
+    this.tone(1400, 0.25, {
+      type: "sine",
+      volume: 0.04,
+      endFrequencyMultiplier: 0.5,
+    });
   },
 } satisfies Pick<
   RulesAudio,

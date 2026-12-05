@@ -6,7 +6,13 @@ import { goliathsOf, isLifted } from "../src/sim/goliath";
 import { createMapWorld } from "../src/sim/maps";
 import { OPENER_IDS, allowedOpener, openerBlocked } from "../src/sim/openers";
 import { powerBlocker } from "../src/sim/powers";
-import { MUTATORS, MUTATOR_IDS, makeRules, mutatorsCompatible, toggleMutator } from "../src/sim/rules";
+import {
+  MUTATORS,
+  MUTATOR_IDS,
+  makeRules,
+  mutatorsCompatible,
+  toggleMutator,
+} from "../src/sim/rules";
 import { step } from "../src/sim/sim";
 import type { Command, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
@@ -30,8 +36,16 @@ describe("Nomads", () => {
     expect(b!.y + r!.y).toBeCloseTo(w.height, 9);
     // the starting Harvester and Trooper Squad are still there
     for (const f of ["blue", "red"] as const) {
-      expect([...w.units.values()].filter((u) => u.faction === f && u.kind === "harvester")).toHaveLength(1);
-      expect([...w.units.values()].filter((u) => u.faction === f && u.kind === "trooper")).toHaveLength(1);
+      expect(
+        [...w.units.values()].filter(
+          (u) => u.faction === f && u.kind === "harvester",
+        ),
+      ).toHaveLength(1);
+      expect(
+        [...w.units.values()].filter(
+          (u) => u.faction === f && u.kind === "trooper",
+        ),
+      ).toHaveLength(1);
     }
   });
 
@@ -39,12 +53,20 @@ describe("Nomads", () => {
     const w = createMapWorld("riverlands", { mutators: ["nomads"] });
     const g = goliathsOf(w, "blue")[0]!;
     expect(unitBlocker(w, "blue", "harvester")).toBeNull();
-    expect(producersOf(w, "blue", "harvester").map((p) => p.id)).toEqual([g.id]);
+    expect(producersOf(w, "blue", "harvester").map((p) => p.id)).toEqual([
+      g.id,
+    ]);
     const scrap = w.factions.blue.scrap;
-    run(w, 1, [{ type: "produce", faction: "blue", buildingId: g.id, unit: "harvester" }]);
+    run(w, 1, [
+      { type: "produce", faction: "blue", buildingId: g.id, unit: "harvester" },
+    ]);
     expect(w.factions.blue.scrap).toBe(scrap - UNITS.harvester.cost);
     run(w, (UNITS.harvester.buildTime + 1) * TICK_RATE);
-    expect([...w.units.values()].filter((u) => u.faction === "blue" && u.kind === "harvester")).toHaveLength(2);
+    expect(
+      [...w.units.values()].filter(
+        (u) => u.faction === "blue" && u.kind === "harvester",
+      ),
+    ).toHaveLength(2);
     // a minute of mining pays at the Goliath (no HQ trickle, no other drop-off)
     const before = w.factions.blue.stats.scrapHarvested;
     run(w, 60 * TICK_RATE);
@@ -61,7 +83,9 @@ describe("Nomads", () => {
         expect(canPlaceBuilding(w, "blue", "hq", tx, ty)).toBe(false);
       }
     expect(placed).toBeGreaterThan(0);
-    run(w, 1, [{ type: "startBuilding", faction: "blue", building: "fab-plant" }]);
+    run(w, 1, [
+      { type: "startBuilding", faction: "blue", building: "fab-plant" },
+    ]);
     run(w, 10 * TICK_RATE + 2);
     outer: for (let ty = Math.floor(g.y) - 5; ty <= g.y + 5; ty++)
       for (let tx = Math.floor(g.x) - 5; tx <= g.x + 5; tx++)
@@ -69,7 +93,9 @@ describe("Nomads", () => {
           run(w, 1, [{ type: "placeBuilding", faction: "blue", tx, ty }]);
           break outer;
         }
-    const fab = [...w.buildings.values()].find((b) => b.kind === "fab-plant" && b.faction === "blue");
+    const fab = [...w.buildings.values()].find(
+      (b) => b.kind === "fab-plant" && b.faction === "blue",
+    );
     expect(fab?.outpost).toBe(true);
   });
 
@@ -80,12 +106,21 @@ describe("Nomads", () => {
   });
 
   it("hands openers out round the Goliath", () => {
-    const w = createMapWorld("riverlands", { mutators: ["nomads"], openers: { blue: "blitz", red: "blitz" } });
+    const w = createMapWorld("riverlands", {
+      mutators: ["nomads"],
+      openers: { blue: "blitz", red: "blitz" },
+    });
     for (const f of ["blue", "red"] as const) {
-      const fab = [...w.buildings.values()].find((b) => b.kind === "fab-plant" && b.faction === f);
+      const fab = [...w.buildings.values()].find(
+        (b) => b.kind === "fab-plant" && b.faction === f,
+      );
       expect(fab, f).toBeDefined();
       expect(fab!.outpost).toBe(true);
-      expect([...w.units.values()].filter((u) => u.faction === f && u.kind === "stinger")).toHaveLength(3);
+      expect(
+        [...w.units.values()].filter(
+          (u) => u.faction === f && u.kind === "stinger",
+        ),
+      ).toHaveLength(3);
     }
   });
 
@@ -98,7 +133,10 @@ describe("Nomads", () => {
   });
 
   it("stays out of Last Stand (skirmish rules only)", () => {
-    const w = createMapWorld("riverlands", { mutators: ["nomads"], survival: {} });
+    const w = createMapWorld("riverlands", {
+      mutators: ["nomads"],
+      survival: {},
+    });
     expect(hqOf(w, "blue")).not.toBeNull();
   });
 });
@@ -118,20 +156,29 @@ describe("Robot Love", () => {
     const a = spawnUnit(w, "goliath", "blue", 14, 24);
     const b = spawnUnit(w, "goliath", "red", 34, 24);
     // walk them toward each other (weapons off: they would otherwise fight it out first)
-    for (const u of [a, b]) for (const k of ["mortars", "laser", "cannons", "mg"] as const) u.goliath!.weapons[k].online = false;
+    for (const u of [a, b])
+      for (const k of ["mortars", "laser", "cannons", "mg"] as const)
+        u.goliath!.weapons[k].online = false;
     w.fx = [];
     const seen: { ids: number[]; x: number; y: number }[] = [];
     for (let i = 0; i < 30 * TICK_RATE && !w.winner; i++) {
-      step(w, i === 0 ? [
-        { type: "move", faction: "blue", unitIds: [a.id], x: 34, y: 24 },
-        { type: "move", faction: "red", unitIds: [b.id], x: 14, y: 24 }
-      ] : []);
+      step(
+        w,
+        i === 0
+          ? [
+              { type: "move", faction: "blue", unitIds: [a.id], x: 34, y: 24 },
+              { type: "move", faction: "red", unitIds: [b.id], x: 14, y: 24 },
+            ]
+          : [],
+      );
       for (const e of w.fx) if (e.type === "love") seen.push(e);
     }
     expect(w.winner).toBe("draw");
     expect(seen).toHaveLength(1);
     expect(seen[0]!.ids).toEqual([a.id, b.id]);
-    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThanOrEqual(GOLIATH.love.range + 1e-9);
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThanOrEqual(
+      GOLIATH.love.range + 1e-9,
+    );
     expect(seen[0]!.x).toBeCloseTo((a.x + b.x) / 2, 9);
     expect(w.love).toMatchObject({ ids: [a.id, b.id] });
     // a decided world steps no further
@@ -198,9 +245,13 @@ describe("Goliath Armada", () => {
   });
 
   it("deals no opener: every card says why", () => {
-    const w = createMapWorld("riverlands", { mutators: ["armada"], openers: { blue: "blitz", red: "industry" } });
+    const w = createMapWorld("riverlands", {
+      mutators: ["armada"],
+      openers: { blue: "blitz", red: "industry" },
+    });
     expect(w.buildings.size).toBe(0);
-    for (const id of OPENER_IDS) expect(openerBlocked(w, "blue", id)).toBe("Disabled: Goliath Armada");
+    for (const id of OPENER_IDS)
+      expect(openerBlocked(w, "blue", id)).toBe("Disabled: Goliath Armada");
     expect(allowedOpener(w, "red", "blitz")).toBeNull();
   });
 
@@ -215,7 +266,9 @@ describe("Goliath Armada", () => {
     run(w, (GOLIATH.anchorTime + 1) * TICK_RATE);
     expect(g.goliath!.mode).toBe("anchored");
     expect(unitBlocker(w, "blue", "harvester")).toBeNull();
-    expect(producersOf(w, "blue", "harvester").map((p) => p.id)).toEqual([g.id]);
+    expect(producersOf(w, "blue", "harvester").map((p) => p.id)).toEqual([
+      g.id,
+    ]);
   });
 
   it("is lost when the side's last Goliath falls", () => {
@@ -230,7 +283,10 @@ describe("Goliath Armada", () => {
   });
 
   it("stays out of Last Stand (skirmish rules only)", () => {
-    const w = createMapWorld("riverlands", { mutators: ["armada"], survival: {} });
+    const w = createMapWorld("riverlands", {
+      mutators: ["armada"],
+      survival: {},
+    });
     expect(hqOf(w, "blue")).not.toBeNull();
   });
 });
@@ -245,7 +301,12 @@ describe("the mutator list", () => {
       }
     expect(mutatorsCompatible(["nomads", "robotlove"])).toBe(true);
     // Goliath Armada: no Goliath-banning mutator, and no other start (Nomads, Airborne's squads) either
-    for (const other of ["airwar", "infantrywar", "nomads", "airborne"] as const) {
+    for (const other of [
+      "airwar",
+      "infantrywar",
+      "nomads",
+      "airborne",
+    ] as const) {
       expect(mutatorsCompatible(["armada", other])).toBe(false);
       expect(makeRules(["armada", other]).mutators).toEqual([other]);
       expect(toggleMutator([other], "armada")).toEqual(["armada"]);
@@ -262,20 +323,38 @@ describe("the mutator list", () => {
     expect(DAILY_MUTATORS).not.toContain("robotlove");
     expect(DAILY_MUTATORS).not.toContain("armada");
     for (let day = 20300; day < 20400; day++)
-      for (const m of dailyOp(day).mutators) expect(DAILY_MUTATORS).toContain(m);
+      for (const m of dailyOp(day).mutators)
+        expect(DAILY_MUTATORS).toContain(m);
   });
 });
 
 describe("a draw in the career", () => {
   it("pays between a loss and a win, and counts as neither", async () => {
-    const { xpLines, applyResult, emptyCareer } = await import("../src/core/career");
-    const base = { kind: "skirmish" as const, mapId: "riverlands", difficulty: "normal", secs: 600, buildingsLost: 0, medals: [], mutators: ["robotlove" as const], daily: null };
-    const xp = (r: Parameters<typeof xpLines>[0]) => xpLines(r).reduce((s, l) => s + l.xp, 0);
+    const { xpLines, applyResult, emptyCareer } =
+      await import("../src/core/career");
+    const base = {
+      kind: "skirmish" as const,
+      mapId: "riverlands",
+      difficulty: "normal",
+      secs: 600,
+      buildingsLost: 0,
+      medals: [],
+      mutators: ["robotlove" as const],
+      daily: null,
+    };
+    const xp = (r: Parameters<typeof xpLines>[0]) =>
+      xpLines(r).reduce((s, l) => s + l.xp, 0);
     const draw = xp({ ...base, won: false, drawn: true });
     expect(draw).toBeGreaterThan(xp({ ...base, won: false }));
     expect(draw).toBeLessThan(xp({ ...base, won: true }));
-    expect(xpLines({ ...base, won: false, drawn: true })[0]!.label).toMatch(/^Draw/);
-    const { career } = applyResult(emptyCareer(), { ...base, won: false, drawn: true }, 20300);
+    expect(xpLines({ ...base, won: false, drawn: true })[0]!.label).toMatch(
+      /^Draw/,
+    );
+    const { career } = applyResult(
+      emptyCareer(),
+      { ...base, won: false, drawn: true },
+      20300,
+    );
     expect(career.wins).toBe(0);
     expect(career.losses).toBe(0);
     // a quick meeting (Nomads + Robot Love: walk the Goliath over) pays no more than a quick loss

@@ -164,19 +164,33 @@ function swap(src: string, anchor: string, by: string): string {
  * Patch the painted ground material (call from `fogged`'s `also`); with `rock`, its cliff walls show the rock
  * material (the geometry then carries `aStone` and `aSteep`, see Terrain3D.stoneAt).
  */
-export function patchGround(s: Shader, u: GroundUniforms, rock: RockUniforms | null = null): void {
+export function patchGround(
+  s: Shader,
+  u: GroundUniforms,
+  rock: RockUniforms | null = null,
+): void {
   Object.assign(s.uniforms, u, rock ?? {});
   if (rock) {
-    const decl = "attribute vec4 aStone;\nattribute float aSteep;\nvarying vec4 vStone;\nvarying float vSteep;";
-    s.vertexShader = swap(s.vertexShader, "#include <common>", `#include <common>\n${decl}`);
-    s.vertexShader = swap(s.vertexShader, "#include <begin_vertex>", "#include <begin_vertex>\nvStone = aStone;\nvSteep = aSteep;");
+    const decl =
+      "attribute vec4 aStone;\nattribute float aSteep;\nvarying vec4 vStone;\nvarying float vSteep;";
+    s.vertexShader = swap(
+      s.vertexShader,
+      "#include <common>",
+      `#include <common>\n${decl}`,
+    );
+    s.vertexShader = swap(
+      s.vertexShader,
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\nvStone = aStone;\nvSteep = aSteep;",
+    );
   }
-  if (!s.fragmentShader.includes(FOG_LOOKUP)) throw new Error("terrain: fog lookup not found");
+  if (!s.fragmentShader.includes(FOG_LOOKUP))
+    throw new Error("terrain: fog lookup not found");
   s.fragmentShader = s.fragmentShader
     .replace(FOG_LOOKUP, FOG_MIRRORED)
     .replace(
       "#include <fog_pars_fragment>",
-      `#include <fog_pars_fragment>\n${EDGE_DECL}\n${rock ? `${ROCK_DECL}\nvarying vec4 vStone;\nvarying float vSteep;` : ""}\nuniform vec3 uDetail;\nuniform vec3 uFarGround;`
+      `#include <fog_pars_fragment>\n${EDGE_DECL}\n${rock ? `${ROCK_DECL}\nvarying vec4 vStone;\nvarying float vSteep;` : ""}\nuniform vec3 uDetail;\nuniform vec3 uFarGround;`,
     )
     .replace(
       "#include <map_fragment>",
@@ -192,7 +206,7 @@ export function patchGround(s: Shader, u: GroundUniforms, rock: RockUniforms | n
         float sharp = mix( uDetail.z, -0.5, smoothstep( 0.35, 0.8, vFowW.y ) ) * ( 1.0 - smoothstep( 0.0, 1.0, od ) );
         diffuseColor.rgb = max( diffuseColor.rgb + ( diffuseColor.rgb - soft ) * sharp, 0.0 );
       }
-      #endif`
+      #endif`,
     )
     .replace(
       "#include <color_fragment>",
@@ -211,7 +225,7 @@ export function patchGround(s: Shader, u: GroundUniforms, rock: RockUniforms | n
         float g1 = texture2D( uTNoise, gp + vec2( 0.0045, 0.0035 ) ).r;
         diffuseColor.rgb *= 1.0 + ( g0 - 0.5 ) * uDetail.x + ( g1 - g0 ) * uDetail.y;
         diffuseColor.rgb = bdDim( diffuseColor.rgb, od );
-      }`
+      }`,
     )
     .replace("#include <premultiplied_alpha_fragment>", FAR_FADE);
 }
@@ -223,7 +237,11 @@ export function patchGround(s: Shader, u: GroundUniforms, rock: RockUniforms | n
  */
 export function patchCrag(s: Shader, rock: RockUniforms): void {
   Object.assign(s.uniforms, rock);
-  const f = swap(s.fragmentShader, "#include <fog_pars_fragment>", `#include <fog_pars_fragment>\n${ROCK_DECL}`);
+  const f = swap(
+    s.fragmentShader,
+    "#include <fog_pars_fragment>",
+    `#include <fog_pars_fragment>\n${ROCK_DECL}`,
+  );
   s.fragmentShader = swap(
     f,
     "#include <color_fragment>",
@@ -236,7 +254,7 @@ export function patchCrag(s: Shader, rock: RockUniforms): void {
         vec3 p = vFowW * uRockK.x;
         vec2 uv = a.x > max( a.y, a.z ) ? p.zy : a.z > a.y ? p.xy + vec2( 0.37, 0.0 ) : p.xz + vec2( 0.19, 0.53 );
         diffuseColor.rgb *= bdRockDetail( textureLod( uRock, uv, bdRockLod( rdx, rdy ) ).rgb );
-      }`
+      }`,
   );
 }
 
@@ -254,19 +272,29 @@ export interface LiquidUniforms extends EdgeUniforms {
 export function patchLiquid(s: Shader, u: LiquidUniforms): void {
   Object.assign(s.uniforms, u);
   s.vertexShader = s.vertexShader
-    .replace("#include <common>", "#include <common>\nattribute float aDepth;\nvarying float vDepth;\nvarying vec2 vXZ;\nuniform float uWT;")
+    .replace(
+      "#include <common>",
+      "#include <common>\nattribute float aDepth;\nvarying float vDepth;\nvarying vec2 vXZ;\nuniform float uWT;",
+    )
     .replace(
       "#include <begin_vertex>",
       /* glsl */ `#include <begin_vertex>
       vDepth = aDepth;
       vXZ = position.xz;
-      transformed.y += sin( position.x * 1.7 + uWT * 1.3 ) * 0.008 + cos( position.z * 1.3 + uWT * 1.1 ) * 0.008;`
+      transformed.y += sin( position.x * 1.7 + uWT * 1.3 ) * 0.008 + cos( position.z * 1.3 + uWT * 1.1 ) * 0.008;`,
     );
-  if (!s.fragmentShader.includes(FOG_LOOKUP)) throw new Error("terrain: fog lookup not found");
+  if (!s.fragmentShader.includes(FOG_LOOKUP))
+    throw new Error("terrain: fog lookup not found");
   s.fragmentShader = s.fragmentShader
     .replace(FOG_LOOKUP, FOG_MIRRORED)
-    .replace("#include <common>", "#include <common>\nvarying float vDepth;\nvarying vec2 vXZ;")
-    .replace("#include <fog_pars_fragment>", `#include <fog_pars_fragment>\n${EDGE_DECL}\nuniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uAbyss; uniform float uMode; uniform float uWT;`)
+    .replace(
+      "#include <common>",
+      "#include <common>\nvarying float vDepth;\nvarying vec2 vXZ;",
+    )
+    .replace(
+      "#include <fog_pars_fragment>",
+      `#include <fog_pars_fragment>\n${EDGE_DECL}\nuniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uAbyss; uniform float uMode; uniform float uWT;`,
+    )
     .replace(
       "#include <color_fragment>",
       /* glsl */ `#include <color_fragment>
@@ -350,7 +378,7 @@ export function patchLiquid(s: Shader, u: LiquidUniforms): void {
       }
       // (past the edge the water and ice thin away within a few tiles, so lakes don't double)
       if ( uMode < 0.5 || uMode > 1.5 ) alpha *= 1.0 - smoothstep( 0.5, 2.5, od );
-      diffuseColor = vec4( wc, alpha );`
+      diffuseColor = vec4( wc, alpha );`,
     )
     .replace(
       "#include <normal_fragment_maps>",
@@ -361,11 +389,11 @@ export function patchLiquid(s: Shader, u: LiquidUniforms): void {
         vec2 t2 = texture2D( uTNoise, vXZ * 0.33 - vec2( uWT * 0.024, -uWT * 0.033 ) ).gr;
         vec2 tilt = ( t1 + t2 - 1.0 ) * 0.12;
         normal = normalize( normal + ( viewMatrix * vec4( tilt.x, 0.0, tilt.y, 0.0 ) ).xyz );
-      }`
+      }`,
     )
     .replace(
       "#include <emissivemap_fragment>",
-      "#include <emissivemap_fragment>\n      if ( uMode > 0.5 && uMode < 1.5 ) totalEmissiveRadiance = lavaGlow;"
+      "#include <emissivemap_fragment>\n      if ( uMode > 0.5 && uMode < 1.5 ) totalEmissiveRadiance = lavaGlow;",
     )
     // reflections: kept to a sheen, or the sun's glint off the ripples and the scene's studio environment
     // would wash whole stretches of water white; and past the edge, next to none (they'd outshine the dimmed water)
@@ -376,7 +404,7 @@ export function patchLiquid(s: Shader, u: LiquidUniforms): void {
         float rk = 0.5 * ( 1.0 - smoothstep( 0.0, 1.5, od ) * 0.9 );
         reflectedLight.directSpecular *= rk;
         reflectedLight.indirectSpecular *= rk;
-      }`
+      }`,
     )
     // out of bounds dims everything it sends out, reflections and glow included, like the ground
     // (lava only darkens: greyed, its glow would turn salmon-pink)
@@ -384,7 +412,7 @@ export function patchLiquid(s: Shader, u: LiquidUniforms): void {
       "#include <opaque_fragment>",
       /* glsl */ `#include <opaque_fragment>
       if ( uMode > 0.5 && uMode < 1.5 ) gl_FragColor.rgb *= 1.0 - smoothstep( 0.0, 0.9, od ) * 0.3;
-      else gl_FragColor.rgb = bdDim( gl_FragColor.rgb, od );`
+      else gl_FragColor.rgb = bdDim( gl_FragColor.rgb, od );`,
     )
     .replace("#include <premultiplied_alpha_fragment>", FAR_FADE);
 }

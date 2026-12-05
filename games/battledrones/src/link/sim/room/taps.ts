@@ -5,5 +5,8 @@ export interface Taps {
 }
 
 export function taps(list: [number, number][]): Taps {
-  return { d: Int32Array.from(list, (x) => x[0]), g: Float64Array.from(list, (x) => x[1]) };
+  return {
+    d: Int32Array.from(list, (x) => x[0]),
+    g: Float64Array.from(list, (x) => x[1]),
+  };
 }

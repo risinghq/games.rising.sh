@@ -1,15 +1,15 @@
 // ---- fire & light: campfire and brazier -----------------------------------------------------------
-import { TAU, rnd, vary } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { box, sph } from '../../../core/geometry/primitives.js';
-import { colCirc } from '../../../core/physics.js';
-import { WOOD } from '../../../props/context.js';
-import { kfire } from '../../../reg_b/region-types-paths.js';
-import { brazier } from '../../../reg_b/region-setpieces.js';
-import { EditorHandle, EditorResolved } from '../../types.js';
-import { AP } from '../../catalogue/prop_specs.js';
-import { akind } from '../../catalogue/kind.js';
-import { inF, q2 } from '../../catalogue/ground.js';
+import { TAU, rnd, vary } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { box, sph } from "../../../core/geometry/primitives.js";
+import { colCirc } from "../../../core/physics.js";
+import { WOOD } from "../../../props/context.js";
+import { kfire } from "../../../reg_b/region-types-paths.js";
+import { brazier } from "../../../reg_b/region-setpieces.js";
+import { EditorHandle, EditorResolved } from "../../types.js";
+import { AP } from "../../catalogue/prop_specs.js";
+import { akind } from "../../catalogue/kind.js";
+import { inF, q2 } from "../../catalogue/ground.js";
 
 const FLAME_KIND: Record<string, string> = {
   warm: "hearth",
@@ -42,9 +42,15 @@ function campfireStones(s: number) {
 }
 
 function campfireLogsAndAsh(s: number) {
-  box(-0.12 * s, 0, 0, 0.6 * s, 0.1 * s, 0.12 * s, WOOD.black, PAT.BARK, { ry: 0.45 });
-  box(0.1 * s, 0, 0.04, 0.55 * s, 0.1 * s, 0.12 * s, WOOD.dark, PAT.BARK, { ry: -0.5 });
-  box(0, -0.01, 0, 0.9 * s, 0.02, 0.9 * s, CAMPFIRE_ASH_COLOR, PAT.NOISE, { occ: 0 });
+  box(-0.12 * s, 0, 0, 0.6 * s, 0.1 * s, 0.12 * s, WOOD.black, PAT.BARK, {
+    ry: 0.45,
+  });
+  box(0.1 * s, 0, 0.04, 0.55 * s, 0.1 * s, 0.12 * s, WOOD.dark, PAT.BARK, {
+    ry: -0.5,
+  });
+  box(0, -0.01, 0, 0.9 * s, 0.02, 0.9 * s, CAMPFIRE_ASH_COLOR, PAT.NOISE, {
+    occ: 0,
+  });
 }
 
 akind("campfire", {
@@ -56,7 +62,9 @@ akind("campfire", {
   lift: true,
   clearGrass: 1.1,
   scale: AP.num(1, 0.5, 2.5, 0.1),
-  props: { state: AP.en("lit", ["lit", "unlit"], { bare: true, label: "fire" }) },
+  props: {
+    state: AP.en("lit", ["lit", "unlit"], { bare: true, label: "fire" }),
+  },
   build(h: EditorHandle, o: EditorResolved) {
     const s = o.s;
     inF(o, () => {

@@ -1,24 +1,30 @@
-import { PI, lerp } from '../../core/shared.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { player } from '../../chars/population/placement.js';
-import { TIME } from '../../systems/lighting/time_keys.js';
-import { CAM } from '../../systems/camera.js';
-import { CLOCK, G, q, qSet, saveFieldCheckpoint } from '../../state.js';
-import { wait } from '../../dialog/waits.js';
-import { choose, say } from '../../dialog/dialogue.js';
-import { cutscene } from '../../dialog/cutscene.js';
-import { walkTo } from '../../dialog/movers.js';
-import { camFocus } from '../../dialog/camera.js';
-import { COMBAT } from '../../combat/enemy-core/state_stats.js';
-import { killEnemy } from '../../combat/enemy-core/enemy_lifecycle.js';
-import { AUDIO } from '../../audio/audio.js';
-import { BR, EL, N, StoryCharacter, StoryFire } from '../../story/types-and-helpers.js';
-import { STORY, face, putAt } from '../../world/shared-types-helpers.js';
-import { FIELD, trollToField } from '../../world/npc-state.js';
-import { spawnRing } from './ring.js';
-import { finaleHold } from '../holding-the-heart.js';
-import { finaleWood } from '../giving-the-heart-back.js';
+import { PI, lerp } from "../../core/shared.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { player } from "../../chars/population/placement.js";
+import { TIME } from "../../systems/lighting/time_keys.js";
+import { CAM } from "../../systems/camera.js";
+import { CLOCK, G, q, qSet, saveFieldCheckpoint } from "../../state.js";
+import { wait } from "../../dialog/waits.js";
+import { choose, say } from "../../dialog/dialogue.js";
+import { cutscene } from "../../dialog/cutscene.js";
+import { walkTo } from "../../dialog/movers.js";
+import { camFocus } from "../../dialog/camera.js";
+import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { killEnemy } from "../../combat/enemy-core/enemy_lifecycle.js";
+import { AUDIO } from "../../audio/audio.js";
+import {
+  BR,
+  EL,
+  N,
+  StoryCharacter,
+  StoryFire,
+} from "../../story/types-and-helpers.js";
+import { STORY, face, putAt } from "../../world/shared-types-helpers.js";
+import { FIELD, trollToField } from "../../world/npc-state.js";
+import { spawnRing } from "./ring.js";
+import { finaleHold } from "../holding-the-heart.js";
+import { finaleWood } from "../giving-the-heart-back.js";
 
 export async function sceneField(): Promise<void> {
   if (q("main") !== 14) return;
@@ -36,7 +42,10 @@ export async function sceneField(): Promise<void> {
     camFocus(F.bx - 1, terrainH(F.bx, F.bz) + 1.4, F.bz + 1.5, 17);
     await say(th, `There you are.`);
     face(th, o);
-    await say(th, `Orrin! You daft old— you're alive. You're ALIVE. And you have NO HAT ON.`);
+    await say(
+      th,
+      `Orrin! You daft old— you're alive. You're ALIVE. And you have NO HAT ON.`,
+    );
     await say(
       o,
       `I've been in a pudding, Thom. Eleven Kindlings. Look at your hands. They're blue.`,
@@ -46,7 +55,10 @@ export async function sceneField(): Promise<void> {
       "nar",
       `He nods at the villagers behind him: Marta, Hilda, the twins, Sister Agnes. Their hands are pink with cold, and warm underneath.`,
     );
-    await say(th, `Every winter. Every one of them. That's what the stone is for.`);
+    await say(
+      th,
+      `Every winter. Every one of them. That's what the stone is for.`,
+    );
     face(th, player);
     await say(
       th,
@@ -68,7 +80,10 @@ export async function sceneField(): Promise<void> {
       `All round the Long Field the dark stands up. Gloam, hundreds of them, in a ring along the walls. And where the ring is thickest something gathers itself out of them: tall as a barn, antlered like a dead tree.`,
     );
     await say(N("agnes")!, `Bless us…`);
-    await say(o, `There. That's the Wood. All of it that's left. It's come for its heart.`);
+    await say(
+      o,
+      `There. That's the Wood. All of it that's left. It's come for its heart.`,
+    );
     camFocus(F.bx - 1, terrainH(F.bx, F.bz) + 1.4, F.bz + 1.5, 17);
     await say(th, `If the fires die tonight, we'll freeze by spring.`);
     await say(BR(), `Not if we make our own.`);
@@ -165,7 +180,9 @@ function sparkCount(n: number): string {
 
 const HEART_FATES = ["old", "wick", "wood"] as const;
 
-async function chooseHeartsFate(sparks: number): Promise<(typeof HEART_FATES)[number]> {
+async function chooseHeartsFate(
+  sparks: number,
+): Promise<(typeof HEART_FATES)[number]> {
   TIME.h = CHOICE_CLOCK_HOURS;
   const i: number = await choose([
     {

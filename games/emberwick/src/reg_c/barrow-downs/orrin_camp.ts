@@ -1,13 +1,13 @@
-import { TAU, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, lathe, sph } from '../../core/geometry/primitives.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { MET, WOOD, fire } from '../../props/context.js';
-import { rug } from '../../props/interior_fixtures.js';
-import { OUT } from '../../world/scene.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { FAR_KEEP } from '../../reg_b/southfields/far_placement.js';
+import { TAU, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, lathe, sph } from "../../core/geometry/primitives.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { MET, WOOD, fire } from "../../props/context.js";
+import { rug } from "../../props/interior_fixtures.js";
+import { OUT } from "../../world/scene.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { FAR_KEEP } from "../../reg_b/southfields/far_placement.js";
 
 const ORRIN_CAMP_X = -99.5;
 const ORRIN_CAMP_Z = -49.5;
@@ -27,7 +27,9 @@ export function buildOrrinCamp() {
   B.ground = 0;
   addColdCampfire(x, y, z);
   rug(x + 1.8, z + 0.6, 0.4, 1.9, 0.8, 0x3a2a5a);
-  box(x + 1.1, y + 0.02, z + 0.3, 0.42, 0.14, 0.6, 0xd8ccb0, PAT.NOISE, { ry: 0.4 });
+  box(x + 1.1, y + 0.02, z + 0.3, 0.42, 0.14, 0.6, 0xd8ccb0, PAT.NOISE, {
+    ry: 0.4,
+  });
   addCampBedroll(x - 1.5, y, z + 0.9);
   addCampPot(x + 0.9, y, z - 1.0);
   B.ground = -1;
@@ -71,10 +73,20 @@ function addCampPot(x: number, y: number, z: number) {
   B.push(x, y, z, 0);
   for (let i = 0; i < CAMP_TRIPOD_LEG_COUNT; i++) {
     const a = (i / CAMP_TRIPOD_LEG_COUNT) * TAU;
-    box(Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3, 0.04, 1.1, 0.04, WOOD.dark, 0, {
-      rz: Math.cos(a) * 0.25,
-      rx: -Math.sin(a) * 0.25,
-    });
+    box(
+      Math.cos(a) * 0.3,
+      0,
+      Math.sin(a) * 0.3,
+      0.04,
+      1.1,
+      0.04,
+      WOOD.dark,
+      0,
+      {
+        rz: Math.cos(a) * 0.25,
+        rx: -Math.sin(a) * 0.25,
+      },
+    );
   }
   lathe(
     0,

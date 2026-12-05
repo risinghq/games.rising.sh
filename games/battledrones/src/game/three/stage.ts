@@ -4,7 +4,13 @@ import type { Biome } from "../../sim/types";
 import { CameraRig } from "./camera";
 import { GroundGfx } from "./ground-gfx";
 import { SquadRig } from "./infantry";
-import { discMat, glowMat, modelMat, setFogLook, type FogLook } from "./materials";
+import {
+  discMat,
+  glowMat,
+  modelMat,
+  setFogLook,
+  type FogLook,
+} from "./materials";
 import { ScreenLayer } from "./screen";
 
 /**
@@ -32,26 +38,81 @@ interface Look {
 
 const LOOKS: Record<Biome, Look> = {
   temperate: {
-    bg: 0x0b100c, sky: 0xc6d8ff, ground: 0x8a8a6a, hemi: 1.45, sun: 0xfff0d8, sunI: 3.7, exposure: 1.0,
-    fog: { shroud: 0x0b1219, wisp: 0x1c2a35, memory: [0.86, 0.96, 1.12], cloud: [1, 0.92, 0.8] }
+    bg: 0x0b100c,
+    sky: 0xc6d8ff,
+    ground: 0x8a8a6a,
+    hemi: 1.45,
+    sun: 0xfff0d8,
+    sunI: 3.7,
+    exposure: 1.0,
+    fog: {
+      shroud: 0x0b1219,
+      wisp: 0x1c2a35,
+      memory: [0.86, 0.96, 1.12],
+      cloud: [1, 0.92, 0.8],
+    },
   },
   desert: {
-    bg: 0x15110b, sky: 0xdde8ff, ground: 0xb09060, hemi: 1.4, sun: 0xffe6bf, sunI: 3.8, exposure: 0.98,
-    fog: { shroud: 0x16130f, wisp: 0x342e27, memory: [1.06, 0.97, 0.84], cloud: [1, 0.9, 0.78] }
+    bg: 0x15110b,
+    sky: 0xdde8ff,
+    ground: 0xb09060,
+    hemi: 1.4,
+    sun: 0xffe6bf,
+    sunI: 3.8,
+    exposure: 0.98,
+    fog: {
+      shroud: 0x16130f,
+      wisp: 0x342e27,
+      memory: [1.06, 0.97, 0.84],
+      cloud: [1, 0.9, 0.78],
+    },
   },
   arctic: {
-    bg: 0x10161e, sky: 0xd8e8ff, ground: 0xa8b4c4, hemi: 1.35, sun: 0xeef4ff, sunI: 3.25, exposure: 0.95,
-    fog: { shroud: 0x0c1420, wisp: 0x21334a, memory: [0.88, 0.97, 1.14], cloud: [1, 0.9, 0.72] }
+    bg: 0x10161e,
+    sky: 0xd8e8ff,
+    ground: 0xa8b4c4,
+    hemi: 1.35,
+    sun: 0xeef4ff,
+    sunI: 3.25,
+    exposure: 0.95,
+    fog: {
+      shroud: 0x0c1420,
+      wisp: 0x21334a,
+      memory: [0.88, 0.97, 1.14],
+      cloud: [1, 0.9, 0.72],
+    },
   },
   volcanic: {
-    bg: 0x120b0a, sky: 0xb0a0a8, ground: 0x6a3a24, hemi: 1.5, sun: 0xffd2b0, sunI: 3.7, exposure: 1.05,
-    fog: { shroud: 0x141012, wisp: 0x302727, memory: [1.1, 0.94, 0.86], cloud: [1, 1, 1] }
+    bg: 0x120b0a,
+    sky: 0xb0a0a8,
+    ground: 0x6a3a24,
+    hemi: 1.5,
+    sun: 0xffd2b0,
+    sunI: 3.7,
+    exposure: 1.05,
+    fog: {
+      shroud: 0x141012,
+      wisp: 0x302727,
+      memory: [1.1, 0.94, 0.86],
+      cloud: [1, 1, 1],
+    },
   },
   // high noon over the reef: a white-gold sun, cool sea-glass bounce light, a night-ocean shroud
   tropical: {
-    bg: 0x05202b, sky: 0xc4ecff, ground: 0x9cc4b0, hemi: 1.5, sun: 0xfff6e2, sunI: 3.9, exposure: 0.95,
-    fog: { shroud: 0x061a20, wisp: 0x15363c, memory: [0.84, 1.0, 1.1], cloud: [1, 0.93, 0.8] }
-  }
+    bg: 0x05202b,
+    sky: 0xc4ecff,
+    ground: 0x9cc4b0,
+    hemi: 1.5,
+    sun: 0xfff6e2,
+    sunI: 3.9,
+    exposure: 0.95,
+    fog: {
+      shroud: 0x061a20,
+      wisp: 0x15363c,
+      memory: [0.84, 1.0, 1.1],
+      cloud: [1, 0.93, 0.8],
+    },
+  },
 };
 
 /**
@@ -63,7 +124,11 @@ const LOOKS: Record<Biome, Look> = {
  * but clear) but hidden by the ground. Drawn, not just compiled: a driver
  * may set up the rest of what a draw needs the first time it's made.
  */
-function standIns(rig: CameraRig, x: number, y: number): { group: THREE.Group; dispose: () => void } {
+function standIns(
+  rig: CameraRig,
+  x: number,
+  y: number,
+): { group: THREE.Group; dispose: () => void } {
   const group = new THREE.Group();
   const robots = new SquadRig("trooper", "blue");
   robots.root.position.set(x, -20, y);
@@ -71,7 +136,12 @@ function standIns(rig: CameraRig, x: number, y: number): { group: THREE.Group; d
   if (!standMats) {
     const blended = glowMat(0xffffff);
     blended.blending = THREE.NormalBlending;
-    standMats = [glowMat(0xffffff), blended, discMat(0xffffff), modelMat("ghostOk")];
+    standMats = [
+      glowMat(0xffffff),
+      blended,
+      discMat(0xffffff),
+      modelMat("ghostOk"),
+    ];
   }
   group.add(robots.root);
   for (const m of standMats) {
@@ -79,7 +149,9 @@ function standIns(rig: CameraRig, x: number, y: number): { group: THREE.Group; d
     mesh.position.set(x, -20, y);
     group.add(mesh);
   }
-  const marks = [{ fog: true }, {}, { onTop: true }].map((o) => new GroundGfx(rig, () => -20, o));
+  const marks = [{ fog: true }, {}, { onTop: true }].map(
+    (o) => new GroundGfx(rig, () => -20, o),
+  );
   for (const g of marks) {
     g.lineStyle(2, 0xffffff, 0.004).strokeCircle(x, y, 0.3);
     g.fillStyle(0xffffff, 0.004).fillCircle(x, y, 0.1);
@@ -93,7 +165,7 @@ function standIns(rig: CameraRig, x: number, y: number): { group: THREE.Group; d
       robots.dispose();
       quad.dispose();
       for (const g of marks) g.dispose();
-    }
+    },
   };
 }
 /**
@@ -107,7 +179,9 @@ function isSoftwareGl(r: THREE.WebGLRenderer): boolean {
   try {
     const gl = r.getContext();
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    const name = String(
+      gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+    );
     return /swiftshader|llvmpipe|software|softpipe/i.test(name);
   } catch {
     return false;
@@ -139,8 +213,15 @@ export class Stage {
   /** No GPU (Chrome's software fallback): start at the cheapest look. */
   readonly software: boolean;
 
-  constructor(private parent: HTMLElement, public dpr: number) {
-    const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", alpha: false });
+  constructor(
+    private parent: HTMLElement,
+    public dpr: number,
+  ) {
+    const r = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance",
+      alpha: false,
+    });
     this.ratio = dpr;
     r.setPixelRatio(dpr);
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -157,7 +238,9 @@ export class Stage {
     const sun = new THREE.DirectionalLight(0xffffff, 2.3);
     sun.castShadow = true;
     // phones get a lighter shadow map; desktops a crisper one
-    const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+    const coarse =
+      typeof matchMedia === "function" &&
+      matchMedia("(pointer: coarse)").matches;
     const size = coarse ? 1024 : 2048;
     sun.shadow.mapSize.set(size, size);
     // soft edges for free: the same 5 PCF taps, spread over ~2 texels of the 1024 map (2.5 of the
@@ -171,7 +254,10 @@ export class Stage {
     this.sun = sun;
 
     const pmrem = new THREE.PMREMGenerator(r);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environment = pmrem.fromScene(
+      new RoomEnvironment(),
+      0.04,
+    ).texture;
     this.scene.environmentIntensity = 0.3;
     pmrem.dispose();
 
@@ -186,7 +272,11 @@ export class Stage {
     this.flashEl = document.createElement("div");
     this.flashEl.className = "screenflash";
     Object.assign(this.flashEl.style, {
-      position: "absolute", inset: "0", pointerEvents: "none", opacity: "0", background: "#fff"
+      position: "absolute",
+      inset: "0",
+      pointerEvents: "none",
+      opacity: "0",
+      background: "#fff",
     });
     parent.appendChild(this.flashEl);
     this.resize();
@@ -289,7 +379,10 @@ export class Stage {
     this.renderer.shadowMap.enabled = on;
     this.sun.castShadow = on;
     this.scene.traverse((o) => {
-      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      const m = (o as THREE.Mesh).material as
+        | THREE.Material
+        | THREE.Material[]
+        | undefined;
       if (!m) return;
       for (const mm of Array.isArray(m) ? m : [m]) mm.needsUpdate = true;
     });
@@ -302,7 +395,10 @@ export class Stage {
     const cz = (v.y0 + v.y1) / 2;
     const half = Math.min(60, Math.max(v.x1 - v.x0, v.y1 - v.y0) / 2 + 3);
     // resize in steps (a new projection every frame would shimmer)
-    if (Math.abs(half - this.shadowHalf) > this.shadowHalf * 0.12 || this.shadowHalf === 0) {
+    if (
+      Math.abs(half - this.shadowHalf) > this.shadowHalf * 0.12 ||
+      this.shadowHalf === 0
+    ) {
       this.shadowHalf = Math.ceil(half);
       const cam = this.sun.shadow.camera;
       cam.left = cam.bottom = -this.shadowHalf;
@@ -314,7 +410,11 @@ export class Stage {
     const sx = Math.round(cx / texel) * texel;
     const sz = Math.round(cz / texel) * texel;
     this.sun.target.position.set(sx, 0, sz);
-    this.sun.position.set(sx + SUN_DIR.x * 60, SUN_DIR.y * 60, sz + SUN_DIR.z * 60);
+    this.sun.position.set(
+      sx + SUN_DIR.x * 60,
+      SUN_DIR.y * 60,
+      sz + SUN_DIR.z * 60,
+    );
     this.sun.target.updateMatrixWorld();
   }
 
@@ -333,5 +433,4 @@ export class Stage {
     el.style.transition = `opacity ${ms}ms ease-out`;
     el.style.opacity = "0";
   }
-
 }

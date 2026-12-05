@@ -1,39 +1,56 @@
-import * as THREE from 'three';
-import { IS_TOUCH, V3 } from '../core/shared.js';
-import { SU } from '../core/materials/pattern_ids_uniforms.js';
-import { GLSL_NOISE } from '../core/materials/glsl_noise.js';
-import { scene } from './scene.js';
-
+import * as THREE from "three";
+import { IS_TOUCH, V3 } from "../core/shared.js";
+import { SU } from "../core/materials/pattern_ids_uniforms.js";
+import { GLSL_NOISE } from "../core/materials/glsl_noise.js";
+import { scene } from "./scene.js";
 
 // ---- lights ----------------------------------------------------------------
-export const sun= new THREE.DirectionalLight(0xffffff, 2.6);
+export const sun = new THREE.DirectionalLight(0xffffff, 2.6);
 sun.castShadow = true;
 sun.shadow.mapSize.set(IS_TOUCH ? 1536 : 2048, IS_TOUCH ? 1536 : 2048);
-export const SHADOW_HALF= 26;
-Object.assign(sun.shadow.camera, { left: -SHADOW_HALF, right: SHADOW_HALF, top: SHADOW_HALF, bottom: -SHADOW_HALF, near: 1, far: 160 });
+export const SHADOW_HALF = 26;
+Object.assign(sun.shadow.camera, {
+  left: -SHADOW_HALF,
+  right: SHADOW_HALF,
+  top: SHADOW_HALF,
+  bottom: -SHADOW_HALF,
+  near: 1,
+  far: 160,
+});
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.035;
 scene.add(sun, sun.target);
-export const hemi= new THREE.HemisphereLight(0xbcd4ee, 0x5b4a32, 1.1);
+export const hemi = new THREE.HemisphereLight(0xbcd4ee, 0x5b4a32, 1.1);
 scene.add(hemi);
-const LIGHT_POOL= 7;
+const LIGHT_POOL = 7;
 export const pool: THREE.PointLight[] = [];
-for (let i= 0; i < LIGHT_POOL; i++) {
-  const l= new THREE.PointLight(0xffaa55, 0, 8, 2);
+for (let i = 0; i < LIGHT_POOL; i++) {
+  const l = new THREE.PointLight(0xffaa55, 0, 8, 2);
   l.userData = { em: null, k: 0 };
-  scene.add(l); pool.push(l);
+  scene.add(l);
+  pool.push(l);
 }
 
 // ---- sky dome --------------------------------------------------------------
-export const skyU= {
-  uTop: { value: new THREE.Color(0x5b8fd0) }, uHor: { value: new THREE.Color(0xcfe0ee) }, uBot: { value: new THREE.Color(0x6a7a6a) },
-  uSunDir: { value: new V3(0, 1, 0) }, uSunCol: { value: new THREE.Color(0xfff2d0) }, uMoonDir: { value: new V3(0, 1, 0) },
-  uNight: SU.uNight, uTime: SU.uTime,
+export const skyU = {
+  uTop: { value: new THREE.Color(0x5b8fd0) },
+  uHor: { value: new THREE.Color(0xcfe0ee) },
+  uBot: { value: new THREE.Color(0x6a7a6a) },
+  uSunDir: { value: new V3(0, 1, 0) },
+  uSunCol: { value: new THREE.Color(0xfff2d0) },
+  uMoonDir: { value: new V3(0, 1, 0) },
+  uNight: SU.uNight,
+  uTime: SU.uTime,
 };
-export const sky= new THREE.Mesh(new THREE.SphereGeometry(420, 32, 16), new THREE.ShaderMaterial({
-  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
-  vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-  fragmentShader: `varying vec3 vDir; uniform vec3 uTop, uHor, uBot, uSunDir, uSunCol, uMoonDir; uniform float uNight, uTime;
+export const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(420, 32, 16),
+  new THREE.ShaderMaterial({
+    uniforms: skyU,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
+    fragmentShader: `varying vec3 vDir; uniform vec3 uTop, uHor, uBot, uSunDir, uSunCol, uMoonDir; uniform float uNight, uTime;
   ${GLSL_NOISE}
   void main(){
     vec3 d = normalize(vDir); float h = d.y;
@@ -56,7 +73,8 @@ export const sky= new THREE.Mesh(new THREE.SphereGeometry(420, 32, 16), new THRE
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`,
-}));
+  }),
+);
 sky.renderOrder = -10;
 sky.frustumCulled = false;
 scene.add(sky);

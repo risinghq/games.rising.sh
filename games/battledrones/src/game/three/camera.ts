@@ -51,14 +51,21 @@ export class CameraRig {
 
   /** Pitch (radians below the horizon) for a zoom level. */
   pitchFor(zoom: number): number {
-    const k = Math.min(1, Math.max(0, (zoom - ZOOM_FAR) / (ZOOM_NEAR - ZOOM_FAR)));
+    const k = Math.min(
+      1,
+      Math.max(0, (zoom - ZOOM_FAR) / (ZOOM_NEAR - ZOOM_FAR)),
+    );
     const e = k * k * (3 - 2 * k);
     return THREE.MathUtils.degToRad(PITCH_FAR + (PITCH_NEAR - PITCH_FAR) * e);
   }
 
   /** Camera distance from the look-at point for the current zoom. */
   get distance(): number {
-    return this.height / this.zoom / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+    return (
+      this.height /
+      this.zoom /
+      (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)))
+    );
   }
 
   /** Recompute the camera transform from the rig state (and any shake). */
@@ -81,9 +88,17 @@ export class CameraRig {
   }
 
   /** Tile point (x, y, height h) → CSS px on screen; `behind` when it can't be drawn. */
-  project(x: number, y: number, h = 0): { x: number; y: number; behind: boolean } {
+  project(
+    x: number,
+    y: number,
+    h = 0,
+  ): { x: number; y: number; behind: boolean } {
     ndc.set(x, h, y).project(this.camera);
-    return { x: (ndc.x * 0.5 + 0.5) * this.width, y: (-ndc.y * 0.5 + 0.5) * this.height, behind: ndc.z > 1 };
+    return {
+      x: (ndc.x * 0.5 + 0.5) * this.width,
+      y: (-ndc.y * 0.5 + 0.5) * this.height,
+      behind: ndc.z > 1,
+    };
   }
 
   /**
@@ -94,13 +109,15 @@ export class CameraRig {
    * such a point up past the horizon, i.e. north of the view.
    */
   toward(x: number, y: number, sx: number, sy: number): GroundPoint {
-const p = this.project(x, y);
+    const p = this.project(x, y);
     if (!p.behind) return { x: p.x, y: p.y };
     const g = this.ground(sx, sy);
     const c = this.camera;
     c.getWorldDirection(tmp);
     const depth = (px: number, pz: number) =>
-      (px - c.position.x) * tmp.x - c.position.y * tmp.y + (pz - c.position.z) * tmp.z;
+      (px - c.position.x) * tmp.x -
+      c.position.y * tmp.y +
+      (pz - c.position.z) * tmp.z;
     const d0 = depth(g.x, g.y);
     const d1 = depth(x, y);
     // (past the far plane rather than behind: project() has the direction right)
@@ -114,7 +131,9 @@ const p = this.project(x, y);
   /** CSS px → the ground point (tiles) under it, on the plane at height h. */
   ground(sx: number, sy: number, h = 0): GroundPoint {
     const c = this.camera;
-    ndc.set((sx / this.width) * 2 - 1, -(sy / this.height) * 2 + 1, 0.5).unproject(c);
+    ndc
+      .set((sx / this.width) * 2 - 1, -(sy / this.height) * 2 + 1, 0.5)
+      .unproject(c);
     dir.copy(ndc).sub(c.position).normalize();
     // (always looking down; guard the horizon anyway)
     const dy = Math.min(-0.02, dir.y);
@@ -132,7 +151,13 @@ const p = this.project(x, y);
   /** Is tile point (x, y) on screen (with `pad` CSS px of slack)? */
   onScreen(x: number, y: number, pad = 0, h = 0): boolean {
     const s = this.project(x, y, h);
-    return !s.behind && s.x >= -pad && s.x <= this.width + pad && s.y >= -pad && s.y <= this.height + pad;
+    return (
+      !s.behind &&
+      s.x >= -pad &&
+      s.x <= this.width + pad &&
+      s.y >= -pad &&
+      s.y <= this.height + pad
+    );
   }
 
   /** The ground under the four screen corners (tiles): TL, TR, BR, BL. */
@@ -141,7 +166,7 @@ const p = this.project(x, y);
       this.ground(0, 0),
       this.ground(this.width, 0),
       this.ground(this.width, this.height),
-      this.ground(0, this.height)
+      this.ground(0, this.height),
     ];
   }
 
@@ -152,7 +177,7 @@ const p = this.project(x, y);
       x0: Math.min(...q.map((p) => p.x)),
       y0: Math.min(...q.map((p) => p.y)),
       x1: Math.max(...q.map((p) => p.x)),
-      y1: Math.max(...q.map((p) => p.y))
+      y1: Math.max(...q.map((p) => p.y)),
     };
   }
 
@@ -166,7 +191,7 @@ const p = this.project(x, y);
 
   /** The look-at point that would put tile (x, y) under screen point (sx, sy). */
   targetFor(x: number, y: number, sx: number, sy: number): GroundPoint {
-const keep = { x: this.x, y: this.y };
+    const keep = { x: this.x, y: this.y };
     this.x = x;
     this.y = y;
     this.apply();
@@ -219,8 +244,16 @@ const keep = { x: this.x, y: this.y };
     if (this.shakeT < this.shakeDur) {
       this.shakeT += dtMs;
       const k = Math.max(0, 1 - this.shakeT / this.shakeDur);
-      const amp = this.shakeK * this.width * this.worldPerPx(this.x, this.y) * (0.4 + 0.6 * k);
-      this.offset.set((Math.random() * 2 - 1) * amp, (Math.random() * 2 - 1) * amp * 0.7, 0);
+      const amp =
+        this.shakeK *
+        this.width *
+        this.worldPerPx(this.x, this.y) *
+        (0.4 + 0.6 * k);
+      this.offset.set(
+        (Math.random() * 2 - 1) * amp,
+        (Math.random() * 2 - 1) * amp * 0.7,
+        0,
+      );
     } else this.offset.set(0, 0, 0);
     this.apply();
   }

@@ -14,7 +14,13 @@ import { paintMapPixels } from "../game/terrain-paint";
 /** Pixels per tile: 108 tiles → 1188 px, crisp at fit on a laptop and fine at 2× on a phone. */
 const PREVIEW_PX = 11;
 
-const BIOME_ICON: Record<Biome, string> = { temperate: "🌳", desert: "🏜️", arctic: "❄️", volcanic: "🌋", tropical: "🌴" };
+const BIOME_ICON: Record<Biome, string> = {
+  temperate: "🌳",
+  desert: "🏜️",
+  arctic: "❄️",
+  volcanic: "🌋",
+  tropical: "🌴",
+};
 
 /**
  * How thick the Shallows rim along the water runs (tiles), per biome: arctic
@@ -35,7 +41,12 @@ export interface MapStats {
 }
 
 /** Count the 8-connected patches of tiles `hit` picks (patches under `min` tiles are paint noise). */
-function patches(grid: Uint8Array, n: number, hit: (i: number) => boolean, min = 2): number {
+function patches(
+  grid: Uint8Array,
+  n: number,
+  hit: (i: number) => boolean,
+  min = 2,
+): number {
   const seen = new Uint8Array(grid.length);
   const stack: number[] = [];
   let count = 0;
@@ -116,7 +127,7 @@ function mapStats(def: MapDef): MapStats | null {
     bridges: patches(g, n, (i) => g[i] === Terrain.Bridge, 2),
     fords: patches(g, n, fordAt, 2),
     water: water / g.length,
-    forest: forest / g.length
+    forest: forest / g.length,
   };
 }
 
@@ -131,14 +142,22 @@ function paintCanvas(def: MapDef): HTMLCanvasElement | null {
   const px = def.size * PREVIEW_PX;
   const cv = document.createElement("canvas");
   cv.width = cv.height = px;
-  cv.getContext("2d")!.putImageData(new ImageData(data as Uint8ClampedArray<ArrayBuffer>, px, px), 0, 0);
+  cv.getContext("2d")!.putImageData(
+    new ImageData(data as Uint8ClampedArray<ArrayBuffer>, px, px),
+    0,
+    0,
+  );
   if (painted.size >= 4) painted.delete(painted.keys().next().value!);
   painted.set(def.id, cv);
   return cv;
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"]/g,
+    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!,
+  );
 const f1 = (v: number) => +v.toFixed(2);
 
 /** The markers, in tile units (the SVG's viewBox is the map): HQs, Uplinks with their capture rings, drop sites. */
@@ -152,7 +171,8 @@ function markersSvg(def: MapDef): string {
     `<text x="${x + hs / 2}" y="${y + hs / 2}">HQ</text></g>`;
   const pts: [number, number][] = [];
   const add = (x: number, y: number) => {
-    if (!pts.some(([a, b]) => Math.hypot(a - x, b - y) < 0.01)) pts.push([x, y]);
+    if (!pts.some(([a, b]) => Math.hypot(a - x, b - y) < 0.01))
+      pts.push([x, y]);
   };
   for (const u of def.uplinks as readonly UplinkDef[]) {
     const [x, y] = Array.isArray(u) ? u : u.at;
@@ -161,11 +181,20 @@ function markersSvg(def: MapDef): string {
   }
   const r = OBJECTIVES.uplink.radius;
   const uplinks = pts
-    .map(([x, y]) => `<g class="mk-up"><circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" class="ring"/><circle cx="${f1(x)}" cy="${f1(y)}" r="0.75"/></g>`)
+    .map(
+      ([x, y]) =>
+        `<g class="mk-up"><circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" class="ring"/><circle cx="${f1(x)}" cy="${f1(y)}" r="0.75"/></g>`,
+    )
     .join("");
   const drops = def.dropSites
-    .flatMap(([x, y]) => [[x, y], [n - x, n - y]])
-    .map(([x, y]) => `<rect class="mk-drop" x="${f1(x! - 0.8)}" y="${f1(y! - 0.8)}" width="1.6" height="1.6" transform="rotate(45 ${f1(x!)} ${f1(y!)})"/>`)
+    .flatMap(([x, y]) => [
+      [x, y],
+      [n - x, n - y],
+    ])
+    .map(
+      ([x, y]) =>
+        `<rect class="mk-drop" x="${f1(x! - 0.8)}" y="${f1(y! - 0.8)}" width="1.6" height="1.6" transform="rotate(45 ${f1(x!)} ${f1(y!)})"/>`,
+    )
     .join("");
   return `<svg class="mp-marks" viewBox="0 0 ${n} ${n}" aria-hidden="true">${uplinks}${drops}${hq(hx, hy, "b")}${hq(n - hx - hs, n - hy - hs, "r")}</svg>`;
 }
@@ -174,16 +203,30 @@ function statChips(def: MapDef): string {
   const s = mapStats(def);
   if (!s) return "";
   const lava = def.biome === "volcanic";
-  const chip = (icon: string, v: number | string, label: string, zero = v === 0) =>
+  const chip = (
+    icon: string,
+    v: number | string,
+    label: string,
+    zero = v === 0,
+  ) =>
     `<span class="mp-chip${zero ? " zero" : ""}">${icon} <b>${v}</b> ${label}</span>`;
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   return [
     chip("⛏", s.scrap, s.scrap === 1 ? "scrap field" : "scrap fields"),
-    chip("💎", s.crystal, s.crystal === 1 ? "crystal patch" : "crystal patches"),
+    chip(
+      "💎",
+      s.crystal,
+      s.crystal === 1 ? "crystal patch" : "crystal patches",
+    ),
     chip("🌉", s.bridges, s.bridges === 1 ? "bridge" : "bridges"),
     chip("〰️", s.fords, s.fords === 1 ? "ford" : "fords"),
-    chip(lava ? "🔥" : "💧", pct(s.water), lava ? "lava" : "water", s.water < 0.005),
-    chip("🌲", pct(s.forest), "woods", s.forest < 0.005)
+    chip(
+      lava ? "🔥" : "💧",
+      pct(s.water),
+      lava ? "lava" : "water",
+      s.water < 0.005,
+    ),
+    chip("🌲", pct(s.forest), "woods", s.forest < 0.005),
   ].join("");
 }
 
@@ -203,7 +246,10 @@ export interface MapPreviewHooks {
 let closeOpen: (() => void) | null = null;
 
 /** Open the full-map preview of a generated map. Returns its close(). */
-export function openMapPreview(def: MapDef, hooks: MapPreviewHooks): () => void {
+export function openMapPreview(
+  def: MapDef,
+  hooks: MapPreviewHooks,
+): () => void {
   closeOpen?.();
   const wrap = document.createElement("div");
   wrap.className = "mapprev";
@@ -236,7 +282,8 @@ export function openMapPreview(def: MapDef, hooks: MapPreviewHooks): () => void 
       </div>
     </div>`;
   hooks.host.appendChild(wrap);
-  wrap.querySelector('[data-a="play"]')!.textContent = hooks.playLabel ?? "▶ Play this map";
+  wrap.querySelector('[data-a="play"]')!.textContent =
+    hooks.playLabel ?? "▶ Play this map";
   const view = wrap.querySelector<HTMLElement>(".mp-view")!;
   const stage = wrap.querySelector<HTMLElement>(".mp-stage")!;
   let token = 0;
@@ -271,7 +318,7 @@ export function openMapPreview(def: MapDef, hooks: MapPreviewHooks): () => void 
         }
         stage.insertAdjacentHTML("beforeend", markersSvg(d));
         stage.classList.remove("busy");
-      }, 0)
+      }, 0),
     );
   };
 
@@ -289,9 +336,23 @@ export function openMapPreview(def: MapDef, hooks: MapPreviewHooks): () => void 
     view.scrollLeft = fx * w - (cx === undefined ? vr.width / 2 : cx - vr.left);
     view.scrollTop = fy * w - (cy === undefined ? vr.height / 2 : cy - vr.top);
   }
-  let down: { id: number; x: number; y: number; sl: number; st: number; moved: boolean } | null = null;
+  let down: {
+    id: number;
+    x: number;
+    y: number;
+    sl: number;
+    st: number;
+    moved: boolean;
+  } | null = null;
   view.addEventListener("pointerdown", (e) => {
-    down = { id: e.pointerId, x: e.clientX, y: e.clientY, sl: view.scrollLeft, st: view.scrollTop, moved: false };
+    down = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      sl: view.scrollLeft,
+      st: view.scrollTop,
+      moved: false,
+    };
   });
   view.addEventListener("pointermove", (e) => {
     if (!down || down.id !== e.pointerId) return;
@@ -308,7 +369,8 @@ export function openMapPreview(def: MapDef, hooks: MapPreviewHooks): () => void 
   view.addEventListener("pointerup", (e) => {
     const tap = down && down.id === e.pointerId && !down.moved;
     down = null;
-    if (tap && !stage.classList.contains("busy")) setZoom(!zoomed, e.clientX, e.clientY);
+    if (tap && !stage.classList.contains("busy"))
+      setZoom(!zoomed, e.clientX, e.clientY);
   });
   view.addEventListener(
     "wheel",
@@ -322,7 +384,7 @@ export function openMapPreview(def: MapDef, hooks: MapPreviewHooks): () => void 
         setZoom(false);
       }
     },
-    { passive: false }
+    { passive: false },
   );
 
   const onKey = (e: KeyboardEvent) => {
@@ -355,6 +417,8 @@ export function openMapPreview(def: MapDef, hooks: MapPreviewHooks): () => void 
   });
   closeOpen = close;
   render(def);
-  wrap.querySelector<HTMLElement>('[data-a="play"]')!.focus({ preventScroll: true });
+  wrap
+    .querySelector<HTMLElement>('[data-a="play"]')!
+    .focus({ preventScroll: true });
   return close;
 }

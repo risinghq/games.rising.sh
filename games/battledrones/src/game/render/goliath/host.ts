@@ -11,5 +11,7 @@ export interface GoliathHost {
   /** The group the views' extra meshes (lift cables) go in. */
   group: THREE.Group;
   /** Another unit's rendered ground point and body height (a carrier Condor), or null. */
-  unitPose(id: number): { gx: number; gy: number; bh: number; visible: boolean } | null;
+  unitPose(
+    id: number,
+  ): { gx: number; gy: number; bh: number; visible: boolean } | null;
 }

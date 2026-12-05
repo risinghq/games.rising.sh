@@ -1,7 +1,13 @@
 import { BUILDINGS, COMBAT, OBJECTIVES, UNITS } from "../balance";
 import { concealedFrom, isInfantry } from "../infantry";
 import type { Domain, Faction, TargetDomain, Unit, World } from "../types";
-import { buildingCenter, canGetWithin, distToBuilding, domainOf, moveClassOf } from "../world";
+import {
+  buildingCenter,
+  canGetWithin,
+  distToBuilding,
+  domainOf,
+  moveClassOf,
+} from "../world";
 import { hypot } from "../fmath";
 
 export const canHit = (targets: TargetDomain, domain: Domain): boolean =>
@@ -28,7 +34,7 @@ export function findTarget(
   y: number,
   radius: number,
   minRange = 0,
-  shooter?: Unit
+  shooter?: Unit,
 ): TargetRef | null {
   if (targets === "none") return null;
   let best: TargetRef | null = null;
@@ -40,9 +46,15 @@ export function findTarget(
     if (d > radius || d < minRange) continue;
     if (concealedFrom(w, faction, u)) continue;
     // out of range and out of reach (over the sea, on an island): not ours to chase
-    if (shooter && d > range && (ignoring(w, shooter, u.id) || !engageable(w, shooter, u.id))) continue;
+    if (
+      shooter &&
+      d > range &&
+      (ignoring(w, shooter, u.id) || !engageable(w, shooter, u.id))
+    )
+      continue;
     const st = UNITS[u.kind];
-    const s = d + (st.heal ? -COMBAT.healerPriority : st.targets === "none" ? 1.5 : 0);
+    const s =
+      d + (st.heal ? -COMBAT.healerPriority : st.targets === "none" ? 1.5 : 0);
     if (s < bestScore) {
       bestScore = s;
       best = { id: u.id, x: u.x, y: u.y, dist: d };
@@ -70,15 +82,32 @@ export function findTarget(
  * hovering out over the sea, so it must not lock onto one (it would sit at
  * the shore with a dead order, deaf to enemies landing next to it).
  */
-export function engageable(w: World, u: Unit, id: number, range = UNITS[u.kind].range): boolean {
+export function engageable(
+  w: World,
+  u: Unit,
+  id: number,
+  range = UNITS[u.kind].range,
+): boolean {
   const t = targetPosition(w, id);
   if (!t) return false;
   const b = w.buildings.get(id);
-  if (b) return canGetWithin(w, moveClassOf(u.kind), u.x, u.y, t.x, t.y, range, (px, py) => distToBuilding(b, px, py), BUILDINGS[b.kind].size);
+  if (b)
+    return canGetWithin(
+      w,
+      moveClassOf(u.kind),
+      u.x,
+      u.y,
+      t.x,
+      t.y,
+      range,
+      (px, py) => distToBuilding(b, px, py),
+      BUILDINGS[b.kind].size,
+    );
   return canGetWithin(w, moveClassOf(u.kind), u.x, u.y, t.x, t.y, range);
 }
 /** Is `u` leaving target `id` alone for now (it found it couldn't get in range: Unit.ignore)? */
-const ignoring = (w: World, u: Unit, id: number): boolean => !!u.ignore && u.ignore.id === id && w.tick < u.ignore.until;
+const ignoring = (w: World, u: Unit, id: number): boolean =>
+  !!u.ignore && u.ignore.id === id && w.tick < u.ignore.until;
 /**
  * An idle squad crewing an island relay its side holds (or is taking): it
  * holds its post and fires from there, never chasing out of the ring after a
@@ -89,10 +118,18 @@ export function crewing(w: World, u: Unit): boolean {
   if (!isInfantry(u.kind)) return false;
   const r = OBJECTIVES.uplink.radius;
   for (const l of w.objectives.uplinks)
-    if (l.infantryOnly && (l.owner === u.faction || l.pushing === u.faction) && hypot(u.x - l.x, u.y - l.y) <= r) return true;
+    if (
+      l.infantryOnly &&
+      (l.owner === u.faction || l.pushing === u.faction) &&
+      hypot(u.x - l.x, u.y - l.y) <= r
+    )
+      return true;
   return false;
 }
-export function targetPosition(w: World, id: number): { x: number; y: number; domain: Domain } | null {
+export function targetPosition(
+  w: World,
+  id: number,
+): { x: number; y: number; domain: Domain } | null {
   const u = w.units.get(id);
   if (u) return { x: u.x, y: u.y, domain: domainOf(u) };
   const b = w.buildings.get(id);
@@ -111,7 +148,12 @@ export function distTo(w: World, id: number, x: number, y: number): number {
   return u ? hypot(u.x - x, u.y - y) : Infinity;
 }
 /** The nearest enemy Mender `u` can hit right now (within weapon range), if any. */
-export function healerInRange(u: Unit, healers: Unit[], range: number, minRange: number): number | null {
+export function healerInRange(
+  u: Unit,
+  healers: Unit[],
+  range: number,
+  minRange: number,
+): number | null {
   const targets = UNITS[u.kind].targets;
   let best: number | null = null;
   let bestD = range;

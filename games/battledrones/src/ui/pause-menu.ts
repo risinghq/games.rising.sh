@@ -36,7 +36,15 @@ export interface PauseMenu {
 
 /** The pause menu: the match line, rules, sound, help, and a duel's ways out in place of "Quit to menu". */
 export function createPauseMenu(deps: PauseMenuDeps): PauseMenu {
-  const { api, world: w, panel: pauseEl, survival: surv, ops, uncharted, shield } = deps;
+  const {
+    api,
+    world: w,
+    panel: pauseEl,
+    survival: surv,
+    ops,
+    uncharted,
+    shield,
+  } = deps;
   let offToggles: (() => void) | null = null;
   /** The duel buttons as last rendered (null: the menu is closed), so refresh() redraws them only when they change. */
   let duelShown: { ask: DuelAsk | null; key: string } | null = null;
@@ -57,7 +65,13 @@ export function createPauseMenu(deps: PauseMenuDeps): PauseMenu {
     const duel = api.duel;
     const line = duel
       ? `vs ${duel.opponent} · ${duel.online ? "🌐" : "🔊"} ${duel.delayMs()} ms`
-      : ops ? ops.pauseLine() : surv ? surv.pauseLine() : api.strategies ? "AI vs AI" : `vs ${api.enemy.strategy} AI · ${api.enemy.difficulty}`;
+      : ops
+        ? ops.pauseLine()
+        : surv
+          ? surv.pauseLine()
+          : api.strategies
+            ? "AI vs AI"
+            : `vs ${api.enemy.strategy} AI · ${api.enemy.difficulty}`;
     pauseEl.innerHTML = `
       <div class="panel">
         <h1>PAUSED</h1>
@@ -72,7 +86,9 @@ export function createPauseMenu(deps: PauseMenuDeps): PauseMenu {
         <div id="p-helptext" class="help" hidden>${HELP_HTML}</div>
       </div>`;
     shield(pauseEl);
-    offToggles = mountAudioToggles(pauseEl.querySelector<HTMLElement>("#p-sound")!);
+    offToggles = mountAudioToggles(
+      pauseEl.querySelector<HTMLElement>("#p-sound")!,
+    );
     pauseEl.querySelector("#p-resume")!.addEventListener("click", toggle);
     pauseEl.querySelector("#p-help")!.addEventListener("click", () => {
       const h = pauseEl.querySelector<HTMLElement>("#p-helptext")!;
@@ -100,14 +116,17 @@ export function createPauseMenu(deps: PauseMenuDeps): PauseMenu {
     if (ask) {
       const q =
         ask === "leave"
-          ? duel.asks?.leave ?? `Leave with no result? The match ends for ${duel.opponent} too.`
+          ? (duel.asks?.leave ??
+            `Leave with no result? The match ends for ${duel.opponent} too.`)
           : ask === "resign" && duel.asks
-          ? duel.asks.resign
-          : `Resign${ask === "resign-leave" ? " and leave" : ""}? ${duel.opponent.charAt(0).toUpperCase()}${duel.opponent.slice(1)} wins.`;
+            ? duel.asks.resign
+            : `Resign${ask === "resign-leave" ? " and leave" : ""}? ${duel.opponent.charAt(0).toUpperCase()}${duel.opponent.slice(1)} wins.`;
       box.innerHTML = `<p class="p-ask">${q}</p>
         <button class="cta alt warn" id="p-yes">${ask === "leave" ? "Leave" : ask === "resign" ? "🏳 Resign" : "Resign and leave"}</button>
         <button class="cta alt" id="p-no">Cancel</button>`;
-      box.querySelector("#p-no")!.addEventListener("click", () => renderDuelExits(duel, null));
+      box
+        .querySelector("#p-no")!
+        .addEventListener("click", () => renderDuelExits(duel, null));
       box.querySelector("#p-yes")!.addEventListener("click", () => {
         // (the pause menu closes and the game runs on: the resign lands D ticks later, both phones step it)
         if (api.ctrl.paused) toggle();
@@ -119,9 +138,15 @@ export function createPauseMenu(deps: PauseMenuDeps): PauseMenu {
     box.innerHTML = `${resigning ? "" : `<button class="cta alt" id="p-resign">🏳 Resign</button>`}
       ${ex.resignAndLeave && !resigning ? `<button class="cta alt" id="p-resign-leave">Resign and leave</button>` : ""}
       ${ex.leave ? `<button class="cta alt warn" id="p-leave">${duel.asks?.leaveButton ?? "Leave (no result)"}</button>` : ""}`;
-    box.querySelector("#p-resign")?.addEventListener("click", () => renderDuelExits(duel, "resign"));
-    box.querySelector("#p-resign-leave")?.addEventListener("click", () => renderDuelExits(duel, "resign-leave"));
-    box.querySelector("#p-leave")?.addEventListener("click", () => renderDuelExits(duel, "leave"));
+    box
+      .querySelector("#p-resign")
+      ?.addEventListener("click", () => renderDuelExits(duel, "resign"));
+    box
+      .querySelector("#p-resign-leave")
+      ?.addEventListener("click", () => renderDuelExits(duel, "resign-leave"));
+    box
+      .querySelector("#p-leave")
+      ?.addEventListener("click", () => renderDuelExits(duel, "leave"));
   }
 
   return {
@@ -136,10 +161,17 @@ export function createPauseMenu(deps: PauseMenuDeps): PauseMenu {
     },
     refresh() {
       const duel = api.duel;
-      if (duel && api.ctrl.paused && duelShown && !duelShown.ask && duelShown.key !== exitsKey(duel)) renderDuelExits(duel, null);
+      if (
+        duel &&
+        api.ctrl.paused &&
+        duelShown &&
+        !duelShown.ask &&
+        duelShown.key !== exitsKey(duel)
+      )
+        renderDuelExits(duel, null);
     },
     destroy() {
       offToggles?.();
-    }
+    },
   };
 }

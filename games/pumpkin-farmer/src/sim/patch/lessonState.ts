@@ -1,8 +1,8 @@
 // The lessons' state and the planning predicates the Table and the crates share.
-import type { State } from '../types.js';
-import type { PatchRow } from '../state.js';
-import { SH } from './ctx.js';
-import { planted, rowsOf } from './rows.js';
+import type { State } from "../types.js";
+import type { PatchRow } from "../state.js";
+import { SH } from "./ctx.js";
+import { planted, rowsOf } from "./rows.js";
 
 // ============================================================ [B] the Planting Table and the October crates
 // (plan §3.8, §3.9; rulings R2, R3, R4, R8, R9, R13, R14). What the player should feel at each step, and what makes it so:
@@ -24,10 +24,32 @@ import { planted, rowsOf } from './rows.js';
 //   honeyLast, safety, y2, window, lapse, fogJobs } (the lessons' progress this year).
 // Out-events: patch/sowing { rows, x, z, zoom } (the morning's rows go in: dust, flags, Biscuit), patch/crate { i, stage,
 //   level, was } (a crate changed), alert shelfSlip { w, cause, row }, plus moments 'sowing', 'tally', 'honeyLesson', toasts.
-export const levelOf = (met: number) => SH.levels.filter((x) => met >= x - 1e-9).length;
-export const CRATE_STAGE = { tilled: 'planned', seeded: 'growing', sprouts: 'growing', vines: 'growing', flowers: 'flowering', green: 'set', ripe: 'ripe', done: 'ripe' };
-export const freshB = () => ({ handover: false, planned: false, honey: false, honeyLast: null, safety: false, window: false, lapse: false, fogJobs: 0, sowAt: null });
+export const levelOf = (met: number) =>
+  SH.levels.filter((x) => met >= x - 1e-9).length;
+export const CRATE_STAGE = {
+  tilled: "planned",
+  seeded: "growing",
+  sprouts: "growing",
+  vines: "growing",
+  flowers: "flowering",
+  green: "set",
+  ripe: "ripe",
+  done: "ripe",
+};
+export const freshB = () => ({
+  handover: false,
+  planned: false,
+  honey: false,
+  honeyLast: null,
+  safety: false,
+  window: false,
+  lapse: false,
+  fogJobs: 0,
+  sowAt: null,
+});
 export const bState = (s: State) => (s.patch.b ??= freshB());
-export const isPlanned = (row: PatchRow|undefined) => !!row?.open && (planted(row) || !!row.plan);
-export const allPlanned = (s: State) => rowsOf(s).every((row) => !row.open || isPlanned(row));
+export const isPlanned = (row: PatchRow | undefined) =>
+  !!row?.open && (planted(row) || !!row.plan);
+export const allPlanned = (s: State) =>
+  rowsOf(s).every((row) => !row.open || isPlanned(row));
 export const y1 = (s: State) => s.clock.year === 1;

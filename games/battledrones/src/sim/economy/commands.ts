@@ -1,5 +1,10 @@
 import { type Command, type World } from "../types";
-import { startBuilding, cancelBuilding, placeBuilding, sellBuilding } from "./construction";
+import {
+  startBuilding,
+  cancelBuilding,
+  placeBuilding,
+  sellBuilding,
+} from "./construction";
 import { produceUnit, cancelProduce, setRally } from "./queues";
 
 export function applyEconomyCommand(w: World, c: Command): void {

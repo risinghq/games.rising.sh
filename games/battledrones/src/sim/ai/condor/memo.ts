@@ -5,7 +5,13 @@ import type { AiState } from "../commander";
 import { aaWeight, seenEnemies, type Sighting } from "../intel";
 import { CONDOR_AI } from "./tuning";
 
-export type DropPhase = "ready" | "boarding" | "loaded" | "transit" | "drop" | "return";
+export type DropPhase =
+  | "ready"
+  | "boarding"
+  | "loaded"
+  | "transit"
+  | "drop"
+  | "return";
 
 export interface CondorMemo {
   phase: DropPhase;
@@ -40,9 +46,23 @@ export function condorMemo(s: AiState): CondorMemo {
   let m = memos.get(s);
   if (!m) {
     m = {
-      phase: "ready", condorId: null, squads: [], since: 0, waypoint: null, drop: null, goal: null,
-      raiders: [], raidUntil: 0, field: null, lastDrop: -1e9, launchHp: 0, turnedBack: false, built: 0, lastAdopted: -1, lostTick: -1e9,
-      threats: []
+      phase: "ready",
+      condorId: null,
+      squads: [],
+      since: 0,
+      waypoint: null,
+      drop: null,
+      goal: null,
+      raiders: [],
+      raidUntil: 0,
+      field: null,
+      lastDrop: -1e9,
+      launchHp: 0,
+      turnedBack: false,
+      built: 0,
+      lastAdopted: -1,
+      lostTick: -1e9,
+      threats: [],
     };
     memos.set(s, m);
   }
@@ -62,8 +82,10 @@ export function condorHolds(w: World, s: AiState): number[] {
   const m = memos.get(s);
   if (!m) return [];
   const out: number[] = [];
-  if (m.phase === "boarding") for (const id of m.squads) if (w.units.has(id)) out.push(id);
-  if (w.tick < m.raidUntil) for (const id of m.raiders) if (w.units.has(id)) out.push(id);
+  if (m.phase === "boarding")
+    for (const id of m.squads) if (w.units.has(id)) out.push(id);
+  if (w.tick < m.raidUntil)
+    for (const id of m.raiders) if (w.units.has(id)) out.push(id);
   return out;
 }
 
@@ -93,13 +115,22 @@ export function known(w: World, faction: Faction, m: CondorMemo): Sighting[] {
  * CONDOR_AI.recallRadius of the Condor or its landing zone, where they are
  * now, for CONDOR_AI.recall s, so the next drop doesn't fly back into them.
  */
-export function noteDropThreats(w: World, faction: Faction, m: CondorMemo, c: Unit): void {
+export function noteDropThreats(
+  w: World,
+  faction: Faction,
+  m: CondorMemo,
+  c: Unit,
+): void {
   const until = w.tick + CONDOR_AI.recall * TICK_RATE;
   const r = CONDOR_AI.recallRadius;
   for (const e of seenEnemies(w, faction)) {
     const st = UNITS[e.kind];
     if (!((st.dps > 0 && st.domain === "ground") || aaWeight(st) > 0)) continue;
-    if (dist(e.x, e.y, c.x, c.y) > r && (!m.drop || dist(e.x, e.y, m.drop.x, m.drop.y) > r)) continue;
+    if (
+      dist(e.x, e.y, c.x, c.y) > r &&
+      (!m.drop || dist(e.x, e.y, m.drop.x, m.drop.y) > r)
+    )
+      continue;
     m.threats = m.threats.filter((t) => t.id !== e.id);
     m.threats.push({ id: e.id, kind: e.kind, x: e.x, y: e.y, until });
   }

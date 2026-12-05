@@ -1,10 +1,9 @@
 // Home: the HQ, or where it stood.
-import { goliathsOf } from '../../goliath';
-import { type Faction, type World } from '../../types';
-import type { AiState } from '../commander';
-import { byId } from './measures';
-import { memo, type P } from './memory';
-
+import { goliathsOf } from "../../goliath";
+import { type Faction, type World } from "../../types";
+import type { AiState } from "../commander";
+import { byId } from "./measures";
+import { memo, type P } from "./memory";
 
 /** Note the HQ's centre while it stands (tickAi, every pass). */
 export function noteHome(s: AiState, at: P): void {

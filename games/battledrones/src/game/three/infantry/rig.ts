@@ -7,8 +7,23 @@ import { lerp } from "../../../core/ease";
 import { backOut, jitter } from "./math";
 import { botParts, squadGeo } from "./parts";
 import { groundLift, sidestep } from "./placement";
-import { airbornePose, fallPose, riseOf, seatedPose, walkPose, writeBones } from "./pose";
-import { J, INFANTRY_JOINTS, parentOf, restAt, SPECS, type BotKind, type Spec } from "./spec";
+import {
+  airbornePose,
+  fallPose,
+  riseOf,
+  seatedPose,
+  walkPose,
+  writeBones,
+} from "./pose";
+import {
+  J,
+  INFANTRY_JOINTS,
+  parentOf,
+  restAt,
+  SPECS,
+  type BotKind,
+  type Spec,
+} from "./spec";
 import type { Bot, RigState, Trip } from "./types";
 
 const tmpV = new THREE.Vector3();
@@ -38,7 +53,12 @@ export class SquadRig {
   private time = 0;
   private last: RigState = { dt: 0, speed: 0, aim: 0, pitch: 0, alive: 0 };
 
-  constructor(readonly kind: BotKind, readonly faction: Faction, seed = 0, alive?: number) {
+  constructor(
+    readonly kind: BotKind,
+    readonly faction: Faction,
+    seed = 0,
+    alive?: number,
+  ) {
     const s = (this.spec = SPECS[kind]);
     const bones: THREE.Bone[] = [];
     for (let i = 0; i < s.n; i++) {
@@ -56,13 +76,40 @@ export class SquadRig {
       this.root.add(b[J.root]!);
       const r = jitter(seed * 13.7 + i * 3.1);
       this.bots.push({
-        b, slot, seat: null, phase: r * Math.PI * 2, rate: 0.94 + jitter(seed + i * 7.3) * 0.12, seed: r,
-        up: true, fallT: -1, fallX: 0, fallZ: 0, landed: false, recoil: 0, aim: 0, look: 0,
-        yaw: (jitter(seed * 3.3 + i) - 0.5) * 0.7, scale: s.size * (0.96 + jitter(seed * 5.1 + i * 1.7) * 0.08), pop: 1, trip: null, gone: false, px: 0, pz: 0
+        b,
+        slot,
+        seat: null,
+        phase: r * Math.PI * 2,
+        rate: 0.94 + jitter(seed + i * 7.3) * 0.12,
+        seed: r,
+        up: true,
+        fallT: -1,
+        fallX: 0,
+        fallZ: 0,
+        landed: false,
+        recoil: 0,
+        aim: 0,
+        look: 0,
+        yaw: (jitter(seed * 3.3 + i) - 0.5) * 0.7,
+        scale: s.size * (0.96 + jitter(seed * 5.1 + i * 1.7) * 0.08),
+        pop: 1,
+        trip: null,
+        gone: false,
+        px: 0,
+        pz: 0,
       });
     }
-    const mesh = new THREE.SkinnedMesh(squadGeo(kind, faction), modelMat("normal"));
-    mesh.bind(new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), ident);
+    const mesh = new THREE.SkinnedMesh(
+      squadGeo(kind, faction),
+      modelMat("normal"),
+    );
+    mesh.bind(
+      new THREE.Skeleton(
+        bones,
+        bones.map(() => new THREE.Matrix4()),
+      ),
+      ident,
+    );
     // a fixed bound round the formation (the bones never stray far): no per-frame recompute
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.15, 0), 0.75);
     mesh.userData.model = true;
@@ -108,7 +155,10 @@ export class SquadRig {
     this.bots.forEach((b, i) => (b.seat = seats[i] ?? null));
     this.root.scale.setScalar(RIDER_SCALE);
     // (a bench is longer than a formation is wide)
-    this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.1, 0), 1.6);
+    this.mesh.boundingSphere = new THREE.Sphere(
+      new THREE.Vector3(0, 0.1, 0),
+      1.6,
+    );
   }
 
   /**
@@ -122,7 +172,15 @@ export class SquadRig {
       const f = from.clone();
       f.x += (jitter(b.seed * 9 + i) - 0.5) * spread;
       f.z += (jitter(b.seed * 5 + i) - 0.5) * spread;
-      b.trip = { from: f, to: null, t: -i * 70, dur: 420, arc: 0, away: false, s0 };
+      b.trip = {
+        from: f,
+        to: null,
+        t: -i * 70,
+        dur: 420,
+        arc: 0,
+        away: false,
+        s0,
+      };
     });
   }
 
@@ -134,7 +192,15 @@ export class SquadRig {
         return;
       }
       const p = b.b[J.root]!.position;
-      b.trip = { from: p.clone(), to: to.clone(), t: -i * 55, dur: 360, arc: 0.25, away: true, s0: 1 };
+      b.trip = {
+        from: p.clone(),
+        to: to.clone(),
+        t: -i * 55,
+        dur: 360,
+        arc: 0.25,
+        away: true,
+        s0: 1,
+      };
     });
   }
 
@@ -203,7 +269,6 @@ export class SquadRig {
     return t.localToWorld(out.set(0, 0.05, 0));
   }
 
-
   update(st: RigState): void {
     const s = this.spec;
     const k = st.dt / 1000;
@@ -216,12 +281,18 @@ export class SquadRig {
     for (let i = 0; i < this.bots.length; i++) {
       const bot = this.bots[i]!;
       // (strides scale with the robot: its feet keep pace with the ground)
-      bot.phase += k * (st.speed / (s.cycle * bot.scale)) * Math.PI * 2 * bot.rate;
+      bot.phase +=
+        k * (st.speed / (s.cycle * bot.scale)) * Math.PI * 2 * bot.rate;
       const want = bot.seat ? 0 : st.aim;
-      bot.aim += (want - bot.aim) * (1 - Math.exp(-k * (want > bot.aim ? 12 : 2.5)));
+      bot.aim +=
+        (want - bot.aim) * (1 - Math.exp(-k * (want > bot.aim ? 12 : 2.5)));
       bot.recoil = Math.max(0, bot.recoil - k * 7);
-      const scan = (0.55 * Math.sin(this.time / 1500 + bot.seed * 9) + 0.3 * Math.sin(this.time / 610 + bot.seed * 3)) * (1 - bot.aim);
-      bot.look += (scan * (1 - this.move * 0.8) - bot.look) * (1 - Math.exp(-k * 4));
+      const scan =
+        (0.55 * Math.sin(this.time / 1500 + bot.seed * 9) +
+          0.3 * Math.sin(this.time / 610 + bot.seed * 3)) *
+        (1 - bot.aim);
+      bot.look +=
+        (scan * (1 - this.move * 0.8) - bot.look) * (1 - Math.exp(-k * 4));
       if (bot.pop < 1) bot.pop = Math.min(1, bot.pop + k / 0.28);
       this.pose(i, st, st.dt);
     }
@@ -274,7 +345,9 @@ export class SquadRig {
     const rise = riseOf(bot, this.ready);
     if (bot.seat) seatedPose(pose, s, bot, rise, this.time);
     if (bot.fallT >= 0 || bot.fallT < -1) {
-      const sunk = fallPose(pose, s, bot, dt, () => this.onImpact?.(this.chest(i, tmpV), "fall"));
+      const sunk = fallPose(pose, s, bot, dt, () =>
+        this.onImpact?.(this.chest(i, tmpV), "fall"),
+      );
       if (sunk) return this.hide(bot);
     }
     this.place(bot, st, dt, pose.sink, pose.rootX, pose.rootZ, pose.idle, rise);
@@ -282,13 +355,28 @@ export class SquadRig {
     if (bot.gone) return;
     if (bot.trip) airbornePose(pose, bot.trip.away);
     const popped = bot.pop >= 1 ? 1 : bot.pop <= 0 ? 0 : backOut(bot.pop);
-    if (bot.trip && !bot.trip.away) pose.scale *= lerp(bot.trip.s0, 1, Math.max(0, Math.min(1, bot.trip.t / bot.trip.dur)));
-    if (!bot.trip?.away) root.scale.setScalar(Math.max(1e-4, pose.scale * popped));
+    if (bot.trip && !bot.trip.away)
+      pose.scale *= lerp(
+        bot.trip.s0,
+        1,
+        Math.max(0, Math.min(1, bot.trip.t / bot.trip.dur)),
+      );
+    if (!bot.trip?.away)
+      root.scale.setScalar(Math.max(1e-4, pose.scale * popped));
     writeBones(bot, pose, s);
   }
 
   /** Put the robot on its bench seat, or its formation slot on the ground under it. */
-  private place(bot: Bot, st: RigState, dt: number, sink: number, rootX: number, rootZ: number, idle: number, rise: number): void {
+  private place(
+    bot: Bot,
+    st: RigState,
+    dt: number,
+    sink: number,
+    rootX: number,
+    rootZ: number,
+    idle: number,
+    rise: number,
+  ): void {
     const root = bot.b[J.root]!;
     if (bot.seat) {
       // (stood up, a half step in off the bench and turned aft)
@@ -309,14 +397,20 @@ export class SquadRig {
     tr.t += dt;
     const root = bot.b[J.root]!;
     const k = Math.max(0, Math.min(1, tr.t / tr.dur));
-    const to = tr.to ?? tmpV.set(bot.slot[0] + bot.px, root.position.y, bot.slot[1] + bot.pz);
+    const to =
+      tr.to ??
+      tmpV.set(bot.slot[0] + bot.px, root.position.y, bot.slot[1] + bot.pz);
     const toX = to.x;
     const toY = to.y;
     const toZ = to.z;
     if (tr.away) {
       // a quick hop up and in, shrinking into the bay
       const e = k * (2 - k);
-      root.position.set(lerp(tr.from.x, toX, e), lerp(tr.from.y, toY, e) + Math.sin(k * Math.PI) * tr.arc, lerp(tr.from.z, toZ, e));
+      root.position.set(
+        lerp(tr.from.x, toX, e),
+        lerp(tr.from.y, toY, e) + Math.sin(k * Math.PI) * tr.arc,
+        lerp(tr.from.z, toZ, e),
+      );
       root.scale.setScalar(Math.max(1e-4, bot.scale * (1 - k * 0.7)));
       if (k >= 1) {
         bot.trip = null;
@@ -327,10 +421,18 @@ export class SquadRig {
     }
     // dropping: out over the slot, falling faster as it goes
     const e = k * k;
-    root.position.set(lerp(tr.from.x, toX, Math.min(1, k * 1.6)), lerp(tr.from.y, toY, e), lerp(tr.from.z, toZ, Math.min(1, k * 1.6)));
+    root.position.set(
+      lerp(tr.from.x, toX, Math.min(1, k * 1.6)),
+      lerp(tr.from.y, toY, e),
+      lerp(tr.from.z, toZ, Math.min(1, k * 1.6)),
+    );
     if (k >= 1) {
       bot.trip = null;
-      if (this.onImpact) this.onImpact(this.chest(i, tmpV).setY(this.root.position.y + root.position.y), "land");
+      if (this.onImpact)
+        this.onImpact(
+          this.chest(i, tmpV).setY(this.root.position.y + root.position.y),
+          "land",
+        );
     }
   }
 
@@ -349,7 +451,13 @@ export class SquadRig {
         const p = parts[j];
         const bone = this.bots[i]?.b[j];
         if (!p || !bone) continue;
-        list.push(p.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, bone.matrixWorld)));
+        list.push(
+          p
+            .clone()
+            .applyMatrix4(
+              new THREE.Matrix4().multiplyMatrices(inv, bone.matrixWorld),
+            ),
+        );
       }
     const g = mergeGeometries(list, false)!;
     for (const l of list) l.dispose();

@@ -1,4 +1,9 @@
-import { CHECKPOINTS_KEPT, CHECKPOINT_EVERY, TRAIL_START, foldTrail } from "./wire";
+import {
+  CHECKPOINTS_KEPT,
+  CHECKPOINT_EVERY,
+  TRAIL_START,
+  foldTrail,
+} from "./wire";
 
 /**
  * The hash trail of the world and its checkpoints: every CHECKPOINT_EVERY
@@ -30,15 +35,23 @@ export class HashTrail {
   }
 
   /** Fold the world hash after stepping `tick`. `checkpoint`: this tick took one; `mismatch`: the peer's report for it disagrees. */
-  step(tick: number, worldHash32: number): { checkpoint: boolean; mismatch: boolean } {
+  step(
+    tick: number,
+    worldHash32: number,
+  ): { checkpoint: boolean; mismatch: boolean } {
     this.value = foldTrail(this.value, worldHash32 >>> 0);
-    if (tick % CHECKPOINT_EVERY !== 0) return { checkpoint: false, mismatch: false };
+    if (tick % CHECKPOINT_EVERY !== 0)
+      return { checkpoint: false, mismatch: false };
     this.kept.push({ tick, trail: this.value });
     if (this.kept.length > CHECKPOINTS_KEPT) this.kept.shift();
     this.own.push([tick, this.value]);
     const theirs = this.pending.get(tick);
-    for (const t of [...this.pending.keys()]) if (t <= tick) this.pending.delete(t);
-    return { checkpoint: true, mismatch: theirs !== undefined && !this.agrees(this.value, theirs) };
+    for (const t of [...this.pending.keys()])
+      if (t <= tick) this.pending.delete(t);
+    return {
+      checkpoint: true,
+      mismatch: theirs !== undefined && !this.agrees(this.value, theirs),
+    };
   }
 
   /** The peer's checkpoint `idx` (tick / 50 mod 16) with its trail's low 16 bits, heard while this phone is at `tick`. */

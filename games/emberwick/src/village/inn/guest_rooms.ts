@@ -1,12 +1,20 @@
-import { PI } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, lathe } from '../../core/geometry/primitives.js';
-import { colBox, colCirc } from '../../core/physics.js';
-import { MET, WOOD, candle, fire } from '../../props/context.js';
-import { bed, bench, chair, dresser, nightstand, table, wardrobe } from '../../props/furniture.js';
-import { chest, painting, rug } from '../../props/interior_fixtures.js';
-import { plantPot, wallLantern } from '../../props/lights_plants.js';
+import { PI } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, lathe } from "../../core/geometry/primitives.js";
+import { colBox, colCirc } from "../../core/physics.js";
+import { MET, WOOD, candle, fire } from "../../props/context.js";
+import {
+  bed,
+  bench,
+  chair,
+  dresser,
+  nightstand,
+  table,
+  wardrobe,
+} from "../../props/furniture.js";
+import { chest, painting, rug } from "../../props/interior_fixtures.js";
+import { plantPot, wallLantern } from "../../props/lights_plants.js";
 
 export function furnishInnGuestRooms() {
   rug(-0.5, 3.35, 0, 11.0, 1.0, 0x6a2a4a);
@@ -76,7 +84,8 @@ function furnishInnRoom3() {
     PAT.BARK,
   );
   cyl(0, 0.48, 0, 0.56, 0.56, 0.02, 14, 0x8ab8c8, 0);
-  for (const t of [0.12, 0.42]) cyl(0, t, 0, 0.6, 0.6, 0.04, 14, MET.iron, PAT.METAL);
+  for (const t of [0.12, 0.42])
+    cyl(0, t, 0, 0.6, 0.6, 0.04, 14, MET.iron, PAT.METAL);
   colCirc(0, 0, 0.62, 0, 0.6);
   B.pop();
 }

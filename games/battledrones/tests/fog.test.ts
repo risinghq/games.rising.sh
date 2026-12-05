@@ -33,7 +33,9 @@ describe("fog of war", () => {
     const u = spawnUnit(w, "scout", "blue", 5.5, 5.5);
     settleFog(w);
     expect(isVisible(w, "blue", 5, 5)).toBe(true);
-    step(w, [{ type: "move", faction: "blue", unitIds: [u.id], x: 28.5, y: 28.5 }]);
+    step(w, [
+      { type: "move", faction: "blue", unitIds: [u.id], x: 28.5, y: 28.5 },
+    ]);
     for (let i = 0; i < 100; i++) step(w, []);
     expect(isVisible(w, "blue", 5, 5)).toBe(false);
     expect(isExplored(w, "blue", 5, 5)).toBe(true);
@@ -45,7 +47,9 @@ describe("fog of war", () => {
     const u = spawnUnit(w, "scout", "blue", 12.5, 14.5);
     settleFog(w);
     expect(knownBuildings(w, "blue").some((b) => b.kind === "hq")).toBe(true);
-    step(w, [{ type: "move", faction: "blue", unitIds: [u.id], x: 30.5, y: 30.5 }]);
+    step(w, [
+      { type: "move", faction: "blue", unitIds: [u.id], x: 30.5, y: 30.5 },
+    ]);
     for (let i = 0; i < 100; i++) step(w, []);
     // still remembered though no longer visible
     expect(knownBuildings(w, "blue").some((b) => b.kind === "hq")).toBe(true);

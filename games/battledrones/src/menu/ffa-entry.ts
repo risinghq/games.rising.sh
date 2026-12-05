@@ -16,7 +16,8 @@ import type { Launcher } from "./launcher";
 import { DUEL_UPDATE } from "./rematch";
 
 let ffaLoad: Promise<typeof FfaLobby> | null = null;
-const loadFfa = (): Promise<typeof FfaLobby> => (ffaLoad ??= import("../ffa/lobby"));
+const loadFfa = (): Promise<typeof FfaLobby> =>
+  (ffaLoad ??= import("../ffa/lobby"));
 
 /** A host's lobby to reopen: the stored plan of the battle a rematch continues. */
 interface FfaPlan {
@@ -50,15 +51,25 @@ export class FfaEntry {
           strategy: () => aiStrategy(difficulty),
           ...(plan ? { code: plan.code } : {}),
           start: this.start,
-          onClose: this.closed
+          onClose: this.closed,
         }),
-      this.failed
+      this.failed,
     );
   }
 
   /** An invite link: join the host's lobby in the seat it names. */
   join(code: string, seat: number): void {
-    loadFfa().then((f) => f.showJoin({ host: this.host.menu, code, seat, start: this.start, onClose: this.closed }), this.failed);
+    loadFfa().then(
+      (f) =>
+        f.showJoin({
+          host: this.host.menu,
+          code,
+          seat,
+          start: this.start,
+          onClose: this.closed,
+        }),
+      this.failed,
+    );
   }
 
   /** The host's rematch: its new lobby, with the same code. */
@@ -66,7 +77,12 @@ export class FfaEntry {
     loadFfa().then((f) => {
       const plan = f.takeRematch();
       if (plan && isKnownMapId(plan.map) && plan.difficulty in DIFFICULTY)
-        this.openHost({ code: plan.code, map: plan.map, mutators: plan.mutators as MutatorId[], difficulty: plan.difficulty as Difficulty });
+        this.openHost({
+          code: plan.code,
+          map: plan.map,
+          mutators: plan.mutators as MutatorId[],
+          difficulty: plan.difficulty as Difficulty,
+        });
     }, this.failed);
   }
 
@@ -76,7 +92,12 @@ export class FfaEntry {
     // (the host's Start is a tap: full screen now; a friend's page starts on the host's word, so on its next tap)
     if (feed.host) void fullscreen.enter();
     else fullscreen.enterOnGesture();
-    void this.host.launcher.begin(false, () => duelSetup({ mapId: s.map, mutators: s.mutators, local: feed.local }), feed);
+    void this.host.launcher.begin(
+      false,
+      () =>
+        duelSetup({ mapId: s.map, mutators: s.mutators, local: feed.local }),
+      feed,
+    );
   };
 
   private readonly failed = (e: unknown): void => {
@@ -85,7 +106,7 @@ export class FfaEntry {
       this.host.menu,
       "ffaupdate",
       `<h2>🌐 Four-player battle</h2><p class="sh-sub">${DUEL_UPDATE}</p>
-       <div class="sh-actions"><button class="cta alt sheet-close">Close</button></div>`
+       <div class="sh-actions"><button class="cta alt sheet-close">Close</button></div>`,
     );
   };
 

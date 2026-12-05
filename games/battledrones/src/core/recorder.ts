@@ -33,13 +33,21 @@ import type { OpenerId } from "../sim/openers";
 import type { Command, Faction, World } from "../sim/types";
 import { sidesOf } from "../sim/sides";
 
-
 /**
  * How a decided world ends its record: arena/record.ts endOf, which this
  * may not import (tests/resign.test.ts holds the two together).
  */
-export function recordEnd(tick: number, winner: Faction | "draw", resigned?: Faction | null): BattleEnd {
-  if (winner === "draw") return { tick, winner: null, reason: resigned === null ? "resign" : "love" };
+export function recordEnd(
+  tick: number,
+  winner: Faction | "draw",
+  resigned?: Faction | null,
+): BattleEnd {
+  if (winner === "draw")
+    return {
+      tick,
+      winner: null,
+      reason: resigned === null ? "resign" : "love",
+    };
   return { tick, winner, reason: resigned ? "resign" : "hq" };
 }
 
@@ -52,7 +60,7 @@ export class MatchRecorder {
   constructor(
     private readonly map: string,
     private readonly opts: MatchOptions,
-    private readonly seats: Partial<Record<Faction, SeatInfo>>
+    private readonly seats: Partial<Record<Faction, SeatInfo>>,
   ) {}
 
   /** The openers each side was dealt (before tick 0). */
@@ -73,7 +81,8 @@ export class MatchRecorder {
   /** The record of the match so far. */
   record(w: World): BattleRecord {
     const income: Partial<Record<Faction, number>> = {};
-    for (const f of sidesOf(w)) if (w.factions[f].incomeMult !== 1) income[f] = w.factions[f].incomeMult;
+    for (const f of sidesOf(w))
+      if (w.factions[f].incomeMult !== 1) income[f] = w.factions[f].incomeMult;
     const end = w.winner ? recordEnd(w.tick, w.winner, w.resigned) : null;
     const o = this.opts;
     return {
@@ -90,7 +99,9 @@ export class MatchRecorder {
       ...(Object.keys(income).length ? { income } : {}),
       ...(o.survival ? { survival: { ...o.survival } } : {}),
       ...(o.op ? { op: o.op } : {}),
-      seats: Object.fromEntries(sidesOf(w).map((f) => [f, { ...this.seats[f] }])) as BattleRecord["seats"],
+      seats: Object.fromEntries(
+        sidesOf(w).map((f) => [f, { ...this.seats[f] }]),
+      ) as BattleRecord["seats"],
       frames: "own",
       turns: this.turns.map(([t, f, c]) => [t, f, c]),
       radio: [],
@@ -98,7 +109,7 @@ export class MatchRecorder {
       log: [],
       tick: w.tick,
       end,
-      usage: {}
+      usage: {},
     };
   }
 }

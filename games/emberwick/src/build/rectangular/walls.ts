@@ -1,9 +1,9 @@
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box } from '../../core/geometry/primitives.js';
-import { GeomWallSide, planeHere } from '../building_state.js';
-import { buildWall } from '../walls/wall.js';
-import { RectPlan, WALL_SIDES, rectStyle } from './model.js';
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box } from "../../core/geometry/primitives.js";
+import { GeomWallSide, planeHere } from "../building_state.js";
+import { buildWall } from "../walls/wall.js";
+import { RectPlan, WALL_SIDES, rectStyle } from "./model.js";
 
 const TIMBER_POST = { inset: 0.08, width: 0.18, depth: 0.07, outset: 0.03 };
 const WALL_GHOST_FADE = 0.12;
@@ -42,7 +42,11 @@ function addRectWall(
   building.walls[floor][side] = group;
   const openings = ((spec.open && spec.open[side]) || [])
     .filter((e) => e[0] === floor)
-    .map((e) => ({ ...e[1], x: sd.conv(e[1].x), b: levels[floor] + (e[1].b ?? 0) - bottom }));
+    .map((e) => ({
+      ...e[1],
+      x: sd.conv(e[1].x),
+      b: levels[floor] + (e[1].b ?? 0) - bottom,
+    }));
   const style = rectStyle(plan, floor);
   buildWall(sd.len, bottom, top, t, openings, style, group, {
     ground: floor === 0,

@@ -7,7 +7,17 @@
  */
 import type { BandPlan, BandRole, ModemMode } from "../transport";
 import { interleaver } from "./interleave";
-import { band, DATA_SYMBOLS, MIN_RATE, pilotPhases, shape, syncPhases, type Band, type Shape, type Timing } from "./params";
+import {
+  band,
+  DATA_SYMBOLS,
+  MIN_RATE,
+  pilotPhases,
+  shape,
+  syncPhases,
+  type Band,
+  type Shape,
+  type Timing,
+} from "./params";
 import { pnTable } from "./scramble";
 
 export interface BandTables {
@@ -47,18 +57,23 @@ function bandTables(t: Timing, plan: BandPlan, role: BandRole): BandTables {
     sync: { fast: syncPhases(b.T, "fast"), robust: syncPhases(b.T, "robust") },
     shape: { fast, robust },
     slotOf: { fast: interleaver(fast), robust: interleaver(robust) },
-    pn: { fast: pnTable(DATA_SYMBOLS / fast.P, fast.coded), robust: pnTable(DATA_SYMBOLS / robust.P, robust.coded) }
+    pn: {
+      fast: pnTable(DATA_SYMBOLS / fast.P, fast.coded),
+      robust: pnTable(DATA_SYMBOLS / robust.P, robust.coded),
+    },
   };
 }
 
-export const bandKey = (plan: BandPlan, role: BandRole): string => `${plan}:${role}`;
+export const bandKey = (plan: BandPlan, role: BandRole): string =>
+  `${plan}:${role}`;
 
 /** Tables for every band the rate supports (the high plan needs 44.1 kHz or more). */
 export function allBandTables(t: Timing): Map<string, BandTables> {
   const m = new Map<string, BandTables>();
   for (const plan of ["high", "low"] as const) {
     if (t.sr < MIN_RATE[plan]) continue;
-    for (const role of ["host", "guest"] as const) m.set(bandKey(plan, role), bandTables(t, plan, role));
+    for (const role of ["host", "guest"] as const)
+      m.set(bandKey(plan, role), bandTables(t, plan, role));
   }
   return m;
 }

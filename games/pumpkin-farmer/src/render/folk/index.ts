@@ -9,17 +9,17 @@
 // which is what keeps phones under budget.
 // makeFolk(...) returns { root, body, legs, arms, head, tail, phase, animate(dt, speed, opts) }:
 // root is a Group you position and turn (+z is the face); the rest are bones you may pose.
-export { FOLK_SCALE } from './rig.js';
-export type { AnimOpts, Folk, FolkOpts } from './rig.js';
-export { SPECIES_KEYS } from './species.js';
-export { makeFolk } from './biped.js';
-export { addJoeys, addPup } from './riders.js';
-export type { Joey } from './riders.js';
-export { TOWNSFOLK, makeTownsfolk } from './townsfolk.js';
-export { makeWeighmaster } from './weighmaster.js';
-export { makeQuad } from './quad.js';
-export type { Quad, QuadOpts } from './quad.js';
-export { portrait, disposePortraits } from './portraits.js';
-export type { PortraitOpts } from './portraits.js';
-export { createCrowd, crowdGeometry } from './crowd.js';
-export type { CrowdOpts } from './crowd.js';
+export { FOLK_SCALE } from "./rig.js";
+export type { AnimOpts, Folk, FolkOpts } from "./rig.js";
+export { SPECIES_KEYS } from "./species.js";
+export { makeFolk } from "./biped.js";
+export { addJoeys, addPup } from "./riders.js";
+export type { Joey } from "./riders.js";
+export { TOWNSFOLK, makeTownsfolk } from "./townsfolk.js";
+export { makeWeighmaster } from "./weighmaster.js";
+export { makeQuad } from "./quad.js";
+export type { Quad, QuadOpts } from "./quad.js";
+export { portrait, disposePortraits } from "./portraits.js";
+export type { PortraitOpts } from "./portraits.js";
+export { createCrowd, crowdGeometry } from "./crowd.js";
+export type { CrowdOpts } from "./crowd.js";

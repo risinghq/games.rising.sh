@@ -1,19 +1,18 @@
 // The lift: Condors carrying a Goliath where it cannot walk.
-import { TICK_RATE, UNITS } from '../../balance';
-import { canWalk } from '../../goliath';
-import { canCarry } from '../../lift';
-import { isLoaded } from '../../transport';
-import { type Command, type Faction, type Unit, type World } from '../../types';
-import { dist, passable, sideFrame } from '../../world';
-import type { AiState } from '../commander';
-import { route } from '../condor';
-import { liftAirspace } from './airspace';
-import { freeCondors } from './condors';
-import { type Memo, type P, type Plan } from './memory';
-import { avoidSite, setPhase } from './phase';
-import { chooseSite, type GoliathContext } from './sites';
-import { GOLIATH_AI } from './tuning';
-
+import { TICK_RATE, UNITS } from "../../balance";
+import { canWalk } from "../../goliath";
+import { canCarry } from "../../lift";
+import { isLoaded } from "../../transport";
+import { type Command, type Faction, type Unit, type World } from "../../types";
+import { dist, passable, sideFrame } from "../../world";
+import type { AiState } from "../commander";
+import { route } from "../condor";
+import { liftAirspace } from "./airspace";
+import { freeCondors } from "./condors";
+import { type Memo, type P, type Plan } from "./memory";
+import { avoidSite, setPhase } from "./phase";
+import { chooseSite, type GoliathContext } from "./sites";
+import { GOLIATH_AI } from "./tuning";
 
 /** The nearest ground a Goliath can stand on to (x, y), within 12 tiles (frame order for ties), or null. */
 function nearestLand(w: World, faction: Faction, p: P): P | null {
@@ -44,12 +43,26 @@ function nearestLand(w: World, faction: Faction, p: P): P | null {
  * once. Orders go to the Goliath (lift.ts routes them), never to a Condor
  * still hooking on (that would call the lift off).
  */
-export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: Plan, ctx: GoliathContext, m: Memo, cmds: Command[]): void {
+export function liftStep(
+  w: World,
+  faction: Faction,
+  s: AiState,
+  g: Unit,
+  plan: Plan,
+  ctx: GoliathContext,
+  m: Memo,
+  cmds: Command[],
+): void {
   const gs = g.goliath!;
   const lift = gs.lift;
   // carried with nowhere to go yet (a Goliath Armada start): a site first, flown to, rather
   // than down where it hangs (each picks clear of the sites the others took)
-  if (lift?.phase === "carrying" && !plan.site && !plan.landing && !lift.setDown) {
+  if (
+    lift?.phase === "carrying" &&
+    !plan.site &&
+    !plan.landing &&
+    !lift.setDown
+  ) {
     plan.site = chooseSite(w, faction, s, g, ctx, m);
     if (plan.site) setPhase(w, plan, "lift");
   }
@@ -68,7 +81,13 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
       release();
       if (site && dist(g.x, g.y, site.at.x, site.at.y) <= 3 && canWalk(g)) {
         setPhase(w, plan, "march");
-        cmds.push({ type: "move", faction, unitIds: [g.id], x: site.at.x, y: site.at.y });
+        cmds.push({
+          type: "move",
+          faction,
+          unitIds: [g.id],
+          x: site.at.x,
+          y: site.at.y,
+        });
         plan.moved = w.tick;
       } else setPhase(w, plan, "muster");
       return;
@@ -92,7 +111,9 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
     };
     // a clear way there first (the Condors are only held once there is one: the airlift needs them)
     const { covered, clear } = liftAirspace(w, faction, ctx.seen);
-    const wp = covered(site.at.x, site.at.y) ? undefined : route(w, g, site.at, clear);
+    const wp = covered(site.at.x, site.at.y)
+      ? undefined
+      : route(w, g, site.at, clear);
     if (wp === undefined) {
       plan.carriers = [];
       if (late) giveUp();
@@ -112,7 +133,12 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
       if (late) giveUp();
       return;
     }
-    cmds.push({ type: "lift", faction, unitIds: [...plan.carriers], goliathId: g.id });
+    cmds.push({
+      type: "lift",
+      faction,
+      unitIds: [...plan.carriers],
+      goliathId: g.id,
+    });
     plan.lifting = true;
     plan.origin = { x: g.x, y: g.y };
     plan.landing = null;
@@ -136,7 +162,13 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
   }
   // carrying: called off already? Down where it was sent
   const setDownAt = (p: P) => {
-    if (!(lift.setDown && lift.dest && dist(lift.dest.x, lift.dest.y, p.x, p.y) < 0.5))
+    if (
+      !(
+        lift.setDown &&
+        lift.dest &&
+        dist(lift.dest.x, lift.dest.y, p.x, p.y) < 0.5
+      )
+    )
       cmds.push({ type: "unload", faction, unitIds: [g.id], x: p.x, y: p.y });
   };
   if (plan.landing) {
@@ -146,7 +178,12 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
   // (each against its own HP at launch: the sim may hook the pair on the other way round)
   const hurt = lift.carriers.some((id) => {
     const c = w.units.get(id);
-    return !c || c.hp < (plan.launchHp[plan.carriers.indexOf(id)] ?? UNITS.condor.hp) - UNITS.condor.hp * GOLIATH_AI.liftAbort;
+    return (
+      !c ||
+      c.hp <
+        (plan.launchHp[plan.carriers.indexOf(id)] ?? UNITS.condor.hp) -
+          UNITS.condor.hp * GOLIATH_AI.liftAbort
+    );
   });
   const { covered, clear } = liftAirspace(w, faction, ctx.seen);
   const goal = site?.at ?? null;
@@ -156,7 +193,13 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
     avoidSite(w, m, site);
     plan.waypoint = null;
     if (!to) {
-      cmds.push({ type: "move", faction, unitIds: [g.id], x: ctx.hqC.x, y: ctx.hqC.y }); // (open sea all round: head home)
+      cmds.push({
+        type: "move",
+        faction,
+        unitIds: [g.id],
+        x: ctx.hqC.x,
+        y: ctx.hqC.y,
+      }); // (open sea all round: head home)
       return;
     }
     plan.landing = to;
@@ -168,13 +211,25 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
     return;
   }
   // anti-air at the site, or no clear way on from here: back where it came from (or the nearest land)
-  if (plan.waypoint && !(clear(g.x, g.y, plan.waypoint.x, plan.waypoint.y) && clear(plan.waypoint.x, plan.waypoint.y, goal.x, goal.y)))
+  if (
+    plan.waypoint &&
+    !(
+      clear(g.x, g.y, plan.waypoint.x, plan.waypoint.y) &&
+      clear(plan.waypoint.x, plan.waypoint.y, goal.x, goal.y)
+    )
+  )
     plan.waypoint = null;
-  if (!plan.waypoint && (covered(goal.x, goal.y) || !clear(g.x, g.y, goal.x, goal.y))) {
+  if (
+    !plan.waypoint &&
+    (covered(goal.x, goal.y) || !clear(g.x, g.y, goal.x, goal.y))
+  ) {
     const wp = covered(goal.x, goal.y) ? undefined : route(w, g, goal, clear);
     if (wp) plan.waypoint = wp;
     else {
-      const back = plan.origin && clear(g.x, g.y, plan.origin.x, plan.origin.y) ? plan.origin : null;
+      const back =
+        plan.origin && clear(g.x, g.y, plan.origin.x, plan.origin.y)
+          ? plan.origin
+          : null;
       callOff(back);
       return;
     }
@@ -182,11 +237,26 @@ export function liftStep(w: World, faction: Faction, s: AiState, g: Unit, plan: 
   if (lift.setDown) return; // on its way down at the site
   if (plan.waypoint) {
     if (dist(g.x, g.y, plan.waypoint.x, plan.waypoint.y) > 1.5) {
-      if (!lift.dest || dist(lift.dest.x, lift.dest.y, plan.waypoint.x, plan.waypoint.y) > 0.5)
-        cmds.push({ type: "move", faction, unitIds: [g.id], x: plan.waypoint.x, y: plan.waypoint.y });
+      if (
+        !lift.dest ||
+        dist(lift.dest.x, lift.dest.y, plan.waypoint.x, plan.waypoint.y) > 0.5
+      )
+        cmds.push({
+          type: "move",
+          faction,
+          unitIds: [g.id],
+          x: plan.waypoint.x,
+          y: plan.waypoint.y,
+        });
       return;
     }
     plan.waypoint = null;
   }
-  cmds.push({ type: "unload", faction, unitIds: [g.id], x: goal!.x, y: goal!.y });
+  cmds.push({
+    type: "unload",
+    faction,
+    unitIds: [g.id],
+    x: goal!.x,
+    y: goal!.y,
+  });
 }

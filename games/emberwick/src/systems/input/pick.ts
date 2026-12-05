@@ -1,12 +1,12 @@
 // A click picks the nearest character or interactable within this many pixels.
-import { camera, renderer } from '../../world/scene.js';
-import { CHARS } from '../../chars/models/parts.js';
-import { Character } from '../../chars/character.js';
-import { PARTY, player } from '../../chars/population/placement.js';
-import { ActorGoal } from '../particles.js';
-import { _pv } from '../underground.js';
-import { interactables } from '../interaction.js';
-import { startTalk } from '../../dialog/conversation.js';
+import { camera, renderer } from "../../world/scene.js";
+import { CHARS } from "../../chars/models/parts.js";
+import { Character } from "../../chars/character.js";
+import { PARTY, player } from "../../chars/population/placement.js";
+import { ActorGoal } from "../particles.js";
+import { _pv } from "../underground.js";
+import { interactables } from "../interaction.js";
+import { startTalk } from "../../dialog/conversation.js";
 
 const PICK_RADIUS_PX = 44;
 const PICK_TALK_REACH = 2.4;
@@ -41,7 +41,8 @@ export function pickAt(cx: number, cy: number): ActorGoal | null {
     ) {
       continue;
     }
-    const height = c.pose === "stand" ? PICK_STANDING_HEIGHT : PICK_SEATED_HEIGHT;
+    const height =
+      c.pose === "stand" ? PICK_STANDING_HEIGHT : PICK_SEATED_HEIGHT;
     test(c.x, c.smoothY + height, c.z, {
       x: c.x,
       z: c.z,
@@ -52,7 +53,10 @@ export function pickAt(cx: number, cy: number): ActorGoal | null {
   }
   for (const it of interactables()) {
     if (it.kind === "npc") continue;
-    test(it.x, (it.y ?? player.y) + PICK_THING_HEIGHT, it.z, { ...it, reach: PICK_THING_REACH });
+    test(it.x, (it.y ?? player.y) + PICK_THING_HEIGHT, it.z, {
+      ...it,
+      reach: PICK_THING_REACH,
+    });
   }
   return best;
 }

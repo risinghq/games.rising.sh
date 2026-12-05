@@ -14,7 +14,8 @@ const DUEL_PLAN_KEY: typeof DuelLobby.DUEL_KEY = "battledrones.duel";
 /** The four-player rematch token (src/ffa/feed.ts stores it with the host's plan). */
 const FFA_REMATCH = "ffa";
 
-export const DUEL_UPDATE = "A new version is ready: reload this phone (and your friend's)";
+export const DUEL_UPDATE =
+  "A new version is ready: reload this phone (and your friend's)";
 
 /** The token this boot was asked to skip into, taken once. */
 export function takeRematchToken(): string | null {
@@ -27,13 +28,17 @@ export function takeRematchToken(): string | null {
   }
 }
 
-export const isDuelRematch = (token: string | null): boolean => token === DUEL_REMATCH;
-export const isFfaRematch = (token: string | null): boolean => token === FFA_REMATCH;
+export const isDuelRematch = (token: string | null): boolean =>
+  token === DUEL_REMATCH;
+export const isFfaRematch = (token: string | null): boolean =>
+  token === FFA_REMATCH;
 
 /** A duel rematch stored for this boot is an online one (its plan has a relay room): no rig, no link mode. */
 export function onlineRematch(): boolean {
   try {
-    const plan = JSON.parse(sessionStorage.getItem(DUEL_PLAN_KEY) ?? "null") as { room?: unknown } | null;
+    const plan = JSON.parse(
+      sessionStorage.getItem(DUEL_PLAN_KEY) ?? "null",
+    ) as { room?: unknown } | null;
     return typeof plan?.room === "string";
   } catch {
     return false;

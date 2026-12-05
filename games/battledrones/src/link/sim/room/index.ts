@@ -77,23 +77,38 @@ export class Room {
     const r = mulberry(seed);
     this.distanceCm = o.distanceCm ?? 20;
     this.rt60 = o.rt60 ?? 0.3 + 0.2 * r();
-    this.phones = [new Phone(o.a ?? {}, seed * 2 + 11, a), new Phone(o.b ?? {}, seed * 2 + 12, b)];
+    this.phones = [
+      new Phone(o.a ?? {}, seed * 2 + 11, a),
+      new Phone(o.b ?? {}, seed * 2 + 12, b),
+    ];
     this.direct = this.distanceCm / 100 / SOUND_SPEED;
     const sides = [o.a ?? {}, o.b ?? {}];
     for (const i of [0, 1] as const) {
       const p = this.phones[i];
-      const path = peerPath(p.sr, this.distanceCm, this.rt60, mulberry(seed * 7 + 31 * i + 3));
+      const path = peerPath(
+        p.sr,
+        this.distanceCm,
+        this.rt60,
+        mulberry(seed * 7 + 31 * i + 3),
+      );
       p.peer = path.taps;
       p.fdn = path.fdn;
       p.predelay = path.predelay;
       // the own path: the peer's direct level at this mic, raised by ownDb, after the round trip
-      const own = DIRECT_10CM * (10 / this.distanceCm) * Math.pow(10, (sides[i]!.ownDb ?? 30) / 20);
+      const own =
+        DIRECT_10CM *
+        (10 / this.distanceCm) *
+        Math.pow(10, (sides[i]!.ownDb ?? 30) / 20);
       p.ownDelay = Math.round((p.outLat + p.inLat + 0.0003) * p.sr);
       p.own = ownPath(p.sr, own, mulberry(seed * 13 + 7 * i + 5));
     }
     // resampling cut-off: below both Nyquists, in cycles per source sample
-    const fc = (src: Phone, dst: Phone) => (0.46 * Math.min(src.sr, dst.sr)) / src.sr;
-    this.tables = [sincTable(fc(this.phones[1], this.phones[0])), sincTable(fc(this.phones[0], this.phones[1]))];
+    const fc = (src: Phone, dst: Phone) =>
+      (0.46 * Math.min(src.sr, dst.sr)) / src.sr;
+    this.tables = [
+      sincTable(fc(this.phones[1], this.phones[0])),
+      sincTable(fc(this.phones[0], this.phones[1])),
+    ];
   }
 
   /** True time (s) the room has run to. */
@@ -131,7 +146,8 @@ export class Room {
   arrival(from: 0 | 1, outFrame: number): number {
     const p = this.phones[from];
     const q = this.phones[1 - from]!;
-    const t = p.time(outFrame + (p.speaker?.K ?? 0)) + p.outLat + this.direct + q.inLat;
+    const t =
+      p.time(outFrame + (p.speaker?.K ?? 0)) + p.outLat + this.direct + q.inLat;
     return (t - q.t0) * q.rate;
   }
 
@@ -174,7 +190,8 @@ export class Room {
       // the audio thread stalled: the speaker is silent (bar the game), the input lost
       const J = p.jump;
       p.jump = 0;
-      for (let i = 0; i < J; i += BLOCK) p.speak(null, p.frame + i, Math.min(BLOCK, J - i));
+      for (let i = 0; i < J; i += BLOCK)
+        p.speak(null, p.frame + i, Math.min(BLOCK, J - i));
       p.frame += J;
     }
     const f = p.frame;
@@ -227,7 +244,9 @@ export class Room {
     const sd = p.noise;
     for (let i = 0; i < BLOCK; i++) mic[i] = mic[i]! + sd * nz[at + i]!;
     if (p.screenTaps) p.addScreenTaps(f, nz);
-    if (p.lp) for (let i = 0; i < BLOCK; i++) mic[i] = p.lp[1].run(p.lp[0].run(mic[i]!));
+    if (p.lp)
+      for (let i = 0; i < BLOCK; i++)
+        mic[i] = p.lp[1].run(p.lp[0].run(mic[i]!));
     for (let i = 0; i < BLOCK; i++) mic[i] = Math.min(1, Math.max(-1, mic[i]!));
     for (let z = 0; z < p.zeros.length; z++) {
       const [a, b] = p.zeros[z]!;

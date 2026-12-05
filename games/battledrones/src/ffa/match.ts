@@ -10,14 +10,25 @@
  * canonical side order. A control event in tick n's entry hands a seat to a
  * stand-in commander (its person left) or back (they returned), from tick n.
  */
-import { DIFFICULTY, createAiState, tickAi, type AiState } from "../sim/ai/commander";
+import {
+  DIFFICULTY,
+  createAiState,
+  tickAi,
+  type AiState,
+} from "../sim/ai/commander";
 import type { BattleRecord, SeatInfo } from "../arena/record";
 import { BUILD_SIM } from "../core/build-id";
 import { HASH_EVERY, worldHash } from "../sim/checksum";
 import { setupWorld } from "../sim/setup";
 import { sidesOf } from "../sim/sides";
 import type { Command, Faction, World } from "../sim/types";
-import { isControl, isHash, isTickEnd, type FfaSetup, type LogEvent } from "./protocol";
+import {
+  isControl,
+  isHash,
+  isTickEnd,
+  type FfaSetup,
+  type LogEvent,
+} from "./protocol";
 
 /** Where a tick's events sit in the log: [start, end) and the index of its end marker. */
 interface TickSpan {
@@ -49,8 +60,15 @@ export class FfaMatch {
 
   constructor(setup: FfaSetup) {
     this.setup = setup;
-    this.world = setupWorld({ map: setup.map, seed: setup.seed, mutators: setup.mutators, openers: setup.openers });
-    for (const p of setup.seats) if (p.kind === "ai") this.ais.set(p.side, createAiState(p.strategy, p.difficulty, p.seed));
+    this.world = setupWorld({
+      map: setup.map,
+      seed: setup.seed,
+      mutators: setup.mutators,
+      openers: setup.openers,
+    });
+    for (const p of setup.seats)
+      if (p.kind === "ai")
+        this.ais.set(p.side, createAiState(p.strategy, p.difficulty, p.seed));
   }
 
   /** Ticks sealed in the log so far (tick n is playable once n < sealed()). */
@@ -67,7 +85,10 @@ export class FfaMatch {
   playerOf(f: Faction): string {
     const plan = this.setup.seats.find((p) => p.side === f);
     const ai = this.ais.get(f);
-    if (ai) return plan?.kind === "human" ? `${plan.name} (AI stand-in)` : `${ai.strategy.label} AI`;
+    if (ai)
+      return plan?.kind === "human"
+        ? `${plan.name} (AI stand-in)`
+        : `${ai.strategy.label} AI`;
     return plan?.kind === "human" ? plan.name : "";
   }
 
@@ -79,7 +100,9 @@ export class FfaMatch {
     for (const e of events) {
       if (isTickEnd(e)) {
         if (e !== this.spans.length) return false;
-        const start = this.spans.length ? this.spans[this.spans.length - 1]!.end + 1 : 0;
+        const start = this.spans.length
+          ? this.spans[this.spans.length - 1]!.end + 1
+          : 0;
         this.spans.push({ start, end: this.log.length });
       } else if (isHash(e)) this.noteHash(this.theirHash, e.h[0], e.h[1]);
       this.log.push(e);
@@ -117,7 +140,7 @@ export class FfaMatch {
 
   /** After each step: the record's turns and hash trail, and this page's hash against the host's. Returns the hash at a check tick (else null). */
   afterStep(w: World): string | null {
-    const cmds = this.stepTick === w.tick - 1 ? this.stepping ?? [] : [];
+    const cmds = this.stepTick === w.tick - 1 ? (this.stepping ?? []) : [];
     this.stepping = null;
     const t = w.tick - 1;
     for (const f of sidesOf(w)) {
@@ -140,12 +163,26 @@ export class FfaMatch {
   record(): BattleRecord {
     const w = this.world;
     const seats = Object.fromEntries(
-      this.setup.seats.map((p) => [p.side, { player: p.kind === "ai" ? `ai:${p.strategy}:${p.difficulty}` : `online:${p.name}` } satisfies SeatInfo])
+      this.setup.seats.map((p) => [
+        p.side,
+        {
+          player:
+            p.kind === "ai"
+              ? `ai:${p.strategy}:${p.difficulty}`
+              : `online:${p.name}`,
+        } satisfies SeatInfo,
+      ]),
     ) as BattleRecord["seats"];
     const income: Partial<Record<Faction, number>> = {};
-    for (const p of this.setup.seats) if (p.kind === "ai" && DIFFICULTY[p.difficulty].incomeMult !== 1) income[p.side] = DIFFICULTY[p.difficulty].incomeMult;
+    for (const p of this.setup.seats)
+      if (p.kind === "ai" && DIFFICULTY[p.difficulty].incomeMult !== 1)
+        income[p.side] = DIFFICULTY[p.difficulty].incomeMult;
     const end = w.winner
-      ? { tick: w.tick, winner: w.winner === "draw" ? null : w.winner, reason: w.resigned ? ("resign" as const) : ("hq" as const) }
+      ? {
+          tick: w.tick,
+          winner: w.winner === "draw" ? null : w.winner,
+          reason: w.resigned ? ("resign" as const) : ("hq" as const),
+        }
       : null;
     return {
       v: 1,
@@ -168,7 +205,7 @@ export class FfaMatch {
       end,
       usage: {},
       // (the AI seats' income handicap: a replay steps their orders without them, as arena/match.ts records it)
-      ...(Object.keys(income).length ? { income } : {})
+      ...(Object.keys(income).length ? { income } : {}),
     };
   }
 
@@ -178,19 +215,27 @@ export class FfaMatch {
   private control(f: Faction, on: boolean): void {
     if (!on) {
       // (a setup's AI seat is never handed to anyone; the person plays on at their own income, whatever the commander had)
-      if (this.setup.seats.find((p) => p.side === f)?.kind === "human" && this.ais.delete(f)) this.world.factions[f].incomeMult = 1;
+      if (
+        this.setup.seats.find((p) => p.side === f)?.kind === "human" &&
+        this.ais.delete(f)
+      )
+        this.world.factions[f].incomeMult = 1;
       return;
     }
     if (this.ais.has(f)) return;
     const s = this.setup.standIn;
     const seat = this.setup.seats.findIndex((p) => p.side === f);
-    this.ais.set(f, createAiState(s.strategy, s.difficulty, (s.seed + seat * 7919) | 0));
+    this.ais.set(
+      f,
+      createAiState(s.strategy, s.difficulty, (s.seed + seat * 7919) | 0),
+    );
   }
 
   private noteHash(into: Map<number, string>, tick: number, h: string): void {
     into.set(tick, h);
     const a = this.ownHash.get(tick);
     const b = this.theirHash.get(tick);
-    if (a !== undefined && b !== undefined && a !== b && this.desyncAt === null) this.desyncAt = tick;
+    if (a !== undefined && b !== undefined && a !== b && this.desyncAt === null)
+      this.desyncAt = tick;
   }
 }

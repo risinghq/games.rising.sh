@@ -1,17 +1,23 @@
 // ---- one wall: solid pieces, openings, timber framing, plinth and wainscot ----
-import { B } from '../../core/geometry/builder.js';
-import { colBox } from '../../core/physics.js';
-import { FadeGroup } from '../../core/fade_groups.js';
-import { GeomBuildOptions, GeomOpening, GeomWallStyle } from '../building_state.js';
-import { addWallOpening } from './opening.js';
-import { WallPlan, addWallPiece } from './wall_plan.js';
-import { addWallPlinth, addWallTimber, addWallWainscot } from './trim.js';
-
+import { B } from "../../core/geometry/builder.js";
+import { colBox } from "../../core/physics.js";
+import { FadeGroup } from "../../core/fade_groups.js";
+import {
+  GeomBuildOptions,
+  GeomOpening,
+  GeomWallStyle,
+} from "../building_state.js";
+import { addWallOpening } from "./opening.js";
+import { WallPlan, addWallPiece } from "./wall_plan.js";
+import { addWallPlinth, addWallTimber, addWallWainscot } from "./trim.js";
 
 const WALL_SEGMENT_EPSILON = 0.002;
 
 // The solid runs between openings, as [from, to] along x.
-function wallSegments(length: number, openings: GeomOpening[]): Array<[number, number]> {
+function wallSegments(
+  length: number,
+  openings: GeomOpening[],
+): Array<[number, number]> {
   const segments: Array<[number, number]> = [];
   let cursor = -length / 2;
   for (const op of openings) {
@@ -19,7 +25,8 @@ function wallSegments(length: number, openings: GeomOpening[]): Array<[number, n
     if (from > cursor + WALL_SEGMENT_EPSILON) segments.push([cursor, from]);
     cursor = op.x + op.w / 2;
   }
-  if (cursor < length / 2 - WALL_SEGMENT_EPSILON) segments.push([cursor, length / 2]);
+  if (cursor < length / 2 - WALL_SEGMENT_EPSILON)
+    segments.push([cursor, length / 2]);
   return segments;
 }
 
@@ -53,5 +60,6 @@ export function buildWall(
   for (const op of sorted) addWallOpening(plan, op);
   if (style.timber && !options.interior) addWallTimber(plan, style.timber);
   if (style.plinth && options.ground) addWallPlinth(plan, style.plinth);
-  if (style.wainscot && options.ground !== undefined) addWallWainscot(plan, style.wainscot);
+  if (style.wainscot && options.ground !== undefined)
+    addWallWainscot(plan, style.wainscot);
 }

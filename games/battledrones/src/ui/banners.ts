@@ -13,7 +13,11 @@ export interface Banners {
  * Big centre-top callouts for announce(): one at a time, the more important
  * line pre-empts, others wait in a short queue.
  */
-export function createBanners(bannerEl: HTMLElement, layout: Pick<HudLayout, "refresh">, centerCamera: (x: number, y: number) => void): Banners {
+export function createBanners(
+  bannerEl: HTMLElement,
+  layout: Pick<HudLayout, "refresh">,
+  centerCamera: (x: number, y: number) => void,
+): Banners {
   let current: Announcement | null = null;
   let timer = 0;
   const queue: Announcement[] = [];
@@ -31,20 +35,24 @@ export function createBanners(bannerEl: HTMLElement, layout: Pick<HudLayout, "re
     bannerEl.classList.add("in");
     layout.refresh(true); // (landscape: the ticker steps under it)
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      bannerEl.classList.remove("in");
-      bannerEl.classList.add("out");
-      timer = window.setTimeout(() => {
-        bannerEl.hidden = true;
-        current = null;
-        const next = queue.shift();
-        if (next) show(next);
-        else layout.refresh(true);
-      }, 260);
-    }, prio(a) <= 1 ? 3000 : 2200);
+    timer = window.setTimeout(
+      () => {
+        bannerEl.classList.remove("in");
+        bannerEl.classList.add("out");
+        timer = window.setTimeout(() => {
+          bannerEl.hidden = true;
+          current = null;
+          const next = queue.shift();
+          if (next) show(next);
+          else layout.refresh(true);
+        }, 260);
+      },
+      prio(a) <= 1 ? 3000 : 2200,
+    );
   }
   bannerEl.addEventListener("click", () => {
-    if (current?.x !== undefined && current.y !== undefined) centerCamera(current.x, current.y);
+    if (current?.x !== undefined && current.y !== undefined)
+      centerCamera(current.x, current.y);
   });
   const offAnnounce = onAnnounce((a) => {
     if (current?.key === a.key || queue.some((q) => q.key === a.key)) return; // no stutter
@@ -56,10 +64,12 @@ export function createBanners(bannerEl: HTMLElement, layout: Pick<HudLayout, "re
   });
   return {
     busy: () => current !== null || queue.length > 0,
-    has: (prefix) => !!current?.key.startsWith(prefix) || queue.some((a) => a.key.startsWith(prefix)),
+    has: (prefix) =>
+      !!current?.key.startsWith(prefix) ||
+      queue.some((a) => a.key.startsWith(prefix)),
     destroy() {
       offAnnounce();
       window.clearTimeout(timer);
-    }
+    },
   };
 }

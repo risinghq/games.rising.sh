@@ -1,19 +1,19 @@
 // ---- setup: the meshes the story moves later --------------------------------------------------------------------------------------
-import * as THREE from 'three';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { Batch } from '../../core/geometry/batches.js';
-import { B } from '../../core/geometry/builder.js';
-import { box } from '../../core/geometry/primitives.js';
-import { CoreBoxCollider, addColW } from '../../core/physics.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { withLocal } from '../../build/building_state.js';
-import { scene } from '../scene.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { makeAnimal } from '../../chars/animals.js';
-import { gloamMaterial } from '../../combat/enemy-core/gloam_material.js';
-import { StoryAnimal, StoryXYZ } from '../../story/types-and-helpers.js';
-import { STORY, storyMat } from '../shared-types-helpers.js';
-import { toadGeo } from '../collectibles.js';
+import * as THREE from "three";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { Batch } from "../../core/geometry/batches.js";
+import { B } from "../../core/geometry/builder.js";
+import { box } from "../../core/geometry/primitives.js";
+import { CoreBoxCollider, addColW } from "../../core/physics.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { withLocal } from "../../build/building_state.js";
+import { scene } from "../scene.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { makeAnimal } from "../../chars/animals.js";
+import { gloamMaterial } from "../../combat/enemy-core/gloam_material.js";
+import { StoryAnimal, StoryXYZ } from "../../story/types-and-helpers.js";
+import { STORY, storyMat } from "../shared-types-helpers.js";
+import { toadGeo } from "../collectibles.js";
 
 const SLAB = {
     x: 0.65,
@@ -36,7 +36,16 @@ export function buildBarrowSlab(): void {
   withLocal(() => {
     B.to(batch);
     B.occ = 1;
-    box(0, SLAB.y, 0, SLAB.size[0], SLAB.size[1], SLAB.size[2], 0x8e8c82, PAT.STONE);
+    box(
+      0,
+      SLAB.y,
+      0,
+      SLAB.size[0],
+      SLAB.size[1],
+      SLAB.size[2],
+      0x8e8c82,
+      PAT.STONE,
+    );
     const rune = SLAB.rune;
     for (let i = 0; i < rune.count; i++) {
       box(
@@ -74,10 +83,11 @@ export function buildBarrowSlab(): void {
 // The cocoon of gloam round Orrin.
 export function buildOrrinCocoon(): void {
   const site: StoryXYZ = SITES.cocoon;
-  const mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1, COCOON.detail),
-    gloamMaterial(0x07040c, 0x5a3a9a),
-  );
+  const mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =
+    new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1, COCOON.detail),
+      gloamMaterial(0x07040c, 0x5a3a9a),
+    );
   mesh.scale.set(COCOON.radius, COCOON.height, COCOON.radius);
   mesh.position.set(site.x, site.y + COCOON.lift, site.z);
   mesh.material.uniforms.uFade.value = COCOON.fade;

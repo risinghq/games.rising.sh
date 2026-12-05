@@ -1,5 +1,5 @@
 // Money and what it buys: loans, the ledger, shop items and hires.
-import type { T } from '../tuning.js';
+import type { T } from "../tuning.js";
 
 export interface Loan {
   owed: number;
@@ -43,7 +43,9 @@ export interface Consumable {
 }
 
 /** What the farm owns. A once item is true or a count (max > 1), a yearly one the year paid for. */
-export interface Owned extends Partial<Record<ShopId, true | number | Consumable>> {
+export interface Owned extends Partial<
+  Record<ShopId, true | number | Consumable>
+> {
   row5?: true;
   row6?: true;
   row7?: true;

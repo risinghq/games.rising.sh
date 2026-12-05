@@ -14,10 +14,24 @@ import { FfaGuest } from "../src/ffa/guest";
 import { DROP_MS, FfaHost } from "../src/ffa/host";
 import { FfaMatch } from "../src/ffa/match";
 import {
-  MAX_MESSAGE, MAX_UNITS, SEAT_SIDE, chunk, ffaInviteUrl, parseFfaInvite, readGuestMsg, readHostMsg, sanitizeCommand, seatRoom, splitOrder,
-  type FfaSetup
+  MAX_MESSAGE,
+  MAX_UNITS,
+  SEAT_SIDE,
+  chunk,
+  ffaInviteUrl,
+  parseFfaInvite,
+  readGuestMsg,
+  readHostMsg,
+  sanitizeCommand,
+  seatRoom,
+  splitOrder,
+  type FfaSetup,
 } from "../src/ffa/protocol";
-import { RelaySocket, type NetTimers, type SocketLike } from "../src/net/relay-socket";
+import {
+  RelaySocket,
+  type NetTimers,
+  type SocketLike,
+} from "../src/net/relay-socket";
 import { FfaFeed, type FfaFeedEnv } from "../src/ffa/feed";
 import { Controller, setLocalSide } from "../src/core/controller";
 
@@ -26,18 +40,30 @@ import { Controller, setLocalSide } from "../src/core/controller";
 function fakeTime() {
   let t = 0;
   let seq = 0;
-  const due = new Map<number, { at: number; fn: () => void; every: number | null }>();
+  const due = new Map<
+    number,
+    { at: number; fn: () => void; every: number | null }
+  >();
   const timers: NetTimers = {
-    setTimeout: (fn, ms) => (due.set(++seq, { at: t + ms, fn, every: null }), seq),
+    setTimeout: (fn, ms) => (
+      due.set(++seq, { at: t + ms, fn, every: null }),
+      seq
+    ),
     clearTimeout: (h) => void due.delete(h as number),
-    setInterval: (fn, ms) => (due.set(++seq, { at: t + ms, fn, every: ms }), seq),
-    clearInterval: (h) => void due.delete(h as number)
+    setInterval: (fn, ms) => (
+      due.set(++seq, { at: t + ms, fn, every: ms }),
+      seq
+    ),
+    clearInterval: (h) => void due.delete(h as number),
   };
   const advance = (ms: number) => {
     const end = t + ms;
     for (;;) {
-      let next: [number, { at: number; fn: () => void; every: number | null }] | null = null;
-      for (const e of due) if (e[1].at <= end && (!next || e[1].at < next[1].at)) next = e;
+      let next:
+        | [number, { at: number; fn: () => void; every: number | null }]
+        | null = null;
+      for (const e of due)
+        if (e[1].at <= end && (!next || e[1].at < next[1].at)) next = e;
       if (!next) break;
       const [id, d] = next;
       t = d.at;
@@ -81,7 +107,10 @@ class FakeWs implements SocketLike {
   readonly role: "host" | "guest";
   private tokens = 100;
   private tokensAt: number;
-  constructor(private readonly relay: FakeRelay, url: string) {
+  constructor(
+    private readonly relay: FakeRelay,
+    url: string,
+  ) {
     const m = /\/([0-9A-Z]+)\/(host|guest)$/.exec(url)!;
     this.code = m[1]!;
     this.role = m[2] as "host" | "guest";
@@ -108,7 +137,10 @@ class FakeWs implements SocketLike {
     expect(data.length).toBeLessThanOrEqual(1024);
     this.relay.biggest = Math.max(this.relay.biggest, data.length);
     const now = this.relay.time.now();
-    this.tokens = Math.min(100, this.tokens + ((now - this.tokensAt) / 1000) * 50);
+    this.tokens = Math.min(
+      100,
+      this.tokens + ((now - this.tokensAt) / 1000) * 50,
+    );
     this.tokensAt = now;
     if (this.tokens < 1) {
       this.relay.tooFast.push(`${this.code}/${this.role}`);
@@ -173,11 +205,14 @@ function hostPage(host: FfaHost): Page {
     after: (h, tick) => host.stepped(h, tick),
     person: createAiState("balanced", "normal", 11),
     hashes: new Map(),
-    maxSteps: 1
+    maxSteps: 1,
   };
 }
 
-function guestPage(g: FfaGuest, person: AiState | null = createAiState("rush", "normal", 20 + g.seat)): Page {
+function guestPage(
+  g: FfaGuest,
+  person: AiState | null = createAiState("rush", "normal", 20 + g.seat),
+): Page {
   return {
     side: g.side,
     match: () => g.match,
@@ -186,7 +221,7 @@ function guestPage(g: FfaGuest, person: AiState | null = createAiState("rush", "
     after: () => undefined,
     person,
     hashes: new Map(),
-    maxSteps: 8
+    maxSteps: 8,
   };
 }
 
@@ -199,7 +234,12 @@ function frame(p: Page): void {
     const tick = w.tick;
     if (!p.ready(tick)) break;
     // (the person's orders for this tick, given on their own page: they land a round trip later on every page)
-    if (p.person && !m.aiPlays(p.side) && !w.out?.some((o) => o.faction === p.side)) p.give(tickAi(w, p.side, p.person), tick);
+    if (
+      p.person &&
+      !m.aiPlays(p.side) &&
+      !w.out?.some((o) => o.faction === p.side)
+    )
+      p.give(tickAi(w, p.side, p.person), tick);
     const cmds = m.commandsFor(tick);
     if (!cmds) break;
     step(w, cmds);
@@ -210,19 +250,39 @@ function frame(p: Page): void {
   }
 }
 
-function lobby(opts: { friends: number[]; picks?: Partial<Record<number, "blitz" | "industry" | "airwing">> } = { friends: [1, 2, 3] }) {
+function lobby(
+  opts: {
+    friends: number[];
+    picks?: Partial<Record<number, "blitz" | "industry" | "airwing">>;
+  } = { friends: [1, 2, 3] },
+) {
   const time = fakeTime();
   const relay = new FakeRelay(time);
   let r = 0;
   const host = new FfaHost({
-    code: CODE, build: BUILD, map: "compass-rose", mutators: [], difficulty: "normal",
+    code: CODE,
+    build: BUILD,
+    map: "compass-rose",
+    mutators: [],
+    difficulty: "normal",
     strategy: () => "balanced",
     // (a fixed stream: the same battle every run)
-    random: () => ((r = (r * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff),
-    socket: relay.socket, now: time.now, timers: time.timers
+    random: () => (r = (r * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff,
+    socket: relay.socket,
+    now: time.now,
+    timers: time.timers,
   });
   const guests = opts.friends.map(
-    (seat) => new FfaGuest({ code: CODE, seat, build: BUILD, name: `P${seat + 1}`, socket: relay.socket, now: time.now, timers: time.timers })
+    (seat) =>
+      new FfaGuest({
+        code: CODE,
+        seat,
+        build: BUILD,
+        name: `P${seat + 1}`,
+        socket: relay.socket,
+        now: time.now,
+        timers: time.timers,
+      }),
   );
   time.advance(500);
   for (const g of guests) {
@@ -234,7 +294,11 @@ function lobby(opts: { friends: number[]; picks?: Partial<Record<number, "blitz"
 }
 
 /** Run every page for `ms` of fake time, a frame each 100 ms. */
-function run(pages: Page[], time: ReturnType<typeof fakeTime>, ms: number): void {
+function run(
+  pages: Page[],
+  time: ReturnType<typeof fakeTime>,
+  ms: number,
+): void {
   for (let t = 0; t < ms; t += 100) {
     for (const p of pages) frame(p);
     time.advance(100);
@@ -259,7 +323,11 @@ function expectSame(pages: Page[]): number {
 
 describe("four-player protocol", () => {
   it("invites each friend to a seat of their own, read back from the fragment", () => {
-    const url = ffaInviteUrl({ origin: "https://simonw.github.io", pathname: "/battledrones/" }, CODE, 2);
+    const url = ffaInviteUrl(
+      { origin: "https://simonw.github.io", pathname: "/battledrones/" },
+      CODE,
+      2,
+    );
     expect(url).toBe("https://simonw.github.io/battledrones/#ffa=K7QM2XP4-2");
     expect(parseFfaInvite(new URL(url).hash)).toEqual({ code: CODE, seat: 2 });
     expect(parseFfaInvite("#ffa=k7qm2xp4-3")).toEqual({ code: CODE, seat: 3 });
@@ -272,52 +340,130 @@ describe("four-player protocol", () => {
   });
 
   it("stamps a friend's order with their seat's side, and drops what isn't an order", () => {
-    expect(sanitizeCommand({ type: "move", faction: "blue", unitIds: [1, 2], x: 3.5, y: 4 }, "green")).toEqual({
-      type: "move", faction: "green", unitIds: [1, 2], x: 3.5, y: 4
+    expect(
+      sanitizeCommand(
+        { type: "move", faction: "blue", unitIds: [1, 2], x: 3.5, y: 4 },
+        "green",
+      ),
+    ).toEqual({
+      type: "move",
+      faction: "green",
+      unitIds: [1, 2],
+      x: 3.5,
+      y: 4,
     });
-    expect(sanitizeCommand({ type: "resign", faction: "blue" }, "purple")).toEqual({ type: "resign", faction: "purple" });
-    expect(sanitizeCommand({ type: "move", unitIds: "all", x: 1, y: 1 }, "red")).toBeNull();
-    expect(sanitizeCommand({ type: "produce", buildingId: 3, unit: "deathstar" }, "red")).toBeNull();
+    expect(
+      sanitizeCommand({ type: "resign", faction: "blue" }, "purple"),
+    ).toEqual({ type: "resign", faction: "purple" });
+    expect(
+      sanitizeCommand({ type: "move", unitIds: "all", x: 1, y: 1 }, "red"),
+    ).toBeNull();
+    expect(
+      sanitizeCommand(
+        { type: "produce", buildingId: 3, unit: "deathstar" },
+        "red",
+      ),
+    ).toBeNull();
     expect(sanitizeCommand({ type: "teleport" }, "red")).toBeNull();
-    expect(sanitizeCommand({ type: "move", unitIds: [1], x: Infinity, y: 0 }, "red")).toBeNull();
-    expect(readGuestMsg('{"t":"cmd","seq":0,"c":[{"type":"stop","unitIds":[4]}]}')).toEqual({ t: "cmd", seq: 0, c: [{ type: "stop", unitIds: [4] }] });
+    expect(
+      sanitizeCommand({ type: "move", unitIds: [1], x: Infinity, y: 0 }, "red"),
+    ).toBeNull();
+    expect(
+      readGuestMsg('{"t":"cmd","seq":0,"c":[{"type":"stop","unitIds":[4]}]}'),
+    ).toEqual({ t: "cmd", seq: 0, c: [{ type: "stop", unitIds: [4] }] });
     expect(readGuestMsg("not json")).toBeNull();
     expect(readGuestMsg('{"t":"hello","proto":1}')).toBeNull();
-    expect(readHostMsg('{"t":"ev","from":0,"e":[{"ai":"red","on":true},{"h":[100,"abc"]},0],"ack":-1}')).toEqual({
-      t: "ev", from: 0, e: [{ ai: "red", on: true }, { h: [100, "abc"] }, 0], ack: -1
+    expect(
+      readHostMsg(
+        '{"t":"ev","from":0,"e":[{"ai":"red","on":true},{"h":[100,"abc"]},0],"ack":-1}',
+      ),
+    ).toEqual({
+      t: "ev",
+      from: 0,
+      e: [{ ai: "red", on: true }, { h: [100, "abc"] }, 0],
+      ack: -1,
     });
     // (a log event that isn't one spoils the message: a page acts only on well-formed logs)
-    expect(readHostMsg('{"t":"ev","from":0,"e":[{"type":"teleport","faction":"red"}],"ack":-1}')).toBeNull();
+    expect(
+      readHostMsg(
+        '{"t":"ev","from":0,"e":[{"type":"teleport","faction":"red"}],"ack":-1}',
+      ),
+    ).toBeNull();
   });
 
   it("carries any 32-bit seed in the setup", () => {
     const setup: FfaSetup = {
-      id: "K7QM2XP4-x", map: "compass-rose", seed: 0x7fffffff, mutators: [], openers: { blue: "blitz" },
+      id: "K7QM2XP4-x",
+      map: "compass-rose",
+      seed: 0x7fffffff,
+      mutators: [],
+      openers: { blue: "blitz" },
       seats: [
         { side: "blue", kind: "human", name: "Host" },
-        { side: "red", kind: "ai", strategy: "rush", difficulty: "hard", seed: -0x7fffffff },
+        {
+          side: "red",
+          kind: "ai",
+          strategy: "rush",
+          difficulty: "hard",
+          seed: -0x7fffffff,
+        },
         { side: "green", kind: "human", name: "Ann" },
-        { side: "purple", kind: "ai", strategy: "boom", difficulty: "easy", seed: 2_000_000_000 }
+        {
+          side: "purple",
+          kind: "ai",
+          strategy: "boom",
+          difficulty: "easy",
+          seed: 2_000_000_000,
+        },
       ],
-      standIn: { strategy: "balanced", difficulty: "normal", seed: 1_999_999_999 }
+      standIn: {
+        strategy: "balanced",
+        difficulty: "normal",
+        seed: 1_999_999_999,
+      },
     };
-    expect(readHostMsg(JSON.stringify({ t: "start", setup }))).toEqual({ t: "start", setup });
+    expect(readHostMsg(JSON.stringify({ t: "start", setup }))).toEqual({
+      t: "start",
+      setup,
+    });
   });
 
   it("splits a long unit list, keeping a lifted Goliath with its Condors in the first piece", () => {
     const ids = Array.from({ length: 200 }, (_, i) => i + 1);
-    const parts = splitOrder({ type: "move", faction: "red", unitIds: ids, x: 1, y: 1 }, new Set([150, 151, 152]));
+    const parts = splitOrder(
+      { type: "move", faction: "red", unitIds: ids, x: 1, y: 1 },
+      new Set([150, 151, 152]),
+    );
     expect(parts).toHaveLength(Math.ceil(200 / MAX_UNITS));
-    expect((parts[0] as { unitIds: number[] }).unitIds.slice(0, 3)).toEqual([150, 151, 152]);
-    expect(parts.flatMap((p) => (p as { unitIds: number[] }).unitIds).sort((a, b) => a - b)).toEqual(ids);
+    expect((parts[0] as { unitIds: number[] }).unitIds.slice(0, 3)).toEqual([
+      150, 151, 152,
+    ]);
+    expect(
+      parts
+        .flatMap((p) => (p as { unitIds: number[] }).unitIds)
+        .sort((a, b) => a - b),
+    ).toEqual(ids);
     expect(splitOrder({ type: "resign", faction: "red" })).toHaveLength(1);
   });
 
   it("packs log events into messages under the limit, at least one each", () => {
-    const events = Array.from({ length: 400 }, (_, i) => (i % 3 ? i : { type: "move", faction: "red", unitIds: [i, i + 1, i + 2], x: i, y: i }));
+    const events = Array.from({ length: 400 }, (_, i) =>
+      i % 3
+        ? i
+        : {
+            type: "move",
+            faction: "red",
+            unitIds: [i, i + 1, i + 2],
+            x: i,
+            y: i,
+          },
+    );
     const parts = chunk(events, 48);
     expect(parts.flat()).toEqual(events);
-    for (const p of parts) expect(JSON.stringify({ t: "ev", from: 123456, e: p, ack: 12345 }).length).toBeLessThanOrEqual(MAX_MESSAGE);
+    for (const p of parts)
+      expect(
+        JSON.stringify({ t: "ev", from: 123456, e: p, ack: 12345 }).length,
+      ).toBeLessThanOrEqual(MAX_MESSAGE);
   });
 });
 
@@ -328,13 +474,17 @@ describe("a lobby's seat waiting for a friend", () => {
     const made: FakeWs[] = [];
     let error: string | null = null;
     const s = new RelaySocket({
-      code: seatRoom(CODE, 1), role: "host", onMessage: () => undefined, lonelyRetries: 2,
+      code: seatRoom(CODE, 1),
+      role: "host",
+      onMessage: () => undefined,
+      lonelyRetries: 2,
       socket: (u) => {
         const ws = relay.socket(u) as FakeWs;
         made.push(ws);
         return ws;
       },
-      now: time.now, timers: time.timers
+      now: time.now,
+      timers: time.timers,
     });
     s.onError = (m) => (error = m);
     for (let i = 0; i < 3; i++) {
@@ -351,15 +501,37 @@ describe("a lobby's seat waiting for a friend", () => {
 
 describe("a four-player battle over the relay", () => {
   it("the lobby: friends join their seats, picks show, an open seat goes to an AI at Start", () => {
-    const { host, guests, time, relay } = lobby({ friends: [1, 3], picks: { 1: "blitz", 3: "airwing" } });
+    const { host, guests, time, relay } = lobby({
+      friends: [1, 3],
+      picks: { 1: "blitz", 3: "airwing" },
+    });
     const views = host.views();
-    expect(views.map((v) => v.kind)).toEqual(["host", "friend", "open", "friend"]);
+    expect(views.map((v) => v.kind)).toEqual([
+      "host",
+      "friend",
+      "open",
+      "friend",
+    ]);
     expect(views[1]).toMatchObject({ name: "P2", pick: "blitz", online: true });
     expect(guests[0]!.phase).toBe("lobby");
-    expect(guests[1]!.seats()?.map((v) => v.kind)).toEqual(["host", "friend", "open", "friend"]);
+    expect(guests[1]!.seats()?.map((v) => v.kind)).toEqual([
+      "host",
+      "friend",
+      "open",
+      "friend",
+    ]);
     const setup = host.start();
-    expect(setup.seats.map((s) => s.kind)).toEqual(["human", "human", "ai", "human"]);
-    expect(setup.openers).toMatchObject({ blue: "industry", red: "blitz", purple: "airwing" });
+    expect(setup.seats.map((s) => s.kind)).toEqual([
+      "human",
+      "human",
+      "ai",
+      "human",
+    ]);
+    expect(setup.openers).toMatchObject({
+      blue: "industry",
+      red: "blitz",
+      purple: "airwing",
+    });
     expect(setup.openers.green).toBeDefined(); // (the AI's own pick)
     time.advance(200);
     for (const g of guests) {
@@ -367,7 +539,15 @@ describe("a four-player battle over the relay", () => {
       expect(g.match!.setup).toEqual(setup);
     }
     // a friend opening the open seat's link now finds the battle started without it
-    const late = new FfaGuest({ code: CODE, seat: 2, build: BUILD, name: "Late", socket: relay.socket, now: time.now, timers: time.timers });
+    const late = new FfaGuest({
+      code: CODE,
+      seat: 2,
+      build: BUILD,
+      name: "Late",
+      socket: relay.socket,
+      now: time.now,
+      timers: time.timers,
+    });
     time.advance(1000);
     expect(late.phase).toBe("ended");
     expect(late.ended?.why).toBe("started");
@@ -376,7 +556,15 @@ describe("a four-player battle over the relay", () => {
 
   it("a friend's page on another build can't join", () => {
     const { time, relay, host } = lobby({ friends: [] });
-    const g = new FfaGuest({ code: CODE, seat: 1, build: "other", name: "Old", socket: relay.socket, now: time.now, timers: time.timers });
+    const g = new FfaGuest({
+      code: CODE,
+      seat: 1,
+      build: "other",
+      name: "Old",
+      socket: relay.socket,
+      now: time.now,
+      timers: time.timers,
+    });
     time.advance(1000);
     expect(g.phase).toBe("ended");
     expect(g.ended?.why).toBe("version");
@@ -392,12 +580,16 @@ describe("a four-player battle over the relay", () => {
     const m = host.match!;
     expect(m.world.tick).toBeGreaterThan(1300);
     // every page is within a few ticks of the host, and they agree at every check tick
-    for (const g of guests) expect(m.world.tick - g.match!.world.tick).toBeLessThan(10);
+    for (const g of guests)
+      expect(m.world.tick - g.match!.world.tick).toBeLessThan(10);
     expect(expectSame(pages)).toBeGreaterThan(30);
     for (const g of guests) expect(g.match!.desyncAt).toBeNull();
     // people's orders came through: every side has built something beyond its start
-    const log = m.log.filter((e) => typeof e === "object" && "type" in e) as Command[];
-    for (const f of ["red", "green", "purple"] as const) expect(log.filter((c) => c.faction === f).length, f).toBeGreaterThan(20);
+    const log = m.log.filter(
+      (e) => typeof e === "object" && "type" in e,
+    ) as Command[];
+    for (const f of ["red", "green", "purple"] as const)
+      expect(log.filter((c) => c.faction === f).length, f).toBeGreaterThan(20);
     expect(log.filter((c) => c.faction === "blue").length).toBeGreaterThan(20);
     expect(relay.biggest).toBeLessThanOrEqual(1024);
     expect(relay.tooFast).toEqual([]);
@@ -424,7 +616,10 @@ describe("a four-player battle over the relay", () => {
     expect(m.world.tick - green.match!.world.tick).toBeLessThan(10);
     // the control events are in the log, and the green page stepped them where the host did
     const controls = m.log.filter((e) => typeof e === "object" && "ai" in e);
-    expect(controls).toEqual([{ ai: "green", on: true }, { ai: "green", on: false }]);
+    expect(controls).toEqual([
+      { ai: "green", on: true },
+      { ai: "green", on: false },
+    ]);
     expect(expectSame(pages)).toBeGreaterThan(10);
     expect(m.world.factions.green.incomeMult).toBe(1);
   });
@@ -438,7 +633,15 @@ describe("a four-player battle over the relay", () => {
     // the purple page goes (a reload): a new page for the same seat
     const old = guests[2]!;
     old.close();
-    const fresh = new FfaGuest({ code: CODE, seat: 3, build: BUILD, name: "P4", socket: relay.socket, now: time.now, timers: time.timers });
+    const fresh = new FfaGuest({
+      code: CODE,
+      seat: 3,
+      build: BUILD,
+      name: "P4",
+      socket: relay.socket,
+      now: time.now,
+      timers: time.timers,
+    });
     let started = 0;
     fresh.onStart = () => started++;
     pages = [pages[0]!, pages[1]!, pages[2]!, guestPage(fresh)];
@@ -486,7 +689,11 @@ describe("a four-player battle over the relay", () => {
     run(pages, time, 3000);
     const m = host.match!;
     expect(m.world.winner).toBe("purple");
-    expect(m.world.out?.map((o) => o.faction)).toEqual(["blue", "red", "green"]);
+    expect(m.world.out?.map((o) => o.faction)).toEqual([
+      "blue",
+      "red",
+      "green",
+    ]);
     run(pages, time, 2000);
     for (const g of guests) {
       expect(g.match!.world.winner).toBe("purple");
@@ -494,15 +701,33 @@ describe("a four-player battle over the relay", () => {
     }
     // the record: every order stepped, replayed without the commanders, ends the same
     const rec = m.record();
-    const replay = new FfaMatch({ ...m.setup, seats: m.setup.seats.map((s) => ({ side: s.side, kind: "human" as const, name: "x" })) } as FfaSetup);
+    const replay = new FfaMatch({
+      ...m.setup,
+      seats: m.setup.seats.map((s) => ({
+        side: s.side,
+        kind: "human" as const,
+        name: "x",
+      })),
+    } as FfaSetup);
     const byTick = new Map<number, Command[]>();
-    for (const [t, , c] of rec.turns) byTick.set(t, [...(byTick.get(t) ?? []), ...c]);
-    for (const [f, k] of Object.entries(rec.income ?? {})) replay.world.factions[f as Faction].incomeMult = k;
-    while (replay.world.tick < m.world.tick) step(replay.world, byTick.get(replay.world.tick) ?? []);
+    for (const [t, , c] of rec.turns)
+      byTick.set(t, [...(byTick.get(t) ?? []), ...c]);
+    for (const [f, k] of Object.entries(rec.income ?? {}))
+      replay.world.factions[f as Faction].incomeMult = k;
+    while (replay.world.tick < m.world.tick)
+      step(replay.world, byTick.get(replay.world.tick) ?? []);
     expect(worldHash(replay.world)).toBe(worldHash(m.world));
     // a new page on the red seat while the host's report is up: told to wait, not replayed into the old battle
     guests[0]!.close();
-    const next = new FfaGuest({ code: CODE, seat: 1, build: BUILD, name: "P2", socket: relay.socket, now: time.now, timers: time.timers });
+    const next = new FfaGuest({
+      code: CODE,
+      seat: 1,
+      build: BUILD,
+      name: "P2",
+      socket: relay.socket,
+      now: time.now,
+      timers: time.timers,
+    });
     time.advance(1000);
     expect(next.match).toBeNull();
     expect(next.hostFinishing).toBe(true);
@@ -517,7 +742,11 @@ describe("the four-player feed (what GameScene plays through)", () => {
     const ctrl = new Controller(feed.world);
     ctrl.trackInFlight();
     const told = { aborts: [] as string[], alerts: [] as string[] };
-    feed.attach({ ctrl, abort: (r) => told.aborts.push(r), alert: (m) => told.alerts.push(m) });
+    feed.attach({
+      ctrl,
+      abort: (r) => told.aborts.push(r),
+      alert: (m) => told.alerts.push(m),
+    });
     /** One frame, as GameScene.update: step what the feed hands over (a guest's catch-up: several). */
     const frame = (steps = 1) => {
       for (let i = 0; i < steps; i++) {
@@ -537,11 +766,19 @@ describe("the four-player feed (what GameScene plays through)", () => {
     host.start();
     time.advance(200);
     const env = (): Partial<FfaFeedEnv> => ({
-      document: null, session: null, reload: () => undefined, forgetInvite: () => undefined,
-      setTimeout: (fn, ms) => time.timers.setTimeout(fn, ms), now: time.now
+      document: null,
+      session: null,
+      reload: () => undefined,
+      forgetInvite: () => undefined,
+      setTimeout: (fn, ms) => time.timers.setTimeout(fn, ms),
+      now: time.now,
     });
     const hostFeed = new FfaFeed({ host, local: "blue", env: env() });
-    const guestFeed = new FfaFeed({ guest: guests[0]!, local: "red", env: env() });
+    const guestFeed = new FfaFeed({
+      guest: guests[0]!,
+      local: "red",
+      env: env(),
+    });
     const hp = scenePage(hostFeed, time);
     setLocalSide("red"); // (the red page's Controller gives red's orders)
     const gp = scenePage(guestFeed, time);
@@ -553,7 +790,17 @@ describe("the four-player feed (what GameScene plays through)", () => {
         time.advance(100);
       }
     };
-    return { time, relay, host, guest: guests[0]!, hostFeed, guestFeed, hp, gp, both };
+    return {
+      time,
+      relay,
+      host,
+      guest: guests[0]!,
+      hostFeed,
+      guestFeed,
+      hp,
+      gp,
+      both,
+    };
   }
 
   it("labels the seats, and its HUD parts say what leaving and resigning do here", () => {
@@ -572,13 +819,21 @@ describe("the four-player feed (what GameScene plays through)", () => {
     const { hp, gp, both, guestFeed, hostFeed } = feeds();
     both(1000);
     const w = guestFeed.world;
-    const harv = [...w.units.values()].find((u) => u.faction === "red" && u.kind === "harvester")!;
+    const harv = [...w.units.values()].find(
+      (u) => u.faction === "red" && u.kind === "harvester",
+    )!;
     gp.ctrl.enqueue({ type: "stop", faction: "red", unitIds: [harv.id] });
     both(100);
     expect(gp.ctrl.inFlight).toHaveLength(1);
     both(1500);
     expect(gp.ctrl.inFlight).toEqual([]);
-    const sealed = hostFeed.match.log.filter((e) => typeof e === "object" && "type" in e && e.type === "stop" && e.faction === "red");
+    const sealed = hostFeed.match.log.filter(
+      (e) =>
+        typeof e === "object" &&
+        "type" in e &&
+        e.type === "stop" &&
+        e.faction === "red",
+    );
     expect(sealed).toHaveLength(1);
     // (both pages at the same tick hold the same world)
     for (let i = 0; i < 40 && hostFeed.world.tick > guestFeed.world.tick; i++) {
@@ -630,26 +885,45 @@ describe("the four-player feed (what GameScene plays through)", () => {
     both(DROP_MS + 3000);
     relay.mend(seatRoom(CODE, 1));
     both(15_000);
-    expect(hp.told.alerts).toEqual(["P2 (Red) dropped: an AI plays for them until they're back", "P2 (Red) is back"]);
+    expect(hp.told.alerts).toEqual([
+      "P2 (Red) dropped: an AI plays for them until they're back",
+      "P2 (Red) is back",
+    ]);
   });
 });
 
 describe("the four-player chunk's import rules", () => {
-  const sources = import.meta.glob("../src/**/*.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
-  const valueImports = (src: string) => [...src.matchAll(/^import (?!type )[^;]*?from "([^"]+)"/gm)].map((m) => m[1]!);
+  const sources = import.meta.glob("../src/**/*.ts", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }) as Record<string, string>;
+  const valueImports = (src: string) =>
+    [...src.matchAll(/^import (?!type )[^;]*?from "([^"]+)"/gm)].map(
+      (m) => m[1]!,
+    );
 
-  it("nothing outside src/ffa imports it but types; menu/ffa-entry.ts loads it with one import(\"../ffa/lobby\")", () => {
+  it('nothing outside src/ffa imports it but types; menu/ffa-entry.ts loads it with one import("../ffa/lobby")', () => {
     for (const [path, src] of Object.entries(sources)) {
       if (path.startsWith("../src/ffa/")) continue;
-      for (const spec of valueImports(src)) expect(/(^|\/)ffa\//.test(spec), `${path} imports ${spec}`).toBe(false);
+      for (const spec of valueImports(src))
+        expect(/(^|\/)ffa\//.test(spec), `${path} imports ${spec}`).toBe(false);
     }
-    expect(sources["../src/menu/ffa-entry.ts"]!.match(/import\("\.\.\/ffa\/lobby"\)/g)).toHaveLength(1);
+    expect(
+      sources["../src/menu/ffa-entry.ts"]!.match(
+        /import\("\.\.\/ffa\/lobby"\)/g,
+      ),
+    ).toHaveLength(1);
   });
 
   it("src/ffa uses neither the sound duel nor the battle viewer", () => {
     for (const [path, src] of Object.entries(sources)) {
       if (!path.startsWith("../src/ffa/")) continue;
-      for (const spec of valueImports(src)) expect(/(^|\/)(versus|link|arena)\//.test(spec), `${path} imports ${spec}`).toBe(false);
+      for (const spec of valueImports(src))
+        expect(
+          /(^|\/)(versus|link|arena)\//.test(spec),
+          `${path} imports ${spec}`,
+        ).toBe(false);
     }
   });
 });

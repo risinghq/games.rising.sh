@@ -1,9 +1,19 @@
 // ---- folk: one person's look ----------------------------------------------------------------------------------------------------
-import { makeRng, shade } from '../../../core/shared.js';
-import { EditorProps } from '../../types.js';
-import { hexc } from '../../catalogue/colors.js';
-import { hashStr } from '../../catalogue/ground.js';
-import { CLOTHS, EditorLook, HAIRS, NPC_BOOTS, NPC_HAIR_STYLES, NPC_LOOKS, NPC_PANTS, NPC_RANDOM_HATS, SKINS } from './looks.js';
+import { makeRng, shade } from "../../../core/shared.js";
+import { EditorProps } from "../../types.js";
+import { hexc } from "../../catalogue/colors.js";
+import { hashStr } from "../../catalogue/ground.js";
+import {
+  CLOTHS,
+  EditorLook,
+  HAIRS,
+  NPC_BOOTS,
+  NPC_HAIR_STYLES,
+  NPC_LOOKS,
+  NPC_PANTS,
+  NPC_RANDOM_HATS,
+  SKINS,
+} from "./looks.js";
 
 const NPC_DRESS_CHANCE = 0.3,
   NPC_RANDOM_HAT_CHANCE = 0.25,
@@ -31,12 +41,18 @@ function randomNpcLook(pick: NpcPick, chance: () => number): EditorLook {
 }
 
 // Applies what the area text says (shirt, hair, hat) over the role's look.
-function applyNpcOverrides(look: EditorLook, P: EditorProps, role: string, pick: NpcPick) {
+function applyNpcOverrides(
+  look: EditorLook,
+  P: EditorProps,
+  role: string,
+  pick: NpcPick,
+) {
   if (look.sleeve === "skin") look.sleeve = look.skin;
   if (P.shirt!) {
     look.shirt = hexc(P.shirt!);
     const roleSetsDress = NPC_LOOKS[role]?.dress;
-    if (look.dress && !roleSetsDress) look.dress = shade(hexc(P.shirt!), NPC_DRESS_SHADE);
+    if (look.dress && !roleSetsDress)
+      look.dress = shade(hexc(P.shirt!), NPC_DRESS_SHADE);
   }
   if (P.hair!) look.hair = hexc(P.hair!);
   if (!P.hat! || P.hat === "auto") return;

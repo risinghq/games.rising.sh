@@ -11,11 +11,24 @@ export const PAINT_CHUNK = 1024;
 const gridOf = (def: MapDef): Uint8Array | null => def.random?.terrain ?? null;
 
 /** Paint a whole generated map at `px` per tile into one RGBA buffer (thumbnails, previews). */
-export function paintMapPixels(def: MapDef, px: number): Uint8ClampedArray | null {
+export function paintMapPixels(
+  def: MapDef,
+  px: number,
+): Uint8ClampedArray | null {
   const grid = gridOf(def);
   if (!grid) return null;
   const n = def.size * px;
-  return paintTerrainPixels(grid, def.size, def.biome, def.random!.seed, px, 0, 0, n, n);
+  return paintTerrainPixels(
+    grid,
+    def.size,
+    def.biome,
+    def.random!.seed,
+    px,
+    0,
+    0,
+    n,
+    n,
+  );
 }
 
 /**
@@ -25,7 +38,10 @@ export function paintMapPixels(def: MapDef, px: number): Uint8ClampedArray | nul
  * (a 108-tile map at 24 px is 2592 px: 1024 + 1024 + 544). `rock` is left
  * null: the caller loads the biome's rock material.
  */
-export async function paintTerrainArt(def: MapDef, progress?: (k: number) => void): Promise<TerrainArt> {
+export async function paintTerrainArt(
+  def: MapDef,
+  progress?: (k: number) => void,
+): Promise<TerrainArt> {
   const grid = gridOf(def);
   const full = def.size * PAINT_PX;
   const n = Math.ceil(full / PAINT_CHUNK);
@@ -46,15 +62,38 @@ export async function paintTerrainArt(def: MapDef, progress?: (k: number) => voi
   return { chunks, rock: null, pxPerTile: PAINT_PX, chunk: PAINT_CHUNK };
 }
 
-function paintChunk(def: MapDef, grid: Uint8Array, x0: number, y0: number, w: number, h: number, col: number, row: number): THREE.Texture | null {
+function paintChunk(
+  def: MapDef,
+  grid: Uint8Array,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  col: number,
+  row: number,
+): THREE.Texture | null {
   try {
-    const data = paintTerrainPixels(grid, def.size, def.biome, def.random!.seed, PAINT_PX, x0, y0, w, h);
+    const data = paintTerrainPixels(
+      grid,
+      def.size,
+      def.biome,
+      def.random!.seed,
+      PAINT_PX,
+      x0,
+      y0,
+      w,
+      h,
+    );
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.putImageData(new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
+    ctx.putImageData(
+      new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
+      0,
+      0,
+    );
     return new THREE.CanvasTexture(canvas);
   } catch (e) {
     console.warn("terrain paint failed:", def.id, col, row, e);

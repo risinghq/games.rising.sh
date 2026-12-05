@@ -1,5 +1,5 @@
 // Weather state: forecasts, the scripted days and the archetype in play.
-import type { T } from '../tuning.js';
+import type { T } from "../tuning.js";
 
 export interface WeatherForecast {
   day: number;

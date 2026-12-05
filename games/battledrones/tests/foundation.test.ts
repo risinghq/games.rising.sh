@@ -30,7 +30,9 @@ describe("deterministic randomness", () => {
   });
 
   it("defaults the match seed to the map seed", () => {
-    expect(createMapWorld("frostbite").seed).toBe(createMapWorld("frostbite").seed);
+    expect(createMapWorld("frostbite").seed).toBe(
+      createMapWorld("frostbite").seed,
+    );
   });
 });
 
@@ -51,7 +53,14 @@ describe("kill credit and death events", () => {
     victim.hp = 30;
     const fx = collect(w, 50);
     const death = fx.find((e) => e.type === "death");
-    expect(death).toMatchObject({ type: "death", id: victim.id, faction: "red", unitKind: "harvester", killerId: mastodon.id, killerKind: "mastodon" });
+    expect(death).toMatchObject({
+      type: "death",
+      id: victim.id,
+      faction: "red",
+      unitKind: "harvester",
+      killerId: mastodon.id,
+      killerKind: "mastodon",
+    });
     expect(mastodon.kills).toBe(1);
     expect(w.factions.blue.stats.unitsKilled).toBe(1);
   });
@@ -72,7 +81,9 @@ describe("kill credit and death events", () => {
     const radar = spawnBuilding(w, "radar", "red", 8, 5);
     radar.hp = 40;
     const fx = collect(w, 60);
-    expect(fx.some((e) => e.type === "death" && e.buildingKind === "radar")).toBe(true);
+    expect(
+      fx.some((e) => e.type === "death" && e.buildingKind === "radar"),
+    ).toBe(true);
     expect(w.factions.blue.stats.buildingsKilled).toBe(1);
   });
 
@@ -89,14 +100,24 @@ describe("kill credit and death events", () => {
 describe("deposit events", () => {
   it("fires once per load when a harvester starts unloading", () => {
     const w = createMapWorld("proving-grounds");
-    const h = [...w.units.values()].find((u) => u.faction === "blue" && u.kind === "harvester")!;
-    step(w, [{ type: "harvest", faction: "blue", unitIds: [h.id], x: 13.5, y: 37.5 }]);
+    const h = [...w.units.values()].find(
+      (u) => u.faction === "blue" && u.kind === "harvester",
+    )!;
+    step(w, [
+      { type: "harvest", faction: "blue", unitIds: [h.id], x: 13.5, y: 37.5 },
+    ]);
     const deposits: FxEvent[] = [];
     for (let i = 0; i < 60 * 10; i++) {
       step(w, []);
-      deposits.push(...w.fx.filter((e) => e.type === "deposit" && e.faction === "blue"));
+      deposits.push(
+        ...w.fx.filter((e) => e.type === "deposit" && e.faction === "blue"),
+      );
     }
     expect(deposits.length).toBeGreaterThanOrEqual(2);
-    expect(deposits[0]).toMatchObject({ type: "deposit", id: h.id, amount: 100 });
+    expect(deposits[0]).toMatchObject({
+      type: "deposit",
+      id: h.id,
+      amount: 100,
+    });
   });
 });

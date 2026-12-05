@@ -1,9 +1,13 @@
 // Story state: dialog, goals, the log and replays.
-import type { Card } from '../cards.js';
-import type { Lapse, MomentItem, Receipt, Target, Vars } from '../types.js';
-import type { FirstsCareer } from './winter.js';
+import type { Card } from "../cards.js";
+import type { Lapse, MomentItem, Receipt, Target, Vars } from "../types.js";
+import type { FirstsCareer } from "./winter.js";
 
-export interface Glide { x: number; z: number; zoom?: number }
+export interface Glide {
+  x: number;
+  z: number;
+  zoom?: number;
+}
 
 export interface StoryDialog {
   id: string;

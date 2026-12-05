@@ -1,18 +1,18 @@
-import { rnd } from '../../core/shared.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { PS, _pc } from '../../systems/particles.js';
-import { UI } from '../../ui/compose.js';
-import { G, qSet } from '../../state.js';
-import { wait } from '../../dialog/waits.js';
-import { say } from '../../dialog/dialogue.js';
-import { cutscene } from '../../dialog/cutscene.js';
-import { camFocus } from '../../dialog/camera.js';
-import { setFireLit } from '../../magic/fires.js';
-import { ring } from '../../magic/effects.js';
-import { AUDIO } from '../../audio/audio.js';
-import { BR, EL, StoryFire, StoryXYZ } from '../../story/types-and-helpers.js';
-import { openSlab } from '../../world/barrow.js';
-import { STATE, STONE_ORDER } from '../shared.js';
+import { rnd } from "../../core/shared.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { PS, _pc } from "../../systems/particles.js";
+import { UI } from "../../ui/compose.js";
+import { G, qSet } from "../../state.js";
+import { wait } from "../../dialog/waits.js";
+import { say } from "../../dialog/dialogue.js";
+import { cutscene } from "../../dialog/cutscene.js";
+import { camFocus } from "../../dialog/camera.js";
+import { setFireLit } from "../../magic/fires.js";
+import { ring } from "../../magic/effects.js";
+import { AUDIO } from "../../audio/audio.js";
+import { BR, EL, StoryFire, StoryXYZ } from "../../story/types-and-helpers.js";
+import { openSlab } from "../../world/barrow.js";
+import { STATE, STONE_ORDER } from "../shared.js";
 
 export function stoneKindled(fire: StoryFire): void {
   if (G.flags.stonesSolved) return;

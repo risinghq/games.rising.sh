@@ -18,7 +18,11 @@ export function beamTexture(): THREE.DataTexture {
   const H = 128;
   const px = new Uint8Array(W * H * 4);
   // (sRGB bytes, like the hex colours)
-  const gold = [(GOLD >> 16) / 255, ((GOLD >> 8) & 255) / 255, (GOLD & 255) / 255];
+  const gold = [
+    (GOLD >> 16) / 255,
+    ((GOLD >> 8) & 255) / 255,
+    (GOLD & 255) / 255,
+  ];
   for (let j = 0; j < H; j++) {
     // row 0 is the foot: it melts into the ground over the first ~0.4 tiles, then fades up into the sky
     const t = j / (H - 1);
@@ -30,7 +34,8 @@ export function beamTexture(): THREE.DataTexture {
       // pale gold at the core, deep gold in the glow
       const w = (0.6 * core) / (core + glow + 1e-6);
       const o = (j * W + i) * 4;
-      for (let c = 0; c < 3; c++) px[o + c] = 255 * (gold[c]! + (1 - gold[c]!) * w);
+      for (let c = 0; c < 3; c++)
+        px[o + c] = 255 * (gold[c]! + (1 - gold[c]!) * w);
       px[o + 3] = 255 * Math.min(1, core + glow) * up;
     }
   }

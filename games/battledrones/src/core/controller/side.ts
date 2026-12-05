@@ -25,7 +25,8 @@ export function setLocalSide(f: Faction): void {
  * harvester, and not an unarmed Condor: it would outrun the army and park
  * alone in the enemy base.
  */
-export const isArmyUnit = (u: Unit): boolean => u.faction === PLAYER && u.kind !== "harvester" && !isTransport(u.kind);
+export const isArmyUnit = (u: Unit): boolean =>
+  u.faction === PLAYER && u.kind !== "harvester" && !isTransport(u.kind);
 
 /**
  * A Goliath dug in where it stands (digging in, or anchored): a move would
@@ -33,7 +34,8 @@ export const isArmyUnit = (u: Unit): boolean => u.faction === PLAYER && u.kind !
  * without it. One packing up isn't rooted: it takes a move and walks off
  * once it is free.
  */
-export const isRooted = (u: Unit): boolean => u.goliath?.mode === "anchoring" || u.goliath?.mode === "anchored";
+export const isRooted = (u: Unit): boolean =>
+  u.goliath?.mode === "anchoring" || u.goliath?.mode === "anchored";
 
 /**
  * Can Goliath `u` fire on target `id` from where it stands (a weapon that can
@@ -44,8 +46,11 @@ export function inReachFromHere(w: World, u: Unit, id: number): boolean {
   const b = w.buildings.get(id);
   if (b) return distToBuilding(b, u.x, u.y) <= goliathReachAt(u, "ground");
   const t = w.units.get(id);
-  return !!t && Math.hypot(t.x - u.x, t.y - u.y) <= goliathReachAt(u, domainOf(t));
+  return (
+    !!t && Math.hypot(t.x - u.x, t.y - u.y) <= goliathReachAt(u, domainOf(t))
+  );
 }
 
 /** The lift a unit belongs to: the Goliath itself (hooked on or carried), or the Goliath its Condor is lifting. */
-export const liftOf = (w: World, u: Unit): Unit | null => (u.goliath?.lift ? u : liftedBy(w, u));
+export const liftOf = (w: World, u: Unit): Unit | null =>
+  u.goliath?.lift ? u : liftedBy(w, u);

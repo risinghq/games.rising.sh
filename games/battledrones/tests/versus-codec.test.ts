@@ -7,8 +7,27 @@ import { POWER_KINDS as SIM_POWER_KINDS } from "../src/sim/powers";
 import type { MutatorId } from "../src/sim/rules";
 import type { Command, Faction } from "../src/sim/types";
 import {
-  WIRE_BUILDINGS, BitReader, BitWriter, CODEC_VERSION, COMMAND_TYPES, C_MAX, CodecError, ID_LIMIT, WIRE_POWERS, TABLES_COMPLETE,
-  WIRE_UNITS, bitsFor, canonicalize, commandBits, decode, decodeCommands, encode, encodeCommands, seBits, ueBits, type CanonContext
+  WIRE_BUILDINGS,
+  BitReader,
+  BitWriter,
+  CODEC_VERSION,
+  COMMAND_TYPES,
+  C_MAX,
+  CodecError,
+  ID_LIMIT,
+  WIRE_POWERS,
+  TABLES_COMPLETE,
+  WIRE_UNITS,
+  bitsFor,
+  canonicalize,
+  commandBits,
+  decode,
+  decodeCommands,
+  encode,
+  encodeCommands,
+  seBits,
+  ueBits,
+  type CanonContext,
 } from "../src/versus/codec";
 
 /** The bits a writer holds, as "0101…". */
@@ -27,7 +46,8 @@ const reader = (s: string) => {
 };
 
 /** Seeded LCG, for fuzzing. */
-const lcg = (seed: number) => () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
+const lcg = (seed: number) => () =>
+  (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296;
 
 /** The first difference between two commands: same keys, Object.is per scalar, element-wise for unitIds. */
 function diff(a: Command, b: Command): string | null {
@@ -38,9 +58,15 @@ function diff(a: Command, b: Command): string | null {
     const va = (a as unknown as Record<string, unknown>)[k];
     const vb = (b as unknown as Record<string, unknown>)[k];
     if (Array.isArray(va) || Array.isArray(vb)) {
-      if (!Array.isArray(va) || !Array.isArray(vb) || va.length !== vb.length || va.some((v, i) => !Object.is(v, vb[i])))
+      if (
+        !Array.isArray(va) ||
+        !Array.isArray(vb) ||
+        va.length !== vb.length ||
+        va.some((v, i) => !Object.is(v, vb[i]))
+      )
         return `${k}: ${JSON.stringify(va)} vs ${JSON.stringify(vb)}`;
-    } else if (!Object.is(va, vb)) return `${k}: ${String(va)} vs ${String(vb)}`;
+    } else if (!Object.is(va, vb))
+      return `${k}: ${String(va)} vs ${String(vb)}`;
   }
   return null;
 }
@@ -54,12 +80,54 @@ interface Sample {
 // ----------------------------------------------------------------- corpus ---
 
 /** Short AI-vs-AI arena matches: the commands the built-in AI really issues (raw float coordinates, big unit lists). */
-const MATCHES: { map: string; seed: number; mutators: MutatorId[]; blue: string; red: string; ticks: number }[] = [
-  { map: "riverlands", seed: 42, mutators: [], blue: "ai:balanced:normal", red: "ai:rush:normal", ticks: 3000 },
-  { map: "archipelago", seed: 7, mutators: ["airborne"], blue: "ai:airswarm:normal", red: "ai:boom:normal", ticks: 3000 },
-  { map: "frostbite", seed: 11, mutators: ["nomads"], blue: "ai:ironclad:normal", red: "ai:balanced:normal", ticks: 2500 },
-  { map: "dune-sea", seed: 5, mutators: ["armada"], blue: "ai:balanced:normal", red: "ai:skyforce:normal", ticks: 2500 },
-  { map: "random-volcanic-k3x9a", seed: 9, mutators: ["veterans", "goldrush"], blue: "ai:rush:hard", red: "ai:boom:hard", ticks: 2500 }
+const MATCHES: {
+  map: string;
+  seed: number;
+  mutators: MutatorId[];
+  blue: string;
+  red: string;
+  ticks: number;
+}[] = [
+  {
+    map: "riverlands",
+    seed: 42,
+    mutators: [],
+    blue: "ai:balanced:normal",
+    red: "ai:rush:normal",
+    ticks: 3000,
+  },
+  {
+    map: "archipelago",
+    seed: 7,
+    mutators: ["airborne"],
+    blue: "ai:airswarm:normal",
+    red: "ai:boom:normal",
+    ticks: 3000,
+  },
+  {
+    map: "frostbite",
+    seed: 11,
+    mutators: ["nomads"],
+    blue: "ai:ironclad:normal",
+    red: "ai:balanced:normal",
+    ticks: 2500,
+  },
+  {
+    map: "dune-sea",
+    seed: 5,
+    mutators: ["armada"],
+    blue: "ai:balanced:normal",
+    red: "ai:skyforce:normal",
+    ticks: 2500,
+  },
+  {
+    map: "random-volcanic-k3x9a",
+    seed: 9,
+    mutators: ["veterans", "goldrush"],
+    blue: "ai:rush:hard",
+    red: "ai:boom:hard",
+    ticks: 2500,
+  },
 ];
 
 /** Turns of a match: [side, commands] with the map they were issued on. */
@@ -69,19 +137,38 @@ const turns: Turn[] = [];
 
 function arenaTurns(): void {
   for (const m of MATCHES) {
-    const a = new Arena({ map: m.map, seed: m.seed, mutators: m.mutators, maxTicks: m.ticks, seats: { blue: parseSeat(m.blue), red: parseSeat(m.red) } });
+    const a = new Arena({
+      map: m.map,
+      seed: m.seed,
+      mutators: m.mutators,
+      maxTicks: m.ticks,
+      seats: { blue: parseSeat(m.blue), red: parseSeat(m.red) },
+    });
     a.advance();
     for (const [tick, side, cmds] of a.record.turns)
-      turns.push({ ctx: { local: side, width: a.w.width, height: a.w.height }, cmds, src: `${m.map}@${tick}` });
+      turns.push({
+        ctx: { local: side, width: a.w.width, height: a.w.height },
+        cmds,
+        src: `${m.map}@${tick}`,
+      });
   }
 }
 
 function showcaseTurns(): void {
-  const records = import.meta.glob("../battles/showcase/*.json", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+  const records = import.meta.glob("../battles/showcase/*.json", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }) as Record<string, string>;
   for (const [file, text] of Object.entries(records)) {
     const r = JSON.parse(text) as BattleRecord;
     const size = mapById(r.map).size;
-    for (const [tick, side, cmds] of r.turns) turns.push({ ctx: { local: side, width: size, height: size }, cmds, src: `${file}@${tick}` });
+    for (const [tick, side, cmds] of r.turns)
+      turns.push({
+        ctx: { local: side, width: size, height: size },
+        cmds,
+        src: `${file}@${tick}`,
+      });
   }
 }
 
@@ -92,28 +179,45 @@ const TOP = ID_LIMIT - 1;
 /** By hand: every command type, with the extremes (ids 0 and 2^24 − 1, coordinates off the map, the last tile). */
 function handWritten(): Sample[] {
   const out: Sample[] = [];
-  const add = (c: Command, ctx: CanonContext = SMALL) => out.push({ c, ctx, src: `hand:${c.type}` });
+  const add = (c: Command, ctx: CanonContext = SMALL) =>
+    out.push({ c, ctx, src: `hand:${c.type}` });
   for (const ctx of [SMALL, BIG]) {
     const f: Faction = ctx.local === "blue" ? "red" : "blue"; // (canonicalize stamps the local side over whatever it says)
     const S = ctx.width;
-    for (const [x, y] of [[0, 0], [S - 1e-9, S - 1e-9], [-5, 1e9], [12.5, 7], [3.999999, 0.0625], [S / 2 + 1 / 32, S / 3]] as const) {
+    for (const [x, y] of [
+      [0, 0],
+      [S - 1e-9, S - 1e-9],
+      [-5, 1e9],
+      [12.5, 7],
+      [3.999999, 0.0625],
+      [S / 2 + 1 / 32, S / 3],
+    ] as const) {
       add({ type: "move", faction: f, unitIds: [5, 3, 3, 9], x, y }, ctx);
       add({ type: "attackMove", faction: f, unitIds: [TOP, 0], x, y }, ctx);
       add({ type: "harvest", faction: f, unitIds: [17], x, y }, ctx);
       add({ type: "rally", faction: f, buildingId: TOP, x, y }, ctx);
       add({ type: "unload", faction: f, unitIds: [40, 41], x, y }, ctx);
-      for (const power of WIRE_POWERS) add({ type: "calldown", faction: f, power, x, y }, ctx);
+      for (const power of WIRE_POWERS)
+        add({ type: "calldown", faction: f, power, x, y }, ctx);
     }
     add({ type: "attack", faction: f, unitIds: [1, 2, 3], targetId: 0 }, ctx);
     add({ type: "attack", faction: f, unitIds: [TOP], targetId: TOP }, ctx);
-    for (const type of ["stop", "anchor", "packUp"] as const) add({ type, faction: f, unitIds: [0, 1, TOP] }, ctx);
+    for (const type of ["stop", "anchor", "packUp"] as const)
+      add({ type, faction: f, unitIds: [0, 1, TOP] }, ctx);
     for (const unit of WIRE_UNITS) {
       add({ type: "produce", faction: f, buildingId: 12, unit }, ctx);
       add({ type: "cancelProduce", faction: f, buildingId: TOP, unit }, ctx);
     }
-    for (const building of WIRE_BUILDINGS) add({ type: "startBuilding", faction: f, building }, ctx);
-    for (const type of ["cancelBuilding", "callWave", "resign"] as const) add({ type, faction: f }, ctx);
-    for (const [tx, ty] of [[0, 0], [S - 1, S - 1], [7, S - 1]] as const) add({ type: "placeBuilding", faction: f, tx, ty }, ctx);
+    for (const building of WIRE_BUILDINGS)
+      add({ type: "startBuilding", faction: f, building }, ctx);
+    for (const type of ["cancelBuilding", "callWave", "resign"] as const)
+      add({ type, faction: f }, ctx);
+    for (const [tx, ty] of [
+      [0, 0],
+      [S - 1, S - 1],
+      [7, S - 1],
+    ] as const)
+      add({ type: "placeBuilding", faction: f, tx, ty }, ctx);
     add({ type: "sell", faction: f, buildingId: 0 }, ctx);
     add({ type: "sell", faction: f, buildingId: TOP }, ctx);
     add({ type: "board", faction: f, unitIds: [30, 31], carrierId: TOP }, ctx);
@@ -124,11 +228,35 @@ function handWritten(): Sample[] {
     add({ type: "lift", faction: f, unitIds: [0, TOP], goliathId: 5 }, ctx);
     // long lists, split into pieces
     const many = Array.from({ length: 30 }, (_, i) => 400 + i * 37);
-    add({ type: "attackMove", faction: f, unitIds: [...many].reverse(), x: 20.1234, y: 9.87 }, ctx);
+    add(
+      {
+        type: "attackMove",
+        faction: f,
+        unitIds: [...many].reverse(),
+        x: 20.1234,
+        y: 9.87,
+      },
+      ctx,
+    );
     add({ type: "board", faction: f, unitIds: many, carrierId: 1000 }, ctx);
     add({ type: "unload", faction: f, unitIds: many }, ctx);
-    add({ type: "stop", faction: f, unitIds: Array.from({ length: 200 }, (_, i) => i * 1000 + 7) }, ctx);
-    add({ type: "attack", faction: f, unitIds: Array.from({ length: 64 }, (_, i) => TOP - i * 3), targetId: TOP }, ctx);
+    add(
+      {
+        type: "stop",
+        faction: f,
+        unitIds: Array.from({ length: 200 }, (_, i) => i * 1000 + 7),
+      },
+      ctx,
+    );
+    add(
+      {
+        type: "attack",
+        faction: f,
+        unitIds: Array.from({ length: 64 }, (_, i) => TOP - i * 3),
+        targetId: TOP,
+      },
+      ctx,
+    );
     // −0 passes as an id or a tile (it's an integer, and not below 0), but decodes as +0: canonical is +0
     add({ type: "stop", faction: f, unitIds: [-0, 4] }, ctx);
     add({ type: "move", faction: f, unitIds: [0, -0, 2], x: -0, y: -0 }, ctx);
@@ -169,7 +297,15 @@ describe("bit I/O and Exp-Golomb", () => {
       wr.ue(v);
       return str(wr);
     };
-    expect([0, 1, 2, 3, 6, 7, 14].map(ue)).toEqual(["1", "010", "011", "00100", "00111", "0001000", "0001111"]);
+    expect([0, 1, 2, 3, 6, 7, 14].map(ue)).toEqual([
+      "1",
+      "010",
+      "011",
+      "00100",
+      "00111",
+      "0001000",
+      "0001111",
+    ]);
     const se = (v: number) => {
       const wr = new BitWriter();
       wr.se(v);
@@ -204,84 +340,153 @@ describe("bit I/O and Exp-Golomb", () => {
 
   it("refuses what it can't code, and rejects garbage", () => {
     const wr = new BitWriter();
-    for (const v of [-1, 0.5, NaN, 2 ** 25 - 1]) expect(() => wr.ue(v)).toThrow(CodecError);
+    for (const v of [-1, 0.5, NaN, 2 ** 25 - 1])
+      expect(() => wr.ue(v)).toThrow(CodecError);
     wr.ue(2 ** 25 - 2); // the largest: 24 leading zeros
     expect(wr.nbits).toBe(49);
     expect(new BitReader(wr.bytes(), wr.nbits).ue()).toBe(2 ** 25 - 2);
-    expect(() => reader("0".repeat(25) + "1" + "0".repeat(25)).ue()).toThrow(/24 leading zeros/);
+    expect(() => reader("0".repeat(25) + "1" + "0".repeat(25)).ue()).toThrow(
+      /24 leading zeros/,
+    );
     expect(() => reader("0001").ue()).toThrow(/past the end/);
     // (nbits past the buffer is clamped to it)
-    expect(() => new BitReader(new Uint8Array(1), 100).bits(9)).toThrow(CodecError);
-    expect([1, 2, 3, 48, 64, 108, 768, 1024, 1728].map(bitsFor)).toEqual([0, 1, 2, 6, 6, 7, 10, 10, 11]);
+    expect(() => new BitReader(new Uint8Array(1), 100).bits(9)).toThrow(
+      CodecError,
+    );
+    expect([1, 2, 3, 48, 64, 108, 768, 1024, 1728].map(bitsFor)).toEqual([
+      0, 1, 2, 6, 6, 7, 10, 10, 11,
+    ]);
   });
 });
 
 describe("the command codec", () => {
-  it("is lossless for canonical commands over the corpus", { timeout: 120_000 }, () => {
-    const samples: Sample[] = [...handWritten()];
-    for (const t of turns) for (const c of t.cmds) samples.push({ c, ctx: t.ctx, src: t.src });
-    expect(turns.length).toBeGreaterThan(2000);
-    const failures: string[] = [];
-    const seen = new Set<string>();
-    let split = 0;
-    for (const { c, ctx, src } of samples) {
-      const ks = canonicalize(c, ctx);
-      if (ks.length > 1) split++;
-      for (const k of ks) {
-        seen.add(k.type);
-        if (k.faction !== ctx.local) failures.push(`${src}: faction ${k.faction}`);
-        const again = canonicalize(k, ctx);
-        const d0 = again.length === 1 ? diff(again[0]!, k) : `canonicalize gave ${again.length}`;
-        if (d0) failures.push(`${src}: canonicalize(k) ≠ k: ${d0}`);
-        const e = encode(k, ctx);
-        if (e.nbits !== commandBits(k, ctx)) failures.push(`${src}: ${e.nbits} bits vs commandBits ${commandBits(k, ctx)}`);
-        const d1 = diff(decode(e.bits, e.nbits, ctx, ctx.local), k);
-        if (d1) failures.push(`${src}: decode(encode(k)) ≠ k: ${d1}`);
-        // (quantizing keeps the tile, so harvest's Math.floor is unchanged)
-        if ("x" in k && k.x !== undefined && "x" in c && Number.isFinite(c.x) && c.x! >= 0 && c.x! < ctx.width && Math.floor(k.x) !== Math.floor(c.x!))
-          failures.push(`${src}: x ${c.x} moved to tile ${Math.floor(k.x)}`);
-      }
-      if (ks.length > 1) {
-        // split pieces: at most C_MAX bits each, same type and parameters, the ids in order
-        const ids = [...new Set((c as { unitIds: number[] }).unitIds)].sort((a, b) => a - b);
-        expect(ks.flatMap((k) => (k as { unitIds: number[] }).unitIds)).toEqual(ids);
+  it(
+    "is lossless for canonical commands over the corpus",
+    { timeout: 120_000 },
+    () => {
+      const samples: Sample[] = [...handWritten()];
+      for (const t of turns)
+        for (const c of t.cmds) samples.push({ c, ctx: t.ctx, src: t.src });
+      expect(turns.length).toBeGreaterThan(2000);
+      const failures: string[] = [];
+      const seen = new Set<string>();
+      let split = 0;
+      for (const { c, ctx, src } of samples) {
+        const ks = canonicalize(c, ctx);
+        if (ks.length > 1) split++;
         for (const k of ks) {
-          // (a one-unit piece can't split further: past C_MAX only with ids near 2^24, still within an empty turn)
-          const n = commandBits(k, ctx);
-          const one = (k as { unitIds: number[] }).unitIds.length === 1;
-          if (n > (one ? 186 - 57 : C_MAX)) failures.push(`${src}: a ${n}-bit piece`);
-          expect({ ...k, unitIds: [] }).toEqual({ ...ks[0]!, unitIds: [] });
+          seen.add(k.type);
+          if (k.faction !== ctx.local)
+            failures.push(`${src}: faction ${k.faction}`);
+          const again = canonicalize(k, ctx);
+          const d0 =
+            again.length === 1
+              ? diff(again[0]!, k)
+              : `canonicalize gave ${again.length}`;
+          if (d0) failures.push(`${src}: canonicalize(k) ≠ k: ${d0}`);
+          const e = encode(k, ctx);
+          if (e.nbits !== commandBits(k, ctx))
+            failures.push(
+              `${src}: ${e.nbits} bits vs commandBits ${commandBits(k, ctx)}`,
+            );
+          const d1 = diff(decode(e.bits, e.nbits, ctx, ctx.local), k);
+          if (d1) failures.push(`${src}: decode(encode(k)) ≠ k: ${d1}`);
+          // (quantizing keeps the tile, so harvest's Math.floor is unchanged)
+          if (
+            "x" in k &&
+            k.x !== undefined &&
+            "x" in c &&
+            Number.isFinite(c.x) &&
+            c.x! >= 0 &&
+            c.x! < ctx.width &&
+            Math.floor(k.x) !== Math.floor(c.x!)
+          )
+            failures.push(`${src}: x ${c.x} moved to tile ${Math.floor(k.x)}`);
+        }
+        if (ks.length > 1) {
+          // split pieces: at most C_MAX bits each, same type and parameters, the ids in order
+          const ids = [...new Set((c as { unitIds: number[] }).unitIds)].sort(
+            (a, b) => a - b,
+          );
+          expect(
+            ks.flatMap((k) => (k as { unitIds: number[] }).unitIds),
+          ).toEqual(ids);
+          for (const k of ks) {
+            // (a one-unit piece can't split further: past C_MAX only with ids near 2^24, still within an empty turn)
+            const n = commandBits(k, ctx);
+            const one = (k as { unitIds: number[] }).unitIds.length === 1;
+            if (n > (one ? 186 - 57 : C_MAX))
+              failures.push(`${src}: a ${n}-bit piece`);
+            expect({ ...k, unitIds: [] }).toEqual({ ...ks[0]!, unitIds: [] });
+          }
         }
       }
-    }
-    expect(failures.slice(0, 10)).toEqual([]);
-    expect([...seen].sort()).toEqual([...COMMAND_TYPES].sort());
-    expect(split).toBeGreaterThan(10);
-  });
+      expect(failures.slice(0, 10)).toEqual([]);
+      expect([...seen].sort()).toEqual([...COMMAND_TYPES].sort());
+      expect(split).toBeGreaterThan(10);
+    },
+  );
 
-  it("codes whole turns, reusing the previous unit list", { timeout: 60_000 }, () => {
-    let reused = 0;
-    for (const t of turns) {
-      const ks = t.cmds.flatMap((c) => canonicalize(c, t.ctx));
-      if (!ks.length) continue;
+  it(
+    "codes whole turns, reusing the previous unit list",
+    { timeout: 60_000 },
+    () => {
+      let reused = 0;
+      for (const t of turns) {
+        const ks = t.cmds.flatMap((c) => canonicalize(c, t.ctx));
+        if (!ks.length) continue;
+        const wr = new BitWriter();
+        encodeCommands(wr, ks, t.ctx);
+        const alone = ks.reduce((n, k) => n + commandBits(k, t.ctx), 0);
+        if (wr.nbits < alone) reused++;
+        const back = decodeCommands(
+          new BitReader(wr.bytes(), wr.nbits),
+          ks.length,
+          t.ctx,
+          t.ctx.local,
+        );
+        expect(back.length).toBe(ks.length);
+        back.forEach((d, i) => expect(diff(d, ks[i]!), t.src).toBeNull());
+      }
+      expect(reused).toBeGreaterThan(0);
+      // two commands for the same units: the second costs one bit for its list
+      const ctx = SMALL;
+      const a: Command = {
+        type: "move",
+        faction: "blue",
+        unitIds: [3, 9, 27],
+        x: 4.03125,
+        y: 5.03125,
+      };
+      const b: Command = {
+        type: "attack",
+        faction: "blue",
+        unitIds: [3, 9, 27],
+        targetId: 99,
+      };
       const wr = new BitWriter();
-      encodeCommands(wr, ks, t.ctx);
-      const alone = ks.reduce((n, k) => n + commandBits(k, t.ctx), 0);
-      if (wr.nbits < alone) reused++;
-      const back = decodeCommands(new BitReader(wr.bytes(), wr.nbits), ks.length, t.ctx, t.ctx.local);
-      expect(back.length).toBe(ks.length);
-      back.forEach((d, i) => expect(diff(d, ks[i]!), t.src).toBeNull());
-    }
-    expect(reused).toBeGreaterThan(0);
-    // two commands for the same units: the second costs one bit for its list
-    const ctx = SMALL;
-    const a: Command = { type: "move", faction: "blue", unitIds: [3, 9, 27], x: 4.03125, y: 5.03125 };
-    const b: Command = { type: "attack", faction: "blue", unitIds: [3, 9, 27], targetId: 99 };
-    const wr = new BitWriter();
-    encodeCommands(wr, [a, { type: "produce", faction: "blue", buildingId: 4, unit: "scout" }, b], ctx);
-    expect(commandBits(b, ctx, a.unitIds)).toBe(5 + 1 + ueBits(99));
-    expect(wr.nbits).toBe(commandBits(a, ctx) + commandBits({ type: "produce", faction: "blue", buildingId: 4, unit: "scout" }, ctx) + 5 + 1 + ueBits(99));
-  });
+      encodeCommands(
+        wr,
+        [
+          a,
+          { type: "produce", faction: "blue", buildingId: 4, unit: "scout" },
+          b,
+        ],
+        ctx,
+      );
+      expect(commandBits(b, ctx, a.unitIds)).toBe(5 + 1 + ueBits(99));
+      expect(wr.nbits).toBe(
+        commandBits(a, ctx) +
+          commandBits(
+            { type: "produce", faction: "blue", buildingId: 4, unit: "scout" },
+            ctx,
+          ) +
+          5 +
+          1 +
+          ueBits(99),
+      );
+    },
+  );
 
   it("canonicalizes −0 to the +0 the decoder returns", () => {
     const ctx = SMALL;
@@ -290,12 +495,13 @@ describe("the command codec", () => {
       { type: "sell", faction: "blue", buildingId: -0 },
       { type: "placeBuilding", faction: "blue", tx: -0, ty: -0 },
       { type: "attack", faction: "blue", unitIds: [-0, 0], targetId: -0 },
-      { type: "lift", faction: "blue", unitIds: [-0, 1], goliathId: -0 }
+      { type: "lift", faction: "blue", unitIds: [-0, 1], goliathId: -0 },
     ] as Command[]) {
       const [k] = canonicalize(c, ctx);
       for (const [key, v] of Object.entries(k!)) {
         if (Array.isArray(v)) expect(plus(v[0]), `${c.type}.${key}`).toBe(true);
-        else if (typeof v === "number") expect(plus(v), `${c.type}.${key}`).toBe(true);
+        else if (typeof v === "number")
+          expect(plus(v), `${c.type}.${key}`).toBe(true);
       }
       const e = encode(k!, ctx);
       expect(diff(decode(e.bits, e.nbits, ctx, "blue"), k!)).toBeNull();
@@ -305,20 +511,37 @@ describe("the command codec", () => {
   it("splits long unit lists and drops what can't be sent", () => {
     const ctx = SMALL;
     const ids = Array.from({ length: 30 }, (_, i) => 500 + i * 41);
-    const pieces = canonicalize({ type: "move", faction: "red", unitIds: ids, x: 10, y: 10 }, ctx);
+    const pieces = canonicalize(
+      { type: "move", faction: "red", unitIds: ids, x: 10, y: 10 },
+      ctx,
+    );
     expect(pieces.length).toBeGreaterThan(1);
-    expect(pieces.flatMap((p) => (p as { unitIds: number[] }).unitIds)).toEqual(ids);
-    for (const p of pieces) expect(commandBits(p, ctx)).toBeLessThanOrEqual(C_MAX);
+    expect(pieces.flatMap((p) => (p as { unitIds: number[] }).unitIds)).toEqual(
+      ids,
+    );
+    for (const p of pieces)
+      expect(commandBits(p, ctx)).toBeLessThanOrEqual(C_MAX);
     // greedy: every piece but the last would overflow with the next id
     for (let i = 0; i + 1 < pieces.length; i++) {
       const p = pieces[i] as Extract<Command, { type: "move" }>;
-      const next = (pieces[i + 1] as Extract<Command, { type: "move" }>).unitIds[0]!;
-      expect(commandBits({ ...p, unitIds: [...p.unitIds, next] }, ctx)).toBeGreaterThan(C_MAX);
+      const next = (pieces[i + 1] as Extract<Command, { type: "move" }>)
+        .unitIds[0]!;
+      expect(
+        commandBits({ ...p, unitIds: [...p.unitIds, next] }, ctx),
+      ).toBeGreaterThan(C_MAX);
     }
     // lift picks the nearest two of the Condors it names, so it never splits: one too long is dropped
-    expect(canonicalize({ type: "lift", faction: "blue", unitIds: ids, goliathId: 3 }, ctx)).toEqual([]);
+    expect(
+      canonicalize(
+        { type: "lift", faction: "blue", unitIds: ids, goliathId: 3 },
+        ctx,
+      ),
+    ).toEqual([]);
     // one unit can't split: past C_MAX only with ids near 2^24, and it still fits an empty turn (capacity − 57)
-    const [one, ...rest] = canonicalize({ type: "attack", faction: "blue", unitIds: [TOP], targetId: TOP }, ctx);
+    const [one, ...rest] = canonicalize(
+      { type: "attack", faction: "blue", unitIds: [TOP], targetId: TOP },
+      ctx,
+    );
     expect(rest).toEqual([]);
     expect(commandBits(one!, ctx)).toBeGreaterThan(C_MAX);
     expect(commandBits(one!, ctx)).toBeLessThanOrEqual(186 - 57);
@@ -334,7 +557,13 @@ describe("the command codec", () => {
       { type: "move", faction: f, unitIds: [ID_LIMIT], x: 1, y: 1 },
       { type: "move", faction: f, unitIds: [1], x: NaN, y: 1 },
       { type: "attackMove", faction: f, unitIds: [1], x: 1, y: Infinity },
-      { type: "harvest", faction: f, unitIds: [1], x: undefined as unknown as number, y: 1 },
+      {
+        type: "harvest",
+        faction: f,
+        unitIds: [1],
+        x: undefined as unknown as number,
+        y: 1,
+      },
       { type: "attack", faction: f, unitIds: [1], targetId: -1 },
       { type: "stop", faction: f, unitIds: [] },
       { type: "produce", faction: f, buildingId: NaN, unit: "scout" },
@@ -350,9 +579,16 @@ describe("the command codec", () => {
       { type: "unload", faction: f, unitIds: [] },
       { type: "lift", faction: f, unitIds: [1, 2], goliathId: -3 },
       { type: "teleport", faction: f } as unknown as Command,
-      { type: "move", faction: f, unitIds: "1,2" as unknown as number[], x: 1, y: 1 }
+      {
+        type: "move",
+        faction: f,
+        unitIds: "1,2" as unknown as number[],
+        x: 1,
+        y: 1,
+      },
     ];
-    for (const c of bad) expect(canonicalize(c, SMALL), JSON.stringify(c)).toEqual([]);
+    for (const c of bad)
+      expect(canonicalize(c, SMALL), JSON.stringify(c)).toEqual([]);
   });
 
   it("rejects malformed input", () => {
@@ -362,22 +598,41 @@ describe("the command codec", () => {
       for (const [v, n] of parts) wr.bits(v, n);
       return wr;
     };
-    const one = (wr: BitWriter) => () => decode(wr.bytes(), wr.nbits, ctx, "red");
-    const T = (t: string) => COMMAND_TYPES.indexOf(t as (typeof COMMAND_TYPES)[number]);
+    const one = (wr: BitWriter) => () =>
+      decode(wr.bytes(), wr.nbits, ctx, "red");
+    const T = (t: string) =>
+      COMMAND_TYPES.indexOf(t as (typeof COMMAND_TYPES)[number]);
     // a type outside the table
-    for (let t = COMMAND_TYPES.length; t < 32; t++) expect(one(bits([t, 5], [0, 40])), `type ${t}`).toThrow(/outside its table/);
+    for (let t = COMMAND_TYPES.length; t < 32; t++)
+      expect(one(bits([t, 5], [0, 40])), `type ${t}`).toThrow(
+        /outside its table/,
+      );
     // a unit kind or building kind outside its table
-    expect(one(bits([T("produce"), 5], [0b010, 3], [16, 5]))).toThrow(/outside its table/);
-    expect(one(bits([T("startBuilding"), 5], [10, 4]))).toThrow(/outside its table/);
+    expect(one(bits([T("produce"), 5], [0b010, 3], [16, 5]))).toThrow(
+      /outside its table/,
+    );
+    expect(one(bits([T("startBuilding"), 5], [10, 4]))).toThrow(
+      /outside its table/,
+    );
     // sameAsPrevious with no previous list
     expect(one(bits([T("stop"), 5], [1, 1]))).toThrow(/no previous/);
     // a cell off the map, a tile off the map
-    expect(one(bits([T("rally"), 5], [1, 1], [768, 10], [5, 10]))).toThrow(/off a 48-tile map/);
-    expect(one(bits([T("calldown"), 5], [0, 2], [5, 10], [1023, 10]))).toThrow(/off a 48-tile map/);
-    expect(one(bits([T("placeBuilding"), 5], [48, 6], [0, 6]))).toThrow(/off a 48-tile map/);
-    expect(one(bits([T("placeBuilding"), 5], [3, 6], [63, 6]))).toThrow(/off a 48-tile map/);
+    expect(one(bits([T("rally"), 5], [1, 1], [768, 10], [5, 10]))).toThrow(
+      /off a 48-tile map/,
+    );
+    expect(one(bits([T("calldown"), 5], [0, 2], [5, 10], [1023, 10]))).toThrow(
+      /off a 48-tile map/,
+    );
+    expect(one(bits([T("placeBuilding"), 5], [48, 6], [0, 6]))).toThrow(
+      /off a 48-tile map/,
+    );
+    expect(one(bits([T("placeBuilding"), 5], [3, 6], [63, 6]))).toThrow(
+      /off a 48-tile map/,
+    );
     // a UE with more than 24 leading zeros
-    expect(one(bits([T("sell"), 5], [0, 25], [1, 1], [0, 25]))).toThrow(/24 leading zeros/);
+    expect(one(bits([T("sell"), 5], [0, 25], [1, 1], [0, 25]))).toThrow(
+      /24 leading zeros/,
+    );
     // ids no canonical command has (≥ 2^24)
     const big = new BitWriter();
     big.bits(T("sell"), 5);
@@ -387,11 +642,16 @@ describe("the command codec", () => {
     for (const { c, ctx: x } of handWritten().slice(0, 80))
       for (const k of canonicalize(c, x)) {
         const e = encode(k, x);
-        for (let n = 0; n < e.nbits; n++) expect(() => decode(e.bits, n, x, "red")).toThrow(CodecError);
+        for (let n = 0; n < e.nbits; n++)
+          expect(() => decode(e.bits, n, x, "red")).toThrow(CodecError);
       }
     // the encoder refuses non-canonical lists
-    expect(() => encode({ type: "stop", faction: "blue", unitIds: [5, 5] }, ctx)).toThrow(CodecError);
-    expect(() => encode({ type: "stop", faction: "blue", unitIds: [6, 5] }, ctx)).toThrow(CodecError);
+    expect(() =>
+      encode({ type: "stop", faction: "blue", unitIds: [5, 5] }, ctx),
+    ).toThrow(CodecError);
+    expect(() =>
+      encode({ type: "stop", faction: "blue", unitIds: [6, 5] }, ctx),
+    ).toThrow(CodecError);
   });
 
   it("decodes random bits to valid commands or rejects them", () => {
@@ -399,11 +659,18 @@ describe("the command codec", () => {
     let ok = 0;
     for (let i = 0; i < 20_000; i++) {
       const n = 1 + Math.floor(rnd() * 190);
-      const bytes = new Uint8Array((n + 7) >> 3).map(() => Math.floor(rnd() * 256));
+      const bytes = new Uint8Array((n + 7) >> 3).map(() =>
+        Math.floor(rnd() * 256),
+      );
       const ctx = i % 2 ? SMALL : BIG;
       let cmds: Command[];
       try {
-        cmds = decodeCommands(new BitReader(bytes, n), 1 + Math.floor(rnd() * 4), ctx, "red");
+        cmds = decodeCommands(
+          new BitReader(bytes, n),
+          1 + Math.floor(rnd() * 4),
+          ctx,
+          "red",
+        );
       } catch (e) {
         expect(e).toBeInstanceOf(CodecError);
         continue;
@@ -414,19 +681,35 @@ describe("the command codec", () => {
         for (const [k, v] of Object.entries(c)) {
           if (k === "x" || k === "y") {
             const size = k === "x" ? ctx.width : ctx.height;
-            expect(v >= 0 && v < size && Number.isInteger(v * 16 - 0.5)).toBe(true);
+            expect(v >= 0 && v < size && Number.isInteger(v * 16 - 0.5)).toBe(
+              true,
+            );
           } else if (k === "unitIds") {
             const ids = v as number[];
             expect(ids.length).toBeGreaterThan(0);
-            ids.forEach((id, j) => expect(Number.isInteger(id) && id >= 0 && id < ID_LIMIT && (j === 0 || id > ids[j - 1]!)).toBe(true));
-          } else if (k.endsWith("Id")) expect(Number.isInteger(v) && v >= 0 && v < ID_LIMIT).toBe(true);
-          else if (k === "tx" || k === "ty") expect(Number.isInteger(v) && v >= 0 && v < ctx.width).toBe(true);
+            ids.forEach((id, j) =>
+              expect(
+                Number.isInteger(id) &&
+                  id >= 0 &&
+                  id < ID_LIMIT &&
+                  (j === 0 || id > ids[j - 1]!),
+              ).toBe(true),
+            );
+          } else if (k.endsWith("Id"))
+            expect(Number.isInteger(v) && v >= 0 && v < ID_LIMIT).toBe(true);
+          else if (k === "tx" || k === "ty")
+            expect(Number.isInteger(v) && v >= 0 && v < ctx.width).toBe(true);
         }
       }
       // what was read is canonical enough to send again unchanged
       const wr = new BitWriter();
       encodeCommands(wr, cmds, ctx);
-      const back = decodeCommands(new BitReader(wr.bytes(), wr.nbits), cmds.length, ctx, "red");
+      const back = decodeCommands(
+        new BitReader(wr.bytes(), wr.nbits),
+        cmds.length,
+        ctx,
+        "red",
+      );
       back.forEach((d, j) => expect(diff(d, cmds[j]!)).toBeNull());
     }
     expect(ok).toBeGreaterThan(100);

@@ -1,17 +1,22 @@
 // ---- act two: the vale by night --------------------------------------------------------------------------------------------
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { V } from '../../village/state.js';
-import { player } from '../../chars/population/placement.js';
-import { q, qSet } from '../../state.js';
-import { wait } from '../../dialog/waits.js';
-import { choose, say } from '../../dialog/dialogue.js';
-import { walkTo } from '../../dialog/movers.js';
-import { camFocus } from '../../dialog/camera.js';
-import { makeEcho, removeEcho } from '../../magic/reveal-and-memories.js';
-import { BR, EL, StoryCharacter, StoryXYZ } from '../../story/types-and-helpers.js';
-import { face } from '../../world/shared-types-helpers.js';
-import { MEMORIES, echoLook } from '../shared.js';
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { V } from "../../village/state.js";
+import { player } from "../../chars/population/placement.js";
+import { q, qSet } from "../../state.js";
+import { wait } from "../../dialog/waits.js";
+import { choose, say } from "../../dialog/dialogue.js";
+import { walkTo } from "../../dialog/movers.js";
+import { camFocus } from "../../dialog/camera.js";
+import { makeEcho, removeEcho } from "../../magic/reveal-and-memories.js";
+import {
+  BR,
+  EL,
+  StoryCharacter,
+  StoryXYZ,
+} from "../../story/types-and-helpers.js";
+import { face } from "../../world/shared-types-helpers.js";
+import { MEMORIES, echoLook } from "../shared.js";
 
 MEMORIES.camp = {
   async play(): Promise<void> {
@@ -41,7 +46,10 @@ MEMORIES.camp = {
     stranger.act = "staff";
     camFocus(camp.x, camp.y + 1, camp.z, 13);
     await wait(0.6);
-    await say(orrin, `“The fire was never ours.” Ada, you could have been a little less cryptic.`);
+    await say(
+      orrin,
+      `“The fire was never ours.” Ada, you could have been a little less cryptic.`,
+    );
     await walkTo(stranger, camp.x + 1.5, camp.z - 1.1, { speed: 1.2 });
     orrin.pose = "stand";
     orrin.act = null;
@@ -54,7 +62,10 @@ MEMORIES.camp = {
       `I've read her stones a hundred times. The words don't change. Yes. I'll take it back, before the Kindling. Before Thom—`,
     );
     await say(stranger, `And the village?`);
-    await say(orrin, `I'll think of something. I always think of something. Usually it's a hat.`);
+    await say(
+      orrin,
+      `I'll think of something. I always think of something. Usually it's a hat.`,
+    );
     await say(
       orrin,
       `But I can't carry it into the Wood. Not far. It knows whose heir I am. It needs a wick.`,
@@ -132,8 +143,14 @@ MEMORIES.farm = {
     );
     await wait(0.5);
     await say(nell, `Shh! He'll hear!`);
-    await say(pip, `He's not here, he's out looking for them. That's the POINT.`);
-    await say(nell, `Dad's old boots. Stomp, stomp. Everyone'll think it's the troll.`);
+    await say(
+      pip,
+      `He's not here, he's out looking for them. That's the POINT.`,
+    );
+    await say(
+      nell,
+      `Dad's old boots. Stomp, stomp. Everyone'll think it's the troll.`,
+    );
     await say(pip, `Bertha's too heavy. Get Big Bertha's other end.`);
     await say(nell, `Which one's Big Bertha?`);
     await say(pip, `The BIG one.`);
@@ -143,7 +160,10 @@ MEMORIES.farm = {
     removeEcho(nell);
   },
   async after(): Promise<void> {
-    await say(BR(), `Two very small trolls. They rolled them toward that old barn.`);
+    await say(
+      BR(),
+      `Two very small trolls. They rolled them toward that old barn.`,
+    );
     if (q("pumpkins") < 1) {
       if (q("pumpkins") < 0) qSet("pumpkins", 0, { quiet: true });
       qSet("pumpkins", 1);

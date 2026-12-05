@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { createAiState, tickAi, type StrategyName } from "../src/sim/ai/commander";
+import {
+  createAiState,
+  tickAi,
+  type StrategyName,
+} from "../src/sim/ai/commander";
 import { objectiveHolds, planObjectives } from "../src/sim/ai/objectives";
-import { COMBAT, OBJECTIVES, POWERS, TICK_RATE, UNITS } from "../src/sim/balance";
+import {
+  COMBAT,
+  OBJECTIVES,
+  POWERS,
+  TICK_RATE,
+  UNITS,
+} from "../src/sim/balance";
 import { canPlaceBuilding } from "../src/sim/economy";
 import { isVisible, tickFog } from "../src/sim/fog";
 import { MAPS, createMapWorld } from "../src/sim/maps";
@@ -14,11 +24,19 @@ import {
   nextDropTick,
   pickDropSite,
   rollReward,
-  setupObjectives
+  setupObjectives,
 } from "../src/sim/objectives";
 import { pickAiOpener } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
-import type { Crate, CrateReward, Faction, FxEvent, Unit, UnitKind, World } from "../src/sim/types";
+import type {
+  Crate,
+  CrateReward,
+  Faction,
+  FxEvent,
+  Unit,
+  UnitKind,
+  World,
+} from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { passable, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { turnPoint } from "../src/sim/sides";
@@ -34,14 +52,34 @@ function uplinkWorld(): World {
 }
 
 /** Park `n` units of a kind in a tight cluster at (x, y); they never move on their own. */
-function squad(w: World, kind: UnitKind, f: Faction, n: number, x = 20, y = 20): Unit[] {
+function squad(
+  w: World,
+  kind: UnitKind,
+  f: Faction,
+  n: number,
+  x = 20,
+  y = 20,
+): Unit[] {
   const out: Unit[] = [];
-  for (let i = 0; i < n; i++) out.push(spawnUnit(w, kind, f, x - 0.4 + (i % 2) * 0.8, y - 0.4 + Math.floor(i / 2) * 0.8));
+  for (let i = 0; i < n; i++)
+    out.push(
+      spawnUnit(
+        w,
+        kind,
+        f,
+        x - 0.4 + (i % 2) * 0.8,
+        y - 0.4 + Math.floor(i / 2) * 0.8,
+      ),
+    );
   return out;
 }
 
 /** Step until `pred` holds (or `max` ticks); returns ticks taken and every event seen. */
-function until(w: World, pred: () => boolean, max = 2000): { ticks: number; fx: FxEvent[] } {
+function until(
+  w: World,
+  pred: () => boolean,
+  max = 2000,
+): { ticks: number; fx: FxEvent[] } {
   const fx: FxEvent[] = [];
   for (let t = 1; t <= max; t++) {
     step(w, []);
@@ -75,11 +113,19 @@ describe("map objectives setup", () => {
       const w = createMapWorld(m.id, { objectives: true });
       const ls = w.objectives.uplinks;
       expect(ls.length).toBeGreaterThanOrEqual(2);
-      expect(ls.length).toBeLessThanOrEqual(m.islands ? 9 : m.players === 4 ? 5 : 3);
+      expect(ls.length).toBeLessThanOrEqual(
+        m.islands ? 9 : m.players === 4 ? 5 : 3,
+      );
       for (const l of ls) {
         // (each relay's copies: its mirror, or on a four-player map every quarter turn of it)
-        const copies = m.players === 4 ? [1, 2, 3].map((q) => turnPoint(q, w.width, w.height, l.x, l.y)) : [mirrorPoint(w, l.x, l.y)];
-        for (const mm of copies) expect(ls.some((o) => Math.hypot(o.x - mm.x, o.y - mm.y) < 1e-9)).toBe(true);
+        const copies =
+          m.players === 4
+            ? [1, 2, 3].map((q) => turnPoint(q, w.width, w.height, l.x, l.y))
+            : [mirrorPoint(w, l.x, l.y)];
+        for (const mm of copies)
+          expect(
+            ls.some((o) => Math.hypot(o.x - mm.x, o.y - mm.y) < 1e-9),
+          ).toBe(true);
         expect(l.owner).toBeNull();
         expect(l.progress).toBe(0);
         // a tank can stand in the zone (Riverlands' centre Uplink sits on the bridge);
@@ -87,7 +133,9 @@ describe("map objectives setup", () => {
         const open = [...Array(25).keys()].filter((i) => {
           const tx = Math.floor(l.x) - 2 + (i % 5);
           const ty = Math.floor(l.y) - 2 + Math.floor(i / 5);
-          return l.infantryOnly ? passable(w, tx, ty, "foot") : canStand(w, tx, ty);
+          return l.infantryOnly
+            ? passable(w, tx, ty, "foot")
+            : canStand(w, tx, ty);
         }).length;
         expect(open).toBeGreaterThan(8);
       }
@@ -97,12 +145,31 @@ describe("map objectives setup", () => {
 
   it("keeps the classic start's units and buildings untouched", () => {
     for (const m of MAPS) {
-      const a = createMapWorld(m.id, { seed: 9, openers: { blue: "blitz", red: "airwing" } });
-      const b = createMapWorld(m.id, { seed: 9, openers: { blue: "blitz", red: "airwing" }, objectives: true });
+      const a = createMapWorld(m.id, {
+        seed: 9,
+        openers: { blue: "blitz", red: "airwing" },
+      });
+      const b = createMapWorld(m.id, {
+        seed: 9,
+        openers: { blue: "blitz", red: "airwing" },
+        objectives: true,
+      });
       const pick = (w: World) => ({
-        u: [...w.units.values()].map((u) => [u.id, u.kind, u.faction, u.x, u.y]),
-        b: [...w.buildings.values()].map((x) => [x.id, x.kind, x.faction, x.tx, x.ty]),
-        s: [w.factions.blue.scrap, w.factions.red.scrap]
+        u: [...w.units.values()].map((u) => [
+          u.id,
+          u.kind,
+          u.faction,
+          u.x,
+          u.y,
+        ]),
+        b: [...w.buildings.values()].map((x) => [
+          x.id,
+          x.kind,
+          x.faction,
+          x.tx,
+          x.ty,
+        ]),
+        s: [w.factions.blue.scrap, w.factions.red.scrap],
       });
       expect(pick(b)).toEqual(pick(a));
     }
@@ -133,7 +200,12 @@ describe("Uplink capture", () => {
     expect(l.progress).toBe(100);
     expect(fx.filter((e) => e.type === "uplinkContest")).toHaveLength(1);
     const flip = fx.find((e) => e.type === "uplinkFlip");
-    expect(flip).toMatchObject({ id: l.id, owner: "blue", prev: null, by: "blue" });
+    expect(flip).toMatchObject({
+      id: l.id,
+      owner: "blue",
+      prev: null,
+      by: "blue",
+    });
     expect(w.objectives.stats.blue.captures).toBe(1);
   });
 
@@ -183,8 +255,15 @@ describe("Uplink capture", () => {
     const lost = until(w, () => l.owner === null);
     expect(lost.ticks).toBeGreaterThan(65);
     expect(lost.ticks).toBeLessThanOrEqual(80);
-    expect(lost.fx.find((e) => e.type === "uplinkFlip")).toMatchObject({ owner: null, prev: "blue", by: "red" });
-    expect(lost.fx.find((e) => e.type === "uplinkContest")).toMatchObject({ faction: "red", owner: "blue" });
+    expect(lost.fx.find((e) => e.type === "uplinkFlip")).toMatchObject({
+      owner: null,
+      prev: "blue",
+      by: "red",
+    });
+    expect(lost.fx.find((e) => e.type === "uplinkContest")).toMatchObject({
+      faction: "red",
+      owner: "blue",
+    });
     const taken = until(w, () => l.owner === "red");
     expect(taken.ticks).toBeGreaterThan(65);
     expect(l.progress).toBe(-100);
@@ -218,9 +297,15 @@ describe("Uplink capture", () => {
     run(w, 10 * TICK_RATE);
     expect(w.factions.red.scrap - s0).toBeCloseTo(10 * U.income * 1.3, 5);
     expect(w.factions.blue.scrap).toBe(b0);
-    expect(w.objectives.stats.red.uplinkScrap).toBeCloseTo(10 * U.income * 1.3, 5);
+    expect(w.objectives.stats.red.uplinkScrap).toBeCloseTo(
+      10 * U.income * 1.3,
+      5,
+    );
     // passive meter fill plus the Uplink's
-    expect(w.powers.meter.red - w.powers.meter.blue).toBeCloseTo(10 * U.charge, 3);
+    expect(w.powers.meter.red - w.powers.meter.blue).toBeCloseTo(
+      10 * U.charge,
+      3,
+    );
   });
 
   it("the owner sees around its Uplink", () => {
@@ -239,12 +324,15 @@ describe("Uplink capture", () => {
     w.objectives.uplinks[0]!.owner = "red";
     const s = spawnUnit(w, "stinger", "blue", 18, 20);
     const fx = run(w, 30);
-    expect(fx.some((e) => e.type === "shot" && e.sourceId === s.id)).toBe(false);
+    expect(fx.some((e) => e.type === "shot" && e.sourceId === s.id)).toBe(
+      false,
+    );
   });
 });
 
 describe("supply drops", () => {
-  const dropWorld = (seed = 7) => createMapWorld("riverlands", { seed, objectives: true });
+  const dropWorld = (seed = 7) =>
+    createMapWorld("riverlands", { seed, objectives: true });
 
   it("are announced 10 s ahead, first landing at 1:30 and then every 75 s", () => {
     expect(dropLandTick(0)).toBe(D.first * TICK_RATE);
@@ -255,8 +343,14 @@ describe("supply drops", () => {
     const fx = run(w, dropAnnounceTick(0) + 1);
     const inc = fx.filter((e) => e.type === "crateIncoming");
     expect(inc).toHaveLength(2);
-    expect(w.objectives.crates.every((c) => c.announcedTick === dropAnnounceTick(0))).toBe(true);
-    expect(inc.every((e) => e.type === "crateIncoming" && e.landTick === dropLandTick(0))).toBe(true);
+    expect(
+      w.objectives.crates.every((c) => c.announcedTick === dropAnnounceTick(0)),
+    ).toBe(true);
+    expect(
+      inc.every(
+        (e) => e.type === "crateIncoming" && e.landTick === dropLandTick(0),
+      ),
+    ).toBe(true);
     expect(nextDropTick(w)).toBe(dropAnnounceTick(1));
   });
 
@@ -304,12 +398,16 @@ describe("supply drops", () => {
       const s = sites(seed);
       for (let i = 1; i < s.length; i++) expect(s[i]).not.toBe(s[i - 1]);
     }
-    const rewards = (seed: number) => [...Array(40).keys()].map((k) => rollReward(dropWorld(seed), k));
+    const rewards = (seed: number) =>
+      [...Array(40).keys()].map((k) => rollReward(dropWorld(seed), k));
     expect(rewards(3)).toEqual(rewards(3));
     // the weights show through over many drops
     const all = [1, 2, 3, 4, 5].flatMap(rewards);
-    for (const r of CRATE_REWARDS) expect(all.filter((x) => x === r).length).toBeGreaterThan(0);
-    expect(all.filter((x) => x === "scrap").length).toBeGreaterThan(all.filter((x) => x === "unit").length);
+    for (const r of CRATE_REWARDS)
+      expect(all.filter((x) => x === r).length).toBeGreaterThan(0);
+    expect(all.filter((x) => x === "scrap").length).toBeGreaterThan(
+      all.filter((x) => x === "unit").length,
+    );
   });
 
   it("a crate can't be claimed before it lands; then the nearest non-harvester unit in reach takes it", () => {
@@ -326,9 +424,18 @@ describe("supply drops", () => {
     expect(before.some((e) => e.type === "crateClaimed")).toBe(false);
     const fx = run(w, 2);
     expect(fx.filter((e) => e.type === "crateLanded")).toHaveLength(2);
-    const claims = fx.filter((e): e is Extract<FxEvent, { type: "crateClaimed" }> => e.type === "crateClaimed");
-    expect(claims.find((e) => e.id === a.id)).toMatchObject({ faction: "red", collectorId: near.id });
-    expect(claims.find((e) => e.id === b.id)).toMatchObject({ faction: "blue", collectorId: early.id });
+    const claims = fx.filter(
+      (e): e is Extract<FxEvent, { type: "crateClaimed" }> =>
+        e.type === "crateClaimed",
+    );
+    expect(claims.find((e) => e.id === a.id)).toMatchObject({
+      faction: "red",
+      collectorId: near.id,
+    });
+    expect(claims.find((e) => e.id === b.id)).toMatchObject({
+      faction: "blue",
+      collectorId: early.id,
+    });
     expect(w.objectives.crates).toHaveLength(0);
     expect(w.objectives.stats.red.crates).toBe(1);
   });
@@ -341,8 +448,15 @@ describe("supply drops", () => {
     expect(fx.some((e) => e.type === "crateExpired")).toBe(false);
     expect(w.objectives.crates.map((c) => c.id)).toEqual(ids);
     const fx2 = run(w, 2);
-    expect(fx2.filter((e) => e.type === "crateExpired").map((e) => (e as { id: number }).id).sort()).toEqual(ids.sort());
-    expect(w.objectives.crates.filter((c) => ids.includes(c.id))).toHaveLength(0);
+    expect(
+      fx2
+        .filter((e) => e.type === "crateExpired")
+        .map((e) => (e as { id: number }).id)
+        .sort(),
+    ).toEqual(ids.sort());
+    expect(w.objectives.crates.filter((c) => ids.includes(c.id))).toHaveLength(
+      0,
+    );
   });
 });
 
@@ -350,11 +464,24 @@ describe("crate rewards", () => {
   /** A landed crate with a given reward, at (20, 20) in a fresh world. */
   function crateWorld(reward: CrateReward): { w: World; c: Crate } {
     const w = createWorld(40, 40);
-    const c: Crate = { id: w.nextId++, x: 20, y: 20, reward, drop: 0, announcedTick: 0, landTick: 0, expireTick: 1e9 };
+    const c: Crate = {
+      id: w.nextId++,
+      x: 20,
+      y: 20,
+      reward,
+      drop: 0,
+      announcedTick: 0,
+      landTick: 0,
+      expireTick: 1e9,
+    };
     w.objectives.crates.push(c);
     return { w, c };
   }
-  const claimed = (w: World) => w.fx.find((e) => e.type === "crateClaimed") as Extract<FxEvent, { type: "crateClaimed" }>;
+  const claimed = (w: World) =>
+    w.fx.find((e) => e.type === "crateClaimed") as Extract<
+      FxEvent,
+      { type: "crateClaimed" }
+    >;
 
   it("scrap: the drop's scrap × the claimer's income multiplier", () => {
     const { w, c } = crateWorld("scrap");
@@ -362,7 +489,10 @@ describe("crate rewards", () => {
     const s0 = w.factions.blue.scrap;
     claimCrate(w, c, "blue", 1);
     expect(w.factions.blue.scrap - s0).toBeCloseTo(D.scrap * 0.75, 6);
-    expect(claimed(w)).toMatchObject({ reward: "scrap", scrap: D.scrap * 0.75 });
+    expect(claimed(w)).toMatchObject({
+      reward: "scrap",
+      scrap: D.scrap * 0.75,
+    });
   });
 
   it("veterans: +1 rank to the claimer and allies within 3 tiles, with the XP that rank takes", () => {
@@ -412,7 +542,9 @@ describe("crate rewards", () => {
     const s0 = w2.factions.red.scrap;
     claimCrate(w2, c2, "red", 1);
     expect(w2.powers.meter.red).toBe(POWERS.meterMax);
-    expect(w2.factions.red.scrap - s0).toBe(Math.round(D.fallbackScrap * (1 - 10 / D.charge)));
+    expect(w2.factions.red.scrap - s0).toBe(
+      Math.round(D.fallbackScrap * (1 - 10 / D.charge)),
+    );
   });
 
   it("a kit with nothing to do (no one hurt) is stripped for scrap", () => {
@@ -430,18 +562,36 @@ describe("crate rewards", () => {
     claimCrate(w, c, "red", 1);
     expect(w.units.size).toBe(before + 1);
     const u = w.units.get(claimed(w).unitIds[0]!)!;
-    expect(u).toMatchObject({ kind: D.unit, faction: "red", rank: D.unitRank, x: 20, y: 20 });
+    expect(u).toMatchObject({
+      kind: D.unit,
+      faction: "red",
+      rank: D.unitRank,
+      x: 20,
+      y: 20,
+    });
   });
 });
 
 describe("AI and objectives", () => {
-  function match(map: string, a: StrategyName, b: StrategyName, mins: number, seed = 3): World {
+  function match(
+    map: string,
+    a: StrategyName,
+    b: StrategyName,
+    mins: number,
+    seed = 3,
+  ): World {
     const w = createMapWorld(map, {
-      seed, objectives: true, openers: { blue: pickAiOpener(a, seed, "blue"), red: pickAiOpener(b, seed, "red") }
+      seed,
+      objectives: true,
+      openers: {
+        blue: pickAiOpener(a, seed, "blue"),
+        red: pickAiOpener(b, seed, "red"),
+      },
     });
     const sa = createAiState(a, "normal", 11);
     const sb = createAiState(b, "normal", 12);
-    for (let t = 0; t < mins * 60 * TICK_RATE && !w.winner; t++) step(w, [...tickAi(w, "blue", sa), ...tickAi(w, "red", sb)]);
+    for (let t = 0; t < mins * 60 * TICK_RATE && !w.winner; t++)
+      step(w, [...tickAi(w, "blue", sa), ...tickAi(w, "red", sb)]);
     return w;
   }
 
@@ -464,22 +614,41 @@ describe("AI and objectives", () => {
   });
 
   it("parks a unit on an Uplink it holds and keeps it there", () => {
-    const w = createMapWorld("proving-grounds", { seed: 4, objectives: true, openers: { red: "blitz" } });
+    const w = createMapWorld("proving-grounds", {
+      seed: 4,
+      objectives: true,
+      openers: { red: "blitz" },
+    });
     const s = createAiState("balanced", "normal", 5);
-    const l = w.objectives.uplinks.find((x) => Math.hypot(x.x - 12.5, x.y - 12.5) < 0.1)!;
+    const l = w.objectives.uplinks.find(
+      (x) => Math.hypot(x.x - 12.5, x.y - 12.5) < 0.1,
+    )!;
     l.owner = "red";
     l.progress = -100;
-    const stingers = [...w.units.values()].filter((u) => u.faction === "red" && u.kind === "stinger");
+    const stingers = [...w.units.values()].filter(
+      (u) => u.faction === "red" && u.kind === "stinger",
+    );
     // one of them standing next to the Uplink already
     stingers[0]!.x = l.x + 4;
     stingers[0]!.y = l.y;
     w.tick = 30 * TICK_RATE;
     const used = new Set<number>();
     const cmds = planObjectives(w, "red", s, {
-      mode: "buildup", hqC: { x: 42.5, y: 6.5 }, enemyHqPos: { x: 5.5, y: 41.5 }, guardPoint: { x: 35, y: 11 },
-      guardNeed: 0, army: stingers, used, threatened: false
+      mode: "buildup",
+      hqC: { x: 42.5, y: 6.5 },
+      enemyHqPos: { x: 5.5, y: 41.5 },
+      guardPoint: { x: 35, y: 11 },
+      guardNeed: 0,
+      army: stingers,
+      used,
+      threatened: false,
     });
-    expect(cmds[0]).toMatchObject({ type: "attackMove", unitIds: [stingers[0]!.id], x: l.x, y: l.y });
+    expect(cmds[0]).toMatchObject({
+      type: "attackMove",
+      unitIds: [stingers[0]!.id],
+      x: l.x,
+      y: l.y,
+    });
     stingers[0]!.x = l.x + 1;
     stingers[0]!.order = { type: "idle" };
     expect(objectiveHolds(w, "red", s)).toContain(stingers[0]!.id);
@@ -487,17 +656,29 @@ describe("AI and objectives", () => {
 
   it("Easy takes neutral Uplinks but never comes for yours; Normal does", () => {
     const plan = (difficulty: "easy" | "normal") => {
-      const w = createMapWorld("proving-grounds", { seed: 4, objectives: true, openers: { red: "blitz" } });
+      const w = createMapWorld("proving-grounds", {
+        seed: 4,
+        objectives: true,
+        openers: { red: "blitz" },
+      });
       for (const l of w.objectives.uplinks) {
         l.owner = "blue";
         l.progress = 100;
       }
       const s = createAiState("balanced", difficulty, 5);
-      const army = [...w.units.values()].filter((u) => u.faction === "red" && u.kind === "stinger");
+      const army = [...w.units.values()].filter(
+        (u) => u.faction === "red" && u.kind === "stinger",
+      );
       w.tick = 60 * TICK_RATE;
       return planObjectives(w, "red", s, {
-        mode: "buildup", hqC: { x: 42.5, y: 6.5 }, enemyHqPos: { x: 5.5, y: 41.5 }, guardPoint: { x: 30, y: 20 },
-        guardNeed: 0, army, used: new Set(), threatened: false
+        mode: "buildup",
+        hqC: { x: 42.5, y: 6.5 },
+        enemyHqPos: { x: 5.5, y: 41.5 },
+        guardPoint: { x: 30, y: 20 },
+        guardNeed: 0,
+        army,
+        used: new Set(),
+        threatened: false,
       });
     };
     expect(plan("easy")).toHaveLength(0);
@@ -511,18 +692,32 @@ describe("AI and objectives", () => {
     const w = createMapWorld("proving-grounds", { seed: 4, objectives: true });
     const s = createAiState("balanced", "normal", 5);
     // (the relay red goes for first: nearer its own HQ)
-    const l = w.objectives.uplinks.find((x) => Math.hypot(x.x - 35.5, x.y - 35.5) < 0.1)!;
+    const l = w.objectives.uplinks.find(
+      (x) => Math.hypot(x.x - 35.5, x.y - 35.5) < 0.1,
+    )!;
     w.tick = 60 * TICK_RATE;
     // a Stinger a little nearer than four Trooper Squads
     const tank = spawnUnit(w, "stinger", "red", l.x + 8, l.y);
-    const squads = [0, 1, 2, 3].map((i) => spawnUnit(w, "trooper", "red", l.x + 11, l.y - 1.5 + i));
+    const squads = [0, 1, 2, 3].map((i) =>
+      spawnUnit(w, "trooper", "red", l.x + 11, l.y - 1.5 + i),
+    );
     const ctx = {
-      mode: "buildup" as const, hqC: { x: 42.5, y: 6.5 }, enemyHqPos: { x: 5.5, y: 41.5 }, guardPoint: { x: 35, y: 11 },
-      guardNeed: 0, army: [tank, ...squads], used: new Set<number>(), threatened: false
+      mode: "buildup" as const,
+      hqC: { x: 42.5, y: 6.5 },
+      enemyHqPos: { x: 5.5, y: 41.5 },
+      guardPoint: { x: 35, y: 11 },
+      guardNeed: 0,
+      army: [tank, ...squads],
+      used: new Set<number>(),
+      threatened: false,
     };
-    const run = planObjectives(w, "red", s, ctx).find((c) => c.type === "attackMove" && c.x === l.x && c.y === l.y);
+    const run = planObjectives(w, "red", s, ctx).find(
+      (c) => c.type === "attackMove" && c.x === l.x && c.y === l.y,
+    );
     expect(run).toBeDefined();
-    expect([...(run as { unitIds: number[] }).unitIds].sort()).toEqual(squads.map((u) => u.id).sort());
+    expect([...(run as { unitIds: number[] }).unitIds].sort()).toEqual(
+      squads.map((u) => u.id).sort(),
+    );
     // held: the cheapest unit near it stands guard (a squad, though the Stinger is nearer)
     const s2 = createAiState("balanced", "normal", 5);
     l.owner = "red";
@@ -531,15 +726,25 @@ describe("AI and objectives", () => {
     tank.x = l.x + 3;
     squads[0]!.x = l.x + 4;
     squads[0]!.y = l.y;
-    const garrison = planObjectives(w, "red", s2, { ...ctx, used: new Set<number>() })[0];
-    expect(garrison).toMatchObject({ type: "attackMove", unitIds: [squads[0]!.id], x: l.x, y: l.y });
+    const garrison = planObjectives(w, "red", s2, {
+      ...ctx,
+      used: new Set<number>(),
+    })[0];
+    expect(garrison).toMatchObject({
+      type: "attackMove",
+      unitIds: [squads[0]!.id],
+      x: l.x,
+      y: l.y,
+    });
   });
 
   it("is deterministic: the same match replays to the same objective results", () => {
     const a = match("dune-sea", "rush", "airswarm", 4, 8);
     const b = match("dune-sea", "rush", "airswarm", 4, 8);
     expect(a.objectives.stats).toEqual(b.objectives.stats);
-    expect(a.objectives.uplinks.map((l) => [l.owner, l.progress])).toEqual(b.objectives.uplinks.map((l) => [l.owner, l.progress]));
+    expect(a.objectives.uplinks.map((l) => [l.owner, l.progress])).toEqual(
+      b.objectives.uplinks.map((l) => [l.owner, l.progress]),
+    );
     expect(a.tick).toBe(b.tick);
   });
 });

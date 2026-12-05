@@ -1,10 +1,9 @@
 // ---- ghost-light sconces ----
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../../core/geometry/builder.js';
-import { box, lathe } from '../../../core/geometry/primitives.js';
-import { MET } from '../../../props/context.js';
-import { kfire } from '../../../reg_b/region-types-paths.js';
-
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../../core/geometry/builder.js";
+import { box, lathe } from "../../../core/geometry/primitives.js";
+import { MET } from "../../../props/context.js";
+import { kfire } from "../../../reg_b/region-types-paths.js";
 
 const SCONCE_LIGHT = {
   s: 0.42,
@@ -24,7 +23,13 @@ const SCONCE_BOWL_PROFILE: [number, number][] = [
 ];
 const SCONCE_BOWL_SIDES = 8;
 
-export function ghostSconce(id: string, x: number, y: number, z: number, facing: number) {
+export function ghostSconce(
+  id: string,
+  x: number,
+  y: number,
+  z: number,
+  facing: number,
+) {
   B.push(x, y, z, facing);
   box(0, -0.2, 0.03, 0.12, 0.42, 0.06, MET.iron, PAT.METAL);
   B.push(0, 0.05, 0.14, 0);

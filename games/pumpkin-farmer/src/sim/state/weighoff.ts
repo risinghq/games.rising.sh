@@ -1,35 +1,112 @@
 // Weigh-off state: steps, entries, rivals, standings and records.
-import type { RivalId } from '../tuning.js';
+import type { RivalId } from "../tuning.js";
 
-export type Grade = 'perfect' | 'good' | 'wobble';
-export type Brow = 'up' | 'slight' | 'none';
-export type LiftAuto = 'ring' | 'forklift' | null;
+export type Grade = "perfect" | "good" | "wobble";
+export type Brow = "up" | "slight" | "none";
+export type LiftAuto = "ring" | "forklift" | null;
 
 /** One pair of eyes in the Night Watch: when it shows, where, and who covers it without the player. */
 export interface WatchPair {
-  k: number; at: number; vis: number; x: number; y: number; z: number; where: string;
-  auto: 'biscuit' | 'flood' | 'mavis' | null;
+  k: number;
+  at: number;
+  vis: number;
+  x: number;
+  y: number;
+  z: number;
+  where: string;
+  auto: "biscuit" | "flood" | "mavis" | null;
 }
-export interface WatchResult { caught: boolean[]; misses: number; scratches: number; mustache: boolean }
-export interface LiftResult { grades: Grade[]; scuff: boolean; crack: boolean; perfect: boolean }
-export interface Standing { id: string; place: number; W: number }
-export interface Prize { cat: string; label: string; amount: number; id?: string; shiny?: string }
+export interface WatchResult {
+  caught: boolean[];
+  misses: number;
+  scratches: number;
+  mustache: boolean;
+}
+export interface LiftResult {
+  grades: Grade[];
+  scuff: boolean;
+  crack: boolean;
+  perfect: boolean;
+}
+export interface Standing {
+  id: string;
+  place: number;
+  W: number;
+}
+export interface Prize {
+  cat: string;
+  label: string;
+  amount: number;
+  id?: string;
+  shiny?: string;
+}
 
 /** One step of the weigh-off day, tagged by `k`. The fields besides `k` are filled when the step is entered. */
 export type WeighoffStep =
-  | { k: 'eve' | 'dawn' | 'arrive' | 'welcome' }
-  | { k: 'watch'; pairs: WatchPair[]; seconds: number; flood: boolean; mavis: boolean; nap: boolean;
-      done?: boolean; result?: WatchResult }
-  | { k: 'lift'; plot: number; id: string; auto: LiftAuto; beats: number; mavisAt: number; ring: number;
-      neighbours: number; done?: boolean; result?: LiftResult }
-  | { k: 'inspect'; plot: number; id: string; pass: boolean; brow: Brow; lines: string[] }
-  | { k: 'pretty'; judges: string[] }
-  | { k: 'weigh'; id: string; read?: string; note?: string; standings: Standing[]; dq: boolean;
-      pb?: boolean; record?: boolean; verdict?: string }
-  | { k: 'results'; place: number | null; prizes: Prize[]; total: number; pb: boolean; record: boolean; crown: boolean;
-      best: string | null; W: number | null; pct: number | null; prettyPlace: number | null; winner: string | null;
-      vows: RivalId | null; exhibition: boolean; seeds?: string };
-export type WeighoffStepOf<K extends WeighoffStep['k']> = Extract<WeighoffStep, { k: K }>;
+  | { k: "eve" | "dawn" | "arrive" | "welcome" }
+  | {
+      k: "watch";
+      pairs: WatchPair[];
+      seconds: number;
+      flood: boolean;
+      mavis: boolean;
+      nap: boolean;
+      done?: boolean;
+      result?: WatchResult;
+    }
+  | {
+      k: "lift";
+      plot: number;
+      id: string;
+      auto: LiftAuto;
+      beats: number;
+      mavisAt: number;
+      ring: number;
+      neighbours: number;
+      done?: boolean;
+      result?: LiftResult;
+    }
+  | {
+      k: "inspect";
+      plot: number;
+      id: string;
+      pass: boolean;
+      brow: Brow;
+      lines: string[];
+    }
+  | { k: "pretty"; judges: string[] }
+  | {
+      k: "weigh";
+      id: string;
+      read?: string;
+      note?: string;
+      standings: Standing[];
+      dq: boolean;
+      pb?: boolean;
+      record?: boolean;
+      verdict?: string;
+    }
+  | {
+      k: "results";
+      place: number | null;
+      prizes: Prize[];
+      total: number;
+      pb: boolean;
+      record: boolean;
+      crown: boolean;
+      best: string | null;
+      W: number | null;
+      pct: number | null;
+      prettyPlace: number | null;
+      winner: string | null;
+      vows: RivalId | null;
+      exhibition: boolean;
+      seeds?: string;
+    };
+export type WeighoffStepOf<K extends WeighoffStep["k"]> = Extract<
+  WeighoffStep,
+  { k: K }
+>;
 
 export interface WeighoffEntry {
   id: string;

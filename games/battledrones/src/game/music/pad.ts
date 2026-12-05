@@ -15,7 +15,7 @@ export class Pad {
 
   constructor(
     private readonly ctx: BaseAudioContext,
-    private readonly g: Graph
+    private readonly g: Graph,
   ) {}
 
   /** (Re)create the oscillators for a flavour and voicing. */
@@ -60,7 +60,12 @@ export class Pad {
   }
 
   /** Glide to a chord; `cancel` drops frequency moves already scheduled. */
-  chord(notes: readonly number[], t: number, f: Flavour, cancel: boolean): void {
+  chord(
+    notes: readonly number[],
+    t: number,
+    f: Flavour,
+    cancel: boolean,
+  ): void {
     notes.forEach((m, i) => {
       const v = this.voices[i];
       if (!v) return;

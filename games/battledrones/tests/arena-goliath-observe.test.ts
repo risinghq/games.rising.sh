@@ -6,13 +6,20 @@ import { replay, worldHash } from "../src/arena/record";
 import { ECONOMY } from "../src/sim/balance";
 import { anchorBlocker, goliathsOf } from "../src/sim/goliath";
 
-const arena = () => new Arena({ map: "archipelago", seed: 42, mutators: ["armada"], seats: { blue: { kind: "agent" }, red: { kind: "agent" } } });
+const arena = () =>
+  new Arena({
+    map: "archipelago",
+    seed: 42,
+    mutators: ["armada"],
+    seats: { blue: { kind: "agent" }, red: { kind: "agent" } },
+  });
 
 describe("Goliath Armada briefing and observations", () => {
   it("plays and deterministically replays an Archipelago landing, anchoring, and first production for both sides", () => {
     const a = arena();
     a.resolve();
-    for (const side of ["blue", "red"] as const) expect(a.orders(side, [{ unload: "goliath" }])).not.toContain("refused:");
+    for (const side of ["blue", "red"] as const)
+      expect(a.orders(side, [{ unload: "goliath" }])).not.toContain("refused:");
     a.resolve();
     const bases = {} as Record<"blue" | "red", number>;
     for (const side of ["blue", "red"] as const) {
@@ -24,12 +31,26 @@ describe("Goliath Armada briefing and observations", () => {
     a.resolve();
     for (const side of ["blue", "red"] as const) {
       expect(a.w.units.get(bases[side])!.goliath!.mode).toBe("anchored");
-      expect(a.orders(side, [{ produce: "harvester", at: bases[side] }, { build: "factory" }])).not.toContain("refused:");
+      expect(
+        a.orders(side, [
+          { produce: "harvester", at: bases[side] },
+          { build: "factory" },
+        ]),
+      ).not.toContain("refused:");
     }
     for (let n = 0; n < 8; n++) a.resolve();
     for (const side of ["blue", "red"] as const) {
-      expect([...a.w.units.values()].some((u) => u.faction === side && u.kind === "harvester")).toBe(true);
-      expect([...a.w.buildings.values()].some((b) => b.faction === side && b.kind === "fab-plant" && b.outpost), a.observe(side)).toBe(true);
+      expect(
+        [...a.w.units.values()].some(
+          (u) => u.faction === side && u.kind === "harvester",
+        ),
+      ).toBe(true);
+      expect(
+        [...a.w.buildings.values()].some(
+          (b) => b.faction === side && b.kind === "fab-plant" && b.outpost,
+        ),
+        a.observe(side),
+      ).toBe(true);
     }
     const restored = replay(a.record);
     expect(restored.divergedAt).toBeNull();
@@ -73,21 +94,40 @@ describe("Goliath Armada briefing and observations", () => {
       const fr = frameOf(a.w, side);
       g.lift!.dest = fr.center(17, 29);
       g.lift!.setDown = true;
-      g.queue.push({ kind: side === "blue" ? "harvester" : "sniper", remaining: 42 });
+      g.queue.push({
+        kind: side === "blue" ? "harvester" : "sniper",
+        remaining: 42,
+      });
       g.rally = fr.center(11, 28);
       const obs = observeState(a.w, side);
       const own = obs.units.find((v) => v.id === u.id)!;
       const extras = own.extra.join(" ");
-      expect(extras).toContain(`airborne with #${g.lift!.carriers[0]},#${g.lift!.carriers[1]} to 17,29 (landing)`);
+      expect(extras).toContain(
+        `airborne with #${g.lift!.carriers[0]},#${g.lift!.carriers[1]} to 17,29 (landing)`,
+      );
       expect(extras).toContain("weapons ready: mg");
       expect(extras).toContain("(paused until anchored)");
       expect(extras).toContain("rally 11,28");
-      expect(obs.enemies.filter((v) => v.kind === "goliath").every((v) => v.airborne)).toBe(true);
-      expect(obs.enemies.every((v) => !("queue" in v) && !("extra" in v))).toBe(true);
-      const text = renderObservation(obs, { round: 1, lastRound: 240, roundSecs: 5 });
+      expect(
+        obs.enemies
+          .filter((v) => v.kind === "goliath")
+          .every((v) => v.airborne),
+      ).toBe(true);
+      expect(obs.enemies.every((v) => !("queue" in v) && !("extra" in v))).toBe(
+        true,
+      );
+      const text = renderObservation(obs, {
+        round: 1,
+        lastRound: 240,
+        roundSecs: 5,
+      });
       expect(text).toContain("airborne");
     }
-    const blue = renderObservation(observeState(a.w, "blue"), { round: 1, lastRound: 240, roundSecs: 5 });
+    const blue = renderObservation(observeState(a.w, "blue"), {
+      round: 1,
+      lastRound: 240,
+      roundSecs: 5,
+    });
     expect(blue).not.toContain("sniper(5s)");
   });
 });

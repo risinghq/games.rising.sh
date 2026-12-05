@@ -29,13 +29,16 @@ export const TEX = {
   /** A shaded shard: lit facet, dark rim. */
   chunk: 13,
   /** A plump heart, lit from the upper left with a soft rim (Robot Love). */
-  heart: 14
+  heart: 14,
 } as const;
 export type TexCell = (typeof TEX)[keyof typeof TEX];
 
 const CELL = 128;
 
-function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+function canvas(
+  w: number,
+  h: number,
+): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -66,7 +69,10 @@ function fbm(seed: number): (x: number, y: number) => number {
     const b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx;
     return a + (b - a) * sy;
   };
-  return (x, y) => (one(x, y) * 0.55 + one(x * 2.1 + 7.3, y * 2.1 + 1.7) * 0.3 + one(x * 4.3 + 3.1, y * 4.3 + 9.2) * 0.15);
+  return (x, y) =>
+    one(x, y) * 0.55 +
+    one(x * 2.1 + 7.3, y * 2.1 + 1.7) * 0.3 +
+    one(x * 4.3 + 3.1, y * 4.3 + 9.2) * 0.15;
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -80,7 +86,12 @@ const smooth = (a: number, b: number, x: number) => {
  * Soft cells are worked out at a lower resolution `res` and scaled up
  * smoothly, which costs a quarter of the start-up time and looks the same.
  */
-function pixelCell(ctx: CanvasRenderingContext2D, i: number, f: (u: number, v: number) => [number, number], res = CELL): void {
+function pixelCell(
+  ctx: CanvasRenderingContext2D,
+  i: number,
+  f: (u: number, v: number) => [number, number],
+  res = CELL,
+): void {
   const [tmp, tctx] = res === CELL ? [null, ctx] : canvas(res, res);
   const img = tctx.createImageData(res, res);
   const d = img.data;
@@ -91,7 +102,12 @@ function pixelCell(ctx: CanvasRenderingContext2D, i: number, f: (u: number, v: n
       const u = ((x + 0.5) / res) * 2 - 1;
       const v = 1 - ((y + 0.5) / res) * 2;
       // and every cell is round: nothing to compute outside the circle
-      const edge = x < border || y < border || x >= res - border || y >= res - border || u * u + v * v > 0.95;
+      const edge =
+        x < border ||
+        y < border ||
+        x >= res - border ||
+        y >= res - border ||
+        u * u + v * v > 0.95;
       const [l, a] = edge ? [0, 0] : f(u * 1.03, v * 1.03);
       const k = (y * res + x) * 4;
       const g = Math.round(Math.min(1, Math.max(0, l)) * 255);
@@ -162,16 +178,28 @@ export function particleAtlas(): THREE.CanvasTexture {
 
 function paintAtlas(): HTMLCanvasElement {
   const [c, ctx] = canvas(CELL * 4, CELL * 4);
-  const cell = (i: number, draw: (ctx: CanvasRenderingContext2D, r: number) => void) => {
+  const cell = (
+    i: number,
+    draw: (ctx: CanvasRenderingContext2D, r: number) => void,
+  ) => {
     ctx.save();
-    ctx.translate((i % 4) * CELL + CELL / 2, Math.floor(i / 4) * CELL + CELL / 2);
+    ctx.translate(
+      (i % 4) * CELL + CELL / 2,
+      Math.floor(i / 4) * CELL + CELL / 2,
+    );
     ctx.beginPath();
     ctx.rect(-CELL / 2, -CELL / 2, CELL, CELL);
     ctx.clip();
     draw(ctx, CELL / 2 - 2);
     ctx.restore();
   };
-  const radial = (ctx: CanvasRenderingContext2D, r: number, stops: [number, string][], x = 0, y = 0) => {
+  const radial = (
+    ctx: CanvasRenderingContext2D,
+    r: number,
+    stops: [number, string][],
+    x = 0,
+    y = 0,
+  ) => {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     for (const [o, col] of stops) g.addColorStop(o, col);
     ctx.fillStyle = g;
@@ -182,30 +210,36 @@ function paintAtlas(): HTMLCanvasElement {
       [0, "rgba(255,255,255,1)"],
       [0.22, "rgba(255,255,255,0.6)"],
       [0.55, "rgba(255,255,255,0.14)"],
-      [1, "rgba(255,255,255,0)"]
-    ])
+      [1, "rgba(255,255,255,0)"],
+    ]),
   );
   cell(TEX.smoke, (ctx, r) => {
     const rnd = prng(11);
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + rnd();
       const d = r * (0.18 + rnd() * 0.22);
-      radial(ctx, r * (0.45 + rnd() * 0.2), [
-        [0, "rgba(255,255,255,0.42)"],
-        [1, "rgba(255,255,255,0)"]
-      ], Math.cos(a) * d, Math.sin(a) * d);
+      radial(
+        ctx,
+        r * (0.45 + rnd() * 0.2),
+        [
+          [0, "rgba(255,255,255,0.42)"],
+          [1, "rgba(255,255,255,0)"],
+        ],
+        Math.cos(a) * d,
+        Math.sin(a) * d,
+      );
     }
     radial(ctx, r * 0.8, [
       [0, "rgba(255,255,255,0.55)"],
-      [1, "rgba(255,255,255,0)"]
+      [1, "rgba(255,255,255,0)"],
     ]);
   });
   cell(TEX.spark, (ctx, r) =>
     radial(ctx, r * 0.6, [
       [0, "rgba(255,255,255,1)"],
       [0.35, "rgba(255,236,180,0.95)"],
-      [1, "rgba(255,170,60,0)"]
-    ])
+      [1, "rgba(255,170,60,0)"],
+    ]),
   );
   cell(TEX.ring, (ctx, r) => {
     ctx.strokeStyle = "rgba(255,255,255,0.35)";
@@ -230,10 +264,13 @@ function paintAtlas(): HTMLCanvasElement {
   cell(TEX.glint, (ctx, r) => {
     radial(ctx, r * 0.4, [
       [0, "rgba(255,255,255,1)"],
-      [1, "rgba(255,255,255,0)"]
+      [1, "rgba(255,255,255,0)"],
     ]);
     ctx.fillStyle = "rgba(255,255,255,0.95)";
-    for (const [w, h] of [[4, r * 0.95], [r * 0.95, 4]] as const) {
+    for (const [w, h] of [
+      [4, r * 0.95],
+      [r * 0.95, 4],
+    ] as const) {
       ctx.beginPath();
       ctx.moveTo(-w, 0);
       ctx.lineTo(0, -h);
@@ -257,15 +294,20 @@ function paintAtlas(): HTMLCanvasElement {
 
   // flame: a ragged, noisy puff whose hot core tints near white
   const fn = fbm(21);
-  pixelCell(ctx, TEX.fire, (u, v) => {
-    const r = Math.hypot(u, v);
-    const n = fn(u * 2.6 + 3, v * 2.6 + 3);
-    const d = r / (0.5 + 0.42 * n);
-    const a = 1 - smooth(0.55, 1, d);
-    const detail = fn(u * 5.5 + 11, v * 5.5 + 2);
-    const l = 0.5 + 0.5 * (1 - smooth(0.05, 0.85, d)) + 0.18 * (detail - 0.5);
-    return [l, a * (0.78 + 0.3 * detail)];
-  }, CELL / 2);
+  pixelCell(
+    ctx,
+    TEX.fire,
+    (u, v) => {
+      const r = Math.hypot(u, v);
+      const n = fn(u * 2.6 + 3, v * 2.6 + 3);
+      const d = r / (0.5 + 0.42 * n);
+      const a = 1 - smooth(0.55, 1, d);
+      const detail = fn(u * 5.5 + 11, v * 5.5 + 2);
+      const l = 0.5 + 0.5 * (1 - smooth(0.05, 0.85, d)) + 0.18 * (detail - 0.5);
+      return [l, a * (0.78 + 0.3 * detail)];
+    },
+    CELL / 2,
+  );
   pixelCell(ctx, TEX.puff, puffCell(31), CELL / 2);
   pixelCell(ctx, TEX.puff2, puffCell(57), CELL / 2);
   // shock ring: a sharp bright front with a soft wake inside it
@@ -277,20 +319,39 @@ function paintAtlas(): HTMLCanvasElement {
   });
   // scorch: a charred, ragged blot with soft rays blown out of it
   const sn = fbm(5);
-  pixelCell(ctx, TEX.scorch, (u, v) => {
-    const r = Math.hypot(u, v);
-    const th = Math.atan2(v, u);
-    const n = sn(u * 3 + 2, v * 3 + 2);
-    const core = (1 - smooth(0.3, 0.72 + 0.24 * n, r)) * (0.75 + 0.25 * sn(u * 7, v * 7));
-    const ray = Math.max(0, Math.sin(th * 5 + n * 5)) ** 3 * smooth(0.3, 0.55, r) * (1 - smooth(0.55, 0.92, r)) * 0.25;
-    return [1, Math.min(1, core + ray)];
-  }, CELL / 2);
+  pixelCell(
+    ctx,
+    TEX.scorch,
+    (u, v) => {
+      const r = Math.hypot(u, v);
+      const th = Math.atan2(v, u);
+      const n = sn(u * 3 + 2, v * 3 + 2);
+      const core =
+        (1 - smooth(0.3, 0.72 + 0.24 * n, r)) *
+        (0.75 + 0.25 * sn(u * 7, v * 7));
+      const ray =
+        Math.max(0, Math.sin(th * 5 + n * 5)) ** 3 *
+        smooth(0.3, 0.55, r) *
+        (1 - smooth(0.55, 0.92, r)) *
+        0.25;
+      return [1, Math.min(1, core + ray)];
+    },
+    CELL / 2,
+  );
   // muzzle flare: a hot, ragged burst of uneven tongues (not a symmetric twinkle, which reads as loot)
   pixelCell(ctx, TEX.flare, (u, v) => {
     const r = Math.hypot(u, v);
     const th = Math.atan2(v, u);
     let s = 0;
-    const tongues = [[0.15, 0.98], [1.2, 0.58], [2.05, 0.74], [3.0, 0.5], [3.85, 0.82], [4.7, 0.46], [5.45, 0.66]];
+    const tongues = [
+      [0.15, 0.98],
+      [1.2, 0.58],
+      [2.05, 0.74],
+      [3.0, 0.5],
+      [3.85, 0.82],
+      [4.7, 0.46],
+      [5.45, 0.66],
+    ];
     for (const [a, len] of tongues) {
       const along = r * Math.cos(th - a!);
       if (along <= 0 || r >= len!) continue;
@@ -334,9 +395,30 @@ function paintAtlas(): HTMLCanvasElement {
       const s = r * k;
       ctx.beginPath();
       ctx.moveTo(0, s * 0.82);
-      ctx.bezierCurveTo(-s * 0.18, s * 0.6, -s * 0.92, s * 0.18, -s * 0.9, -s * 0.28);
-      ctx.bezierCurveTo(-s * 0.88, -s * 0.74, -s * 0.24, -s * 0.86, 0, -s * 0.42);
-      ctx.bezierCurveTo(s * 0.24, -s * 0.86, s * 0.88, -s * 0.74, s * 0.9, -s * 0.28);
+      ctx.bezierCurveTo(
+        -s * 0.18,
+        s * 0.6,
+        -s * 0.92,
+        s * 0.18,
+        -s * 0.9,
+        -s * 0.28,
+      );
+      ctx.bezierCurveTo(
+        -s * 0.88,
+        -s * 0.74,
+        -s * 0.24,
+        -s * 0.86,
+        0,
+        -s * 0.42,
+      );
+      ctx.bezierCurveTo(
+        s * 0.24,
+        -s * 0.86,
+        s * 0.88,
+        -s * 0.74,
+        s * 0.9,
+        -s * 0.28,
+      );
       ctx.bezierCurveTo(s * 0.92, s * 0.18, s * 0.18, s * 0.6, 0, s * 0.82);
       ctx.closePath();
     };
@@ -372,7 +454,14 @@ export function cloudTexture(): THREE.CanvasTexture {
     const r = 20 + rnd() * 60;
     for (const ox of [-S, 0, S])
       for (const oy of [-S, 0, S]) {
-        const g = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        const g = ctx.createRadialGradient(
+          x + ox,
+          y + oy,
+          0,
+          x + ox,
+          y + oy,
+          r,
+        );
         g.addColorStop(0, "rgba(255,255,255,0.5)");
         g.addColorStop(0.6, "rgba(255,255,255,0.22)");
         g.addColorStop(1, "rgba(255,255,255,0)");

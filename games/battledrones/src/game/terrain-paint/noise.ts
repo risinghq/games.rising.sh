@@ -37,9 +37,13 @@ export function vn(T: Float32Array, px: number, py: number): number {
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
 
-
 /** A tile-centred field, bilinear at tile point (u, v). */
-export function sample(f: Float32Array, S: number, u: number, v: number): number {
+export function sample(
+  f: Float32Array,
+  S: number,
+  u: number,
+  v: number,
+): number {
   const gx = Math.min(S - 1, Math.max(0, u - 0.5));
   const gy = Math.min(S - 1, Math.max(0, v - 0.5));
   const i = Math.min(S - 2, Math.floor(gx));

@@ -1,13 +1,13 @@
 // ---- regions: walling a region's edges ---------------------------------------------------------------------------------------------
-import { CoreVec3 } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B, UD0 } from '../../core/geometry/builder.js';
-import { quad } from '../../core/geometry/primitives.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { RegionUnderRegion, UGR, ugBatch } from '../state.js';
-import { ugFloorAt } from './shapes.js';
-import { ugInside } from './lookup.js';
-import { UG_WALL_FOOT, UG_WALL_MIN_HEIGHT, ugWall } from './wall_prism.js';
+import { CoreVec3 } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B, UD0 } from "../../core/geometry/builder.js";
+import { quad } from "../../core/geometry/primitives.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { RegionUnderRegion, UGR, ugBatch } from "../state.js";
+import { ugFloorAt } from "./shapes.js";
+import { ugInside } from "./lookup.js";
+import { UG_WALL_FOOT, UG_WALL_MIN_HEIGHT, ugWall } from "./wall_prism.js";
 
 const UG_WALL_SAMPLE_STEP = 0.05,
   UG_WALL_PROBE_DEPTH = 0.07,
@@ -66,7 +66,12 @@ function ugWallRuns(
 }
 
 // Fills the outside corner where two walled edges meet at a convex vertex.
-function ugFillCorner(r: RegionUnderRegion, vertex: RegionPoint, p: UgEdgeRuns, q: UgEdgeRuns) {
+function ugFillCorner(
+  r: RegionUnderRegion,
+  vertex: RegionPoint,
+  p: UgEdgeRuns,
+  q: UgEdgeRuns,
+) {
   const T = r.T ?? r.style.T,
     y = ugFloorAt(r, vertex[0], vertex[1]),
     top = Math.max(Math.min(y + r.h, r.ceil), y + UG_WALL_MIN_HEIGHT);
@@ -83,10 +88,15 @@ function ugFillCorner(r: RegionUnderRegion, vertex: RegionPoint, p: UgEdgeRuns, 
     bot = y - UG_WALL_FOOT;
   const topPts = corners.map((c): CoreVec3 => [c[0], top, c[1]]),
     botPts = corners.map((c): CoreVec3 => [c[0], bot, c[1]]);
-  quad(topPts[0], topPts[3], topPts[2], topPts[1], st.top, PAT.NOISE, { occ: 0 });
+  quad(topPts[0], topPts[3], topPts[2], topPts[1], st.top, PAT.NOISE, {
+    occ: 0,
+  });
   for (let k = 0; k < 4; k++) {
     const next = (k + 1) % 4;
-    quad(botPts[next], botPts[k], topPts[k], topPts[next], st.out, st.pat, { occ: 0, uv: 0 });
+    quad(botPts[next], botPts[k], topPts[k], topPts[next], st.out, st.pat, {
+      occ: 0,
+      uv: 0,
+    });
   }
   B.ud = UD0;
 }
@@ -113,7 +123,8 @@ function ugWallRegion(r: RegionUnderRegion) {
     const p = edges[(i + n - 1) % n],
       q = edges[i];
     if (!p.segs.length || !q.segs.length) continue;
-    const reachesEnd = Math.abs(p.segs[p.segs.length - 1][1] - p.L) <= UG_CORNER_REACH,
+    const reachesEnd =
+        Math.abs(p.segs[p.segs.length - 1][1] - p.L) <= UG_CORNER_REACH,
       reachesStart = q.segs[0][0] <= UG_CORNER_REACH;
     if (!reachesEnd || !reachesStart) continue;
     const isReflex = p.ux * q.uz - p.uz * q.ux <= UG_REFLEX_TURN; // walls already overlap

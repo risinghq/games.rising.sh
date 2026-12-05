@@ -91,7 +91,7 @@ export class GroundGfx {
   constructor(
     private rig: CameraRig,
     private heightAt: (x: number, y: number) => number,
-    o: GroundGfxOpts = {}
+    o: GroundGfxOpts = {},
   ) {
     this.pos = new Float32Array(this.vcap * 3);
     this.col = new Uint8Array(this.vcap * 4);
@@ -107,7 +107,7 @@ export class GroundGfx {
       toneMapped: false,
       polygonOffset: true,
       polygonOffsetFactor: -4,
-      polygonOffsetUnits: -4
+      polygonOffsetUnits: -4,
     });
     if (o.fog) mat = fogged(mat, { clouds: false, key: "gfx" });
     this.mesh = new THREE.Mesh(this.geo, mat);
@@ -117,8 +117,16 @@ export class GroundGfx {
   }
 
   private attach(): void {
-    this.geo.setAttribute("position", new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
-    this.geo.setAttribute("color", new THREE.BufferAttribute(this.col, 4, true).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage),
+    );
+    this.geo.setAttribute(
+      "color",
+      new THREE.BufferAttribute(this.col, 4, true).setUsage(
+        THREE.DynamicDrawUsage,
+      ),
+    );
   }
 
   clear(): this {
@@ -155,7 +163,14 @@ export class GroundGfx {
 
   // ------------------------------------------------------------ buffers ---
 
-  private vert(x: number, y: number, z: number, k: Uint8Array, ko = 0, alpha = -1): number {
+  private vert(
+    x: number,
+    y: number,
+    z: number,
+    k: Uint8Array,
+    ko = 0,
+    alpha = -1,
+  ): number {
     if (this.nv >= this.vcap) {
       this.vcap *= 2;
       const p = new Float32Array(this.vcap * 3);
@@ -165,7 +180,8 @@ export class GroundGfx {
       this.pos = p;
       this.col = cc;
       this.attach();
-      if (this.vcap > 65536 && this.idx instanceof Uint16Array) this.growIndex(this.icap);
+      if (this.vcap > 65536 && this.idx instanceof Uint16Array)
+        this.growIndex(this.icap);
     }
     const i = this.nv++;
     const p = this.pos;
@@ -181,7 +197,9 @@ export class GroundGfx {
   }
 
   private attachIndex(): void {
-    this.geo.setIndex(new THREE.BufferAttribute(this.idx, 1).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setIndex(
+      new THREE.BufferAttribute(this.idx, 1).setUsage(THREE.DynamicDrawUsage),
+    );
   }
 
   private growIndex(cap: number): void {
@@ -236,8 +254,11 @@ export class GroundGfx {
     if (n > 0 && draped) {
       const x0 = this.sx[n - 1]!;
       const y0 = this.sy[n - 1]!;
-      const parts = Math.ceil(Math.sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0)) / DRAPE_STEP);
-      for (let i = 1; i < parts; i++) this.pt(x0 + ((x - x0) * i) / parts, y0 + ((y - y0) * i) / parts);
+      const parts = Math.ceil(
+        Math.sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0)) / DRAPE_STEP,
+      );
+      for (let i = 1; i < parts; i++)
+        this.pt(x0 + ((x - x0) * i) / parts, y0 + ((y - y0) * i) / parts);
     }
     this.pt(x, y);
   }
@@ -246,12 +267,22 @@ export class GroundGfx {
   private segsFor(rx: number, ry: number, span: number): number {
     const r = Math.max(rx, ry);
     const turn = Math.min(1, span / (Math.PI * 2));
-    const n = Math.ceil(Math.max(r * 22 + 8, (r * Math.PI * 2) / DRAPE_STEP) * turn);
+    const n = Math.ceil(
+      Math.max(r * 22 + 8, (r * Math.PI * 2) / DRAPE_STEP) * turn,
+    );
     return Math.max(turn > 0.999 ? 8 : 2, Math.min(128, n));
   }
 
   /** Scratch polyline along an ellipse arc (angles in radians, clockwise from east). */
-  private ringPts(x: number, y: number, rx: number, ry: number, a0: number, a1: number, closed: boolean): void {
+  private ringPts(
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    a0: number,
+    a1: number,
+    closed: boolean,
+  ): void {
     const segs = this.segsFor(rx, ry, Math.abs(a1 - a0));
     this.sn = 0;
     const n = closed ? segs : segs + 1;
@@ -353,7 +384,10 @@ export class GroundGfx {
         tx /= tl;
         tz /= tl;
       }
-      const miter = Math.min(MITER_LIMIT, 1 / Math.max(1 / MITER_LIMIT, tx * bx + tz * bz));
+      const miter = Math.min(
+        MITER_LIMIT,
+        1 / Math.max(1 / MITER_LIMIT, tx * bx + tz * bz),
+      );
       const yc = this.y(x, z, h);
       // (the pixel scale drifts slowly along a line: refresh it every few points)
       if ((i & 7) === 0) wpp = this.rig.worldPerPx(x, z, yc);
@@ -396,7 +430,15 @@ export class GroundGfx {
   }
 
   /** A fade-out cap past an open end (the row of K profile vertices at `row`), pointing away from (bx, by). */
-  private capEnd(row: number, K: number, x: number, y: number, bx: number, by: number, len: number): void {
+  private capEnd(
+    row: number,
+    K: number,
+    x: number,
+    y: number,
+    bx: number,
+    by: number,
+    len: number,
+  ): void {
     let dx = x - bx;
     let dz = y - by;
     const l = Math.sqrt(dx * dx + dz * dz);
@@ -416,12 +458,17 @@ export class GroundGfx {
   }
 
   /** Stroke a polyline (closed joins the ends). */
-  strokePoints(pts: { x: number; y: number }[], closed = false, h?: number): this {
+  strokePoints(
+    pts: { x: number; y: number }[],
+    closed = false,
+    h?: number,
+  ): this {
     if (pts.length < 2) return this;
     const draped = h === undefined;
     this.sn = 0;
     this.pt(pts[0]!.x, pts[0]!.y);
-    for (let i = 1; i < pts.length; i++) this.ptTo(pts[i]!.x, pts[i]!.y, draped);
+    for (let i = 1; i < pts.length; i++)
+      this.ptTo(pts[i]!.x, pts[i]!.y, draped);
     if (closed) {
       const f = pts[0]!;
       this.ptTo(f.x, f.y, draped);
@@ -431,7 +478,13 @@ export class GroundGfx {
     return this;
   }
 
-  lineBetween(x0: number, y0: number, x1: number, y1: number, h?: number): this {
+  lineBetween(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    h?: number,
+  ): this {
     this.sn = 0;
     this.pt(x0, y0);
     this.ptTo(x1, y1, h === undefined);
@@ -440,7 +493,14 @@ export class GroundGfx {
   }
 
   /** Arc stroke (angles in radians, clockwise from east, like the 2D canvas). */
-  arc(x: number, y: number, r: number, a0: number, a1: number, h?: number): this {
+  arc(
+    x: number,
+    y: number,
+    r: number,
+    a0: number,
+    a1: number,
+    h?: number,
+  ): this {
     if (r <= 0 || a1 === a0) return this;
     const full = Math.abs(a1 - a0) >= Math.PI * 2 - 1e-6;
     this.ringPts(x, y, r, r, a0, a1, full);
@@ -452,7 +512,13 @@ export class GroundGfx {
     return this.arc(x, y, r, 0, Math.PI * 2, h);
   }
 
-  strokeEllipse(x: number, y: number, w: number, hgt: number, h?: number): this {
+  strokeEllipse(
+    x: number,
+    y: number,
+    w: number,
+    hgt: number,
+    h?: number,
+  ): this {
     if (w <= 0 || hgt <= 0) return this;
     this.ringPts(x, y, w / 2, hgt / 2, 0, Math.PI * 2, true);
     this.stroke(true, h);
@@ -478,7 +544,10 @@ export class GroundGfx {
   private fan(x: number, y: number, rx: number, ry: number, h?: number): this {
     if (rx <= 0 || ry <= 0 || this.fc[3] === 0) return this;
     const segs = this.segsFor(rx, ry, Math.PI * 2);
-    const rings = h === undefined ? Math.max(1, Math.min(4, Math.ceil(Math.max(rx, ry) / 1.2))) : 1;
+    const rings =
+      h === undefined
+        ? Math.max(1, Math.min(4, Math.ceil(Math.max(rx, ry) / 1.2)))
+        : 1;
     const k = this.fc;
     const centre = this.vert(x, this.y(x, y, h), y, k);
     let prev = -1;
@@ -542,7 +611,8 @@ export class GroundGfx {
     const k = this.fc;
     const base = this.nv;
     for (const p of pts) this.vert(p.x, this.y(p.x, p.y, h), p.y, k);
-    for (let i = 1; i < pts.length - 1; i++) this.triTop(base, base + i, base + i + 1);
+    for (let i = 1; i < pts.length - 1; i++)
+      this.triTop(base, base + i, base + i + 1);
     return this;
   }
 

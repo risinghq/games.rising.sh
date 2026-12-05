@@ -40,8 +40,20 @@
  *    one seed.
  */
 import { PacketAir } from "../link/packet-air";
-import type { BandRole, LinkPacket, LinkStats, LinkTransport, ModemMode, OutFrame } from "../link/transport";
-import { createAiState, DIFFICULTY, tickAi, type AiState } from "../sim/ai/commander";
+import type {
+  BandRole,
+  LinkPacket,
+  LinkStats,
+  LinkTransport,
+  ModemMode,
+  OutFrame,
+} from "../link/transport";
+import {
+  createAiState,
+  DIFFICULTY,
+  tickAi,
+  type AiState,
+} from "../sim/ai/commander";
 import { worldHash } from "../sim/checksum";
 import { hash32 } from "../sim/rand";
 import { setupWorld } from "../sim/setup";
@@ -72,7 +84,8 @@ const PICK_AFTER_MS = 1200;
  * 2 + P + M) / 100)): rtt / 2 in the middle of D's 100 ms, so the 10 ms
  * rounding of `hold` can't tip it. 120 ms for D = 3, 620 for D = 8.
  */
-export const lobbyLatencyFor = (delay: number): number => 100 * delay - 50 - packetMs("high", "fast") - DELAY_MARGIN_MS;
+export const lobbyLatencyFor = (delay: number): number =>
+  100 * delay - 50 - packetMs("high", "fast") - DELAY_MARGIN_MS;
 
 /** Uniform in [0, 1) from a seed, a stream and a counter. */
 function seededRandom(seed: number, stream: number): () => number {
@@ -94,7 +107,7 @@ export class HeldEnd implements LinkTransport {
     readonly inner: LinkTransport,
     lobbyMs: number,
     private readonly matchMs: number,
-    private readonly onKey: (() => void) | null = null
+    private readonly onKey: (() => void) | null = null,
   ) {
     this.extra = lobbyMs;
   }
@@ -182,7 +195,7 @@ export class LoopFriend {
       role: o.role,
       build: o.build,
       ...(o.role === "host" && o.offer ? { host: o.offer } : {}),
-      random: seededRandom(o.seed, 0x40ce)
+      random: seededRandom(o.seed, 0x40ce),
     });
   }
 
@@ -198,7 +211,10 @@ export class LoopFriend {
       const st = s.pairing.state();
       if (st.phase === "picking" && st.offered.length) {
         this.cardsAt ??= now;
-        if (now - this.cardsAt >= PICK_AFTER_MS) s.pick(st.offered[Math.floor(this.pickRandom() * st.offered.length)]!);
+        if (now - this.cardsAt >= PICK_AFTER_MS)
+          s.pick(
+            st.offered[Math.floor(this.pickRandom() * st.offered.length)]!,
+          );
       } else this.cardsAt = null;
     } else if (s.phase === "starting" && !s.status().leaving) this.begin();
     const ls = s.lockstep;
@@ -208,7 +224,11 @@ export class LoopFriend {
     this.acc = Math.min(this.acc + dt * s.speed(), CATCH_UP_TICKS * TICK_MS);
     const side = this.side;
     const ai = this.ai;
-    for (let n = 0; this.acc >= TICK_MS && n < CATCH_UP_TICKS && !w.winner && !ls.over(); n++) {
+    for (
+      let n = 0;
+      this.acc >= TICK_MS && n < CATCH_UP_TICKS && !w.winner && !ls.over();
+      n++
+    ) {
       const t = w.tick;
       const cmds = s.commandsFor(t, () => tickAi(w, side, ai));
       if (!cmds) {
@@ -216,7 +236,11 @@ export class LoopFriend {
         break;
       }
       step(w, cmds);
-      s.afterStep(t, parseInt(worldHash(w), 16), w.winner ? { winner: w.winner, resigned: w.resigned ?? null } : null);
+      s.afterStep(
+        t,
+        parseInt(worldHash(w), 16),
+        w.winner ? { winner: w.winner, resigned: w.resigned ?? null } : null,
+      );
       this.acc -= TICK_MS;
       this.onStep?.(t, w);
     }
@@ -231,7 +255,11 @@ export class LoopFriend {
     const w = setupWorld(r.setup);
     this.side = r.local;
     const pool = DIFFICULTY.normal.pool;
-    this.ai = createAiState(pool[Math.floor(this.pickRandom() * pool.length)], "normal", hash32(this.seed, 0xa1));
+    this.ai = createAiState(
+      pool[Math.floor(this.pickRandom() * pool.length)],
+      "normal",
+      hash32(this.seed, 0xa1),
+    );
     this.session.beginMatch(parseInt(worldHash(w), 16));
     this.world = w;
   }
@@ -273,7 +301,11 @@ export class LoopLink {
     const p = o.params;
     const forced = p.delay === null ? null : lobbyLatencyFor(p.delay);
     const base = forced === null ? p.latencyMs : Math.min(p.latencyMs, forced);
-    const air = (this.air = new PacketAir({ latencyMs: base, seed: o.seed >>> 0 || 1, mode: "robust" }));
+    const air = (this.air = new PacketAir({
+      latencyMs: base,
+      seed: o.seed >>> 0 || 1,
+      mode: "robust",
+    }));
     const lobbyHold = forced === null ? 0 : forced - base;
     const matchHold = p.latencyMs - base;
     let lossy = false;
@@ -281,19 +313,27 @@ export class LoopLink {
       if (!lossy && p.loss > 0) air.setLoss(p.loss);
       lossy = true;
     };
-    const end = (t: LinkTransport) => new HeldEnd(t, lobbyHold, matchHold, onKey);
+    const end = (t: LinkTransport) =>
+      new HeldEnd(t, lobbyHold, matchHold, onKey);
     this.page = end(this.air.a);
     this.friend = new LoopFriend({
       transport: end(this.air.b),
       role: o.role === "host" ? "guest" : "host",
       build: o.build,
       offer: o.offer,
-      seed: o.seed
+      seed: o.seed,
     });
     this.clock = o.now ?? (() => performance.now());
     this.last = this.clock();
-    this.timers = o.timers === undefined ? { setInterval: (fn, ms) => setInterval(fn, ms), clearInterval: (h) => clearInterval(h as number) } : o.timers;
-    if (this.timers) this.timer = this.timers.setInterval(() => this.pump(), TIMER_MS);
+    this.timers =
+      o.timers === undefined
+        ? {
+            setInterval: (fn, ms) => setInterval(fn, ms),
+            clearInterval: (h) => clearInterval(h as number),
+          }
+        : o.timers;
+    if (this.timers)
+      this.timer = this.timers.setInterval(() => this.pump(), TIMER_MS);
   }
 
   /** Run the air up to now, then the friend's frame. Call it as often as you like. */
@@ -308,7 +348,8 @@ export class LoopLink {
   close(): void {
     if (this.closed) return;
     this.closed = true;
-    if (this.timers && this.timer !== null) this.timers.clearInterval(this.timer);
+    if (this.timers && this.timer !== null)
+      this.timers.clearInterval(this.timer);
     this.friend.close();
     this.page.close();
   }

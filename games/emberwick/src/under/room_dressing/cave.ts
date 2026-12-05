@@ -1,20 +1,30 @@
 // The troll's cave. Coordinates are cave-local; `floorY` is the cave floor. The seeded RNG
 // calls keep their order.
-import { PI, TAU, pick, rnd, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, lathe, pumpkin, sph } from '../../core/geometry/primitives.js';
-import { colCirc } from '../../core/physics.js';
-import { MOUTH } from '../../core/terrain/layout.js';
-import { MET, WOOD, fire, light } from '../../props/context.js';
-import { chest, crate } from '../../props/interior_fixtures.js';
-import { armorStand } from '../../props/specialty_fixtures.js';
-import { fence } from '../../props/outdoor.js';
-import { UGP, ugBatch } from '../state.js';
-import { ugIn } from '../props/scope.js';
-import { boulder, crystalCluster, mushrooms, stalagmite } from '../props/cave.js';
-import { bones, coinPile, skull } from '../props/remains.js';
-
+import { PI, TAU, pick, rnd, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import {
+  box,
+  cyl,
+  lathe,
+  pumpkin,
+  sph,
+} from "../../core/geometry/primitives.js";
+import { colCirc } from "../../core/physics.js";
+import { MOUTH } from "../../core/terrain/layout.js";
+import { MET, WOOD, fire, light } from "../../props/context.js";
+import { chest, crate } from "../../props/interior_fixtures.js";
+import { armorStand } from "../../props/specialty_fixtures.js";
+import { fence } from "../../props/outdoor.js";
+import { UGP, ugBatch } from "../state.js";
+import { ugIn } from "../props/scope.js";
+import {
+  boulder,
+  crystalCluster,
+  mushrooms,
+  stalagmite,
+} from "../props/cave.js";
+import { bones, coinPile, skull } from "../props/remains.js";
 
 // Straw nest against the back wall, the club leaning beside it, and the remains of supper.
 function addTrollNest(): void {
@@ -57,7 +67,10 @@ function addTrollNest(): void {
   cyl(0, 0, 0, 0.13, 0.09, 2.2, 7, 0x6a4a30, PAT.BARK);
   sph(0, 2.15, 0, 0.32, 0x5a3e28, PAT.BARK, { det: 1, jit: 0.25, sy: 1.4 });
   for (let i = 0; i < 5; i++) {
-    cyl(0, 1.9 + i * 0.12, 0, 0.0, 0.07, 0.22, 4, 0x8a8a8a, PAT.METAL, { rz: PI / 2, ry: i * 1.3 });
+    cyl(0, 1.9 + i * 0.12, 0, 0.0, 0.07, 0.22, 4, 0x8a8a8a, PAT.METAL, {
+      rz: PI / 2,
+      ry: i * 1.3,
+    });
   }
   B.pop();
   colCirc(clubX, clubZ, 0.3, -0.5, 2.5);
@@ -98,7 +111,9 @@ function addTrollCampfire(): void {
     cyl(0, 1.1, 0, 0.02, 0.03, 0.25, 4, WOOD.dark, 0, { rz: side * 0.5 });
     B.pop();
   }
-  cyl(fireX + 1.1, 1.12, fireZ, 0.03, 0.03, 2.2, 5, WOOD.mid, 0, { rz: PI / 2 });
+  cyl(fireX + 1.1, 1.12, fireZ, 0.03, 0.03, 2.2, 5, WOOD.mid, 0, {
+    rz: PI / 2,
+  });
   pumpkin(fireX, 0.82, fireZ, 0.3, 0xc8561a);
   colCirc(fireX, fireZ, 0.9, -0.5, 1.4);
 }
@@ -121,7 +136,9 @@ function addPumpkinHill(): void {
     );
   }
   crate(hillX - 1.2, hillZ + 1.1, 0.4, 0.6);
-  box(hillX - 1.2, 0.3, hillZ + 1.41, 0.36, 0.12, 0.01, 0x2a2018, 0, { ry: 0.4 });
+  box(hillX - 1.2, 0.3, hillZ + 1.41, 0.36, 0.12, 0.01, 0x2a2018, 0, {
+    ry: 0.4,
+  });
   colCirc(hillX, hillZ, 1.0, -0.5, 1.2);
 }
 
@@ -137,9 +154,19 @@ function addTrollHoard(): void {
   B.pop();
 
   for (let i = 0; i < 3; i++) {
-    box(-14.0 + i * 0.35, 0.05, -64.8 + i * 0.2, 0.06, 0.02, 1.0, MET.steel, PAT.METAL, {
-      ry: 0.6 + i * 0.5,
-    });
+    box(
+      -14.0 + i * 0.35,
+      0.05,
+      -64.8 + i * 0.2,
+      0.06,
+      0.02,
+      1.0,
+      MET.steel,
+      PAT.METAL,
+      {
+        ry: 0.6 + i * 0.5,
+      },
+    );
   }
 
   B.push(-15.0, 0.25, -64.2, 0.3, 1.2);
@@ -214,7 +241,8 @@ const CAVE_BOULDERS: [number, number, number][] = [
 // Stalagmites, boulders and bones around the edges.
 function addCaveRockAndBones(): void {
   for (const [x, z, height] of CAVE_STALAGMITES) stalagmite(x, z, height);
-  for (const [x, z, size] of CAVE_BOULDERS) boulder(x, z, size, 0x6a645c, { y: 0 });
+  for (const [x, z, size] of CAVE_BOULDERS)
+    boulder(x, z, size, 0x6a645c, { y: 0 });
   bones(-8.6, -55.6, 5);
   bones(-2.4, -64.6, 4);
   bones(MOUTH.x + 0.8, -52.0, 4);

@@ -14,15 +14,22 @@ function valueNoise(x: number, y: number): number {
   const b = h(x0 + 1, y0);
   const c = h(x0, y0 + 1);
   const d = h(x0 + 1, y0 + 1);
-  return a + (b - a) * s(fx) + (c - a) * s(fy) + (a - b - c + d) * s(fx) * s(fy);
+  return (
+    a + (b - a) * s(fx) + (c - a) * s(fy) + (a - b - c + d) * s(fx) * s(fy)
+  );
 }
 
 function fbm(x: number, y: number): number {
-  return valueNoise(x * 1.3, y * 1.3) * 0.55 + valueNoise(x * 2.9, y * 2.9) * 0.3 + valueNoise(x * 6.1, y * 6.1) * 0.15;
+  return (
+    valueNoise(x * 1.3, y * 1.3) * 0.55 +
+    valueNoise(x * 2.9, y * 2.9) * 0.3 +
+    valueNoise(x * 6.1, y * 6.1) * 0.15
+  );
 }
 
 /** Reflect a coordinate back into [0, L] across the map's edge. */
-export const reflect = (v: number, L: number) => Math.min(L, Math.max(0, v < 0 ? -v : v > L ? 2 * L - v : v));
+export const reflect = (v: number, L: number) =>
+  Math.min(L, Math.max(0, v < 0 ? -v : v > L ? 2 * L - v : v));
 
 /** The map as a continuous surface: a height lattice sampled from the tile grid, and the skirt past its edge. */
 export class Heightfield {
@@ -38,7 +45,9 @@ export class Heightfield {
     this.width = world.width;
     this.height = world.height;
     this.latticeWidth = this.width * RES + 1;
-    this.lattice = new Float32Array(this.latticeWidth * (this.height * RES + 1));
+    this.lattice = new Float32Array(
+      this.latticeWidth * (this.height * RES + 1),
+    );
     this.fillLattice();
   }
 
@@ -76,7 +85,11 @@ export class Heightfield {
   private fillLattice(): void {
     const rows = this.height * RES + 1;
     for (let j = 0; j < rows; j++)
-      for (let i = 0; i < this.latticeWidth; i++) this.lattice[j * this.latticeWidth + i] = this.analyticHeight(i / RES, j / RES);
+      for (let i = 0; i < this.latticeWidth; i++)
+        this.lattice[j * this.latticeWidth + i] = this.analyticHeight(
+          i / RES,
+          j / RES,
+        );
   }
 
   /** Terrain surface height at tile point (x, y) (bilinear on the lattice). */
@@ -115,15 +128,21 @@ export class Heightfield {
     for (const s of this.spans) {
       const dx = x - s.cx;
       const dz = y - s.cz;
-      if (Math.abs(dx * s.ux + dz * s.uz) <= s.hl && Math.abs(dz * s.ux - dx * s.uz) <= s.hw) return true;
+      if (
+        Math.abs(dx * s.ux + dz * s.uz) <= s.hl &&
+        Math.abs(dz * s.ux - dx * s.uz) <= s.hw
+      )
+        return true;
     }
     return false;
   }
 
   /** The deck height if (x, y) is on a bridge, else null. */
   private deckAt(x: number, y: number, h: number): number | null {
-    if (this.tile(Math.floor(x), Math.floor(y)) === Terrain.Bridge) return DECK_HEIGHT;
-    if (h < DECK_HEIGHT && this.spans.length && this.onDeck(x, y)) return DECK_HEIGHT;
+    if (this.tile(Math.floor(x), Math.floor(y)) === Terrain.Bridge)
+      return DECK_HEIGHT;
+    if (h < DECK_HEIGHT && this.spans.length && this.onDeck(x, y))
+      return DECK_HEIGHT;
     return null;
   }
 

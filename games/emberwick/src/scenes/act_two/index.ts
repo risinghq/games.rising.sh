@@ -1,18 +1,17 @@
 // ---- Act Two story scenes -----------------------------------------------------------------------------------------------
-import { rnd } from '../../core/shared.js';
-import { UGP } from '../../under/state.js';
-import { player } from '../../chars/population/placement.js';
-import { PS, _pc } from '../../systems/particles.js';
-import { UI } from '../../ui/compose.js';
-import { G, q, qSet } from '../../state.js';
-import { wait } from '../../dialog/waits.js';
-import { choose, say } from '../../dialog/dialogue.js';
-import { cutscene } from '../../dialog/cutscene.js';
-import { camFocus } from '../../dialog/camera.js';
-import { AUDIO } from '../../audio/audio.js';
-import { BR, EL, N, StoryXYZ } from '../../story/types-and-helpers.js';
-import { face } from '../../world/shared-types-helpers.js';
-
+import { rnd } from "../../core/shared.js";
+import { UGP } from "../../under/state.js";
+import { player } from "../../chars/population/placement.js";
+import { PS, _pc } from "../../systems/particles.js";
+import { UI } from "../../ui/compose.js";
+import { G, q, qSet } from "../../state.js";
+import { wait } from "../../dialog/waits.js";
+import { choose, say } from "../../dialog/dialogue.js";
+import { cutscene } from "../../dialog/cutscene.js";
+import { camFocus } from "../../dialog/camera.js";
+import { AUDIO } from "../../audio/audio.js";
+import { BR, EL, N, StoryXYZ } from "../../story/types-and-helpers.js";
+import { face } from "../../world/shared-types-helpers.js";
 
 const ADA_MOTE_COUNT = 40;
 const ADA_MOTE_SPREAD = 0.4;
@@ -51,9 +50,15 @@ export async function sceneAda(): Promise<void> {
     spawnAdaVisionMotes(ada);
     await wait(1.4);
     face(ada, player);
-    await say(ada, `Three hundred years I have waited for a warm hand on my candles.`);
+    await say(
+      ada,
+      `Three hundred years I have waited for a warm hand on my candles.`,
+    );
     await say(ada, `You carry my lantern.`);
-    const lanternChoice: number = await choose(["Your lantern?", "Who are you?"]);
+    const lanternChoice: number = await choose([
+      "Your lantern?",
+      "Who are you?",
+    ]);
     if (lanternChoice === 0)
       await say(
         ada,
@@ -103,7 +108,8 @@ export async function sceneAda(): Promise<void> {
       "What should we do?",
       "Why did you never tell them?",
     ]);
-    if (questionChoice === 1) await say(ada, `I was dead, child. The dead are not much asked.`);
+    if (questionChoice === 1)
+      await say(ada, `I was dead, child. The dead are not much asked.`);
     await say(
       ada,
       `Give it back, if you can. Or carry it, if you must. But do not let another Kindler freeze for my theft.`,
@@ -121,7 +127,12 @@ export async function sceneConfession(): Promise<void> {
     face(elder, player);
     face(brakka, elder);
     face(player, elder);
-    camFocus((elder.x + player.x) / 2, elder.y + 1.1, (elder.z + player.z) / 2, 12);
+    camFocus(
+      (elder.x + player.x) / 2,
+      elder.y + 1.1,
+      (elder.z + player.z) / 2,
+      12,
+    );
     elder.act = null;
     await say(
       elder,
@@ -155,7 +166,10 @@ export async function sceneConfession(): Promise<void> {
       `And I hired Brakka, because I thought you would want a friend, and I could not be one honestly.`,
     );
     await say(brakka, `I was hired to be a FRIEND?`);
-    await say(elder, `You were hired to carry the bags. The friend part you did by yourself.`);
+    await say(
+      elder,
+      `You were hired to carry the bags. The friend part you did by yourself.`,
+    );
     await say(
       elder,
       `I lied to you both. I am sorry. I would do it again; the Wood is dying. But I am sorry.`,
@@ -202,10 +216,16 @@ export async function sceneHesk(): Promise<void> {
       `Don't touch the jars. If you're here about the wizard, he owes me a tank lid.`,
     );
     face(hesk, EL());
-    await say(hesk, `Hm. You're one of the green ones. Thought you'd all gone cold.`);
+    await say(
+      hesk,
+      `Hm. You're one of the green ones. Thought you'd all gone cold.`,
+    );
     await say(EL(), `Nearly.`);
     face(hesk, player);
-    await say(hesk, `And you've got Ada's lantern. Well, well. You want a wisp.`);
+    await say(
+      hesk,
+      `And you've got Ada's lantern. Well, well. You want a wisp.`,
+    );
     await say(
       hesk,
       `They're not spirits, whatever the songs say. They're the Wood's last warmth, leaking up through the fen like breath on a cold morning.`,

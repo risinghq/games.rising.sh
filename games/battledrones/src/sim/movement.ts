@@ -2,7 +2,19 @@ import { BUILDINGS, TERRAIN, TICK_RATE, UNITS } from "./balance";
 import { canWalk, goliathReachAt, isLifted } from "./goliath";
 import { crushes, isInfantry } from "./infantry";
 import { Terrain, type Faction, type Unit, type World } from "./types";
-import { domainOf, frameTileOf, inBounds, moveClassOf, passable, regionAt, regionLabels, terrainMult, terrainSpeed, type LandClass, type MoveClass } from "./world";
+import {
+  domainOf,
+  frameTileOf,
+  inBounds,
+  moveClassOf,
+  passable,
+  regionAt,
+  regionLabels,
+  terrainMult,
+  terrainSpeed,
+  type LandClass,
+  type MoveClass,
+} from "./world";
 import { QUARTER, turnVec } from "./sides";
 import { atan2, cos, hypot, sin } from "./fmath";
 
@@ -12,7 +24,11 @@ export const IGNORE_TICKS = 30;
 /** Consume en-route waypoints loosely — tight radii livelock grouped units. */
 const WAYPOINT_DIST = 0.7;
 /** Fastest terrain speed multiplier (roads) — keeps the A* heuristic admissible. */
-const MAX_TERRAIN_SPEED = Math.max(...Object.values(TERRAIN).map((t) => Math.max(t.speed, t.hoverSpeed, t.footSpeed)));
+const MAX_TERRAIN_SPEED = Math.max(
+  ...Object.values(TERRAIN).map((t) =>
+    Math.max(t.speed, t.hoverSpeed, t.footSpeed),
+  ),
+);
 
 /**
  * Arrival radius at a final destination, growing with the crowd already
@@ -22,7 +38,8 @@ const MAX_TERRAIN_SPEED = Math.max(...Object.values(TERRAIN).map((t) => Math.max
 function arrivalRadius(w: World, u: Unit, gx: number, gy: number): number {
   let crowd = 0;
   for (const o of w.units.values()) {
-    if (o.id === u.id || UNITS[o.kind].domain !== UNITS[u.kind].domain) continue;
+    if (o.id === u.id || UNITS[o.kind].domain !== UNITS[u.kind].domain)
+      continue;
     if (hypot(o.x - gx, o.y - gy) < 0.9) crowd++;
   }
   return Math.min(2, ARRIVE_DIST + 0.4 * crowd);
@@ -34,7 +51,13 @@ function stepCost(w: World, idx: number, mc: MoveClass): number {
 }
 
 /** A* working arrays, grown to the largest map seen and reused by every search. */
-let scratch: { g: Float32Array; from: Int32Array; seen: Uint32Array; shut: Uint32Array; gen: number } | null = null;
+let scratch: {
+  g: Float32Array;
+  from: Int32Array;
+  seen: Uint32Array;
+  shut: Uint32Array;
+  gen: number;
+} | null = null;
 
 /**
  * 8-directional A* over the tile grid, weighted by terrain speed (roads are
@@ -47,7 +70,7 @@ export function findPath(
   toX: number,
   toY: number,
   mc: MoveClass = "ground",
-  faction?: Faction
+  faction?: Faction,
 ): { x: number; y: number }[] | null {
   const pass = (x: number, y: number) => passable(w, x, y, mc);
   // scan orders run in the side's own frame (red's is blue's turned 180°, green's
@@ -66,7 +89,8 @@ export function findPath(
   // far shore of a sea, can't): world.ts regionLabels, from terrain alone.
   const region = mc === "air" ? 0 : regionAt(w, sx, sy, mc);
   const labels = region ? regionLabels(w, mc as LandClass) : null;
-  const ok = (x: number, y: number) => pass(x, y) && (!labels || labels[y * w.width + x] === region);
+  const ok = (x: number, y: number) =>
+    pass(x, y) && (!labels || labels[y * w.width + x] === region);
   // If the goal tile itself is blocked or cut off, walk to the nearest tile
   // we can reach around it (spiral search, small radius), preferring ones
   // nearer to us; nothing in reach gives up at once instead of flooding.
@@ -97,7 +121,14 @@ export function findPath(
   const n = W * H;
   // scratch arrays shared by every search (a generation stamp marks the
   // entries this search has written, so nothing needs clearing)
-  if (!scratch || scratch.g.length < n) scratch = { g: new Float32Array(n), from: new Int32Array(n), seen: new Uint32Array(n), shut: new Uint32Array(n), gen: 0 };
+  if (!scratch || scratch.g.length < n)
+    scratch = {
+      g: new Float32Array(n),
+      from: new Int32Array(n),
+      seen: new Uint32Array(n),
+      shut: new Uint32Array(n),
+      gen: 0,
+    };
   const sc = scratch;
   if (++sc.gen >= 0xffffffff) {
     sc.seen.fill(0);
@@ -178,10 +209,12 @@ export function findPath(
         const ny = cy + dy;
         if (!pass(nx, ny)) continue;
         // no diagonal corner-cutting past blocked orthogonals
-        if (dx !== 0 && dy !== 0 && (!pass(cx + dx, cy) || !pass(cx, cy + dy))) continue;
+        if (dx !== 0 && dy !== 0 && (!pass(cx + dx, cy) || !pass(cx, cy + dy)))
+          continue;
         const nIdx = ny * W + nx;
         if (sc.shut[nIdx] === gen) continue;
-        const cost = (dx !== 0 && dy !== 0 ? 1.4142 : 1) * stepCost(w, nIdx, mc);
+        const cost =
+          (dx !== 0 && dy !== 0 ? 1.4142 : 1) * stepCost(w, nIdx, mc);
         const g = sc.g[cur]! + cost;
         if (g < gOf(nIdx)) {
           sc.seen[nIdx] = gen;
@@ -196,14 +229,22 @@ export function findPath(
 
 /** Tiles per tick this unit moves at its current position. */
 export function unitStepSpeed(w: World, u: Unit): number {
-  return (UNITS[u.kind].speed / TICK_RATE) * terrainSpeed(w, u.x, u.y, moveClassOf(u.kind));
+  return (
+    (UNITS[u.kind].speed / TICK_RATE) *
+    terrainSpeed(w, u.x, u.y, moveClassOf(u.kind))
+  );
 }
 
 /**
  * Advance a unit one tick toward (x, y). Ground units follow an A* path
  * (computed/cached here); air units fly straight. Returns true on arrival.
  */
-export function moveUnitToward(w: World, u: Unit, x: number, y: number): boolean {
+export function moveUnitToward(
+  w: World,
+  u: Unit,
+  x: number,
+  y: number,
+): boolean {
   const mc = moveClassOf(u.kind);
   const speed = unitStepSpeed(w, u);
   if (mc === "air") {
@@ -229,7 +270,8 @@ export function moveUnitToward(w: World, u: Unit, x: number, y: number): boolean
   }
   let wp = u.path[0];
   while (wp) {
-    const consume = u.path.length > 1 ? WAYPOINT_DIST : arrivalRadius(w, u, wp.x, wp.y);
+    const consume =
+      u.path.length > 1 ? WAYPOINT_DIST : arrivalRadius(w, u, wp.x, wp.y);
     if (hypot(wp.x - u.x, wp.y - u.y) > consume) break;
     u.path.shift();
     wp = u.path[0];
@@ -263,7 +305,7 @@ function reachFor(w: World, u: Unit, id: number): number {
 function approachPoint(
   w: World,
   u: Unit,
-  targetId: number
+  targetId: number,
 ): { x: number; y: number } | null {
   const t = w.units.get(targetId);
   if (t) return { x: t.x, y: t.y };
@@ -272,7 +314,7 @@ function approachPoint(
   const size = BUILDINGS[b.kind].size;
   return {
     x: Math.max(b.tx + 0.5, Math.min(b.tx + size - 0.5, u.x)),
-    y: Math.max(b.ty + 0.5, Math.min(b.ty + size - 0.5, u.y))
+    y: Math.max(b.ty + 0.5, Math.min(b.ty + size - 0.5, u.y)),
   };
 }
 
@@ -284,7 +326,8 @@ function approachPoint(
 export function vehicleSpots(w: World): Map<number, { x: number; y: number }> {
   const out = new Map<number, { x: number; y: number }>();
   for (const u of w.units.values())
-    if (UNITS[u.kind].domain === "ground" && !isInfantry(u.kind)) out.set(u.id, { x: u.x, y: u.y });
+    if (UNITS[u.kind].domain === "ground" && !isInfantry(u.kind))
+      out.set(u.id, { x: u.x, y: u.y });
   return out;
 }
 
@@ -295,10 +338,15 @@ export function vehicleSpots(w: World): Map<number, { x: number; y: number }> {
  * `spots` is vehicleSpots from the start of the tick (squads only step aside
  * for a vehicle that drove).
  */
-export function tickMovement(w: World, pausedIds: Set<number>, spots: Map<number, { x: number; y: number }> = new Map()): Unit[] {
+export function tickMovement(
+  w: World,
+  pausedIds: Set<number>,
+  spots: Map<number, { x: number; y: number }> = new Map(),
+): Unit[] {
   /** Where each crusher stood before it moved (to tell who actually drove). */
   const crushers: { u: Unit; x: number; y: number }[] = [];
-  for (const u of w.units.values()) if (crushes(u.kind)) crushers.push({ u, x: u.x, y: u.y });
+  for (const u of w.units.values())
+    if (crushes(u.kind)) crushers.push({ u, x: u.x, y: u.y });
   for (const u of w.units.values()) {
     const o = u.order;
     if (pausedIds.has(u.id)) continue;
@@ -317,19 +365,27 @@ export function tickMovement(w: World, pausedIds: Set<number>, spots: Map<number
         // artillery: back off out of minimum range instead of closing in
         const k = (minRange + 0.8) / Math.max(d, 0.01);
         moveUnitToward(w, u, p.x + (u.x - p.x) * k, p.y + (u.y - p.y) * k);
-      } else if (moveUnitToward(w, u, p.x, p.y) && d > reachFor(w, u, o.targetId)) {
+      } else if (
+        moveUnitToward(w, u, p.x, p.y) &&
+        d > reachFor(w, u, o.targetId)
+      ) {
         // (combat pauses it once in range.) Got as close as the ground allows and still out of
         // range of a target across the water: give it up, so the unit fights what it can reach
         const mc = moveClassOf(u.kind);
         const here = regionAt(w, Math.floor(u.x), Math.floor(u.y), mc);
-        if (here && regionAt(w, Math.floor(p.x), Math.floor(p.y), mc) !== here) {
+        if (
+          here &&
+          regionAt(w, Math.floor(p.x), Math.floor(p.y), mc) !== here
+        ) {
           u.ignore = { id: o.targetId, until: w.tick + IGNORE_TICKS };
           u.order = { type: "idle" };
         }
       }
     }
   }
-  const moved = crushers.filter((c) => c.u.x !== c.x || c.u.y !== c.y).map((c) => c.u);
+  const moved = crushers
+    .filter((c) => c.u.x !== c.x || c.u.y !== c.y)
+    .map((c) => c.u);
   const driving = new Set<number>();
   for (const [id, p] of spots) {
     const u = w.units.get(id);
@@ -339,7 +395,9 @@ export function tickMovement(w: World, pausedIds: Set<number>, spots: Map<number
   return moved;
 }
 
-const KIND_INDEX: Record<string, number> = Object.fromEntries(Object.keys(UNITS).map((k, i) => [k, i]));
+const KIND_INDEX: Record<string, number> = Object.fromEntries(
+  Object.keys(UNITS).map((k, i) => [k, i]),
+);
 
 /**
  * Gentle separation so same-domain units don't stack. Robot infantry give
@@ -358,7 +416,9 @@ const KIND_INDEX: Record<string, number> = Object.fromEntries(Object.keys(UNITS)
  * they sit separation out.
  */
 function separate(w: World, driving: Set<number>): void {
-  const units = [...w.units.values()].filter((u) => u.order.type !== "lift" && !isLifted(u));
+  const units = [...w.units.values()].filter(
+    (u) => u.order.type !== "lift" && !isLifted(u),
+  );
   for (let i = 0; i < units.length; i++) {
     const a = units[i]!;
     const da = UNITS[a.kind].domain;
@@ -386,8 +446,16 @@ function separate(w: World, driving: Set<number>): void {
         // mirror images
         const angle =
           a.faction === b.faction
-            ? ((KIND_INDEX[a.kind]! * 7 + KIND_INDEX[b.kind]! * 13 + w.tick) % 16) * (Math.PI / 8) +
-              (a.faction === "red" ? Math.PI : a.faction === "green" ? Math.PI / 2 : a.faction === "purple" ? Math.PI * 1.5 : 0)
+            ? ((KIND_INDEX[a.kind]! * 7 + KIND_INDEX[b.kind]! * 13 + w.tick) %
+                16) *
+                (Math.PI / 8) +
+              (a.faction === "red"
+                ? Math.PI
+                : a.faction === "green"
+                  ? Math.PI / 2
+                  : a.faction === "purple"
+                    ? Math.PI * 1.5
+                    : 0)
             : ((a.id * 7 + b.id * 13) % 16) * (Math.PI / 8);
         ux = sin(angle);
         uy = -cos(angle);
@@ -447,7 +515,8 @@ function nudge(w: World, u: Unit, dx: number, dy: number): void {
   // take that step back, so the unit would be stranded
   if (mc !== "air") {
     const from = regionAt(w, Math.floor(u.x), Math.floor(u.y), mc);
-    if (from && regionAt(w, Math.floor(nx), Math.floor(ny), mc) !== from) return;
+    if (from && regionAt(w, Math.floor(nx), Math.floor(ny), mc) !== from)
+      return;
   }
   u.x = nx;
   u.y = ny;

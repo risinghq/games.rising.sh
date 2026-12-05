@@ -20,20 +20,38 @@ import {
   wavesSurvived,
   type SurvivalDifficulty,
   type WavePlan,
-  type WaveTheme
+  type WaveTheme,
 } from "../src/sim/modes/survival";
 import { findPath } from "../src/sim/movement";
 import { step } from "../src/sim/sim";
-import { Terrain, type FxEvent, type UnitKind, type World } from "../src/sim/types";
+import {
+  Terrain,
+  type FxEvent,
+  type UnitKind,
+  type World,
+} from "../src/sim/types";
 import { wreckValue } from "../src/sim/salvage";
-import { buildingCenter, hqOf, passable, setTerrain, spawnUnit } from "../src/sim/world";
+import {
+  buildingCenter,
+  hqOf,
+  passable,
+  setTerrain,
+  spawnUnit,
+} from "../src/sim/world";
 import { THEME_ICONS } from "../src/core/survival";
 
-const lastStand = (map = "riverlands", seed = 42, difficulty: SurvivalDifficulty = "normal") =>
-  createMapWorld(map, { seed, survival: { difficulty } });
+const lastStand = (
+  map = "riverlands",
+  seed = 42,
+  difficulty: SurvivalDifficulty = "normal",
+) => createMapWorld(map, { seed, survival: { difficulty } });
 
 /** Step with no player input until `until` matches an fx event (or the limit). */
-function runUntil(w: World, until: (e: FxEvent) => boolean, maxTicks = 3000): FxEvent | null {
+function runUntil(
+  w: World,
+  until: (e: FxEvent) => boolean,
+  maxTicks = 3000,
+): FxEvent | null {
   for (let i = 0; i < maxTicks && !w.winner; i++) {
     step(w, []);
     const hit = w.fx.find(until);
@@ -42,7 +60,8 @@ function runUntil(w: World, until: (e: FxEvent) => boolean, maxTicks = 3000): Fx
   return null;
 }
 
-const red = (w: World) => [...w.units.values()].filter((u) => u.faction === "red");
+const red = (w: World) =>
+  [...w.units.values()].filter((u) => u.faction === "red");
 /** Keep the defender's HQ standing so a test can watch many waves. */
 const shieldHq = (w: World) => {
   const hq = hqOf(w, "blue")!;
@@ -55,19 +74,31 @@ describe("Last Stand setup", () => {
     expect(w.survival).toBeFalsy();
     expect(hqOf(w, "red")).not.toBeNull();
     // red keeps its starting harvester and Trooper Squad
-    expect(red(w).map((u) => u.kind).sort()).toEqual(["harvester", "trooper"]);
+    expect(
+      red(w)
+        .map((u) => u.kind)
+        .sort(),
+    ).toEqual(["harvester", "trooper"]);
   });
 
   it("removes the red base and economy and schedules wave 1", () => {
     const w = lastStand();
-    expect([...w.buildings.values()].every((b) => b.faction === "blue")).toBe(true);
+    expect([...w.buildings.values()].every((b) => b.faction === "blue")).toBe(
+      true,
+    );
     expect(red(w)).toHaveLength(0);
     expect(w.factions.red.scrap).toBe(0);
     expect(hqOf(w, "blue")).not.toBeNull();
-    expect([...w.units.values()].filter((u) => u.kind === "harvester")).toHaveLength(1);
+    expect(
+      [...w.units.values()].filter((u) => u.kind === "harvester"),
+    ).toHaveLength(1);
     expect(w.survival!.wave).toBe(0);
-    expect(w.survival!.nextWaveTick).toBe(SURVIVAL.firstWave.normal * TICK_RATE);
-    expect(lastStand("riverlands", 42, "easy").survival!.nextWaveTick).toBeGreaterThan(w.survival!.nextWaveTick);
+    expect(w.survival!.nextWaveTick).toBe(
+      SURVIVAL.firstWave.normal * TICK_RATE,
+    );
+    expect(
+      lastStand("riverlands", 42, "easy").survival!.nextWaveTick,
+    ).toBeGreaterThan(w.survival!.nextWaveTick);
   });
 });
 
@@ -76,7 +107,8 @@ describe("wave schedule", () => {
     const a = lastStand("dune-sea", 7);
     const b = lastStand("dune-sea", 7);
     const c = lastStand("dune-sea", 8);
-    const plans = (w: World) => Array.from({ length: 25 }, (_, i) => planWave(w, i + 1));
+    const plans = (w: World) =>
+      Array.from({ length: 25 }, (_, i) => planWave(w, i + 1));
     expect(plans(a)).toEqual(plans(b));
     expect(plans(a)).not.toEqual(plans(c));
     // asking again, or out of order, changes nothing (no hidden state)
@@ -100,15 +132,28 @@ describe("wave schedule", () => {
         benched.push(out[0] as WaveTheme);
       }
       // every five blocks bench each theme once, and never one theme twice running
-      for (let cycle = 0; cycle < 8; cycle++) expect([...benched.slice(cycle * 5, cycle * 5 + 5)].sort()).toEqual(regular);
-      for (let i = 1; i < benched.length; i++) expect(benched[i]).not.toBe(benched[i - 1]);
+      for (let cycle = 0; cycle < 8; cycle++)
+        expect([...benched.slice(cycle * 5, cycle * 5 + 5)].sort()).toEqual(
+          regular,
+        );
+      for (let i = 1; i < benched.length; i++)
+        expect(benched[i]).not.toBe(benched[i - 1]);
       // the first block always shows the threats with their own answers (anti-air, anti-infantry)
-      expect([1, 2, 3, 4].map((i) => waveTheme(w, i))).toEqual(expect.arrayContaining(["air", "swarm"]));
+      expect([1, 2, 3, 4].map((i) => waveTheme(w, i))).toEqual(
+        expect.arrayContaining(["air", "swarm"]),
+      );
       // each boss is previewed in its block: an Air Raid before a Bomber Wing, and so on
-      const preview: Record<string, WaveTheme> = { "Mastodon Spearhead": "armour", "Bomber Wing": "air", "Elite Strike Force": "mixed" };
+      const preview: Record<string, WaveTheme> = {
+        "Mastodon Spearhead": "armour",
+        "Bomber Wing": "air",
+        "Elite Strike Force": "mixed",
+      };
       for (let block = 0; block < 40; block++) {
         const boss = waveName(w, block * 5 + 5);
-        expect([1, 2, 3, 4].map((i) => waveTheme(w, block * 5 + i)), `${boss} at ${block * 5 + 5}`).toContain(preview[boss]);
+        expect(
+          [1, 2, 3, 4].map((i) => waveTheme(w, block * 5 + i)),
+          `${boss} at ${block * 5 + 5}`,
+        ).toContain(preview[boss]);
       }
       // so no theme is ever missing for more than 13 waves in a row
       for (const t of regular) {
@@ -129,14 +174,27 @@ describe("wave schedule", () => {
       const first = planWave(w, 1);
       openers.add(first.theme);
       expect(["armour", "mixed", "swarm"]).toContain(first.theme);
-      expect(first.units.every((k) => UNITS[k].domain === "ground" && UNITS[k].cost <= 200)).toBe(true);
+      expect(
+        first.units.every(
+          (k) => UNITS[k].domain === "ground" && UNITS[k].cost <= 200,
+        ),
+      ).toBe(true);
       expect(first.units.length).toBeLessThanOrEqual(4);
     }
     expect(openers.has("swarm")).toBe(true); // a Bot Swarm may open, as small as the others
-    for (let n = 1; n < 25; n++) expect(waveBudget("normal", n + 1)).toBeGreaterThan(waveBudget("normal", n) * (n % 5 === 0 ? 0.85 : 1));
+    for (let n = 1; n < 25; n++)
+      expect(waveBudget("normal", n + 1)).toBeGreaterThan(
+        waveBudget("normal", n) * (n % 5 === 0 ? 0.85 : 1),
+      );
     expect(waveBudget("easy", 8)).toBeLessThan(waveBudget("normal", 8));
     expect(waveBudget("hard", 8)).toBeGreaterThan(waveBudget("normal", 8));
-    expect([waveRank(1), waveRank(5), waveRank(6), waveRank(10), waveRank(12)]).toEqual([0, 1, 1, 2, 2]);
+    expect([
+      waveRank(1),
+      waveRank(5),
+      waveRank(6),
+      waveRank(10),
+      waveRank(12),
+    ]).toEqual([0, 1, 1, 2, 2]);
   });
 
   it("spends close to the wave budget and respects the size limit", () => {
@@ -145,7 +203,8 @@ describe("wave schedule", () => {
       const p = planWave(w, n);
       const spent = p.units.reduce((s, k) => s + UNITS[k].cost, 0);
       expect(spent).toBeLessThanOrEqual(p.budget + 1);
-      const cap = p.theme === "swarm" ? SURVIVAL.swarmMaxUnits : SURVIVAL.maxWaveUnits;
+      const cap =
+        p.theme === "swarm" ? SURVIVAL.swarmMaxUnits : SURVIVAL.maxWaveUnits;
       expect(p.units.length).toBeLessThanOrEqual(cap);
       if (p.units.length < cap) expect(p.budget - spent).toBeLessThan(300);
       if (p.theme === "artillery") expect(p.units).toContain("mortar");
@@ -155,11 +214,19 @@ describe("wave schedule", () => {
   it("announces each wave 15 s ahead, then spawns it on time at that edge", () => {
     const w = lastStand("frostbite", 11);
     const warn = runUntil(w, (e) => e.type === "waveIncoming");
-    expect(warn).toMatchObject({ type: "waveIncoming", wave: 1, eta: SURVIVAL.warn * TICK_RATE, early: 0 });
-    expect(w.tick).toBe(SURVIVAL.firstWave.normal * TICK_RATE - SURVIVAL.warn * TICK_RATE + 1);
+    expect(warn).toMatchObject({
+      type: "waveIncoming",
+      wave: 1,
+      eta: SURVIVAL.warn * TICK_RATE,
+      early: 0,
+    });
+    expect(w.tick).toBe(
+      SURVIVAL.firstWave.normal * TICK_RATE - SURVIVAL.warn * TICK_RATE + 1,
+    );
     const spawned = runUntil(w, (e) => e.type === "waveSpawned");
     expect(spawned).toMatchObject({ type: "waveSpawned", wave: 1 });
-    if (warn?.type !== "waveIncoming" || spawned?.type !== "waveSpawned") throw new Error("unreachable");
+    if (warn?.type !== "waveIncoming" || spawned?.type !== "waveSpawned")
+      throw new Error("unreachable");
     expect([spawned.x, spawned.y]).toEqual([warn.x, warn.y]);
     expect(w.tick).toBe(SURVIVAL.firstWave.normal * TICK_RATE + 1);
     for (let i = 0; i < 40; i++) step(w, []);
@@ -176,11 +243,13 @@ describe("Bot Swarm", () => {
     for (let seed = 1; seed <= 15; seed++) {
       const w = lastStand("riverlands", seed);
       for (let n = 1; n <= 40; n++)
-        if (waveTheme(w, n) === "swarm") out.push(planWave(w, n), planWave(w, n, "hard"));
+        if (waveTheme(w, n) === "swarm")
+          out.push(planWave(w, n), planWave(w, n, "hard"));
     }
     return out;
   })();
-  const cost = (units: UnitKind[], k?: UnitKind) => units.filter((u) => !k || u === k).reduce((s, u) => s + UNITS[u].cost, 0);
+  const cost = (units: UnitKind[], k?: UnitKind) =>
+    units.filter((u) => !k || u === k).reduce((s, u) => s + UNITS[u].cost, 0);
 
   it("is a named, announced theme with its counter and icon", () => {
     expect(THEME_NAMES.swarm).toBe("Bot Swarm");
@@ -198,38 +267,64 @@ describe("Bot Swarm", () => {
 
   it("is Troopers and Rocket Squads, with a capped share of Sniper Teams from wave 6", () => {
     for (const p of swarms) {
-      expect(p.units.every((k) => ["trooper", "rocket-squad", "sniper"].includes(k)), p.units.join()).toBe(true);
-      expect(p.units.filter((k) => k === "trooper").length).toBeGreaterThanOrEqual(1);
+      expect(
+        p.units.every((k) => ["trooper", "rocket-squad", "sniper"].includes(k)),
+        p.units.join(),
+      ).toBe(true);
+      expect(
+        p.units.filter((k) => k === "trooper").length,
+      ).toBeGreaterThanOrEqual(1);
       if (p.wave < 6) expect(p.units).not.toContain("sniper");
-      else expect(cost(p.units, "sniper")).toBeLessThanOrEqual(0.15 * p.budget + 1);
-      expect(p.units.filter((k) => k === "sniper").length).toBeLessThanOrEqual(0.15 * SURVIVAL.swarmMaxUnits);
+      else
+        expect(cost(p.units, "sniper")).toBeLessThanOrEqual(
+          0.15 * p.budget + 1,
+        );
+      expect(p.units.filter((k) => k === "sniper").length).toBeLessThanOrEqual(
+        0.15 * SURVIVAL.swarmMaxUnits,
+      );
       // never more squads than the live cap: a full swarm marches off at once
       expect(p.units.length).toBeLessThanOrEqual(SURVIVAL.swarmMaxUnits);
       expect(SURVIVAL.swarmMaxUnits).toBeLessThanOrEqual(SURVIVAL.maxLive);
       // Sniper Teams enter last, behind the squads
       const firstSniper = p.units.indexOf("sniper");
-      if (firstSniper >= 0) expect(p.units.slice(firstSniper).every((k) => k === "sniper")).toBe(true);
+      if (firstSniper >= 0)
+        expect(p.units.slice(firstSniper).every((k) => k === "sniper")).toBe(
+          true,
+        );
     }
     const big = swarms.filter((p) => p.wave >= 3);
     expect(big.every((p) => p.units.includes("rocket-squad"))).toBe(true);
-    expect(swarms.filter((p) => p.wave >= 6).some((p) => p.units.includes("sniper"))).toBe(true);
+    expect(
+      swarms.filter((p) => p.wave >= 6).some((p) => p.units.includes("sniper")),
+    ).toBe(true);
     // the marksmen stay a minority, however big the wave
-    for (const p of swarms) expect(p.units.filter((k) => k === "sniper").length).toBeLessThanOrEqual(p.units.length / 5);
-    expect(swarms.some((p) => p.units.length === SURVIVAL.swarmMaxUnits)).toBe(true);
+    for (const p of swarms)
+      expect(p.units.filter((k) => k === "sniper").length).toBeLessThanOrEqual(
+        p.units.length / 5,
+      );
+    expect(swarms.some((p) => p.units.length === SURVIVAL.swarmMaxUnits)).toBe(
+      true,
+    );
   });
 
   it("some bosses bring infantry escorts", () => {
     const kinds = new Set<UnitKind>();
     for (let seed = 1; seed <= 6; seed++) {
       const w = lastStand("riverlands", seed);
-      for (const n of [10, 15, 20, 25, 30]) for (const k of planWave(w, n).units) kinds.add(k);
+      for (const n of [10, 15, 20, 25, 30])
+        for (const k of planWave(w, n).units) kinds.add(k);
     }
     expect(kinds.has("rocket-squad")).toBe(true);
     expect(kinds.has("trooper")).toBe(true);
   });
 
   /** A world whose next wave is the first Bot Swarm (seeds from `seed` on) whose plan passes `ok`. */
-  const swarmNext = (map: string, seed: number, ok: (p: WavePlan) => boolean, difficulty: SurvivalDifficulty = "normal") => {
+  const swarmNext = (
+    map: string,
+    seed: number,
+    ok: (p: WavePlan) => boolean,
+    difficulty: SurvivalDifficulty = "normal",
+  ) => {
     for (const end = seed + 50; seed < end; seed++) {
       const w = lastStand(map, seed, difficulty);
       for (let n = 1; n <= 30; n++) {
@@ -245,9 +340,23 @@ describe("Bot Swarm", () => {
   it("enters on walkable ground, marches as a column, then comes for the base", () => {
     const cases = [
       // a mid-sized wave with Sniper Teams, and a full 30-squad swarm
-      { map: "riverlands", difficulty: "easy", ok: (p: WavePlan) => p.units.includes("sniper") && p.units.length < SURVIVAL.swarmMaxUnits },
-      { map: "ashlands", difficulty: "easy", ok: (p: WavePlan) => p.units.includes("sniper") && p.units.length < SURVIVAL.swarmMaxUnits },
-      { map: "dune-sea", difficulty: "normal", ok: (p: WavePlan) => p.units.length === SURVIVAL.swarmMaxUnits }
+      {
+        map: "riverlands",
+        difficulty: "easy",
+        ok: (p: WavePlan) =>
+          p.units.includes("sniper") && p.units.length < SURVIVAL.swarmMaxUnits,
+      },
+      {
+        map: "ashlands",
+        difficulty: "easy",
+        ok: (p: WavePlan) =>
+          p.units.includes("sniper") && p.units.length < SURVIVAL.swarmMaxUnits,
+      },
+      {
+        map: "dune-sea",
+        difficulty: "normal",
+        ok: (p: WavePlan) => p.units.length === SURVIVAL.swarmMaxUnits,
+      },
     ] as const;
     for (const { map, difficulty, ok } of cases) {
       const { w, n } = swarmNext(map, 4, ok, difficulty);
@@ -264,19 +373,24 @@ describe("Bot Swarm", () => {
           if (!seen.has(u.id)) {
             seen.add(u.id);
             expect(isInfantry(u.kind)).toBe(true);
-            expect(passable(w, Math.floor(u.x), Math.floor(u.y), "foot")).toBe(true);
+            expect(passable(w, Math.floor(u.x), Math.floor(u.y), "foot")).toBe(
+              true,
+            );
           }
         if (s.pending.length === 0 && s.marches.length > 0) {
           const d = red(w).map((u) => Math.hypot(u.x - c.x, u.y - c.y));
           spreadMax = Math.max(spreadMax, Math.max(...d) - Math.min(...d));
         }
-        if (released < 0 && s.marches.length === 0 && seen.size > 0) released = w.tick;
+        if (released < 0 && s.marches.length === 0 && seen.size > 0)
+          released = w.tick;
       }
       expect(seen.size).toBe(planWave(w, n).units.length);
       // slow walkers still move together, and the march lets go before its timeout
       expect(spreadMax).toBeLessThan(12);
       expect(released).toBeGreaterThan(0);
-      expect(released - s.lastSpawnTick).toBeLessThanOrEqual(SURVIVAL.marchTimeout * TICK_RATE);
+      expect(released - s.lastSpawnTick).toBeLessThanOrEqual(
+        SURVIVAL.marchTimeout * TICK_RATE,
+      );
       // released toward the base: they have closed in on it
       const d = red(w).map((u) => Math.hypot(u.x - c.x, u.y - c.y));
       expect(Math.min(...d)).toBeLessThan(15);
@@ -313,7 +427,11 @@ describe("Bot Swarm", () => {
       squad.x = c.x + 16;
       squad.y = c.y - 8;
     }
-    expect(lone.order).toMatchObject({ type: "attackMove", x: squad.x, y: squad.y });
+    expect(lone.order).toMatchObject({
+      type: "attackMove",
+      x: squad.x,
+      y: squad.y,
+    });
   });
 });
 
@@ -325,15 +443,21 @@ describe("spawn sites", () => {
       expect(sites.length).toBeGreaterThanOrEqual(3);
       const c = buildingCenter(hqOf(w, "blue")!);
       for (const s of sites) {
-        expect(passable(w, Math.floor(s.x), Math.floor(s.y), "ground")).toBe(true);
-        expect(Math.hypot(s.x - c.x, s.y - c.y)).toBeGreaterThan(def.size * 0.45);
+        expect(passable(w, Math.floor(s.x), Math.floor(s.y), "ground")).toBe(
+          true,
+        );
+        expect(Math.hypot(s.x - c.x, s.y - c.y)).toBeGreaterThan(
+          def.size * 0.45,
+        );
         expect(s.ax).toBeGreaterThan(0);
         expect(s.ay).toBeGreaterThan(0);
         expect(s.ax).toBeLessThan(w.width);
         expect(s.ay).toBeLessThan(w.height);
         // tanks can drive, and squads walk, from every site to the base
         expect(findPath(w, s.x, s.y, c.x, c.y + 2.5)).not.toBeNull();
-        expect(passable(w, Math.floor(s.x), Math.floor(s.y), "foot")).toBe(true);
+        expect(passable(w, Math.floor(s.x), Math.floor(s.y), "foot")).toBe(
+          true,
+        );
         expect(findPath(w, s.x, s.y, c.x, c.y + 2.5, "foot")).not.toBeNull();
       }
     });
@@ -352,7 +476,8 @@ describe("live cap", () => {
       shieldHq(w);
       step(w, []);
       maxLive = Math.max(maxLive, red(w).length);
-      if (s.pending.length > 0 && red(w).length >= SURVIVAL.maxLive) sawQueue = true;
+      if (s.pending.length > 0 && red(w).length >= SURVIVAL.maxLive)
+        sawQueue = true;
     }
     expect(maxLive).toBe(SURVIVAL.maxLive);
     expect(sawQueue).toBe(true);
@@ -376,7 +501,12 @@ describe("live cap", () => {
     expect(plan.units).toHaveLength(SURVIVAL.swarmMaxUnits); // a full Bot Swarm: exactly the live cap
     // a few stragglers of an older wave still hold slots, far off
     const c = buildingCenter(hqOf(w, "blue")!);
-    for (let i = 0; i < 4; i++) s.members.set(spawnUnit(w, "stinger", "red", w.width - c.x + i * 0.8, w.height - c.y).id, n - 1);
+    for (let i = 0; i < 4; i++)
+      s.members.set(
+        spawnUnit(w, "stinger", "red", w.width - c.x + i * 0.8, w.height - c.y)
+          .id,
+        n - 1,
+      );
     s.wave = n - 1;
     s.nextWaveTick = w.tick + 1;
     let maxLive = 0;
@@ -388,8 +518,12 @@ describe("live cap", () => {
       if (s.wave === n) s.nextWaveTick = 1e9;
       const live = red(w);
       maxLive = Math.max(maxLive, live.length);
-      maxRobots = Math.max(maxRobots, live.reduce((a, u) => a + squadSize(u.kind), 0));
-      if (s.pending.length > 0 && live.length >= SURVIVAL.maxLive) sawQueue = true;
+      maxRobots = Math.max(
+        maxRobots,
+        live.reduce((a, u) => a + squadSize(u.kind), 0),
+      );
+      if (s.pending.length > 0 && live.length >= SURVIVAL.maxLive)
+        sawQueue = true;
     }
     // the cap is 30 squads (one sim unit each), not 30 robots: 26 squads get in, 4 wait
     expect(maxLive).toBe(SURVIVAL.maxLive);
@@ -407,20 +541,42 @@ describe("live cap", () => {
       w = lastStand("riverlands", seed);
       for (let k = 6; k <= 15 && n === 0; k++) {
         const size = planWave(w, k).units.length;
-        if (["armour", "mixed", "swarm"].includes(waveTheme(w, k)) && size >= 15 && size <= SURVIVAL.maxLive) n = k;
+        if (
+          ["armour", "mixed", "swarm"].includes(waveTheme(w, k)) &&
+          size >= 15 &&
+          size <= SURVIVAL.maxLive
+        )
+          n = k;
       }
     }
     expect(n).toBeGreaterThan(0);
     const s = w.survival!;
     // 20 stragglers of an older wave, parked far from the next wave's edge
     const site = s.sites[planWave(w, n).site]!;
-    const far = s.sites.reduce((a, b) => (Math.hypot(b.x - site.x, b.y - site.y) > Math.hypot(a.x - site.x, a.y - site.y) ? b : a));
-    const old = Array.from({ length: 20 }, (_, i) => spawnUnit(w, "stinger", "red", far.x + (i % 4) * 0.8 - 1.2, far.y + Math.floor(i / 4) * 0.8 - 1.6));
+    const far = s.sites.reduce((a, b) =>
+      Math.hypot(b.x - site.x, b.y - site.y) >
+      Math.hypot(a.x - site.x, a.y - site.y)
+        ? b
+        : a,
+    );
+    const old = Array.from({ length: 20 }, (_, i) =>
+      spawnUnit(
+        w,
+        "stinger",
+        "red",
+        far.x + (i % 4) * 0.8 - 1.2,
+        far.y + Math.floor(i / 4) * 0.8 - 1.6,
+      ),
+    );
     for (const u of old) s.members.set(u.id, n - 1);
     s.wave = n - 1;
     s.nextWaveTick = w.tick + 1;
-    const fresh = () => red(w).filter((u) => s.members.get(u.id) === n && UNITS[u.kind].domain === "ground");
-    const fromEdge = () => Math.max(...fresh().map((u) => Math.hypot(u.x - site.x, u.y - site.y)));
+    const fresh = () =>
+      red(w).filter(
+        (u) => s.members.get(u.id) === n && UNITS[u.kind].domain === "ground",
+      );
+    const fromEdge = () =>
+      Math.max(...fresh().map((u) => Math.hypot(u.x - site.x, u.y - site.y)));
     for (let i = 0; i < 25 * TICK_RATE; i++) {
       step(w, []);
       if (s.wave === n) s.nextWaveTick = 1e9;
@@ -464,11 +620,24 @@ describe("clearing waves and game over", () => {
     const scrap = w.factions.blue.scrap;
     for (const u of red(w)) u.hp = 0;
     const cleared = runUntil(w, (e) => e.type === "waveCleared", 5);
-    expect(cleared).toMatchObject({ type: "waveCleared", wave: 1, bonus: SURVIVAL.clearBonus });
-    expect(w.factions.blue.scrap).toBeGreaterThanOrEqual(scrap + SURVIVAL.clearBonus);
-    expect(w.survival!.nextWaveTick).toBeLessThanOrEqual(w.tick + SURVIVAL.afterClear * TICK_RATE);
+    expect(cleared).toMatchObject({
+      type: "waveCleared",
+      wave: 1,
+      bonus: SURVIVAL.clearBonus,
+    });
+    expect(w.factions.blue.scrap).toBeGreaterThanOrEqual(
+      scrap + SURVIVAL.clearBonus,
+    );
+    expect(w.survival!.nextWaveTick).toBeLessThanOrEqual(
+      w.tick + SURVIVAL.afterClear * TICK_RATE,
+    );
     expect(wavesSurvived(w)).toBe(1);
-    expect(survivalStatus(w)).toMatchObject({ wave: 1, next: 2, left: 0, survived: 1 });
+    expect(survivalStatus(w)).toMatchObject({
+      wave: 1,
+      next: 2,
+      left: 0,
+      survived: 1,
+    });
   });
 
   it("lets the defender call the next wave early for scrap, but only on a clear field", () => {
@@ -488,7 +657,9 @@ describe("clearing waves and game over", () => {
     expect(warn).toMatchObject({ type: "waveIncoming", wave: 2 });
     expect(warn?.type === "waveIncoming" && warn.early).toBeGreaterThan(0);
     expect(w.factions.blue.scrap).toBeGreaterThan(scrap + bonus * 0.9);
-    expect(w.survival!.nextWaveTick - w.tick).toBeLessThanOrEqual(SURVIVAL.warn * TICK_RATE);
+    expect(w.survival!.nextWaveTick - w.tick).toBeLessThanOrEqual(
+      SURVIVAL.warn * TICK_RATE,
+    );
     expect(earlyCallBonus(w)).toBe(0);
   });
 
@@ -524,7 +695,9 @@ describe("Last Stand salvage", () => {
     theirs.hp = 0;
     step(w, []);
     const wreck = (f: string) => w.wrecks.find((r) => r.faction === f)!;
-    expect(wreck("red").value).toBe(Math.round(UNITS.mastodon.cost * SURVIVAL.waveWreckShare));
+    expect(wreck("red").value).toBe(
+      Math.round(UNITS.mastodon.cost * SURVIVAL.waveWreckShare),
+    );
     // at the skirmish's 30% a defender salvaged 17–67k a run and outlasted 25+ waves
     expect(wreck("red").value).toBeLessThanOrEqual(UNITS.mastodon.cost * 0.1);
     expect(wreck("blue").value).toBe(wreckValue("mastodon"));
@@ -541,7 +714,13 @@ describe("AI defender", () => {
     let firstLoss = -1;
     for (let i = 0; i < 30 * 60 * TICK_RATE && !w.winner; i++) {
       step(w, tickAi(w, "blue", ai));
-      if (firstLoss < 0 && w.fx.some((e) => e.type === "death" && e.faction === "blue" && e.buildingKind)) firstLoss = w.survival!.wave;
+      if (
+        firstLoss < 0 &&
+        w.fx.some(
+          (e) => e.type === "death" && e.faction === "blue" && e.buildingKind,
+        )
+      )
+        firstLoss = w.survival!.wave;
     }
     expect(w.winner).toBe("red");
     expect(wavesSurvived(w)).toBeGreaterThanOrEqual(5);
@@ -553,8 +732,19 @@ describe("AI defender", () => {
     const sig = () => {
       const w = lastStand("riverlands", 77);
       const ai = createAiState("balanced", "normal", 77);
-      for (let i = 0; i < 5 * 60 * TICK_RATE && !w.winner; i++) step(w, tickAi(w, "blue", ai));
-      return JSON.stringify([w.tick, w.survival!.wave, [...w.units.values()].map((u) => [u.id, u.kind, u.x.toFixed(3), u.y.toFixed(3), u.hp])]);
+      for (let i = 0; i < 5 * 60 * TICK_RATE && !w.winner; i++)
+        step(w, tickAi(w, "blue", ai));
+      return JSON.stringify([
+        w.tick,
+        w.survival!.wave,
+        [...w.units.values()].map((u) => [
+          u.id,
+          u.kind,
+          u.x.toFixed(3),
+          u.y.toFixed(3),
+          u.hp,
+        ]),
+      ]);
     };
     expect(sig()).toBe(sig());
   });
@@ -569,10 +759,15 @@ describe("AI defender", () => {
     setTerrain(w, Math.floor(x), Math.floor(y), Terrain.Forest);
     const sniper = spawnUnit(w, "sniper", "red", x, y);
     s.members.set(sniper.id, 1);
-    for (const u of [...w.units.values()]) if (u.faction === s.defender) w.units.delete(u.id);
+    for (const u of [...w.units.values()])
+      if (u.faction === s.defender) w.units.delete(u.id);
     tickFog(w);
     expect(survivalHoldPoint(w, s.defender)?.engage).toBe(false);
     sniper.firedTick = w.tick; // a shot gives it away
-    expect(survivalHoldPoint(w, s.defender)).toMatchObject({ x, y, engage: true });
+    expect(survivalHoldPoint(w, s.defender)).toMatchObject({
+      x,
+      y,
+      engage: true,
+    });
   });
 });

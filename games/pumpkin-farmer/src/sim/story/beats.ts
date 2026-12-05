@@ -1,8 +1,8 @@
 // Onboarding beats (design §3): ordering, pinning and running them.
-import { T } from '../tuning.js';
-import { dayOf, realSeconds } from '../calendar.js';
-import type { Beat, SimModule, State, Ctx } from '../types.js';
-import { setInBeat } from './beatScope.js';
+import { T } from "../tuning.js";
+import { dayOf, realSeconds } from "../calendar.js";
+import type { Beat, SimModule, State, Ctx } from "../types.js";
+import { setInBeat } from "./beatScope.js";
 
 // ------------------------------------------------------------ onboarding beats
 // Beats: { id, year?, years?: [a, b], order?, gap?: false, urgent?(s), at?, pin?, when(s, ctx), run(s, ctx) }, declared by
@@ -18,22 +18,43 @@ export function allBeats(modules: readonly SimModule[]) {
   let list = beatCache.get(modules);
   if (!list) {
     // one object shape for every beat (runBeats walks them every weekend minute)
-    list = modules.flatMap((m, mi) => (m.beats ?? []).map((b, bi) => ({ id: b.id, year: b.year, years: b.years, order: b.order,
-      gap: b.gap, urgent: b.urgent, at: b.at, pin: b.pin, soon: b.soon, when: b.when, run: b.run, road: b.road, est: b.est, k: mi * 100 + bi })));
+    list = modules.flatMap((m, mi) =>
+      (m.beats ?? []).map((b, bi) => ({
+        id: b.id,
+        year: b.year,
+        years: b.years,
+        order: b.order,
+        gap: b.gap,
+        urgent: b.urgent,
+        at: b.at,
+        pin: b.pin,
+        soon: b.soon,
+        when: b.when,
+        run: b.run,
+        road: b.road,
+        est: b.est,
+        k: mi * 100 + bi,
+      })),
+    );
     list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.k - b.k);
     beatCache.set(modules, list);
   }
   return list;
 }
-const yearOk = (b: Beat, y: number) => (b.years ? y >= b.years[0] && y <= b.years[1] : b.year === undefined || b.year === y);
-const clocked = (s: State) => s.clock.phase === 'grow' || s.clock.phase === 'october';
+const yearOk = (b: Beat, y: number) =>
+  b.years
+    ? y >= b.years[0] && y <= b.years[1]
+    : b.year === undefined || b.year === y;
+const clocked = (s: State) =>
+  s.clock.phase === "grow" || s.clock.phase === "october";
 // allBeats(modules) narrowed to one year, in the same order (runBeats walks it every weekend minute).
 const yearBeatCache = new WeakMap<readonly SimModule[], Map<number, Beat[]>>();
 export function beatsOfYear(modules: readonly SimModule[], y: number) {
   let byYear = yearBeatCache.get(modules);
   if (!byYear) yearBeatCache.set(modules, (byYear = new Map()));
   let list = byYear.get(y);
-  if (!list) byYear.set(y, (list = allBeats(modules).filter((b) => yearOk(b, y))));
+  if (!list)
+    byYear.set(y, (list = allBeats(modules).filter((b) => yearOk(b, y))));
   return list;
 }
 const pinCache = new WeakMap<readonly SimModule[], Map<number, Beat[]>>();
@@ -41,31 +62,50 @@ function pinsOfYear(modules: readonly SimModule[], y: number) {
   let byYear = pinCache.get(modules);
   if (!byYear) pinCache.set(modules, (byYear = new Map()));
   let list = byYear.get(y);
-  if (!list) byYear.set(y, (list = beatsOfYear(modules, y).filter((b) => b.pin)));
+  if (!list)
+    byYear.set(y, (list = beatsOfYear(modules, y).filter((b) => b.pin)));
   return list;
 }
 
 export function runBeats(s: State, ctx: Ctx, beats?: readonly Beat[]) {
-  if (s.clock.hands) return null;                    // a hands-on close-up is open: lessons wait until it closes
-  const now = s.clock.clock1x, last = s.story.lastIntro1x, y = s.clock.year, done = s.story.beats;
-  const gapOk = !clocked(s) || last == null || now - last >= T.story.introGap1x - 1e-9;
-  const list = beats ?? beatsOfYear(ctx.modules, y), pins = beats ? beats.filter((b) => b.pin) : pinsOfYear(ctx.modules, y);
-  let soon: boolean | undefined;                     // a pinned date is less than an intro gap away (computed lazily)
+  if (s.clock.hands) return null; // a hands-on close-up is open: lessons wait until it closes
+  const now = s.clock.clock1x,
+    last = s.story.lastIntro1x,
+    y = s.clock.year,
+    done = s.story.beats;
+  const gapOk =
+    !clocked(s) || last == null || now - last >= T.story.introGap1x - 1e-9;
+  const list = beats ?? beatsOfYear(ctx.modules, y),
+    pins = beats ? beats.filter((b) => b.pin) : pinsOfYear(ctx.modules, y);
+  let soon: boolean | undefined; // a pinned date is less than an intro gap away (computed lazily)
   // pinned beats (dates the story can't move: Hal's shade warning the day before the scripted heat) go first when due,
   // then the rest in order (one walk over both lists: runBeats runs every weekend minute)
-  for (const [pinned, b] of [...pins.map((b) => [true, b] as const), ...list.map((b) => [false, b] as const)]) {
-    if ((b.pin && !pinned) || done[b.id] !== undefined || (beats && !yearOk(b, y))) continue;
+  for (const [pinned, b] of [
+    ...pins.map((b) => [true, b] as const),
+    ...list.map((b) => [false, b] as const),
+  ]) {
+    if (
+      (b.pin && !pinned) ||
+      done[b.id] !== undefined ||
+      (beats && !yearOk(b, y))
+    )
+      continue;
     if (!b.when(s, ctx)) continue;
     if (b.gap !== false && !b.urgent?.(s)) {
-      if (!gapOk) return null;                       // held by spacing: fires as soon as the gap allows
-      if (!pinned && (soon ??= pinnedSoon(s, pins))) return null;   // makes way for a pinned date
+      if (!gapOk) return null; // held by spacing: fires as soon as the gap allows
+      if (!pinned && (soon ??= pinnedSoon(s, pins))) return null; // makes way for a pinned date
     }
     s.story.beats[b.id] = now;
-    if (b.gap !== false) s.story.lastIntro1x = now; else s.story.lastChatter1x = now;   // a toast-only lesson is chatter
+    if (b.gap !== false) s.story.lastIntro1x = now;
+    else s.story.lastChatter1x = now; // a toast-only lesson is chatter
     setInBeat(b.id);
-    try { b.run(s, ctx); } finally { setInBeat(null); }
-    if (s.clock.speed > 4) s.clock.speed = 1;        // Skip stops at a beat
-    ctx.emit({ type: 'beat', id: b.id });
+    try {
+      b.run(s, ctx);
+    } finally {
+      setInBeat(null);
+    }
+    if (s.clock.speed > 4) s.clock.speed = 1; // Skip stops at a beat
+    ctx.emit({ type: "beat", id: b.id });
     return b.id;
   }
   return null;
@@ -84,17 +124,27 @@ function pinnedSoon(s: State, pins: readonly Beat[]) {
 // (the giant's first flower) that returns a sim day or null while it is not known yet.
 export function atDay(s: State, b: Beat) {
   if (b.at == null) return null;
-  return typeof b.at === 'function' ? b.at(s) ?? null : dayOf(b.at);
+  return typeof b.at === "function" ? (b.at(s) ?? null) : dayOf(b.at);
 }
 // Scripted teaching events (the W3 heat wave, the W3 lost joey) count as intros for spacing.
-export function markIntro(s: State) { s.story.lastIntro1x = s.clock.clock1x; }
+export function markIntro(s: State) {
+  s.story.lastIntro1x = s.clock.clock1x;
+}
 // Unprompted chatter (a tip, the kelp wash-up, the honey toast) keeps clear of other chatter too.
-export function markChatter(s: State) { s.story.lastChatter1x = s.clock.clock1x; }
+export function markChatter(s: State) {
+  s.story.lastChatter1x = s.clock.clock1x;
+}
 // Does an intro (a beat with spacing) wait to fire right now, or fall within `ahead` 1x-seconds? A beat may declare
 // `at`, its trigger date ('Sep 12'), so chatter can keep clear of it before it is due.
 // (A toast-only lesson counts here too: it is a new thing for the player, and Old Moss waits for it.)
-export function introNear(s: State, ctx: Ctx, ahead = T.story.chatterGap1x, self: string | null = null) {
-  const d = s.clock.day, done = s.story.beats;
+export function introNear(
+  s: State,
+  ctx: Ctx,
+  ahead = T.story.chatterGap1x,
+  self: string | null = null,
+) {
+  const d = s.clock.day,
+    done = s.story.beats;
   for (const b of beatsOfYear(ctx.modules, s.clock.year)) {
     if (done[b.id] !== undefined || b.id === self) continue;
     const t = atDay(s, b);
@@ -106,10 +156,17 @@ export function introNear(s: State, ctx: Ctx, ahead = T.story.chatterGap1x, self
 // No lesson near and no soon-due lesson: the window chatter and moments need (a year-1 slot's delight takes the next window
 // even while lower-prio moments wait, so the delight lane uses this without the moments check in chatter.ts).
 export function quietWindow(s: State, ctx: Ctx, self: string | null = null) {
-  const last = s.story.lastIntro1x, chat = s.story.lastChatter1x, gap = T.story.chatterGap1x, now = s.clock.clock1x;
-  if ((last != null && now - last < gap) || (chat != null && now - chat < gap)) return false;
+  const last = s.story.lastIntro1x,
+    chat = s.story.lastChatter1x,
+    gap = T.story.chatterGap1x,
+    now = s.clock.clock1x;
+  if ((last != null && now - last < gap) || (chat != null && now - chat < gap))
+    return false;
   if (introNear(s, ctx, gap, self)) return false;
   if (!clocked(s)) return true;
   const done = s.story.beats;
-  return !beatsOfYear(ctx.modules, s.clock.year).some((b) => b.soon && done[b.id] === undefined && b.id !== self && b.soon(s, ctx));
+  return !beatsOfYear(ctx.modules, s.clock.year).some(
+    (b) =>
+      b.soon && done[b.id] === undefined && b.id !== self && b.soon(s, ctx),
+  );
 }

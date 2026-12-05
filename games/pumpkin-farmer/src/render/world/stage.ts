@@ -1,6 +1,6 @@
 // What every scene builder is handed: the group it adds to, the group that is merged into one mesh per material, and
 // the helpers for tappable heroes and night glows.
-import * as THREE from 'three';
+import * as THREE from "three";
 
 export type XZ = [number, number];
 export type N4 = [number, number, number, number];
@@ -16,4 +16,7 @@ export interface Stage {
   glow(x: number, y: number, z: number, size: number, strength?: number): void;
 }
 
-export const noShadow = <T extends THREE.Mesh>(m: T): T => ((m.castShadow = false), m);
+export const noShadow = <T extends THREE.Mesh>(m: T): T => (
+  (m.castShadow = false),
+  m
+);

@@ -30,13 +30,17 @@ export const DEFAULT_SCRIPT: Script = {
     "9": [{ produce: "harvester" }],
     "12": [{ build: "airpad" }],
     "20": [{ build: "tech-lab" }],
-    "30": [{ build: "turret" }]
+    "30": [{ build: "turret" }],
   },
   repeat: [
-    { every: 3, from: 2, orders: [{ produce: "stinger" }, { produce: "trooper" }] },
+    {
+      every: 3,
+      from: 2,
+      orders: [{ produce: "stinger" }, { produce: "trooper" }],
+    },
     { every: 6, from: 18, orders: [{ produce: "flak-crawler" }] },
-    { every: 12, from: 12, orders: [{ attack_move: "army", to: "enemy-hq" }] }
-  ]
+    { every: 12, from: 12, orders: [{ attack_move: "army", to: "enemy-hq" }] },
+  ],
 };
 
 /** The orders a script gives in round `r` (round 0: the opener). */

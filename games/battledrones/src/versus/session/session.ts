@@ -114,12 +114,29 @@
  *    packets in every packet polled, and ignored the game frames dropped
  *    (without the session CRC, before this phone began, or unreadable).
  */
-import type { BandRole, LinkPacket, LinkStats, LinkTransport, ModemMode } from "../../link/transport";
+import type {
+  BandRole,
+  LinkPacket,
+  LinkStats,
+  LinkTransport,
+  ModemMode,
+} from "../../link/transport";
 import { mapById } from "../../sim/maps";
 import type { OpenerId } from "../../sim/openers";
 import type { Command, Faction } from "../../sim/types";
-import { Lockstep, rxqOf, type Decision, type LockstepStatus } from "../lockstep";
-import { Pairing, packetMs, type HostOffer, type PairingResult, type PairingState } from "../pairing";
+import {
+  Lockstep,
+  rxqOf,
+  type Decision,
+  type LockstepStatus,
+} from "../lockstep";
+import {
+  Pairing,
+  packetMs,
+  type HostOffer,
+  type PairingResult,
+  type PairingState,
+} from "../pairing";
 import { ModeRule, RX_SILENT_MS, type ModeReason } from "./mode-rule";
 import { isGame, isLobby, packetType, Peer } from "./peer";
 
@@ -140,7 +157,12 @@ interface MatchShape {
   mapId: string;
 }
 
-export type SessionPhase = "pairing" | "starting" | "match" | "ended" | "closed";
+export type SessionPhase =
+  | "pairing"
+  | "starting"
+  | "match"
+  | "ended"
+  | "closed";
 
 export interface SessionOptions {
   transport: LinkTransport;
@@ -239,7 +261,12 @@ export class Session {
     this.segmentsMax = o.segmentsMax;
     this.peer = new Peer(o.role);
     const st = o.transport.stats();
-    this.mode = new ModeRule(o.transport, st.txMode, o.adaptMode ?? true, () => this.atStart?.rtt.median ?? 0);
+    this.mode = new ModeRule(
+      o.transport,
+      st.txMode,
+      o.adaptMode ?? true,
+      () => this.atStart?.rtt.median ?? 0,
+    );
     this.pairing = new Pairing({
       role: o.role,
       build: o.build,
@@ -247,7 +274,7 @@ export class Session {
       ...(o.host ? { host: o.host } : {}),
       plan: st.plan,
       now: () => o.transport.now(),
-      random: o.random
+      random: o.random,
     });
     // (so the first packet carries a frame)
     this.sendLobby();
@@ -316,7 +343,8 @@ export class Session {
    * before a result, after leave(), or the second time.
    */
   beginMatch(setupHash: number): Lockstep {
-    if (this.closed || this.leftAt !== null) throw new Error("the session has ended");
+    if (this.closed || this.leftAt !== null)
+      throw new Error("the session has ended");
     if (this.ls) throw new Error("the match has begun already");
     const r = this.pairing.result();
     if (!r) throw new Error("no match agreed yet");
@@ -386,7 +414,8 @@ export class Session {
       this.standIn = true;
       this.takeEarly();
     }
-    if (reason === "desync" || this.ls.status().end !== "decided") this.ls.leave(reason);
+    if (reason === "desync" || this.ls.status().end !== "decided")
+      this.ls.leave(reason);
     this.flush();
   }
 
@@ -413,7 +442,10 @@ export class Session {
     const shown = this.standIn ? null : ls;
     const peerEnd = ls?.peerEnd;
     // (a stall waits on the friend loading or paused only while it is still heard: past that, its packets aren't arriving)
-    const heard = this.peer.last && now - this.peer.last.at <= PEER_HEARD_MS ? this.peer.last : null;
+    const heard =
+      this.peer.last && now - this.peer.last.at <= PEER_HEARD_MS
+        ? this.peer.last
+        : null;
     return {
       phase: this.phase,
       role: this.role,
@@ -424,16 +456,34 @@ export class Session {
       rttMs: pairing.rtt.median,
       rxq: this.rxq,
       peerRxq: shown?.peerRxq ?? pairing.peerRxq,
-      mode: { tx: this.mode.tx, air: link.txMode, rx: link.rxMode, start: this.startMode, switches: this.mode.switches, last: this.mode.last },
+      mode: {
+        tx: this.mode.tx,
+        air: link.txMode,
+        rx: link.rxMode,
+        start: this.startMode,
+        switches: this.mode.switches,
+        last: this.mode.last,
+      },
       packets: { ...this.counts },
       peerStarted: this.peer.started || (shown?.framesIn ?? 0) > 0,
-      peerEnded: !ls ? this.peer.earlyEnd : peerEnd === "left" || peerEnd === "desync" ? peerEnd : null,
+      peerEnded: !ls
+        ? this.peer.earlyEnd
+        : peerEnd === "left" || peerEnd === "desync"
+          ? peerEnd
+          : null,
       waiting:
         shown && shown.stalled && !this.ls!.over()
-          ? { why: heard?.lobby ? "load" : heard && shown.peerPaused ? "paused" : "link", ms: now - Math.max(shown.lastNewTurnAt, shown.peerResumedAt) }
+          ? {
+              why: heard?.lobby
+                ? "load"
+                : heard && shown.peerPaused
+                  ? "paused"
+                  : "link",
+              ms: now - Math.max(shown.lastNewTurnAt, shown.peerResumedAt),
+            }
           : null,
       leaving: this.leftAt !== null,
-      closable: this.closable(now, ls)
+      closable: this.closable(now, ls),
     };
   }
 
@@ -456,8 +506,14 @@ export class Session {
   private lockstepFor(m: MatchShape, setupHash: number): Lockstep {
     const size = mapById(m.mapId).size;
     const ls = new Lockstep({
-      local: m.local, delay: m.delay, mapWidth: size, mapHeight: size, capacity: this.transport.capacity(), setupHash,
-      now: () => this.transport.now(), segmentsMax: this.segmentsMax
+      local: m.local,
+      delay: m.delay,
+      mapWidth: size,
+      mapHeight: size,
+      capacity: this.transport.capacity(),
+      setupHash,
+      now: () => this.transport.now(),
+      segmentsMax: this.segmentsMax,
     });
     const st = this.transport.stats();
     ls.setPacketMs(packetMs(st.plan, st.txMode));
@@ -473,7 +529,9 @@ export class Session {
     const r = this.pairing.result();
     if (r) return r;
     const s = this.pairing.state();
-    return s.go && s.config && s.side && this.keyedFor !== null ? { local: s.side, delay: s.config.delay, mapId: s.config.mapId } : null;
+    return s.go && s.config && s.side && this.keyedFor !== null
+      ? { local: s.side, delay: s.config.delay, mapId: s.config.mapId }
+      : null;
   }
 
   /** The new lockstep takes the friend's newest game frame from before it existed: its turns, and whether it has gone. */
@@ -529,9 +587,11 @@ export class Session {
         this.counts.ignored++;
         // (only under the key of this pairing's GO: before it, or after the pairing started over, the link may still
         // pass an earlier pairing's frames as session frames, since no transport can unset a key)
-        if (lobby && this.keyedFor !== null && this.peer.heardEarly(p)) this.pairing.receive(p);
+        if (lobby && this.keyedFor !== null && this.peer.heardEarly(p))
+          this.pairing.receive(p);
       } else if (lobby) {
-        if (isLobby(type) && this.peer.lobbyFrame(p)) this.peer.last = { at: p.at, lobby: true };
+        if (isLobby(type) && this.peer.lobbyFrame(p))
+          this.peer.last = { at: p.at, lobby: true };
         this.pairing.receive(p);
       }
       return;

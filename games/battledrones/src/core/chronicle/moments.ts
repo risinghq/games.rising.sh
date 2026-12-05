@@ -11,7 +11,9 @@ import { fmtTime, placeName, shortK, unitName } from "./words";
 const FOUGHT_ON_S = 5;
 
 /** The first Goliath of the match (any side), from the first-built log. */
-function firstGoliath(firstBuilt: PerSide<Record<string, number>> | undefined): { faction: Faction; t: number } | null {
+function firstGoliath(
+  firstBuilt: PerSide<Record<string, number>> | undefined,
+): { faction: Faction; t: number } | null {
   let best: { faction: Faction; t: number } | null = null;
   for (const f of FACTIONS) {
     const t = firstBuilt?.[f]?.["goliath"];
@@ -39,14 +41,17 @@ export function moments(
     sides?: readonly Faction[];
     out?: readonly { faction: Faction; t: number; by: Faction | null }[];
   },
-  pov: Faction | null
+  pov: Faction | null,
 ): Moment[] {
   if ((c.sides?.length ?? 2) > 2) return momentsMulti(c, pov);
   const out: Moment[] = [];
-  const side = (f: Faction) => (pov === null ? SIDE_NAME[f] : f === pov ? "you" : "they");
-  const yours = (f: Faction) => (pov === null ? `${SIDE_NAME[f]}'s` : f === pov ? "your" : "their");
+  const side = (f: Faction) =>
+    pov === null ? SIDE_NAME[f] : f === pov ? "you" : "they";
+  const yours = (f: Faction) =>
+    pov === null ? `${SIDE_NAME[f]}'s` : f === pov ? "your" : "their";
   const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const toneFor = (good: Faction | null): Moment["tone"] => (good === null || pov === null ? "neutral" : good === pov ? "good" : "bad");
+  const toneFor = (good: Faction | null): Moment["tone"] =>
+    good === null || pov === null ? "neutral" : good === pov ? "good" : "bad";
 
   const fb = firstBlood(c.deaths);
   if (fb) {
@@ -59,9 +64,11 @@ export function moments(
           ? `${Cap(yours(killer))} defences`
           : Cap(side(killer));
     out.push({
-      kind: "first-blood", t: fb.t, title: "First blood",
+      kind: "first-blood",
+      t: fb.t,
+      title: "First blood",
       text: `${by} took out ${yours(fb.faction)} ${unitName(fb.unitKind)}`,
-      tone: toneFor(killer)
+      tone: toneFor(killer),
     });
   }
 
@@ -70,14 +77,23 @@ export function moments(
     const where = placeName(c.refs, b.x, b.y, pov);
     const p: Faction = pov ?? "blue";
     const q: Faction = other(p);
-    const winner = b.lost.blue === b.lost.red ? null : (b.lost.blue ?? 0) < (b.lost.red ?? 0) ? "blue" : "red";
+    const winner =
+      b.lost.blue === b.lost.red
+        ? null
+        : (b.lost.blue ?? 0) < (b.lost.red ?? 0)
+          ? "blue"
+          : "red";
     // "they lost 9 (4 to your Sky Hammer)"
     const to = (f: Faction) =>
-      b.strike && b.strike.victim === f ? ` (${b.strike.n} to ${yours(other(f))} ${powerName(b.strike.power)})` : "";
+      b.strike && b.strike.victim === f
+        ? ` (${b.strike.n} to ${yours(other(f))} ${powerName(b.strike.power)})`
+        : "";
     out.push({
-      kind: "battle", t: b.t, title: "Biggest battle",
+      kind: "battle",
+      t: b.t,
+      title: "Biggest battle",
       text: `${Cap(where)}: ${side(p)} lost ${b.lost[p] ?? 0}${to(p)}, ${side(q)} lost ${b.lost[q] ?? 0}${to(q)}`,
-      tone: toneFor(winner)
+      tone: toneFor(winner),
     });
   }
 
@@ -94,7 +110,13 @@ export function moments(
         : l === pov
           ? `Your army overtook theirs${after} (${lead})${turn.toEnd ? " and never looked back" : ""}`
           : `Their army overtook yours${after} (${lead})${turn.toEnd ? " and kept the lead" : ""}`;
-    out.push({ kind: "turn", t: turn.t, title: "Turning point", text, tone: toneFor(l) });
+    out.push({
+      kind: "turn",
+      t: turn.t,
+      title: "Turning point",
+      text,
+      tone: toneFor(l),
+    });
   } else {
     // the lead never changed hands: when did it become decisive?
     const pa = pulledAway(c.samples);
@@ -102,14 +124,16 @@ export function moments(
       const l = pa.leader;
       const lead = `${shortK(pa.army[l] ?? 0)} vs ${shortK(pa.army[other(l)] ?? 0)}`;
       out.push({
-        kind: "lead", t: pa.t, title: "Pulled ahead",
+        kind: "lead",
+        t: pa.t,
+        title: "Pulled ahead",
         text:
           pov === null
             ? `${side(l)}'s army pulled away (${lead}) and stayed ahead`
             : l === pov
               ? `Your army pulled away (${lead}) and stayed ahead`
               : `Their army pulled away (${lead}); you never caught up`,
-        tone: toneFor(l)
+        tone: toneFor(l),
       });
     }
   }
@@ -120,9 +144,11 @@ export function moments(
   if (fg) {
     const f = fg.faction;
     out.push({
-      kind: "goliath", t: fg.t, title: "Goliath",
+      kind: "goliath",
+      t: fg.t,
+      title: "Goliath",
       text: `${Cap(yours(f))} first Goliath walked off ${pov !== null && f !== pov ? "their" : "the"} Gantry`,
-      tone: toneFor(f)
+      tone: toneFor(f),
     });
   }
 
@@ -133,9 +159,11 @@ export function moments(
     const had = c.firstBuilt?.[d.faction]?.["goliath"];
     if (had === undefined || had > d.t) continue;
     out.push({
-      kind: "hq", t: d.t, title: "HQ destroyed",
+      kind: "hq",
+      t: d.t,
+      title: "HQ destroyed",
       text: `${Cap(yours(d.faction))} HQ fell; ${yours(d.faction)} Goliath fought on for ${fmtTime(end - d.t)}`,
-      tone: toneFor(other(d.faction))
+      tone: toneFor(other(d.faction)),
     });
   }
 
@@ -143,9 +171,14 @@ export function moments(
   if (c.love) {
     const where = placeName(c.refs, c.love.x, c.love.y, pov);
     out.push({
-      kind: "love", t: c.love.t, title: "Robot Love",
-      text: pov === null ? `Blue's and Red's Goliaths fell in love ${where}: a draw` : `Your Goliath and theirs fell in love ${where}: a draw`,
-      tone: "neutral"
+      kind: "love",
+      t: c.love.t,
+      title: "Robot Love",
+      text:
+        pov === null
+          ? `Blue's and Red's Goliaths fell in love ${where}: a draw`
+          : `Your Goliath and theirs fell in love ${where}: a draw`,
+      tone: "neutral",
     });
   }
   return out.sort((a, b2) => a.t - b2.t);
@@ -164,41 +197,80 @@ function momentsMulti(
     firstBuilt?: PerSide<Record<string, number>>;
     out?: readonly { faction: Faction; t: number; by: Faction | null }[];
   },
-  pov: Faction | null
+  pov: Faction | null,
 ): Moment[] {
   const out: Moment[] = [];
   const name = (f: Faction) => (f === pov ? "you" : SIDE_NAME[f]);
   const yours = (f: Faction) => (f === pov ? "your" : `${SIDE_NAME[f]}'s`);
   const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const toneFor = (good: Faction | null, bad: Faction | null = null): Moment["tone"] =>
-    pov === null ? "neutral" : good === pov ? "good" : bad === pov ? "bad" : "neutral";
+  const toneFor = (
+    good: Faction | null,
+    bad: Faction | null = null,
+  ): Moment["tone"] =>
+    pov === null
+      ? "neutral"
+      : good === pov
+        ? "good"
+        : bad === pov
+          ? "bad"
+          : "neutral";
 
   const fb = firstBlood(c.deaths);
   if (fb) {
     const killer = fb.by ?? null;
-    const by = killer ? `${Cap(yours(killer))} ${fb.power ? powerName(fb.power) : fb.killerKind ? unitName(fb.killerKind) : fb.byBuilding ? "defences" : "forces"}` : "Someone";
-    out.push({ kind: "first-blood", t: fb.t, title: "First blood", text: `${by} took out ${yours(fb.faction)} ${unitName(fb.unitKind)}`, tone: toneFor(killer, fb.faction) });
+    const by = killer
+      ? `${Cap(yours(killer))} ${fb.power ? powerName(fb.power) : fb.killerKind ? unitName(fb.killerKind) : fb.byBuilding ? "defences" : "forces"}`
+      : "Someone";
+    out.push({
+      kind: "first-blood",
+      t: fb.t,
+      title: "First blood",
+      text: `${by} took out ${yours(fb.faction)} ${unitName(fb.unitKind)}`,
+      tone: toneFor(killer, fb.faction),
+    });
   }
 
   const b = biggestBattle(c.deaths);
   if (b) {
     const where = placeName(c.refs, b.x, b.y, pov);
     const lost = (f: Faction) => b.lost[f] ?? 0;
-    const losers = (Object.keys(b.lost) as Faction[]).filter((f) => lost(f) > 0).sort((x, y) => lost(y) - lost(x));
+    const losers = (Object.keys(b.lost) as Faction[])
+      .filter((f) => lost(f) > 0)
+      .sort((x, y) => lost(y) - lost(x));
     const text = losers.map((f) => `${name(f)} lost ${b.lost[f]}`).join(", ");
-    out.push({ kind: "battle", t: b.t, title: "Biggest battle", text: `${Cap(where)}: ${text}`, tone: toneFor(losers.at(-1) ?? null, losers[0] ?? null) });
+    out.push({
+      kind: "battle",
+      t: b.t,
+      title: "Biggest battle",
+      text: `${Cap(where)}: ${text}`,
+      tone: toneFor(losers.at(-1) ?? null, losers[0] ?? null),
+    });
   }
 
   for (const o of c.out ?? []) {
-    const by = o.by ? `${o.by === pov ? "by you" : `by ${SIDE_NAME[o.by]}`}` : "";
+    const by = o.by
+      ? `${o.by === pov ? "by you" : `by ${SIDE_NAME[o.by]}`}`
+      : "";
     out.push({
-      kind: "hq", t: o.t, title: o.faction === pov ? "Knocked out" : `${SIDE_NAME[o.faction]} out`,
-      text: o.faction === pov ? `You were knocked out${by ? ` ${by}` : ""}` : `${SIDE_NAME[o.faction]} was knocked out${by ? ` ${by}` : ""}`,
-      tone: toneFor(o.by, o.faction)
+      kind: "hq",
+      t: o.t,
+      title: o.faction === pov ? "Knocked out" : `${SIDE_NAME[o.faction]} out`,
+      text:
+        o.faction === pov
+          ? `You were knocked out${by ? ` ${by}` : ""}`
+          : `${SIDE_NAME[o.faction]} was knocked out${by ? ` ${by}` : ""}`,
+      tone: toneFor(o.by, o.faction),
     });
   }
 
   const fg = firstGoliath(c.firstBuilt);
-  if (fg) out.push({ kind: "goliath", t: fg.t, title: "Goliath", text: `${Cap(yours(fg.faction))} first Goliath walked off the Gantry`, tone: toneFor(fg.faction) });
+  if (fg)
+    out.push({
+      kind: "goliath",
+      t: fg.t,
+      title: "Goliath",
+      text: `${Cap(yours(fg.faction))} first Goliath walked off the Gantry`,
+      tone: toneFor(fg.faction),
+    });
   return out.sort((a, b2) => a.t - b2.t);
 }

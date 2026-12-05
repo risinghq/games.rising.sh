@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { smoothstep } from "../core/ease";
 import type { Faction } from "../sim/types";
 
-
 /**
  * A model on its pad, and how it plays each of its animations. `step` poses
  * it `t` seconds into animation `anim` (`dt` since the last frame) and says
@@ -19,7 +18,12 @@ export interface Model {
   neutral?: boolean;
 }
 
-export const LASER_TINT: Record<Faction, number> = { blue: 0x7fd4ff, red: 0xff6a4a, green: 0x8affa6, purple: 0xd6a4ff }; // (render/fx/fx.ts)
+export const LASER_TINT: Record<Faction, number> = {
+  blue: 0x7fd4ff,
+  red: 0xff6a4a,
+  green: 0x8affa6,
+  purple: 0xd6a4ff,
+}; // (render/fx/fx.ts)
 export const FLASH = 0xffd27a;
 
 /** How high aircraft hover over the pad (the map's AIR_H, brought down so they stay in the frame with their shadow). */

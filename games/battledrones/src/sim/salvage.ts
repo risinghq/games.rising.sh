@@ -3,7 +3,13 @@ import { isInfantry } from "./infantry";
 import type { Building, Faction, Unit, World, Wreck } from "./types";
 import { incomeOf } from "./rules";
 import { worldRandom } from "./rand";
-import { buildingAtTile, buildingCenter, domainOf, groundPassable, sideFrame } from "./world";
+import {
+  buildingAtTile,
+  buildingCenter,
+  domainOf,
+  groundPassable,
+  sideFrame,
+} from "./world";
 import { otherSide, perSide } from "./sides";
 import { cos, hypot, sin } from "./fmath";
 
@@ -20,7 +26,10 @@ import { cos, hypot, sin } from "./fmath";
  * Wreck value of a unit kind (0 for harvesters: they spill their cargo, not a
  * hull; and 0 for robot infantry: a fallen squad leaves nothing worth hauling).
  */
-export function wreckValue(kind: Unit["kind"], share: number = SALVAGE.share): number {
+export function wreckValue(
+  kind: Unit["kind"],
+  share: number = SALVAGE.share,
+): number {
   if (kind === "harvester" || isInfantry(kind)) return 0;
   return Math.round(UNITS[kind].cost * share);
 }
@@ -41,12 +50,18 @@ function wreckShareOf(w: World, faction: Faction): number {
  * `SALVAGE.shiftRadius` (aircraft over rock, a Lancer sinking near the bank,
  * a drone crashing onto a building), else null (lost in the lava).
  */
-export function wreckRestingSpot(w: World, x: number, y: number, faction?: Faction): { x: number; y: number } | null {
+export function wreckRestingSpot(
+  w: World,
+  x: number,
+  y: number,
+  faction?: Faction,
+): { x: number; y: number } | null {
   // (with a faction, scanned in its side's frame, so mirror-image falls rest as mirror images: a
   // Goliath dropped onto a building, lift.ts; without one, the world's frame as wrecks always were)
   const fr = sideFrame(w, faction);
   const p = fr.toFrame({ x, y });
-  const pass = (fx: number, fy: number) => groundPassable(w, ...fr.tile(fx, fy, 1));
+  const pass = (fx: number, fy: number) =>
+    groundPassable(w, ...fr.tile(fx, fy, 1));
   const tx = Math.floor(p.x);
   const ty = Math.floor(p.y);
   if (pass(tx, ty)) return { x, y };
@@ -92,14 +107,16 @@ function scatterPiles(
   count: number,
   spread: number,
   facing: number,
-  salt: string
+  salt: string,
 ): Wreck[] {
   const out: Wreck[] = [];
   if (value <= 0 || count <= 0) return out;
   const each = Math.round(value / count);
   if (each <= 0) return out;
   for (let i = 0; i < count; i++) {
-    const a = facing + ((i + 0.5 * worldRandom(w, salt, w.tick, i, 0)) / count) * Math.PI * 2;
+    const a =
+      facing +
+      ((i + 0.5 * worldRandom(w, salt, w.tick, i, 0)) / count) * Math.PI * 2;
     const r = spread * (0.3 + 0.7 * worldRandom(w, salt, w.tick, i, 1));
     const spot = wreckRestingSpot(w, x + sin(a) * r, y - cos(a) * r);
     if (!spot) continue;
@@ -114,7 +131,7 @@ function scatterPiles(
       value: each,
       ttl: Math.round(GOLIATH.pileTtl * TICK_RATE),
       hot: Math.round(SALVAGE.hot * TICK_RATE),
-      pile: true
+      pile: true,
     };
     w.wrecks.push(pile);
     out.push(pile);
@@ -129,9 +146,25 @@ function scatterPiles(
  */
 function scatterGoliath(w: World, u: Unit): Wreck[] {
   const S = GOLIATH.salvage;
-  const value = Math.round(UNITS.goliath.cost * S.share * (wreckShareOf(w, u.faction) / SALVAGE.share));
-  const count = S.piles[0] + Math.floor(worldRandom(w, "goliath-piles", w.tick) * (S.piles[1] - S.piles[0] + 1));
-  return scatterPiles(w, u.faction, u.x, u.y, value, Math.min(count, S.piles[1]), S.spread, u.facing, "goliath-salvage");
+  const value = Math.round(
+    UNITS.goliath.cost * S.share * (wreckShareOf(w, u.faction) / SALVAGE.share),
+  );
+  const count =
+    S.piles[0] +
+    Math.floor(
+      worldRandom(w, "goliath-piles", w.tick) * (S.piles[1] - S.piles[0] + 1),
+    );
+  return scatterPiles(
+    w,
+    u.faction,
+    u.x,
+    u.y,
+    value,
+    Math.min(count, S.piles[1]),
+    S.spread,
+    u.facing,
+    "goliath-salvage",
+  );
 }
 
 /**
@@ -145,11 +178,23 @@ export function scatterGantry(w: World, b: Building): Wreck[] {
   const total = UNITS.goliath.buildTime * TICK_RATE;
   const progress = Math.max(0, Math.min(1, 1 - head.remaining / total));
   const S = GOLIATH.gantrySalvage;
-  const value = Math.round((head.paid ?? UNITS.goliath.cost) * progress * S.share);
+  const value = Math.round(
+    (head.paid ?? UNITS.goliath.cost) * progress * S.share,
+  );
   const count = Math.max(1, Math.round(S.piles * progress));
   const c = buildingCenter(b);
   // (the Gantry's own facing turns red's scatter as the mirror of blue's)
-  return scatterPiles(w, b.faction, c.x, c.y, value, count, S.spread + BUILDINGS.gantry.size / 2, b.faction === "red" ? Math.PI : 0, "gantry-salvage");
+  return scatterPiles(
+    w,
+    b.faction,
+    c.x,
+    c.y,
+    value,
+    count,
+    S.spread + BUILDINGS.gantry.size / 2,
+    b.faction === "red" ? Math.PI : 0,
+    "gantry-salvage",
+  );
 }
 
 /** Leave a wreck where unit `u` died (called from cleanupDeaths); a Goliath scatters scrap piles instead (and returns the first). */
@@ -170,19 +215,32 @@ export function leaveWreck(w: World, u: Unit): Wreck | null {
     facing: u.facing,
     value,
     ttl: Math.round(SALVAGE.ttl * TICK_RATE),
-    hot: Math.round(SALVAGE.hot * TICK_RATE)
+    hot: Math.round(SALVAGE.hot * TICK_RATE),
   };
   w.wrecks.push(r);
   return r;
 }
 
 /** Credit a wreck to `faction` (scaled by its income multipliers and match rules) and emit the event. */
-function collect(w: World, r: Wreck, faction: Faction, collectorId: number): void {
+function collect(
+  w: World,
+  r: Wreck,
+  faction: Faction,
+  collectorId: number,
+): void {
   const f = w.factions[faction];
   const amount = r.value * incomeOf(w, faction);
   f.scrap += amount;
   f.stats.scrapSalvaged += amount;
-  w.fx.push({ type: "salvage", faction, x: r.x, y: r.y, value: amount, wreckId: r.id, collectorId });
+  w.fx.push({
+    type: "salvage",
+    faction,
+    x: r.x,
+    y: r.y,
+    value: amount,
+    wreckId: r.id,
+    collectorId,
+  });
 }
 
 /**
@@ -198,7 +256,8 @@ export function tickSalvage(w: World): void {
   // ...nor can Last Stand's waves (no economy to feed): the wrecks stay for the defender
   if (w.survival) earns[otherSide(w.survival.defender)] = false;
   const ground: Unit[] = [];
-  for (const u of w.units.values()) if (domainOf(u) === "ground" && earns[u.faction]) ground.push(u);
+  for (const u of w.units.values())
+    if (domainOf(u) === "ground" && earns[u.faction]) ground.push(u);
   const keep: Wreck[] = [];
   for (const r of w.wrecks) {
     if (--r.ttl <= 0) continue; // burnt out

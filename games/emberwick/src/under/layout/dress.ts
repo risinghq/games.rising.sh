@@ -1,18 +1,17 @@
 // ---- walls dressed as they are raised: timber props in tunnels, lumpy rock in the cave ---------
-import { TAU, lerp, rnd, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B, UD0 } from '../../core/geometry/builder.js';
-import { sph } from '../../core/geometry/primitives.js';
-import { pip } from '../../core/physics.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { inCarve } from '../../core/terrain/carves.js';
-import { BUILDINGS } from '../../build/building_state.js';
-import { inMouth } from '../../world/ground.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { RegionUnderRegion, UGP, UGR } from '../state.js';
-import { ugFloorAt } from '../regions/shapes.js';
-import { timberFrame } from '../props/structures.js';
-
+import { TAU, lerp, rnd, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B, UD0 } from "../../core/geometry/builder.js";
+import { sph } from "../../core/geometry/primitives.js";
+import { pip } from "../../core/physics.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { inCarve } from "../../core/terrain/carves.js";
+import { BUILDINGS } from "../../build/building_state.js";
+import { inMouth } from "../../world/ground.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { RegionUnderRegion, UGP, UGR } from "../state.js";
+import { ugFloorAt } from "../regions/shapes.js";
+import { timberFrame } from "../props/structures.js";
 
 const TUNNEL_FRAME_MAX_HEIGHT = 2.5;
 const TUNNEL_FRAME_SPACING = 3.2;
@@ -39,7 +38,16 @@ export function tunnelDress(
   yb: number,
 ) {
   if (r.stairs) return;
-  timberFrame(a, b, nix, niz, ya, yb, Math.min(r.h, TUNNEL_FRAME_MAX_HEIGHT), TUNNEL_FRAME_SPACING);
+  timberFrame(
+    a,
+    b,
+    nix,
+    niz,
+    ya,
+    yb,
+    Math.min(r.h, TUNNEL_FRAME_MAX_HEIGHT),
+    TUNNEL_FRAME_SPACING,
+  );
 }
 
 // Lumpy rock against the wall so the cave never reads as a box.
@@ -57,11 +65,16 @@ export function caveDress(
   const count = Math.max(1, Math.round(length / ROCK_SPACING));
   for (let i = 0; i < count; i++) {
     const t = (i + rnd(ROCK_ALONG_WALL.min, ROCK_ALONG_WALL.max)) / count;
-    const x = lerp(a[0], b[0], t) + nix * rnd(ROCK_OFFSET_FROM_WALL.min, ROCK_OFFSET_FROM_WALL.max);
-    const z = lerp(a[1], b[1], t) + niz * rnd(ROCK_OFFSET_FROM_WALL.min, ROCK_OFFSET_FROM_WALL.max);
+    const x =
+      lerp(a[0], b[0], t) +
+      nix * rnd(ROCK_OFFSET_FROM_WALL.min, ROCK_OFFSET_FROM_WALL.max);
+    const z =
+      lerp(a[1], b[1], t) +
+      niz * rnd(ROCK_OFFSET_FROM_WALL.min, ROCK_OFFSET_FROM_WALL.max);
     const y = lerp(ya, yb, t);
     const size = rnd(ROCK_SIZE.min, ROCK_SIZE.max);
-    const height = rnd(ROCK_HEIGHT_FRACTION.min, ROCK_HEIGHT_FRACTION.max) * r.h;
+    const height =
+      rnd(ROCK_HEIGHT_FRACTION.min, ROCK_HEIGHT_FRACTION.max) * r.h;
     B.ud = { fy: y, ax: 0, az: 0, nx: nix, nz: niz, k: 1 };
     sph(
       x - nix * size * ROCK_SINK_INTO_WALL,
@@ -88,7 +101,8 @@ const HILLSIDE_COVER_MARGIN = 0.15;
 const DEPTH_REPORT_LIMIT = 12;
 
 function isInsideBuilding(x: number, z: number): boolean {
-  for (const b of BUILDINGS) if (b.footprint && pip(b.footprint, x, z)) return true;
+  for (const b of BUILDINGS)
+    if (b.footprint && pip(b.footprint, x, z)) return true;
   return false;
 }
 
@@ -113,6 +127,9 @@ export function ugCheckDepth() {
     }
   }
   if (bad.length)
-    console.warn("underground pokes out:", bad.slice(0, DEPTH_REPORT_LIMIT).join(" | "));
+    console.warn(
+      "underground pokes out:",
+      bad.slice(0, DEPTH_REPORT_LIMIT).join(" | "),
+    );
   UGP.depthIssues = bad.length;
 }

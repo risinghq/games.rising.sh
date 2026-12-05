@@ -30,7 +30,11 @@ export class ShellsView {
   constructor(private readonly v: View) {}
 
   /** Draw `list` at `alpha` of the way from the positions in `prev` to the sim's current ones. */
-  draw(list: Projectile[], alpha: number, prev: Map<number, { x: number; y: number }>): void {
+  draw(
+    list: Projectile[],
+    alpha: number,
+    prev: Map<number, { x: number; y: number }>,
+  ): void {
     const t = this.v.terrain;
     const step = trailStep(this.v) * 1.4;
     for (const m of this.shells.values()) m.userData.seen = false;
@@ -41,10 +45,12 @@ export class ShellsView {
         m.userData.acc = 0;
         m.userData.fresh = true;
         // (a Goliath's mortar shell leaves its shoulder pod: high up and off to one side)
-        const from = !p.fromAir ? this.from?.(p.sourceId) ?? null : null;
+        const from = !p.fromAir ? (this.from?.(p.sourceId) ?? null) : null;
         m.userData.dx = from ? from.x - p.sx : 0;
         m.userData.dy = from ? from.y - p.sy : 0;
-        m.userData.lift = from ? Math.max(0.55, from.h - t.surfaceAt(p.sx, p.sy)) : 0.55;
+        m.userData.lift = from
+          ? Math.max(0.55, from.h - t.surfaceAt(p.sx, p.sy))
+          : 0.55;
         this.v.scene.add(m);
         this.shells.set(p.id, m);
       }
@@ -58,7 +64,12 @@ export class ShellsView {
       const g1 = t.surfaceAt(p.tx, p.ty);
       let h: number;
       if (p.fromAir) h = g0 + AIR_H * (1 - k) * (1 - k * 0.2) + (g1 - g0) * k;
-      else h = g0 + (m.userData.lift as number) * (1 - k) + (g1 - g0) * k + 4 * k * (1 - k) * Math.min(2.2, total * 0.32);
+      else
+        h =
+          g0 +
+          (m.userData.lift as number) * (1 - k) +
+          (g1 - g0) * k +
+          4 * k * (1 - k) * Math.min(2.2, total * 0.32);
       x += (m.userData.dx as number) * (1 - k);
       y += (m.userData.dy as number) * (1 - k);
       last.copy(m.position);
@@ -66,13 +77,24 @@ export class ShellsView {
       const fresh = m.userData.fresh as boolean;
       m.userData.fresh = false;
       const moved = fresh ? 0 : last.distanceTo(m.position);
-      if (moved > 1e-4) m.lookAt(2 * m.position.x - last.x, 2 * m.position.y - last.y, 2 * m.position.z - last.z);
+      if (moved > 1e-4)
+        m.lookAt(
+          2 * m.position.x - last.x,
+          2 * m.position.y - last.y,
+          2 * m.position.z - last.z,
+        );
       if (!p.fromAir && moved > 0) {
         let acc = (m.userData.acc as number) + moved;
         while (acc >= step) {
           acc -= step;
           const s = 1 - acc / moved;
-          this.v.particles.emit(TRAIL, last.x + (x - last.x) * s, last.z + (y - last.z) * s, last.y + (h - last.y) * s, 1);
+          this.v.particles.emit(
+            TRAIL,
+            last.x + (x - last.x) * s,
+            last.z + (y - last.z) * s,
+            last.y + (h - last.y) * s,
+            1,
+          );
         }
         m.userData.acc = acc;
       }
@@ -83,5 +105,4 @@ export class ShellsView {
         this.shells.delete(id);
       }
   }
-
 }

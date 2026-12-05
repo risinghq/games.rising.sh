@@ -7,7 +7,13 @@ import type { Recorr } from "./candidates";
  * maximum within ±R decimated samples, the first-path rule, the mode. False
  * until ρ is known past the window.
  */
-export function recorrelate(c: CorrBand, e: number, R: number, F: number, out: Recorr): boolean {
+export function recorrelate(
+  c: CorrBand,
+  e: number,
+  R: number,
+  F: number,
+  out: Recorr,
+): boolean {
   const mid = Math.round(e / DECIM);
   if (c.done <= mid + R) return false;
   let best = mid - R;
@@ -33,7 +39,14 @@ export function recorrelate(c: CorrBand, e: number, R: number, F: number, out: R
 }
 
 /** The maximum of one pattern's ρ over input frames [from, to), for the self-monitor: [rho, first-path frame]. */
-export function findIn(c: CorrBand, mode: ModemMode, from: number, to: number, F: number, out: Recorr): boolean {
+export function findIn(
+  c: CorrBand,
+  mode: ModemMode,
+  from: number,
+  to: number,
+  F: number,
+  out: Recorr,
+): boolean {
   const n0 = Math.ceil(from / DECIM);
   const n1 = Math.floor(to / DECIM);
   if (c.done < n1) return false;

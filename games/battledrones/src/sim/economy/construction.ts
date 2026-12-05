@@ -2,12 +2,26 @@ import { BUILDINGS, ECONOMY, TERRAIN, TICK_RATE } from "../balance";
 import { inGoliathRing, overlapsGoliath } from "../goliath";
 import { blocksObjective } from "../objectives";
 import { type BuildingKind, type Faction, type World } from "../types";
-import { buildingAtTile, distToBuilding, domainOf, inBounds, removeBuilding, spawnBuilding, terrainAt, invalidatePathsThrough, onHomeLand } from "../world";
+import {
+  buildingAtTile,
+  distToBuilding,
+  domainOf,
+  inBounds,
+  removeBuilding,
+  spawnBuilding,
+  terrainAt,
+  invalidatePathsThrough,
+  onHomeLand,
+} from "../world";
 import { rulesOf } from "../rules";
 import { paidFor } from "./queues";
 import { buildingBlocker } from "./tech";
 
-export function startBuilding(w: World, faction: Faction, kind: BuildingKind): void {
+export function startBuilding(
+  w: World,
+  faction: Faction,
+  kind: BuildingKind,
+): void {
   const f = w.factions[faction];
   const stats = BUILDINGS[kind];
   if (f.pending || buildingBlocker(w, faction, kind)) return;
@@ -28,7 +42,7 @@ export function canPlaceBuilding(
   faction: Faction,
   kind: BuildingKind,
   tx: number,
-  ty: number
+  ty: number,
 ): boolean {
   const size = BUILDINGS[kind].size;
   // in an anchored Goliath's build ring (an outpost, anything but an HQ): even out on an island
@@ -46,8 +60,10 @@ export function canPlaceBuilding(
   for (const u of w.units.values())
     if (
       domainOf(u) === "ground" &&
-      u.x >= tx && u.x < tx + size &&
-      u.y >= ty && u.y < ty + size
+      u.x >= tx &&
+      u.x < tx + size &&
+      u.y >= ty &&
+      u.y < ty + size
     )
       return false;
   if (overlapsGoliath(w, tx, ty, size)) return false;
@@ -60,13 +76,28 @@ export function canPlaceBuilding(
  * Is a footprint centred at (cx, cy) within build radius of `faction`'s base:
  * any of its buildings except outposts (which never count as base)?
  */
-export function inBaseRange(w: World, faction: Faction, cx: number, cy: number): boolean {
+export function inBaseRange(
+  w: World,
+  faction: Faction,
+  cx: number,
+  cy: number,
+): boolean {
   for (const b of w.buildings.values())
-    if (b.faction === faction && !b.outpost && distToBuilding(b, cx, cy) <= ECONOMY.buildRadius) return true;
+    if (
+      b.faction === faction &&
+      !b.outpost &&
+      distToBuilding(b, cx, cy) <= ECONOMY.buildRadius
+    )
+      return true;
   return false;
 }
 
-export function placeBuilding(w: World, faction: Faction, tx: number, ty: number): void {
+export function placeBuilding(
+  w: World,
+  faction: Faction,
+  tx: number,
+  ty: number,
+): void {
   const f = w.factions[faction];
   if (!f.pending || !f.pending.ready) return;
   if (!canPlaceBuilding(w, faction, f.pending.kind, tx, ty)) return;
@@ -81,7 +112,11 @@ export function placeBuilding(w: World, faction: Faction, tx: number, ty: number
   invalidatePathsThrough(w, b);
 }
 
-export function sellBuilding(w: World, faction: Faction, buildingId: number): void {
+export function sellBuilding(
+  w: World,
+  faction: Faction,
+  buildingId: number,
+): void {
   const b = w.buildings.get(buildingId);
   if (!b || b.faction !== faction || b.kind === "hq") return;
   const stats = BUILDINGS[b.kind];
@@ -96,6 +131,7 @@ export function sellBuilding(w: World, faction: Faction, buildingId: number): vo
 export function tickConstruction(w: World): void {
   for (const f of Object.values(w.factions)) {
     if (!f.pending || f.pending.ready) continue;
-    if ((f.pending.remaining -= rulesOf(w).buildSpeed) <= 0) f.pending.ready = true;
+    if ((f.pending.remaining -= rulesOf(w).buildSpeed) <= 0)
+      f.pending.ready = true;
   }
 }

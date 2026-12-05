@@ -48,7 +48,13 @@
  *  - the decoder also rejects an id ≥ 2^24, so whatever it accepts is
  *    canonical and could be sent again unchanged.
  */
-import type { BuildingKind, Command, Faction, PowerKind, UnitKind } from "../sim/types";
+import type {
+  BuildingKind,
+  Command,
+  Faction,
+  PowerKind,
+  UnitKind,
+} from "../sim/types";
 
 export const CODEC_VERSION = 1;
 
@@ -61,20 +67,66 @@ const UE_ZEROS_MAX = 24;
 const UE_MAX = 2 ** (UE_ZEROS_MAX + 1) - 2;
 
 export const COMMAND_TYPES = [
-  "move", "attackMove", "attack", "harvest", "stop", "produce", "cancelProduce", "startBuilding", "cancelBuilding",
-  "placeBuilding", "sell", "rally", "callWave", "calldown", "board", "unload", "anchor", "packUp", "lift", "resign"
+  "move",
+  "attackMove",
+  "attack",
+  "harvest",
+  "stop",
+  "produce",
+  "cancelProduce",
+  "startBuilding",
+  "cancelBuilding",
+  "placeBuilding",
+  "sell",
+  "rally",
+  "callWave",
+  "calldown",
+  "board",
+  "unload",
+  "anchor",
+  "packUp",
+  "lift",
+  "resign",
 ] as const satisfies readonly Command["type"][];
 
 export const WIRE_UNITS = [
-  "harvester", "scout", "stinger", "flak-crawler", "mortar", "mastodon", "lancer", "wasp", "raptor", "hornet",
-  "mender", "trooper", "rocket-squad", "sniper", "condor", "goliath"
+  "harvester",
+  "scout",
+  "stinger",
+  "flak-crawler",
+  "mortar",
+  "mastodon",
+  "lancer",
+  "wasp",
+  "raptor",
+  "hornet",
+  "mender",
+  "trooper",
+  "rocket-squad",
+  "sniper",
+  "condor",
+  "goliath",
 ] as const satisfies readonly UnitKind[];
 
 export const WIRE_BUILDINGS = [
-  "hq", "fab-plant", "airpad", "tech-lab", "depot", "turret", "sam-site", "radar", "assembly-bay", "gantry"
+  "hq",
+  "fab-plant",
+  "airpad",
+  "tech-lab",
+  "depot",
+  "turret",
+  "sam-site",
+  "radar",
+  "assembly-bay",
+  "gantry",
 ] as const satisfies readonly BuildingKind[];
 
-export const WIRE_POWERS = ["barrage", "emp", "droppod", "hammer"] as const satisfies readonly PowerKind[];
+export const WIRE_POWERS = [
+  "barrage",
+  "emp",
+  "droppod",
+  "hammer",
+] as const satisfies readonly PowerKind[];
 
 const TYPE_BITS = 5;
 const UNIT_BITS = 5;
@@ -90,12 +142,13 @@ export const TABLES_COMPLETE: [
   | Exclude<Command["type"], (typeof COMMAND_TYPES)[number]>
   | Exclude<UnitKind, (typeof WIRE_UNITS)[number]>
   | Exclude<BuildingKind, (typeof WIRE_BUILDINGS)[number]>
-  | Exclude<PowerKind, (typeof WIRE_POWERS)[number]>
+  | Exclude<PowerKind, (typeof WIRE_POWERS)[number]>,
 ] extends [never]
   ? true
   : never = true;
 
-const indexOf = <T extends string>(table: readonly T[]) => new Map<string, number>(table.map((k, i) => [k, i]));
+const indexOf = <T extends string>(table: readonly T[]) =>
+  new Map<string, number>(table.map((k, i) => [k, i]));
 const TYPE_INDEX = indexOf(COMMAND_TYPES);
 const UNIT_INDEX = indexOf(WIRE_UNITS);
 const BUILDING_INDEX = indexOf(WIRE_BUILDINGS);
@@ -112,7 +165,8 @@ export const ueBits = (v: number): number => 2 * (31 - Math.clz32(v + 1)) + 1;
 const seCode = (v: number): number => (v > 0 ? 2 * v - 1 : -2 * v);
 export const seBits = (v: number): number => ueBits(seCode(v));
 /** ceil(log2(n)): the bits that index n values. */
-export const bitsFor = (n: number): number => (n <= 1 ? 0 : 32 - Math.clz32(n - 1));
+export const bitsFor = (n: number): number =>
+  n <= 1 ? 0 : 32 - Math.clz32(n - 1);
 
 /** MSB-first bit writer: bit i lands in byte i >> 3 at (7 − (i & 7)), as the modem sends it. */
 export class BitWriter {
@@ -135,7 +189,8 @@ export class BitWriter {
   }
 
   ue(v: number): void {
-    if (!Number.isInteger(v) || v < 0 || v > UE_MAX) throw new CodecError(`UE can't code ${v}`);
+    if (!Number.isInteger(v) || v < 0 || v > UE_MAX)
+      throw new CodecError(`UE can't code ${v}`);
     const x = v + 1;
     const n = 32 - Math.clz32(x);
     this.bits(0, n - 1);
@@ -149,7 +204,8 @@ export class BitWriter {
 
   /** Another writer's bits, or a stored run of them. */
   append(bits: Uint8Array, nbits: number): void {
-    for (let i = 0; i < nbits; i++) this.bit((bits[i >> 3]! >> (7 - (i & 7))) & 1);
+    for (let i = 0; i < nbits; i++)
+      this.bit((bits[i >> 3]! >> (7 - (i & 7))) & 1);
   }
 
   /** A copy of the bytes written (the last one zero-padded). */
@@ -163,13 +219,18 @@ export class BitReader {
   readonly nbits: number;
   pos: number;
 
-  constructor(private readonly buf: Uint8Array, nbits: number, pos = 0) {
+  constructor(
+    private readonly buf: Uint8Array,
+    nbits: number,
+    pos = 0,
+  ) {
     this.nbits = Math.min(nbits, buf.length * 8);
     this.pos = pos;
   }
 
   bit(): number {
-    if (this.pos >= this.nbits) throw new CodecError("read past the end of the frame");
+    if (this.pos >= this.nbits)
+      throw new CodecError("read past the end of the frame");
     const p = this.pos++;
     return (this.buf[p >> 3]! >> (7 - (p & 7))) & 1;
   }
@@ -183,7 +244,9 @@ export class BitReader {
 
   ue(): number {
     let zeros = 0;
-    while (this.bit() === 0) if (++zeros > UE_ZEROS_MAX) throw new CodecError("UE with more than 24 leading zeros");
+    while (this.bit() === 0)
+      if (++zeros > UE_ZEROS_MAX)
+        throw new CodecError("UE with more than 24 leading zeros");
     return 2 ** zeros + this.bits(zeros) - 1;
   }
 
@@ -207,14 +270,17 @@ export interface CanonContext extends MapSize {
 }
 
 /** The cell index of a coordinate: 1/16 tile, clamped onto the map. */
-const cell = (v: number, size: number): number => Math.max(0, Math.min(size * 16 - 1, Math.floor(v * 16)));
+const cell = (v: number, size: number): number =>
+  Math.max(0, Math.min(size * 16 - 1, Math.floor(v * 16)));
 /** The centre of cell k: floor((k + 0.5) / 16) is the tile cell k is in, so the tile never changes. */
 const centre = (k: number): number => (k + 0.5) / 16;
 
 // ----------------------------------------------------------- canonicalize ---
 
-const isId = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v < ID_LIMIT;
-const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isId = (v: unknown): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= 0 && v < ID_LIMIT;
+const finite = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v);
 /**
  * An id as the decoder will read it back, or null if it can't be sent.
  * (+ 0 turns −0, which passes isId, into the +0 the decoder returns: Object.is tells them apart.)
@@ -236,10 +302,13 @@ function unitList(v: unknown): number[] | null {
   return out.length ? out : null;
 }
 
-const point = (v: unknown, size: number): number | null => (finite(v) ? centre(cell(v, size)) : null);
+const point = (v: unknown, size: number): number | null =>
+  finite(v) ? centre(cell(v, size)) : null;
 /** A tile index on the map (+0, never −0), or null. */
 const tile = (v: unknown, size: number): number | null =>
-  typeof v === "number" && Number.isInteger(v) && v >= 0 && v < size ? v + 0 : null;
+  typeof v === "number" && Number.isInteger(v) && v >= 0 && v < size
+    ? v + 0
+    : null;
 
 /** The canonical form of one command, or null to drop it (it can't be encoded, or does nothing). */
 function canonical(c: Command, ctx: CanonContext): Command | null {
@@ -253,12 +322,16 @@ function canonical(c: Command, ctx: CanonContext): Command | null {
       const unitIds = unitList(c.unitIds);
       const x = point(c.x, W);
       const y = point(c.y, H);
-      return unitIds && x !== null && y !== null ? { type: c.type, faction, unitIds, x, y } : null;
+      return unitIds && x !== null && y !== null
+        ? { type: c.type, faction, unitIds, x, y }
+        : null;
     }
     case "attack": {
       const unitIds = unitList(c.unitIds);
       const targetId = idOf(c.targetId);
-      return unitIds && targetId !== null ? { type: c.type, faction, unitIds, targetId } : null;
+      return unitIds && targetId !== null
+        ? { type: c.type, faction, unitIds, targetId }
+        : null;
     }
     case "stop":
     case "anchor":
@@ -269,10 +342,14 @@ function canonical(c: Command, ctx: CanonContext): Command | null {
     case "produce":
     case "cancelProduce": {
       const buildingId = idOf(c.buildingId);
-      return buildingId !== null && UNIT_INDEX.has(c.unit) ? { type: c.type, faction, buildingId, unit: c.unit } : null;
+      return buildingId !== null && UNIT_INDEX.has(c.unit)
+        ? { type: c.type, faction, buildingId, unit: c.unit }
+        : null;
     }
     case "startBuilding":
-      return BUILDING_INDEX.has(c.building) ? { type: c.type, faction, building: c.building } : null;
+      return BUILDING_INDEX.has(c.building)
+        ? { type: c.type, faction, building: c.building }
+        : null;
     case "cancelBuilding":
     case "callWave":
     case "resign":
@@ -280,7 +357,9 @@ function canonical(c: Command, ctx: CanonContext): Command | null {
     case "placeBuilding": {
       const tx = tile(c.tx, W);
       const ty = tile(c.ty, H);
-      return tx !== null && ty !== null ? { type: c.type, faction, tx, ty } : null;
+      return tx !== null && ty !== null
+        ? { type: c.type, faction, tx, ty }
+        : null;
     }
     case "sell": {
       const buildingId = idOf(c.buildingId);
@@ -290,29 +369,44 @@ function canonical(c: Command, ctx: CanonContext): Command | null {
       const buildingId = idOf(c.buildingId);
       const x = point(c.x, W);
       const y = point(c.y, H);
-      return buildingId !== null && x !== null && y !== null ? { type: c.type, faction, buildingId, x, y } : null;
+      return buildingId !== null && x !== null && y !== null
+        ? { type: c.type, faction, buildingId, x, y }
+        : null;
     }
     case "calldown": {
       const x = point(c.x, W);
       const y = point(c.y, H);
-      return POWER_INDEX.has(c.power) && x !== null && y !== null ? { type: c.type, faction, power: c.power, x, y } : null;
+      return POWER_INDEX.has(c.power) && x !== null && y !== null
+        ? { type: c.type, faction, power: c.power, x, y }
+        : null;
     }
     case "board": {
       const unitIds = unitList(c.unitIds);
       const carrierId = idOf(c.carrierId);
-      return unitIds && carrierId !== null ? { type: c.type, faction, unitIds, carrierId } : null;
+      return unitIds && carrierId !== null
+        ? { type: c.type, faction, unitIds, carrierId }
+        : null;
     }
     case "unload": {
       const unitIds = unitList(c.unitIds);
       if (!unitIds) return null;
       // (the sim's own test for a drop point: transport.ts, lift.ts)
-      if (!(Number.isFinite(c.x) && Number.isFinite(c.y))) return { type: c.type, faction, unitIds };
-      return { type: c.type, faction, unitIds, x: centre(cell(c.x!, W)), y: centre(cell(c.y!, H)) };
+      if (!(Number.isFinite(c.x) && Number.isFinite(c.y)))
+        return { type: c.type, faction, unitIds };
+      return {
+        type: c.type,
+        faction,
+        unitIds,
+        x: centre(cell(c.x!, W)),
+        y: centre(cell(c.y!, H)),
+      };
     }
     case "lift": {
       const unitIds = unitList(c.unitIds);
       const goliathId = idOf(c.goliathId);
-      return unitIds && goliathId !== null ? { type: c.type, faction, unitIds, goliathId } : null;
+      return unitIds && goliathId !== null
+        ? { type: c.type, faction, unitIds, goliathId }
+        : null;
     }
     default:
       return null; // (a type that isn't in the table)
@@ -320,7 +414,17 @@ function canonical(c: Command, ctx: CanonContext): Command | null {
 }
 
 /** Unit-list commands the sim applies unit by unit, so splitting one changes nothing. */
-const SPLITTABLE = new Set<Command["type"]>(["move", "attackMove", "attack", "harvest", "stop", "anchor", "packUp", "board", "unload"]);
+const SPLITTABLE = new Set<Command["type"]>([
+  "move",
+  "attackMove",
+  "attack",
+  "harvest",
+  "stop",
+  "anchor",
+  "packUp",
+  "board",
+  "unload",
+]);
 
 /**
  * Canonical commands for one issued command: none (dropped), one, or — for a
@@ -336,7 +440,8 @@ export function canonicalize(c: Command, ctx: CanonContext): Command[] {
   if (!SPLITTABLE.has(k.type)) return [];
   const ids = k.unitIds;
   // the bits that aren't the list: the type, the sameAsPrevious flag and the parameters
-  const fixed = commandBits({ ...k, unitIds: [0] }, ctx) - ueBits(0) - ueBits(0);
+  const fixed =
+    commandBits({ ...k, unitIds: [0] }, ctx) - ueBits(0) - ueBits(0);
   const pieces: Command[] = [];
   let start = 0;
   while (start < ids.length) {
@@ -357,9 +462,14 @@ export function canonicalize(c: Command, ctx: CanonContext): Command[] {
 
 // ---------------------------------------------------------------- encode ---
 
-const sameList = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+const sameList = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
 
-function writeUnits(wr: BitWriter, ids: readonly number[], prev: readonly number[] | null): void {
+function writeUnits(
+  wr: BitWriter,
+  ids: readonly number[],
+  prev: readonly number[] | null,
+): void {
   if (prev && sameList(ids, prev)) return wr.bit(1);
   wr.bit(0);
   if (!ids.length) throw new CodecError("an empty unit list");
@@ -374,12 +484,18 @@ function writeId(wr: BitWriter, id: number): void {
 }
 
 function writePoint(wr: BitWriter, x: number, y: number, map: MapSize): void {
-  if (!finite(x) || !finite(y)) throw new CodecError("a point that isn't finite");
+  if (!finite(x) || !finite(y))
+    throw new CodecError("a point that isn't finite");
   wr.bits(cell(x, map.width), bitsFor(map.width * 16));
   wr.bits(cell(y, map.height), bitsFor(map.height * 16));
 }
 
-function writeEnum(wr: BitWriter, index: Map<string, number>, v: string, n: number): void {
+function writeEnum(
+  wr: BitWriter,
+  index: Map<string, number>,
+  v: string,
+  n: number,
+): void {
   const i = index.get(v);
   if (i === undefined) throw new CodecError(`"${v}" isn't in the table`);
   wr.bits(i, n);
@@ -389,7 +505,12 @@ function writeEnum(wr: BitWriter, index: Map<string, number>, v: string, n: numb
  * Write one canonical command. `prev` is the unit list of the previous command
  * in this turn that had one; returns the list the next command compares with.
  */
-export function encodeCommand(wr: BitWriter, c: Command, map: MapSize, prev: readonly number[] | null): readonly number[] | null {
+export function encodeCommand(
+  wr: BitWriter,
+  c: Command,
+  map: MapSize,
+  prev: readonly number[] | null,
+): readonly number[] | null {
   writeEnum(wr, TYPE_INDEX, c.type, TYPE_BITS);
   switch (c.type) {
     case "move":
@@ -420,7 +541,8 @@ export function encodeCommand(wr: BitWriter, c: Command, map: MapSize, prev: rea
     case "resign":
       return prev;
     case "placeBuilding":
-      if (tile(c.tx, map.width) === null || tile(c.ty, map.height) === null) throw new CodecError("a tile off the map");
+      if (tile(c.tx, map.width) === null || tile(c.ty, map.height) === null)
+        throw new CodecError("a tile off the map");
       wr.bits(c.tx, bitsFor(map.width));
       wr.bits(c.ty, bitsFor(map.height));
       return prev;
@@ -458,20 +580,31 @@ export function encodeCommand(wr: BitWriter, c: Command, map: MapSize, prev: rea
 }
 
 /** A turn's commands, in order (sameAsPrevious runs within the turn only). */
-export function encodeCommands(wr: BitWriter, cmds: readonly Command[], map: MapSize): void {
+export function encodeCommands(
+  wr: BitWriter,
+  cmds: readonly Command[],
+  map: MapSize,
+): void {
   let prev: readonly number[] | null = null;
   for (const c of cmds) prev = encodeCommand(wr, c, map, prev);
 }
 
 /** The bits a command takes after `prev` (null: the first with a unit list in its turn, the most it can take). */
-export function commandBits(c: Command, map: MapSize, prev: readonly number[] | null = null): number {
+export function commandBits(
+  c: Command,
+  map: MapSize,
+  prev: readonly number[] | null = null,
+): number {
   const wr = new BitWriter();
   encodeCommand(wr, c, map, prev);
   return wr.nbits;
 }
 
 /** One command on its own. */
-export function encode(c: Command, map: MapSize): { bits: Uint8Array; nbits: number } {
+export function encode(
+  c: Command,
+  map: MapSize,
+): { bits: Uint8Array; nbits: number } {
   const wr = new BitWriter();
   encodeCommand(wr, c, map, null);
   return { bits: wr.bytes(), nbits: wr.nbits };
@@ -481,7 +614,8 @@ export function encode(c: Command, map: MapSize): { bits: Uint8Array; nbits: num
 
 function readUnits(rd: BitReader, prev: readonly number[] | null): number[] {
   if (rd.bit()) {
-    if (!prev) throw new CodecError("sameAsPrevious with no previous unit list");
+    if (!prev)
+      throw new CodecError("sameAsPrevious with no previous unit list");
     return prev.slice();
   }
   const n = rd.ue() + 1;
@@ -503,7 +637,8 @@ function readId(rd: BitReader): number {
 
 function readCoord(rd: BitReader, size: number): number {
   const k = rd.bits(bitsFor(size * 16));
-  if (k >= size * 16) throw new CodecError(`cell ${k} is off a ${size}-tile map`);
+  if (k >= size * 16)
+    throw new CodecError(`cell ${k} is off a ${size}-tile map`);
   return centre(k);
 }
 
@@ -513,7 +648,11 @@ function readTile(rd: BitReader, size: number): number {
   return t;
 }
 
-function readEnum<T extends string>(rd: BitReader, table: readonly T[], n: number): T {
+function readEnum<T extends string>(
+  rd: BitReader,
+  table: readonly T[],
+  n: number,
+): T {
   const i = rd.bits(n);
   const v = table[i];
   if (v === undefined) throw new CodecError(`index ${i} is outside its table`);
@@ -525,7 +664,7 @@ function decodeCommand(
   rd: BitReader,
   map: MapSize,
   faction: Faction,
-  prev: readonly number[] | null
+  prev: readonly number[] | null,
 ): { command: Command; units: readonly number[] | null } {
   const type = readEnum(rd, COMMAND_TYPES, TYPE_BITS);
   switch (type) {
@@ -539,7 +678,10 @@ function decodeCommand(
     }
     case "attack": {
       const unitIds = readUnits(rd, prev);
-      return { command: { type, faction, unitIds, targetId: readId(rd) }, units: unitIds };
+      return {
+        command: { type, faction, unitIds, targetId: readId(rd) },
+        units: unitIds,
+      };
     }
     case "stop":
     case "anchor":
@@ -550,49 +692,91 @@ function decodeCommand(
     case "produce":
     case "cancelProduce": {
       const buildingId = readId(rd);
-      return { command: { type, faction, buildingId, unit: readEnum(rd, WIRE_UNITS, UNIT_BITS) }, units: prev };
+      return {
+        command: {
+          type,
+          faction,
+          buildingId,
+          unit: readEnum(rd, WIRE_UNITS, UNIT_BITS),
+        },
+        units: prev,
+      };
     }
     case "startBuilding":
-      return { command: { type, faction, building: readEnum(rd, WIRE_BUILDINGS, BUILDING_BITS) }, units: prev };
+      return {
+        command: {
+          type,
+          faction,
+          building: readEnum(rd, WIRE_BUILDINGS, BUILDING_BITS),
+        },
+        units: prev,
+      };
     case "cancelBuilding":
     case "callWave":
     case "resign":
       return { command: { type, faction }, units: prev };
     case "placeBuilding": {
       const tx = readTile(rd, map.width);
-      return { command: { type, faction, tx, ty: readTile(rd, map.height) }, units: prev };
+      return {
+        command: { type, faction, tx, ty: readTile(rd, map.height) },
+        units: prev,
+      };
     }
     case "sell":
-      return { command: { type, faction, buildingId: readId(rd) }, units: prev };
+      return {
+        command: { type, faction, buildingId: readId(rd) },
+        units: prev,
+      };
     case "rally": {
       const buildingId = readId(rd);
       const x = readCoord(rd, map.width);
-      return { command: { type, faction, buildingId, x, y: readCoord(rd, map.height) }, units: prev };
+      return {
+        command: { type, faction, buildingId, x, y: readCoord(rd, map.height) },
+        units: prev,
+      };
     }
     case "calldown": {
       const power = readEnum(rd, WIRE_POWERS, POWER_BITS);
       const x = readCoord(rd, map.width);
-      return { command: { type, faction, power, x, y: readCoord(rd, map.height) }, units: prev };
+      return {
+        command: { type, faction, power, x, y: readCoord(rd, map.height) },
+        units: prev,
+      };
     }
     case "board": {
       const unitIds = readUnits(rd, prev);
-      return { command: { type, faction, unitIds, carrierId: readId(rd) }, units: unitIds };
+      return {
+        command: { type, faction, unitIds, carrierId: readId(rd) },
+        units: unitIds,
+      };
     }
     case "unload": {
       const unitIds = readUnits(rd, prev);
-      if (!rd.bit()) return { command: { type, faction, unitIds }, units: unitIds };
+      if (!rd.bit())
+        return { command: { type, faction, unitIds }, units: unitIds };
       const x = readCoord(rd, map.width);
-      return { command: { type, faction, unitIds, x, y: readCoord(rd, map.height) }, units: unitIds };
+      return {
+        command: { type, faction, unitIds, x, y: readCoord(rd, map.height) },
+        units: unitIds,
+      };
     }
     case "lift": {
       const unitIds = readUnits(rd, prev);
-      return { command: { type, faction, unitIds, goliathId: readId(rd) }, units: unitIds };
+      return {
+        command: { type, faction, unitIds, goliathId: readId(rd) },
+        units: unitIds,
+      };
     }
   }
 }
 
 /** A turn's `count` commands. */
-export function decodeCommands(rd: BitReader, count: number, map: MapSize, faction: Faction): Command[] {
+export function decodeCommands(
+  rd: BitReader,
+  count: number,
+  map: MapSize,
+  faction: Faction,
+): Command[] {
   const out: Command[] = [];
   let prev: readonly number[] | null = null;
   for (let i = 0; i < count; i++) {
@@ -604,6 +788,11 @@ export function decodeCommands(rd: BitReader, count: number, map: MapSize, facti
 }
 
 /** One command on its own, as encode wrote it. */
-export function decode(bits: Uint8Array, nbits: number, map: MapSize, faction: Faction): Command {
+export function decode(
+  bits: Uint8Array,
+  nbits: number,
+  map: MapSize,
+  faction: Faction,
+): Command {
   return decodeCommand(new BitReader(bits, nbits), map, faction, null).command;
 }

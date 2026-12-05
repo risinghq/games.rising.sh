@@ -1,10 +1,10 @@
 // ---- frame: speech bubbles over heads --------------------------------------------------------------------------------------------
-import { UPV, clamp } from '../../core/shared.js';
-import { camera } from '../../world/scene.js';
-import { _pv } from '../../systems/underground.js';
-import { ActorBubble } from '../shared.js';
-import { UI } from '../compose.js';
-import { DLG } from '../../dialog/dialogue.js';
+import { UPV, clamp } from "../../core/shared.js";
+import { camera } from "../../world/scene.js";
+import { _pv } from "../../systems/underground.js";
+import { ActorBubble } from "../shared.js";
+import { UI } from "../compose.js";
+import { DLG } from "../../dialog/dialogue.js";
 
 const FRAME_BUBBLE_LIFT_PX = 4,
   FRAME_BUBBLE_DEFAULT_WIDTH = 160,
@@ -42,7 +42,8 @@ function frameNudgeBubblesApart() {
       const bubble = visible[i],
         below = visible[j],
         overlapsAcross =
-          Math.abs(bubble.sx! - below.sx!) < (bubble.w! + below.w!) / 2 + FRAME_BUBBLE_GAP_X,
+          Math.abs(bubble.sx! - below.sx!) <
+          (bubble.w! + below.w!) / 2 + FRAME_BUBBLE_GAP_X,
         top = below.sy! - below.h! - FRAME_BUBBLE_GAP_Y;
       if (overlapsAcross && bubble.sy! > top) bubble.sy = top;
     }
@@ -51,16 +52,20 @@ function frameNudgeBubblesApart() {
 
 function frameBubbleOpacity(bubble: ActorBubble): number {
   if (bubble.off || DLG.active) return 0;
-  return bubble.t < FRAME_BUBBLE_FADE_SECONDS ? bubble.t / FRAME_BUBBLE_FADE_SECONDS : 1;
+  return bubble.t < FRAME_BUBBLE_FADE_SECONDS
+    ? bubble.t / FRAME_BUBBLE_FADE_SECONDS
+    : 1;
 }
 
 function frameLayoutBubbles(view: DOMRect) {
   for (const bubble of UI.bubbles) {
     const halfWidth = bubble.w! / 2 + FRAME_BUBBLE_EDGE_MARGIN;
     bubble.el.style.opacity = String(frameBubbleOpacity(bubble));
-    bubble.el.style.left = clamp(bubble.sx!, halfWidth, view.width - halfWidth).toFixed(1) + "px";
+    bubble.el.style.left =
+      clamp(bubble.sx!, halfWidth, view.width - halfWidth).toFixed(1) + "px";
     bubble.el.style.top =
-      Math.max(bubble.sy!, bubble.h! + FRAME_BUBBLE_EDGE_MARGIN).toFixed(1) + "px";
+      Math.max(bubble.sy!, bubble.h! + FRAME_BUBBLE_EDGE_MARGIN).toFixed(1) +
+      "px";
   }
 }
 

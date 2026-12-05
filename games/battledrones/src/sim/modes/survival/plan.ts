@@ -10,8 +10,13 @@ import { bossVariant, waveName, waveTheme } from "./themes";
 import type { SurvivalDifficulty, WaveTheme } from "../../survival-types";
 
 export function waveBudget(difficulty: SurvivalDifficulty, n: number): number {
-  const base = SURVIVAL.budgetBase + SURVIVAL.budgetGrowth * pow(n, SURVIVAL.budgetExp);
-  return Math.round(base * SURVIVAL.budgetMult[difficulty] * (n % 5 === 0 ? SURVIVAL.bossBudget : 1));
+  const base =
+    SURVIVAL.budgetBase + SURVIVAL.budgetGrowth * pow(n, SURVIVAL.budgetExp);
+  return Math.round(
+    base *
+      SURVIVAL.budgetMult[difficulty] *
+      (n % 5 === 0 ? SURVIVAL.bossBudget : 1),
+  );
 }
 
 /** Veterancy of wave n's units. */
@@ -31,7 +36,15 @@ export interface WavePlan {
 }
 
 /** Fill `budget` from a weighted pool, deterministically, up to `maxUnits` units in all. */
-function fill(w: World, n: number, pool: Pool, budget: number, units: UnitKind[], salt: string, maxUnits = SURVIVAL.maxWaveUnits): number {
+function fill(
+  w: World,
+  n: number,
+  pool: Pool,
+  budget: number,
+  units: UnitKind[],
+  salt: string,
+  maxUnits = SURVIVAL.maxWaveUnits,
+): number {
   let left = budget;
   const spent = new Map<UnitKind, number>();
   for (const k of units) spent.set(k, (spent.get(k) ?? 0) + UNITS[k].cost);
@@ -41,8 +54,11 @@ function fill(w: World, n: number, pool: Pool, budget: number, units: UnitKind[]
       (p) =>
         n >= (p.from ?? 1) &&
         UNITS[p.kind].cost <= left &&
-        (p.maxShare === undefined || (spent.get(p.kind) ?? 0) + UNITS[p.kind].cost <= p.maxShare * budget + 1) &&
-        (p.maxCount === undefined || count(p.kind) + 1 <= p.maxCount * maxUnits)
+        (p.maxShare === undefined ||
+          (spent.get(p.kind) ?? 0) + UNITS[p.kind].cost <=
+            p.maxShare * budget + 1) &&
+        (p.maxCount === undefined ||
+          count(p.kind) + 1 <= p.maxCount * maxUnits),
     );
     if (cands.length === 0) break;
     const total = cands.reduce((s, p) => s + p.weight, 0);
@@ -63,7 +79,11 @@ function fill(w: World, n: number, pool: Pool, budget: number, units: UnitKind[]
 }
 
 /** Everything about wave n, as a pure function of the seed and difficulty. */
-export function planWave(w: World, n: number, difficulty: SurvivalDifficulty = w.survival?.difficulty ?? "normal"): WavePlan {
+export function planWave(
+  w: World,
+  n: number,
+  difficulty: SurvivalDifficulty = w.survival?.difficulty ?? "normal",
+): WavePlan {
   const theme = waveTheme(w, n);
   const budget = waveBudget(difficulty, n);
   const units: UnitKind[] = [];
@@ -79,13 +99,33 @@ export function planWave(w: World, n: number, difficulty: SurvivalDifficulty = w
   } else {
     // artillery always brings at least one gun
     if (theme === "artillery") units.push("mortar");
-    const cap = theme === "swarm" ? SURVIVAL.swarmMaxUnits : SURVIVAL.maxWaveUnits;
-    fill(w, n, POOLS[theme], budget - (theme === "artillery" ? UNITS.mortar.cost : 0), units, `wave-${theme}`, cap);
+    const cap =
+      theme === "swarm" ? SURVIVAL.swarmMaxUnits : SURVIVAL.maxWaveUnits;
+    fill(
+      w,
+      n,
+      POOLS[theme],
+      budget - (theme === "artillery" ? UNITS.mortar.cost : 0),
+      units,
+      `wave-${theme}`,
+      cap,
+    );
   }
   // front-liners enter first (rifle and rocket squads among them), support last (Sniper Teams too)
   const order = (k: UnitKind) =>
-    UNITS[k].armor === "heavy" ? 0 : k !== "sniper" && (UNITS[k].targets === "ground" || isInfantry(k)) ? 1 : 2;
+    UNITS[k].armor === "heavy"
+      ? 0
+      : k !== "sniper" && (UNITS[k].targets === "ground" || isInfantry(k))
+        ? 1
+        : 2;
   units.sort((a, b) => order(a) - order(b));
-  return { wave: n, theme, name: waveName(w, n), site: waveSite(w, n), budget, rank: waveRank(n), units };
+  return {
+    wave: n,
+    theme,
+    name: waveName(w, n),
+    site: waveSite(w, n),
+    budget,
+    rank: waveRank(n),
+    units,
+  };
 }
-

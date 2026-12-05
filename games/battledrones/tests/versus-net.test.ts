@@ -1,26 +1,48 @@
 import { describe, expect, it } from "vitest";
 import type { OutFrame } from "../src/link/transport";
 import {
-  FINAL_CLOSE, NetError, NetTransport, OPEN_TIMEOUT_MS, RETRY_MS, STALE_MS, inviteUrl, isRoomCode, parseInvite, roomCode,
-  type NetTimers, type SocketLike
+  FINAL_CLOSE,
+  NetError,
+  NetTransport,
+  OPEN_TIMEOUT_MS,
+  RETRY_MS,
+  STALE_MS,
+  inviteUrl,
+  isRoomCode,
+  parseInvite,
+  roomCode,
+  type NetTimers,
+  type SocketLike,
 } from "../src/versus/net-transport";
 
 /** Fake timers and clock: advance(ms) runs what falls due, in order. */
 function fakeTime() {
   let t = 0;
   let seq = 0;
-  const due = new Map<number, { at: number; fn: () => void; every: number | null }>();
+  const due = new Map<
+    number,
+    { at: number; fn: () => void; every: number | null }
+  >();
   const timers: NetTimers = {
-    setTimeout: (fn, ms) => (due.set(++seq, { at: t + ms, fn, every: null }), seq),
+    setTimeout: (fn, ms) => (
+      due.set(++seq, { at: t + ms, fn, every: null }),
+      seq
+    ),
     clearTimeout: (h) => void due.delete(h as number),
-    setInterval: (fn, ms) => (due.set(++seq, { at: t + ms, fn, every: ms }), seq),
-    clearInterval: (h) => void due.delete(h as number)
+    setInterval: (fn, ms) => (
+      due.set(++seq, { at: t + ms, fn, every: ms }),
+      seq
+    ),
+    clearInterval: (h) => void due.delete(h as number),
   };
   const advance = (ms: number) => {
     const end = t + ms;
     for (;;) {
-      let next: [number, { at: number; fn: () => void; every: number | null }] | null = null;
-      for (const e of due) if (e[1].at <= end && (!next || e[1].at < next[1].at)) next = e;
+      let next:
+        | [number, { at: number; fn: () => void; every: number | null }]
+        | null = null;
+      for (const e of due)
+        if (e[1].at <= end && (!next || e[1].at < next[1].at)) next = e;
       if (!next) break;
       const [id, d] = next;
       t = d.at;
@@ -76,7 +98,7 @@ function setup(role: "host" | "guest" = "host") {
       const s = new FakeSocket(url);
       sockets.push(s);
       return s;
-    }
+    },
   });
   return { t, time, sockets, last: () => sockets[sockets.length - 1]! };
 }
@@ -89,7 +111,9 @@ const frame = (type: 1 | 2, key = 0): OutFrame => {
 
 describe("room codes and invite links", () => {
   it("makes 8-character Crockford base32 codes the relay accepts", () => {
-    expect(roomCode(new Uint8Array([0, 1, 31, 32, 18, 21, 24, 255]))).toBe("01Z0JNRZ");
+    expect(roomCode(new Uint8Array([0, 1, 31, 32, 18, 21, 24, 255]))).toBe(
+      "01Z0JNRZ",
+    );
     for (let i = 0; i < 200; i++) {
       const c = roomCode();
       expect(c).toMatch(/^[0-9A-HJKMNP-TV-Z]{8}$/);
@@ -100,7 +124,10 @@ describe("room codes and invite links", () => {
   });
 
   it("puts the code in the fragment of this page's own path, and reads it back", () => {
-    const url = inviteUrl({ origin: "https://simonw.github.io", pathname: "/battledrones/v12/" }, "K7QM2XP4");
+    const url = inviteUrl(
+      { origin: "https://simonw.github.io", pathname: "/battledrones/v12/" },
+      "K7QM2XP4",
+    );
     expect(url).toBe("https://simonw.github.io/battledrones/v12/#vs=K7QM2XP4");
     expect(parseInvite(new URL(url).hash)).toBe("K7QM2XP4");
     expect(parseInvite("#vs=k7qm2xp4")).toBe("K7QM2XP4");
@@ -111,7 +138,14 @@ describe("room codes and invite links", () => {
   });
 
   it("refuses a code the relay wouldn't take", () => {
-    expect(() => new NetTransport({ code: "bad", role: "host", socket: () => new FakeSocket("x") })).toThrow(NetError);
+    expect(
+      () =>
+        new NetTransport({
+          code: "bad",
+          role: "host",
+          socket: () => new FakeSocket("x"),
+        }),
+    ).toThrow(NetError);
   });
 });
 
@@ -138,14 +172,17 @@ describe("NetTransport", () => {
     const got = guest.t.poll();
     expect(got.length).toBe(1);
     expect(got[0]!.session).toBe(false);
-    expect(Array.from(got[0]!.bits.slice(0, 15))).toEqual(Array.from(frame(2).bits));
+    expect(Array.from(got[0]!.bits.slice(0, 15))).toEqual(
+      Array.from(frame(2).bits),
+    );
     expect(guest.t.stats().rxOk).toBe(1);
   });
 
   it("drops what isn't a packet", () => {
     const g = setup("guest");
     g.last().open();
-    for (const junk of ["", "hello", "x AAAA", "120", " 120 AAAA"]) g.last().hear(junk);
+    for (const junk of ["", "hello", "x AAAA", "120", " 120 AAAA"])
+      g.last().hear(junk);
     g.last().onmessage?.({ data: new ArrayBuffer(4) });
     expect(g.t.poll()).toEqual([]);
   });

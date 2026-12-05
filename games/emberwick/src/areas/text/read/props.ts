@@ -1,13 +1,20 @@
 // ---- reading the text: the settings on an object line, and the area line ----------------------------
-import { clamp } from '../../../core/shared.js';
-import { EditorHeader, EditorKind, EditorObject, EditorParseError, EditorToken } from '../../types.js';
-import { AK } from '../../catalogue/kinds.js';
-import { didYouMean } from './suggest.js';
-import { ValueSite, readValue } from './values.js';
+import { clamp } from "../../../core/shared.js";
+import {
+  EditorHeader,
+  EditorKind,
+  EditorObject,
+  EditorParseError,
+  EditorToken,
+} from "../../types.js";
+import { AK } from "../../catalogue/kinds.js";
+import { didYouMean } from "./suggest.js";
+import { ValueSite, readValue } from "./values.js";
 
-
-const STRAY_COLOR_MESSAGE = "A colour on its own — which part is it for? (like color #b83a30)";
-const STRAY_NUMBER_MESSAGE = "A number on its own — what is it for? (like at 4, 2 or scale 1.5)";
+const STRAY_COLOR_MESSAGE =
+  "A colour on its own — which part is it for? (like color #b83a30)";
+const STRAY_NUMBER_MESSAGE =
+  "A number on its own — what is it for? (like at 4, 2 or scale 1.5)";
 const DEFAULT_AREA_NAME = "Unnamed place";
 const DEFAULT_AREA_RADIUS = 24;
 const AREA_RADIUS_RANGE = { min: 4, max: 120 };
@@ -58,7 +65,12 @@ function readWordItem(
   // a word that is both a setting and one of its own values ("lit") stands for the value when no value follows
   const next = toks[i + 1];
   const nextWord = next?.t === "word" ? next.v : "";
-  if (spec && spec.t === "enum" && spec.opts!.includes(word) && !spec.opts!.includes(nextWord)) {
+  if (
+    spec &&
+    spec.t === "enum" &&
+    spec.opts!.includes(word) &&
+    !spec.opts!.includes(nextWord)
+  ) {
     obj.p[key] = word;
     return i + 1;
   }
@@ -111,7 +123,11 @@ export function readProps(
   }
 }
 
-export function readHeader(toks: EditorToken[], line: number, report: EditorParseError): EditorHeader {
+export function readHeader(
+  toks: EditorToken[],
+  line: number,
+  report: EditorParseError,
+): EditorHeader {
   const header: EditorHeader = {
     name: DEFAULT_AREA_NAME,
     x: 0,
@@ -124,7 +140,8 @@ export function readHeader(toks: EditorToken[], line: number, report: EditorPars
     const token = toks[i];
     const first = toks[i + 1];
     const second = toks[i + 2];
-    const isWord = (...words: string[]) => token.t === "word" && words.includes(token.v);
+    const isWord = (...words: string[]) =>
+      token.t === "word" && words.includes(token.v);
     if (token.t === "str" && i === 1) {
       header.name = token.v;
       i++;

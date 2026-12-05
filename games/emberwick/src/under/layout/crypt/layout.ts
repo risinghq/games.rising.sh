@@ -1,12 +1,11 @@
 // ---- the founders' barrow: a stair down under the mound, two niches of bones, Ada's chamber ----
-import { PI } from '../../../core/shared.js';
-import { addCarve } from '../../../core/terrain/carves.js';
-import { RegionPoint } from '../../../reg_a/vegetation-types.js';
-import { SITES } from '../../../reg_b/region-types-paths.js';
-import { UGP, UGR, UGS } from '../../state.js';
-import { ugCorridor, ugRect, ugRegion, ugSeg } from '../../regions/shapes.js';
-import { G } from '../../../state.js';
-
+import { PI } from "../../../core/shared.js";
+import { addCarve } from "../../../core/terrain/carves.js";
+import { RegionPoint } from "../../../reg_a/vegetation-types.js";
+import { SITES } from "../../../reg_b/region-types-paths.js";
+import { UGP, UGR, UGS } from "../../state.js";
+import { ugCorridor, ugRect, ugRegion, ugSeg } from "../../regions/shapes.js";
+import { G } from "../../../state.js";
 
 const CRYPT_DOOR_DROP = 0.05;
 const CRYPT_STAIR_DROP = 1.3;
@@ -76,12 +75,18 @@ export function cryptRegions() {
     { h: CRYPT_PASSAGE_HEIGHT, ...crypt, stairs: [0] },
   );
   for (const side of [-1, 1]) {
-    ugRect(dx - CRYPT_NICHE_X, dz + side * CRYPT_NICHE_Z, CRYPT_NICHE_WIDTH, CRYPT_NICHE_DEPTH, {
-      y: floorY,
-      h: CRYPT_NICHE_HEIGHT,
-      ...crypt,
-      lift: CRYPT_NICHE_LIFT,
-    });
+    ugRect(
+      dx - CRYPT_NICHE_X,
+      dz + side * CRYPT_NICHE_Z,
+      CRYPT_NICHE_WIDTH,
+      CRYPT_NICHE_DEPTH,
+      {
+        y: floorY,
+        h: CRYPT_NICHE_HEIGHT,
+        ...crypt,
+        lift: CRYPT_NICHE_LIFT,
+      },
+    );
   }
   // the founders' chamber
   const cx = dx - CRYPT_CHAMBER_X;
@@ -104,6 +109,9 @@ export function cryptRegions() {
   // sealed until the stones open the door, and never a hole in the mound for anyone walking on top of it
   for (const r of UGR) {
     if (r.zone === "crypt" || r.batch === "crypt")
-      addCarve(r.pts, { maxY: entryY + CRYPT_SEALED_MARGIN, when: () => !!G.flags.slabOpen });
+      addCarve(r.pts, {
+        maxY: entryY + CRYPT_SEALED_MARGIN,
+        when: () => !!G.flags.slabOpen,
+      });
   }
 }

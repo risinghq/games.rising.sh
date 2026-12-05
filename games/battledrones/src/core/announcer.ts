@@ -15,9 +15,21 @@
  * module primes it on the first tap.
  */
 import type { Faction, FxEvent, World } from "../sim/types";
-import { onAnnounce, announce, type Announcement, type AnnounceTone } from "./announce";
+import {
+  onAnnounce,
+  announce,
+  type Announcement,
+  type AnnounceTone,
+} from "./announce";
 import { sfx } from "./audio";
-import { BattleCallouts, RadioQueue, isEndLine, speakable, type RadioCueKey, type RadioLine } from "./callouts";
+import {
+  BattleCallouts,
+  RadioQueue,
+  isEndLine,
+  speakable,
+  type RadioCueKey,
+  type RadioLine,
+} from "./callouts";
 
 /** Speech voice settings. */
 const SPEECH = {
@@ -29,7 +41,7 @@ const SPEECH = {
   /** Music duck while a line plays, dB. */
   duckDb: 5,
   /** Give up waiting for a line's end after this long past its estimate, s. */
-  overrunS: 2
+  overrunS: 2,
 } as const;
 
 /** Rough spoken length of a line, seconds (for the music duck and the busy timeout). */
@@ -45,7 +57,9 @@ type SpeechState = "unknown" | "ok" | "missing";
 /** Thin wrapper around window.speechSynthesis: voice choice, iOS priming, failure detection. */
 class Speech {
   private synth: SpeechSynthesis | null =
-    typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
+    typeof window !== "undefined" && "speechSynthesis" in window
+      ? window.speechSynthesis
+      : null;
   private voice: SpeechSynthesisVoice | null = null;
   private primed = false;
   private failures = 0;
@@ -70,7 +84,8 @@ class Speech {
       } catch {
         /* ignore */
       }
-      for (const ev of ["pointerup", "touchend", "mousedown", "keydown"]) window.removeEventListener(ev, prime, true);
+      for (const ev of ["pointerup", "touchend", "mousedown", "keydown"])
+        window.removeEventListener(ev, prime, true);
     };
     for (const ev of ["pointerup", "touchend", "mousedown", "keydown"])
       window.addEventListener(ev, prime, { capture: true, passive: true });
@@ -84,7 +99,11 @@ class Speech {
     const pool = en.length ? en : all;
     const score = (v: SpeechSynthesisVoice) =>
       (v.localService ? 2 : 0) +
-      (/male|daniel|alex|fred|david|george|guy|mark|ryan|arthur|james|thomas|rishi|oliver/i.test(v.name) && !/female/i.test(v.name) ? 3 : 0) +
+      (/male|daniel|alex|fred|david|george|guy|mark|ryan|arthur|james|thomas|rishi|oliver/i.test(
+        v.name,
+      ) && !/female/i.test(v.name)
+        ? 3
+        : 0) +
       (/en[-_](gb|us)/i.test(v.lang) ? 1 : 0) +
       (v.default ? 0.5 : 0);
     this.voice = [...pool].sort((a, b) => score(b) - score(a))[0] ?? null;
@@ -101,7 +120,12 @@ class Speech {
    * or never starts (so the caller can fall back to the radio code). Returns
    * false if speech can't be used at all.
    */
-  speak(text: string, tone: AnnounceTone, done: () => void, failed: () => void): boolean {
+  speak(
+    text: string,
+    tone: AnnounceTone,
+    done: () => void,
+    failed: () => void,
+  ): boolean {
     const s = this.synth;
     if (!s || !this.usable) return false;
     try {
@@ -109,7 +133,12 @@ class Speech {
       if (this.voice) u.voice = this.voice;
       u.lang = this.voice?.lang ?? "en-US";
       // hype lines are a touch slower and lower, warnings a touch quicker
-      u.rate = tone === "epic" ? SPEECH.rate * 0.94 : tone === "bad" ? SPEECH.rate * 1.04 : SPEECH.rate;
+      u.rate =
+        tone === "epic"
+          ? SPEECH.rate * 0.94
+          : tone === "bad"
+            ? SPEECH.rate * 1.04
+            : SPEECH.rate;
       u.pitch = tone === "epic" ? SPEECH.pitch * 0.9 : SPEECH.pitch;
       u.volume = SPEECH.volume;
       let started = false;
@@ -210,7 +239,7 @@ const CODES: Record<AnnounceTone, number[]> = {
   bad: [988, 740, 988, 740],
   good: [740, 988],
   epic: [659, 880, 1319],
-  info: [880, 880]
+  info: [880, 880],
 };
 
 function code(tone: AnnounceTone, priority: number): number {
@@ -218,7 +247,8 @@ function code(tone: AnnounceTone, priority: number): number {
   if (!e) return 0;
   const { ctx, voiceIn } = e;
   // only the urgent warnings get the long four-note pattern
-  const notes = tone === "bad" && priority > 1 ? CODES.bad.slice(0, 2) : CODES[tone];
+  const notes =
+    tone === "bad" && priority > 1 ? CODES.bad.slice(0, 2) : CODES[tone];
   const t0 = ctx.currentTime + SPEECH.leadMs / 1000;
   const step = 0.11;
   const out = ctx.createGain();
@@ -257,7 +287,8 @@ export function radioCheck(): void {
   const fallback = () => code("info", 2);
   // link mode (a sound duel) speaks no words: the code stands in
   if (sfx.settings.speech && !sfx.linkMode && speech.usable) {
-    if (!speech.speak("Radio check", "info", () => squelch(false), fallback)) fallback();
+    if (!speech.speak("Radio check", "info", () => squelch(false), fallback))
+      fallback();
   } else fallback();
 }
 
@@ -303,9 +334,12 @@ export class Announcer {
 
   constructor(private h: AnnouncerHooks) {
     this.callouts = new BattleCallouts({
-      world: h.world, player: h.player, spectator: h.spectator, onScreen: h.onScreen,
+      world: h.world,
+      player: h.player,
+      spectator: h.spectator,
+      onScreen: h.onScreen,
       radio: (l) => this.push(l),
-      announce
+      announce,
     });
     // every banner is read out too (its text is on screen, so no caption)
     this.offAnnounce = onAnnounce((a) => this.announced(a));
@@ -336,7 +370,13 @@ export class Announcer {
     if (this.ended && a.priority !== 0) return;
     const text = a.say ?? speakable(a.text);
     if (!text) return;
-    this.push({ key: `banner:${a.key}`, text, priority: a.priority ?? 2, tone: a.tone ?? "info", caption: false });
+    this.push({
+      key: `banner:${a.key}`,
+      text,
+      priority: a.priority ?? 2,
+      tone: a.tone ?? "info",
+      caption: false,
+    });
   }
 
   push(line: RadioLine): void {
@@ -374,7 +414,8 @@ export class Announcer {
       if (words) {
         how = "speech";
         const startAt = this.clock;
-        const release = () => (this.busyUntil = Math.min(this.busyUntil, this.clock + 0.25));
+        const release = () =>
+          (this.busyUntil = Math.min(this.busyUntil, this.clock + 0.25));
         window.setTimeout(() => {
           const ok = speech.speak(
             line.text,
@@ -386,9 +427,10 @@ export class Announcer {
             },
             () => {
               // no words came out: the code still tells the line apart
-              if (sfx.enabled("voice") && !this.ended) code(line.tone, line.priority);
+              if (sfx.enabled("voice") && !this.ended)
+                code(line.tone, line.priority);
               release();
-            }
+            },
           );
           if (!ok) code(line.tone, line.priority);
         }, SPEECH.leadMs);
@@ -400,7 +442,12 @@ export class Announcer {
       }
       sfx.duck(SPEECH.duckDb, len);
     }
-    this.log.push({ t: Math.round(this.simT * 10) / 10, key: line.key, text: line.text, how });
+    this.log.push({
+      t: Math.round(this.simT * 10) / 10,
+      key: line.key,
+      text: line.text,
+      how,
+    });
     if (this.log.length > 400) this.log.splice(0, 100);
   }
 

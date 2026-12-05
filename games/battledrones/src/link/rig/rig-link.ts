@@ -1,10 +1,18 @@
 // fallow-ignore-file unused-class-member
 import type { ModemConfig, ModemStats } from "../modem/core";
-import type { LinkPacket, LinkStats, LinkTransport, ModemMode, OutFrame } from "../transport";
+import type {
+  LinkPacket,
+  LinkStats,
+  LinkTransport,
+  ModemMode,
+  OutFrame,
+} from "../transport";
 import type { RigTransport } from "./env";
 
 /** A config for createLink: the rate is the context's. */
-export type LinkConfig = Omit<ModemConfig, "sampleRate"> & { sampleRate?: number };
+export type LinkConfig = Omit<ModemConfig, "sampleRate"> & {
+  sampleRate?: number;
+};
 
 /**
  * The link the session holds: WorkletTransport's members, over whichever
@@ -77,7 +85,11 @@ export class RigLink implements LinkTransport {
   send(frames: readonly OutFrame[]): void {
     if (this.closed) return;
     this.cur.send(frames);
-    this.frames = frames.map((f) => ({ bits: f.bits.slice(0, (f.nbits + 7) >> 3), nbits: f.nbits, key: f.key }));
+    this.frames = frames.map((f) => ({
+      bits: f.bits.slice(0, (f.nbits + 7) >> 3),
+      nbits: f.nbits,
+      key: f.key,
+    }));
   }
 
   poll(): LinkPacket[] {

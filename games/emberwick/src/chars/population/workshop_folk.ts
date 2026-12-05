@@ -1,10 +1,9 @@
 // The blacksmith, the wizard's tower and the shops.
-import { PI } from '../../core/shared.js';
-import { V } from '../../village/state.js';
-import { Character } from '../character.js';
-import { heightAboveFloor, placeInBuilding, seated } from './placement.js';
-import { burst } from '../../systems/particles.js';
-
+import { PI } from "../../core/shared.js";
+import { V } from "../../village/state.js";
+import { Character } from "../character.js";
+import { heightAboveFloor, placeInBuilding, seated } from "./placement.js";
+import { burst } from "../../systems/particles.js";
 
 const ANVIL_SPARK_SPOT = { x: 3.2, y: 0.95, z: -0.85 };
 const ANVIL_SPARK_COUNT = 14;
@@ -35,7 +34,11 @@ export function spawnSmith(): void {
     amb: ["*CLANG*", "*CLANG*"],
   });
   hilda.onStrike = () => {
-    const spark = V.smithy.localY(ANVIL_SPARK_SPOT.x, ANVIL_SPARK_SPOT.y, ANVIL_SPARK_SPOT.z);
+    const spark = V.smithy.localY(
+      ANVIL_SPARK_SPOT.x,
+      ANVIL_SPARK_SPOT.y,
+      ANVIL_SPARK_SPOT.z,
+    );
     burst(spark.x, spark.y, spark.z, ANVIL_SPARK_COUNT);
   };
 }
@@ -213,14 +216,21 @@ export function spawnChapelAndWeaverFolk(): void {
       hat: "kerchief",
       hatC: 0x8a3a3a,
     },
-    lines: ["...and bless the bakers, and the brewers, and whoever keeps fixing the fountain..."],
+    lines: [
+      "...and bless the bakers, and the brewers, and whoever keeps fixing the fountain...",
+    ],
   });
 
   new Character({
     id: "bess",
     name: "Old Bess",
     title: "Weaver",
-    ...placeInBuilding(weaver, { floor: 0, x: -1.75, z: 0.95, face: -PI / 2 + 0.35 }),
+    ...placeInBuilding(weaver, {
+      floor: 0,
+      x: -1.75,
+      z: 0.95,
+      face: -PI / 2 + 0.35,
+    }),
     ...seated(0.52),
     act: "knit",
     look: {

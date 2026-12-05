@@ -1,21 +1,36 @@
 // ---- village leaders: Captain Rook ----------------------------------------------------------------
-import { G, giveSpark, q, qSet } from '../../state.js';
-import { say } from '../../dialog/dialogue.js';
-import { BR, StoryCharacter, StoryConversation } from '../types-and-helpers.js';
-import { oneOf } from '../conversation-primitives.js';
-import { MAIN_STAGE_FORGE_FIRE, MAIN_STAGE_HARVEST_EVE, MAIN_STAGE_LONG_FIELD, MAIN_STAGE_WEST_ROAD, WATCH_BEACONS_LIT, WATCH_LIGHTING_BEACONS, WATCH_SPARK_GIVEN, WATCH_STARTED } from './stages.js';
-import { sceneWatchStart } from '../../scenes/north_watch.js';
-import { ENDLINES } from '../../finale/epilogue.js';
+import { G, giveSpark, q, qSet } from "../../state.js";
+import { say } from "../../dialog/dialogue.js";
+import { BR, StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import { oneOf } from "../conversation-primitives.js";
+import {
+  MAIN_STAGE_FORGE_FIRE,
+  MAIN_STAGE_HARVEST_EVE,
+  MAIN_STAGE_LONG_FIELD,
+  MAIN_STAGE_WEST_ROAD,
+  WATCH_BEACONS_LIT,
+  WATCH_LIGHTING_BEACONS,
+  WATCH_SPARK_GIVEN,
+  WATCH_STARTED,
+} from "./stages.js";
+import { sceneWatchStart } from "../../scenes/north_watch.js";
+import { ENDLINES } from "../../finale/epilogue.js";
 
 async function rookGivesBeaconSpark(c: StoryCharacter): Promise<void> {
   await say(
     c,
     `Four beacons. I can see the Heath from here, and the ridge, and the meadow. Like the old days.`,
   );
-  await say(c, `I don't hand these out. Hilda says it's a custom. I say it's a soft custom. Here.`);
+  await say(
+    c,
+    `I don't hand these out. Hilda says it's a custom. I say it's a soft custom. Here.`,
+  );
   giveSpark("rook", "Captain Rook");
   qSet("watch", WATCH_SPARK_GIVEN);
-  await say(c, `If your fire ever goes out, come to mine. …Don't tell anyone I said that.`);
+  await say(
+    c,
+    `If your fire ever goes out, come to mine. …Don't tell anyone I said that.`,
+  );
 }
 
 async function rookOnTheTroll(c: StoryCharacter): Promise<void> {
@@ -55,7 +70,11 @@ export function talkRook(c: StoryCharacter): StoryConversation | null {
   const m = q("main"),
     w = q("watch");
   if (G.ending) return async () => oneOf(c, ENDLINES.rook());
-  if (m >= MAIN_STAGE_WEST_ROAD && m < MAIN_STAGE_LONG_FIELD && w <= WATCH_STARTED)
+  if (
+    m >= MAIN_STAGE_WEST_ROAD &&
+    m < MAIN_STAGE_LONG_FIELD &&
+    w <= WATCH_STARTED
+  )
     return () => sceneWatchStart();
   if (w === WATCH_BEACONS_LIT) return () => rookGivesBeaconSpark(c);
   return async () => {

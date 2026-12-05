@@ -4,7 +4,13 @@ import { Biquad } from "./biquad";
 import { mulberry } from "./random";
 
 /** Synthesised game audio (explosions, blips, a music bed, hats), through the band guard, looped. */
-function gameAudio(sr: number, seconds: number, rmsDb: number, plan: BandPlan, seed: number): Float32Array {
+function gameAudio(
+  sr: number,
+  seconds: number,
+  rmsDb: number,
+  plan: BandPlan,
+  seed: number,
+): Float32Array {
   const r = mulberry(seed);
   const n = Math.round(seconds * sr);
   const x = new Float64Array(n);
@@ -18,7 +24,10 @@ function gameAudio(sr: number, seconds: number, rmsDb: number, plan: BandPlan, s
       const t = (i - a) / sr;
       const env = Math.exp(-t * 6);
       const p = 2 * Math.PI * lead * t;
-      x[i] = x[i]! + 0.3 * env * Math.sin(2 * Math.PI * f0 * t) + 0.08 * env * (Math.sin(p) + Math.sin(3 * p) / 3 + Math.sin(5 * p) / 5);
+      x[i] =
+        x[i]! +
+        0.3 * env * Math.sin(2 * Math.PI * f0 * t) +
+        0.08 * env * (Math.sin(p) + Math.sin(3 * p) / 3 + Math.sin(5 * p) / 5);
     }
   }
   // explosions (decaying noise, low-passed by a one-pole) and hats (differenced noise)
@@ -41,7 +50,10 @@ function gameAudio(sr: number, seconds: number, rmsDb: number, plan: BandPlan, s
   for (let b = 0; b < seconds * 2; b++) {
     const a = Math.floor(r() * n);
     const f = r() < 0.5 ? 880 : 1800;
-    for (let i = a; i < Math.min(n, a + Math.round(0.06 * sr)); i++) x[i] = x[i]! + 0.1 * (Math.sin((2 * Math.PI * f * (i - a)) / sr) >= 0 ? 1 : -1);
+    for (let i = a; i < Math.min(n, a + Math.round(0.06 * sr)); i++)
+      x[i] =
+        x[i]! +
+        0.1 * (Math.sin((2 * Math.PI * f * (i - a)) / sr) >= 0 ? 1 : -1);
   }
   // the guard: high-pass ~300 Hz, then the game's FIR (high plan: flat to 8 kHz, 70 dB down from 9.5 kHz; low: 4 kHz, 60 dB from 5 kHz)
   const hp1 = new Biquad(sr, 300, true);

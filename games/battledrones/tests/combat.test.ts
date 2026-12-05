@@ -37,14 +37,28 @@ describe("domain targeting rules", () => {
     let w = createWorld(24, 24);
     spawnUnit(w, "flak-crawler", "blue", 5.5, 5.5);
     let wasp = spawnUnit(w, "wasp", "red", 6.5, 5.5);
-    step(w, [{ type: "attack", faction: "red", unitIds: [wasp.id], targetId: [...w.units.values()][0]!.id }]);
+    step(w, [
+      {
+        type: "attack",
+        faction: "red",
+        unitIds: [wasp.id],
+        targetId: [...w.units.values()][0]!.id,
+      },
+    ]);
     runTicks(w, 30 * TICK_RATE);
     expect(w.units.has(wasp.id)).toBe(false); // wasp died (can't even shoot back... it can, flak is ground)
     // wasp vs stinger: wasp wins because stinger can't return fire
     w = createWorld(24, 24);
     const stinger = spawnUnit(w, "stinger", "blue", 5.5, 5.5);
     wasp = spawnUnit(w, "wasp", "red", 6.5, 5.5);
-    step(w, [{ type: "attack", faction: "red", unitIds: [wasp.id], targetId: stinger.id }]);
+    step(w, [
+      {
+        type: "attack",
+        faction: "red",
+        unitIds: [wasp.id],
+        targetId: stinger.id,
+      },
+    ]);
     runTicks(w, 30 * TICK_RATE);
     expect(w.units.has(stinger.id)).toBe(false);
     expect(w.units.has(wasp.id)).toBe(true);
@@ -56,7 +70,14 @@ describe("orders and auto-engagement", () => {
     const w = createWorld(32, 32);
     const stinger = spawnUnit(w, "stinger", "blue", 2.5, 2.5);
     const victim = spawnUnit(w, "harvester", "red", 20.5, 2.5);
-    step(w, [{ type: "attack", faction: "blue", unitIds: [stinger.id], targetId: victim.id }]);
+    step(w, [
+      {
+        type: "attack",
+        faction: "blue",
+        unitIds: [stinger.id],
+        targetId: victim.id,
+      },
+    ]);
     runTicks(w, 20 * TICK_RATE);
     expect(w.units.has(victim.id)).toBe(false);
   });
@@ -65,7 +86,15 @@ describe("orders and auto-engagement", () => {
     const w = createWorld(32, 32);
     const stinger = spawnUnit(w, "stinger", "blue", 2.5, 5.5);
     const bystander = spawnUnit(w, "harvester", "red", 10.5, 5.5);
-    step(w, [{ type: "attackMove", faction: "blue", unitIds: [stinger.id], x: 25.5, y: 5.5 }]);
+    step(w, [
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [stinger.id],
+        x: 25.5,
+        y: 5.5,
+      },
+    ]);
     runTicks(w, 20 * TICK_RATE);
     expect(w.units.has(bystander.id)).toBe(false); // killed in passing
     runTicks(w, 15 * TICK_RATE);
@@ -76,7 +105,9 @@ describe("orders and auto-engagement", () => {
     const w = createWorld(32, 32);
     const stinger = spawnUnit(w, "stinger", "blue", 2.5, 5.5);
     spawnUnit(w, "harvester", "red", 10.5, 8.5);
-    step(w, [{ type: "move", faction: "blue", unitIds: [stinger.id], x: 25.5, y: 5.5 }]);
+    step(w, [
+      { type: "move", faction: "blue", unitIds: [stinger.id], x: 25.5, y: 5.5 },
+    ]);
     runTicks(w, 16 * TICK_RATE);
     expect(Math.hypot(stinger.x - 25.5, stinger.y - 5.5)).toBeLessThan(1);
   });
@@ -113,10 +144,15 @@ describe("attacking buildings", () => {
     spawnBuilding(w, "hq", "blue", 2, 2);
     const redHq = spawnBuilding(w, "hq", "red", 18, 18);
     const army = Array.from({ length: 4 }, (_, i) =>
-      spawnUnit(w, "stinger", "blue", 14.5 + i, 16.5)
+      spawnUnit(w, "stinger", "blue", 14.5 + i, 16.5),
     );
     step(w, [
-      { type: "attack", faction: "blue", unitIds: army.map((u) => u.id), targetId: redHq.id }
+      {
+        type: "attack",
+        faction: "blue",
+        unitIds: army.map((u) => u.id),
+        targetId: redHq.id,
+      },
     ]);
     runTicks(w, 120 * TICK_RATE);
     expect(w.buildings.has(redHq.id)).toBe(false);
@@ -143,8 +179,16 @@ describe("Menders are shot first", () => {
     const flak = spawnUnit(w, "flak-crawler", "blue", 5.5, 5.5);
     const wasp = spawnUnit(w, "wasp", "red", 7.5, 5.5);
     // a little farther off than the wasp, but within the healer bonus
-    const mender = spawnUnit(w, "mender", "red", 5.5, 5.5 + 2 + COMBAT.healerPriority - 0.5);
-    expect(findTarget(w, "blue", "air", flak.x, flak.y, 10)?.id).toBe(mender.id);
+    const mender = spawnUnit(
+      w,
+      "mender",
+      "red",
+      5.5,
+      5.5 + 2 + COMBAT.healerPriority - 0.5,
+    );
+    expect(findTarget(w, "blue", "air", flak.x, flak.y, 10)?.id).toBe(
+      mender.id,
+    );
     mender.y = 5.5 + 2 + COMBAT.healerPriority + 0.5; // beyond it: the nearest threat comes first
     expect(findTarget(w, "blue", "air", flak.x, flak.y, 10)?.id).toBe(wasp.id);
   });
@@ -157,7 +201,13 @@ describe("Menders are shot first", () => {
     runTicks(w, 2);
     expect(flak.autoTargetId).toBe(wasp.id);
     // a Mender flies in to patch the wasp up, from the far side of it
-    const mender = spawnUnit(w, "mender", "red", 5.5 + UNITS["flak-crawler"].range - 0.2, 5.5);
+    const mender = spawnUnit(
+      w,
+      "mender",
+      "red",
+      5.5 + UNITS["flak-crawler"].range - 0.2,
+      5.5,
+    );
     w.powers.stunned.set(mender.id, 1e9);
     runTicks(w, 2);
     expect(flak.autoTargetId).toBe(mender.id);
@@ -172,7 +222,14 @@ describe("Menders are shot first", () => {
     const flak = spawnUnit(w, "flak-crawler", "blue", 5.5, 5.5);
     const wasp = spawnUnit(w, "wasp", "red", 6.5, 5.5);
     spawnUnit(w, "mender", "red", 5.5, 6.5);
-    step(w, [{ type: "attack", faction: "blue", unitIds: [flak.id], targetId: wasp.id }]);
+    step(w, [
+      {
+        type: "attack",
+        faction: "blue",
+        unitIds: [flak.id],
+        targetId: wasp.id,
+      },
+    ]);
     runTicks(w, 3);
     expect(flak.order).toMatchObject({ type: "attack", targetId: wasp.id });
   });

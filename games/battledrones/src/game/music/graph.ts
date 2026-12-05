@@ -44,7 +44,12 @@ export function buildGraph(e: MusicEngine, dry: boolean): Graph {
     if (to) n.connect(to);
     return n;
   };
-  const filter = (type: BiquadFilterType, f: number, q: number, to?: AudioNode) => {
+  const filter = (
+    type: BiquadFilterType,
+    f: number,
+    q: number,
+    to?: AudioNode,
+  ) => {
     const n = c.createBiquadFilter();
     n.type = type;
     n.frequency.value = f;
@@ -100,8 +105,26 @@ export function buildGraph(e: MusicEngine, dry: boolean): Graph {
   const takFilter = filter("bandpass", 2600, 2.5, level.drums);
   const ambience = new Ambience(c, gain(1, muffle));
   return {
-    fade, muffle, bed, level, gate, padFilter, padArtic, bassFilter, bassShaper, arpFilter,
-    hatFilter, snareFilter, crashFilter, takFilter, sting, reverbSend, reverb, delaySend, delay, ambience
+    fade,
+    muffle,
+    bed,
+    level,
+    gate,
+    padFilter,
+    padArtic,
+    bassFilter,
+    bassShaper,
+    arpFilter,
+    hatFilter,
+    snareFilter,
+    crashFilter,
+    takFilter,
+    sting,
+    reverbSend,
+    reverb,
+    delaySend,
+    delay,
+    ambience,
   };
 }
 

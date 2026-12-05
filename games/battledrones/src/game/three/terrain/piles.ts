@@ -28,7 +28,11 @@ const UP = new THREE.Vector3(0, 1, 0);
 export class Piles {
   private piles: Pile[] = [];
 
-  constructor(private world: World, field: Heightfield, group: THREE.Group) {
+  constructor(
+    private world: World,
+    field: Heightfield,
+    group: THREE.Group,
+  ) {
     const w = world;
     const scrap = scrapGeos();
     const crystal = crystalGeos();
@@ -43,7 +47,11 @@ export class Piles {
       groups.set(geo, list);
     }
     for (const [geo, tiles] of groups) {
-      const mesh = new THREE.InstancedMesh(geo, modelMat("normal"), tiles.length);
+      const mesh = new THREE.InstancedMesh(
+        geo,
+        modelMat("normal"),
+        tiles.length,
+      );
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -53,9 +61,17 @@ export class Piles {
         const x = tx + 0.5 + (hash(i, 1) - 0.5) * 0.25;
         const y = ty + 0.5 + (hash(i, 2) - 0.5) * 0.25;
         const p: Pile = {
-          tile: i, mesh, slot, matrix: new THREE.Matrix4(), base: 0.95 + hash(i, 4) * 0.25,
-          crystal: w.terrain[i] === Terrain.Crystal, lastRatio: -1,
-          x, y, h: field.heightAt(x, y), rot: hash(i, 6) * Math.PI * 2
+          tile: i,
+          mesh,
+          slot,
+          matrix: new THREE.Matrix4(),
+          base: 0.95 + hash(i, 4) * 0.25,
+          crystal: w.terrain[i] === Terrain.Crystal,
+          lastRatio: -1,
+          x,
+          y,
+          h: field.heightAt(x, y),
+          rot: hash(i, 6) * Math.PI * 2,
         };
         this.piles.push(p);
         this.setRatio(p, 1);
@@ -70,7 +86,10 @@ export class Piles {
     for (const p of this.piles) {
       const full = p.crystal ? ECONOMY.crystalPerTile : ECONOMY.scrapPerTile;
       const ratio = this.world.scrap[p.tile]! / full;
-      if (Math.abs(ratio - p.lastRatio) > 0.02 || (ratio === 0 && p.lastRatio !== 0)) {
+      if (
+        Math.abs(ratio - p.lastRatio) > 0.02 ||
+        (ratio === 0 && p.lastRatio !== 0)
+      ) {
         p.lastRatio = ratio;
         this.setRatio(p, ratio);
       }
@@ -82,7 +101,7 @@ export class Piles {
     p.matrix.compose(
       _pos.set(p.x, p.h - (ratio > 0 ? 0 : 1), p.y),
       _quat.setFromAxisAngle(UP, p.rot),
-      _scale.set(s, s * (0.6 + 0.4 * Math.sqrt(Math.max(0, ratio))), s)
+      _scale.set(s, s * (0.6 + 0.4 * Math.sqrt(Math.max(0, ratio))), s),
     );
     p.mesh.setMatrixAt(p.slot, p.matrix);
     p.mesh.instanceMatrix.needsUpdate = true;

@@ -1,14 +1,14 @@
-import { PI, TAU, rnd } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box } from '../../core/geometry/primitives.js';
-import { addColW } from '../../core/physics.js';
-import { REG } from '../../core/terrain/layout.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { NO_GRASS, OUT } from '../../world/scene.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { brazier, standingStone } from '../../reg_b/region-setpieces.js';
-import { FAR_KEEP } from '../../reg_b/southfields/far_placement.js';
+import { PI, TAU, rnd } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box } from "../../core/geometry/primitives.js";
+import { addColW } from "../../core/physics.js";
+import { REG } from "../../core/terrain/layout.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { NO_GRASS, OUT } from "../../world/scene.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { brazier, standingStone } from "../../reg_b/region-setpieces.js";
+import { FAR_KEEP } from "../../reg_b/southfields/far_placement.js";
 
 const DOWNS_CIRCLE_STONE_COUNT = 7;
 const KINDLING_STONE_RING_RADIUS = 8.2;
@@ -30,7 +30,10 @@ export function buildKindlingCircle() {
     B.to(OUT);
     B.occ = 1;
     // The sun-stone's mark shows only to candle-light.
-    const sunMark = k === SUN_STONE_INDEX ? { rune: 0xffd070, runePat: 100, runeEm: 1.2 } : {};
+    const sunMark =
+      k === SUN_STONE_INDEX
+        ? { rune: 0xffd070, runePat: 100, runeEm: 1.2 }
+        : {};
     standingStone(sx, sz, rnd(2.3, 2.9), {
       ry: -a + PI / 2,
       w: 1.0,
@@ -65,6 +68,15 @@ function buildCircleAltar(C: { x: number; z: number }, cy: number) {
   box(0, 0.85, 0, 2.3, 0.3, 1.25, KINDLING_STONE_COLOR, PAT.STONE);
   box(0, 1.15, 0, 0.9, 0.012, 0.6, 0xd8c890, 0, { em: -0.5, occ: 0 }); // something carved in the capstone
   B.pop();
-  addColW(C.x, C.z, 1.2, 0.65, Math.cos(-0.3), Math.sin(-0.3), cy - 0.5, cy + 1.2);
+  addColW(
+    C.x,
+    C.z,
+    1.2,
+    0.65,
+    Math.cos(-0.3),
+    Math.sin(-0.3),
+    cy - 0.5,
+    cy + 1.2,
+  );
   SITES.altar = { x: C.x, z: C.z, y: cy + 1.15 };
 }

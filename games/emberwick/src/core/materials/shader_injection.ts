@@ -1,23 +1,33 @@
 // Rewrites three.js's standard shader chunks: wind sway, pattern shading, reveal, layer slicing.
-import * as THREE from 'three';
-import { SU } from './pattern_ids_uniforms.js';
-import { GLSL_NOISE } from './glsl_noise.js';
-import { GLSL_PATTERNS } from './glsl_patterns.js';
-import { CoreWorldMaterial } from './world_material.js';
+import * as THREE from "three";
+import { SU } from "./pattern_ids_uniforms.js";
+import { GLSL_NOISE } from "./glsl_noise.js";
+import { GLSL_PATTERNS } from "./glsl_patterns.js";
+import { CoreWorldMaterial } from "./world_material.js";
 
-export function worldMatCompile(sh: THREE.WebGLProgramParametersWithUniforms, m: CoreWorldMaterial): void {
+export function worldMatCompile(
+  sh: THREE.WebGLProgramParametersWithUniforms,
+  m: CoreWorldMaterial,
+): void {
   Object.assign(sh.uniforms, SU);
   sh.uniforms.uLayerK = m.userData.layer;
-  const pre = m.userData.ug ? '#define EW_UG\n' : '';
-  sh.vertexShader = pre + sh.vertexShader
-    .replace('#include <common>', `#include <common>
+  const pre = m.userData.ug ? "#define EW_UG\n" : "";
+  sh.vertexShader =
+    pre +
+    sh.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
 attribute vec4 pd;
 #ifdef EW_UG
 attribute vec4 ud; varying vec4 vUd;
 #endif
 flat varying vec4 vPd; varying vec2 vPUv; varying vec3 vWPos;
-uniform float uTime; uniform float uWind;`)
-    .replace('#include <begin_vertex>', `#include <begin_vertex>
+uniform float uTime; uniform float uWind;`,
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
 vPd = pd; vPUv = uv;
 #ifdef EW_UG
 vUd = ud;
@@ -35,9 +45,14 @@ vUd = ud;
     transformed.z += cos(uTime * 1.3 + ph * 1.37) * 0.05 * s;
   }
   vWPos = wq.xyz;
-}`);
-  sh.fragmentShader = pre + sh.fragmentShader
-    .replace('#include <common>', `#include <common>
+}`,
+      );
+  sh.fragmentShader =
+    pre +
+    sh.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
 flat varying vec4 vPd; varying vec2 vPUv; varying vec3 vWPos;
 uniform float uTime; uniform float uNight; uniform vec2 uOccC; uniform float uOccR; uniform vec3 uOccP; uniform vec2 uOccDir; uniform float uOccOn;
 uniform float uSurfY; uniform float uLayerK; uniform vec4 uRev;
@@ -55,8 +70,11 @@ vec3 pnArb(vec3 sp, vec3 sn, vec2 dh, float fd){
   float det = dot(sx, r1) * fd;
   vec3 g = sign(det) * (dh.x * r1 + dh.y * r2);
   return normalize(abs(det) * sn - g);
-}`)
-    .replace('#include <color_fragment>', `#include <color_fragment>
+}`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
 if (uLayerK > 0.5 && vWPos.y > uSurfY) discard;
 #ifdef EW_UG
 if (vWPos.y > uUgTop) discard;
@@ -90,23 +108,35 @@ float revGlow = 0.0;
       if (keep < bayer4(gl_FragCoord.xy)) discard;
     }
   }
-}`)
-    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = clamp(roughnessFactor + patR, 0.04, 1.0);`)
-    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{ vec2 dH = vec2(dFdx(patH), dFdy(patH)) * 0.55; if (dot(dH, dH) > 1e-9) normal = pnArb(-vViewPosition, normal, dH, faceDirection); }`)
-    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+}`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+roughnessFactor = clamp(roughnessFactor + patR, 0.04, 1.0);`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+{ vec2 dH = vec2(dFdx(patH), dFdy(patH)) * 0.55; if (dot(dH, dH) > 1e-9) normal = pnArb(-vViewPosition, normal, dH, faceDirection); }`,
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
 { float em = max(vPd.w, 0.0) + max(-vPd.w, 0.0) * uNight; totalEmissiveRadiance += diffuseColor.rgb * em; }
 totalEmissiveRadiance += vec3(0.45, 0.7, 1.0) * revGlow * 0.8;
 float emberK = 0.0;   // glowing rim just under the slice plane, on steep faces only
 if (uSurfY < 9999.0 && uLayerK > 0.5) {
   vec3 gn = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
   emberK = 0.8 * (1.0 - smoothstep(0.0, 0.3, uSurfY - vWPos.y)) * (1.0 - smoothstep(0.55, 0.85, abs(gn.y)));
-}`)
-    .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+}`,
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `#include <opaque_fragment>
 gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.15, 0.33, 0.06), emberK);
 #ifdef EW_UG
 if (!gl_FrontFacing) gl_FragColor = vec4(uSectCol, 1.0);
-#endif`);
+#endif`,
+      );
 }
-

@@ -1,10 +1,25 @@
-import { PI } from '../../core/shared.js';
-import { candle } from '../../props/context.js';
-import { armchair, bench, chair, roundTable, stool, table } from '../../props/furniture.js';
-import { mug, plate, wallShelf } from '../../props/tableware.js';
-import { banner, barrel, counter, crate, kegRack, painting, rug } from '../../props/interior_fixtures.js';
-import { chandelier, plantPot } from '../../props/lights_plants.js';
-import { fireplace } from '../room_props.js';
+import { PI } from "../../core/shared.js";
+import { candle } from "../../props/context.js";
+import {
+  armchair,
+  bench,
+  chair,
+  roundTable,
+  stool,
+  table,
+} from "../../props/furniture.js";
+import { mug, plate, wallShelf } from "../../props/tableware.js";
+import {
+  banner,
+  barrel,
+  counter,
+  crate,
+  kegRack,
+  painting,
+  rug,
+} from "../../props/interior_fixtures.js";
+import { chandelier, plantPot } from "../../props/lights_plants.js";
+import { fireplace } from "../room_props.js";
 
 export function furnishInnTaproom() {
   fireplace(-6.75, 0.5, PI / 2, {

@@ -1,12 +1,17 @@
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, slab } from '../../core/geometry/primitives.js';
-import { rectPts, walkPoly, walkRect } from '../../core/physics.js';
-import { addCarve } from '../../core/terrain/carves.js';
-import { GeomColor, GeomVec2, WOOD } from '../../props/context.js';
-import { GeomCellar, GeomRectSpec } from '../building_state.js';
-import { railing } from '../stairs_fixtures.js';
-import { DEFAULT_FOUNDATION_DEPTH, FOUNDATION_STONE, RectPlan, WALL_SIDES } from './model.js';
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, slab } from "../../core/geometry/primitives.js";
+import { rectPts, walkPoly, walkRect } from "../../core/physics.js";
+import { addCarve } from "../../core/terrain/carves.js";
+import { GeomColor, GeomVec2, WOOD } from "../../props/context.js";
+import { GeomCellar, GeomRectSpec } from "../building_state.js";
+import { railing } from "../stairs_fixtures.js";
+import {
+  DEFAULT_FOUNDATION_DEPTH,
+  FOUNDATION_STONE,
+  RectPlan,
+  WALL_SIDES,
+} from "./model.js";
 
 const FLOOR_BOARD_THICKNESS = 0.06;
 const FOUNDATION_RING_OVERHANG = 0.06;
@@ -61,10 +66,20 @@ function addSolidFoundation(plan: RectPlan) {
 }
 
 function addCellarFoundation(plan: RectPlan, cellar: GeomCellar) {
-  const { spec, building, width, depth, wallThickness: t, levels, innerWidth, innerDepth } = plan;
+  const {
+    spec,
+    building,
+    width,
+    depth,
+    wallThickness: t,
+    levels,
+    innerWidth,
+    innerDepth,
+  } = plan;
   const stone = spec.found ?? FOUNDATION_STONE;
   const ringThickness = t + FOUNDATION_RING_OVERHANG;
-  const ringHeight = DEFAULT_FOUNDATION_DEPTH + levels[0] - FOUNDATION_RING_OVERHANG;
+  const ringHeight =
+    DEFAULT_FOUNDATION_DEPTH + levels[0] - FOUNDATION_RING_OVERHANG;
   for (const sz of [-1, 1]) {
     box(
       0,
@@ -104,11 +119,14 @@ function addCellarFoundation(plan: RectPlan, cellar: GeomCellar) {
     groundFloorColor(spec),
     spec.floorPat ?? PAT.PLANK,
   );
-  walkPoly(rectPts(0, 0, innerWidth + 0.02, innerDepth + 0.02), levels[0], [hole]);
+  walkPoly(rectPts(0, 0, innerWidth + 0.02, innerDepth + 0.02), levels[0], [
+    hole,
+  ]);
   addCarve(hole.map((p) => building.local(p[0], p[1])));
   B.to(building.furnGroup(0).batch);
   B.occ = 0;
-  for (const r of cellar.rails || []) railing(r[0], r[1], r[2], r[3], levels[0]);
+  for (const r of cellar.rails || [])
+    railing(r[0], r[1], r[2], r[3], levels[0]);
   B.occ = 1;
   B.to(building.base.batch);
 }
@@ -125,7 +143,13 @@ export function addRectDoorSteps(plan: RectPlan) {
       B.to(building.base.batch);
       const x = sd.conv(e[1].x);
       const doorWidth = e[1].w;
-      walkRect(x, 0.1, doorWidth + DOOR_STEP.thresholdPad, t + DOOR_STEP.thresholdDepth, levels[0]);
+      walkRect(
+        x,
+        0.1,
+        doorWidth + DOOR_STEP.thresholdPad,
+        t + DOOR_STEP.thresholdDepth,
+        levels[0],
+      );
       box(
         x,
         0,
@@ -159,7 +183,12 @@ export function addRectUpperSlabs(plan: RectPlan) {
     const holes = (spec.stairs || [])
       .filter((st) => st.from === floor - 1)
       .map((st) =>
-        rectPts(st.hx ?? st.x, st.hz ?? st.z, st.hw ?? st.holeW ?? st.w + 0.3, st.hl ?? st.len),
+        rectPts(
+          st.hx ?? st.x,
+          st.hz ?? st.z,
+          st.hw ?? st.holeW ?? st.w + 0.3,
+          st.hl ?? st.len,
+        ),
       );
     const outer = rectPts(0, 0, innerWidth, innerDepth);
     slab(

@@ -25,10 +25,15 @@ import {
   type Hotspot,
   type InboundWarning,
   type Rect,
-  type TempoDrop
+  type TempoDrop,
 } from "../core/awareness";
 import type { Hud } from "../ui/hud";
-import { MARKER, mountAwareness, type ArrowSpec, type AwarenessUi } from "../ui/awareness";
+import {
+  MARKER,
+  mountAwareness,
+  type ArrowSpec,
+  type AwarenessUi,
+} from "../ui/awareness";
 import { isMulti } from "../sim/sides";
 
 export interface AwarenessHooks {
@@ -63,7 +68,8 @@ const GLIDE_MS = 350;
 /** Hotspots are recomputed this often (ms of real time). */
 const SPOT_MS = 100;
 
-const inside = (r: Rect, x: number, y: number) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+const inside = (r: Rect, x: number, y: number) =>
+  x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
 
 export class Awareness {
   readonly speed: GameSpeed;
@@ -80,7 +86,13 @@ export class Awareness {
   private tally: ReturnType<typeof tallyView> | null = null;
   private lastShotInView = -Infinity;
   private simT = 0;
-  private glide: { x0: number; y0: number; x1: number; y1: number; t: number } | null = null;
+  private glide: {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+    t: number;
+  } | null = null;
   private jumpIdx = -1;
   private lastJumpAt = -Infinity;
   private lastView = { x: 0, y: 0 };
@@ -95,7 +107,11 @@ export class Awareness {
       /* storage blocked: 1× */
     }
     this.speed = new GameSpeed(h.spectator, h.fixedSpeed ? null : raw);
-    this.heat = new HeatMap({ world: h.world, player: h.player, spectator: h.spectator });
+    this.heat = new HeatMap({
+      world: h.world,
+      player: h.player,
+      spectator: h.spectator,
+    });
     this.inbound = new InboundWatch({ world: h.world, player: h.player });
     this.tempo = new TempoGuard({ world: h.world, player: h.player });
     this.ui = mountAwareness(document.getElementById("hud")!, {
@@ -111,7 +127,7 @@ export class Awareness {
         const s = this.spots.find((p) => p.key === key);
         if (s) this.goTo(s);
       },
-      onJump: () => this.jump()
+      onJump: () => this.jump(),
     });
     // touching the battlefield cancels a glide (the player takes the camera)
     const stop = () => (this.glide = null);
@@ -158,13 +174,18 @@ export class Awareness {
         // (a Goliath firing from the fog is still seen firing: it can't hide)
         const src = this.h.world.units.get(ev.sourceId);
         const always = !!src && !!UNITS[src.kind].alwaysVisible;
-        if ((inside(play, a.x, a.y) && (always || this.h.sees(ev.x, ev.y))) || (inside(play, b.x, b.y) && this.h.sees(ev.tx, ev.ty)))
+        if (
+          (inside(play, a.x, a.y) && (always || this.h.sees(ev.x, ev.y))) ||
+          (inside(play, b.x, b.y) && this.h.sees(ev.tx, ev.ty))
+        )
           this.lastShotInView = t;
       }
     if (this.h.spectator) return;
     const warnings = this.inbound.events(fx, t);
     // tempo safety: something needs the player's hands, so back to 1× (never off it at a fixed speed)
-    const drop = this.h.fixedSpeed ? null : this.tempo.check(fx, t, warnings, this.speed.value > 1);
+    const drop = this.h.fixedSpeed
+      ? null
+      : this.tempo.check(fx, t, warnings, this.speed.value > 1);
     if (drop) this.slowDown(drop, t);
     for (const wn of warnings) this.warn(wn, drop?.cause === "inbound");
   }
@@ -181,12 +202,30 @@ export class Awareness {
     h.radio.callouts.inbound(wn.domain, wn.t);
     if (wn.first)
       announce({
-        key: `inbound-${wn.domain}`, text: wn.short, sub: `Counter: ${wn.advice}${slowed ? " · speed 1×" : ""}`, tone: "bad", priority: 1,
-        x: wn.x, y: wn.y, say: wn.text
+        key: `inbound-${wn.domain}`,
+        text: wn.short,
+        sub: `Counter: ${wn.advice}${slowed ? " · speed 1×" : ""}`,
+        tone: "bad",
+        priority: 1,
+        x: wn.x,
+        y: wn.y,
+        say: wn.text,
       });
     else if (!h.hud.bannerUp("inbound-")) {
-      h.hud.alert(`${slowed ? "Speed 1× — " : ""}${wn.text} — ${wn.advice}`, wn.x, wn.y);
-      h.radio.push({ key: "inbound", text: wn.text, priority: 1, tone: "bad", x: wn.x, y: wn.y, caption: false });
+      h.hud.alert(
+        `${slowed ? "Speed 1× — " : ""}${wn.text} — ${wn.advice}`,
+        wn.x,
+        wn.y,
+      );
+      h.radio.push({
+        key: "inbound",
+        text: wn.text,
+        priority: 1,
+        tone: "bad",
+        x: wn.x,
+        y: wn.y,
+        caption: false,
+      });
     }
     sfx.play("inbound", 0.85);
     h.hud.ping(wn.x, wn.y, "inbound");
@@ -201,12 +240,17 @@ export class Awareness {
     this.ui.flashSpeed();
     this.dropped = { cause: d.cause, t };
     // a raid's warning line carries the note itself (one line per event)
-    if (d.cause !== "inbound") this.h.hud.notice(`Speed 1× — ${d.note}`, "bad", d.x, d.y);
+    if (d.cause !== "inbound")
+      this.h.hud.notice(`Speed 1× — ${d.note}`, "bad", d.x, d.y);
   }
 
   /** Did the game just drop to 1× for this cause (this tick)? Its note already tells the player. */
   slowedFor(cause: TempoDrop["cause"]): boolean {
-    return !!this.dropped && this.dropped.cause === cause && this.dropped.t === this.simT;
+    return (
+      !!this.dropped &&
+      this.dropped.cause === cause &&
+      this.dropped.t === this.simT
+    );
   }
 
   // --------------------------------------------------------- render side --
@@ -237,7 +281,12 @@ export class Awareness {
   inPlay(x: number, y: number, margin = 0): boolean {
     const p = this.ui.layout().play;
     const s = this.toScreen(x, y);
-    return s.x >= p.x0 + margin && s.x <= p.x1 - margin && s.y >= p.y0 + margin && s.y <= p.y1 - margin;
+    return (
+      s.x >= p.x0 + margin &&
+      s.x <= p.x1 - margin &&
+      s.y >= p.y0 + margin &&
+      s.y <= p.y1 - margin
+    );
   }
 
   /** Glide the camera so (x, y) sits in the middle of the visible battlefield. */
@@ -267,7 +316,8 @@ export class Awareness {
       return;
     }
     const now = performance.now();
-    this.jumpIdx = now - this.lastJumpAt < 4000 ? (this.jumpIdx + 1) % list.length : 0;
+    this.jumpIdx =
+      now - this.lastJumpAt < 4000 ? (this.jumpIdx + 1) % list.length : 0;
     this.lastJumpAt = now;
     // skip one we're already looking at
     const p = this.ui.layout().play;
@@ -303,8 +353,16 @@ export class Awareness {
     if (this.spotClock >= SPOT_MS || cinematic) {
       this.spotClock = 0;
       // (the cinematic clears the edge arrows and idles ⚡)
-      this.spots = cinematic ? [] : mergeHotspots(this.heat.hotspots(), this.h.spectator ? [] : this.inbound.hotspots(this.simT));
-      this.ui.setJump(this.spots.length, this.spots.some((s) => s.kind === "defend" || s.kind === "inbound"));
+      this.spots = cinematic
+        ? []
+        : mergeHotspots(
+            this.heat.hotspots(),
+            this.h.spectator ? [] : this.inbound.hotspots(this.simT),
+          );
+      this.ui.setJump(
+        this.spots.length,
+        this.spots.some((s) => s.kind === "defend" || s.kind === "inbound"),
+      );
     }
     this.ui.setArrows(this.arrows(L));
 
@@ -312,8 +370,13 @@ export class Awareness {
     this.meterClock += deltaMs;
     if (this.meterClock >= SPOT_MS || !this.tally) {
       this.meterClock = 0;
-      const vc = this.toWorld((L.play.x0 + L.play.x1) / 2, (L.play.y0 + L.play.y1) / 2);
-      this.viewJumped = this.viewJumped || Math.hypot(vc.x - this.lastView.x, vc.y - this.lastView.y) > 3;
+      const vc = this.toWorld(
+        (L.play.x0 + L.play.x1) / 2,
+        (L.play.y0 + L.play.y1) / 2,
+      );
+      this.viewJumped =
+        this.viewJumped ||
+        Math.hypot(vc.x - this.lastView.x, vc.y - this.lastView.y) > 3;
       this.lastView = vc;
       const inView = (x: number, y: number) => {
         const s = this.toScreen(x, y);
@@ -321,12 +384,21 @@ export class Awareness {
       };
       // (tallyView itself counts a kind that is always visible, the enemy Goliath, fog or not)
       this.tally = tallyView(
-        this.h.world, this.h.spectator ? "blue" : this.h.player, inView, (x, y) => this.h.sees(x, y),
-        (u) => this.h.seesUnit?.(u) ?? true
+        this.h.world,
+        this.h.spectator ? "blue" : this.h.player,
+        inView,
+        (x, y) => this.h.sees(x, y),
+        (u) => this.h.seesUnit?.(u) ?? true,
       );
     }
     if (!paused) {
-      const m = this.meter.update(this.tally, this.lastShotInView, this.simT, deltaMs, this.viewJumped);
+      const m = this.meter.update(
+        this.tally,
+        this.lastShotInView,
+        this.simT,
+        deltaMs,
+        this.viewJumped,
+      );
       this.viewJumped = false;
       // (a spectator's meter is blue's against red's: a four-side brawl has no such pair)
       const two = !this.h.spectator || !isMulti(this.h.world);
@@ -345,24 +417,47 @@ export class Awareness {
     const dirs: number[] = [];
     const avoid = [...L.avoid];
     // a hotspot counts as on screen inside the battlefield, clear of the top HUD band
-    const vis: Rect = { x0: L.play.x0, y0: L.markers.y0 - MARKER.size / 2, x1: L.play.x1, y1: L.play.y1 };
-    const c = { x: (L.markers.x0 + L.markers.x1) / 2, y: (L.markers.y0 + L.markers.y1) / 2 };
+    const vis: Rect = {
+      x0: L.play.x0,
+      y0: L.markers.y0 - MARKER.size / 2,
+      x1: L.play.x1,
+      y1: L.play.y1,
+    };
+    const c = {
+      x: (L.markers.x0 + L.markers.x1) / 2,
+      y: (L.markers.y0 + L.markers.y1) / 2,
+    };
     for (const s of this.spots) {
       if (out.length >= HEAT.maxArrows) break;
       const q = this.toScreen(s.x, s.y);
       if (inside(vis, q.x, q.y)) continue;
       const dir = Math.atan2(q.y - c.y, q.x - c.x);
       // merge: one arrow per direction
-      if (dirs.some((d) => Math.abs(Math.atan2(Math.sin(d - dir), Math.cos(d - dir))) < 0.32)) continue;
+      if (
+        dirs.some(
+          (d) =>
+            Math.abs(Math.atan2(Math.sin(d - dir), Math.cos(d - dir))) < 0.32,
+        )
+      )
+        continue;
       const e = edgePoint(L.markers, q.x, q.y);
       const p = placeOnEdge(L.markers, e, MARKER.size + 4, avoid, 200);
       if (!p) continue;
       dirs.push(dir);
-      avoid.push({ x0: p.x - MARKER.size / 2 - 4, y0: p.y - MARKER.size / 2 - 4, x1: p.x + MARKER.size / 2 + 4, y1: p.y + MARKER.size / 2 + 4 });
+      avoid.push({
+        x0: p.x - MARKER.size / 2 - 4,
+        y0: p.y - MARKER.size / 2 - 4,
+        x1: p.x + MARKER.size / 2 + 4,
+        y1: p.y + MARKER.size / 2 + 4,
+      });
       out.push({
-        key: s.key, kind: s.kind, label: s.label, x: p.x, y: p.y,
+        key: s.key,
+        kind: s.kind,
+        label: s.label,
+        x: p.x,
+        y: p.y,
         angle: Math.atan2(q.y - p.y, q.x - p.x),
-        scale: 1 + Math.min(0.25, s.heat / 24)
+        scale: 1 + Math.min(0.25, s.heat / 24),
       });
     }
     return out;

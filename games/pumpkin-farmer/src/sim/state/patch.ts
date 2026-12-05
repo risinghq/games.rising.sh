@@ -1,6 +1,5 @@
 // Patch state: rows, fruit, the barn, fads, shinies, the report and the lessons.
 
-
 export interface PatchRowStock {
   green: number;
   prime: number;
@@ -26,7 +25,7 @@ export interface PatchRowBy {
 }
 
 /** Fruit goes green, then prime, then soft; it leaves the row when it rots. */
-export type FruitStage = 'green' | 'prime' | 'soft';
+export type FruitStage = "green" | "prime" | "soft";
 
 export interface PatchRowFruit {
   v: string;
@@ -186,7 +185,6 @@ export interface PatchReport {
   oct: PatchReportOct[];
   wkd: PatchReportOct;
 }
-
 
 export interface PatchShelfLast {
   lvl: number[];

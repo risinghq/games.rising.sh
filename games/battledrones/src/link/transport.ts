@@ -111,8 +111,12 @@ export interface LinkTransport {
  * carried (null: none yet): the first whose key is greater, wrapping to the
  * first. Allocation-free, so the AudioWorklet can call it per packet.
  */
-export function nextFrameIndex(frames: readonly { key: number }[], lastKey: number | null): number {
+export function nextFrameIndex(
+  frames: readonly { key: number }[],
+  lastKey: number | null,
+): number {
   if (lastKey === null) return 0;
-  for (let i = 0; i < frames.length; i++) if (frames[i]!.key > lastKey) return i;
+  for (let i = 0; i < frames.length; i++)
+    if (frames[i]!.key > lastKey) return i;
   return 0;
 }

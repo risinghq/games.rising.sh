@@ -26,7 +26,8 @@ export const FACTIONS: readonly Faction[] = ["blue", "red", "green", "purple"];
 /** A classic match's sides. */
 export const DUO: readonly Faction[] = ["blue", "red"];
 
-export const isFaction = (s: unknown): s is Faction => typeof s === "string" && (FACTIONS as readonly string[]).includes(s);
+export const isFaction = (s: unknown): s is Faction =>
+  typeof s === "string" && (FACTIONS as readonly string[]).includes(s);
 
 /** The sides playing this match, in canonical order. */
 export const sidesOf = (w: World): readonly Faction[] => w.sides ?? DUO;
@@ -36,23 +37,35 @@ export const isMulti = (w: World): boolean => (w.sides?.length ?? 2) > 2;
 
 /** One value per side there can be (every Record<Faction, …> in the world has all four). */
 export function perSide<T>(make: (f: Faction) => T): Record<Faction, T> {
-  return { blue: make("blue"), red: make("red"), green: make("green"), purple: make("purple") };
+  return {
+    blue: make("blue"),
+    red: make("red"),
+    green: make("green"),
+    purple: make("purple"),
+  };
 }
 
 /** The other sides playing, in canonical order. */
-export const rivalsOf = (w: World, f: Faction): Faction[] => sidesOf(w).filter((s) => s !== f);
+export const rivalsOf = (w: World, f: Faction): Faction[] =>
+  sidesOf(w).filter((s) => s !== f);
 
 /**
  * The one enemy of a duel. (A free-for-all has several: code that needs
  * this must ask rivalsOf, or the side a kill or a strike came from.)
  */
-export const otherSide = (f: Faction): Faction => (f === "blue" ? "red" : "blue");
+export const otherSide = (f: Faction): Faction =>
+  f === "blue" ? "red" : "blue";
 
 /** The two sides of a duel. */
 export const DUEL_SIDES: readonly Faction[] = ["blue", "red"];
 
 /** Quarter turns (clockwise on screen) from blue's frame to this side's: blue 0, green 1, red 2, purple 3. */
-export const QUARTER: Readonly<Record<Faction, 0 | 1 | 2 | 3>> = { blue: 0, green: 1, red: 2, purple: 3 };
+export const QUARTER: Readonly<Record<Faction, 0 | 1 | 2 | 3>> = {
+  blue: 0,
+  green: 1,
+  red: 2,
+  purple: 3,
+};
 
 /**
  * A vector turned by q quarter turns (clockwise on screen, y down): one turn
@@ -76,7 +89,13 @@ export function turnVec(q: number, dx: number, dy: number): [number, number] {
  * centre of a w × h map. One turn takes (x, y) to (h − y, x), which needs a
  * square map; two is (w − x, h − y), red's mirror, on any map.
  */
-export function turnPoint(q: number, width: number, height: number, x: number, y: number): { x: number; y: number } {
+export function turnPoint(
+  q: number,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+): { x: number; y: number } {
   switch (q & 3) {
     case 1:
       return { x: height - y, y: x };
@@ -90,7 +109,14 @@ export function turnPoint(q: number, width: number, height: number, x: number, y
 }
 
 /** The top-left tile of a size² footprint at top-left (tx, ty), turned q quarter turns (as turnPoint). */
-export function turnTile(q: number, width: number, height: number, tx: number, ty: number, size = 1): [number, number] {
+export function turnTile(
+  q: number,
+  width: number,
+  height: number,
+  tx: number,
+  ty: number,
+  size = 1,
+): [number, number] {
   switch (q & 3) {
     case 1:
       return [height - ty - size, tx];
@@ -104,4 +130,5 @@ export function turnTile(q: number, width: number, height: number, tx: number, t
 }
 
 /** The quarter turns that carry a feature onto its symmetric copies: [0, 2] on a 2-player map, [0, 1, 2, 3] on a four-player one. */
-export const symmetryTurns = (w: World): readonly number[] => (isMulti(w) ? [0, 1, 2, 3] : [0, 2]);
+export const symmetryTurns = (w: World): readonly number[] =>
+  isMulti(w) ? [0, 1, 2, 3] : [0, 2];

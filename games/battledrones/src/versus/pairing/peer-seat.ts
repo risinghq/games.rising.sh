@@ -53,7 +53,11 @@ export class PeerSeat {
    * the newest voice takes over, so two phones that each first caught a recording
    * still find each other.
    */
-  meet(f: Pick<LobbyFrame, "nonce" | "heard" | "go" | "ping">, mine: number, at: number): Meeting {
+  meet(
+    f: Pick<LobbyFrame, "nonce" | "heard" | "go" | "ping">,
+    mine: number,
+    at: number,
+  ): Meeting {
     if (f.nonce === this.nonce) return "same";
     const left = this.retired.indexOf(f.nonce);
     if (!this.paired) return left >= 0 ? "ignore" : "adopt";
@@ -66,7 +70,8 @@ export class PeerSeat {
 
   private challenge(f: Pick<LobbyFrame, "nonce" | "ping">): boolean {
     let c = this.challenger;
-    if (c?.nonce !== f.nonce) c = this.challenger = { nonce: f.nonce, pings: [] };
+    if (c?.nonce !== f.nonce)
+      c = this.challenger = { nonce: f.nonce, pings: [] };
     if (!c.pings.includes(f.ping)) c.pings.push(f.ping);
     return c.pings.length >= TAKEOVER_FRAMES;
   }

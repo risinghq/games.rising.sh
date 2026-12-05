@@ -1,13 +1,13 @@
 // ---- regions: one wall segment as geometry and collider ---------------------------------------------------------------------------
-import { CoreVec3 } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B, UD0 } from '../../core/geometry/builder.js';
-import { CoreEmitOpts } from '../../core/geometry/emission.js';
-import { quad } from '../../core/geometry/primitives.js';
-import { addColW } from '../../core/physics.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { RegionUnderRegion, RegionUnderStyle, UGP } from '../state.js';
-import { ugFloorAt } from './shapes.js';
+import { CoreVec3 } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B, UD0 } from "../../core/geometry/builder.js";
+import { CoreEmitOpts } from "../../core/geometry/emission.js";
+import { quad } from "../../core/geometry/primitives.js";
+import { addColW } from "../../core/physics.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { RegionUnderRegion, RegionUnderStyle, UGP } from "../state.js";
+import { ugFloorAt } from "./shapes.js";
 
 export const UG_WALL_FOOT = 0.45;
 const UG_WALL_COLLIDER_FOOT = 0.5;
@@ -62,7 +62,13 @@ function ugWallPrism(
 }
 
 // A wall of region r along a→b: geometry, the line used by the map, and a collider.
-export function ugWall(r: RegionUnderRegion, a: RegionPoint, b: RegionPoint, nix: number, niz: number) {
+export function ugWall(
+  r: RegionUnderRegion,
+  a: RegionPoint,
+  b: RegionPoint,
+  nix: number,
+  niz: number,
+) {
   const st = r.style,
     T = r.T ?? st.T;
   const ya = ugFloorAt(r, a[0], a[1]),

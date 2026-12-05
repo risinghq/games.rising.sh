@@ -1,12 +1,22 @@
 // The Goliath AI's tuning numbers.
-import { type BuildingKind } from '../../types';
-import type { Difficulty, StrategyName } from '../commander';
+import { type BuildingKind } from "../../types";
+import type { Difficulty, StrategyName } from "../commander";
 
 export const GOLIATH_AI = {
   /** Seconds into a match from which each personality considers a Gantry (Infinity: never). */
-  gantryFrom: { balanced: 300, rush: 480, airswarm: 420, boom: 240, skyforce: 450, ironclad: 210 } as Record<StrategyName, number>,
+  gantryFrom: {
+    balanced: 300,
+    rush: 480,
+    airswarm: 420,
+    boom: 240,
+    skyforce: 450,
+    ironclad: 210,
+  } as Record<StrategyName, number>,
   /** That hour, scaled by difficulty (Easy never builds one: a first-week player meets no Goliath). */
-  gantryPace: { easy: Infinity, normal: 1, hard: 0.85 } as Record<Difficulty, number>,
+  gantryPace: { easy: Infinity, normal: 1, hard: 0.85 } as Record<
+    Difficulty,
+    number
+  >,
   /** …and this much sooner (share of it) once an enemy Gantry is known. */
   answerGantry: 0.75,
   /** Income (scrap a minute, harvest + salvage + objectives) a side needs before it starts a Gantry… */
@@ -41,7 +51,14 @@ export const GOLIATH_AI = {
   /** Seconds between ordering one Goliath and the next. */
   again: 150,
   /** Share of income set aside for the next Goliath while one is wanted (the rest keeps the army coming). */
-  save: { balanced: 0.45, rush: 0.35, airswarm: 0.35, boom: 0.5, skyforce: 0.35, ironclad: 0.55 } as Record<StrategyName, number>,
+  save: {
+    balanced: 0.45,
+    rush: 0.35,
+    airswarm: 0.35,
+    boom: 0.5,
+    skyforce: 0.35,
+    ironclad: 0.55,
+  } as Record<StrategyName, number>,
 
   /** A field within this many tiles of one of our drop-offs is served already. */
   siteServed: 8,
@@ -67,9 +84,23 @@ export const GOLIATH_AI = {
   frontValue: 1500,
   frontShare: 0.4,
   /** Personalities that dig in at a forward post when no field pays (the rest guard home). */
-  front: { balanced: true, rush: true, airswarm: false, boom: false, skyforce: false, ironclad: true } as Record<StrategyName, boolean>,
+  front: {
+    balanced: true,
+    rush: true,
+    airswarm: false,
+    boom: false,
+    skyforce: false,
+    ironclad: true,
+  } as Record<StrategyName, boolean>,
   /** Personalities whose Goliaths walk with an assault. */
-  siege: { balanced: false, rush: true, airswarm: false, boom: false, skyforce: false, ironclad: true } as Record<StrategyName, boolean>,
+  siege: {
+    balanced: false,
+    rush: true,
+    airswarm: false,
+    boom: false,
+    skyforce: false,
+    ironclad: true,
+  } as Record<StrategyName, boolean>,
   /** With no HQ, the base Goliath moves on once the field within this many tiles runs dry… */
   baseField: 9,
   /** …to a field no farther than this (tiles): it is the base, and it is slow. */
@@ -86,7 +117,14 @@ export const GOLIATH_AI = {
   avoid: 120,
 
   /** Harvesters sent to work an anchored Goliath's field (more are built for it). */
-  harvesters: { balanced: 2, rush: 2, airswarm: 2, boom: 3, skyforce: 2, ironclad: 2 } as Record<StrategyName, number>,
+  harvesters: {
+    balanced: 2,
+    rush: 2,
+    airswarm: 2,
+    boom: 3,
+    skyforce: 2,
+    ironclad: 2,
+  } as Record<StrategyName, number>,
   /** Outposts a Goliath puts up in its ring at a field, in order (Depot only for a rich field). */
   outposts: {
     balanced: ["depot", "turret", "sam-site"],
@@ -94,7 +132,7 @@ export const GOLIATH_AI = {
     airswarm: ["depot", "sam-site"],
     boom: ["depot", "turret", "sam-site"],
     skyforce: ["sam-site", "depot"],
-    ironclad: ["turret", "depot", "sam-site"]
+    ironclad: ["turret", "depot", "sam-site"],
   } as Record<StrategyName, BuildingKind[]>,
   /** A field must still hold this much for an outpost Depot (it serves the field after the Goliath moves on). */
   depotMin: 3000,
@@ -167,5 +205,5 @@ export const GOLIATH_AI = {
   huntWeak: 0.8,
   /** …no more often than this (s) per Goliath; units that can hit them go for its Menders first, this many each. */
   huntEvery: 12,
-  medicHunters: 2
+  medicHunters: 2,
 };

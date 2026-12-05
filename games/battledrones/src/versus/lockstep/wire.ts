@@ -1,5 +1,13 @@
 import type { Command, Faction } from "../../sim/types";
-import { BitReader, C_MAX, CodecError, decodeCommands, seBits, ueBits, type MapSize } from "../codec";
+import {
+  BitReader,
+  C_MAX,
+  CodecError,
+  decodeCommands,
+  seBits,
+  ueBits,
+  type MapSize,
+} from "../codec";
 
 /** Ticks between checkpoints (5 s). */
 export const CHECKPOINT_EVERY = 50;
@@ -34,8 +42,16 @@ export const END_REPORT_BITS = 16 + 16;
  * newestSealed ≤ tick + D ≤ ackThrough + 1 + D).
  */
 export function headerBounds(D: number) {
-  const bound = (min: number, max: number) => ({ min, max, bits: Math.max(seBits(min), seBits(max)) });
-  return { lag: bound(-D - 1, D), ack: bound(-2 * D - 1, 3 * D + 1), span: 2 * D + 1 };
+  const bound = (min: number, max: number) => ({
+    min,
+    max,
+    bits: Math.max(seBits(min), seBits(max)),
+  });
+  return {
+    lag: bound(-D - 1, D),
+    ack: bound(-2 * D - 1, 3 * D + 1),
+    span: 2 * D + 1,
+  };
 }
 
 /**
@@ -50,17 +66,35 @@ export function headerBounds(D: number) {
  */
 export const minCapacity = (delay: number): number => {
   const b = headerBounds(delay);
-  return FIXED_BITS + ueBits(b.span) + b.lag.bits + b.ack.bits + ueBits(1) + ueBits(b.span) + ueBits(0) + C_MAX + CHECKPOINT_BITS;
+  return (
+    FIXED_BITS +
+    ueBits(b.span) +
+    b.lag.bits +
+    b.ack.bits +
+    ueBits(1) +
+    ueBits(b.span) +
+    ueBits(0) +
+    C_MAX +
+    CHECKPOINT_BITS
+  );
 };
 
-export const foldTrail = (trail: number, worldHash32: number): number => Math.imul(trail ^ worldHash32, 0x01000193) >>> 0;
+export const foldTrail = (trail: number, worldHash32: number): number =>
+  Math.imul(trail ^ worldHash32, 0x01000193) >>> 0;
 
 /** Receive quality in 3 bits, for game and lobby frames: clamp(floor(effective SNR dB / 3), 0, 7). */
 export const rxqOf = (snrDb: number | null): number =>
-  snrDb === null || Number.isNaN(snrDb) ? 0 : Math.max(0, Math.min(7, Math.floor(snrDb / 3)));
+  snrDb === null || Number.isNaN(snrDb)
+    ? 0
+    : Math.max(0, Math.min(7, Math.floor(snrDb / 3)));
 
 export type EndState = "playing" | "left" | "desync" | "decided";
-export const END_CODES: readonly EndState[] = ["playing", "left", "desync", "decided"];
+export const END_CODES: readonly EndState[] = [
+  "playing",
+  "left",
+  "desync",
+  "decided",
+];
 
 /** One game frame as read off the air (ticks unwrapped against what the receiver expects). */
 export interface GameFrame {
@@ -89,14 +123,21 @@ export const unwrap16 = (v: number, expect: number): number => {
  * (its ackThrough). Throws CodecError on anything malformed: the whole frame
  * is rejected.
  */
-export function readGameFrame(bits: Uint8Array, nbits: number, map: MapSize, sender: Faction, expectTo: number): GameFrame {
+export function readGameFrame(
+  bits: Uint8Array,
+  nbits: number,
+  map: MapSize,
+  sender: Faction,
+  expectTo: number,
+): GameFrame {
   const rd = new BitReader(bits, nbits);
   if (rd.bits(2) !== 1) throw new CodecError("not a game frame");
   const paused = rd.bit() === 1;
   const end = END_CODES[rd.bits(2)]!;
   const rxq = rd.bits(3);
   const to = unwrap16(rd.bits(16), expectTo);
-  if (Math.abs(to - expectTo) > TO_JUMP_MAX) throw new CodecError(`to ${to} is too far from ${expectTo}`);
+  if (Math.abs(to - expectTo) > TO_JUMP_MAX)
+    throw new CodecError(`to ${to} is too far from ${expectTo}`);
   const span = rd.ue();
   if (span > SPAN_MAX) throw new CodecError(`span ${span}`);
   const from = to - span;
@@ -104,18 +145,34 @@ export function readGameFrame(bits: Uint8Array, nbits: number, map: MapSize, sen
   const tickLag = rd.se();
   const ack = rd.se();
   const nonEmpty = rd.ue();
-  if (nonEmpty > span + 1) throw new CodecError(`${nonEmpty} non-empty turns in ${span + 1}`);
+  if (nonEmpty > span + 1)
+    throw new CodecError(`${nonEmpty} non-empty turns in ${span + 1}`);
   const turns: [number, Command[]][] = [];
   let next = from;
   for (let i = 0; i < nonEmpty; i++) {
     const turn = next + rd.ue();
     if (turn > to) throw new CodecError(`turn ${turn} is past to ${to}`);
     const count = rd.ue() + 1;
-    if (count > TURN_COMMANDS_MAX) throw new CodecError(`${count} commands in a turn`);
+    if (count > TURN_COMMANDS_MAX)
+      throw new CodecError(`${count} commands in a turn`);
     turns.push([turn, decodeCommands(rd, count, map, sender)]);
     next = turn + 1;
   }
-  const checkpoint = rd.bit() ? { idx: rd.bits(4), trail16: rd.bits(16) } : null;
-  const endReport = end === "decided" ? { tick16: rd.bits(16), trail16: rd.bits(16) } : null;
-  return { paused, end, rxq, from, to, tickLag, ack, turns, checkpoint, endReport };
+  const checkpoint = rd.bit()
+    ? { idx: rd.bits(4), trail16: rd.bits(16) }
+    : null;
+  const endReport =
+    end === "decided" ? { tick16: rd.bits(16), trail16: rd.bits(16) } : null;
+  return {
+    paused,
+    end,
+    rxq,
+    from,
+    to,
+    tickLag,
+    ack,
+    turns,
+    checkpoint,
+    endReport,
+  };
 }

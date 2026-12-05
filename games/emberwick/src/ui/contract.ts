@@ -1,9 +1,14 @@
-import * as THREE from 'three';
-import { KFIRES } from '../reg_b/region-types-paths.js';
-import { ActorEntity } from '../chars/types.js';
-import { ActorBubble, ActorMapSpot, ActorToast, ActorTyping } from './shared.js';
-import { RulesDialogChoice, RulesDialogueSpeaker } from '../dialog/types.js';
-import { EditorArea } from '../areas/types.js';
+import * as THREE from "three";
+import { KFIRES } from "../reg_b/region-types-paths.js";
+import { ActorEntity } from "../chars/types.js";
+import {
+  ActorBubble,
+  ActorMapSpot,
+  ActorToast,
+  ActorTyping,
+} from "./shared.js";
+import { RulesDialogChoice, RulesDialogueSpeaker } from "../dialog/types.js";
+import { EditorArea } from "../areas/types.js";
 
 export interface EmberwickUI {
   bubbles: ActorBubble[];
@@ -41,7 +46,11 @@ export interface EmberwickUI {
   showBanner(name: string, sub: string, quick?: boolean): void;
   partyBanter(b: { id?: string }): void;
   bubble(c: ActorEntity, text: string, dur?: number): void;
-  dlgLine(who: RulesDialogueSpeaker, text: string, o?: Record<string, unknown>): void;
+  dlgLine(
+    who: RulesDialogueSpeaker,
+    text: string,
+    o?: Record<string, unknown>,
+  ): void;
   dlgChoices(list: RulesDialogChoice[] | null): void;
   selChoice(): void;
   typing(): boolean;

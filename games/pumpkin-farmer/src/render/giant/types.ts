@@ -1,8 +1,8 @@
-import type * as THREE from 'three';
-import type { rng } from '../kit.js';
-import type { Kit } from '../types.js';
-import type { Giant, GiantPlant } from '../../sim/state.js';
-import type { State } from '../../sim/types.js';
+import type * as THREE from "three";
+import type { rng } from "../kit.js";
+import type { Kit } from "../types.js";
+import type { Giant, GiantPlant } from "../../sim/state.js";
+import type { State } from "../../sim/types.js";
 
 export type Random = ReturnType<typeof rng>;
 
@@ -10,13 +10,44 @@ export type Random = ReturnType<typeof rng>;
 export type FruitState = Partial<
   Pick<
     GiantPlant,
-    'stage' | 'setDay' | 'wc' | 'gain' | 'est' | 'split' | 'creaking' | 'softSpot' | 'treated' | 'color' | 'shape' | 'stripe' | 'scarsBy' | 'scars' | 'mustache' | 'twins' | 'rotated'
+    | "stage"
+    | "setDay"
+    | "wc"
+    | "gain"
+    | "est"
+    | "split"
+    | "creaking"
+    | "softSpot"
+    | "treated"
+    | "color"
+    | "shape"
+    | "stripe"
+    | "scarsBy"
+    | "scars"
+    | "mustache"
+    | "twins"
+    | "rotated"
   >
 >;
 
 /** What the corner reads of the giant: the fruit, the seedling's days, her care and the second plot. */
 export type GiantVisualState = FruitState &
-  Partial<Pick<Giant, 'name' | 'seed' | 'germDay' | 'transplantDay' | 'rootedDay' | 'm' | 'shade' | 'feed' | 'kelpFree' | 'radio' | 'hat'>> & {
+  Partial<
+    Pick<
+      Giant,
+      | "name"
+      | "seed"
+      | "germDay"
+      | "transplantDay"
+      | "rootedDay"
+      | "m"
+      | "shade"
+      | "feed"
+      | "kelpFree"
+      | "radio"
+      | "hat"
+    >
+  > & {
     plot2?: GiantPlant | null;
   };
 
@@ -37,7 +68,7 @@ export interface GiantFrame {
   legend: boolean;
   stage: string;
   day: number;
-  clock: State['clock'] | undefined;
+  clock: State["clock"] | undefined;
   state: State | null;
   /** The primary plot holds fruit that survived the cull. */
   fruiting: boolean;

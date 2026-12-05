@@ -7,7 +7,12 @@ import { QUARTER, turnVec } from "../sides";
  * Find the closest scrap/crystal tile with anything remaining, or null.
  * Ties go by scan order, run in `faction`'s own frame (see sideFrame).
  */
-export function nearestScrapTile(w: World, x: number, y: number, faction?: Faction): { x: number; y: number } | null {
+export function nearestScrapTile(
+  w: World,
+  x: number,
+  y: number,
+  faction?: Faction,
+): { x: number; y: number } | null {
   const fr = sideFrame(w, faction);
   const p = fr.toFrame({ x, y });
   let best: { x: number; y: number } | null = null;
@@ -37,7 +42,7 @@ export function nearestReachableResource(
   x: number,
   y: number,
   faction?: Faction,
-  accept?: (tx: number, ty: number) => boolean
+  accept?: (tx: number, ty: number) => boolean,
 ): { x: number; y: number } | null {
   const W = w.width;
   // neighbour order in the side's own frame: red's BFS is blue's, turned 180° (green's and purple's a quarter turn)
@@ -52,7 +57,8 @@ export function nearestReachableResource(
   seen[start] = 1;
   while (head < tail) {
     const cur = queue[head++]!;
-    if (isResource(w, cur) && (!accept || accept(cur % W, Math.floor(cur / W)))) return { x: cur % W, y: Math.floor(cur / W) };
+    if (isResource(w, cur) && (!accept || accept(cur % W, Math.floor(cur / W))))
+      return { x: cur % W, y: Math.floor(cur / W) };
     const cx = cur % W;
     const cy = Math.floor(cur / W);
     for (let i = -1; i <= 1; i++)
@@ -62,7 +68,12 @@ export function nearestReachableResource(
         const nx = cx + dx;
         const ny = cy + dy;
         if (!passable(w, nx, ny, "ground")) continue;
-        if (dx !== 0 && dy !== 0 && (!passable(w, cx + dx, cy, "ground") || !passable(w, cx, cy + dy, "ground")))
+        if (
+          dx !== 0 &&
+          dy !== 0 &&
+          (!passable(w, cx + dx, cy, "ground") ||
+            !passable(w, cx, cy + dy, "ground"))
+        )
           continue;
         const ni = ny * W + nx;
         if (seen[ni]) continue;
