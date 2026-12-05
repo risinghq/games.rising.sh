@@ -19,7 +19,7 @@ import type { OpsPresenter } from "./ops";
 import type { MatchOverlay } from "./overlay";
 import type { EntityRenderer } from "./render/entities";
 import type { Fx } from "./render/fx";
-import { SurvivalPresenter, finishRun } from "./survival";
+import { SurvivalPresenter, finishRun } from "../core/survival";
 import type { CameraRig } from "./three/camera";
 import type { View } from "./three/view";
 

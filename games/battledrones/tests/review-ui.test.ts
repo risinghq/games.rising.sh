@@ -10,7 +10,7 @@ import { OPS } from "../src/sim/ops";
 import { TICK_RATE } from "../src/sim/balance";
 import { THEME_COUNTERS } from "../src/sim/modes/survival";
 import { onAnnounce, type Announcement } from "../src/core/announce";
-import { SurvivalPresenter } from "../src/game/survival";
+import { SurvivalPresenter } from "../src/core/survival";
 import { BattleCallouts, type RadioLine } from "../src/game/callouts";
 import { finaleOutcome } from "../src/game/finale";
 import { GestureRecognizer } from "../src/game/gestures";
@@ -46,7 +46,7 @@ describe("a watched Last Stand ends on a lament", () => {
 describe("Last Stand wave warnings", () => {
   it("say what beats the wave, wave 1 included (no 'cleared' banner names it before)", () => {
     const w = createMapWorld("riverlands", { seed: 7, survival: { difficulty: "normal" } });
-    const p = new SurvivalPresenter(w, { mapId: "riverlands", difficulty: "normal", spectator: true, ping: () => {}, gfx: null });
+    const p = new SurvivalPresenter(w, { mapId: "riverlands", difficulty: "normal", spectator: true, ping: () => {} });
     const seen: Announcement[] = [];
     const off = onAnnounce((a) => seen.push(a));
     try {

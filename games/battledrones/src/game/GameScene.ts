@@ -26,7 +26,7 @@ import { Announcer } from "./announcer";
 import { Awareness } from "./awareness-view";
 import { baseGoliath, calldownThreatens, planTicks } from "./awareness";
 import { HINTS } from "../core/hints";
-import { SurvivalPresenter } from "./survival";
+import { SurvivalPresenter } from "../core/survival";
 import { chronicleOf, type Chronicle, type ChronicleSnapshot } from "../core/chronicle";
 import { MatchEnding, type AbortReason } from "./ending";
 import { HeroPresenter } from "./hero-fx";
@@ -117,7 +117,7 @@ export class GameScene {
   private knockedOut = false;
   /** Whose fog of war the view shows when it's on (the player's; the battle viewer switches it). */
   private fogSide: Faction = PLAYER;
-  /** Last Stand banners and spawn marker (null in skirmish). */
+  /** Last Stand banners and sounds (null in skirmish). */
   private survival: SurvivalPresenter | null = null;
   /** Veteran promotions/deaths, the match record, and the HQ-kill cinematic. */
   private heroes!: HeroPresenter;
@@ -188,15 +188,14 @@ export class GameScene {
     this.view = createView(parent, dpr, this.world, art, uncharted);
     this.stage = this.view.stage;
     this.terrain = this.view.terrain;
-    const { rig, over } = this.view;
+    const { rig } = this.view;
 
     if (this.world.survival)
       this.survival = new SurvivalPresenter(this.world, {
         mapId: gameMode.mapId,
         difficulty: this.world.survival.difficulty,
         spectator: gameMode.spectator || !!this.world.ops, // (no Last Stand records in an op)
-        ping: (x, y) => this.hud?.ping(x, y),
-        gfx: over
+        ping: (x, y) => this.hud?.ping(x, y)
       });
     if (gameMode.spectator) {
       this.ctrl.spectator = true;

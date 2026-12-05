@@ -5,7 +5,8 @@ import { PLAYER, type Controller } from "../core/controller";
 import type { PlacementView } from "./placement-view";
 import type { EntityRenderer } from "./render/entities";
 import type { CombatJuice } from "./render/juice-view";
-import type { SurvivalPresenter } from "./survival";
+import type { SurvivalPresenter } from "../core/survival";
+import { drawWaveMarker } from "./render/wave-marker";
 import type { Stage } from "./three/stage";
 import type { View } from "./three/view";
 
@@ -153,7 +154,7 @@ export class MatchOverlay {
     }
     // Goliaths' build rings, threat rings and anchoring arcs (read through the fog: they're always seen)
     this.entities.goliathMarks(this.view.over, this.ctrl.selectedUnits);
-    this.survival?.drawOverlay(performance.now());
+    if (this.survival) drawWaveMarker(this.view.over, this.world, this.survival.spawnedAt, performance.now());
     this.place.draw();
   }
 

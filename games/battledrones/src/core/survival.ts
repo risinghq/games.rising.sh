@@ -1,20 +1,18 @@
 import {
   THEME_COUNTERS,
-  survivalStatus,
+
   wavesSurvived,
   type SurvivalDifficulty,
   type WaveTheme
 } from "../sim/modes/survival";
 import { TICK_RATE } from "../sim/balance";
 import type { FxEvent, World } from "../sim/types";
-import { buildingCenter, hqOf } from "../sim/world";
-import { announce } from "../core/announce";
-import { sfx } from "../core/audio";
-import type { GroundGfx } from "./three/ground-gfx";
+import { announce } from "./announce";
+import { sfx } from "./audio";
 
 /**
- * Last Stand presentation: wave announcements, the on-map spawn marker,
- * and the per-map best-score records (localStorage).
+ * Last Stand presentation: wave announcements and the per-map best-score
+ * records (localStorage).
  */
 
 export const THEME_ICONS: Record<WaveTheme, string> = {
@@ -102,12 +100,12 @@ export const fmtSecs = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor
 
 // ---------------------------------------------------------- presenter ---
 
-/** Turns wave events into banners and sounds, and marks the spawn edge on the map. */
+/** Turns wave events into banners and sounds. */
 export class SurvivalPresenter {
   private prevBest: number;
   private recordAnnounced = false;
   /** Sim tick the latest wave entered the map (its marker lingers briefly). */
-  private spawnedAt = -1e9;
+  spawnedAt = -1e9;
   readonly difficulty: SurvivalDifficulty;
 
   constructor(
@@ -117,8 +115,6 @@ export class SurvivalPresenter {
       difficulty: SurvivalDifficulty;
       spectator: boolean;
       ping(x: number, y: number): void;
-      /** Drawn above the fog: where the waves come from is public (null: no marker). */
-      gfx: GroundGfx | null;
     }
   ) {
     this.difficulty = opts.difficulty;
@@ -175,39 +171,5 @@ export class SurvivalPresenter {
     if (waves <= this.prevBest) return;
     this.recordAnnounced = true;
     announce({ key: "new-record", text: "New record!", sub: `${waves} waves — your best was ${this.prevBest}`, tone: "epic", priority: 2 });
-  }
-
-  /** Pulsing marker and chevrons at the edge the next (or current) wave comes from. */
-  drawOverlay(now: number): void {
-    const g = this.opts.gfx;
-    if (!g) return;
-    const st = survivalStatus(this.w);
-    // shown while the wave is announced and as it enters, not for its whole life
-    if (!st?.site || (!st.warned && this.w.tick - this.spawnedAt > 15 * TICK_RATE)) return;
-    const boss = (st.warned ? st.nextTheme : this.w.survival?.theme) === "boss";
-    const col = boss ? 0xffd66e : 0xff5a4a;
-    const { x, y } = st.site;
-    const t = (now % 1200) / 1200;
-    g.lineStyle(2.5, col, 0.9 * (1 - t)).strokeCircle(x, y, 1 + t * 2.2);
-    g.lineStyle(1.5, col, 0.55).strokeCircle(x, y, 1.1);
-    // chevrons marching toward the base
-    const hq = hqOf(this.w, this.w.survival?.defender ?? "blue");
-    if (!hq) return;
-    const c = buildingCenter(hq);
-    const dx = c.x - x;
-    const dy = c.y - y;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    for (let i = 0; i < 3; i++) {
-      const k = ((i + t) / 3) * 3.2 + 1.6;
-      const cx = x + ux * k;
-      const cy = y + uy * k;
-      const s = 0.55;
-      const a = 0.85 * (1 - (i + t) / 3);
-      g.lineStyle(3, col, a);
-      g.lineBetween(cx - ux * s - uy * s, cy - uy * s + ux * s, cx, cy);
-      g.lineBetween(cx, cy, cx - ux * s + uy * s, cy - uy * s - ux * s);
-    }
   }
 }

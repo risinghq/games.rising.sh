@@ -25,7 +25,7 @@ import {
 import { dailyOp, today, type DailyOp } from "../core/daily";
 import { gameMode } from "../core/mode";
 import { PLAYER } from "../core/controller";
-import { loadBest } from "../game/survival";
+import { loadBest } from "../core/survival";
 import { addReportSection, type ReportContext } from "./report";
 import { SIDE_NAME } from "../core/side-style";
 
