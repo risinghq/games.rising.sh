@@ -11,7 +11,13 @@ import { createMapWorld } from "../src/sim/maps";
 import { pickAiOpener } from "../src/sim/openers";
 import { rulesOf } from "../src/sim/rules";
 import { step } from "../src/sim/sim";
-import type { Faction, FxEvent, PerSide, UnitKind } from "../src/sim/types";
+import type {
+  Faction,
+  FxEvent,
+  PerSide,
+  UnitKind,
+  World,
+} from "../src/sim/types";
 import { buildingCenter, hqOf } from "../src/sim/world";
 import { perSide } from "../src/sim/sides";
 
@@ -114,25 +120,50 @@ export function playMatch(
     red: pickAiOpener(red, seed, "red"),
   };
   const w = createMapWorld(map, { seed, objectives: true, openers });
-  if (opts.noGoliath) {
-    const r = rulesOf(w);
-    w.rules = {
-      ...r,
-      bannedUnits: [...r.bannedUnits, "goliath"],
-      bannedBuildings: [...r.bannedBuildings, "gantry"],
-    };
-  }
+  if (opts.noGoliath) banGoliath(w);
   const diff = opts.difficulty ?? "normal";
   const ai = {
     blue: createAiState(blue, diff, aiSeed),
     red: createAiState(red, diff, aiSeed + 1),
   };
-  const A = buildingCenter(hqOf(w, "blue")!);
-  const B = buildingCenter(hqOf(w, "red")!);
-  const vx = B.x - A.x;
-  const vy = B.y - A.y;
-  const vv = vx * vx + vy * vy;
-  const m: Match = {
+  const k = startTally(w, newMatch(map, blue, red, seed, openers));
+  const t0 = opts.timing ? performance.now() : 0;
+  let worstTick = 0;
+  for (let i = 0; i < 25 * 60 * TICK_RATE && !w.winner; i++) {
+    const tickStart = opts.timing ? performance.now() : 0;
+    step(w, [...tickAi(w, "blue", ai.blue), ...tickAi(w, "red", ai.red)]);
+    if (opts.timing)
+      worstTick = Math.max(worstTick, performance.now() - tickStart);
+    const t = w.tick / TICK_RATE;
+    for (const ev of w.fx as FxEvent[]) countFx(k, ev, t);
+    sample(k);
+  }
+  const m = finish(k);
+  if (opts.timing)
+    m.perf = {
+      msPerMin: Math.round((performance.now() - t0) / Math.max(1e-9, m.min)),
+      worstTick: Math.round(worstTick * 10) / 10,
+    };
+  return m;
+}
+
+function banGoliath(w: World) {
+  const r = rulesOf(w);
+  w.rules = {
+    ...r,
+    bannedUnits: [...r.bannedUnits, "goliath"],
+    bannedBuildings: [...r.bannedBuildings, "gantry"],
+  };
+}
+
+function newMatch(
+  map: string,
+  blue: StrategyName,
+  red: StrategyName,
+  seed: number,
+  openers: PerSide<string>,
+): Match {
+  return {
     map,
     blue,
     red,
@@ -166,113 +197,151 @@ export function playMatch(
     condorsLost: perSide(() => 0),
     income: perSide(() => ({ harvested: 0, uplinks: 0 })),
   };
-  const uplinks = w.objectives.uplinks;
-  const R = OBJECTIVES.uplink.radius;
+}
+
+/** What a match's tallies share while it runs. */
+interface Tally {
+  w: World;
+  m: Match;
+  /** Blue HQ, and the blue → red HQ vector with its squared length, for the death bins. */
+  A: { x: number; y: number };
+  vx: number;
+  vy: number;
+  vv: number;
   /** Uplink id → the side that last held it (a capture from the other side is a retake). */
-  const lastHeld = new Map<number, Faction>();
-  const t0 = opts.timing ? performance.now() : 0;
-  let worstTick = 0;
-  const value = (f: Faction) => {
-    let v = w.factions[f].scrap;
-    for (const u of w.units.values())
-      if (u.faction === f) v += UNITS[u.kind].cost * (u.hp / UNITS[u.kind].hp);
-    for (const b of w.buildings.values())
-      if (b.faction === f) v += BUILDINGS[b.kind].cost;
-    return v;
+  lastHeld: Map<number, Faction>;
+  /** Scrap destroyed so far in the current 10 s window. */
+  window: number;
+  /** The side holding the value lead, past the deadband. */
+  leader: Faction | null;
+}
+
+function startTally(w: World, m: Match): Tally {
+  const A = buildingCenter(hqOf(w, "blue")!);
+  const B = buildingCenter(hqOf(w, "red")!);
+  const vx = B.x - A.x;
+  const vy = B.y - A.y;
+  return {
+    w,
+    m,
+    A,
+    vx,
+    vy,
+    vv: vx * vx + vy * vy,
+    lastHeld: new Map(),
+    window: 0,
+    leader: null,
   };
-  let leader: Faction | null = null;
-  let window = 0;
-  for (let i = 0; i < 25 * 60 * TICK_RATE && !w.winner; i++) {
-    const tickStart = opts.timing ? performance.now() : 0;
-    step(w, [...tickAi(w, "blue", ai.blue), ...tickAi(w, "red", ai.red)]);
-    if (opts.timing)
-      worstTick = Math.max(worstTick, performance.now() - tickStart);
-    const t = w.tick / TICK_RATE;
-    for (const ev of w.fx as FxEvent[]) {
-      if (ev.type === "death") {
-        window += ev.unitKind
-          ? UNITS[ev.unitKind].cost
-          : BUILDINGS[ev.buildingKind!].cost || 500;
-        if (!ev.unitKind) continue;
-        m.unitDeaths++;
-        if (uplinks.some((l) => Math.hypot(l.x - ev.x, l.y - ev.y) <= 8))
-          m.relayDeaths++;
-        if (ev.unitKind === "condor") m.condorsLost[ev.faction]++;
-        const combat = COMBAT.has(ev.unitKind);
-        if (combat && m.firstCombatDeath === null) m.firstCombatDeath = t;
-        const bin = Math.max(
-          0,
-          Math.min(
-            9,
-            Math.floor((((ev.x - A.x) * vx + (ev.y - A.y) * vy) / vv) * 10),
-          ),
-        );
-        m.bins[bin]!++;
-        if (combat) m.combatBins[bin]!++;
-      } else if (ev.type === "uplinkFlip") {
-        m.uplinkFlips++;
-        if (ev.prev) m.uplinkLost++;
-        const l = uplinks.find((u) => u.id === ev.id);
-        if (ev.owner && l?.infantryOnly) {
-          m.islandCaptures[ev.owner]++;
-          if (lastHeld.get(ev.id) && lastHeld.get(ev.id) !== ev.owner)
-            m.islandRetakes[ev.owner]++;
-          m.firstIsland[ev.owner] ??= t;
-        }
-        if (ev.owner) lastHeld.set(ev.id, ev.owner);
-      } else if (ev.type === "built") {
-        const u = w.units.get(ev.id);
-        const g = u && unitGroup(u.kind);
-        if (u && g) m.built[u.faction][g] += UNITS[u.kind].cost;
-      } else if (ev.type === "disembark") {
-        if (ev.bailout) m.unloads.bailout += ev.unitIds.length;
-        else if (uplinks.some((l) => Math.hypot(l.x - ev.x, l.y - ev.y) <= R))
-          m.unloads.relay += ev.unitIds.length;
-        else m.unloads.elsewhere += ev.unitIds.length;
-      } else if (ev.type === "crateLanded") m.cratesLanded++;
-      else if (ev.type === "crateClaimed") m.cratesClaimed++;
-    }
-    if (w.tick % TICK_RATE === 0)
-      for (const l of uplinks)
-        if (l.infantryOnly && l.owner && l.crewed) m.crewedSecs[l.owner]++;
-    if (w.tick % (10 * TICK_RATE) === 0) {
-      m.series.push(window);
-      window = 0;
-    }
-    if (w.tick % (15 * TICK_RATE) === 0) {
-      const d = value("blue") - value("red");
-      const now: Faction | null = d > 300 ? "blue" : d < -300 ? "red" : leader;
-      if (leader && now !== leader) m.leadChanges++;
-      leader = now;
-      if (d < -800) m.wasBehind.blue = true;
-      if (d > 800) m.wasBehind.red = true;
-    }
-    if (w.tick === 4 * 60 * TICK_RATE)
-      for (const s of SIDES) m.harvest4[s] = w.factions[s].stats.scrapHarvested;
-    if (w.tick % (60 * TICK_RATE) === 0 && w.tick <= 6 * 60 * TICK_RATE) {
-      const d = value("blue") - value("red");
-      m.leadAt[w.tick / (60 * TICK_RATE)] =
-        Math.abs(d) < 200 ? null : d > 0 ? "blue" : "red";
-    }
+}
+
+type Fx<T extends FxEvent["type"]> = Extract<FxEvent, { type: T }>;
+
+function countFx(k: Tally, ev: FxEvent, t: number) {
+  if (ev.type === "death") countDeath(k, ev, t);
+  else if (ev.type === "uplinkFlip") countFlip(k, ev, t);
+  else if (ev.type === "built") countBuilt(k, ev);
+  else if (ev.type === "disembark") countUnload(k, ev);
+  else if (ev.type === "crateLanded") k.m.cratesLanded++;
+  else if (ev.type === "crateClaimed") k.m.cratesClaimed++;
+}
+
+function nearUplink(w: World, x: number, y: number, r: number) {
+  return w.objectives.uplinks.some((l) => Math.hypot(l.x - x, l.y - y) <= r);
+}
+
+/** Every death adds to the window's destroyed scrap; a unit's death is also binned along the HQ line. */
+function countDeath(k: Tally, ev: Fx<"death">, t: number) {
+  const { m } = k;
+  k.window += ev.unitKind
+    ? UNITS[ev.unitKind].cost
+    : BUILDINGS[ev.buildingKind!].cost || 500;
+  if (!ev.unitKind) return;
+  m.unitDeaths++;
+  if (nearUplink(k.w, ev.x, ev.y, 8)) m.relayDeaths++;
+  if (ev.unitKind === "condor") m.condorsLost[ev.faction]++;
+  const combat = COMBAT.has(ev.unitKind);
+  if (combat && m.firstCombatDeath === null) m.firstCombatDeath = t;
+  const along = ((ev.x - k.A.x) * k.vx + (ev.y - k.A.y) * k.vy) / k.vv;
+  const bin = Math.max(0, Math.min(9, Math.floor(along * 10)));
+  m.bins[bin]!++;
+  if (combat) m.combatBins[bin]!++;
+}
+
+function countFlip(k: Tally, ev: Fx<"uplinkFlip">, t: number) {
+  const { m } = k;
+  m.uplinkFlips++;
+  if (ev.prev) m.uplinkLost++;
+  if (!ev.owner) return;
+  const l = k.w.objectives.uplinks.find((u) => u.id === ev.id);
+  if (l?.infantryOnly) {
+    m.islandCaptures[ev.owner]++;
+    const held = k.lastHeld.get(ev.id);
+    if (held && held !== ev.owner) m.islandRetakes[ev.owner]++;
+    m.firstIsland[ev.owner] ??= t;
   }
-  if (window > 0) m.series.push(window);
+  k.lastHeld.set(ev.id, ev.owner);
+}
+
+function countBuilt(k: Tally, ev: Fx<"built">) {
+  const u = k.w.units.get(ev.id);
+  const g = u && unitGroup(u.kind);
+  if (u && g) k.m.built[u.faction][g] += UNITS[u.kind].cost;
+}
+
+function countUnload(k: Tally, ev: Fx<"disembark">) {
+  const n = ev.unitIds.length;
+  if (ev.bailout) k.m.unloads.bailout += n;
+  else if (nearUplink(k.w, ev.x, ev.y, OBJECTIVES.uplink.radius))
+    k.m.unloads.relay += n;
+  else k.m.unloads.elsewhere += n;
+}
+
+/** The per-second, per-window and per-minute samples, after a tick's events are counted. */
+function sample(k: Tally) {
+  const { w, m } = k;
+  if (w.tick % TICK_RATE === 0)
+    for (const l of w.objectives.uplinks)
+      if (l.infantryOnly && l.owner && l.crewed) m.crewedSecs[l.owner]++;
+  if (w.tick % (10 * TICK_RATE) === 0) {
+    m.series.push(k.window);
+    k.window = 0;
+  }
+  if (w.tick % (15 * TICK_RATE) === 0) trackLead(k);
+  if (w.tick === 4 * 60 * TICK_RATE)
+    for (const s of SIDES) m.harvest4[s] = w.factions[s].stats.scrapHarvested;
+  if (w.tick % (60 * TICK_RATE) === 0 && w.tick <= 6 * 60 * TICK_RATE) {
+    const d = value(w, "blue") - value(w, "red");
+    m.leadAt[w.tick / (60 * TICK_RATE)] =
+      Math.abs(d) < 200 ? null : d > 0 ? "blue" : "red";
+  }
+}
+
+function trackLead(k: Tally) {
+  const { m } = k;
+  const d = value(k.w, "blue") - value(k.w, "red");
+  const now: Faction | null = d > 300 ? "blue" : d < -300 ? "red" : k.leader;
+  if (k.leader && now !== k.leader) m.leadChanges++;
+  k.leader = now;
+  if (d < -800) m.wasBehind.blue = true;
+  if (d > 800) m.wasBehind.red = true;
+}
+
+/** A side's value: scrap, units at their HP share of cost, and buildings. */
+function value(w: World, f: Faction) {
+  let v = w.factions[f].scrap;
+  for (const u of w.units.values())
+    if (u.faction === f) v += UNITS[u.kind].cost * (u.hp / UNITS[u.kind].hp);
+  for (const b of w.buildings.values())
+    if (b.faction === f) v += BUILDINGS[b.kind].cost;
+  return v;
+}
+
+function finish(k: Tally): Match {
+  const { w, m } = k;
+  if (k.window > 0) m.series.push(k.window);
   m.winner = w.winner ?? "draw";
   m.min = w.tick / TICK_RATE / 60;
-  let f: { start: number; end: number; destroyed: number } | null = null;
-  m.series.forEach((d, i) => {
-    if (d >= 300) {
-      f ??= { start: i * 10, end: i * 10 + 10, destroyed: 0 };
-      f.destroyed += d;
-      f.end = i * 10 + 10;
-    } else if (f && d < 150) {
-      if (f.destroyed >= 1000) m.fights.push(f);
-      f = null;
-    } else if (f) {
-      f.destroyed += d;
-      f.end = i * 10 + 10;
-    }
-  });
-  if (f && (f as { destroyed: number }).destroyed >= 1000) m.fights.push(f);
+  m.fights = findFights(m.series);
   for (const s of SIDES) {
     m.calldowns[s] = { ...w.powers.fired[s] };
     m.income[s] = {
@@ -280,10 +349,25 @@ export function playMatch(
       uplinks: Math.round(w.objectives.stats[s].uplinkScrap),
     };
   }
-  if (opts.timing)
-    m.perf = {
-      msPerMin: Math.round((performance.now() - t0) / Math.max(1e-9, m.min)),
-      worstTick: Math.round(worstTick * 10) / 10,
-    };
   return m;
+}
+
+type Fight = Match["fights"][number];
+
+/** The big fights in a 10 s series, by the rule on `Match.fights`. */
+function findFights(series: number[]): Fight[] {
+  const fights: Fight[] = [];
+  let f: Fight | null = null;
+  for (const [i, d] of series.entries()) {
+    if (f && d < 150) {
+      if (f.destroyed >= 1000) fights.push(f);
+      f = null;
+    } else if (f || d >= 300) {
+      f ??= { start: i * 10, end: i * 10 + 10, destroyed: 0 };
+      f.destroyed += d;
+      f.end = i * 10 + 10;
+    }
+  }
+  if (f && f.destroyed >= 1000) fights.push(f);
+  return fights;
 }
