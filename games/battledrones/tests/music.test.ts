@@ -22,7 +22,7 @@ import {
   type MixState,
   type MoodHooks,
   type NoteEvent
-} from "../src/game/score";
+} from "../src/core/score";
 import type { FxEvent } from "../src/sim/types";
 
 const mod12 = (n: number) => ((n % 12) + 12) % 12;

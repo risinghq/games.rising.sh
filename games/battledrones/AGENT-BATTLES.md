@@ -791,7 +791,7 @@ limits.
 | `tools/arena/files.ts` | Record files, the sim hash, the commit |
 | `tools/arena-viewer-check.mjs` | The Playwright check: a record played in the dev viewer, hash trail checked in Chromium |
 | `llm-tools-battledrones/` | The LLM plugin: the `BattleDrones` toolbox and the `llm battledrones` command (Python), with its tests |
-| `src/game/replay.ts`, `src/ui/replay.ts` | The viewer and its panel: a chunk of its own (12 KB, 5 KB gzipped) that loads only when a replay is chosen |
+| `src/game/replay.ts`, `src/game/replay-panel.ts` | The viewer and its panel: a chunk of its own (12 KB, 5 KB gzipped) that loads only when a replay is chosen |
 | `src/game/replay-check.worker.ts` | The viewer's check ahead, for a record from other sim code: a worker with its own copy of the sim (143 KB, 50 KB gzipped), not precached, loaded only when a record needs checking |
 | `src/ui/replay-picker.ts` | The menu's "Watch a replay" sheet: paste a record or pick its file |
 | `record-viewer.html` | The record viewer: one standalone page, no game code |

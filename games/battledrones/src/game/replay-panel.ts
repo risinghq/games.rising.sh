@@ -6,8 +6,8 @@
  * round, the divergence warning, and each commander's orders and notes for
  * the round on screen. It steps aside while the report is up at the end.
  */
-import type { GameScene } from "../game/GameScene";
-import type { ReplayFeed } from "../game/replay";
+import type { GameScene } from "./GameScene";
+import type { ReplayFeed } from "./replay";
 import { clock } from "../arena/frame";
 import type { Faction } from "../sim/types";
 import { FACTIONS, isFaction } from "../sim/sides";

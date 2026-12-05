@@ -12,7 +12,7 @@ import {
   enemyBarColor,
   ringStrength,
   shakeFor
-} from "../src/game/juice";
+} from "../src/core/juice";
 import { createMapWorld } from "../src/sim/maps";
 import { step } from "../src/sim/sim";
 import type { FxEvent } from "../src/sim/types";

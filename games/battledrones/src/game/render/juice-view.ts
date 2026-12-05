@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BUILDINGS, UNITS } from "../../sim/balance";
 import type { Faction, FxEvent, World } from "../../sim/types";
 import { sfx } from "../../core/audio";
-import { coinPitchIn } from "../score";
+import { coinPitchIn } from "../../core/score";
 import {
   DepositPops,
   HpTrail,
@@ -14,7 +14,7 @@ import {
   friendlyBarColor,
   ringStrength,
   shakeFor
-} from "../juice";
+} from "../../core/juice";
 import { TEX } from "../three/particles";
 import { Ease } from "../three/tween";
 import type { Label } from "../three/screen";

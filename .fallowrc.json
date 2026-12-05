@@ -66,6 +66,17 @@
         "patterns": ["games/battledrones/src/core/**"]
       },
       {
+        "name": "battledrones-views",
+        "patterns": [
+          "games/battledrones/src/ui/**",
+          "games/battledrones/src/game/render/**",
+          "games/battledrones/src/game/three/**",
+          "games/battledrones/src/game/terrain-paint/**",
+          "games/battledrones/src/game/assets.ts",
+          "games/battledrones/src/game/map-art.ts"
+        ]
+      },
+      {
         "name": "battledrones",
         "patterns": ["games/battledrones/**"]
       },
@@ -104,12 +115,22 @@
         "allow": ["kit", "battledrones-sim", "battledrones-arena"]
       },
       {
-        "from": "battledrones",
+        "from": "battledrones-views",
         "allow": [
           "kit",
           "battledrones-sim",
           "battledrones-arena",
           "battledrones-core"
+        ]
+      },
+      {
+        "from": "battledrones",
+        "allow": [
+          "kit",
+          "battledrones-sim",
+          "battledrones-arena",
+          "battledrones-core",
+          "battledrones-views"
         ]
       },
       {

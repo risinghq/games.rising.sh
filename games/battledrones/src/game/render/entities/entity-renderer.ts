@@ -7,7 +7,7 @@ import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
 import { type GoliathHost } from "../goliath";
 import type { GroundGfx } from "../../three/ground-gfx";
-import { FlashClock, JUICE } from "../../juice";
+import { FlashClock, JUICE } from "../../../core/juice";
 
 import { BuildingViews } from "./building-views";
 import { type CondorHost } from "./condor";

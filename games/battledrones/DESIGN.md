@@ -671,7 +671,7 @@ still win, and Troopers (−0.46) and Stingers (−0.24) now do too.
 
 Fights must read at a glance on a phone (units die ~3.7 s after first
 being hit), and kills, losses and income must each feel distinct. Rules in
-`src/game/juice.ts` (engine-free, unit-tested), drawn by
+`src/core/juice.ts` (engine-free, unit-tested), drawn by
 `src/game/render/juice-view.ts`:
 
 - **Hit flash:** a hit unit flashes a white silhouette (hull and turret)
@@ -710,7 +710,7 @@ being hit), and kills, losses and income must each feel distinct. Rules in
 ### Music & ambience (adaptive score)
 
 The battle used to be silent half the time. A procedural score
-(`src/game/music/`, rules in the engine-free, tested `src/game/score/`)
+(`src/game/music/`, rules in the engine-free, tested `src/core/score/`)
 now follows it, scheduled 200 ms ahead on the AudioContext clock at 96 BPM
 (menu 80), in 16th-note steps with one chord per two bars:
 

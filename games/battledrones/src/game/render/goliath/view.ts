@@ -14,7 +14,7 @@ import { LIFT_H, LiftCables } from "./cables";
 import type { GoliathHost } from "./host";
 import { LoveScript } from "./love";
 import { drawMarks, MARK_COLOUR } from "./marks";
-import { angleDelta, clamp01, lerp, smoothstep } from "../../../ease";
+import { angleDelta, clamp01, lerp, smoothstep } from "../../../core/ease";
 import { p3 } from "./motion";
 import { Topple } from "./topple";
 

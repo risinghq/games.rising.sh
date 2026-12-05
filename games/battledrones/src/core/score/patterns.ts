@@ -1,4 +1,4 @@
-import { clamp01, smoothstep } from "../../ease";
+import { clamp01, smoothstep } from "../ease";
 import { MusicLayer, MusicMode, Groove, Flavour, wrapPitchClass } from "./tuning";
 
 const pat = (s: string): number[] =>

@@ -1,5 +1,5 @@
 import { Ambience } from "../ambience";
-import { LAYERS, MUSIC, type Flavour, type MusicLayer } from "../score";
+import { LAYERS, MUSIC, type Flavour, type MusicLayer } from "../../core/score";
 
 export interface MusicEngine {
   ctx: BaseAudioContext;
