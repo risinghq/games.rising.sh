@@ -211,11 +211,6 @@
         "count": 1
       }
     },
-    "games/emberwick/src/combat/enemy-updates.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/emberwick/src/editor/camera_pick.ts": {
       "complexity_critical": {
         "count": 1
@@ -241,11 +236,6 @@
         "count": 1
       }
     },
-    "games/emberwick/src/scenes/update.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/emberwick/src/systems/companions.ts": {
       "complexity_critical": {
         "count": 1
@@ -262,11 +252,6 @@
       }
     },
     "games/emberwick/src/systems/npcs.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
-    "games/emberwick/src/systems/player.ts": {
       "complexity_critical": {
         "count": 1
       }
@@ -360,12 +345,10 @@
     "games/battledrones/src/ffa/feed.ts:high impact",
     "games/battledrones/src/sim/combat/retaliate.ts:complexity",
     "games/emberwick/src/chars/character.ts:complexity",
-    "games/emberwick/src/systems/player.ts:complexity",
     "games/pumpkin-farmer/src/sim/patch/crates.ts:complexity",
     "games/emberwick/src/systems/lighting/light_pool.ts:high impact",
     "games/emberwick/src/editor/camera_pick.ts:high impact",
     "games/battledrones/src/sim/ai/commander/build-order.ts:high impact",
-    "games/emberwick/src/scenes/update.ts:complexity",
     "games/battledrones/src/sim/ai/powers.ts:high impact",
     "games/battledrones/src/sim/ai/goliath/outposts.ts:high impact",
     "games/battledrones/src/game/input.ts:high impact",
@@ -436,7 +419,6 @@
     "games/battledrones/src/sim/placement.ts:complexity",
     "games/pumpkin-farmer/src/render/patch/index.ts:complexity",
     "games/battledrones/src/sim/ai/airlift/intercepts.ts:high impact",
-    "games/emberwick/src/combat/enemy-updates.ts:complexity",
     "games/battledrones/src/sim/lift.ts:complexity",
     "games/emberwick/src/world/ground.ts:complexity",
     "games/pumpkin-farmer/src/sim/season/events.ts:complexity",

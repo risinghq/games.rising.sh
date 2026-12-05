@@ -30,23 +30,14 @@ import { finaleUpdate } from "../finale/midnight-battle.js";
 import { updateHartDissolve } from "../finale/hart-dissolve.js";
 
 // ---- per frame ---------------------------------------------------------------------------------------------------------------------
-export function storyUpdate(dt: number, t: number): void {
-  if (!G.started) return;
-  G.stats.play += dt;
-  updateFenWisps(dt, t);
-  updateHats(t);
-  updateSlab(dt);
-  updateHart(dt, t);
-  updateHartDissolve(dt);
-  finaleUpdate(dt);
+function near(p: { x: number; z: number }, r: number): boolean {
+  return Math.hypot(player.x - p.x, player.z - p.z) < r;
+}
+
+/** Scene objects shown or hidden by where the player is and how far the story has gone. */
+function syncStoryVisibility(t: number): void {
   if (SITES.barrowCurtain) {
-    const d = Math.hypot(
-      player.x - SITES.barrowDoor.x,
-      player.z - SITES.barrowDoor.z,
-    );
-    const o = G.flags.slabOpen
-      ? clamp(1 - UG.k * 1.6, 0, 1) * (d < 6 ? 1 : 1)
-      : 1;
+    const o = G.flags.slabOpen ? clamp(1 - UG.k * 1.6, 0, 1) : 1;
     SITES.barrowCurtain.material.opacity = o;
     SITES.barrowCurtain.visible = o > 0.01 && !UG.surfHidden;
   }
@@ -68,109 +59,144 @@ export function storyUpdate(dt: number, t: number): void {
     if (st.meshes)
       for (const mm of st.meshes) mm.visible = !!st.up && !UG.surfHidden;
   for (const l of LAMPS) if (l.glow) l.glow.visible = !!l.lit && !UG.surfHidden;
+}
+
+function tickTracker(dt: number): void {
   UI.trackT = (UI.trackT || 0) - dt;
-  if (UI.trackT <= 0) {
-    UI.trackT = 1.5;
-    UI.updateTracker();
-  }
+  if (UI.trackT > 0) return;
+  UI.trackT = 1.5;
+  UI.updateTracker();
+}
+
+function tickAutosave(dt: number): void {
   STORY.saveT += dt;
-  if (STORY.saveT > 15 && !SCENE.active && !COMBAT.down) {
-    STORY.saveT = 0;
-    saveGame(true);
-  }
-  if (SCENE.active || DLG.active || UI.paused) return;
-  const m: number = q("main");
-  // triggers
-  if (m === 0) {
+  if (STORY.saveT <= 15 || SCENE.active || COMBAT.down) return;
+  STORY.saveT = 0;
+  saveGame(true);
+}
+
+/** A trigger runs a scene when the story and the player's place agree. Returning true ends the frame's triggers. */
+type Trigger = (m: number, t: number) => boolean | void;
+
+const BEACONS = ["heath", "meadow", "gloamridge", "westridge"];
+
+// what the story waits for may already have happened: a fire lit early, or a page closed halfway through a scene
+const TRIGGERS: Trigger[] = [
+  (m) => {
     const th = N("thom");
-    if (th && Math.hypot(player.x - th.x, player.z - th.z) < 6.5) sceneAlarm();
-  }
-  // what the story waits for may already have happened: a fire lit early, or a page closed halfway through a scene
-  if (m === 2 && G.spells.mend) {
+    if (m === 0 && th && near(th, 6.5)) sceneAlarm();
+  },
+  (m) => {
+    if (m !== 2 || !G.spells.mend) return;
     sceneLit();
-    return;
-  }
-  if (
-    m === 8 &&
-    UG.zone === "crypt" &&
-    fireLit("ada") &&
-    UGP.adaTomb &&
-    Math.hypot(player.x - UGP.adaTomb.x, player.z - UGP.adaTomb.z) < 6.5
-  ) {
-    sceneAda();
-    return;
-  }
-  if (m === 11 && G.spells.wisp) {
-    sceneWispLearned();
-    return;
-  }
-  if (
-    q("watch") === 2 &&
-    ["heath", "meadow", "gloamridge", "westridge"].every((b) =>
-      fireLit("bc_" + b),
+    return true;
+  },
+  (m) => {
+    if (
+      m !== 8 ||
+      UG.zone !== "crypt" ||
+      !fireLit("ada") ||
+      !UGP.adaTomb ||
+      !near(UGP.adaTomb, 6.5)
     )
-  )
-    qSet("watch", 3);
-  if (
-    m === 9 &&
-    !UG.zone &&
-    Math.hypot(player.x - SITES.barrowDoor.x, player.z - SITES.barrowDoor.z) <
-      14
-  )
-    sceneConfession();
-  if (
-    m === 12 &&
-    Math.hypot(player.x - SITES.hollow.x, player.z - SITES.hollow.z) < 21
-  )
-    sceneHollow();
+      return;
+    sceneAda();
+    return true;
+  },
+  (m) => {
+    if (m !== 11 || !G.spells.wisp) return;
+    sceneWispLearned();
+    return true;
+  },
+  () => {
+    if (q("watch") === 2 && BEACONS.every((b) => fireLit("bc_" + b)))
+      qSet("watch", 3);
+  },
+  (m) => {
+    if (m === 9 && !UG.zone && near(SITES.barrowDoor, 14)) sceneConfession();
+  },
+  (m) => {
+    if (m === 12 && near(SITES.hollow, 21)) sceneHollow();
+  },
   // the village on the Long Field is free to mingle with; the night ends at the bonfire, where Thom waits
-  if (
-    m === 14 &&
-    Math.hypot(player.x - SITES.bonfire.x, player.z - SITES.bonfire.z) < 2.5 &&
-    t - STORY.lastFieldAsk > 6
-  )
-    askField();
-  // the watch wave
+  (m, t) => {
+    if (m === 14 && near(SITES.bonfire, 2.5) && t - STORY.lastFieldAsk > 6)
+      askField();
+  },
+];
+
+/** Runs the triggers in order; returns true when one ended the frame. */
+function runTriggers(t: number): boolean {
+  const m: number = q("main");
+  return TRIGGERS.some((trigger) => trigger(m, t) === true);
+}
+
+const WAVE_BURSTS = [0.5, 7, 14];
+
+function spawnWaveBurst(W: NonNullable<typeof STATE.wave>, k: number): void {
+  const n = k === 2 ? 2 : 3;
+  for (let i = 0; i < n; i++) {
+    const e: StoryEnemy = spawnEnemy(
+      k === 2 && i === 0 ? "shade" : "gloamling",
+      W.x + rnd(-5, 5),
+      W.z + rnd(-3, 3),
+      { zone: W.zone },
+    );
+    e.fade = 0.2;
+    W.list.push(e);
+    W.spawned++;
+  }
+}
+
+function abandonWave(W: NonNullable<typeof STATE.wave>): void {
+  for (const e of W.list) if (e.alive) killEnemy(e, true);
+  STATE.wave = null;
+  qSet("watch", 0, { quiet: true });
+  UI.toast(
+    "The watch",
+    "You left Rook to it. He’ll want your help again.",
+    "info",
+  );
+}
+
+function tickWatchWave(dt: number): void {
   const W = STATE.wave;
-  if (W && q("watch") === 1) {
-    W.t += dt;
-    const bursts = [0.5, 7, 14];
-    for (let k = 0; k < bursts.length; k++)
-      if (W.t > bursts[k] && W.spawned <= k * 3 && W.spawned < W.n) {
-        const n = k === 2 ? 2 : 3;
-        for (let i = 0; i < n; i++) {
-          const e: StoryEnemy = spawnEnemy(
-            k === 2 && i === 0 ? "shade" : "gloamling",
-            W.x + rnd(-5, 5),
-            W.z + rnd(-3, 3),
-            { zone: W.zone },
-          );
-          e.fade = 0.2;
-          W.list.push(e);
-          W.spawned++;
-        }
-      }
-    if (W.spawned >= W.n && W.list.every((e) => !e.alive)) {
-      STATE.wave = null;
-      sceneWaveDone();
-    }
-    if (Math.hypot(player.x - SITES.watch.x, player.z - SITES.watch.z) > 60) {
-      for (const e of W.list) if (e.alive) killEnemy(e, true);
-      STATE.wave = null;
-      qSet("watch", 0, { quiet: true });
-      UI.toast(
-        "The watch",
-        "You left Rook to it. He’ll want your help again.",
-        "info",
-      );
-    }
+  if (!W || q("watch") !== 1) return;
+  W.t += dt;
+  for (let k = 0; k < WAVE_BURSTS.length; k++)
+    if (W.t > WAVE_BURSTS[k]! && W.spawned <= k * 3 && W.spawned < W.n)
+      spawnWaveBurst(W, k);
+  if (W.spawned >= W.n && W.list.every((e) => !e.alive)) {
+    STATE.wave = null;
+    sceneWaveDone();
   }
-  // gentle nudges for the stuck
+  if (!near(SITES.watch, 60)) abandonWave(W);
+}
+
+/** Gentle nudges for the stuck. */
+function tickHints(dt: number): void {
   STORY.hintT += dt;
-  if (STORY.hintT > 90 && !UI.modalOpen()) {
-    STORY.hintT = 0;
-    storyHint();
-  }
+  if (STORY.hintT <= 90 || UI.modalOpen()) return;
+  STORY.hintT = 0;
+  storyHint();
+}
+
+export function storyUpdate(dt: number, t: number): void {
+  if (!G.started) return;
+  G.stats.play += dt;
+  updateFenWisps(dt, t);
+  updateHats(t);
+  updateSlab(dt);
+  updateHart(dt, t);
+  updateHartDissolve(dt);
+  finaleUpdate(dt);
+  syncStoryVisibility(t);
+  tickTracker(dt);
+  tickAutosave(dt);
+  if (SCENE.active || DLG.active || UI.paused) return;
+  if (runTriggers(t)) return;
+  tickWatchWave(dt);
+  tickHints(dt);
 }
 function storyHint(): void {
   const m: number = q("main");
