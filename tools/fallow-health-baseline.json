@@ -151,11 +151,6 @@
         "count": 1
       }
     },
-    "games/battledrones/tests/ops-pilots.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/tools/balance.ts": {
       "complexity_critical": {
         "count": 1
