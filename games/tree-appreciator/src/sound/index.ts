@@ -1,4 +1,5 @@
 import { startCrickets, startWind } from "./beds.js";
+import { wakeAudioContext } from "@rising/audio-kit";
 import { MASTER_GAIN, createBus, type Bus } from "./bus.js";
 import { bell, chirp, hoot, scamper, thud, tone, whoosh } from "./voices.js";
 
@@ -33,8 +34,7 @@ class SoundEngine {
   }
 
   resume(): void {
-    if (this.bus && this.bus.ctx.state === "suspended")
-      void this.bus.ctx.resume();
+    if (this.bus) wakeAudioContext(this.bus.ctx);
   }
 
   setMuted(muted: boolean): void {

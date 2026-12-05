@@ -1,25 +1,26 @@
+import {
+  createMaster,
+  createWhiteNoise,
+  openAudioContext,
+  wakeAudioContext,
+} from "@rising/audio-kit";
 import { RulesAudio, RulesAudioBed, RulesVolumeKey } from ".//index.js";
 
 export const AUDIO_SETUP = {
   init(this: RulesAudio): void {
     if (this.context) {
-      if (this.context.state === "suspended") void this.context.resume();
+      wakeAudioContext(this.context);
       return;
     }
 
-    const AudioContextConstructor: typeof AudioContext | undefined =
-      window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextConstructor) return;
-
-    const context = (this.context = new AudioContextConstructor());
-    this.masterGain = context.createGain();
-    this.masterGain.gain.value = this.muted ? 0 : this.volume.master;
-
-    const compressor = context.createDynamicsCompressor();
-    compressor.threshold.value = -18;
-    compressor.ratio.value = 3;
-    this.masterGain.connect(compressor);
-    compressor.connect(context.destination);
+    const context = openAudioContext();
+    if (!context) return;
+    this.context = context;
+    this.masterGain = createMaster(context, {
+      gain: this.muted ? 0 : this.volume.master,
+      threshold: -18,
+      ratio: 3,
+    });
 
     this.musicGain = createAudioBus(
       context,
@@ -37,7 +38,7 @@ export const AUDIO_SETUP = {
       this.volume.amb * 0.5,
     );
     this.echoDelay = createAudioEcho(context, this.masterGain);
-    this.noiseBuffer = createAudioNoiseBuffer(context);
+    this.noiseBuffer = createWhiteNoise(context, 2);
     this.ambienceBeds = createAudioAmbienceBeds(
       context,
       this.noiseBuffer,
@@ -110,19 +111,6 @@ function createAudioEcho(
   lowPass.connect(echoReturn);
   echoReturn.connect(masterGain);
   return echoDelay;
-}
-
-function createAudioNoiseBuffer(context: AudioContext): AudioBuffer {
-  const buffer = context.createBuffer(
-    1,
-    context.sampleRate * 2,
-    context.sampleRate,
-  );
-  const samples = buffer.getChannelData(0);
-  for (let index = 0; index < samples.length; index++) {
-    samples[index] = Math.random() * 2 - 1;
-  }
-  return buffer;
 }
 
 function createAudioAmbienceBeds(

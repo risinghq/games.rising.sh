@@ -3,17 +3,14 @@
 //   play('ching', { pitch: 1.2 })  -> plays if sound is on; returns the caption text
 
 //   haptic(8)                       -> navigator.vibrate if haptics are on
+import { createMaster, createWhiteNoise } from "@rising/audio-kit";
 import type { OutEvent } from "../sim/out-event.js";
+import { audioContext } from "./audio-context.js";
 
-let ac: AudioContext | null = null,
-  master: GainNode | null = null,
-  noiseBuf: AudioBuffer | null = null,
-  gestured = false;
+let master: GainNode | null = null,
+  noiseBuf: AudioBuffer | null = null;
 const S = { sound: true, haptics: true };
 const last = new Map<string, number>();
-declare global {
-  var webkitAudioContext: typeof AudioContext | undefined;
-}
 
 export function configure(settings: { sound?: boolean; haptics?: boolean }) {
   S.sound = !!settings.sound;
@@ -22,26 +19,16 @@ export function configure(settings: { sound?: boolean; haptics?: boolean }) {
 }
 
 function ctx() {
-  if (!gestured) return null; // browsers refuse audio before the first tap or key; stay silent until then
-  if (!ac) {
-    const C = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!C) return null;
-    ac = new C();
-    master = ac.createGain();
-    master.gain.value = S.sound ? 0.55 : 0;
-    const comp = ac.createDynamicsCompressor();
-    master.connect(comp);
-    comp.connect(ac.destination);
-    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const ac = audioContext();
+  if (!ac) return null;
+  if (!master) {
+    master = createMaster(ac, { gain: S.sound ? 0.55 : 0 });
+    noiseBuf = createWhiteNoise(ac, 1);
   }
-  if (ac.state === "suspended") ac.resume();
   return ac;
 }
 // Browsers only allow audio after a user gesture: create the context on the first tap or key.
 const unlock = () => {
-  gestured = true;
   if (S.sound) ctx();
 };
 addEventListener("pointerdown", unlock, { capture: true, passive: true });

@@ -1,23 +1,7 @@
 // The weigh-off's own little sounds (the shared blips cover the rest). With sound off, or before the first gesture lets
 // an AudioContext start, a sound with a caption shows the caption instead.
+import { audioContext } from "../audio-context.js";
 import { UI } from "./ctx.js";
-
-let ac: AudioContext | null = null,
-  gestured = false;
-addEventListener(
-  "pointerdown",
-  () => {
-    gestured = true;
-  },
-  { capture: true, passive: true },
-);
-addEventListener(
-  "keydown",
-  () => {
-    gestured = true;
-  },
-  { capture: true },
-);
 
 const CAPS: Record<string, string> = {
   giggle: "(giggling, somewhere in the corn)",
@@ -29,16 +13,13 @@ const CAPS: Record<string, string> = {
 
 export function sfx(kind: string) {
   const api = UI.api;
-  if (!api?.settings.sound || !gestured) {
+  const ctx = api?.settings.sound ? audioContext() : null;
+  if (!api || !ctx) {
     const c = CAPS[kind];
     if (api && c) api.caption(c);
     return;
   }
   try {
-    const ctx = (ac ||= new (
-      globalThis.AudioContext ?? Reflect.get(globalThis, "webkitAudioContext")
-    )());
-    if (ctx.state === "suspended") ctx.resume();
     const t0 = ctx.currentTime;
     const tone = (
       f0: number,
