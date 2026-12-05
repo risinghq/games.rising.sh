@@ -450,6 +450,33 @@ describe("island UX", () => {
     expect(c.lastFeedback?.kind).toBe("drop");
   });
 
+  it("an attack on an island enemy drops the loaded Condor's troops beside it", async () => {
+    const { Controller } = await import("../src/core/controller");
+    const w = createMapWorld("archipelago", { objectives: true });
+    const c = new Controller(w);
+    const [condor] = own(w, "blue", "condor");
+    const wasp = spawnUnit(w, "wasp", "blue", condor!.x + 1, condor!.y);
+    const foe = spawnUnit(w, "trooper", "red", 7.5, 35.5); // on blue's home isle
+    c.selectUnits([condor!.id, wasp.id]);
+    c.tapWorld(7.5, 35.5, { kind: "enemy", id: foe.id, targetsAir: false });
+    expect(c.drainCommands()).toEqual([
+      {
+        type: "attack",
+        faction: "blue",
+        unitIds: [wasp.id],
+        targetId: foe.id,
+      },
+      {
+        type: "unload",
+        faction: "blue",
+        unitIds: [condor!.id],
+        x: 7.5,
+        y: 35.5,
+      },
+    ]);
+    expect(c.lastFeedback?.kind).toBe("drop");
+  });
+
   it("sending a tank at an island says how islands are reached", async () => {
     const { Controller } = await import("../src/core/controller");
     const w = createMapWorld("archipelago", { objectives: true });

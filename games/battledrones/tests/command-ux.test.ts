@@ -183,6 +183,65 @@ describe("placement: why not, and where instead", () => {
   });
 });
 
+describe("controller: ground taps", () => {
+  it("sends harvesters onto scrap to harvest it, and otherwise just drives them", () => {
+    const w = field();
+    const c = new Controller(w);
+    setTerrain(w, 12, 12, Terrain.Scrap);
+    const h = spawnUnit(w, "harvester", "blue", 10.5, 10.5);
+    const s = spawnUnit(w, "stinger", "blue", 11.5, 10.5);
+    c.selectUnits([h.id, s.id]);
+    c.tapWorld(12.5, 12.5, { kind: "ground" });
+    expect(c.drainCommands()).toEqual([
+      { type: "harvest", faction: "blue", unitIds: [h.id], x: 12.5, y: 12.5 },
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [s.id],
+        x: 12.5,
+        y: 12.5,
+      },
+    ]);
+    expect(c.lastFeedback?.kind).toBe("harvest");
+    c.tapWorld(15.5, 12.5, { kind: "ground" });
+    expect(c.drainCommands()).toEqual([
+      { type: "move", faction: "blue", unitIds: [h.id], x: 15.5, y: 12.5 },
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [s.id],
+        x: 15.5,
+        y: 12.5,
+      },
+    ]);
+    expect(c.lastFeedback?.kind).toBe("move");
+  });
+
+  it("sets a selected factory's rally point, and lets go of any other building", () => {
+    const w = field();
+    const c = new Controller(w);
+    const fab = spawnBuilding(w, "fab-plant", "blue", 10, 4);
+    const turret = spawnBuilding(w, "turret", "blue", 10, 10);
+    c.tapWorld(11, 5, { kind: "ownBuilding", id: fab.id });
+    c.tapWorld(20.5, 20.5, { kind: "ground" });
+    expect(c.drainCommands()).toEqual([
+      {
+        type: "rally",
+        faction: "blue",
+        buildingId: fab.id,
+        x: 20.5,
+        y: 20.5,
+      },
+    ]);
+    expect(c.lastFeedback?.kind).toBe("rally");
+    c.tapWorld(10.5, 10.5, { kind: "ownBuilding", id: turret.id });
+    expect(c.selectedBuilding).toBe(turret.id);
+    c.tapWorld(20.5, 20.5, { kind: "ground" });
+    expect(c.drainCommands()).toEqual([]);
+    expect(c.selectedBuilding).toBeNull();
+  });
+});
+
 describe("controller: touch placement", () => {
   const ready = (w: World, kind: BuildingKind) => {
     w.factions.blue.pending = { kind, remaining: 0, ready: true };
@@ -296,6 +355,17 @@ describe("controller: touch placement", () => {
         faction: "blue",
         unitIds: [a!.id, b!.id, d!.id],
         x: 20.5,
+        y: 20.5,
+      },
+    ]);
+    // Move only lasts one order: the click after it attack-moves again
+    c.tapWorld(22.5, 20.5, { kind: "ground" });
+    expect(c.drainCommands()).toEqual([
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [a!.id, b!.id, d!.id],
+        x: 22.5,
         y: 20.5,
       },
     ]);

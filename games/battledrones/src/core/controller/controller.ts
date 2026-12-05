@@ -26,6 +26,8 @@ import { PlayerOrders } from "./order-queue";
 import type { OrdersAhead } from "./orders-ahead";
 import type { TapHit } from "./hit-test";
 
+type EnemyHit = Extract<TapHit, { kind: "enemy" }>;
+
 /**
  * What the player's last tap did, for on-map feedback markers: "board" —
  * squads were sent to climb into a Condor (or two Condors to hook onto a
@@ -297,199 +299,220 @@ export class Controller {
 
   /** Player tapped world position (wx, wy in tile units); `toggle` (Shift) adds or removes a tapped unit. */
   tapWorld(wx: number, wy: number, hit: TapHit, toggle = false): void {
-    const w = this.world;
     this.lastFeedback = null;
     this.airlift.cancelPendingDrop();
-    if (this.spectator) {
-      // inspection only: selecting shows rings/health, orders are forbidden
-      if (hit.kind === "ownUnit" || hit.kind === "enemy")
-        this.selectUnits(w.units.has(hit.id) ? [hit.id] : []);
-      else this.clearSelection();
-      return;
-    }
-    if (this.placing) {
-      // one-click placement (mouse): the ghost goes where you click and builds if it can
-      const size = BUILDINGS[this.placing].size;
-      this.placeAt = {
-        tx: Math.round(wx - size / 2),
-        ty: Math.round(wy - size / 2),
-      };
-      this.commitPlacement();
-      return;
-    }
+    if (this.spectator) this.inspectTap(hit);
+    else if (this.placing) this.placeTap(this.placing, wx, wy);
+    else if (hit.kind === "ownUnit") this.unitTap(hit.id, toggle);
+    else this.targetTap(wx, wy, hit);
+  }
 
-    if (hit.kind === "ownUnit") {
-      if (toggle) this.toggleUnit(hit.id);
-      else if (!this.boardTap(hit.id)) this.selectUnits([hit.id]);
-      return;
-    }
+  /** A spectator's tap: inspection only, selecting shows rings and health, orders are forbidden. */
+  private inspectTap(hit: TapHit): void {
+    if (hit.kind === "ownUnit" || hit.kind === "enemy")
+      this.selectUnits(this.world.units.has(hit.id) ? [hit.id] : []);
+    else this.clearSelection();
+  }
+
+  /** One-click placement (mouse): the ghost goes where you click and builds if it can. */
+  private placeTap(kind: BuildingKind, wx: number, wy: number): void {
+    const size = BUILDINGS[kind].size;
+    this.placeAt = {
+      tx: Math.round(wx - size / 2),
+      ty: Math.round(wy - size / 2),
+    };
+    this.commitPlacement();
+  }
+
+  private unitTap(id: number, toggle: boolean): void {
+    if (toggle) this.toggleUnit(id);
+    else if (!this.boardTap(id)) this.selectUnits([id]);
+  }
+
+  /** A tap on a building, an enemy or the ground. */
+  private targetTap(wx: number, wy: number, hit: TapHit): void {
     // (a building being sold is gone: a tap there is a tap on the ground)
-    if (hit.kind === "ownBuilding" && this.ahead().sold(hit.id))
-      hit = { kind: "ground" };
-    if (hit.kind === "ownBuilding") {
-      // with units selected, tapping our own building just moves them there
-      if (this.selectedUnits.size === 0) {
-        this.selectedUnits.clear();
-        this.selectedBuilding = hit.id;
-        return;
-      }
+    const sold = hit.kind === "ownBuilding" && this.ahead().sold(hit.id);
+    const some = this.selectedUnits.size > 0;
+    // with units selected, tapping our own building just moves them there
+    if (hit.kind === "ownBuilding" && !sold && !some) {
+      this.selectedBuilding = hit.id;
+      return;
     }
-    if (hit.kind === "enemy" && this.selectedUnits.size > 0) {
-      const lifting = this.liftMembers();
-      const a = this.ahead();
-      // only those that can get in range of it (not a tank at an enemy on an island; not a Goliath on a lift)
-      const attackers = this.selectedAttackers(hit.targetsAir).filter((id) => {
-        const u = w.units.get(id);
-        return (
-          !!u &&
-          !lifting.has(id) &&
-          (isRooted(a.unit(u))
-            ? inReachFromHere(w, u, hit.id)
-            : engageable(w, u, hit.id))
-        );
-      });
-      if (attackers.length > 0) {
-        this.enqueue({
-          type: "attack",
-          faction: PLAYER,
-          unitIds: attackers,
-          targetId: hit.id,
-        });
-        // loaded Condors in the group drop their troops onto an island enemy's island
-        const drop = this.onIsland(Math.floor(wx), Math.floor(wy))
-          ? this.loadedSelected().map((u) => u.id)
-          : [];
-        if (drop.length > 0)
-          this.enqueue({
-            type: "unload",
-            faction: PLAYER,
-            unitIds: drop,
-            x: wx,
-            y: wy,
-          });
-        // a lift in the group flies along; an anchored Goliath that can't reach it stays dug in
-        this.airlift.orderLifts(wx, wy, false);
-        const others = [...this.selectedUnits].filter(
-          (id) =>
-            !attackers.includes(id) &&
-            !drop.includes(id) &&
-            !lifting.has(id) &&
-            !this.rooted(id),
-        );
-        if (others.length > 0)
-          this.enqueue({
-            type: "move",
-            faction: PLAYER,
-            unitIds: others,
-            x: wx,
-            y: wy,
-          });
-        this.lastFeedback = {
-          kind: drop.length > 0 ? "drop" : "attack",
-          x: wx,
-          y: wy,
-        };
-        return;
-      }
-      // only anchored Goliaths, and it's beyond their guns: they stay dug in (no rally point at the enemy)
-      if ([...this.selectedUnits].every((id) => this.rooted(id))) {
-        this.rootTip("Out of reach: pack up first (G) to go after it");
-        return;
-      }
-      // none can: treat it as a tap on the ground there (an island drop, or a tip)
-    }
-    if (hit.kind === "enemy" && this.selectedUnits.size === 0) return;
+    if (hit.kind === "enemy" && (!some || this.attackTap(wx, wy, hit))) return;
+    this.groundTap(wx, wy);
+  }
 
-    // ground tap
+  /**
+   * The selection attacks the tapped enemy. False when none of it can reach the
+   * enemy: the tap is then a tap on the ground there (an island drop, or a tip).
+   */
+  private attackTap(wx: number, wy: number, hit: EnemyHit): boolean {
+    const lifting = this.liftMembers();
+    const attackers = this.attackersOf(hit, lifting);
+    if (attackers.length === 0) {
+      // only anchored Goliaths, and it's beyond their guns: they stay dug in (no rally point at the enemy)
+      if (![...this.selectedUnits].every((id) => this.rooted(id))) return false;
+      this.rootTip("Out of reach: pack up first (G) to go after it");
+      return true;
+    }
+    this.enqueue({
+      type: "attack",
+      faction: PLAYER,
+      unitIds: attackers,
+      targetId: hit.id,
+    });
+    // loaded Condors in the group drop their troops onto an island enemy's island
+    const drop = this.onIsland(Math.floor(wx), Math.floor(wy))
+      ? this.loadedSelected().map((u) => u.id)
+      : [];
+    if (drop.length > 0)
+      this.enqueue({
+        type: "unload",
+        faction: PLAYER,
+        unitIds: drop,
+        x: wx,
+        y: wy,
+      });
+    // a lift in the group flies along; an anchored Goliath that can't reach it stays dug in
+    this.airlift.orderLifts(wx, wy, false);
+    const others = [...this.selectedUnits].filter(
+      (id) =>
+        !attackers.includes(id) &&
+        !drop.includes(id) &&
+        !lifting.has(id) &&
+        !this.rooted(id),
+    );
+    if (others.length > 0)
+      this.enqueue({
+        type: "move",
+        faction: PLAYER,
+        unitIds: others,
+        x: wx,
+        y: wy,
+      });
+    this.lastFeedback = {
+      kind: drop.length > 0 ? "drop" : "attack",
+      x: wx,
+      y: wy,
+    };
+    return true;
+  }
+
+  /** Selected units that can get in range of the enemy (not a tank at an enemy on an island; not a Goliath on a lift). */
+  private attackersOf(hit: EnemyHit, lifting: Set<number>): number[] {
+    const w = this.world;
+    const a = this.ahead();
+    return this.selectedAttackers(hit.targetsAir).filter((id) => {
+      const u = w.units.get(id);
+      return (
+        !!u &&
+        !lifting.has(id) &&
+        (isRooted(a.unit(u))
+          ? inReachFromHere(w, u, hit.id)
+          : engageable(w, u, hit.id))
+      );
+    });
+  }
+
+  private groundTap(wx: number, wy: number): void {
+    if (this.selectedUnits.size === 0) {
+      this.rallyTap(wx, wy);
+      return;
+    }
     const tx = Math.floor(wx);
     const ty = Math.floor(wy);
     // an island only a Condor reaches: a tap on it with loaded Condors selected drops their troops
     // there (no hidden long-press for the island map's main move); anything else gets told why not
-    if (this.selectedUnits.size > 0 && this.onIsland(tx, ty)) {
+    if (this.onIsland(tx, ty)) {
       if (this.dropAt(wx, wy)) return;
       if (this.airlift.promiseDrop(wx, wy)) return;
       this.airlift.explainIsland(tx, ty);
     }
-    if (this.selectedUnits.size > 0) {
-      // a lift flies there and hovers (one still hooking on goes once it is up)
-      const lifting = this.airlift.orderLifts(wx, wy, false);
-      const all = [...this.selectedUnits].filter(
-        (id) => w.units.has(id) && !lifting.has(id),
-      );
-      // anchored Goliaths stay dug in (a move would pack them up): on their own they
-      // take a rally point for the squads they train, in a group the rest go without them
-      const rooted = all.filter((id) => this.rooted(id));
-      const ids = all.filter((id) => !rooted.includes(id));
-      if (rooted.length > 0 && ids.length === 0 && lifting.size === 0) {
-        for (const id of rooted)
-          this.enqueue({
-            type: "rally",
-            faction: PLAYER,
-            buildingId: id,
-            x: wx,
-            y: wy,
-          });
-        this.lastFeedback = { kind: "rally", x: wx, y: wy };
-        this.forceMove = false;
-        this.rootTip("Rally point set: pack up first (G) to move the Goliath");
-        return;
-      }
-      if (rooted.length > 0)
-        this.rootTip(
-          `${rooted.length > 1 ? "Anchored Goliaths stay" : "The anchored Goliath stays"} put: pack up first (G)`,
-        );
-      const harvesters = ids.filter(
-        (id) => w.units.get(id)!.kind === "harvester",
-      );
-      const rest = ids.filter((id) => w.units.get(id)!.kind !== "harvester");
-      const onResource =
-        tx >= 0 &&
-        ty >= 0 &&
-        tx < w.width &&
-        ty < w.height &&
-        isResource(w, tileIndex(w, tx, ty));
-      const type = this.forceMove ? "move" : "attackMove";
-      if (onResource && harvesters.length > 0) {
-        this.enqueue({
-          type: "harvest",
-          faction: PLAYER,
-          unitIds: harvesters,
-          x: wx,
-          y: wy,
-        });
-        if (rest.length > 0)
-          this.enqueue({ type, faction: PLAYER, unitIds: rest, x: wx, y: wy });
-        this.lastFeedback = { kind: "harvest", x: wx, y: wy };
-      } else {
-        // harvesters always just drive (they have no guns to stop for)
-        if (harvesters.length > 0)
-          this.enqueue({
-            type: "move",
-            faction: PLAYER,
-            unitIds: harvesters,
-            x: wx,
-            y: wy,
-          });
-        if (rest.length > 0)
-          this.enqueue({ type, faction: PLAYER, unitIds: rest, x: wx, y: wy });
-        this.lastFeedback = { kind: "move", x: wx, y: wy };
-      }
-      this.forceMove = false;
+    this.moveSelection(wx, wy);
+  }
+
+  /** The selection goes to (wx, wy); a lift flies there and hovers (one still hooking on goes once it is up). */
+  private moveSelection(wx: number, wy: number): void {
+    const w = this.world;
+    const lifting = this.airlift.orderLifts(wx, wy, false);
+    const all = [...this.selectedUnits].filter(
+      (id) => w.units.has(id) && !lifting.has(id),
+    );
+    // anchored Goliaths stay dug in (a move would pack them up): on their own they
+    // take a rally point for the squads they train, in a group the rest go without them
+    const rooted = all.filter((id) => this.rooted(id));
+    const ids = all.filter((id) => !rooted.includes(id));
+    if (rooted.length > 0 && ids.length === 0 && lifting.size === 0) {
+      this.rallyRooted(rooted, wx, wy);
       return;
     }
-    if (this.selectedBuilding !== null) {
-      const b = w.buildings.get(this.selectedBuilding);
-      if (b && isProducer(b.kind)) {
-        this.enqueue({
-          type: "rally",
-          faction: PLAYER,
-          buildingId: this.selectedBuilding,
-          x: wx,
-          y: wy,
-        });
-        this.lastFeedback = { kind: "rally", x: wx, y: wy };
-      } else this.clearSelection();
-    }
+    if (rooted.length > 0)
+      this.rootTip(
+        `${rooted.length > 1 ? "Anchored Goliaths stay" : "The anchored Goliath stays"} put: pack up first (G)`,
+      );
+    this.driveTo(ids, wx, wy);
+    this.forceMove = false;
+  }
+
+  private rallyRooted(rooted: number[], wx: number, wy: number): void {
+    for (const id of rooted)
+      this.enqueue({
+        type: "rally",
+        faction: PLAYER,
+        buildingId: id,
+        x: wx,
+        y: wy,
+      });
+    this.lastFeedback = { kind: "rally", x: wx, y: wy };
+    this.forceMove = false;
+    this.rootTip("Rally point set: pack up first (G) to move the Goliath");
+  }
+
+  /** Harvesters harvest a tapped resource and otherwise just drive (they have no guns to stop for); the rest attack-move. */
+  private driveTo(ids: number[], wx: number, wy: number): void {
+    const w = this.world;
+    const harvesters = ids.filter(
+      (id) => w.units.get(id)!.kind === "harvester",
+    );
+    const rest = ids.filter((id) => w.units.get(id)!.kind !== "harvester");
+    const tx = Math.floor(wx);
+    const ty = Math.floor(wy);
+    const harvest =
+      harvesters.length > 0 &&
+      tx >= 0 &&
+      ty >= 0 &&
+      tx < w.width &&
+      ty < w.height &&
+      isResource(w, tileIndex(w, tx, ty));
+    if (harvesters.length > 0)
+      this.enqueue({
+        type: harvest ? "harvest" : "move",
+        faction: PLAYER,
+        unitIds: harvesters,
+        x: wx,
+        y: wy,
+      });
+    const type = this.forceMove ? "move" : "attackMove";
+    if (rest.length > 0)
+      this.enqueue({ type, faction: PLAYER, unitIds: rest, x: wx, y: wy });
+    this.lastFeedback = { kind: harvest ? "harvest" : "move", x: wx, y: wy };
+  }
+
+  /** With a producer selected, a ground tap sets its rally point; with any other building it deselects. */
+  private rallyTap(wx: number, wy: number): void {
+    if (this.selectedBuilding === null) return;
+    const b = this.world.buildings.get(this.selectedBuilding);
+    if (b && isProducer(b.kind)) {
+      this.enqueue({
+        type: "rally",
+        faction: PLAYER,
+        buildingId: this.selectedBuilding,
+        x: wx,
+        y: wy,
+      });
+      this.lastFeedback = { kind: "rally", x: wx, y: wy };
+    } else this.clearSelection();
   }
 
   /** ■ Stop: the selection halts (a lift hovers; one still hooking on is called off). */
