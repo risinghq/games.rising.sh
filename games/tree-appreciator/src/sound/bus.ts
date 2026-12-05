@@ -1,3 +1,5 @@
+import { createMaster, openAudioContext } from "@rising/audio-kit";
+
 /* The audio graph every sound plugs into: a compressed master, a sound-effect
    bus, an ambience bus, a shared reverb and a pink-ish noise buffer. */
 export interface Bus {
@@ -12,23 +14,13 @@ export interface Bus {
 export const MASTER_GAIN = 0.9;
 
 export function createBus(muted: boolean): Bus | null {
-  let ctx: AudioContext;
-  try {
-    const Ctor =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    ctx = new Ctor();
-  } catch {
-    return null;
-  }
-  const master = ctx.createGain();
-  master.gain.value = muted ? 0 : MASTER_GAIN;
-  const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -16;
-  compressor.ratio.value = 3;
-  master.connect(compressor);
-  compressor.connect(ctx.destination);
+  const ctx = openAudioContext();
+  if (!ctx) return null;
+  const master = createMaster(ctx, {
+    gain: muted ? 0 : MASTER_GAIN,
+    threshold: -16,
+    ratio: 3,
+  });
 
   const sfx = ctx.createGain();
   sfx.gain.value = 0.55;

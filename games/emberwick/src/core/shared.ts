@@ -71,7 +71,6 @@ declare global {
   interface Window {
     __ew?: Record<string, unknown>;
     __hold?: boolean;
-    webkitAudioContext?: typeof AudioContext;
     claude?: { use?: (feature: string) => unknown };
   }
 }

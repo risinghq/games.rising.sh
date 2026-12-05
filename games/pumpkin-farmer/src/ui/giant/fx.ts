@@ -1,20 +1,14 @@
 // The Giant's little sounds (a pitched knock, the tape's zip) and the floaters over her.
+import { audioContext } from "../audio-context.js";
 import type { Api } from "../types.js";
 import { GX, GZ } from "./state.js";
 
-declare global {
-  var webkitAudioContext: typeof AudioContext | undefined;
-}
-
-let ac: AudioContext | null = null;
 /** The foundation's blips cover the rest. Audio is best effort: any failure is silent. */
 export function sfx(api: Api, kind: string, pitch = 1) {
   if (!api.settings.sound) return;
   try {
-    const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-    if (!ac && AC) ac = new AC();
+    const ac = audioContext();
     if (!ac) return;
-    if (ac.state === "suspended") ac.resume();
     const t0 = ac.currentTime,
       g = ac.createGain(),
       o = ac.createOscillator();

@@ -10,6 +10,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@rising/audio-kit": "workspace:*",
     "@rising/sim-kit": "workspace:*",
     "three": "0.170.0"
   },

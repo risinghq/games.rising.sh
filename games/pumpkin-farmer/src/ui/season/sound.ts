@@ -1,21 +1,12 @@
 // Little sounds of our own: Hal's howl, the till's drawer, the honk of a car turning back.
+import { audioContext } from "../audio-context.js";
 import type { Api } from "../types.js";
 
-declare global {
-  interface Window {
-    webkitAudioContext?: typeof AudioContext;
-  }
-}
-
-let ac: AudioContext | null = null;
 export function sfx(api: Api, kind: string, pitch = 1) {
   if (!api.settings.sound) return;
   try {
-    const AC: typeof AudioContext | undefined =
-      globalThis.AudioContext ?? window.webkitAudioContext;
-    if (!AC) return;
-    ac ||= new AC();
-    if (ac.state === "suspended") void ac.resume();
+    const ac = audioContext();
+    if (!ac) return;
     const t0 = ac.currentTime,
       g = ac.createGain(),
       o = ac.createOscillator();
