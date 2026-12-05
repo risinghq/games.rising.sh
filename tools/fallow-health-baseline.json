@@ -46,11 +46,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/game/render/goliath/gantry.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/game/terrain-paint/fields.ts": {
       "complexity_critical": {
         "count": 1
