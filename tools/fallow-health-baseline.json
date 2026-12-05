@@ -41,11 +41,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/game/placement-view.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/game/terrain-paint/fields.ts": {
       "complexity_critical": {
         "count": 1
