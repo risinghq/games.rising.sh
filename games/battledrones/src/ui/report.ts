@@ -13,7 +13,7 @@ import {
   type HeroRec,
   type Moment,
   type Sample
-} from "../game/chronicle";
+} from "../core/chronicle";
 import { callsignOf, killsLabel, stars } from "../core/heroes";
 import { SIDE_NAME, iconUrl } from "../core/side-style";
 import { DUO, isMulti, perSide, rivalsOf, sidesOf } from "../sim/sides";

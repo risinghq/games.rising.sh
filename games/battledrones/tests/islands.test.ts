@@ -339,7 +339,7 @@ describe("island UX", () => {
   });
 
   it("gives the big map a longer ★★ time", async () => {
-    const { starsFor, starSecsFor, starLabelsFor } = await import("../src/game/career");
+    const { starsFor, starSecsFor, starLabelsFor } = await import("../src/core/career");
     expect(starSecsFor("archipelago")).toBe(720);
     expect(starSecsFor("riverlands")).toBe(480);
     expect(starLabelsFor("archipelago")[1]).toBe("Win in under 12:00");

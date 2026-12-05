@@ -34,7 +34,7 @@ import {
   type DeathRec,
   type Sample,
   type TipInput
-} from "../src/game/chronicle";
+} from "../src/core/chronicle";
 import { extraStatRows } from "../src/ui/report";
 
 // ------------------------------------------------------------ callsigns ---

@@ -1,4 +1,4 @@
-import type { Announcement } from "../announce";
+import type { Announcement } from "../../core/announce";
 import { Flavour, wrapPitchClass } from "./tuning";
 
 /** The stingers: the finale's victory, defeat or draw (Robot Love), and the announced big moments. */

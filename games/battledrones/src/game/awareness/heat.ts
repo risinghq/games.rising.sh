@@ -1,7 +1,7 @@
 import { BUILDINGS } from "../../sim/balance";
 import { isAnchored } from "../../sim/goliath";
 import type { Faction, FxEvent, World } from "../../sim/types";
-import { CalldownCredit } from "../calldown-credit";
+import { CalldownCredit } from "../../core/calldown-credit";
 import { SIDE_NAME } from "../../core/side-style";
 
 export const HEAT = {

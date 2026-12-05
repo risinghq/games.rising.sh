@@ -68,7 +68,7 @@ import type { Session } from "../session";
 import { ReconnectCover, type DuelRig } from "./cover";
 import { browserEnv, type FeedEnv } from "./env";
 import { OrdersInFlight } from "./orders";
-import { BUILD_SIM } from "../../game/build-id";
+import { BUILD_SIM } from "../../core/build-id";
 import { MatchLog, OTHER } from "./match-log";
 import { Standing, outcomeOf } from "./standing";
 import { Stalls } from "./stalls";

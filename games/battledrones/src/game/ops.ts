@@ -2,7 +2,7 @@ import { TICK_RATE } from "../sim/balance";
 import { goalText, isAchieveGoal, objectiveLine, opById, opStatus, type OpDef } from "../sim/ops";
 import type { World } from "../sim/types";
 import { buildingCenter, hqOf } from "../sim/world";
-import { announce, type Announcement } from "./announce";
+import { announce, type Announcement } from "../core/announce";
 
 /**
  * Ops presentation (no three.js): the opening briefing banner, countdown

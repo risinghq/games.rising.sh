@@ -12,7 +12,7 @@
  */
 import { DIFFICULTY, createAiState, tickAi, type AiState } from "../sim/ai/commander";
 import type { BattleRecord, SeatInfo } from "../arena/record";
-import { BUILD_SIM } from "../game/build-id";
+import { BUILD_SIM } from "../core/build-id";
 import { HASH_EVERY, worldHash } from "../sim/checksum";
 import { setupWorld } from "../sim/setup";
 import { sidesOf } from "../sim/sides";

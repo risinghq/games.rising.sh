@@ -1,4 +1,4 @@
-import { onAnnounce } from "../announce";
+import { onAnnounce } from "../../core/announce";
 import { sfx } from "../../core/audio";
 import { Music } from "./music";
 

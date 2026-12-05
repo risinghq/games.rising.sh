@@ -1,7 +1,7 @@
 import type { BattleRecord } from "../../arena/record";
 import type { Command, Faction, World } from "../../sim/types";
 import type { PairingResult } from "../pairing";
-import { BUILD_SIM } from "../../game/build-id";
+import { BUILD_SIM } from "../../core/build-id";
 import { HASH_EVERY } from "../../sim/checksum";
 import { battleRecord, duelEnd } from "../records";
 

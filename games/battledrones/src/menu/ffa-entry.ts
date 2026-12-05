@@ -6,7 +6,7 @@ import { isKnownMapId } from "../sim/maps";
 import { DIFFICULTY, type Difficulty } from "../sim/ai/commander";
 import type { MutatorId } from "../sim/rules";
 import { sfx } from "../core/audio";
-import { aiStrategy } from "../game/meta";
+import { aiStrategy } from "../core/meta";
 import { activeMutators, duelSetup, gameMode } from "../core/mode";
 import { openSheet } from "../ui/career";
 import { fullscreen } from "../ui/fullscreen";

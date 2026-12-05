@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BUILDINGS, POWERS } from "../../sim/balance";
 import { POWER_NAMES } from "../../sim/powers";
 import type { Calldown, Faction, FxEvent, PowerKind, World } from "../../sim/types";
-import { announce } from "../announce";
+import { announce } from "../../core/announce";
 import { calldownThreatens } from "../awareness";
 import { sfx, type SfxName } from "../../core/audio";
 import { glowMat } from "../three/materials";

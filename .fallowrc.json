@@ -58,6 +58,10 @@
         "patterns": ["games/battledrones/src/sim/**"]
       },
       {
+        "name": "battledrones-arena",
+        "patterns": ["games/battledrones/src/arena/**"]
+      },
+      {
         "name": "battledrones-core",
         "patterns": ["games/battledrones/src/core/**"]
       },
@@ -92,12 +96,21 @@
         "allow": ["kit"]
       },
       {
-        "from": "battledrones-core",
+        "from": "battledrones-arena",
         "allow": ["kit", "battledrones-sim"]
       },
       {
+        "from": "battledrones-core",
+        "allow": ["kit", "battledrones-sim", "battledrones-arena"]
+      },
+      {
         "from": "battledrones",
-        "allow": ["kit", "battledrones-sim", "battledrones-core"]
+        "allow": [
+          "kit",
+          "battledrones-sim",
+          "battledrones-arena",
+          "battledrones-core"
+        ]
       },
       {
         "from": "chroma",

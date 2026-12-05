@@ -1,13 +1,13 @@
 import type { World } from "../sim/types";
 import { hasBuilding } from "../sim/world";
 import { PLAYER, isArmyUnit } from "../core/controller";
-import { HINTS, HintQueue } from "../game/hints";
+import { HINTS, HintQueue } from "../core/hints";
 
 const TUTORIAL_KEY = "battledrones.tutorial";
 const DONE = 99;
 
 export interface Tutorial {
-  /** Every one-time hint is paced through this queue (src/game/hints.ts). */
+  /** Every one-time hint is paced through this queue (src/core/hints.ts). */
   hints: HintQueue;
   /** Offer the tutorial's next stage to the queue once its moment comes. */
   tick(): void;

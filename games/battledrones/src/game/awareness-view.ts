@@ -8,7 +8,7 @@ import { UNITS } from "../sim/balance";
 import type { Faction, FxEvent, Unit, World } from "../sim/types";
 import { sfx } from "../core/audio";
 import type { CameraRig } from "./three/camera";
-import { announce } from "./announce";
+import { announce } from "../core/announce";
 import type { Announcer } from "./announcer";
 import {
   BattleMeter,

@@ -6,7 +6,7 @@ import { sfx } from "../core/audio";
 import type { Controller } from "../core/controller";
 import { PLAYER } from "../core/controller";
 import type { TargetPreview } from "../game/render/powers";
-import { HINTS, type HintOffer } from "../game/hints";
+import { HINTS, type HintOffer } from "../core/hints";
 
 /**
  * The commander's calldown buttons: a stack of four round buttons on the

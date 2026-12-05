@@ -12,7 +12,7 @@ import { clock } from "../arena/frame";
 import type { Faction } from "../sim/types";
 import { FACTIONS, isFaction } from "../sim/sides";
 import { SIDE_CSS, SIDE_NAME } from "../core/side-style";
-import { BUILD_TAG } from "../game/build-id";
+import { BUILD_TAG } from "../core/build-id";
 
 /** The replay's link in the version of the game its record is pinned to (null: not pinned, it's this one, or no link). */
 function pinnedLink(feed: ReplayFeed): string | null {

@@ -7,7 +7,7 @@
 import { UNITS } from "../../sim/balance";
 import type { Faction, FxEvent, PowerKind, UnitKind } from "../../sim/types";
 import { perSide, sidesOf } from "../../sim/sides";
-import { powerName, powerPhrase } from "../calldown-credit";
+import { powerName, powerPhrase } from "../../core/calldown-credit";
 import type { GoliathCallouts } from "./goliath-callouts";
 import { CALLOUTS, CalloutVoice, SIDE } from "./voice";
 

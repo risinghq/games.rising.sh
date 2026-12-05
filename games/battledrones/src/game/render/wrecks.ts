@@ -3,7 +3,7 @@ import { SALVAGE, TICK_RATE, UNITS } from "../../sim/balance";
 import { isInfantry } from "../../sim/infantry";
 import { incomeOf } from "../../sim/rules";
 import type { Faction, FxEvent, UnitKind, World, Wreck } from "../../sim/types";
-import { announce } from "../announce";
+import { announce } from "../../core/announce";
 import { sfx } from "../../core/audio";
 import { discMat, setVariant } from "../three/materials";
 import { instance, pileDef, unitDef, unitScale, type ModelInstance } from "../three/models";

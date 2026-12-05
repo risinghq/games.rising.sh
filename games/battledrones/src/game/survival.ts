@@ -8,7 +8,7 @@ import {
 import { TICK_RATE } from "../sim/balance";
 import type { FxEvent, World } from "../sim/types";
 import { buildingCenter, hqOf } from "../sim/world";
-import { announce } from "./announce";
+import { announce } from "../core/announce";
 import { sfx } from "../core/audio";
 import type { GroundGfx } from "./three/ground-gfx";
 

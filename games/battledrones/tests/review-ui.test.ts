@@ -9,7 +9,7 @@ import { createMapWorld } from "../src/sim/maps";
 import { OPS } from "../src/sim/ops";
 import { TICK_RATE } from "../src/sim/balance";
 import { THEME_COUNTERS } from "../src/sim/modes/survival";
-import { onAnnounce, type Announcement } from "../src/game/announce";
+import { onAnnounce, type Announcement } from "../src/core/announce";
 import { SurvivalPresenter } from "../src/game/survival";
 import { BattleCallouts, type RadioLine } from "../src/game/callouts";
 import { finaleOutcome } from "../src/game/finale";
