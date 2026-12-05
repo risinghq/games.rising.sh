@@ -176,6 +176,204 @@ export function initPatch(s: State) {
   };
 }
 
+// ------------------------------------------------------------ the morning, in stages
+/** A row you own that is not yet open opens as a fresh one. */
+function openOwnedRows(s: State) {
+  rowsOf(s).forEach((row, r) => {
+    if (!row.open && ownsRow(s, r)) Object.assign(row, freshRow(true));
+  });
+}
+
+/** Scheduled plantings happen in the morning: [B] each one a sowing day (a moment), or in pea soup the June fog job's question. */
+function plantScheduled(s: State, ctx: Ctx) {
+  const d = s.clock.day;
+  rowsOf(s).forEach((row, r) => {
+    if (!row.plan || row.plan.day > d) return;
+    if (fogJobDue(s, r)) {
+      fogJobCard(s, ctx, r);
+      return;
+    }
+    const v = row.plan.variety;
+    const waited = row.plan.waited;
+    row.plan = null;
+    if (plantNow(s, ctx, r, v)) {
+      if (waited && s.weather.f >= FJ.f) row.slow = FJ.slowDays;
+      sowing(s, ctx, r);
+    } else
+      ctx.emit({
+        type: "toast",
+        text: fill(LINES.toast.cantAfford, { row: r + 1 }),
+        cls: "bad",
+        icon: "coin",
+      });
+  });
+}
+
+/** Trucked-in lots arrive at the barn door. */
+function receiveTrucks(s: State, ctx: Ctx) {
+  const pa = s.patch;
+  const d = s.clock.day;
+  for (const t of pa.trucked.filter((x) => x.day <= d)) {
+    pa.barnLots.push({
+      v: "classic",
+      n: t.n,
+      age: 2,
+      st: "prime",
+      sa: 0,
+      tr: true,
+    });
+    pa.report.trucked.n += t.n;
+    ctx.emit({ type: "patch/trucked", n: t.n });
+    ctx.emit({
+      type: "toast",
+      text: fill(LINES.toast.trucked, { n: t.n }),
+      cls: "event",
+      icon: "barn",
+    });
+  }
+  pa.trucked = pa.trucked.filter((x) => x.day > d);
+}
+
+/** The shiny window closes, the swarm that got away is gone, the volunteer ripens. */
+function endWindows(s: State, ctx: Ctx) {
+  const pa = s.patch;
+  const d = s.clock.day;
+  for (const sh of pa.shinies)
+    if (sh.state === "field" && d > sh.until) {
+      shinyEnd(s, sh.id, "lost");
+      ctx.emit({
+        type: "toast",
+        text: fill(LINES.toast.shinyLost, { row: (sh.row ?? 0) + 1 }),
+        cls: "warn",
+      });
+    }
+  if (pa.swarm && !isActive(s, "swarm")) {
+    pa.swarm = null;
+    ctx.emit({ type: "toast", text: LINES.toast.swarmGone, cls: "" });
+    ctx.emit({ type: "patch/swarm", state: "gone" });
+  }
+  if (pa.volunteer?.state === "growing" && d >= D(CAT.volunteer_vine.ripe)) {
+    pa.volunteer.state = "ripe";
+    ctx.emit({
+      type: "toast",
+      text: fill(LINES.toast.volunteerRipe, {
+        spot: own(LINES.spots, pa.volunteer.spot) ?? "",
+      }),
+      cls: "event",
+      icon: "pumpkin",
+    });
+  }
+}
+
+/** Year 3+: the fad news, once its day comes. */
+function fadNews(s: State, ctx: Ctx) {
+  const fad = s.patch.fad;
+  if (
+    s.clock.year >= 3 &&
+    fad &&
+    !fad.revealed &&
+    s.clock.day >= D(T.species.fads.reveal) &&
+    grows(s)
+  )
+    revealFad(s, ctx, false);
+}
+
+/** The planted row most prone to mildew, or -1. */
+function mildewiestRow(s: State) {
+  let at = -1;
+  let worst = -1;
+  for (const [i, row] of rowsOf(s).entries()) {
+    const m =
+      planted(row) && row.stage !== "done"
+        ? specOf(row.variety)?.mildew
+        : undefined;
+    if (m !== undefined && m > worst) {
+      worst = m;
+      at = i;
+    }
+  }
+  return at;
+}
+
+/** Year 2: mildew is forced by Jul 25 so the lesson always lands. */
+function forceMildew(s: State, ctx: Ctx) {
+  const due =
+    s.clock.year === P.mildew.fromYear &&
+    !s.unlocks.mildew &&
+    grows(s) &&
+    s.clock.day >= D(P.mildew.forceBy);
+  if (!due) return;
+  const r = mildewiestRow(s);
+  const target = rowsOf(s)[r];
+  if (target && !target.mildew) infectMildew(s, ctx, r, target);
+}
+
+/**
+ * The barn lesson's goal waits ("with no new dialogue") for the first fruit
+ * that would go soft before it sells, then follows it day by day (the count
+ * grows as cohorts ripen); it lapses at the end of September (story.js).
+ */
+function tendBarnGoal(s: State, ctx: Ctx) {
+  const pa = s.patch;
+  const cutDay =
+    grows(s) || (s.clock.phase === "october" && !isWeekend(s.clock.day));
+  if (!cutDay) return;
+  if (
+    pa.barnGoal === "waiting" &&
+    (!s.story.goal || STALE_GOALS.has(s.story.goal.id))
+  )
+    setBarnGoal(s, ctx);
+  else if (
+    pa.barnGoal === "set" &&
+    s.story.goal?.id === "barn" &&
+    !setBarnGoal(s, ctx, true)
+  ) {
+    ctx.goalLapse("barn", ["gran", LINES.gran.barnMissed]);
+    pa.barnGoal = "done";
+  }
+}
+
+/** A bug or mildew goal whose row cleared some other way (it ripened, the ladybugs came) lets go. */
+function lapseClearedGoals(s: State, ctx: Ctx) {
+  const g = s.story.goal;
+  const tg = g?.target;
+  const row =
+    tg?.kind === "row" && typeof tg.id === "number" ? rowsOf(s)[tg.id] : null;
+  if (g?.id === "bugs" && !row?.bugs) ctx.goalLapse("bugs");
+  if (g?.id === "milk" && !row?.mildew) ctx.goalLapse("milk", false);
+}
+
+/** The forecast bar's past: what each row really was, day by day from Sep 1. */
+function recordHistory(s: State) {
+  const d = s.clock.day;
+  if (d < SEP1) return;
+  rowsOf(s).forEach((row, r) => {
+    if (row.open)
+      (s.patch.hist[r] ||= [])[d - SEP1] = [
+        row.stock.green,
+        row.stock.prime,
+        row.stock.soft,
+      ];
+  });
+}
+
+function dayStart(s: State, ctx: Ctx) {
+  if (!live(s)) return;
+  syncHives(s);
+  openOwnedRows(s);
+  plantScheduled(s, ctx);
+  if (grows(s)) planMorning(s, ctx);
+  honeyWeek(s, ctx);
+  receiveTrucks(s, ctx);
+  barnSummary(s);
+  endWindows(s, ctx);
+  fadNews(s, ctx);
+  forceMildew(s, ctx);
+  tendBarnGoal(s, ctx);
+  lapseClearedGoals(s, ctx);
+  recordHistory(s);
+}
+
 export default {
   id: "patch",
   init(s) {
@@ -229,152 +427,7 @@ export default {
       s.patch.nextFad = makeFad(s, s.clock.year + 1);
     }
   },
-  dayStart(s: State, ctx: Ctx) {
-    if (!live(s)) return;
-    const pa = s.patch,
-      d = s.clock.day;
-    syncHives(s);
-    rowsOf(s).forEach((row, r) => {
-      if (!row.open && ownsRow(s, r)) Object.assign(row, freshRow(true));
-    });
-    // scheduled plantings happen in the morning: [B] each one a sowing day (a moment), or in pea soup the June fog job's question
-    rowsOf(s).forEach((row, r) => {
-      if (!row.plan || row.plan.day > d) return;
-      if (fogJobDue(s, r)) {
-        fogJobCard(s, ctx, r);
-        return;
-      }
-      const v = row.plan.variety,
-        waited = row.plan.waited;
-      row.plan = null;
-      if (plantNow(s, ctx, r, v)) {
-        if (waited && s.weather.f >= FJ.f) row.slow = FJ.slowDays;
-        sowing(s, ctx, r);
-      } else
-        ctx.emit({
-          type: "toast",
-          text: fill(LINES.toast.cantAfford, { row: r + 1 }),
-          cls: "bad",
-          icon: "coin",
-        });
-    });
-    if (grows(s)) planMorning(s, ctx);
-    honeyWeek(s, ctx);
-    // trucked-in lots arrive at the barn door
-    for (const t of pa.trucked.filter((x) => x.day <= d)) {
-      pa.barnLots.push({
-        v: "classic",
-        n: t.n,
-        age: 2,
-        st: "prime",
-        sa: 0,
-        tr: true,
-      });
-      pa.report.trucked.n += t.n;
-      ctx.emit({ type: "patch/trucked", n: t.n });
-      ctx.emit({
-        type: "toast",
-        text: fill(LINES.toast.trucked, { n: t.n }),
-        cls: "event",
-        icon: "barn",
-      });
-    }
-    pa.trucked = pa.trucked.filter((x) => x.day > d);
-    barnSummary(s);
-    // the shiny window, the swarm that got away, the volunteer ripening, the fad news
-    for (const sh of pa.shinies)
-      if (sh.state === "field" && d > sh.until) {
-        shinyEnd(s, sh.id, "lost");
-        ctx.emit({
-          type: "toast",
-          text: fill(LINES.toast.shinyLost, { row: (sh.row ?? 0) + 1 }),
-          cls: "warn",
-        });
-      }
-    if (pa.swarm && !isActive(s, "swarm")) {
-      pa.swarm = null;
-      ctx.emit({ type: "toast", text: LINES.toast.swarmGone, cls: "" });
-      ctx.emit({ type: "patch/swarm", state: "gone" });
-    }
-    if (pa.volunteer?.state === "growing" && d >= D(CAT.volunteer_vine.ripe)) {
-      pa.volunteer.state = "ripe";
-      ctx.emit({
-        type: "toast",
-        text: fill(LINES.toast.volunteerRipe, {
-          spot: own(LINES.spots, pa.volunteer.spot) ?? "",
-        }),
-        cls: "event",
-        icon: "pumpkin",
-      });
-    }
-    if (
-      s.clock.year >= 3 &&
-      pa.fad &&
-      !pa.fad.revealed &&
-      d >= D(T.species.fads.reveal) &&
-      grows(s)
-    )
-      revealFad(s, ctx, false);
-    // year 2: mildew is forced by Jul 25 so the lesson always lands
-    if (
-      s.clock.year === P.mildew.fromYear &&
-      !s.unlocks.mildew &&
-      grows(s) &&
-      d >= D(P.mildew.forceBy)
-    ) {
-      let r = -1,
-        k = -1;
-      for (const [i, row] of rowsOf(s).entries()) {
-        const m =
-          planted(row) && row.stage !== "done"
-            ? specOf(row.variety)?.mildew
-            : undefined;
-        if (m !== undefined && m > k) {
-          k = m;
-          r = i;
-        }
-      }
-      const target = rowsOf(s)[r];
-      if (target && !target.mildew) infectMildew(s, ctx, r, target);
-    }
-    // the barn lesson's goal waits ("with no new dialogue") for the first fruit that would go soft before it sells, then
-    // follows it day by day (the count grows as cohorts ripen); it lapses at the end of September (story.js)
-    const cutDay = grows(s) || (s.clock.phase === "october" && !isWeekend(d));
-    if (
-      cutDay &&
-      pa.barnGoal === "waiting" &&
-      (!s.story.goal || STALE_GOALS.has(s.story.goal.id))
-    )
-      setBarnGoal(s, ctx);
-    else if (
-      cutDay &&
-      pa.barnGoal === "set" &&
-      s.story.goal?.id === "barn" &&
-      !setBarnGoal(s, ctx, true)
-    ) {
-      ctx.goalLapse("barn", ["gran", LINES.gran.barnMissed]);
-      pa.barnGoal = "done";
-    }
-    // a bug or mildew goal whose row cleared some other way (it ripened, the ladybugs came) lets go
-    const g = s.story.goal,
-      tg = g?.target,
-      gr =
-        tg?.kind === "row" && typeof tg.id === "number"
-          ? rowsOf(s)[tg.id]
-          : null;
-    if (g?.id === "bugs" && !gr?.bugs) ctx.goalLapse("bugs");
-    if (g?.id === "milk" && !gr?.mildew) ctx.goalLapse("milk", false);
-    // the forecast bar's past: what each row really was, day by day from Sep 1
-    if (d >= SEP1)
-      rowsOf(s).forEach((row, r) => {
-        if (row.open)
-          (pa.hist[r] ||= [])[d - SEP1] = [
-            row.stock.green,
-            row.stock.prime,
-            row.stock.soft,
-          ];
-      });
-  },
+  dayStart,
   dayEnd(s: State, ctx) {
     if (!live(s)) return;
     beaCuts(s, ctx);

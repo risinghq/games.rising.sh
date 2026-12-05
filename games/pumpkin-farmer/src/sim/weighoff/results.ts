@@ -18,11 +18,23 @@ const realRival = (id: string) => {
   return !!R && !R.gag;
 };
 
-export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
-  const wo = s.weighoff,
-    y = s.clock.year,
-    ranked = rankOf(wo.entries),
-    prizes: Prize[] = [];
+type Placed = Weighed & { place: number };
+type Pretty = State["weighoff"]["pretty"];
+
+/** What the day decided: the facts the prizes, the books and the Crier all read. */
+interface Verdict {
+  /** Your best-placed entry. */
+  best: Placed | null;
+  /** Your heaviest valid entry. */
+  top: Weighed | null;
+  pb: boolean;
+  record: boolean;
+  crown: boolean;
+}
+
+/** The prize list being built; a prize of nothing is not listed. */
+function purse() {
+  const prizes: Prize[] = [];
   const add = (
     cat: string,
     label: string,
@@ -37,50 +49,72 @@ export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
         ...extra,
       });
   };
-  const mine = wo.entries.filter((e) => e.you);
-  const placed: (Weighed & { place: number })[] = [];
+  return { prizes, add };
+}
+type Add = ReturnType<typeof purse>["add"];
+
+/** The Heaviest prize or the place ribbon for `e`'s place. */
+function payPlace(add: Add, e: WeighoffEntry, w: number, place: number) {
+  const { heaviest } = PZ;
+  if (place <= 3)
+    add(
+      "prizes",
+      `${ord(place)} Heaviest: ${e.name}`,
+      (heaviest.perLb[place - 1] ?? 0) * w,
+      { id: e.id },
+    );
+  else if (
+    place >= heaviest.ribbonPlaces[0] &&
+    place <= heaviest.ribbonPlaces[1]
+  )
+    add("prizes", `${ord(place)} place ribbon: ${e.name}`, heaviest.ribbon, {
+      id: e.id,
+    });
+}
+
+/** Writes `place` on each of your entries and pays for it. Returns those that placed. */
+function placeMine(mine: WeighoffEntry[], ranked: Weighed[], add: Add) {
+  const placed: Placed[] = [];
   for (const e of mine) {
-    const i = ranked.findIndex((x) => x === e),
-      pl = i < 0 ? null : i + 1,
-      r = ranked[i];
-    e.place = pl;
-    if (!r || !pl) continue;
-    if (pl <= 3)
-      add(
-        "prizes",
-        `${ord(pl)} Heaviest: ${e.name}`,
-        (PZ.heaviest.perLb[pl - 1] ?? 0) * r.W,
-        { id: e.id },
-      );
-    else if (
-      pl >= PZ.heaviest.ribbonPlaces[0] &&
-      pl <= PZ.heaviest.ribbonPlaces[1]
-    )
-      add("prizes", `${ord(pl)} place ribbon: ${e.name}`, PZ.heaviest.ribbon, {
-        id: e.id,
-      });
-    placed.push(Object.assign(r, { place: pl }));
+    const i = ranked.findIndex((x) => x === e);
+    const place = i < 0 ? null : i + 1;
+    const r = ranked[i];
+    e.place = place;
+    if (!r || !place) continue;
+    payPlace(add, e, r.W, place);
+    placed.push(Object.assign(r, { place }));
   }
-  const best = placed.reduce<(Weighed & { place: number }) | null>(
-    (b, e) => (!b || e.place < b.place ? e : b),
-    null,
+  return placed;
+}
+
+/** Your pretty-board places. */
+const prettyOfMine = (pr: Pretty) =>
+  (pr?.board ?? []).flatMap((b) =>
+    b.id.startsWith("you") && b.place ? [{ id: b.id, place: b.place }] : [],
   );
-  const valid = mine.filter((e): e is Weighed => !e.exhibition && isWeighed(e));
-  if (y === 1 && valid.length)
-    add("prizes", "First-Timer ribbon", PZ.firstTimer);
-  const top = valid.sort((a, b) => b.W - a.W)[0] ?? null;
-  const prevBest = wo.best?.W ?? 0;
-  const pb = !!top && y >= PZ.personalBestFrom && top.W > prevBest;
-  if (pb) add("prizes", "Personal best", PZ.personalBest);
+
+/** The year-long bonuses: First-Timer, personal best and the Cove record. */
+function payBonuses(
+  add: Add,
+  wo: State["weighoff"],
+  year: number,
+  valid: Weighed[],
+  top: Weighed | null,
+) {
+  const pb = !!top && year >= PZ.personalBestFrom && top.W > (wo.best?.W ?? 0);
   const record = !!top && top.W > wo.record.W;
+  if (year === 1 && valid.length)
+    add("prizes", "First-Timer ribbon", PZ.firstTimer);
+  if (pb) add("prizes", "Personal best", PZ.personalBest);
   if (record) add("prizes", "Cove record!", PZ.record);
-  // Prettiest
-  const pr = wo.pretty;
-  const prettyMine = pr
-    ? pr.board.flatMap((b) =>
-        b.id.startsWith("you") && b.place ? [{ id: b.id, place: b.place }] : [],
-      )
-    : [];
+  return { pb, record };
+}
+
+function payPretty(
+  s: State,
+  add: Add,
+  prettyMine: { id: string; place: number }[],
+) {
   for (const b of prettyMine)
     if (b.place <= 3)
       add(
@@ -88,25 +122,26 @@ export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
         `${ord(b.place)} Prettiest: ${entryOf(s, b.id)?.name ?? b.id}`,
         PZ.pretty[b.place - 1] ?? 0,
       );
-  const crown =
-    !!best &&
-    best.place === 1 &&
-    prettyMine.some((b) => b.id === best.id && b.place === 1);
-  if (crown) add("prizes", "Double Crown", PZ.doubleCrown);
-  // the shiny auction
-  for (const sh of s.patch?.shinies || [])
-    if (sh.state === "auction" && sh.value) {
-      const kind = own(LINES.wo.shinyNames, sh.kind) ?? "shiny";
-      add("auction", `Shiny auction: the ${kind}`, sh.value, { shiny: sh.id });
-      sh.state = "sold";
-      ctx.story("auction", LINES.crier.shiny.score, {
-        P: sh.value,
-        KIND: kind.toUpperCase(),
-      });
-    }
-  for (const p of prizes) ctx.money(p.amount, p.cat);
-  const total = prizes.reduce((a, p) => a + p.amount, 0);
-  // the record books, the giants' results, the rivals' lines (the Grange names them by these)
+}
+
+/** The shiny auction: each shiny up for it sells and the Crier says so. */
+function sellShinies(s: State, ctx: Ctx, add: Add) {
+  for (const sh of s.patch?.shinies || []) {
+    if (sh.state !== "auction" || !sh.value) continue;
+    const kind = own(LINES.wo.shinyNames, sh.kind) ?? "shiny";
+    add("auction", `Shiny auction: the ${kind}`, sh.value, { shiny: sh.id });
+    sh.state = "sold";
+    ctx.story("auction", LINES.crier.shiny.score, {
+      P: sh.value,
+      KIND: kind.toUpperCase(),
+    });
+  }
+}
+
+/** The record books, the giants' results, the rivals' lines (the Grange names them by these). */
+function writeBooks(s: State, mine: WeighoffEntry[], v: Verdict) {
+  const wo = s.weighoff;
+  const y = s.clock.year;
   for (const e of mine) {
     const p = plantOfEntry(s, e);
     if (!p) continue;
@@ -116,7 +151,7 @@ export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
       exhibition: !!e.exhibition,
       dq: !!e.exhibition,
       pct: e.pct ?? null,
-      pretty: pr?.board.find((b) => b.id === e.id)?.place ?? null,
+      pretty: wo.pretty?.board.find((b) => b.id === e.id)?.place ?? null,
     });
   }
   // a disqualified rival keeps last year's official line weight (the scale still read one the first time)
@@ -130,60 +165,46 @@ export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
       (!e.dq || !wo.lines[e.id])
     )
       wo.lines[e.id] = { W: e.W, year: y };
-  if (top && top.W > prevBest) wo.best = { W: top.W, year: y, name: top.name };
-  if (top && record)
+  if (v.top && v.top.W > (wo.best?.W ?? 0))
+    wo.best = { W: v.top.W, year: y, name: v.top.name };
+  if (v.top && v.record)
     wo.record = {
-      W: top.W,
+      W: v.top.W,
       who: s.meta.surname,
       year: y,
       you: true,
-      name: top.name,
+      name: v.top.name,
     };
-  // who did you beat? that rival vows revenge (+6% next year)
-  const beaten = best
-    ? ranked
-        .slice(ranked.indexOf(best) + 1)
-        .find((e) => !e.you && realRival(e.id) && e.id !== "lindqvist")
-    : undefined;
-  wo.vows = beaten && isRivalId(beaten.id) ? beaten.id : null;
-  // the Crier's story beats (the verdict was spoken at her reveal)
-  st.place = best?.place ?? null;
-  st.prizes = prizes;
-  st.total = total;
-  st.pb = pb;
-  st.record = record;
-  st.crown = crown;
-  st.best = top?.id ?? null;
-  st.W = top?.W ?? null;
-  st.pct = top?.pct ?? null;
-  st.prettyPlace = pr?.place ?? null;
-  st.winner = ranked[0]?.id ?? null;
-  st.vows = wo.vows;
-  st.exhibition = mine.some((e) => !!e.exhibition);
-  const nameOf = (e: WeighoffEntry) => (e.name || "her").toUpperCase(),
-    W = (e: Weighed) => commas(e.W);
+}
+
+/** The rival you beat, in line behind your best place: he vows revenge (+6% next year). */
+function beatenRival(ranked: Weighed[], best: Placed | null) {
+  if (!best) return undefined;
+  return ranked
+    .slice(ranked.indexOf(best) + 1)
+    .find((e) => !e.you && realRival(e.id) && e.id !== "lindqvist");
+}
+
+/** The Crier's story beats (the verdict was spoken at her reveal). */
+function crier(s: State, ctx: Ctx, v: Verdict) {
+  const wo = s.weighoff;
+  const { top, best, pb, record, crown } = v;
   if (top && record)
     ctx.story("record", LINES.crier.record.score, {
       NAME: nameOf(top),
-      W: W(top),
+      W: commas(top.W),
     });
   if (best && crown)
     ctx.story("doubleCrown", LINES.crier.doubleCrown.score, {
       NAME: nameOf(best),
     });
-  if (best?.place === 1)
-    ctx.story("heaviest", LINES.crier.heaviest.score, {
-      NAME: nameOf(best),
-      W: W(best),
-    });
-  else if (best && (best.place === 2 || best.place === 3))
-    ctx.story(
-      best.place === 2 ? "second" : "third",
-      LINES.wo.crier[best.place === 2 ? "second" : "third"].score,
-      { NAME: nameOf(best), W: W(best) },
-    );
+  placeBeat(ctx, best);
   if (top && pb && !record)
-    ctx.story("pb", LINES.wo.crier.pb.score, { NAME: nameOf(top), W: W(top) });
+    ctx.story("pb", LINES.wo.crier.pb.score, {
+      NAME: nameOf(top),
+      W: commas(top.W),
+    });
+  const pr = wo.pretty;
   const prettiest =
     pr?.place === 1
       ? entryOf(s, pr.board.find((b) => b.place === 1)?.id)
@@ -197,20 +218,95 @@ export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
       WHO: (RV[wo.vows].name.split(" ").pop() ?? "").toUpperCase(),
     });
   if (s.giant.mustache) ctx.story("mustache", LINES.crier.mustache.score, {});
-  const winner = ranked[0];
-  if (winner && !winner.you)
-    say(
-      ctx,
-      "mayor",
-      line(s, L.winner, {
-        who: rivalOf(winner.id)?.name || winner.grower,
-        w: W(winner),
-      }),
-    );
-  else if (winner)
-    say(ctx, "mayor", line(s, L.youWin, { name: winner.name, w: W(winner) }));
-  if (beaten?.id === "vance" && !wo.entries.find((e) => e.id === "vance")?.dq)
+}
+
+const nameOf = (e: WeighoffEntry) => (e.name || "her").toUpperCase();
+
+/** The beat for your best place: first, second or third. */
+function placeBeat(ctx: Ctx, best: Placed | null) {
+  if (!best) return;
+  const args = { NAME: nameOf(best), W: commas(best.W) };
+  if (best.place === 1) ctx.story("heaviest", LINES.crier.heaviest.score, args);
+  else if (best.place === 2)
+    ctx.story("second", LINES.wo.crier.second.score, args);
+  else if (best.place === 3)
+    ctx.story("third", LINES.wo.crier.third.score, args);
+}
+
+/** The mayor reads out the winner; Vance sulks if you beat him. */
+function mayorSpeaks(
+  s: State,
+  ctx: Ctx,
+  winner: Weighed | undefined,
+  beaten: WeighoffEntry | undefined,
+) {
+  if (winner) {
+    const w = commas(winner.W);
+    const text = winner.you
+      ? line(s, L.youWin, { name: winner.name, w })
+      : line(s, L.winner, {
+          who: rivalOf(winner.id)?.name || winner.grower,
+          w,
+        });
+    say(ctx, "mayor", text);
+  }
+  if (
+    beaten?.id === "vance" &&
+    !s.weighoff.entries.find((e) => e.id === "vance")?.dq
+  )
     say(ctx, "vance", LINES.vance.beaten);
+}
+
+export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
+  const wo = s.weighoff;
+  const ranked = rankOf(wo.entries);
+  const mine = wo.entries.filter((e) => e.you);
+  const { prizes, add } = purse();
+
+  const placed = placeMine(mine, ranked, add);
+  const best = placed.reduce<Placed | null>(
+    (b, e) => (!b || e.place < b.place ? e : b),
+    null,
+  );
+  const valid = mine.filter((e): e is Weighed => !e.exhibition && isWeighed(e));
+  const top = [...valid].sort((a, b) => b.W - a.W)[0] ?? null;
+  const { pb, record } = payBonuses(add, wo, s.clock.year, valid, top);
+
+  const prettyMine = prettyOfMine(wo.pretty);
+  payPretty(s, add, prettyMine);
+  const crown =
+    !!best &&
+    best.place === 1 &&
+    prettyMine.some((b) => b.id === best.id && b.place === 1);
+  if (crown) add("prizes", "Double Crown", PZ.doubleCrown);
+  sellShinies(s, ctx, add);
+  for (const p of prizes) ctx.money(p.amount, p.cat);
+
+  const verdict: Verdict = { best, top, pb, record, crown };
+  writeBooks(s, mine, verdict);
+  const beaten = beatenRival(ranked, best);
+  wo.vows = beaten && isRivalId(beaten.id) ? beaten.id : null;
+
+  const winner = ranked[0];
+  const exhibition = mine.some((e) => !!e.exhibition);
+  const total = prizes.reduce((a, p) => a + p.amount, 0);
+  Object.assign(st, {
+    place: best?.place ?? null,
+    prizes,
+    total,
+    pb,
+    record,
+    crown,
+    best: top?.id ?? null,
+    W: top?.W ?? null,
+    pct: top?.pct ?? null,
+    prettyPlace: wo.pretty?.place ?? null,
+    winner: winner?.id ?? null,
+    vows: wo.vows,
+    exhibition,
+  });
+  crier(s, ctx, verdict);
+  mayorSpeaks(s, ctx, winner, beaten);
   // her seeds are already the talk of the Grange (they are scooped at Halloween)
   if (top)
     st.seeds = line(s, L.seeds, {
@@ -224,12 +320,12 @@ export function settle(s: State, ctx: Ctx, st: WeighoffStepOf<"results">) {
   wo.history = [
     ...wo.history.slice(-11),
     {
-      year: y,
+      year: s.clock.year,
       place: st.place,
       W: top?.W ?? null,
       pct: top?.pct ?? null,
       name: top?.name ?? giant.plants(s)[0]?.name ?? null,
-      exhibition: mine.some((e) => !!e.exhibition),
+      exhibition,
       pretty: st.prettyPlace,
       total,
       winner: winner ? { id: winner.id, W: winner.W } : null,

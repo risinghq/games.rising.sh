@@ -20,62 +20,77 @@ const shadeWant = (s: State, mode: string | boolean, ease: boolean) => {
     return !!s.weather.heat || !!s.weather.forecast?.[0]?.heat;
   return false;
 };
-export function bot(s: State, _ctx: Ctx, P: Policy): Action[] {
-  if (P.name === "idle" || !growing(s)) return [];
-  const C: Partial<GiantPolicy> = P.giant ?? {},
-    g = s.giant,
-    d = s.clock.day,
-    acts: Action[] = [];
-  if (g.stage === "tin") return [{ type: "giant/start" }];
-  if (g.transplantDay == null) return [];
-  const creak = plants(s).some((p) => p.creaking),
-    ease = !!C.respond && creak,
-    full = ease && !!C.ease;
-  // regime: ease to Light while she creaks; afterwards step back up one notch at a time (a sudden Light -> Heavy swings)
+/** What a bot's rules read: the policy's giant settings and how she is doing. */
+interface Look {
+  s: State;
+  P: Policy;
+  C: Partial<GiantPolicy>;
+  /** Ease to Light while she creaks. */
+  ease: boolean;
+  /** Ease also shades up and drops the fish. */
+  full: boolean;
+}
+
+/** A bot rule: the actions it takes now, given those the earlier rules took. */
+type Rule = (x: Look, taken: readonly Action[]) => Action[];
+
+/** Ease to Light while she creaks; afterwards step back up one notch at a time (a sudden Light -> Heavy swings). */
+const regimeRule: Rule = ({ s, C, ease }) => {
+  const g = s.giant;
   let want: "light" | "normal" | "heavy" = ease
     ? "light"
     : C.regime || "normal";
   if (!ease && C.stepUp !== false && rankOf(want) - rankOf(g.regime) >= 2)
     want = "normal";
-  if (
-    want !== g.regime &&
-    dialOpen(s) &&
-    (ease || d - g.regimeDay >= GT.regimeStepDays)
-  )
-    acts.push({ type: "giant/regime", regime: want });
-  if (s.unlocks.feed) {
-    let f: FeedId = C.feed || "none";
-    if (fishIn(f) && (s.clock.year < 2 || !s.unlocks.fish))
-      f = f === "both" ? "kelp" : "none";
-    if (full && fishIn(f)) f = "kelp";
-    if (f !== g.feed) acts.push({ type: "giant/feed", feed: f });
-  }
-  if (s.unlocks.shade && !(has(s, "shadeMotor") && g.motor)) {
-    const sh = shadeWant(
-      s,
-      C.shade ?? false,
-      full && C.shade !== false && C.shade !== "never",
-    );
-    if (sh !== g.shade) acts.push({ type: "giant/shade", on: sh });
-  }
+  const due = ease || s.clock.day - g.regimeDay >= GT.regimeStepDays;
+  return want !== g.regime && dialOpen(s) && due
+    ? [{ type: "giant/regime", regime: want }]
+    : [];
+};
+
+const feedRule: Rule = ({ s, C, full }) => {
+  if (!s.unlocks.feed) return [];
+  let f: FeedId = C.feed || "none";
+  if (fishIn(f) && (s.clock.year < 2 || !s.unlocks.fish))
+    f = f === "both" ? "kelp" : "none";
+  if (full && fishIn(f)) f = "kelp";
+  return f !== s.giant.feed ? [{ type: "giant/feed", feed: f }] : [];
+};
+
+const shadeRule: Rule = ({ s, C, full }) => {
+  const g = s.giant;
+  if (!s.unlocks.shade || (has(s, "shadeMotor") && g.motor)) return [];
+  const on = shadeWant(
+    s,
+    C.shade ?? false,
+    full && C.shade !== false && C.shade !== "never",
+  );
+  return on !== g.shade ? [{ type: "giant/shade", on }] : [];
+};
+
+/** The care each living plant is due: a tape, a treatment, a quarter turn. */
+const plantRule: Rule = ({ s, P, C }) => {
+  const d = s.clock.day;
+  const acts: Action[] = [];
   for (const p of plants(s)) {
     if (!alive(p)) continue;
-    const t = d - p.setDay,
-      lastTape = p.measures.at(-1);
+    const t = d - p.setDay;
+    const lastTape = p.measures.at(-1);
+    const every = C.measure ?? 3;
     if (
       s.unlocks.measure &&
-      (C.measure ?? 3) > 0 &&
-      (!lastTape || d - lastTape.day >= (C.measure ?? 3))
+      every > 0 &&
+      (!lastTape || d - lastTape.day >= every)
     )
       acts.push({ type: "giant/measure", plot: p.plot });
-    if (
-      C.treat !== false &&
-      ((p.split === "crack" && !p.treated && canAfford(s, GT.treat.cost)) ||
-        p.softSpot)
-    )
+    const needsTreating =
+      (p.split === "crack" && !p.treated && canAfford(s, GT.treat.cost)) ||
+      p.softSpot;
+    if (C.treat !== false && needsTreating)
       acts.push({ type: "giant/treat", plot: p.plot });
+    const rotates = C.rotate ?? P.name === "balanced";
     if (
-      (C.rotate ?? P.name === "balanced") &&
+      rotates &&
       s.clock.year >= GT.rotateFromYear &&
       !p.rotated &&
       t >= GT.rotateWindow[0] &&
@@ -83,23 +98,51 @@ export function bot(s: State, _ctx: Ctx, P: Policy): Action[] {
     )
       acts.push({ type: "giant/rotate", plot: p.plot });
   }
-  if (
-    (C.talk ?? P.name === "balanced") &&
-    s.unlocks.rituals &&
-    hasFruit(g) &&
-    !g.talks[weekOf(g, d)]
-  )
-    acts.push({ type: "giant/talk", phrase: d % 3 });
-  // a playing bot answers the onboarding goals the way a player would (so ?jump states don't carry them for months)
+  return acts;
+};
+
+const talkRule: Rule = ({ s, P, C }) => {
+  const g = s.giant;
+  const d = s.clock.day;
+  const talks = C.talk ?? P.name === "balanced";
+  return talks && s.unlocks.rituals && hasFruit(g) && !g.talks[weekOf(g, d)]
+    ? [{ type: "giant/talk", phrase: d % 3 }]
+    : [];
+};
+
+/** A playing bot answers the onboarding goals the way a player would (so ?jump states don't carry them for months). */
+const goalRule: Rule = ({ s }, taken) => {
+  const g = s.giant;
   const goal = s.story.goal?.id;
-  if (goal === "kelp" && !acts.some((a) => a.type === "giant/feed"))
-    acts.push({ type: "giant/feed", feed: g.feed });
+  if (goal === "kelp" && !taken.some((a) => a.type === "giant/feed"))
+    return [{ type: "giant/feed", feed: g.feed }];
   if (
     goal === "rituals" &&
-    !acts.some((a) => a.type === "giant/talk") &&
+    !taken.some((a) => a.type === "giant/talk") &&
     hasFruit(g)
   )
-    acts.push({ type: "giant/talk", phrase: 0 });
+    return [{ type: "giant/talk", phrase: 0 }];
+  return [];
+};
+
+const RULES: readonly Rule[] = [
+  regimeRule,
+  feedRule,
+  shadeRule,
+  plantRule,
+  talkRule,
+  goalRule,
+];
+
+export function bot(s: State, _ctx: Ctx, P: Policy): Action[] {
+  if (P.name === "idle" || !growing(s)) return [];
+  if (s.giant.stage === "tin") return [{ type: "giant/start" }];
+  if (s.giant.transplantDay == null) return [];
+  const C: Partial<GiantPolicy> = P.giant ?? {};
+  const ease = !!C.respond && plants(s).some((p) => p.creaking);
+  const look: Look = { s, P, C, ease, full: ease && !!C.ease };
+  const acts: Action[] = [];
+  for (const rule of RULES) acts.push(...rule(look, acts));
   return acts;
 }
 

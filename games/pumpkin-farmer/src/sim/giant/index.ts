@@ -123,6 +123,126 @@ import {
   trueWeight,
 } from "./weight.js";
 
+// ------------------------------------------------------------ the morning, in stages
+/** The tin: a year 2+ goal to start the seed, and the start itself when she is left too long. */
+function seedStart(s: State, ctx: Ctx) {
+  const g = s.giant;
+  const d = s.clock.day;
+  if (d === 0 && s.clock.year > 1 && g.stage === "tin")
+    ctx.goal("giantSeed", GL.goalSeed, {
+      kind: "station",
+      id: "giant",
+      control: "start",
+    });
+  if (g.stage === "tin" && d >= GT.autoStart && s.clock.phase === "grow") {
+    startSeeds(s, ctx);
+    ctx.say("gran", [GL.autoStart]);
+    ctx.goalDone("seed");
+    ctx.goalDone("giantSeed");
+  }
+}
+
+/** [C] years 2+: Moving Day is a card every May 1 (year 1's is Gran's lesson, the giant.moving beat). */
+function movingDay(s: State, ctx: Ctx) {
+  const g = s.giant;
+  const cables = has(s, "cables") ? GT.cablesDays : 0;
+  const due =
+    s.clock.year > 1 &&
+    s.clock.phase === "grow" &&
+    !g.moving &&
+    g.stage === "sprout" &&
+    s.clock.day >= D(Y1.moving) - cables;
+  if (due && !queued(s, "moving")) movingCard(s, ctx);
+}
+
+/**
+ * [C] receipts at a visible event (rulings R9): the heat breaking (Hal, after
+ * the shade), and Vance's at her first creak, or on cullBy if she never creaked.
+ */
+function fileReceipts(s: State, ctx: Ctx) {
+  const g = s.giant;
+  const d = s.clock.day;
+  const yday = s.weather.days[d - 1];
+  if (s.weather.heat && !yday?.heat) g.wave = { from: d, scalds: 0 };
+  else if (
+    !s.weather.heat &&
+    yday?.heat &&
+    g.wave &&
+    s.unlocks.shade &&
+    alive(g)
+  ) {
+    fileReceipt(s, ctx, { which: "heat", scalds: g.wave.scalds });
+    g.wave = null;
+  }
+  if (d >= D(GT.receipts.cullBy) && alive(g) && g.cull)
+    fileReceipt(s, ctx, { which: "cull", creaked: false });
+}
+
+/** Years 2+: the September Crier's card, once. */
+function crierDay(s: State, ctx: Ctx) {
+  const g = s.giant;
+  const d = s.clock.day;
+  const due =
+    s.clock.year > 1 &&
+    d >= D(Y1.crier) &&
+    !g.crier &&
+    s.clock.phase === "grow" &&
+    alive(g);
+  if (!due || queued(s, "crier")) return;
+  crierCard(s, ctx);
+  g.crier = { told: false, est: null, day: d, pending: true };
+}
+
+/** The colour shows by August: a white or striped sport is a story. */
+function showMutation(s: State, ctx: Ctx) {
+  const g = s.giant;
+  const shows =
+    s.clock.day >= D("Aug 1") &&
+    alive(g) &&
+    g.genome.mut &&
+    !g.mutationShown &&
+    (g.color === "W" || g.stripe);
+  if (!shows) return;
+  g.mutationShown = true;
+  g.mutation = g.color === "W" ? "white" : "stripe";
+  if (fireNow(s, ctx, "mutation"))
+    ctx.story("mutation", 30, { NAME: (g.name || "her").toUpperCase() });
+}
+
+/** The alert when the fruit runs dry, and its end once she has drunk. */
+function thirst(s: State, ctx: Ctx) {
+  const g = s.giant;
+  const [lo, hi] = GT.thirsty;
+  if (!g.thirsty && hasFruit(g) && g.m < lo) {
+    g.thirsty = true;
+    ctx.alert("giantThirsty", {
+      text: line(s, GL.thirsty, { name: g.name || "Your giant" }),
+      cls: "warn",
+    });
+  }
+  if (g.thirsty && g.m >= hi) g.thirsty = false;
+}
+
+function dayStart(s: State, ctx: Ctx) {
+  if (!growing(s)) return;
+  const g = s.giant;
+  const d = s.clock.day;
+  seedStart(s, ctx);
+  movingDay(s, ctx);
+  for (const p of plants(s)) stageStep(s, ctx, p, d);
+  for (const p of plants(s)) rootingStep(s, ctx, p, d);
+  if (g.transplantDay == null) return;
+  fileReceipts(s, ctx);
+  if (has(s, "shadeMotor") && g.motor && s.unlocks.shade)
+    g.shade = !!g.motorCall;
+  payFeed(s, ctx);
+  for (const p of plants(s)) if (p.transplantDay != null) refill(s, ctx, p);
+  crierDay(s, ctx);
+  for (const p of plants(s)) dawnStep(s, ctx, p, d);
+  showMutation(s, ctx);
+  thirst(s, ctx);
+}
+
 // ------------------------------------------------------------ module
 export default {
   id: "giant",
@@ -132,91 +252,7 @@ export default {
   newYear(s: State) {
     setup(s, s.giant);
   },
-  dayStart(s: State, ctx: Ctx) {
-    if (!growing(s)) return;
-    const g = s.giant,
-      d = s.clock.day;
-    if (d === 0 && s.clock.year > 1 && g.stage === "tin")
-      ctx.goal("giantSeed", GL.goalSeed, {
-        kind: "station",
-        id: "giant",
-        control: "start",
-      });
-    if (g.stage === "tin" && d >= GT.autoStart && s.clock.phase === "grow") {
-      startSeeds(s, ctx);
-      ctx.say("gran", [GL.autoStart]);
-      ctx.goalDone("seed");
-      ctx.goalDone("giantSeed");
-    }
-    // [C] years 2+: Moving Day is a card every May 1 (year 1's is Gran's lesson, the giant.moving beat)
-    const cables = has(s, "cables") ? GT.cablesDays : 0;
-    if (
-      s.clock.year > 1 &&
-      s.clock.phase === "grow" &&
-      !g.moving &&
-      g.stage === "sprout" &&
-      d >= D(Y1.moving) - cables &&
-      !queued(s, "moving")
-    )
-      movingCard(s, ctx);
-    for (const p of plants(s)) stageStep(s, ctx, p, d);
-    for (const p of plants(s)) rootingStep(s, ctx, p, d);
-    if (g.transplantDay == null) return;
-    // [C] receipts at a visible event (rulings R9): the heat breaking (Hal, after the shade), and Vance's at her first creak,
-    // or on cullBy if she never creaked
-    const yday = s.weather.days[d - 1];
-    if (s.weather.heat && !yday?.heat) g.wave = { from: d, scalds: 0 };
-    else if (
-      !s.weather.heat &&
-      yday?.heat &&
-      g.wave &&
-      s.unlocks.shade &&
-      alive(g)
-    ) {
-      fileReceipt(s, ctx, { which: "heat", scalds: g.wave.scalds });
-      g.wave = null;
-    }
-    if (d >= D(GT.receipts.cullBy) && alive(g) && g.cull)
-      fileReceipt(s, ctx, { which: "cull", creaked: false });
-    if (has(s, "shadeMotor") && g.motor && s.unlocks.shade)
-      g.shade = !!g.motorCall;
-    payFeed(s, ctx);
-    for (const p of plants(s)) if (p.transplantDay != null) refill(s, ctx, p);
-    if (
-      s.clock.year > 1 &&
-      d >= D(Y1.crier) &&
-      !g.crier &&
-      !queued(s, "crier") &&
-      s.clock.phase === "grow" &&
-      alive(g)
-    ) {
-      crierCard(s, ctx);
-      g.crier = { told: false, est: null, day: d, pending: true };
-    }
-    for (const p of plants(s)) dawnStep(s, ctx, p, d);
-    // the colour shows by August: a white or striped sport is a story
-    if (
-      d >= D("Aug 1") &&
-      alive(g) &&
-      g.genome.mut &&
-      !g.mutationShown &&
-      (g.color === "W" || g.stripe)
-    ) {
-      g.mutationShown = true;
-      g.mutation = g.color === "W" ? "white" : "stripe";
-      if (fireNow(s, ctx, "mutation"))
-        ctx.story("mutation", 30, { NAME: (g.name || "her").toUpperCase() });
-    }
-    const [lo, hi] = GT.thirsty;
-    if (!g.thirsty && hasFruit(g) && g.m < lo) {
-      g.thirsty = true;
-      ctx.alert("giantThirsty", {
-        text: line(s, GL.thirsty, { name: g.name || "Your giant" }),
-        cls: "warn",
-      });
-    }
-    if (g.thirsty && g.m >= hi) g.thirsty = false;
-  },
+  dayStart,
   dayEnd(s: State, ctx) {
     if (!growing(s)) return;
     const g = s.giant,
