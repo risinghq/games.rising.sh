@@ -233,69 +233,77 @@ function botErrands(s: State, mode: string): Action | null {
 const RING_UP = Object.freeze({ type: "season/ringUp" });
 const BOT_SUBS = [...LARGE, "mini"];
 const BOT_TRIPS = ["toddler_giant", "proposal", "dez_wanders"];
+// 2. a lost joey
+function botJoey(s: State, mode: string, free: boolean): Action | null {
+  const j = s.events.active.length ? getActive(s, "lost_joey") : null;
+  return j &&
+    mode !== "novice" &&
+    free &&
+    !hasTaskEv(s.season.farmer, "lost_joey") &&
+    reacted(s, mode, "joey", (j.data?.bark ?? 0) - sec(3))
+    ? { type: "season/chase", id: "lost_joey" }
+    : null;
+}
+function botWants(
+  s: State,
+  mode: string,
+  free: boolean,
+  line: boolean,
+): Action | null {
+  return (s.unlocks.wants || s.clock.year > 1) &&
+    !line &&
+    free &&
+    s.season.census.want
+    ? botBubble(s, mode)
+    : null;
+}
+function botLevers(
+  s: State,
+  P: Policy,
+  mode: string,
+  free: boolean,
+): Action | null {
+  // levers: false = never touch them
+  return (s.unlocks.route46 || s.clock.year > 1) && free && P.levers !== false
+    ? botTraffic(s, mode)
+    : null;
+}
+function botRunaway(s: State, mode: string): Action | null {
+  const r = s.season.runaway;
+  return r &&
+    reacted(s, mode, "run", r.end - sec(CAT.runaway_pumpkin.tapSeconds))
+    ? { type: "events/tap", id: "runaway_pumpkin" }
+    : null;
+}
+// 9. back to the stand when the errands are done
+function backToStand(s: State, mode: string): Action | null {
+  const F = s.season.farmer;
+  return !F.tasks.length &&
+    F.at !== "stand" &&
+    reacted(s, mode, "back", F.since ?? s.clock.minute)
+    ? { type: "season/go", to: "stand" }
+    : null;
+}
 export function botAct(s: State, P: Policy): Action | null {
   const mode = modeOf(P),
     staff = !!P.delegate && hired(s, "dez"); // the Operator leaves the till to Dez and works the floor
   if (mode === "lazy" || !weekendNow(s)) return null;
   if (busyHands(s, mode)) return null;
   const se = s.season,
-    F = se.farmer,
-    m = s.clock.minute;
-  const free = F.tasks.length < 2,
+    free = se.farmer.tasks.length < 2,
     line = !staff && se.queue.length >= 2; // stay put when folks are waiting
-  let a: Action | null = staff ? null : botLine(s, mode);
+  const a = staff ? null : botLine(s, mode);
   if (a) return a === RING_UP ? { type: "season/ringUp" } : a;
-  // 2. a lost joey
-  const j = s.events.active.length ? getActive(s, "lost_joey") : null;
-  if (
-    j &&
-    mode !== "novice" &&
-    free &&
-    !hasTaskEv(F, "lost_joey") &&
-    reacted(s, mode, "joey", (j.data?.bark ?? 0) - sec(3))
-  )
-    return { type: "season/chase", id: "lost_joey" };
-  if (
-    (s.unlocks.wants || s.clock.year > 1) &&
-    !line &&
-    free &&
-    se.census.want &&
-    (a = botBubble(s, mode))
-  )
-    return a;
-  if (mode === "novice")
-    return !F.tasks.length &&
-      F.at !== "stand" &&
-      reacted(s, mode, "back", F.since ?? m)
-      ? { type: "season/go", to: "stand" }
-      : null;
-  if (
-    (s.unlocks.route46 || s.clock.year > 1) &&
-    free &&
-    P.levers !== false &&
-    (a = botTraffic(s, mode))
-  )
-    return a; // levers: false = never touch them
-  if (free && !line && (a = botErrands(s, mode))) return a;
-  if (
-    se.runaway &&
-    reacted(
-      s,
-      mode,
-      "run",
-      se.runaway.end - sec(CAT.runaway_pumpkin.tapSeconds),
-    )
-  )
-    return { type: "events/tap", id: "runaway_pumpkin" };
-  // 9. back to the stand when the errands are done
-  if (
-    !staff &&
-    !F.tasks.length &&
-    F.at !== "stand" &&
-    reacted(s, mode, "back", F.since ?? m)
-  )
-    return { type: "season/go", to: "stand" };
-  return null;
+  // `||`, not `??`: each step's falsy answer falls through, as the old ifs did
+  const early = botJoey(s, mode, free) || botWants(s, mode, free, line);
+  if (mode === "novice") return early || backToStand(s, mode);
+  return (
+    early ||
+    botLevers(s, P, mode, free) ||
+    (free && !line ? botErrands(s, mode) : null) ||
+    botRunaway(s, mode) ||
+    (staff ? null : backToStand(s, mode))
+  );
 }
 // Plans for tomorrow's morning card (Y2+): Fair prices; the shuttle and radio when Hal calls heat or a big weekend.
 export function botPlan(s: State, P: Policy): Action | null {
