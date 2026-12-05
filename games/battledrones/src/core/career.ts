@@ -302,6 +302,96 @@ export interface Settlement {
   } | null;
 }
 
+/** The Daily Op: a play, and on the day's first win the streak and its bonus line. */
+function bankDaily(
+  c: CareerData,
+  r: MatchResult,
+  daily: number,
+  lines: XpLine[],
+  day: number,
+  opNumber: number,
+): NonNullable<Settlement["daily"]> {
+  c.daily.plays++;
+  const firstWinToday = r.won && c.daily.lastWin !== daily;
+  if (firstWinToday) {
+    c.daily.streak = c.daily.lastWin === daily - 1 ? c.daily.streak + 1 : 1;
+    c.daily.lastWin = daily;
+    c.daily.bestStreak = Math.max(c.daily.bestStreak, c.daily.streak);
+    c.daily.wins++;
+    lines.push({ label: "Daily Op", xp: XP.dailyWin });
+  }
+  return {
+    number: opNumber,
+    won: r.won,
+    streak: currentStreak(c, day),
+    firstWinToday,
+  };
+}
+
+/** An op attempt: its record, a first clear and new stars as XP lines, and an op it unlocked. */
+function bankOp(
+  c: CareerData,
+  r: MatchResult,
+  attempt: NonNullable<MatchResult["op"]>,
+  lines: XpLine[],
+): NonNullable<Settlement["op"]> {
+  const id = attempt.id;
+  const rec: OpRecord = c.ops[id] ?? {
+    stars: 0,
+    bestSecs: null,
+    plays: 0,
+    wins: 0,
+  };
+  const before = rec.stars;
+  const openBefore = opsUnlocked(opsCompleted(c));
+  rec.plays++;
+  if (r.won) {
+    rec.wins++;
+    rec.stars |= attempt.stars | 1;
+    rec.bestSecs =
+      rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
+  }
+  c.ops[id] = rec;
+  const firstClear = r.won && !(before & 1);
+  if (firstClear) lines.push({ label: "First clear", xp: XP.opFirstClear });
+  const newStars = starCount(rec.stars & ~before & 6);
+  if (newStars > 0)
+    lines.push({
+      label: `${newStars} new star${newStars === 1 ? "" : "s"}`,
+      xp: XP.opStar * newStars,
+    });
+  const openAfter = opsUnlocked(opsCompleted(c));
+  return {
+    id,
+    starsBefore: before,
+    starsAfter: rec.stars,
+    firstClear,
+    unlocked: openAfter > openBefore ? (OPS[openAfter - 1]?.id ?? null) : null,
+  };
+}
+
+/** A skirmish: wins and losses (a draw is neither), the map record and its stars. */
+function bankSkirmish(c: CareerData, r: MatchResult, key: string): void {
+  if (r.won) c.wins++;
+  else if (!r.drawn) c.losses++;
+  const rec = c.records[key] ?? { w: 0, l: 0, bestSecs: null };
+  if (r.won) {
+    rec.w++;
+    if (r.mutators.length === 0 && r.daily === null)
+      rec.bestSecs =
+        rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
+  } else if (!r.drawn) rec.l++;
+  c.records[key] = rec;
+  const add = starsFor(r);
+  if (add) c.stars[key] = (c.stars[key] ?? 0) | add;
+}
+
+function bankLastStand(c: CareerData, r: MatchResult): void {
+  c.laststand.runs++;
+  c.laststand.waves += r.waves ?? 0;
+  c.laststand.best = Math.max(c.laststand.best, r.waves ?? 0);
+}
+
 /** Bank a result: pure — returns the new career and what changed. */
 export function applyResult(
   c0: CareerData,
@@ -311,86 +401,16 @@ export function applyResult(
 ): { career: CareerData; s: Settlement } {
   const c: CareerData = JSON.parse(JSON.stringify(c0)) as CareerData;
   const lines = xpLines(r);
-  let daily: Settlement["daily"] = null;
-  if (r.daily !== null) {
-    c.daily.plays++;
-    const firstWinToday = r.won && c.daily.lastWin !== r.daily;
-    if (firstWinToday) {
-      c.daily.streak = c.daily.lastWin === r.daily - 1 ? c.daily.streak + 1 : 1;
-      c.daily.lastWin = r.daily;
-      c.daily.bestStreak = Math.max(c.daily.bestStreak, c.daily.streak);
-      c.daily.wins++;
-      lines.push({ label: "Daily Op", xp: XP.dailyWin });
-    }
-    daily = {
-      number: opNumber,
-      won: r.won,
-      streak: currentStreak(c, day),
-      firstWinToday,
-    };
-  }
+  const daily =
+    r.daily === null ? null : bankDaily(c, r, r.daily, lines, day, opNumber);
   const firstMedals = r.medals.filter((m) => !c.medals[m]);
   for (const m of r.medals) c.medals[m] = (c.medals[m] ?? 0) + 1;
   const key = recordKey(r.mapId, r.difficulty);
   const starsBefore = c.stars[key] ?? 0;
-  let op: Settlement["op"] = null;
-  if (r.kind === "op" && r.op) {
-    const id = r.op.id;
-    const rec: OpRecord = c.ops[id] ?? {
-      stars: 0,
-      bestSecs: null,
-      plays: 0,
-      wins: 0,
-    };
-    const before = rec.stars;
-    const openBefore = opsUnlocked(opsCompleted(c));
-    rec.plays++;
-    if (r.won) {
-      rec.wins++;
-      rec.stars |= r.op.stars | 1;
-      rec.bestSecs =
-        rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
-    }
-    c.ops[id] = rec;
-    const firstClear = r.won && !(before & 1);
-    if (firstClear) lines.push({ label: "First clear", xp: XP.opFirstClear });
-    const newStars = starCount(rec.stars & ~before & 6);
-    if (newStars > 0)
-      lines.push({
-        label: `${newStars} new star${newStars === 1 ? "" : "s"}`,
-        xp: XP.opStar * newStars,
-      });
-    const openAfter = opsUnlocked(opsCompleted(c));
-    op = {
-      id,
-      starsBefore: before,
-      starsAfter: rec.stars,
-      firstClear,
-      unlocked:
-        openAfter > openBefore ? (OPS[openAfter - 1]?.id ?? null) : null,
-    };
-  }
-  if (r.kind === "op") {
-    /* ops keep their own records: no skirmish W/L, map stars or Last Stand totals */
-  } else if (r.kind === "skirmish") {
-    // (a draw is neither)
-    if (r.won) c.wins++;
-    else if (!r.drawn) c.losses++;
-    const rec = c.records[key] ?? { w: 0, l: 0, bestSecs: null };
-    if (r.won) {
-      rec.w++;
-      if (r.mutators.length === 0 && r.daily === null)
-        rec.bestSecs =
-          rec.bestSecs === null ? r.secs : Math.min(rec.bestSecs, r.secs);
-    } else if (!r.drawn) rec.l++;
-    c.records[key] = rec;
-    const add = starsFor(r);
-    if (add) c.stars[key] = starsBefore | add;
-  } else {
-    c.laststand.runs++;
-    c.laststand.waves += r.waves ?? 0;
-    c.laststand.best = Math.max(c.laststand.best, r.waves ?? 0);
-  }
+  // ops keep their own records: no skirmish W/L, map stars or Last Stand totals
+  const op = r.kind === "op" && r.op ? bankOp(c, r, r.op, lines) : null;
+  if (r.kind === "skirmish") bankSkirmish(c, r, key);
+  else if (r.kind === "survival") bankLastStand(c, r);
   const gained = lines.reduce((s, l) => s + l.xp, 0);
   const xpBefore = c.xp;
   c.xp += gained;
