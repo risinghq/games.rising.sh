@@ -1,5 +1,5 @@
 import { BUILDINGS, ECONOMY, GOLIATH, TICK_RATE, UNITS } from "../sim/balance";
-import type { Faction, World } from "../sim/types";
+import type { Faction, Unit, World } from "../sim/types";
 import { buildingCenter } from "../sim/world";
 import { PLAYER, type Controller } from "../core/controller";
 import type { PlacementView } from "./placement-view";
@@ -203,15 +203,21 @@ export class MatchOverlay {
 
   /** Screen-space marks over the 3D view: health and production bars, chevrons, the box select. */
   drawScreen(): void {
-    const rig = this.stage.rig;
     const ctx = this.stage.screen.begin();
-    const w = this.world;
-    // health bars (damaged or selected) and veterancy
-    for (const u of w.units.values()) {
+    this.drawUnitBars(ctx);
+    this.drawTrainingMeters(ctx);
+    this.drawBuildingBars(ctx);
+    this.drawChevrons(ctx);
+    if (this.boxRect) drawBoxSelect(ctx, this.boxRect, this.dpr);
+    this.stage.screen.drawLabels();
+  }
+
+  /** Health bars on units damaged or selected, and the load of our selected harvesters. */
+  private drawUnitBars(ctx: CanvasRenderingContext2D): void {
+    const rig = this.stage.rig;
+    for (const u of this.world.units.values()) {
       const max = UNITS[u.kind].hp;
       const selected = this.ctrl.selectedUnits.has(u.id);
-      const harvesterLoad =
-        u.kind === "harvester" && u.faction === PLAYER && selected;
       if (u.hp >= max && !selected) continue;
       if (!this.entities.isShown(u.id)) continue;
       const p = this.entities.pos(u.id);
@@ -219,27 +225,7 @@ export class MatchOverlay {
       const s = rig.project(p.x, p.y, p.top + 0.12);
       if (s.behind) continue;
       if (u.goliath) {
-        // a Goliath's bar is wider and taller, notched where each weapon goes offline
-        const gw = Math.min(
-          120,
-          Math.max(60, (UNITS[u.kind].radius * 2.4) / rig.worldPerPx(p.x, p.y)),
-        );
-        // (amber while that weapon is down: offline, or rebooting after the Menders brought it back)
-        GOLIATH_MARK_WEAPONS.forEach(
-          (k, i) => (goliathDown[i] = !u.goliath!.weapons[k].online),
-        );
-        this.juice.healthBar(
-          ctx,
-          u.id,
-          s.x - gw / 2,
-          s.y - 11,
-          gw,
-          u.hp / max,
-          u.faction === PLAYER,
-          5,
-          GOLIATH_MARKS,
-          goliathDown,
-        );
+        this.drawGoliathBar(ctx, u, s, rig.worldPerPx(p.x, p.y));
         continue;
       }
       const bw = Math.min(
@@ -256,7 +242,7 @@ export class MatchOverlay {
         u.faction === PLAYER,
       );
       // the load rides 2 px under the health bar, in the same frame style
-      if (harvesterLoad)
+      if (u.kind === "harvester" && u.faction === PLAYER && selected)
         this.juice.meter(
           ctx,
           s.x - bw / 2,
@@ -267,8 +253,41 @@ export class MatchOverlay {
           "#ffd66e",
         );
     }
-    // infantry training under our own anchored Goliaths
-    for (const u of w.units.values()) {
+  }
+
+  /** A Goliath's bar is wider and taller, notched where each weapon goes offline. */
+  private drawGoliathBar(
+    ctx: CanvasRenderingContext2D,
+    u: Unit,
+    s: { x: number; y: number },
+    worldPerPx: number,
+  ): void {
+    const gw = Math.min(
+      120,
+      Math.max(60, (UNITS[u.kind].radius * 2.4) / worldPerPx),
+    );
+    // (amber while that weapon is down: offline, or rebooting after the Menders brought it back)
+    GOLIATH_MARK_WEAPONS.forEach(
+      (k, i) => (goliathDown[i] = !u.goliath!.weapons[k].online),
+    );
+    this.juice.healthBar(
+      ctx,
+      u.id,
+      s.x - gw / 2,
+      s.y - 11,
+      gw,
+      u.hp / UNITS[u.kind].hp,
+      u.faction === PLAYER,
+      5,
+      GOLIATH_MARKS,
+      goliathDown,
+    );
+  }
+
+  /** Infantry training under our own anchored Goliaths. */
+  private drawTrainingMeters(ctx: CanvasRenderingContext2D): void {
+    const rig = this.stage.rig;
+    for (const u of this.world.units.values()) {
       const head = u.goliath?.queue[0];
       if (!head || u.faction !== PLAYER || !this.entities.isShown(u.id))
         continue;
@@ -287,7 +306,12 @@ export class MatchOverlay {
         METER[u.faction],
       );
     }
-    for (const b of w.buildings.values()) {
+  }
+
+  /** Health bars on buildings damaged or selected, and production progress under them. */
+  private drawBuildingBars(ctx: CanvasRenderingContext2D): void {
+    const rig = this.stage.rig;
+    for (const b of this.world.buildings.values()) {
       const size = BUILDINGS[b.kind].size;
       if (!this.entities.isShown(b.id)) continue;
       const p = this.entities.pos(b.id);
@@ -317,22 +341,26 @@ export class MatchOverlay {
       }
       // production progress under our factories (and under an enemy Gantry: its Goliath is public)
       const head = b.queue[0];
-      if (head && (b.faction === PLAYER || BUILDINGS[b.kind].alwaysVisible)) {
-        const total = UNITS[head.kind].buildTime * TICK_RATE;
-        const s = rig.project(p.x, b.ty + size, p.h - 0.4);
-        if (!s.behind)
-          this.juice.meter(
-            ctx,
-            s.x - bw / 2,
-            s.y - 8,
-            bw,
-            4,
-            1 - head.remaining / total,
-            METER[b.faction],
-          );
-      }
+      if (!head || (b.faction !== PLAYER && !BUILDINGS[b.kind].alwaysVisible))
+        continue;
+      const total = UNITS[head.kind].buildTime * TICK_RATE;
+      const s = rig.project(p.x, b.ty + size, p.h - 0.4);
+      if (!s.behind)
+        this.juice.meter(
+          ctx,
+          s.x - bw / 2,
+          s.y - 8,
+          bw,
+          4,
+          1 - head.remaining / total,
+          METER[b.faction],
+        );
     }
-    // veterancy chevrons float above the unit, on the device pixel grid (crisp, and no shimmer as the camera glides)
+  }
+
+  /** Veterancy chevrons float above the unit, on the device pixel grid (crisp, and no shimmer as the camera glides). */
+  private drawChevrons(ctx: CanvasRenderingContext2D): void {
+    const rig = this.stage.rig;
     const dpr = this.dpr;
     const chev = this.chevrons;
     let n = 0;
@@ -347,54 +375,57 @@ export class MatchOverlay {
         chev[n++] = last ? 0.8 + (1 - r.pop) * 0.8 : 0.8;
       }
     }
-    if (n > 0) {
-      // a soft drop shadow lifts the gold off sand and snow: the same shapes a pixel lower, dark with a
-      // feathered rim (one path for them all, and no canvas shadowBlur, which blurs a mask per draw)
-      const drop = Math.max(1, Math.round(dpr)) / dpr;
-      ctx.beginPath();
-      for (let i = 0; i < n; i += 3)
-        chevron(ctx, chev[i]!, chev[i + 1]! + drop, chev[i + 2]!);
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
-      ctx.fill();
-      ctx.lineWidth = 2.6;
-      ctx.strokeStyle = "rgba(0,0,0,0.2)";
-      ctx.stroke();
-      ctx.beginPath();
-      for (let i = 0; i < n; i += 3)
-        chevron(ctx, chev[i]!, chev[i + 1]!, chev[i + 2]!);
-      ctx.fillStyle = "#ffd66e";
-      ctx.fill();
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = "#3a2a00";
-      ctx.stroke();
-    }
-    if (this.boxRect) {
-      const b = this.boxRect;
-      // edges through device pixel centres: the strokes sit on the pixel grid instead of straddling it
-      const x = pxCentre(Math.min(b.x0, b.x1), dpr);
-      const y = pxCentre(Math.min(b.y0, b.y1), dpr);
-      const bw = pxCentre(Math.max(b.x0, b.x1), dpr) - x;
-      const bh = pxCentre(Math.max(b.y0, b.y1), dpr) - y;
-      ctx.fillStyle = "rgba(126,242,155,0.08)";
-      ctx.fillRect(x, y, bw, bh);
-      // marching green dashes, each with a 1 px dark rim (a dash 1 px longer at both ends): the edge
-      // reads on snow, and on sand the gaps stay sand instead of making a dark frame
-      const march = (performance.now() / 40) % 10;
-      ctx.setLineDash(DASH_RIM);
-      ctx.lineDashOffset = 1 - march;
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "rgba(4,7,12,0.55)";
-      ctx.strokeRect(x, y, bw, bh);
-      ctx.setLineDash(DASH);
-      ctx.lineDashOffset = -march;
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "rgba(126,242,155,0.95)";
-      ctx.strokeRect(x, y, bw, bh);
-      ctx.setLineDash(NO_DASH);
-      ctx.lineDashOffset = 0;
-    }
-    this.stage.screen.drawLabels();
+    if (n === 0) return;
+    // a soft drop shadow lifts the gold off sand and snow: the same shapes a pixel lower, dark with a
+    // feathered rim (one path for them all, and no canvas shadowBlur, which blurs a mask per draw)
+    const drop = Math.max(1, Math.round(dpr)) / dpr;
+    ctx.beginPath();
+    for (let i = 0; i < n; i += 3)
+      chevron(ctx, chev[i]!, chev[i + 1]! + drop, chev[i + 2]!);
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fill();
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "rgba(0,0,0,0.2)";
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i < n; i += 3)
+      chevron(ctx, chev[i]!, chev[i + 1]!, chev[i + 2]!);
+    ctx.fillStyle = "#ffd66e";
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#3a2a00";
+    ctx.stroke();
   }
+}
+
+/** The box select being dragged: a faint fill under marching green dashes. */
+function drawBoxSelect(
+  ctx: CanvasRenderingContext2D,
+  b: { x0: number; y0: number; x1: number; y1: number },
+  dpr: number,
+): void {
+  // edges through device pixel centres: the strokes sit on the pixel grid instead of straddling it
+  const x = pxCentre(Math.min(b.x0, b.x1), dpr);
+  const y = pxCentre(Math.min(b.y0, b.y1), dpr);
+  const bw = pxCentre(Math.max(b.x0, b.x1), dpr) - x;
+  const bh = pxCentre(Math.max(b.y0, b.y1), dpr) - y;
+  ctx.fillStyle = "rgba(126,242,155,0.08)";
+  ctx.fillRect(x, y, bw, bh);
+  // marching green dashes, each with a 1 px dark rim (a dash 1 px longer at both ends): the edge
+  // reads on snow, and on sand the gaps stay sand instead of making a dark frame
+  const march = (performance.now() / 40) % 10;
+  ctx.setLineDash(DASH_RIM);
+  ctx.lineDashOffset = 1 - march;
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = "rgba(4,7,12,0.55)";
+  ctx.strokeRect(x, y, bw, bh);
+  ctx.setLineDash(DASH);
+  ctx.lineDashOffset = -march;
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(126,242,155,0.95)";
+  ctx.strokeRect(x, y, bw, bh);
+  ctx.setLineDash(NO_DASH);
+  ctx.lineDashOffset = 0;
 }
 
 /** Where a Goliath's weapons go offline, notched on its health bar (mortars, laser, cannons). */
