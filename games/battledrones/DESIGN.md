@@ -1856,7 +1856,7 @@ seven banners in that stretch.
 
 Presentation only — the sim just counts `Unit.kills` and faction stats.
 
-- **Callsigns** (`game/heroes.ts`): every unit has one of 48 callsigns,
+- **Callsigns** (`core/heroes.ts`): every unit has one of 48 callsigns,
   chosen by a hash of its id, skipping names its side already used this
   match (then "Viper II"). Shown from rank 2: selection panel "★★ Viper ·
   Lancer · 9 kills", toasts, the report.
@@ -2187,7 +2187,7 @@ Reasons to come back between matches. Spectated games never count.
   someone to fly (`flysGivenCondor`; Air Swarm, Boom and Skyforce otherwise
   raised none, and their Condors sat at home all match).
   Shown in an opening banner, the pause screen and the end screen.
-- **Daily Op** (`game/daily.ts`): the local date hashes into a map, an AI
+- **Daily Op** (`core/daily.ts`): the local date hashes into a map, an AI
   personality, Normal or Hard, two compatible mutators and the match seed —
   the same match for everyone. The mutators come from a frozen list of the
   nine older ones (`DAILY_MUTATORS`, like the frozen map list), so adding

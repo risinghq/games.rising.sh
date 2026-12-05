@@ -4,7 +4,7 @@ import { isRandomMapId } from "../sim/mapgen";
 import { isMutatorId, type MutatorId } from "../sim/rules";
 import { opById, type OpDef } from "../sim/ops";
 import type { Faction } from "../sim/types";
-import { setLocalSide } from "../core/controller";
+import { setLocalSide } from "./controller";
 import type { DailyOp } from "./daily";
 
 /** Skirmish (vs an AI commander), Last Stand (survive endless waves) or the Ops campaign. */

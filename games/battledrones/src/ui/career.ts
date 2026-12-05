@@ -22,8 +22,8 @@ import {
   type CareerData,
   type Settlement
 } from "../game/career";
-import { dailyOp, today, type DailyOp } from "../game/daily";
-import { gameMode } from "../game/mode";
+import { dailyOp, today, type DailyOp } from "../core/daily";
+import { gameMode } from "../core/mode";
 import { PLAYER } from "../core/controller";
 import { loadBest } from "../game/survival";
 import { addReportSection, type ReportContext } from "./report";

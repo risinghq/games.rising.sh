@@ -20,7 +20,7 @@ import {
   callsignOf,
   heroLine,
   heroShort
-} from "../src/game/heroes";
+} from "../src/core/heroes";
 import {
   Chronicle,
   biggestBattle,

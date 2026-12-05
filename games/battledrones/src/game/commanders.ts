@@ -3,10 +3,10 @@ import { OPENERS, OPENER_IDS, allowedOpener, applyOpener, openerBlocked, pickAiO
 import { isMulti, sidesOf } from "../sim/sides";
 import type { Command, Faction, PerSide, World } from "../sim/types";
 import { ENEMY, PLAYER, type Controller } from "../core/controller";
-import { applyOpenersCanonical, composeTick } from "./local-side";
+import { applyOpenersCanonical, composeTick } from "../core/local-side";
 import { aiSeed, aiStrategy, opEnemyAi } from "./meta";
 import type { MatchOptions } from "../sim/maps";
-import { gameMode } from "./mode";
+import { gameMode } from "../core/mode";
 import { MatchRecorder } from "./recorder";
 
 /** "Rush", "Rush and Boom", "Rush, Boom and Skyforce". */

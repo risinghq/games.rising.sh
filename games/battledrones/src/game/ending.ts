@@ -13,7 +13,7 @@ import { homeBox } from "./framing";
 import type { MatchInput } from "./input";
 import { DEFAULT_ZOOM, MAX_ZOOM, type MatchCamera } from "./match-camera";
 import { settleCareer } from "./meta";
-import { gameMode } from "./mode";
+import { gameMode } from "../core/mode";
 import { music } from "./music";
 import type { OpsPresenter } from "./ops";
 import type { MatchOverlay } from "./overlay";

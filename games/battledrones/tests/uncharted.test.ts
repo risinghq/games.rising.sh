@@ -10,7 +10,7 @@ import { Vis, tickFog } from "../src/sim/fog";
 import { createMapWorld, mapById } from "../src/sim/maps";
 import { FOG_TARGET, Terrain3D } from "../src/game/three/terrain";
 import { fowUniforms } from "../src/game/three/materials";
-import { gameMode, unchartedMatch } from "../src/game/mode";
+import { gameMode, unchartedMatch } from "../src/core/mode";
 import { mapThumbUrl } from "../src/game/assets";
 import { shroudRects } from "../src/ui/minimap";
 import { revealHtml } from "../src/ui/end-screen";

@@ -18,7 +18,7 @@ import { pickAt, type PickScene } from "./pick";
 import { Vision } from "./vision";
 import { FxView } from "./fx-view";
 import { announce } from "./announce";
-import { gameMode, matchOptions, unchartedMatch } from "./mode";
+import { gameMode, matchOptions, unchartedMatch } from "../core/mode";
 import { music } from "./music";
 import { BattleMood } from "./score";
 import { voices, type VoiceHooks } from "./voices";

@@ -6,7 +6,7 @@ import type { Faction, QueueItem, Unit, UnitKind, World } from "../sim/types";
 import { hasBuilding } from "../sim/world";
 import { sfx } from "../core/audio";
 import { PLAYER, isProducer } from "../core/controller";
-import { NAMED_RANK, heroLine, killsLabel, stars } from "../game/heroes";
+import { NAMED_RANK, heroLine, killsLabel, stars } from "../core/heroes";
 import { iconUrl } from "../core/side-style";
 import { GOLIATH_STRIP, goliathMode, weaponState } from "./goliath-state";
 import type { HudApi } from "./hud";

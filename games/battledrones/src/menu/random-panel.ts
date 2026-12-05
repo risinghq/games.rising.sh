@@ -4,7 +4,7 @@ import { BIOMES, RANDOM_MAP_SIZE, isRandomMapId, parseRandomMapId, randomMapId, 
 import type { Biome } from "../sim/types";
 import { sfx } from "../core/audio";
 import { mapThumbUrl } from "../game/assets";
-import { gameMode, saveSettings } from "../game/mode";
+import { gameMode, saveSettings } from "../core/mode";
 import { openMapPreview } from "../ui/map-preview";
 import { RECENT_MAX, idFromSeedText, loadRandomPrefs, mapLink, saveRandomPrefs } from "./random-prefs";
 

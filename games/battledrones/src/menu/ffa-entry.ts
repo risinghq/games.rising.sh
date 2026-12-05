@@ -7,7 +7,7 @@ import { DIFFICULTY, type Difficulty } from "../sim/ai/commander";
 import type { MutatorId } from "../sim/rules";
 import { sfx } from "../core/audio";
 import { aiStrategy } from "../game/meta";
-import { activeMutators, duelSetup, gameMode } from "../game/mode";
+import { activeMutators, duelSetup, gameMode } from "../core/mode";
 import { openSheet } from "../ui/career";
 import { fullscreen } from "../ui/fullscreen";
 import type * as FfaLobby from "../ffa/lobby";

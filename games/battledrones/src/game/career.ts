@@ -7,7 +7,7 @@ import { mapById } from "../sim/maps";
 import { isRandomMapId } from "../sim/mapgen";
 import type { Faction, World } from "../sim/types";
 import { chronicleOf, type Chronicle } from "./chronicle";
-import { today as todayIndex } from "./daily";
+import { today as todayIndex } from "../core/daily";
 import { perSide, rivalsOf } from "../sim/sides";
 
 /**

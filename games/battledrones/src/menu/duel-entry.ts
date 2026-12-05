@@ -7,7 +7,7 @@
 import { mapById } from "../sim/maps";
 import { sfx } from "../core/audio";
 import { music } from "../game/music";
-import { activeMutators, duelSetup } from "../game/mode";
+import { activeMutators, duelSetup } from "../core/mode";
 import { openSheet } from "../ui/career";
 import { fullscreen, resetAudioSession } from "../ui/fullscreen";
 import type * as DuelLobby from "../versus/lobby";
