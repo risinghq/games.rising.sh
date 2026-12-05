@@ -3,7 +3,7 @@
  * says it (RadioQueue: priority, a minimum gap, stale lines dropped).
  * Times here are render seconds. announcer.ts does the talking.
  */
-import type { AnnounceTone } from "../../core/announce";
+import type { AnnounceTone } from "../announce";
 
 /** A line for the radio announcer. */
 export interface RadioLine {

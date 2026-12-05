@@ -11,11 +11,11 @@ import { TICK_RATE } from "../src/sim/balance";
 import { THEME_COUNTERS } from "../src/sim/modes/survival";
 import { onAnnounce, type Announcement } from "../src/core/announce";
 import { SurvivalPresenter } from "../src/core/survival";
-import { BattleCallouts, type RadioLine } from "../src/game/callouts";
+import { BattleCallouts, type RadioLine } from "../src/core/callouts";
 import { finaleOutcome } from "../src/game/finale";
 import { GestureRecognizer } from "../src/game/gestures";
 import { gameMode, rematchToken } from "../src/core/mode";
-import { UnitVoices } from "../src/game/voices";
+import { UnitVoices } from "../src/core/voices";
 import { dailyOp, today } from "../src/core/daily";
 import { Fullscreen, reloadWithoutLink, type FullscreenEnv } from "../src/ui/fullscreen";
 

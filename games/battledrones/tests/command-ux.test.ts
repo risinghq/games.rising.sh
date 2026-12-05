@@ -9,7 +9,7 @@ import { createWorld } from "../src/sim/create-world";
 import { buildingCenter, hqOf, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 import { Controller } from "../src/core/controller";
 import { SQUAD, Squads } from "../src/core/squads";
-import { ADVISOR, COUNTERS, EnemyIntel, IdleWatch, adviceNote, counterAdvice } from "../src/game/advisor";
+import { ADVISOR, COUNTERS, EnemyIntel, IdleWatch, adviceNote, counterAdvice } from "../src/core/advisor";
 import { applyMutators, rulesOf } from "../src/sim/rules";
 
 const BUILDABLE: BuildingKind[] = ["fab-plant", "airpad", "tech-lab", "depot", "turret", "sam-site", "radar"];

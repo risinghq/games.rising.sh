@@ -8,7 +8,7 @@ import { goliathsOf } from "../../sim/goliath";
 import type { Faction, FxEvent, GoliathWeapon, PowerKind } from "../../sim/types";
 import { hqOf } from "../../sim/world";
 import { baseGoliath } from "../awareness";
-import { powerName, powerPhrase } from "../../core/calldown-credit";
+import { powerName, powerPhrase } from "../calldown-credit";
 import { CALLOUTS, CalloutVoice, SIDE } from "./voice";
 
 /** The Goliath's counters, as its rollout banner names them (GOLIATH.md tunes it against these). */

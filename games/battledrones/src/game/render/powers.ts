@@ -3,7 +3,7 @@ import { BUILDINGS, POWERS } from "../../sim/balance";
 import { POWER_NAMES } from "../../sim/powers";
 import type { Calldown, Faction, FxEvent, PowerKind, World } from "../../sim/types";
 import { announce } from "../../core/announce";
-import { calldownThreatens } from "../awareness";
+import { calldownThreatens } from "../../core/awareness";
 import { sfx, type SfxName } from "../../core/audio";
 import { glowMat } from "../three/materials";
 import { TEX, type EmitCfg } from "../three/particles";
@@ -191,7 +191,7 @@ export class PowerRenderer {
     const name = POWER_NAMES[ev.power];
     const ours = this.friendly(ev.faction) && !this.opts.spectator;
     // does it threaten anything of the player's? (then the siren carries off-screen too;
-    // the same rule drops a fast game back to 1×, src/game/awareness.ts)
+    // the same rule drops a fast game back to 1×, src/core/awareness)
     const threatened = !ours && !this.opts.spectator && calldownThreatens(this.world, this.opts.player, ev.x, ev.y, ev.radius);
     if (ours) sfx.play("uplink", 0.8);
     else this.sound("siren", x, y, 0.9, threatened || ev.power === "hammer" ? 0.5 : 0);

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EntityRenderer } from "../src/game/render/entities";
 import { ObjectiveRenderer } from "../src/game/render/objectives";
 import { createMapWorld } from "../src/sim/maps";
-import { restoreWorld } from "../src/game/restore";
+import { restoreWorld } from "../src/core/restore";
 import { Canopy } from "../src/game/three/canopy";
 import type { SquadRig } from "../src/game/three/infantry";
 import { UNITS } from "../src/sim/balance";

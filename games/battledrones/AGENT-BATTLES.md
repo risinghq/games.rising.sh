@@ -144,7 +144,7 @@ skip quiet rounds. A wait ends early if something urgent happens: your HQ is att
 an enemy strike warning appears, or enemies come near your base. The game
 already has this rule for people: its game-speed control drops back to 1×
 when an enemy strike, a raid or an attack on the HQ needs the player's hands
-(`src/game/awareness.ts`).
+(`src/core/awareness`).
 
 **Openers.** A skirmish starts with three cards: Blitz (a Fab Plant and 3
 Stingers), Industry (a third harvester and scrap) or Air Wing (an Airpad and

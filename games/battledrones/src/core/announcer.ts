@@ -15,8 +15,8 @@
  * module primes it on the first tap.
  */
 import type { Faction, FxEvent, World } from "../sim/types";
-import { onAnnounce, announce, type Announcement, type AnnounceTone } from "../core/announce";
-import { sfx } from "../core/audio";
+import { onAnnounce, announce, type Announcement, type AnnounceTone } from "./announce";
+import { sfx } from "./audio";
 import { BattleCallouts, RadioQueue, isEndLine, speakable, type RadioCueKey, type RadioLine } from "./callouts";
 
 /** Speech voice settings. */

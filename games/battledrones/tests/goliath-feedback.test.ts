@@ -26,15 +26,15 @@ import {
   isEndLine,
   speakable,
   type RadioLine
-} from "../src/game/callouts";
-import { lineSeconds } from "../src/game/announcer";
-import { HeatMap, InboundWatch, TEMPO, TempoGuard, baseGoliath, raidAdvice, tallyView } from "../src/game/awareness";
-import { ADVISOR, COUNTERS, EnemyIntel, FACTORY_TAB, counterAdvice, sightingWeight } from "../src/game/advisor";
+} from "../src/core/callouts";
+import { lineSeconds } from "../src/core/announcer";
+import { HeatMap, InboundWatch, TEMPO, TempoGuard, baseGoliath, raidAdvice, tallyView } from "../src/core/awareness";
+import { ADVISOR, COUNTERS, EnemyIntel, FACTORY_TAB, counterAdvice, sightingWeight } from "../src/core/advisor";
 import { BattleMood, FLAVOURS, MUSIC, stinger, stingerFor, type MoodHooks } from "../src/game/score";
 import { Chronicle, moments, pickTip, type DeathRec, type Sample, type TipInput } from "../src/core/chronicle";
 import { recapOf } from "../src/core/career";
 import { HeroPresenter } from "../src/game/hero-fx";
-import { UnitVoices } from "../src/game/voices";
+import { UnitVoices } from "../src/core/voices";
 import { goliathsFielded, headline } from "../src/ui/report";
 
 // ------------------------------------------------------------ harness --

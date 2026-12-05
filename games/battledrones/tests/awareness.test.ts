@@ -23,8 +23,8 @@ import {
   raidAdvice,
   tallyView,
   type Rect
-} from "../src/game/awareness";
-import { BattleCallouts, type RadioLine } from "../src/game/callouts";
+} from "../src/core/awareness";
+import { BattleCallouts, type RadioLine } from "../src/core/callouts";
 import { CameraRig } from "../src/game/three/camera";
 
 const TICK_MS = 1000 / TICK_RATE;

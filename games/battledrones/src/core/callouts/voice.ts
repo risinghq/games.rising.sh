@@ -7,8 +7,8 @@
  * game speed needs no change) and render seconds for the delivery queue.
  */
 import type { Faction, PowerKind, World } from "../../sim/types";
-import type { Announcement, AnnounceTone } from "../../core/announce";
-import { SIDE_NAME } from "../../core/side-style";
+import type { Announcement, AnnounceTone } from "../announce";
+import { SIDE_NAME } from "../side-style";
 import type { RadioLine } from "./radio";
 
 export const CALLOUTS = {

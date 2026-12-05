@@ -2,14 +2,14 @@
  * Battle awareness and tempo, wired into the scene: game speed (chip, hold
  * the clock, '.' key), "enemy inbound" warnings, off-screen hotspot arrows
  * with a camera glide, the ⚡ jump button and the battle meter. The rules are
- * in ./awareness (engine-free, tested); the widgets in ../ui/awareness.
+ * in ../core/awareness (engine-free, tested); the widgets in ../ui/awareness.
  */
 import { UNITS } from "../sim/balance";
 import type { Faction, FxEvent, Unit, World } from "../sim/types";
 import { sfx } from "../core/audio";
 import type { CameraRig } from "./three/camera";
 import { announce } from "../core/announce";
-import type { Announcer } from "./announcer";
+import type { Announcer } from "../core/announcer";
 import {
   BattleMeter,
   GameSpeed,
@@ -26,7 +26,7 @@ import {
   type InboundWarning,
   type Rect,
   type TempoDrop
-} from "./awareness";
+} from "../core/awareness";
 import type { Hud } from "../ui/hud";
 import { MARKER, mountAwareness, type ArrowSpec, type AwarenessUi } from "../ui/awareness";
 import { isMulti } from "../sim/sides";

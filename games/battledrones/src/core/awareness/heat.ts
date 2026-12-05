@@ -1,8 +1,8 @@
 import { BUILDINGS } from "../../sim/balance";
 import { isAnchored } from "../../sim/goliath";
 import type { Faction, FxEvent, World } from "../../sim/types";
-import { CalldownCredit } from "../../core/calldown-credit";
-import { SIDE_NAME } from "../../core/side-style";
+import { CalldownCredit } from "../calldown-credit";
+import { SIDE_NAME } from "../side-style";
 
 export const HEAT = {
   /** Heat is bucketed into square cells this many tiles wide. */

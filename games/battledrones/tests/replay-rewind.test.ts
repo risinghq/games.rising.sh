@@ -1,11 +1,11 @@
 /**
  * A replay's seek back (GameScene.seek): the world is put back to a saved
- * copy in place (src/game/restore.ts), and must then play on exactly as the
+ * copy in place (src/core/restore.ts), and must then play on exactly as the
  * battle did, a free-for-all's knockouts included.
  */
 import { describe, expect, it } from "vitest";
 import { Chronicle } from "../src/core/chronicle";
-import { restoreWorld } from "../src/game/restore";
+import { restoreWorld } from "../src/core/restore";
 import { createAiState, tickAi } from "../src/sim/ai/commander";
 import { sidesOf } from "../src/sim/sides";
 import { worldHash } from "../src/sim/checksum";

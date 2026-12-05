@@ -2,7 +2,7 @@ import { BUILDINGS, TICK_RATE, UNITS } from "../sim/balance";
 import { buildingBlocker, queuesOf, unitBlocker } from "../sim/economy";
 import { unitCost } from "../sim/goliath";
 import type { BuildingKind, UnitKind, World } from "../sim/types";
-import { radioCue } from "../game/announcer";
+import { radioCue } from "../core/announcer";
 import { sfx } from "../core/audio";
 import { PLAYER, pickProducer, type BuildView } from "../core/controller";
 import { iconUrl } from "../core/side-style";

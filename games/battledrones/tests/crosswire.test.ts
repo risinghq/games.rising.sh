@@ -17,9 +17,9 @@ import type { Command, Faction, FactionStats, FxEvent, PowerKind, World } from "
 import { createWorld } from "../src/sim/create-world";
 import { hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
 import type { Announcement } from "../src/core/announce";
-import { HeatMap, InboundWatch } from "../src/game/awareness";
+import { HeatMap, InboundWatch } from "../src/core/awareness";
 import { CalldownCredit, calldownKillOf } from "../src/core/calldown-credit";
-import { BattleCallouts, CALLOUTS, RadioQueue, streakPower, type RadioLine } from "../src/game/callouts";
+import { BattleCallouts, CALLOUTS, RadioQueue, streakPower, type RadioLine } from "../src/core/callouts";
 import { recapOf } from "../src/core/career";
 import { Chronicle, moments, pickTip, type DeathRec } from "../src/core/chronicle";
 import { HeroPresenter } from "../src/game/hero-fx";

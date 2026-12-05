@@ -6,8 +6,8 @@
  * → Chirps (no speech: unit chirps and radio codes) → off.
  */
 import { sfx, type AudioChannel } from "../core/audio";
-import { radioCheck } from "../game/announcer";
-import { voices } from "../game/voices";
+import { radioCheck } from "../core/announcer";
+import { voices } from "../core/voices";
 
 const TOGGLES: { id: "muted" | AudioChannel; icon: string; label: string }[] = [
   { id: "muted", icon: "🔊", label: "Sound" },
