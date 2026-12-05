@@ -1,4 +1,4 @@
-import { RulesAudio, RulesAudioBed, RulesVolumeKey } from './/index.js';
+import { RulesAudio, RulesAudioBed, RulesVolumeKey } from ".//index.js";
 
 export const AUDIO_SETUP = {
   init(this: RulesAudio): void {
@@ -21,12 +21,28 @@ export const AUDIO_SETUP = {
     this.masterGain.connect(compressor);
     compressor.connect(context.destination);
 
-    this.musicGain = createAudioBus(context, this.masterGain, this.volume.music * 0.42);
-    this.effectsGain = createAudioBus(context, this.masterGain, this.volume.sfx * 0.7);
-    this.ambienceGain = createAudioBus(context, this.masterGain, this.volume.amb * 0.5);
+    this.musicGain = createAudioBus(
+      context,
+      this.masterGain,
+      this.volume.music * 0.42,
+    );
+    this.effectsGain = createAudioBus(
+      context,
+      this.masterGain,
+      this.volume.sfx * 0.7,
+    );
+    this.ambienceGain = createAudioBus(
+      context,
+      this.masterGain,
+      this.volume.amb * 0.5,
+    );
     this.echoDelay = createAudioEcho(context, this.masterGain);
     this.noiseBuffer = createAudioNoiseBuffer(context);
-    this.ambienceBeds = createAudioAmbienceBeds(context, this.noiseBuffer, this.ambienceGain);
+    this.ambienceBeds = createAudioAmbienceBeds(
+      context,
+      this.noiseBuffer,
+      this.ambienceGain,
+    );
 
     this.enabled = true;
     this.nextBeatTime = context.currentTime + 0.3;
@@ -39,16 +55,23 @@ export const AUDIO_SETUP = {
     if (key === "master" && this.masterGain) {
       this.masterGain.gain.value = this.muted ? 0 : value;
     }
-    if (key === "music" && this.musicGain) this.musicGain.gain.value = value * 0.42;
-    if (key === "sfx" && this.effectsGain) this.effectsGain.gain.value = value * 0.7;
-    if (key === "amb" && this.ambienceGain) this.ambienceGain.gain.value = value * 0.5;
+    if (key === "music" && this.musicGain)
+      this.musicGain.gain.value = value * 0.42;
+    if (key === "sfx" && this.effectsGain)
+      this.effectsGain.gain.value = value * 0.7;
+    if (key === "amb" && this.ambienceGain)
+      this.ambienceGain.gain.value = value * 0.5;
   },
 
   toggleMute(this: RulesAudio): boolean {
     this.muted = !this.muted;
     if (this.masterGain && this.context) {
       const targetVolume = this.muted ? 0 : this.volume.master;
-      this.masterGain.gain.setTargetAtTime(targetVolume, this.context.currentTime, 0.05);
+      this.masterGain.gain.setTargetAtTime(
+        targetVolume,
+        this.context.currentTime,
+        0.05,
+      );
     }
     return this.muted;
   },
@@ -65,7 +88,10 @@ function createAudioBus(
   return bus;
 }
 
-function createAudioEcho(context: AudioContext, masterGain: GainNode): DelayNode {
+function createAudioEcho(
+  context: AudioContext,
+  masterGain: GainNode,
+): DelayNode {
   const echoDelay = context.createDelay(1.2);
   echoDelay.delayTime.value = 0.36;
 
@@ -87,7 +113,11 @@ function createAudioEcho(context: AudioContext, masterGain: GainNode): DelayNode
 }
 
 function createAudioNoiseBuffer(context: AudioContext): AudioBuffer {
-  const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+  const buffer = context.createBuffer(
+    1,
+    context.sampleRate * 2,
+    context.sampleRate,
+  );
   const samples = buffer.getChannelData(0);
   for (let index = 0; index < samples.length; index++) {
     samples[index] = Math.random() * 2 - 1;

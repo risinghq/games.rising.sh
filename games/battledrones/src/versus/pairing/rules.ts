@@ -52,14 +52,17 @@ export const NOTHING_HEARD_MS = 8_000;
  */
 export const DELAY_MARGIN_MS = 50;
 
-export const VERSION_MESSAGE = "These phones run different versions: reload both";
+export const VERSION_MESSAGE =
+  "These phones run different versions: reload both";
 export const FAILED_MESSAGE = "Pairing failed: tap to retry";
-export const NOTHING_HEARD_MESSAGE = "Nothing heard yet. One phone taps Host, the other Join";
+export const NOTHING_HEARD_MESSAGE =
+  "Nothing heard yet. One phone taps Host, the other Join";
 
 // ------------------------------------------------------------ the rules ---
 
 /** A packet's period in a mode on a plan (ms): its symbols back to back (100 and 200 ms; 200 and 400 on the low plan). */
-export const packetMs = (plan: BandPlan, mode: ModemMode): number => Math.round(PACKET_SYMBOLS[plan][mode] * TS * 1000);
+export const packetMs = (plan: BandPlan, mode: ModemMode): number =>
+  Math.round(PACKET_SYMBOLS[plan][mode] * TS * 1000);
 
 /**
  * D = clamp(ceil((rtt / 2 + P + M) / 100 ms), 3, 8): rtt the round trip's
@@ -104,16 +107,40 @@ export const packetMs = (plan: BandPlan, mode: ModemMode): number => Math.round(
  * than this would give them (session.ts).
  */
 export const delayFor = (rttMs: number, periodMs: number): number =>
-  Math.max(DELAY_MIN, Math.min(DELAY_MAX, Math.ceil((rttMs / 2 + periodMs + DELAY_MARGIN_MS) / 100)));
+  Math.max(
+    DELAY_MIN,
+    Math.min(
+      DELAY_MAX,
+      Math.ceil((rttMs / 2 + periodMs + DELAY_MARGIN_MS) / 100),
+    ),
+  );
 
 /** The hash both phones compare: the config, the band plan and both nonces, in 16 bits (never 0, which means none). */
-export function confHash(c: DuelConfig, plan: BandPlan, hostNonce: number, guestNonce: number): number {
+export function confHash(
+  c: DuelConfig,
+  plan: BandPlan,
+  hostNonce: number,
+  guestNonce: number,
+): number {
   const m = mapCode(c.mapId);
   let mask = 0;
-  for (let i = 0; i < MUTATOR_IDS.length; i++) if (c.mutators.includes(MUTATOR_IDS[i]!)) mask |= 1 << i;
-  const h = hash32(0x5d0c, m.code, m.seed ?? 0, mask, c.delay, c.hostSide === "blue" ? 0 : 1, c.fast ? 1 : 0, plan === "high" ? 0 : 1, hostNonce, guestNonce);
+  for (let i = 0; i < MUTATOR_IDS.length; i++)
+    if (c.mutators.includes(MUTATOR_IDS[i]!)) mask |= 1 << i;
+  const h = hash32(
+    0x5d0c,
+    m.code,
+    m.seed ?? 0,
+    mask,
+    c.delay,
+    c.hostSide === "blue" ? 0 : 1,
+    c.fast ? 1 : 0,
+    plan === "high" ? 0 : 1,
+    hostNonce,
+    guestNonce,
+  );
   return h & 0xffff || 0xffff;
 }
 
 /** The match seed: hash32(hostNonce, guestNonce, 1). */
-export const matchSeed = (hostNonce: number, guestNonce: number): number => hash32(hostNonce, guestNonce, 1);
+export const matchSeed = (hostNonce: number, guestNonce: number): number =>
+  hash32(hostNonce, guestNonce, 1);

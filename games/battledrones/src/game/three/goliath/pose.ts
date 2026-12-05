@@ -33,5 +33,17 @@ export interface GoliathPose {
 }
 
 export const REST: GoliathPose = {
-  dt: 0, speed: 0, lower: 0, spikes: 0, unfold: 0, yaw: 0, pitch: 0, droop: 0, pods: 0, eye: 1, hang: 0, crane: 0, look: 0
+  dt: 0,
+  speed: 0,
+  lower: 0,
+  spikes: 0,
+  unfold: 0,
+  yaw: 0,
+  pitch: 0,
+  droop: 0,
+  pods: 0,
+  eye: 1,
+  hang: 0,
+  crane: 0,
+  look: 0,
 };

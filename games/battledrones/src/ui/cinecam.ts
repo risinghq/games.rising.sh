@@ -8,7 +8,10 @@ export interface CineToggle {
   destroy(): void;
 }
 
-export function mountCineToggle(root: HTMLElement, onToggle: () => void): CineToggle {
+export function mountCineToggle(
+  root: HTMLElement,
+  onToggle: () => void,
+): CineToggle {
   const b = document.createElement("button");
   b.className = "zb cine";
   b.innerHTML = `<span class="ci">🎥</span>`;
@@ -30,11 +33,11 @@ export function mountCineToggle(root: HTMLElement, onToggle: () => void): CineTo
       b.title = !on
         ? "Cinematic camera: off (C)"
         : held
-        ? "Cinematic camera: back in a moment — or tap to switch off (C)"
-        : "Cinematic camera: on (C)";
+          ? "Cinematic camera: back in a moment — or tap to switch off (C)"
+          : "Cinematic camera: on (C)";
     },
     destroy() {
       b.remove();
-    }
+    },
   };
 }

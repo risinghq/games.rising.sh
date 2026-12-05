@@ -2,10 +2,12 @@ import type { Faction, World } from "../types";
 import { sidesOf } from "../sides";
 
 /** Has this side been knocked out of a free-for-all? */
-export const isOut = (w: World, f: Faction): boolean => !!w.out?.some((o) => o.faction === f);
+export const isOut = (w: World, f: Faction): boolean =>
+  !!w.out?.some((o) => o.faction === f);
 
 /** The sides still in the match (a duel's two until it is decided). */
-export const sidesLeft = (w: World): Faction[] => sidesOf(w).filter((f) => !isOut(w, f));
+export const sidesLeft = (w: World): Faction[] =>
+  sidesOf(w).filter((f) => !isOut(w, f));
 
 /**
  * Knock `f` out of a free-for-all (its HQ and every Goliath gone, or it
@@ -26,7 +28,15 @@ export function eliminate(w: World, f: Faction, by: Faction | null): void {
     if (l.pushing === f) l.pushing = null;
     if (l.owner !== f) continue;
     l.owner = null;
-    w.fx.push({ type: "uplinkFlip", id: l.id, x: l.x, y: l.y, owner: null, prev: f, by: by ?? f });
+    w.fx.push({
+      type: "uplinkFlip",
+      id: l.id,
+      x: l.x,
+      y: l.y,
+      owner: null,
+      prev: f,
+      by: by ?? f,
+    });
   }
   w.factions[f].pending = null;
   selfDestruct(w, f);

@@ -9,7 +9,11 @@ import { seededHash, valueNoise } from "./noise";
 /** Paints terrain shapes, always mirrored through the map centre (on a four-player map, copied a quarter turn at a time). */
 export class Painter {
   /** `quarters`: a four-player map, every tile goes down four times, turned. */
-  constructor(public w: World, public seed: number, private readonly quarters = false) {}
+  constructor(
+    public w: World,
+    public seed: number,
+    private readonly quarters = false,
+  ) {}
 
   private n(x: number, y: number, scale = 0.35): number {
     return valueNoise(x * scale, y * scale, this.seed) - 0.5;
@@ -29,7 +33,7 @@ export class Painter {
     }
     for (const [x, y] of [
       [tx, ty],
-      [w.width - 1 - tx, w.height - 1 - ty]
+      [w.width - 1 - tx, w.height - 1 - ty],
     ] as Pt[]) {
       if (!inBounds(w, x, y)) continue;
       if (only && !only.includes(terrainAt(w, x, y))) continue;
@@ -38,17 +42,31 @@ export class Painter {
   }
 
   /** Organic blob: a disc whose edge wobbles with noise. */
-  blob(cx: number, cy: number, r: number, t: Terrain, wobble = 0.35, only?: Terrain[]): void {
+  blob(
+    cx: number,
+    cy: number,
+    r: number,
+    t: Terrain,
+    wobble = 0.35,
+    only?: Terrain[],
+  ): void {
     const R = Math.ceil(r * (1 + wobble) + 1);
     for (let ty = Math.floor(cy - R); ty <= cy + R; ty++)
       for (let tx = Math.floor(cx - R); tx <= cx + R; tx++) {
         const d = hypot(tx + 0.5 - cx, ty + 0.5 - cy);
-        if (d <= r * (1 + wobble * 2 * this.n(tx, ty))) this.set(tx, ty, t, only);
+        if (d <= r * (1 + wobble * 2 * this.n(tx, ty)))
+          this.set(tx, ty, t, only);
       }
   }
 
   /** Thick, gently wobbling polyline (rivers, ridges, roads). */
-  stroke(pts: Pt[], width: number, t: Terrain, wobble = 0.25, only?: Terrain[]): void {
+  stroke(
+    pts: Pt[],
+    width: number,
+    t: Terrain,
+    wobble = 0.25,
+    only?: Terrain[],
+  ): void {
     for (let i = 0; i < pts.length - 1; i++) {
       const [x0, y0] = pts[i]!;
       const [x1, y1] = pts[i + 1]!;
@@ -61,22 +79,47 @@ export class Painter {
         const R = Math.ceil(r + 1);
         for (let ty = Math.floor(y - R); ty <= y + R; ty++)
           for (let tx = Math.floor(x - R); tx <= x + R; tx++)
-            if (hypot(tx + 0.5 - x, ty + 0.5 - y) <= r) this.set(tx, ty, t, only);
+            if (hypot(tx + 0.5 - x, ty + 0.5 - y) <= r)
+              this.set(tx, ty, t, only);
       }
     }
   }
 
   /** Axis-aligned rectangle (inclusive). */
-  rect(x0: number, y0: number, x1: number, y1: number, t: Terrain, only?: Terrain[]): void {
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) this.set(tx, ty, t, only);
+  rect(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    t: Terrain,
+    only?: Terrain[],
+  ): void {
+    for (let ty = y0; ty <= y1; ty++)
+      for (let tx = x0; tx <= x1; tx++) this.set(tx, ty, t, only);
   }
 
   /** Scatter small blobs of `t` with the given density over a region. */
-  scatter(x0: number, y0: number, x1: number, y1: number, count: number, r: number, t: Terrain, only?: Terrain[]): void {
+  scatter(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    count: number,
+    r: number,
+    t: Terrain,
+    only?: Terrain[],
+  ): void {
     for (let i = 0; i < count; i++) {
       const x = x0 + seededHash(i, 17, this.seed) * (x1 - x0);
       const y = y0 + seededHash(i, 91, this.seed) * (y1 - y0);
-      this.blob(x, y, r * (0.6 + seededHash(i, 5, this.seed) * 0.8), t, 0.4, only);
+      this.blob(
+        x,
+        y,
+        r * (0.6 + seededHash(i, 5, this.seed) * 0.8),
+        t,
+        0.4,
+        only,
+      );
     }
   }
 }

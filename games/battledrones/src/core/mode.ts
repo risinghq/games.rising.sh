@@ -1,5 +1,10 @@
 import type { Difficulty } from "../sim/ai/commander";
-import { isKnownMapId, mapBansMutator, mapById, type MatchOptions } from "../sim/maps";
+import {
+  isKnownMapId,
+  mapBansMutator,
+  mapById,
+  type MatchOptions,
+} from "../sim/maps";
 import { isRandomMapId } from "../sim/mapgen";
 import { isMutatorId, type MutatorId } from "../sim/rules";
 import { opById, type OpDef } from "../sim/ops";
@@ -30,12 +35,16 @@ export const gameMode = {
    * or preview on the menu, and nothing of it shows in the match until it's
    * scouted. Render/UI only: the sim and replays don't change.
    */
-  uncharted: false
+  uncharted: false,
 };
 
 /** Is the coming match on a generated map played Uncharted (not when watching AI vs AI, an op or the Daily)? */
 export const unchartedMatch = (): boolean =>
-  gameMode.uncharted && isRandomMapId(gameMode.mapId) && !gameMode.spectator && !gameMode.op && !gameMode.daily;
+  gameMode.uncharted &&
+  isRandomMapId(gameMode.mapId) &&
+  !gameMode.spectator &&
+  !gameMode.op &&
+  !gameMode.daily;
 
 /**
  * The mutators the next match runs with (Last Stand runs classic rules),
@@ -56,7 +65,11 @@ export function activeMutators(): MutatorId[] {
  * plain skirmish played by this phone as `local`, so startGame loads the art
  * for the map both phones play. Never saved: the menu's own picks stay.
  */
-export function duelSetup(cfg: { mapId: string; mutators: MutatorId[]; local: Faction }): void {
+export function duelSetup(cfg: {
+  mapId: string;
+  mutators: MutatorId[];
+  local: Faction;
+}): void {
   gameMode.mapId = cfg.mapId;
   gameMode.mode = "skirmish";
   gameMode.mutators = cfg.mutators.slice();
@@ -89,16 +102,19 @@ export const rematchToken = (): string =>
  * Skirmishes play with the map objectives (Uplinks, supply drops).
  */
 export function matchOptions(): MatchOptions {
-  if (gameMode.op) return { seed: (Math.random() * 0x7fffffff) | 0, op: gameMode.op.id };
+  if (gameMode.op)
+    return { seed: (Math.random() * 0x7fffffff) | 0, op: gameMode.op.id };
   const mutators = activeMutators();
   const survival = gameMode.mode === "survival";
   return {
     seed: (Math.random() * 0x7fffffff) | 0,
     // Uplinks and supply drops: skirmish (and the Daily Op); Last Stand has its waves
-    ...(survival ? { survival: { difficulty: gameMode.difficulty } } : { objectives: true }),
+    ...(survival
+      ? { survival: { difficulty: gameMode.difficulty } }
+      : { objectives: true }),
     // mutators, and the Daily Op's date seed (everyone plays the same match)
     ...(mutators.length ? { mutators } : {}),
-    ...(gameMode.daily ? { seed: gameMode.daily.seed } : {})
+    ...(gameMode.daily ? { seed: gameMode.daily.seed } : {}),
   };
 }
 
@@ -110,12 +126,21 @@ export function loadSettings(): void {
     if (!raw) return;
     const s = JSON.parse(raw) as Partial<typeof gameMode>;
     // (a map this build doesn't have, or a malformed random id: back to the default)
-    gameMode.mapId = typeof s.mapId === "string" && isKnownMapId(s.mapId) ? s.mapId : "riverlands";
-    if (s.difficulty === "easy" || s.difficulty === "normal" || s.difficulty === "hard")
+    gameMode.mapId =
+      typeof s.mapId === "string" && isKnownMapId(s.mapId)
+        ? s.mapId
+        : "riverlands";
+    if (
+      s.difficulty === "easy" ||
+      s.difficulty === "normal" ||
+      s.difficulty === "hard"
+    )
       gameMode.difficulty = s.difficulty;
-    if (s.mode === "skirmish" || s.mode === "survival" || s.mode === "ops") gameMode.mode = s.mode;
+    if (s.mode === "skirmish" || s.mode === "survival" || s.mode === "ops")
+      gameMode.mode = s.mode;
     if (typeof s.opId === "string" && opById(s.opId)) gameMode.opId = s.opId;
-    if (Array.isArray(s.mutators)) gameMode.mutators = s.mutators.filter(isMutatorId);
+    if (Array.isArray(s.mutators))
+      gameMode.mutators = s.mutators.filter(isMutatorId);
     gameMode.uncharted = s.uncharted === true;
   } catch {
     /* storage unavailable — defaults are fine */
@@ -125,7 +150,17 @@ export function loadSettings(): void {
 export function saveSettings(): void {
   if (gameMode.daily || gameMode.op) return; // the Daily Op's / an op's map and difficulty are not the player's picks
   try {
-    localStorage.setItem(KEY, JSON.stringify({ mapId: gameMode.mapId, difficulty: gameMode.difficulty, mode: gameMode.mode, mutators: gameMode.mutators, opId: gameMode.opId, uncharted: gameMode.uncharted }));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        mapId: gameMode.mapId,
+        difficulty: gameMode.difficulty,
+        mode: gameMode.mode,
+        mutators: gameMode.mutators,
+        opId: gameMode.opId,
+        uncharted: gameMode.uncharted,
+      }),
+    );
   } catch {
     /* ignore */
   }

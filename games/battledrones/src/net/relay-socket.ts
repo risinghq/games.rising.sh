@@ -36,12 +36,18 @@ const ROOM_CODE_LENGTH = 8;
 const ROOM_RE = /^[0-9A-HJKMNP-TV-Z]{6,16}$/;
 
 /** A new room code from the platform's CSPRNG (`bytes`: tests). 8 characters, 40 bits: the relay has no other guard against guessing. */
-export function roomCode(bytes: Uint8Array = crypto.getRandomValues(new Uint8Array(ROOM_CODE_LENGTH))): string {
+export function roomCode(
+  bytes: Uint8Array = crypto.getRandomValues(new Uint8Array(ROOM_CODE_LENGTH)),
+): string {
   // (32 divides 256: & 31 is unbiased)
-  return Array.from(bytes.subarray(0, ROOM_CODE_LENGTH), (b) => ROOM_ALPHABET[b & 31]).join("");
+  return Array.from(
+    bytes.subarray(0, ROOM_CODE_LENGTH),
+    (b) => ROOM_ALPHABET[b & 31],
+  ).join("");
 }
 
-export const isRoomCode = (s: unknown): s is string => typeof s === "string" && ROOM_RE.test(s);
+export const isRoomCode = (s: unknown): s is string =>
+  typeof s === "string" && ROOM_RE.test(s);
 
 /** The relay's final close codes, and what the player is told. */
 export const FINAL_CLOSE: Readonly<Record<number, string>> = {
@@ -50,7 +56,7 @@ export const FINAL_CLOSE: Readonly<Record<number, string>> = {
   4002: "The relay's time limit for one connection ran out",
   4003: "This page isn't allowed to use the relay",
   4010: "Nobody else was in the battle for 10 minutes",
-  4013: "The relay is full: try again later"
+  4013: "The relay is full: try again later",
 };
 
 /** The first connection must open within this long. */
@@ -156,13 +162,14 @@ export class RelaySocket {
     this.onMessage = o.onMessage;
     this.accept = o.accept ?? (() => true);
     this.lonelyLeft = o.lonelyRetries ?? 0;
-    this.makeSocket = o.socket ?? ((url) => new WebSocket(url) as unknown as SocketLike);
+    this.makeSocket =
+      o.socket ?? ((url) => new WebSocket(url) as unknown as SocketLike);
     this.clock = o.now ?? (() => performance.now());
     this.timers = o.timers ?? {
       setTimeout: (fn, ms) => setTimeout(fn, ms),
       clearTimeout: (h) => clearTimeout(h as number),
       setInterval: (fn, ms) => setInterval(fn, ms),
-      clearInterval: (h) => clearInterval(h as number)
+      clearInterval: (h) => clearInterval(h as number),
     };
     this.opened = new Promise<void>((resolve, reject) => {
       this.resolveOpened = resolve;
@@ -171,7 +178,8 @@ export class RelaySocket {
     // (nobody may be awaiting it yet: a rejection is still handled)
     this.opened.catch(() => undefined);
     this.openTimer = this.timers.setTimeout(() => {
-      if (this.connections === 0) this.end(`Couldn't reach the relay in ${OPEN_TIMEOUT_MS / 1000} s`);
+      if (this.connections === 0)
+        this.end(`Couldn't reach the relay in ${OPEN_TIMEOUT_MS / 1000} s`);
     }, OPEN_TIMEOUT_MS);
     this.watchTimer = this.timers.setInterval(() => this.watch(), 1000);
     this.connect();
@@ -246,7 +254,13 @@ export class RelaySocket {
 
   /** A connection that brought messages and has gone quiet may be dead without knowing it: start a new one, once. */
   private watch(): void {
-    if (this.closed || this.stateNow !== "open" || this.lastInAt === null || this.staleTried) return;
+    if (
+      this.closed ||
+      this.stateNow !== "open" ||
+      this.lastInAt === null ||
+      this.staleTried
+    )
+      return;
     if (this.clock() - this.lastInAt < STALE_MS) return;
     this.staleTried = true;
     this.drop(4500, "stale");

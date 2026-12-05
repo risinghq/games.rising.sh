@@ -1,9 +1,16 @@
-import { ActorLookFull } from '../../types.js';
-import { cone } from '../parts.js';
-import { HumanoidProportions } from '../proportions.js';
+import { ActorLookFull } from "../../types.js";
+import { cone } from "../parts.js";
+import { HumanoidProportions } from "../proportions.js";
 
 const DEFAULT_HORN_COLOR = 0x2a1a14;
-const ELF_EAR = { spread: 0.95, y: -0.1, radius: 0.14, length: 0.7, segments: 4, splay: 1.1 };
+const ELF_EAR = {
+  spread: 0.95,
+  y: -0.1,
+  radius: 0.14,
+  length: 0.7,
+  segments: 4,
+  splay: 1.1,
+};
 const HORN = {
   spread: 0.55,
   y: 0.55,
@@ -16,7 +23,10 @@ const HORN = {
 };
 
 // Pointed elf ears and curved horns; a helmet carries its own horns.
-export function drawEarsAndHorns(look: ActorLookFull, p: HumanoidProportions): void {
+export function drawEarsAndHorns(
+  look: ActorLookFull,
+  p: HumanoidProportions,
+): void {
   const { headR, headY } = p;
   if (look.ears === "elf") {
     for (const side of [-1, 1]) {

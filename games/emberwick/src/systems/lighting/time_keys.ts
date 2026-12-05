@@ -1,7 +1,7 @@
 // ---- day / night: the clock and its keyframes -----------------------------------------------------
-import * as THREE from 'three';
-import { clamp, lerp } from '../../core/shared.js';
-import { ActorTimeKey } from '../particles.js';
+import * as THREE from "three";
+import { clamp, lerp } from "../../core/shared.js";
+import { ActorTimeKey } from "../particles.js";
 
 export const TIME = { h: 17.25, rate: 1 / 40, paused: false };
 
@@ -121,9 +121,18 @@ const TIME_COLOR_KEYS = ["sun", "sky", "gnd", "fog", "top", "hor"];
 export const _c1 = new THREE.Color(),
   _c2 = new THREE.Color();
 
-export function lerpKey(name: "sun" | "sky" | "gnd" | "fog" | "top" | "hor", h: number): THREE.Color;
-export function lerpKey(name: "h" | "si" | "hi" | "ex" | "n", h: number): number;
-export function lerpKey(name: keyof ActorTimeKey, h: number): number | THREE.Color {
+export function lerpKey(
+  name: "sun" | "sky" | "gnd" | "fog" | "top" | "hor",
+  h: number,
+): THREE.Color;
+export function lerpKey(
+  name: "h" | "si" | "hi" | "ex" | "n",
+  h: number,
+): number;
+export function lerpKey(
+  name: keyof ActorTimeKey,
+  h: number,
+): number | THREE.Color {
   let i = 0;
   while (i < TKEYS.length - 2 && TKEYS[i + 1].h <= h) i++;
   const a = TKEYS[i],

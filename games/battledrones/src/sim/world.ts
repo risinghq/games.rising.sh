@@ -1,4 +1,11 @@
-import { BUILDINGS, ECONOMY, GOLIATH, TERRAIN, UNITS, type TerrainInfo } from "./balance";
+import {
+  BUILDINGS,
+  ECONOMY,
+  GOLIATH,
+  TERRAIN,
+  UNITS,
+  type TerrainInfo,
+} from "./balance";
 import {
   Terrain,
   type Building,
@@ -8,7 +15,7 @@ import {
   type GoliathState,
   type Unit,
   type UnitKind,
-  type World
+  type World,
 } from "./types";
 import { hypot } from "./fmath";
 import { QUARTER, turnPoint, turnTile, turnVec } from "./sides";
@@ -29,7 +36,11 @@ export function setTerrain(w: World, tx: number, ty: number, t: Terrain): void {
   if (w.terrain[i] !== t) regionCache.delete(w);
   w.terrain[i] = t;
   w.scrap[i] =
-    t === Terrain.Scrap ? ECONOMY.scrapPerTile : t === Terrain.Crystal ? ECONOMY.crystalPerTile : 0;
+    t === Terrain.Scrap
+      ? ECONOMY.scrapPerTile
+      : t === Terrain.Crystal
+        ? ECONOMY.crystalPerTile
+        : 0;
 }
 
 /** Is this a harvestable tile (scrap or crystal) with anything left? */
@@ -39,10 +50,14 @@ export function isResource(w: World, i: number): boolean {
 }
 
 /** Tiles occupied by any building footprint, for pathing/placement. */
-export function buildingAtTile(w: World, tx: number, ty: number): Building | null {
+export function buildingAtTile(
+  w: World,
+  tx: number,
+  ty: number,
+): Building | null {
   if (!inBounds(w, tx, ty)) return null;
   const id = w.occupancy[tileIndex(w, tx, ty)]!;
-  return id ? w.buildings.get(id) ?? null : null;
+  return id ? (w.buildings.get(id) ?? null) : null;
 }
 
 /**
@@ -53,15 +68,33 @@ export function buildingAtTile(w: World, tx: number, ty: number): Building | nul
 export type MoveClass = "ground" | "hover" | "air" | "foot";
 
 export const moveClassOf = (kind: UnitKind): MoveClass =>
-  UNITS[kind].domain === "air" ? "air" : UNITS[kind].hover ? "hover" : UNITS[kind].squad ? "foot" : "ground";
+  UNITS[kind].domain === "air"
+    ? "air"
+    : UNITS[kind].hover
+      ? "hover"
+      : UNITS[kind].squad
+        ? "foot"
+        : "ground";
 
 /** Can a unit of this movement class stand on the tile? */
-export function passable(w: World, tx: number, ty: number, mc: MoveClass): boolean {
+export function passable(
+  w: World,
+  tx: number,
+  ty: number,
+  mc: MoveClass,
+): boolean {
   if (!inBounds(w, tx, ty)) return false;
   if (mc === "air") return true;
   const i = tileIndex(w, tx, ty);
   const info = TERRAIN[w.terrain[i] as Terrain];
-  if (!(mc === "hover" ? info.hover : mc === "foot" ? info.footSpeed > 0 : info.ground)) return false;
+  if (
+    !(mc === "hover"
+      ? info.hover
+      : mc === "foot"
+        ? info.footSpeed > 0
+        : info.ground)
+  )
+    return false;
   return w.occupancy[i] === 0;
 }
 
@@ -70,10 +103,17 @@ export function passable(w: World, tx: number, ty: number, mc: MoveClass): boole
 /** Movement classes that walk (air flies anywhere, so it has one region). */
 export type LandClass = Exclude<MoveClass, "air">;
 
-const regionCache = new WeakMap<World, Partial<Record<LandClass, Int32Array>>>();
+const regionCache = new WeakMap<
+  World,
+  Partial<Record<LandClass, Int32Array>>
+>();
 
 const standsOn = (info: TerrainInfo, mc: LandClass): boolean =>
-  mc === "hover" ? info.hover : mc === "foot" ? info.footSpeed > 0 : info.ground;
+  mc === "hover"
+    ? info.hover
+    : mc === "foot"
+      ? info.footSpeed > 0
+      : info.ground;
 
 /**
  * Connected regions of the map per movement class, from terrain alone:
@@ -96,15 +136,27 @@ export function regionLabels(w: World, mc: LandClass): Int32Array {
   const stack: number[] = [];
   let next = 0;
   for (let start = 0; start < n; start++) {
-    if (labels[start] || !standsOn(TERRAIN[w.terrain[start] as Terrain], mc)) continue;
+    if (labels[start] || !standsOn(TERRAIN[w.terrain[start] as Terrain], mc))
+      continue;
     const id = ++next;
     labels[start] = id;
     stack.push(start);
     while (stack.length) {
       const i = stack.pop()!;
       const x = i % W;
-      for (const j of [i - W, i + W, x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1]) {
-        if (j < 0 || j >= n || labels[j] || !standsOn(TERRAIN[w.terrain[j] as Terrain], mc)) continue;
+      for (const j of [
+        i - W,
+        i + W,
+        x > 0 ? i - 1 : -1,
+        x < W - 1 ? i + 1 : -1,
+      ]) {
+        if (
+          j < 0 ||
+          j >= n ||
+          labels[j] ||
+          !standsOn(TERRAIN[w.terrain[j] as Terrain], mc)
+        )
+          continue;
         labels[j] = id;
         stack.push(j);
       }
@@ -115,7 +167,12 @@ export function regionLabels(w: World, mc: LandClass): Int32Array {
 }
 
 /** Region label of a tile for a movement class (air: 1 anywhere on the map; 0 off it or on impassable terrain). */
-export function regionAt(w: World, tx: number, ty: number, mc: MoveClass): number {
+export function regionAt(
+  w: World,
+  tx: number,
+  ty: number,
+  mc: MoveClass,
+): number {
   if (!inBounds(w, tx, ty)) return 0;
   if (mc === "air") return 1;
   return regionLabels(w, mc)[tileIndex(w, tx, ty)]!;
@@ -141,7 +198,7 @@ export function canGetWithin(
   y: number,
   range: number,
   dist: (px: number, py: number) => number = (px, py) => hypot(px - x, py - y),
-  span = 0
+  span = 0,
 ): boolean {
   if (mc === "air") return true;
   const reg = regionAt(w, Math.floor(fx), Math.floor(fy), mc);
@@ -155,7 +212,11 @@ export function canGetWithin(
   const y1 = Math.min(w.height - 1, Math.floor(y + R));
   for (let ty = y0; ty <= y1; ty++)
     for (let tx = x0; tx <= x1; tx++)
-      if (labels[ty * w.width + tx] === reg && dist(tx + 0.5, ty + 0.5) <= range - REACH_SLACK) return true;
+      if (
+        labels[ty * w.width + tx] === reg &&
+        dist(tx + 0.5, ty + 0.5) <= range - REACH_SLACK
+      )
+        return true;
   return false;
 }
 
@@ -164,12 +225,19 @@ export function canGetWithin(
  * fords count, the sea doesn't)? Islands are not. Only an island map asks
  * (Rules.islands); elsewhere, and for a side with no HQ, it is all home.
  */
-export function onHomeLand(w: World, faction: Faction, tx: number, ty: number): boolean {
+export function onHomeLand(
+  w: World,
+  faction: Faction,
+  tx: number,
+  ty: number,
+): boolean {
   if (!w.rules?.islands) return true;
   const hq = hqOf(w, faction);
   const s = BUILDINGS.hq.size;
   // (the HQ gone, the land it stood on still counts: Rules.homeTiles)
-  const at = hq ? [hq.tx + (s >> 1), hq.ty + (s >> 1)] : w.rules.homeTiles?.[faction];
+  const at = hq
+    ? [hq.tx + (s >> 1), hq.ty + (s >> 1)]
+    : w.rules.homeTiles?.[faction];
   if (!at) return true;
   const home = regionAt(w, at[0]!, at[1]!, "ground");
   return !home || regionAt(w, tx, ty, "ground") === home;
@@ -177,7 +245,11 @@ export function onHomeLand(w: World, faction: Faction, tx: number, ty: number): 
 
 /** A terrain's speed multiplier for a (non-air) movement class. */
 export function terrainMult(info: TerrainInfo, mc: MoveClass): number {
-  return mc === "hover" ? info.hoverSpeed : mc === "foot" ? info.footSpeed : info.speed;
+  return mc === "hover"
+    ? info.hoverSpeed
+    : mc === "foot"
+      ? info.footSpeed
+      : info.speed;
 }
 
 /** Ground-passability of a tile for tracked/wheeled units (air ignores this). */
@@ -186,21 +258,31 @@ export function groundPassable(w: World, tx: number, ty: number): boolean {
 }
 
 /** Speed multiplier for a movement class on the tile under (x, y). */
-export function terrainSpeed(w: World, x: number, y: number, mc: MoveClass): number {
+export function terrainSpeed(
+  w: World,
+  x: number,
+  y: number,
+  mc: MoveClass,
+): number {
   if (mc === "air") return 1;
   const info = TERRAIN[terrainAt(w, Math.floor(x), Math.floor(y))];
   return terrainMult(info, mc) || 1;
 }
 
 /** Which way a side's new units and turrets face: toward the map centre from its corner, north for blue (its frame's north for the rest). */
-export const FACE: Readonly<Record<Faction, number>> = { blue: 0, red: Math.PI, green: Math.PI / 2, purple: Math.PI * 1.5 };
+export const FACE: Readonly<Record<Faction, number>> = {
+  blue: 0,
+  red: Math.PI,
+  green: Math.PI / 2,
+  purple: Math.PI * 1.5,
+};
 
 export function spawnUnit(
   w: World,
   kind: UnitKind,
   faction: Faction,
   x: number,
-  y: number
+  y: number,
 ): Unit {
   const unit: Unit = {
     id: w.nextId++,
@@ -222,7 +304,7 @@ export function spawnUnit(
     firedTick: -1000,
     xp: 0,
     rank: 0,
-    kills: 0
+    kills: 0,
   };
   if (UNITS[kind].capacity) unit.passengers = [];
   if (kind === "goliath") unit.goliath = newGoliathState();
@@ -232,15 +314,26 @@ export function spawnUnit(
 
 /** A fresh Goliath: walking, every weapon system online (goliath.ts). */
 function newGoliathState(): GoliathState {
-  const weapon = () => ({ online: true, reboot: -1, cooldown: 0, targetId: null, firedTick: -1000 });
+  const weapon = () => ({
+    online: true,
+    reboot: -1,
+    cooldown: 0,
+    targetId: null,
+    firedTick: -1000,
+  });
   return {
     mode: "walking",
     modeTicks: 0,
-    weapons: { mortars: weapon(), laser: weapon(), cannons: weapon(), mg: weapon() },
+    weapons: {
+      mortars: weapon(),
+      laser: weapon(),
+      cannons: weapon(),
+      mg: weapon(),
+    },
     queue: [],
     rally: null,
     lift: null,
-    foot: null
+    foot: null,
   };
 }
 
@@ -257,7 +350,7 @@ export function spawnBuilding(
   kind: BuildingKind,
   faction: Faction,
   tx: number,
-  ty: number
+  ty: number,
 ): Building {
   const building: Building = {
     id: w.nextId++,
@@ -272,7 +365,7 @@ export function spawnBuilding(
     cooldown: 0,
     damagedTick: -1000,
     lastAttackerId: null,
-    firedTick: -1000
+    firedTick: -1000,
   };
   w.buildings.set(building.id, building);
   stampOccupancy(w, building, building.id);
@@ -289,12 +382,23 @@ export function removeBuilding(w: World, b: Building): void {
   const size = BUILDINGS[b.kind].size;
   for (const u of w.units.values()) {
     const g = u.pathGoal;
-    if (g && g.x >= b.tx - 2 && g.x <= b.tx + size + 2 && g.y >= b.ty - 2 && g.y <= b.ty + size + 2) u.path = null;
+    if (
+      g &&
+      g.x >= b.tx - 2 &&
+      g.x <= b.tx + size + 2 &&
+      g.y >= b.ty - 2 &&
+      g.y <= b.ty + size + 2
+    )
+      u.path = null;
     else if (u.path && u.path.length > 4) {
       const end = u.path[u.path.length - 1]!;
       const dx = Math.abs(end.x - u.x);
       const dy = Math.abs(end.y - u.y);
-      if (u.path.length > 1.3 * (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) + 3) u.path = null;
+      if (
+        u.path.length >
+        1.3 * (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) + 3
+      )
+        u.path = null;
     }
   }
 }
@@ -306,15 +410,21 @@ export function removeBuilding(w: World, b: Building): void {
  */
 export function invalidatePathsThrough(w: World, b: Building): void {
   const size = BUILDINGS[b.kind].size;
-  const inside = (p: { x: number; y: number }) => p.x >= b.tx - 1 && p.x < b.tx + size + 1 && p.y >= b.ty - 1 && p.y < b.ty + size + 1;
-  for (const u of w.units.values()) if (u.path && u.path.some(inside)) u.path = null;
+  const inside = (p: { x: number; y: number }) =>
+    p.x >= b.tx - 1 &&
+    p.x < b.tx + size + 1 &&
+    p.y >= b.ty - 1 &&
+    p.y < b.ty + size + 1;
+  for (const u of w.units.values())
+    if (u.path && u.path.some(inside)) u.path = null;
 }
 
 function stampOccupancy(w: World, b: Building, id: number): void {
   const size = BUILDINGS[b.kind].size;
   for (let dy = 0; dy < size; dy++)
     for (let dx = 0; dx < size; dx++)
-      if (inBounds(w, b.tx + dx, b.ty + dy)) w.occupancy[tileIndex(w, b.tx + dx, b.ty + dy)] = id;
+      if (inBounds(w, b.tx + dx, b.ty + dy))
+        w.occupancy[tileIndex(w, b.tx + dx, b.ty + dy)] = id;
 }
 
 export function buildingCenter(b: Building): { x: number; y: number } {
@@ -358,11 +468,28 @@ export interface DropSite {
  * can stand out on an island) only counts if a unit of that class at (x, y)
  * can drive up to it; the base's own drop-offs always count, as they always did.
  */
-export function nearestDropSite(w: World, faction: Faction, x: number, y: number, mc?: MoveClass): DropSite | null {
+export function nearestDropSite(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+  mc?: MoveClass,
+): DropSite | null {
   let best: DropSite | null = null;
   let bestD = Infinity;
   const reaches = (tx: number, ty: number, size: number) =>
-    !mc || canGetWithin(w, mc, x, y, tx + size / 2, ty + size / 2, DOCK_REACH, (px, py) => distToFootprint(tx, ty, size, px, py), size);
+    !mc ||
+    canGetWithin(
+      w,
+      mc,
+      x,
+      y,
+      tx + size / 2,
+      ty + size / 2,
+      DOCK_REACH,
+      (px, py) => distToFootprint(tx, ty, size, px, py),
+      size,
+    );
   for (const b of w.buildings.values()) {
     if (b.faction !== faction || !BUILDINGS[b.kind].dropOff) continue;
     const size = BUILDINGS[b.kind].size;
@@ -375,7 +502,12 @@ export function nearestDropSite(w: World, faction: Faction, x: number, y: number
   }
   const size = GOLIATH.footprint;
   for (const u of w.units.values()) {
-    if (u.faction !== faction || u.goliath?.mode !== "anchored" || u.goliath.lift) continue;
+    if (
+      u.faction !== faction ||
+      u.goliath?.mode !== "anchored" ||
+      u.goliath.lift
+    )
+      continue;
     const tx = u.goliath.foot?.tx ?? u.x - size / 2;
     const ty = u.goliath.foot?.ty ?? u.y - size / 2;
     if (!reaches(tx, ty, size)) continue;
@@ -392,14 +524,25 @@ export function nearestDropSite(w: World, faction: Faction, x: number, y: number
 const DOCK_REACH = 1.2;
 
 /** Distance from a point to a size² footprint at top-left (tx, ty) (0 inside). */
-function distToFootprint(tx: number, ty: number, size: number, x: number, y: number): number {
+function distToFootprint(
+  tx: number,
+  ty: number,
+  size: number,
+  x: number,
+  y: number,
+): number {
   const dx = Math.max(tx - x, 0, x - (tx + size));
   const dy = Math.max(ty - y, 0, y - (ty + size));
   return hypot(dx, dy);
 }
 
 /** Nearest friendly scrap drop-off building (HQ or depot) to a point. */
-export function nearestDropOff(w: World, faction: Faction, x: number, y: number): Building | null {
+export function nearestDropOff(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+): Building | null {
   let best: Building | null = null;
   let bestD = Infinity;
   for (const b of w.buildings.values()) {
@@ -414,8 +557,13 @@ export function nearestDropOff(w: World, faction: Faction, x: number, y: number)
 }
 
 /** Does the faction own at least one building of this kind? */
-export function hasBuilding(w: World, faction: Faction, kind: BuildingKind): boolean {
-  for (const b of w.buildings.values()) if (b.faction === faction && b.kind === kind) return true;
+export function hasBuilding(
+  w: World,
+  faction: Faction,
+  kind: BuildingKind,
+): boolean {
+  for (const b of w.buildings.values())
+    if (b.faction === faction && b.kind === kind) return true;
   return false;
 }
 
@@ -442,14 +590,29 @@ export interface SideFrame {
 }
 
 const same = (p: { x: number; y: number }) => ({ x: p.x, y: p.y });
-const IDENTITY_FRAME: SideFrame = { q: 0, toFrame: same, toWorld: same, tile: (fx, fy) => [fx, fy], vec: (dx, dy) => [dx, dy] };
+const IDENTITY_FRAME: SideFrame = {
+  q: 0,
+  toFrame: same,
+  toWorld: same,
+  tile: (fx, fy) => [fx, fy],
+  vec: (dx, dy) => [dx, dy],
+};
 
 export function sideFrame(w: World, faction: Faction | undefined): SideFrame {
   const q = faction ? QUARTER[faction] : 0;
   if (q === 0) return IDENTITY_FRAME;
   if (q === 2) {
-    const turn = (p: { x: number; y: number }) => ({ x: w.width - p.x, y: w.height - p.y });
-    return { q, toFrame: turn, toWorld: turn, tile: (fx, fy, size) => [w.width - fx - size, w.height - fy - size], vec: (dx, dy) => [-dx, -dy] };
+    const turn = (p: { x: number; y: number }) => ({
+      x: w.width - p.x,
+      y: w.height - p.y,
+    });
+    return {
+      q,
+      toFrame: turn,
+      toWorld: turn,
+      tile: (fx, fy, size) => [w.width - fx - size, w.height - fy - size],
+      vec: (dx, dy) => [-dx, -dy],
+    };
   }
   const back = 4 - q;
   return {
@@ -457,7 +620,7 @@ export function sideFrame(w: World, faction: Faction | undefined): SideFrame {
     toFrame: (p) => turnPoint(back, w.width, w.height, p.x, p.y),
     toWorld: (p) => turnPoint(q, w.width, w.height, p.x, p.y),
     tile: (fx, fy, size) => turnTile(q, w.width, w.height, fx, fy, size),
-    vec: (dx, dy) => turnVec(q, dx, dy)
+    vec: (dx, dy) => turnVec(q, dx, dy),
   };
 }
 
@@ -466,10 +629,19 @@ export function sideFrame(w: World, faction: Faction | undefined): SideFrame {
  * side's own frame, so a point exactly on a tile edge (an Uplink at (28, 28))
  * belongs to the tile on the side's own far side, as it does for blue.
  */
-export function frameTileOf(w: World, faction: Faction | undefined, x: number, y: number): [number, number] {
+export function frameTileOf(
+  w: World,
+  faction: Faction | undefined,
+  x: number,
+  y: number,
+): [number, number] {
   const q = faction ? QUARTER[faction] : 0;
   if (q === 0) return [Math.floor(x), Math.floor(y)];
-  if (q === 2) return [w.width - 1 - Math.floor(w.width - x), w.height - 1 - Math.floor(w.height - y)];
+  if (q === 2)
+    return [
+      w.width - 1 - Math.floor(w.width - x),
+      w.height - 1 - Math.floor(w.height - y),
+    ];
   const f = turnPoint(4 - q, w.width, w.height, x, y);
   return turnTile(q, w.width, w.height, Math.floor(f.x), Math.floor(f.y), 1);
 }

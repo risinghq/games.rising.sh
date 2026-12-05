@@ -1,7 +1,12 @@
-import { CoreVec2, PI } from '../../core/shared.js';
-import { V } from '../../village/state.js';
-import { Character } from '../character.js';
-import { heightAboveFloor, placeInBuilding, seatAroundTable, seated } from './placement.js';
+import { CoreVec2, PI } from "../../core/shared.js";
+import { V } from "../../village/state.js";
+import { Character } from "../character.js";
+import {
+  heightAboveFloor,
+  placeInBuilding,
+  seatAroundTable,
+  seated,
+} from "./placement.js";
 
 const INN_TABLE: CoreVec2 = [-2.9, 1.5];
 const INN_TABLE_SEAT_RADIUS = 0.98;
@@ -36,7 +41,11 @@ export function spawnInnFolk(): void {
     amb: ["Cider's hot!", "Who ordered the stew?"],
   });
 
-  const fennickSeat = seatAroundTable(INN_TABLE, INN_TABLE_SEAT_RADIUS, INN_TABLE_SEAT_ANGLE);
+  const fennickSeat = seatAroundTable(
+    INN_TABLE,
+    INN_TABLE_SEAT_RADIUS,
+    INN_TABLE_SEAT_ANGLE,
+  );
   new Character({
     id: "fennick",
     name: "Old Fennick",
@@ -66,7 +75,12 @@ export function spawnInnFolk(): void {
     id: "lyle",
     name: "Lyle",
     title: "Bard",
-    ...placeInBuilding(inn, { floor: 0, x: -4.75, z: 1.1, face: -PI / 2 - 0.3 }),
+    ...placeInBuilding(inn, {
+      floor: 0,
+      x: -4.75,
+      z: 1.1,
+      face: -PI / 2 - 0.3,
+    }),
     ...seated(0.52),
     act: "strum",
     look: {

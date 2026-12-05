@@ -27,7 +27,11 @@ export class OrderStats {
 
   /** The link's clock with this phone's pauses taken out. */
   playClock(): number {
-    return this.now() - this.pausedMs - (this.paused ? this.now() - this.pausedAt : 0);
+    return (
+      this.now() -
+      this.pausedMs -
+      (this.paused ? this.now() - this.pausedAt : 0)
+    );
   }
 
   /** Commands were drained at `tick`: the order wait counts from here (enqueue stamps what it queues with this tick). */
@@ -44,7 +48,8 @@ export class OrderStats {
 
   /** Drop the drain times no queued command counts from any more (ticks go in ascending). */
   forgetBefore(oldestQueuedAt: number): void {
-    for (const t of this.drainedAt.keys()) if (t < oldestQueuedAt) this.drainedAt.delete(t);
+    for (const t of this.drainedAt.keys())
+      if (t < oldestQueuedAt) this.drainedAt.delete(t);
   }
 
   /** A turn whose commands were drained at `drainedAt` has been stepped. */
@@ -64,6 +69,8 @@ export class OrderStats {
   }
 
   wait(): { meanMs: number; worstMs: number } | null {
-    return this.waitCount ? { meanMs: this.waitSum / this.waitCount, worstMs: this.waitWorst } : null;
+    return this.waitCount
+      ? { meanMs: this.waitSum / this.waitCount, worstMs: this.waitWorst }
+      : null;
   }
 }

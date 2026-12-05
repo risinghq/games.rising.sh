@@ -1,9 +1,14 @@
-import type { editClose, editOpen } from './session.js';
-import type { edGround, edPick, edScreen, editorCamera } from './camera_pick.js';
-import type { edAreaAt, edPlaceAt, edSetTool } from './objects.js';
-import type { edUndo } from './undo.js';
-import type { updateEditor } from './frame.js';
-import type { drawAreasOnMap } from './map.js';
+import type { editClose, editOpen } from "./session.js";
+import type {
+  edGround,
+  edPick,
+  edScreen,
+  editorCamera,
+} from "./camera_pick.js";
+import type { edAreaAt, edPlaceAt, edSetTool } from "./objects.js";
+import type { edUndo } from "./undo.js";
+import type { updateEditor } from "./frame.js";
+import type { drawAreasOnMap } from "./map.js";
 
 export interface EditorApi {
   readonly active: boolean;

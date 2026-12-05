@@ -1,10 +1,23 @@
 import type { SfxName } from "./names";
 
-export type Recipe = (ctx: AudioContext, out: AudioNode, t: number, noise: AudioBuffer, pitch: number) => number;
+export type Recipe = (
+  ctx: AudioContext,
+  out: AudioNode,
+  t: number,
+  noise: AudioBuffer,
+  pitch: number,
+) => number;
 
 function noiseBurst(
-  ctx: AudioContext, out: AudioNode, t: number, noise: AudioBuffer,
-  dur: number, filter: BiquadFilterType, freq: number, gain: number, freqEnd?: number
+  ctx: AudioContext,
+  out: AudioNode,
+  t: number,
+  noise: AudioBuffer,
+  dur: number,
+  filter: BiquadFilterType,
+  freq: number,
+  gain: number,
+  freqEnd?: number,
 ): void {
   const src = ctx.createBufferSource();
   src.buffer = noise;
@@ -21,8 +34,15 @@ function noiseBurst(
 }
 
 function tone(
-  ctx: AudioContext, out: AudioNode, t: number, type: OscillatorType,
-  f0: number, f1: number, dur: number, gain: number, delay = 0
+  ctx: AudioContext,
+  out: AudioNode,
+  t: number,
+  type: OscillatorType,
+  f0: number,
+  f1: number,
+  dur: number,
+  gain: number,
+  delay = 0,
 ): void {
   const o = ctx.createOscillator();
   o.type = type;
@@ -160,11 +180,15 @@ export const RECIPES: Record<SfxName, Recipe> = {
     return 0.22;
   },
   victory: (c, o, t) => {
-    [523, 659, 784, 1046].forEach((f, i) => tone(c, o, t, "triangle", f, f, 0.35, 0.25, i * 0.14));
+    [523, 659, 784, 1046].forEach((f, i) =>
+      tone(c, o, t, "triangle", f, f, 0.35, 0.25, i * 0.14),
+    );
     return 1;
   },
   defeat: (c, o, t) => {
-    [392, 330, 262, 196].forEach((f, i) => tone(c, o, t, "triangle", f, f * 0.98, 0.4, 0.25, i * 0.2));
+    [392, 330, 262, 196].forEach((f, i) =>
+      tone(c, o, t, "triangle", f, f * 0.98, 0.4, 0.25, i * 0.2),
+    );
     return 1.2;
   },
   // an enemy died where you can see it: a bright two-note "ting" over a metal crunch
@@ -311,7 +335,9 @@ export const RECIPES: Record<SfxName, Recipe> = {
   // ---- map objectives ----
   // Uplink taken: a bright rising data-burst arpeggio over a soft swell
   capture: (c, o, t) => {
-    [587, 880, 1175, 1760].forEach((f, i) => tone(c, o, t, "square", f, f, 0.07, 0.06, i * 0.06));
+    [587, 880, 1175, 1760].forEach((f, i) =>
+      tone(c, o, t, "square", f, f, 0.07, 0.06, i * 0.06),
+    );
     tone(c, o, t, "triangle", 440, 880, 0.5, 0.12);
     tone(c, o, t + 0.24, "sine", 1760, 1760, 0.35, 0.08);
     return 0.62;
@@ -349,7 +375,9 @@ export const RECIPES: Record<SfxName, Recipe> = {
   crate: (c, o, t, n) => {
     noiseBurst(c, o, t, n, 0.08, "highpass", 3000, 0.25);
     tone(c, o, t, "triangle", 330, 300, 0.12, 0.25);
-    [784, 988, 1175, 1568].forEach((f, i) => tone(c, o, t, "triangle", f, f, 0.16, 0.16, 0.06 + i * 0.07));
+    [784, 988, 1175, 1568].forEach((f, i) =>
+      tone(c, o, t, "triangle", f, f, 0.16, 0.16, 0.06 + i * 0.07),
+    );
     tone(c, o, t + 0.34, "sine", 2349, 2600, 0.3, 0.07);
     return 0.66;
   },
@@ -367,7 +395,11 @@ export const RECIPES: Record<SfxName, Recipe> = {
   // packing up: a burst of steam, locks clanking open one after another, a rising hydraulic groan
   packup: (c, o, t, n) => {
     noiseBurst(c, o, t, n, 0.8, "highpass", 3200, 0.2, 6000);
-    for (const [d, f] of [[0.1, 760], [0.26, 640], [0.4, 820]] as const) {
+    for (const [d, f] of [
+      [0.1, 760],
+      [0.26, 640],
+      [0.4, 820],
+    ] as const) {
       tone(c, o, t + d, "triangle", f, f * 0.7, 0.07, 0.09);
       noiseBurst(c, o, t + d, n, 0.04, "highpass", 2600, 0.12);
     }
@@ -388,12 +420,24 @@ export const RECIPES: Record<SfxName, Recipe> = {
     noiseBurst(c, o, t + 0.3, n, 1.3, "lowpass", 1300, 1, 45);
     tone(c, o, t + 0.3, "sine", 60, 20, 1.1, 1);
     noiseBurst(c, o, t + 0.34, n, 0.25, "highpass", 2400, 0.3);
-    [0.42, 0.55, 0.7].forEach((d, i) => tone(c, o, t + d, "triangle", 620 - i * 90, 420 - i * 60, 0.08, 0.05));
+    [0.42, 0.55, 0.7].forEach((d, i) =>
+      tone(c, o, t + d, "triangle", 620 - i * 90, 420 - i * 60, 0.08, 0.05),
+    );
     return 1.65;
   },
   // a weapon system knocked out: a crackle of sparks and a power-down whine
   offline: (c, o, t, n) => {
-    for (let i = 0; i < 4; i++) noiseBurst(c, o, t + i * 0.045 + Math.random() * 0.02, n, 0.03, "highpass", 3800, 0.22);
+    for (let i = 0; i < 4; i++)
+      noiseBurst(
+        c,
+        o,
+        t + i * 0.045 + Math.random() * 0.02,
+        n,
+        0.03,
+        "highpass",
+        3800,
+        0.22,
+      );
     tone(c, o, t + 0.05, "sawtooth", 880, 90, 0.6, 0.07);
     tone(c, o, t + 0.05, "sine", 440, 60, 0.6, 0.08);
     return 0.68;
@@ -416,7 +460,9 @@ export const RECIPES: Record<SfxName, Recipe> = {
   rollout: (c, o, t, n) => {
     noiseBurst(c, o, t, n, 0.08, "highpass", 2800, 0.2);
     tone(c, o, t, "triangle", 300, 260, 0.14, 0.2);
-    [196, 247, 294, 392].forEach((f, i) => tone(c, o, t + 0.1 + i * 0.08, "sawtooth", f, f * 2, 0.5, 0.035));
+    [196, 247, 294, 392].forEach((f, i) =>
+      tone(c, o, t + 0.1 + i * 0.08, "sawtooth", f, f * 2, 0.5, 0.035),
+    );
     tone(c, o, t + 0.5, "sine", 784, 784, 0.6, 0.07);
     return 1.12;
   },
@@ -432,9 +478,13 @@ export const RECIPES: Record<SfxName, Recipe> = {
   },
   // Robot Love: a sweet, bell-like rising chime with a soft shimmer
   love: (c, o, t) => {
-    [523, 659, 784, 1047, 1319].forEach((f, i) => tone(c, o, t, "sine", f, f, 0.7, 0.08, i * 0.11));
-    [1047, 1319, 1568].forEach((f, i) => tone(c, o, t, "triangle", f * 2, f * 2, 0.5, 0.025, 0.55 + i * 0.09));
+    [523, 659, 784, 1047, 1319].forEach((f, i) =>
+      tone(c, o, t, "sine", f, f, 0.7, 0.08, i * 0.11),
+    );
+    [1047, 1319, 1568].forEach((f, i) =>
+      tone(c, o, t, "triangle", f * 2, f * 2, 0.5, 0.025, 0.55 + i * 0.09),
+    );
     tone(c, o, t + 0.2, "sine", 262, 262, 1.2, 0.07);
     return 1.45;
-  }
+  },
 };

@@ -5,7 +5,9 @@
 import { describe, expect, it } from "vitest";
 import { AppUpdate, type UpdateEnv } from "../src/ui/update";
 
-function fakeEnv(opts: { controlled?: boolean; sw?: boolean; failUpdate?: boolean } = {}) {
+function fakeEnv(
+  opts: { controlled?: boolean; sw?: boolean; failUpdate?: boolean } = {},
+) {
   const swListeners: (() => void)[] = [];
   const docListeners: (() => void)[] = [];
   const timers: { fn: () => void; ms: number }[] = [];
@@ -13,7 +15,8 @@ function fakeEnv(opts: { controlled?: boolean; sw?: boolean; failUpdate?: boolea
   let t = 0;
   const doc = {
     visibilityState: "visible" as DocumentVisibilityState,
-    addEventListener: (_type: "visibilitychange", fn: () => void) => void docListeners.push(fn)
+    addEventListener: (_type: "visibilitychange", fn: () => void) =>
+      void docListeners.push(fn),
   };
   const env: UpdateEnv = {
     sw:
@@ -21,18 +24,21 @@ function fakeEnv(opts: { controlled?: boolean; sw?: boolean; failUpdate?: boolea
         ? null
         : {
             controller: opts.controlled === false ? null : {},
-            addEventListener: (_type: "controllerchange", fn: () => void) => void swListeners.push(fn),
+            addEventListener: (_type: "controllerchange", fn: () => void) =>
+              void swListeners.push(fn),
             getRegistration: () =>
               Promise.resolve({
                 update: () => {
                   updates++;
-                  return opts.failUpdate ? Promise.reject(new TypeError("offline")) : Promise.resolve();
-                }
-              })
+                  return opts.failUpdate
+                    ? Promise.reject(new TypeError("offline"))
+                    : Promise.resolve();
+                },
+              }),
           },
     doc,
     every: (fn, ms) => void timers.push({ fn, ms }),
-    now: () => t
+    now: () => t,
   };
   const settle = () => new Promise((r) => setTimeout(r, 0));
   return {
@@ -46,7 +52,7 @@ function fakeEnv(opts: { controlled?: boolean; sw?: boolean; failUpdate?: boolea
     },
     timers,
     advance: (ms: number) => void (t += ms),
-    updates: async () => (await settle(), updates)
+    updates: async () => (await settle(), updates),
   };
 }
 

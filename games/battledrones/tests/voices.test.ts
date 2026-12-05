@@ -6,14 +6,41 @@ import { createMapWorld } from "../src/sim/maps";
 import { step } from "../src/sim/sim";
 import type { Faction, FxEvent, UnitKind, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
-import { buildingCenter, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
+import {
+  buildingCenter,
+  hqOf,
+  spawnBuilding,
+  spawnUnit,
+} from "../src/sim/world";
 import type { Announcement } from "../src/core/announce";
-import { CALLOUTS, RADIO, BattleCallouts, RadioQueue, speakable, type RadioLine } from "../src/core/callouts";
+import {
+  CALLOUTS,
+  RADIO,
+  BattleCallouts,
+  RadioQueue,
+  speakable,
+  type RadioLine,
+} from "../src/core/callouts";
 import { lineSeconds } from "../src/core/announcer";
-import { CHIRP, ChirpGate, VOICES, chirpPlan, groupVoices, voicePitch, type VoiceLine } from "../src/core/voices";
+import {
+  CHIRP,
+  ChirpGate,
+  VOICES,
+  chirpPlan,
+  groupVoices,
+  voicePitch,
+  type VoiceLine,
+} from "../src/core/voices";
 
 const KINDS = Object.keys(VOICES) as UnitKind[];
-const LINES: VoiceLine[] = ["select", "move", "attack", "ready", "rank", "death"];
+const LINES: VoiceLine[] = [
+  "select",
+  "move",
+  "attack",
+  "ready",
+  "rank",
+  "death",
+];
 
 describe("unit chirp-voices", () => {
   it("every line of every voice is short and well-formed", () => {
@@ -47,7 +74,9 @@ describe("unit chirp-voices", () => {
     expect(chirpPlan("wasp", "attack", 5).bark).toBeDefined();
     expect(chirpPlan("mender", "rank", 5).sparkle).toHaveLength(2);
     expect(chirpPlan("mastodon", "rank", 5).syllables).toHaveLength(4);
-    expect(chirpPlan("mastodon", "move", 5).syllables.at(-1)!.to).toBeLessThan(chirpPlan("mastodon", "move", 5).syllables.at(-1)!.from);
+    expect(chirpPlan("mastodon", "move", 5).syllables.at(-1)!.to).toBeLessThan(
+      chirpPlan("mastodon", "move", 5).syllables.at(-1)!.from,
+    );
   });
 
   it("heavy hulls speak low, drones and menders high", () => {
@@ -58,7 +87,8 @@ describe("unit chirp-voices", () => {
   });
 
   it("every unit kind has a voice; troopers chirp high, rocket crews gruff, snipers low and calm", () => {
-    for (const k of Object.keys(UNITS) as UnitKind[]) expect(VOICES[k], k).toBeDefined();
+    for (const k of Object.keys(UNITS) as UnitKind[])
+      expect(VOICES[k], k).toBeDefined();
     const f = (k: UnitKind) => chirpPlan(k, "select", 1).syllables[0]!.from;
     expect(f("trooper")).toBeGreaterThan(f("rocket-squad"));
     expect(f("rocket-squad")).toBeGreaterThan(f("sniper"));
@@ -95,27 +125,55 @@ describe("unit chirp-voices", () => {
     expect(g.allow("death", t + 300 + CHIRP.autoGapMs.death! - 1)).toBe(false);
     expect(g.allow("ready", t + CHIRP.autoGapMs.ready!)).toBe(true);
     // the player's own lines are never held back by unprompted ones beyond the base gap
-    expect(g.allow("attack", t + CHIRP.autoGapMs.ready! + CHIRP.minGapMs)).toBe(true);
+    expect(g.allow("attack", t + CHIRP.autoGapMs.ready! + CHIRP.minGapMs)).toBe(
+      true,
+    );
   });
 
   it("lets the majority kind lead a group, with one echo voice", () => {
     expect(groupVoices([])).toBeNull();
-    expect(groupVoices([{ id: 1, kind: "mastodon" }])).toEqual({ lead: { kind: "mastodon", id: 1 }, echo: null });
+    expect(groupVoices([{ id: 1, kind: "mastodon" }])).toEqual({
+      lead: { kind: "mastodon", id: 1 },
+      echo: null,
+    });
     const mixed = groupVoices([
-      { id: 1, kind: "wasp" }, { id: 2, kind: "mastodon" }, { id: 3, kind: "wasp" }, { id: 4, kind: "stinger" }, { id: 5, kind: "mastodon" }, { id: 6, kind: "wasp" }
+      { id: 1, kind: "wasp" },
+      { id: 2, kind: "mastodon" },
+      { id: 3, kind: "wasp" },
+      { id: 4, kind: "stinger" },
+      { id: 5, kind: "mastodon" },
+      { id: 6, kind: "wasp" },
     ])!;
     expect(mixed.lead).toEqual({ kind: "wasp", id: 1 });
     expect(mixed.echo?.kind).toBe("mastodon");
-    const trio = groupVoices([{ id: 7, kind: "raptor" }, { id: 8, kind: "raptor" }, { id: 9, kind: "raptor" }])!;
+    const trio = groupVoices([
+      { id: 7, kind: "raptor" },
+      { id: 8, kind: "raptor" },
+      { id: 9, kind: "raptor" },
+    ])!;
     expect(trio.echo).toEqual({ kind: "raptor", id: 8 });
-    expect(groupVoices([{ id: 7, kind: "raptor" }, { id: 8, kind: "raptor" }])!.echo).toBeNull();
+    expect(
+      groupVoices([
+        { id: 7, kind: "raptor" },
+        { id: 8, kind: "raptor" },
+      ])!.echo,
+    ).toBeNull();
   });
 });
 
 // ---------------------------------------------------------------- radio --
 
-const line = (key: string, priority: number, over: Partial<RadioLine> = {}): RadioLine => ({
-  key, text: key, priority, tone: "info", caption: false, ...over
+const line = (
+  key: string,
+  priority: number,
+  over: Partial<RadioLine> = {},
+): RadioLine => ({
+  key,
+  text: key,
+  priority,
+  tone: "info",
+  caption: false,
+  ...over,
 });
 
 describe("radio queue", () => {
@@ -189,23 +247,55 @@ describe("radio queue", () => {
 
 type Death = Extract<FxEvent, { type: "death" }>;
 const death = (over: Partial<Death>): Death => ({
-  type: "death", id: 900, faction: "red", unitKind: "stinger", buildingKind: null, x: 20, y: 20, air: false,
-  value: 150, killerId: null, killerKind: null, rank: 0, kills: 0, ...over
+  type: "death",
+  id: 900,
+  faction: "red",
+  unitKind: "stinger",
+  buildingKind: null,
+  x: 20,
+  y: 20,
+  air: false,
+  value: 150,
+  killerId: null,
+  killerKind: null,
+  rank: 0,
+  kills: 0,
+  ...over,
 });
-const hit = (faction: Faction, id: number, building: boolean, x = 20, y = 20): FxEvent => ({
-  type: "hit", faction, id, x, y, building, attackerId: 0
+const hit = (
+  faction: Faction,
+  id: number,
+  building: boolean,
+  x = 20,
+  y = 20,
+): FxEvent => ({
+  type: "hit",
+  faction,
+  id,
+  x,
+  y,
+  building,
+  attackerId: 0,
 });
 
-function rig(opts: { spectator?: boolean; onScreen?: (x: number, y: number) => boolean; world?: World } = {}) {
+function rig(
+  opts: {
+    spectator?: boolean;
+    onScreen?: (x: number, y: number) => boolean;
+    world?: World;
+  } = {},
+) {
   const w = opts.world ?? createWorld(48, 48);
   const radio: (RadioLine & { t: number })[] = [];
   const banners: (Announcement & { t: number })[] = [];
   let now = 0;
   const c = new BattleCallouts({
-    world: w, player: "blue", spectator: opts.spectator ?? false,
+    world: w,
+    player: "blue",
+    spectator: opts.spectator ?? false,
     onScreen: opts.onScreen ?? (() => false),
     radio: (l) => radio.push({ ...l, t: now }),
-    announce: (a) => banners.push({ ...a, t: now })
+    announce: (a) => banners.push({ ...a, t: now }),
   });
   const at = (t: number, ...fx: FxEvent[]) => {
     now = t;
@@ -222,7 +312,12 @@ describe("battle callouts", () => {
     r.at(1, hit("blue", hq.id, true));
     r.at(2, hit("blue", hq.id, true));
     expect(r.radio).toHaveLength(1);
-    expect(r.radio[0]).toMatchObject({ key: "hq-attack", priority: 0, tone: "bad", caption: false });
+    expect(r.radio[0]).toMatchObject({
+      key: "hq-attack",
+      priority: 0,
+      tone: "bad",
+      caption: false,
+    });
     r.at(1 + CALLOUTS.cooldownS["hq-attack"]!, hit("blue", hq.id, true));
     expect(r.radio).toHaveLength(2);
     visible = true;
@@ -263,7 +358,10 @@ describe("battle callouts", () => {
     r.at(1, death({ faction: "blue", unitKind: "mastodon", value: 475 }));
     r.at(30, death({ faction: "blue", unitKind: "harvester", value: 150 }));
     r.at(60, death({ faction: "blue", unitKind: "stinger", value: 150 }));
-    expect(r.radio.map((l) => l.text)).toEqual(["Mastodon lost", "Harvester lost"]);
+    expect(r.radio.map((l) => l.text)).toEqual([
+      "Mastodon lost",
+      "Harvester lost",
+    ]);
   });
 
   it("calls first blood once, for the player's first kill", () => {
@@ -272,7 +370,12 @@ describe("battle callouts", () => {
     expect(r.banners).toHaveLength(0);
     r.at(2, death({ faction: "red", unitKind: "wasp" }));
     expect(r.banners).toHaveLength(1);
-    expect(r.banners[0]).toMatchObject({ key: "first-blood", text: "First blood", tone: "epic", sub: "Enemy Wasp destroyed" });
+    expect(r.banners[0]).toMatchObject({
+      key: "first-blood",
+      text: "First blood",
+      tone: "epic",
+      sub: "Enemy Wasp destroyed",
+    });
     r.at(30, death({ faction: "red" }));
     r.at(60, death({ faction: "red" }));
     expect(r.banners.filter((b) => b.key === "first-blood")).toHaveLength(1);
@@ -291,7 +394,11 @@ describe("battle callouts", () => {
     r.at(22, death({ faction: "red" }));
     r.at(23, death({ faction: "red" }));
     r.at(24);
-    expect(r.banners.at(-1)).toMatchObject({ key: "streak-5", text: "Rampage", tone: "epic" });
+    expect(r.banners.at(-1)).toMatchObject({
+      key: "streak-5",
+      text: "Rampage",
+      tone: "epic",
+    });
     // kills too far apart never streak
     const s = rig();
     s.at(1, death({ faction: "red" }));
@@ -320,21 +427,49 @@ describe("battle callouts", () => {
     const r = rig();
     r.at(1, death({ faction: "red" }));
     r.at(20, death({ faction: "red", unitKind: "mastodon", value: 475 }));
-    expect(r.banners.at(-1)).toMatchObject({ key: "kill-mastodon", text: "Mastodon down", say: "Enemy Mastodon destroyed", tone: "good" });
+    expect(r.banners.at(-1)).toMatchObject({
+      key: "kill-mastodon",
+      text: "Mastodon down",
+      say: "Enemy Mastodon destroyed",
+      tone: "good",
+    });
     const s = rig();
     s.at(1, death({ faction: "red" }));
-    s.at(20, death({ faction: "red" }), death({ faction: "red", unitKind: "hornet", value: 375 }));
+    s.at(
+      20,
+      death({ faction: "red" }),
+      death({ faction: "red", unitKind: "hornet", value: 375 }),
+    );
     s.at(21);
-    expect(s.banners.at(-1)).toMatchObject({ key: "streak-2", sub: "Hornet destroyed" });
+    expect(s.banners.at(-1)).toMatchObject({
+      key: "streak-2",
+      sub: "Hornet destroyed",
+    });
   });
 
   it("announces structures destroyed and lost", () => {
     const r = rig();
-    r.at(1, death({ faction: "red", unitKind: null, buildingKind: "airpad", value: 350 }));
-    r.at(2, death({ faction: "blue", unitKind: null, buildingKind: "turret", value: 225 }));
+    r.at(
+      1,
+      death({
+        faction: "red",
+        unitKind: null,
+        buildingKind: "airpad",
+        value: 350,
+      }),
+    );
+    r.at(
+      2,
+      death({
+        faction: "blue",
+        unitKind: null,
+        buildingKind: "turret",
+        value: 225,
+      }),
+    );
     expect(r.radio.map((l) => [l.key, l.text])).toEqual([
       ["structure-killed", "Enemy Airpad destroyed"],
-      ["structure-lost", "Structure lost: Turret"]
+      ["structure-lost", "Structure lost: Turret"],
     ]);
   });
 
@@ -351,7 +486,11 @@ describe("battle callouts", () => {
     tickFog(r.w);
     r.at(2);
     expect(r.radio).toHaveLength(1);
-    expect(r.radio[0]).toMatchObject({ key: "enemy-air", text: "Enemy aircraft detected", caption: true });
+    expect(r.radio[0]).toMatchObject({
+      key: "enemy-air",
+      text: "Enemy aircraft detected",
+      caption: true,
+    });
     r.at(10);
     expect(r.radio).toHaveLength(1);
     r.w.units.delete(far.id);
@@ -367,7 +506,8 @@ describe("battle callouts", () => {
     tickFog(r.w);
     r.at(30 + CALLOUTS.airRearmS);
     expect(r.radio).toHaveLength(1); // seen again before the absence was long enough
-    for (const u of [...r.w.units.values()]) if (u.faction === "red") r.w.units.delete(u.id);
+    for (const u of [...r.w.units.values()])
+      if (u.faction === "red") r.w.units.delete(u.id);
     r.at(30 + 2 * CALLOUTS.airRearmS + 1); // a long absence re-arms the warning
     spawnUnit(r.w, "hornet", "red", 11, 11);
     tickFog(r.w);
@@ -377,7 +517,11 @@ describe("battle callouts", () => {
 
   it("says construction complete once per finished structure, and promotions from rank 2", () => {
     const r = rig();
-    r.w.factions.blue.pending = { kind: "fab-plant", remaining: 0, ready: true };
+    r.w.factions.blue.pending = {
+      kind: "fab-plant",
+      remaining: 0,
+      ready: true,
+    };
     r.at(1);
     r.at(2);
     expect(r.keys()).toEqual(["construction"]);
@@ -391,14 +535,22 @@ describe("battle callouts", () => {
     r.at(5, { type: "rankUp", id: vet.id });
     vet.rank = 2;
     r.at(6, { type: "rankUp", id: vet.id });
-    expect(r.radio.at(-1)).toMatchObject({ key: "promoted", text: "Mastodon promoted", priority: 3 });
+    expect(r.radio.at(-1)).toMatchObject({
+      key: "promoted",
+      text: "Mastodon promoted",
+      priority: 3,
+    });
   });
 
   it("closes with victory or defeat, then falls silent", () => {
     const r = rig();
     r.w.winner = "blue";
     r.at(100);
-    expect(r.radio.at(-1)).toMatchObject({ key: "victory", priority: 0, tone: "epic" });
+    expect(r.radio.at(-1)).toMatchObject({
+      key: "victory",
+      priority: 0,
+      tone: "epic",
+    });
     r.at(101, death({ faction: "red" }), death({ faction: "red" }));
     r.at(103);
     expect(r.radio).toHaveLength(1);
@@ -413,18 +565,43 @@ describe("battle callouts", () => {
     const r = rig({ spectator: true });
     const redHq = spawnBuilding(r.w, "hq", "red", 30, 30);
     r.at(1, hit("red", redHq.id, true));
-    expect(r.radio[0]).toMatchObject({ text: "Red HQ under attack", caption: true });
+    expect(r.radio[0]).toMatchObject({
+      text: "Red HQ under attack",
+      caption: true,
+    });
     r.at(2, death({ faction: "red" }));
-    expect(r.banners[0]).toMatchObject({ key: "first-blood", sub: "Blue strikes first", say: "First blood to Blue" });
+    expect(r.banners[0]).toMatchObject({
+      key: "first-blood",
+      sub: "Blue strikes first",
+      say: "First blood to Blue",
+    });
     r.at(20, death({ faction: "blue" }), death({ faction: "blue" }));
     r.at(21);
-    expect(r.banners.at(-1)).toMatchObject({ key: "streak-2", sub: "Red", say: "Double kill for Red" });
-    r.at(30, death({ faction: "red", unitKind: null, buildingKind: "fab-plant" }));
+    expect(r.banners.at(-1)).toMatchObject({
+      key: "streak-2",
+      sub: "Red",
+      say: "Double kill for Red",
+    });
+    r.at(
+      30,
+      death({ faction: "red", unitKind: null, buildingKind: "fab-plant" }),
+    );
     expect(r.radio.at(-1)!.text).toBe("Red Fab Plant destroyed");
     // no player-only lines for a spectator
-    r.w.factions.blue.pending = { kind: "fab-plant", remaining: 0, ready: true };
-    r.at(40, death({ faction: "blue" }), death({ faction: "blue" }), death({ faction: "blue" }));
-    expect(r.radio.some((l) => l.key === "construction" || l.key === "squad-lost")).toBe(false);
+    r.w.factions.blue.pending = {
+      kind: "fab-plant",
+      remaining: 0,
+      ready: true,
+    };
+    r.at(
+      40,
+      death({ faction: "blue" }),
+      death({ faction: "blue" }),
+      death({ faction: "blue" }),
+    );
+    expect(
+      r.radio.some((l) => l.key === "construction" || l.key === "squad-lost"),
+    ).toBe(false);
     r.w.winner = "red";
     r.at(50);
     expect(r.radio.at(-1)!.text).toBe("Red wins the battle");
@@ -433,15 +610,41 @@ describe("battle callouts", () => {
   it("Condor drops: ours is flavour, the enemy's a warning where we see it; shot down says what happened", () => {
     let visible = false;
     const r = rig({ onScreen: () => visible });
-    const drop = (faction: Faction, carrierId: number, unitIds: number[], bailout = false, x = 20, y = 20): FxEvent => ({
-      type: "disembark", faction, carrierId, unitIds, x, y, bailout
+    const drop = (
+      faction: Faction,
+      carrierId: number,
+      unitIds: number[],
+      bailout = false,
+      x = 20,
+      y = 20,
+    ): FxEvent => ({
+      type: "disembark",
+      faction,
+      carrierId,
+      unitIds,
+      x,
+      y,
+      bailout,
     });
-    const embark = (faction: Faction, carrierId: number, unitId: number): FxEvent => ({
-      type: "embark", faction, carrierId, unitId, x: 20, y: 20
+    const embark = (
+      faction: Faction,
+      carrierId: number,
+      unitId: number,
+    ): FxEvent => ({
+      type: "embark",
+      faction,
+      carrierId,
+      unitId,
+      x: 20,
+      y: 20,
     });
     r.at(1, embark("blue", 50, 51), embark("blue", 50, 52));
     r.at(10, drop("blue", 50, [51, 52]));
-    expect(r.radio.at(-1)).toMatchObject({ key: "troops-deployed", priority: 3, caption: true });
+    expect(r.radio.at(-1)).toMatchObject({
+      key: "troops-deployed",
+      priority: 3,
+      caption: true,
+    });
     visible = true;
     r.at(12, drop("blue", 50, [51])); // (cooldown)
     expect(r.keys()).toEqual(["troops-deployed"]);
@@ -451,23 +654,43 @@ describe("battle callouts", () => {
     spawnUnit(r.w, "stinger", "blue", 40, 41);
     tickFog(r.w);
     r.at(21, drop("red", 60, [61], false, 40, 40));
-    expect(r.radio.at(-1)).toMatchObject({ key: "enemy-drop", text: "Enemy troops landing!", priority: 1, tone: "bad" });
+    expect(r.radio.at(-1)).toMatchObject({
+      key: "enemy-drop",
+      text: "Enemy troops landing!",
+      priority: 1,
+      tone: "bad",
+    });
     // our Condor shot down over land: its squads bail out
     r.at(30, embark("blue", 70, 71));
-    r.at(40, death({ faction: "blue", id: 70, unitKind: "condor", value: 200 }), drop("blue", 70, [71], true));
-    expect(r.radio.at(-1)).toMatchObject({ key: "condor-down", text: "Condor down! Troops bailing out", priority: 1 });
+    r.at(
+      40,
+      death({ faction: "blue", id: 70, unitKind: "condor", value: 200 }),
+      drop("blue", 70, [71], true),
+    );
+    expect(r.radio.at(-1)).toMatchObject({
+      key: "condor-down",
+      text: "Condor down! Troops bailing out",
+      priority: 1,
+    });
     // …over water: lost with it — one line, not "Squad lost" on top
     r.at(60, embark("blue", 80, 81), embark("blue", 80, 82));
-    r.at(80,
+    r.at(
+      80,
       death({ faction: "blue", id: 80, unitKind: "condor", value: 200 }),
       death({ faction: "blue", id: 81, unitKind: "trooper", value: 100 }),
-      death({ faction: "blue", id: 82, unitKind: "trooper", value: 100 })
+      death({ faction: "blue", id: 82, unitKind: "trooper", value: 100 }),
     );
-    expect(r.radio.at(-1)).toMatchObject({ key: "condor-down", text: "Condor down with 2 squads aboard" });
+    expect(r.radio.at(-1)).toMatchObject({
+      key: "condor-down",
+      text: "Condor down with 2 squads aboard",
+    });
     expect(r.keys().filter((k) => k === "squad-lost")).toEqual([]);
     // an empty Condor going down is just a unit lost
     const before = r.radio.length;
-    r.at(120, death({ faction: "blue", id: 90, unitKind: "condor", value: 200 }));
+    r.at(
+      120,
+      death({ faction: "blue", id: 90, unitKind: "condor", value: 200 }),
+    );
     expect(r.radio.length).toBe(before);
   });
 
@@ -491,13 +714,25 @@ describe("battle callouts", () => {
     let t = 0;
     let busyUntil = 0;
     const c = new BattleCallouts({
-      world: w, player: "blue", spectator: false,
-      onScreen: (x, y) => Math.abs(x - hq.x) <= 5.1 && Math.abs(y - hq.y) <= 8.4,
+      world: w,
+      player: "blue",
+      spectator: false,
+      onScreen: (x, y) =>
+        Math.abs(x - hq.x) <= 5.1 && Math.abs(y - hq.y) <= 8.4,
       radio: (l) => q.push(l, t),
       announce: (a) => {
         banners.push({ t, key: a.key });
-        q.push({ key: `banner:${a.key}`, text: speakable(a.text), priority: a.priority ?? 2, tone: a.tone ?? "info", caption: false }, t);
-      }
+        q.push(
+          {
+            key: `banner:${a.key}`,
+            text: speakable(a.text),
+            priority: a.priority ?? 2,
+            tone: a.tone ?? "info",
+            caption: false,
+          },
+          t,
+        );
+      },
     });
     while (!w.winner && w.tick < 9 * 60 * TICK_RATE) {
       step(w, [...tickAi(w, "blue", blue), ...tickAi(w, "red", red)]);
@@ -510,7 +745,11 @@ describe("battle callouts", () => {
       }
     }
     const mins = w.tick / TICK_RATE / 60;
-    const max60 = (xs: { t: number }[]) => Math.max(0, ...xs.map((x) => xs.filter((y) => y.t >= x.t && y.t < x.t + 60).length));
+    const max60 = (xs: { t: number }[]) =>
+      Math.max(
+        0,
+        ...xs.map((x) => xs.filter((y) => y.t >= x.t && y.t < x.t + 60).length),
+      );
     expect(mins).toBeGreaterThan(2);
     expect(delivered.length).toBeGreaterThan(5); // it does talk…
     expect(delivered.length / mins).toBeLessThan(6.5); // …but averages a line per ~10 s or less
@@ -518,6 +757,8 @@ describe("battle callouts", () => {
     expect(banners.length / mins).toBeLessThan(2.5);
     expect(max60(banners)).toBeLessThanOrEqual(6);
     for (let i = 1; i < delivered.length; i++)
-      expect(delivered[i]!.t - delivered[i - 1]!.t).toBeGreaterThanOrEqual(RADIO.gapS - 1e-9);
+      expect(delivered[i]!.t - delivered[i - 1]!.t).toBeGreaterThanOrEqual(
+        RADIO.gapS - 1e-9,
+      );
   });
 });

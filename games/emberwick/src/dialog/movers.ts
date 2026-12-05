@@ -1,12 +1,12 @@
-import { dampA, dampf } from '../core/shared.js';
-import { groundAt } from '../core/terrain/ground.js';
-import { CoreMover, moveChar } from '../core/terrain/movement.js';
-import { ActorEntity } from '../chars/types.js';
-import { Character } from '../chars/character.js';
-import { PARTY, player } from '../chars/population/placement.js';
-import { trailPush } from '../systems/trail.js';
-import { RulesDialogueActor, RulesMover } from './types.js';
-import { SCENE } from './scene.js';
+import { dampA, dampf } from "../core/shared.js";
+import { groundAt } from "../core/terrain/ground.js";
+import { CoreMover, moveChar } from "../core/terrain/movement.js";
+import { ActorEntity } from "../chars/types.js";
+import { Character } from "../chars/character.js";
+import { PARTY, player } from "../chars/population/placement.js";
+import { trailPush } from "../systems/trail.js";
+import { RulesDialogueActor, RulesMover } from "./types.js";
+import { SCENE } from "./scene.js";
 
 const MOVER_DEFAULT_SPEED = 1.6;
 const MOVER_TIMEOUT_FACTOR = 1.8;
@@ -30,7 +30,8 @@ export function walkTo(
     SCENE.movers = SCENE.movers.filter((mover) => mover.c !== c);
     const speed = o.speed ?? MOVER_DEFAULT_SPEED;
     const timeLimit =
-      (Math.hypot(x - c.x, z - c.z) / speed) * MOVER_TIMEOUT_FACTOR + MOVER_TIMEOUT_BASE_SECONDS;
+      (Math.hypot(x - c.x, z - c.z) / speed) * MOVER_TIMEOUT_FACTOR +
+      MOVER_TIMEOUT_BASE_SECONDS;
     const mover: RulesMover = {
       c,
       x,
@@ -62,7 +63,8 @@ function snapMoverToGoal(m: RulesMover): void {
 function settleMover(m: RulesMover, dt: number): void {
   const c = m.c;
   c.speed = dampf(c.speed, 0, MOVER_SETTLE_SPEED_RATE, dt);
-  if (m.face !== undefined) c.face = dampA(c.face, m.face, MOVER_SETTLE_FACE_RATE, dt);
+  if (m.face !== undefined)
+    c.face = dampA(c.face, m.face, MOVER_SETTLE_FACE_RATE, dt);
 }
 
 function stepMoverToward(

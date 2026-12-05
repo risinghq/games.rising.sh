@@ -48,46 +48,90 @@
 //   season/bubble { id, v, kind }, season/answer { id, ok, how, v }, season/review { stars, species, text },
 //   season/howl { level }, season/puff { x, z }, season/goat { state, x, z }, season/joey { state, x, z, spot },
 //   season/runaway { state, x, z }, season/lever { id, on }, season/task { k, state }, season/load { n },
-import { T } from '../tuning.js';
-import { clamp, round2, round3, fill } from '../util.js';
-import { spend } from '../economy.js';
-import * as patch from '../patch.js';
-import type { SimModule, State, Ctx, Beat, DirectorEvent } from '../types.js';
+import { T } from "../tuning.js";
+import { clamp, round2, round3, fill } from "../util.js";
+import { spend } from "../economy.js";
+import * as patch from "../patch.js";
+import type { SimModule, State, Ctx, Beat, DirectorEvent } from "../types.js";
 // Cross-slice helpers: the rest of the sim and the UI import these through sim/season.ts.
-export { weekendNow } from './ctx.js';
-export { FARMER_SPOTS } from './paths.js';
-export { families } from './state.js';
-export { expectedFamilies } from './crowd.js';
-export { parkingCap, roadMeter } from './parking.js';
-export { addFamily } from './visit.js';
-export { tierMul, queueReady } from './checkout.js';
-export { atStand } from './ctx.js';
-export { haulRow } from './farmer.js';
-export { panicNight } from './cards.js';
-export { seasonSummary } from './summary.js';
-import { ACTIONS } from './actions.js';
-import { BEATS } from './beats.js';
-import { botAct, botPlan } from './bots.js';
-import { panicNight } from './cards.js';
-import { EVENTS } from './catalogue.js';
-import { planDay } from './crowd.js';
-import { CAT, D, L, OCT1, S, isWeekend, vname, vt, weekendIndex, weekendNow } from './ctx.js';
-import { overnightRestock, weekdaySales, weekendEnd, weekendStart } from './day.js';
-import { freshSeason, freshTotals } from './state.js';
-import { seasonSummary } from './summary.js';
-import { TICK_PARTS } from './tick.js';
-
+export { weekendNow } from "./ctx.js";
+export { FARMER_SPOTS } from "./paths.js";
+export { families } from "./state.js";
+export { expectedFamilies } from "./crowd.js";
+export { parkingCap, roadMeter } from "./parking.js";
+export { addFamily } from "./visit.js";
+export { tierMul, queueReady } from "./checkout.js";
+export { atStand } from "./ctx.js";
+export { haulRow } from "./farmer.js";
+export { panicNight } from "./cards.js";
+export { seasonSummary } from "./summary.js";
+import { ACTIONS } from "./actions.js";
+import { BEATS } from "./beats.js";
+import { botAct, botPlan } from "./bots.js";
+import { panicNight } from "./cards.js";
+import { EVENTS } from "./catalogue.js";
+import { planDay } from "./crowd.js";
+import {
+  CAT,
+  D,
+  L,
+  OCT1,
+  S,
+  isWeekend,
+  vname,
+  vt,
+  weekendIndex,
+  weekendNow,
+} from "./ctx.js";
+import {
+  overnightRestock,
+  weekdaySales,
+  weekendEnd,
+  weekendStart,
+} from "./day.js";
+import { freshSeason, freshTotals } from "./state.js";
+import { seasonSummary } from "./summary.js";
+import { TICK_PARTS } from "./tick.js";
 
 // Every catalogue entry gets the same fields in the same order (absent ones undefined): the director and runBeats walk
 // them every weekend minute, and one object shape keeps those loops fast.
-export const EVENT_KEYS = ['id', 'cls', 'per', 'urgent', 'quiet', 'cooldownDays', 'cooldownTicks', 'capYear', 'capSeason', 'when', 'rate', 'fire', 'text', 'tap'];
-export const BEAT_KEYS = ['id', 'year', 'years', 'order', 'gap', 'urgent', 'when', 'run'];
-export const shaped = <T extends object>(keys: readonly string[]) => (e: T): T => Object.assign({}, Object.fromEntries(keys.map((k) => [k, undefined])), e);
+export const EVENT_KEYS = [
+  "id",
+  "cls",
+  "per",
+  "urgent",
+  "quiet",
+  "cooldownDays",
+  "cooldownTicks",
+  "capYear",
+  "capSeason",
+  "when",
+  "rate",
+  "fire",
+  "text",
+  "tap",
+];
+export const BEAT_KEYS = [
+  "id",
+  "year",
+  "years",
+  "order",
+  "gap",
+  "urgent",
+  "when",
+  "run",
+];
+export const shaped =
+  <T extends object>(keys: readonly string[]) =>
+  (e: T): T =>
+    Object.assign({}, Object.fromEntries(keys.map((k) => [k, undefined])), e);
 
 // ------------------------------------------------------------ the module
 export default {
-  id: 'season',
-  init(s: State) { s.season = freshSeason(s); },
+  id: "season",
+  init(s: State) {
+    s.season = freshSeason(s);
+  },
   // Reputation carries over between years (§7): R' = 3 + 0.75 (R - 3).
   newYear(s: State) {
     const R = S.R;
@@ -98,31 +142,53 @@ export default {
     s.season.tier = tier;
   },
   phase(s: State, ctx, _from, to) {
-    if (to === 'october') { s.season.totals = freshTotals(s); s.season.totals.rStart = round3(s.rep.R); }
-    if (to === 'halloween') panicNight(s, ctx);
-    if (to === 'weighoff') { s.season.families = []; s.season.queue = []; s.season.road.cars = []; s.season.road.q = 0; }
+    if (to === "october") {
+      s.season.totals = freshTotals(s);
+      s.season.totals.rStart = round3(s.rep.R);
+    }
+    if (to === "halloween") panicNight(s, ctx);
+    if (to === "weighoff") {
+      s.season.families = [];
+      s.season.queue = [];
+      s.season.road.cars = [];
+      s.season.road.q = 0;
+    }
   },
   dayStart(s: State, ctx: Ctx) {
-    if (s.clock.phase !== 'october' || s.season.offstage) return;
-    const d = s.clock.day, dec = s.season.decorator;
+    if (s.clock.phase !== "october" || s.season.offstage) return;
+    const d = s.clock.day,
+      dec = s.season.decorator;
     if (isWeekend(d)) weekendStart(s, ctx);
     else if (d <= D(S.weekdayLast)) weekdaySales(s, ctx);
     // Oct 1, year 1: the Mayor's "the field is the store" reminder. Not a new system, so it's chatter: it never holds
     // the clock or waits for the intro gap.
-    if (s.clock.year === 1 && d === OCT1) ctx.say('mayor', L.open);
+    if (s.clock.year === 1 && d === OCT1) ctx.say("mayor", L.open);
     // Hotel Marlene's order: delivered from the barn the first weekday morning there are 40 ready, by Oct 9
-    if (dec?.state === 'open' && !isWeekend(d)) {
+    if (dec?.state === "open" && !isWeekend(d)) {
       if (patch.barnStock(s, dec.v) >= dec.n) {
         patch.barnTake(s, dec.v, dec.n);
         const amt = round2(dec.n * vt(dec.v).price * dec.mul);
-        ctx.money(amt, 'pumpkins');
-        dec.state = 'done';
-        ctx.emit({ type: 'toast', text: fill(L.decoratorDone, { Variety: vname(dec.v), amt: `$${Math.round(amt)}` }), cls: 'good', icon: 'coin' });
-        ctx.story('decorator', 26, { n: dec.n });
+        ctx.money(amt, "pumpkins");
+        dec.state = "done";
+        ctx.emit({
+          type: "toast",
+          text: fill(L.decoratorDone, {
+            Variety: vname(dec.v),
+            amt: `$${Math.round(amt)}`,
+          }),
+          cls: "good",
+          icon: "coin",
+        });
+        ctx.story("decorator", 26, { n: dec.n });
       } else if (d >= D(dec.due)) {
-        dec.state = 'failed';
+        dec.state = "failed";
         s.rep.R = round3(clamp(s.rep.R + CAT.decorator_order.failR, 1, 5));
-        ctx.emit({ type: 'toast', text: L.decoratorFail, cls: 'bad', icon: 'stand' });
+        ctx.emit({
+          type: "toast",
+          text: L.decoratorFail,
+          cls: "bad",
+          icon: "stand",
+        });
       }
     }
   },
@@ -131,7 +197,7 @@ export default {
     for (const part of TICK_PARTS) part(s, ctx);
   },
   dayEnd(s: State, ctx) {
-    if (s.clock.phase !== 'october' || s.season.offstage) return;
+    if (s.clock.phase !== "october" || s.season.offstage) return;
     if (isWeekend(s.clock.day)) weekendEnd(s, ctx);
     // Gran's overnight restock readies the store for a selling day (Friday and Saturday nights). On other nights the
     // barn keeps its fruit: it ages at 0.35x in there, and moving it back out would only undo a cut.
@@ -140,28 +206,56 @@ export default {
   actions: ACTIONS,
   cards: {
     morning(s, _card, _choice, ctx) {
-      const se = s.season, d = s.clock.day, wi = weekendIndex(d);
-      if (se.radioPlan && se.radioW !== wi) { if (spend(s, ctx, T.shop.radio.price, 'marketing')) { se.radioW = wi; ctx.emit({ type: 'toast', text: L.radio, cls: 'good', icon: 'radio' }); } }
-      se.shuttleOn = !!se.shuttlePlan && spend(s, ctx, T.shop.shuttle.price, 'marketing');
-      if (se.shuttleOn) ctx.emit({ type: 'toast', text: L.shuttle, cls: 'good', icon: 'lot' });
+      const se = s.season,
+        d = s.clock.day,
+        wi = weekendIndex(d);
+      if (se.radioPlan && se.radioW !== wi) {
+        if (spend(s, ctx, T.shop.radio.price, "marketing")) {
+          se.radioW = wi;
+          ctx.emit({
+            type: "toast",
+            text: L.radio,
+            cls: "good",
+            icon: "radio",
+          });
+        }
+      }
+      se.shuttleOn =
+        !!se.shuttlePlan && spend(s, ctx, T.shop.shuttle.price, "marketing");
+      if (se.shuttleOn)
+        ctx.emit({ type: "toast", text: L.shuttle, cls: "good", icon: "lot" });
       // the radio brings more families today: re-plan the crowd with the weekend's marketing in place
       planDay(s);
       return undefined;
     },
-    evening() { return undefined; },
-    panic() { return undefined; },
+    evening() {
+      return undefined;
+    },
+    panic() {
+      return undefined;
+    },
     decorator(s, card, choice) {
-      if (choice !== 'yes') return undefined;
-      s.season.decorator = { v: card.data.variety, n: CAT.decorator_order.n, due: CAT.decorator_order.due, mul: CAT.decorator_order.mul, state: 'open' };
+      if (choice !== "yes") return undefined;
+      s.season.decorator = {
+        v: card.data.variety,
+        n: CAT.decorator_order.n,
+        due: CAT.decorator_order.due,
+        mul: CAT.decorator_order.mul,
+        state: "open",
+      };
       return undefined;
     },
   },
   beats: BEATS.map(shaped<Beat>(BEAT_KEYS)),
   events: EVENTS.map(shaped<DirectorEvent>(EVENT_KEYS)),
   // a lesson's goal lets go when its moment has passed (story.js): no [?] left to answer
-  goals: { wants: (s) => !weekendNow(s) || s.season.families.some((f) => f.bubble?.kind === 'want') },
+  goals: {
+    wants: (s) =>
+      !weekendNow(s) ||
+      s.season.families.some((f) => f.bubble?.kind === "want"),
+  },
   bot(s: State, _ctx, P) {
-    if (s.clock.phase !== 'october') return null;
+    if (s.clock.phase !== "october") return null;
     if (!weekendNow(s)) return botPlan(s, P);
     return botAct(s, P);
   },

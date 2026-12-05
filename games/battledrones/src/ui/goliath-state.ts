@@ -6,13 +6,14 @@ export const GOLIATH_STRIP: { k: GoliathWeapon; short: string }[] = [
   { k: "mortars", short: "Mortars" },
   { k: "laser", short: "Laser" },
   { k: "cannons", short: "Cannons" },
-  { k: "mg", short: "MG" }
+  { k: "mg", short: "MG" },
 ];
 
 /** A Goliath's state for the selection panel: walking, anchoring (with progress), anchored, packing up, or on a lift. */
 export function goliathMode(u: Unit): string {
   const g = u.goliath!;
-  if (g.lift) return g.lift.phase === "hooking" ? "Condors hooking on…" : "⇡ On a lift";
+  if (g.lift)
+    return g.lift.phase === "hooking" ? "Condors hooking on…" : "⇡ On a lift";
   const pct = `${Math.floor(modeProgress(u) * 20) * 5}%`;
   if (g.mode === "anchoring") return `⚓ Anchoring ${pct}`;
   if (g.mode === "packing") return `⇡ Packing up ${pct}`;
@@ -20,7 +21,10 @@ export function goliathMode(u: Unit): string {
 }
 
 /** One weapon system's state: firing, held (grounded to its machine guns on a lift), rebooting or offline. */
-export function weaponState(u: Unit, k: GoliathWeapon): "on" | "held" | "boot" | "off" {
+export function weaponState(
+  u: Unit,
+  k: GoliathWeapon,
+): "on" | "held" | "boot" | "off" {
   const ws = u.goliath!.weapons[k];
   if (ws.online) return weaponReady(u, k) ? "on" : "held";
   return ws.reboot >= 0 ? "boot" : "off";

@@ -16,8 +16,15 @@ const MIN_WEIGHT = 0.002;
  * tile: RGBA, row-major. `grid` is the row-major size×size Terrain codes.
  */
 export function paintTerrainPixels(
-  grid: Uint8Array, size: number, biome: Biome, seed: number,
-  px: number, x0: number, y0: number, w: number, h: number
+  grid: Uint8Array,
+  size: number,
+  biome: Biome,
+  seed: number,
+  px: number,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
 ): Uint8ClampedArray {
   const out = new Uint8ClampedArray(w * h * 4);
   const f = fields(grid, size, seed >>> 0);
@@ -52,7 +59,8 @@ function hashPixel(s: Surface, X: number, Y: number, salt: number): void {
   s.speckle = ((Math.imul(hash, 0x2545f491) >>> 8) & 0xffff) / 65536;
 }
 
-const clampTile = (t: number, size: number) => Math.min(size - 1, Math.max(0, Math.floor(t)));
+const clampTile = (t: number, size: number) =>
+  Math.min(size - 1, Math.max(0, Math.floor(t)));
 
 /**
  * Pick the terrains that colour this pixel into `blend`, and return the index
@@ -112,7 +120,12 @@ function shadeBlend(s: Surface, blend: Blend, tile: number): void {
 }
 
 /** Low-frequency brightness and warm/cool drift, then grain. */
-function writePixel(out: Uint8ClampedArray, o: number, s: Surface, lattice: Lattice): void {
+function writePixel(
+  out: Uint8ClampedArray,
+  o: number,
+  s: Surface,
+  lattice: Lattice,
+): void {
   const { blended } = s;
   const grain = 1 + (s.grain + s.speckle - 1) * s.palette.grain;
   out[o] = (blended[0]! * lattice.brightness + lattice.warmth) * grain;

@@ -1,16 +1,41 @@
 // ---- houses: furniture for each room -----------------------------------------------------------
-import { CoreVec2, PI, TAU, clamp, pick } from '../../../core/shared.js';
-import { candle } from '../../../props/context.js';
-import { armchair, bed, chair, dresser, nightstand, roundTable, stool, table, wardrobe } from '../../../props/furniture.js';
-import { jar, mug, plate } from '../../../props/tableware.js';
-import { barrel, chest, counter, crate, kegRack, rug, sack } from '../../../props/interior_fixtures.js';
-import { chandelier, lanternHang, plantPot } from '../../../props/lights_plants.js';
-import { hayBale } from '../../../props/specialty_fixtures.js';
-import { cart } from '../../../props/outdoor.js';
-import { Building } from '../../../build/building_state.js';
-import { fireplace, hangingHerbs, shelfUnit } from '../../../village/room_props.js';
-import { EditorHandle, EditorProps } from '../../types.js';
-
+import { CoreVec2, PI, TAU, clamp, pick } from "../../../core/shared.js";
+import { candle } from "../../../props/context.js";
+import {
+  armchair,
+  bed,
+  chair,
+  dresser,
+  nightstand,
+  roundTable,
+  stool,
+  table,
+  wardrobe,
+} from "../../../props/furniture.js";
+import { jar, mug, plate } from "../../../props/tableware.js";
+import {
+  barrel,
+  chest,
+  counter,
+  crate,
+  kegRack,
+  rug,
+  sack,
+} from "../../../props/interior_fixtures.js";
+import {
+  chandelier,
+  lanternHang,
+  plantPot,
+} from "../../../props/lights_plants.js";
+import { hayBale } from "../../../props/specialty_fixtures.js";
+import { cart } from "../../../props/outdoor.js";
+import { Building } from "../../../build/building_state.js";
+import {
+  fireplace,
+  hangingHerbs,
+  shelfUnit,
+} from "../../../village/room_props.js";
+import { EditorHandle, EditorProps } from "../../types.js";
 
 export interface HouseFurnishContext {
   handle: EditorHandle;
@@ -57,13 +82,19 @@ const CEILING_BELOW_NEXT_FLOOR = 0.24;
 const TABLE_TOP = 0.78;
 const BED_LENGTH = 1.9;
 
-export function furnishHouse(_building: Building, floor: number, context: HouseFurnishContext): void {
+export function furnishHouse(
+  _building: Building,
+  floor: number,
+  context: HouseFurnishContext,
+): void {
   const ix = context.innerHalfWidth;
   const iz = context.innerHalfDepth;
   const levels = context.levels;
   const hasNextFloor = floor + 1 < levels.length;
   const ceiling =
-    (hasNextFloor ? levels[floor + 1] - CEILING_BELOW_NEXT_FLOOR : context.wallTop) - levels[floor];
+    (hasNextFloor
+      ? levels[floor + 1] - CEILING_BELOW_NEXT_FLOOR
+      : context.wallTop) - levels[floor];
   const lamp = (x = 0, z = 0.2, intensity = LAMP_DEFAULT_INTENSITY) =>
     lanternHang(x, ceiling - LAMP_DROP, z, {
       night: 0,
@@ -111,7 +142,12 @@ function furnishBarn(room: HouseRoom): void {
   if (ix > CART_MIN_HALF_WIDTH) cart(0.3, -iz * 0.3, 0.2);
   barrel(-ix + 0.5, iz - 0.6);
   barrel(-ix + 1.12, iz - 0.5, { h: 0.7, r: 0.26 });
-  lanternHang(0, room.ceiling - 0.9, 0, { night: 0, int: 3, range: LAMP_RANGE, chain: 0.6 });
+  lanternHang(0, room.ceiling - 0.9, 0, {
+    night: 0,
+    int: 3,
+    range: LAMP_RANGE,
+    chain: 0.6,
+  });
 }
 
 const HEARTH_MIN_WIDTH = 1.2;
@@ -123,7 +159,11 @@ const HEARTH_LIGHT = 8;
 
 function furnishHearth(room: HouseRoom, context: HouseFurnishContext): void {
   const { ix, iz } = room;
-  const width = clamp(iz * 2 - HEARTH_WALL_MARGIN, HEARTH_MIN_WIDTH, HEARTH_MAX_WIDTH);
+  const width = clamp(
+    iz * 2 - HEARTH_WALL_MARGIN,
+    HEARTH_MIN_WIDTH,
+    HEARTH_MAX_WIDTH,
+  );
   const fire = fireplace(-ix + 0.45, 0, PI / 2, {
     w: width,
     d: HEARTH_DEPTH,
@@ -152,22 +192,32 @@ function furnishHome(room: HouseRoom, hasHearth: boolean): void {
   if (hasHearth) {
     rug(-ix + 1.7, 0, PI / 2, 2.0, 1.5, room.rugColor);
     if (iz > ARMCHAIR_MIN_HALF_DEPTH) {
-      armchair(-ix + 1.75, Math.min(0.95, iz - 0.75), -PI / 2 + 0.35, room.chairColor);
+      armchair(
+        -ix + 1.75,
+        Math.min(0.95, iz - 0.75),
+        -PI / 2 + 0.35,
+        room.chairColor,
+      );
     }
   }
   const tableX = hasTwoFloors ? Math.min(0.5, room.stairX - 1.9) : ix * 0.22;
   const tableZ = -Math.min(0.5, iz * 0.2);
   table(tableX, tableZ, 0, 1.2, 0.75);
   chair(tableX, tableZ + 0.62, PI);
-  const sideChairClearsStairs = tableX + 1.0 < room.stairX - SECOND_CHAIR_CLEARANCE;
-  if (!hasTwoFloors || sideChairClearsStairs) chair(tableX + 0.8, tableZ, -PI / 2);
+  const sideChairClearsStairs =
+    tableX + 1.0 < room.stairX - SECOND_CHAIR_CLEARANCE;
+  if (!hasTwoFloors || sideChairClearsStairs)
+    chair(tableX + 0.8, tableZ, -PI / 2);
   candle(tableX + 0.15, TABLE_TOP, tableZ - 0.05, { light: true });
   mug(tableX - 0.25, TABLE_TOP, tableZ + 0.1);
   plate(tableX - 0.05, TABLE_TOP, tableZ + 0.15, "bread");
 
   if (!hasTwoFloors) {
     if (ix >= HOME_BED_MIN_HALF_WIDTH) {
-      bed(ix - 1.15, -iz + 0.62, PI / 2, { len: BED_LENGTH, blanket: room.blanket });
+      bed(ix - 1.15, -iz + 0.62, PI / 2, {
+        len: BED_LENGTH,
+        blanket: room.blanket,
+      });
     }
     if (ix >= HOME_DRESSER_MIN_HALF_WIDTH) dresser(-ix * 0.15, -iz + 0.3, 0);
   } else if (ix >= HOME_TWO_FLOOR_DRESSER_MIN_HALF_WIDTH) {
@@ -192,7 +242,9 @@ function furnishShop(room: HouseRoom): void {
   const counterX = -ix * 0.1;
   const counterZ = -iz * 0.15;
   counter(counterX, counterZ, 0, counterLength);
-  candle(counterX + counterLength * 0.35, COUNTER_TOP, counterZ, { light: true });
+  candle(counterX + counterLength * 0.35, COUNTER_TOP, counterZ, {
+    light: true,
+  });
   for (let i = 0; i < SHOP_JAR_COUNT; i++) {
     const x = counterX - counterLength * 0.3 + i * SHOP_JAR_SPACING;
     jar(x, COUNTER_TOP, counterZ - 0.1, pick(JAR_COLORS));
@@ -223,22 +275,37 @@ function furnishTavern(room: HouseRoom): void {
   const { ix, iz, hasTwoFloors } = room;
   const counterLength = Math.min(TAVERN_COUNTER_MAX_LENGTH, ix * 1.1);
   const counterX = hasTwoFloors
-    ? Math.min(ix * 0.1, room.stairX - TAVERN_COUNTER_GAP_FROM_STAIRS - counterLength / 2)
+    ? Math.min(
+        ix * 0.1,
+        room.stairX - TAVERN_COUNTER_GAP_FROM_STAIRS - counterLength / 2,
+      )
     : ix * 0.1;
   counter(counterX, -iz + 1.05, 0, counterLength);
-  const kegs = clamp(Math.floor(counterLength / KEG_WIDTH), KEG_MIN_COUNT, KEG_MAX_COUNT);
+  const kegs = clamp(
+    Math.floor(counterLength / KEG_WIDTH),
+    KEG_MIN_COUNT,
+    KEG_MAX_COUNT,
+  );
   kegRack(counterX, -iz + 0.35, 0, kegs);
   for (let i = 0; i < TAVERN_MUG_COUNT; i++) {
-    mug(counterX - counterLength * 0.3 + i * counterLength * 0.3, COUNTER_TOP, -iz + 1.0);
+    mug(
+      counterX - counterLength * 0.3 + i * counterLength * 0.3,
+      COUNTER_TOP,
+      -iz + 1.0,
+    );
   }
 
   const tables: CoreVec2[] = [[-ix * 0.25, iz * 0.4]];
-  if (!hasTwoFloors && ix > TAVERN_SECOND_TABLE_MIN_HALF_WIDTH) tables.push([ix * 0.45, iz * 0.35]);
+  if (!hasTwoFloors && ix > TAVERN_SECOND_TABLE_MIN_HALF_WIDTH)
+    tables.push([ix * 0.45, iz * 0.35]);
   for (const [x, z] of tables) {
     roundTable(x, z, 0.55);
     for (let i = 0; i < STOOLS_PER_TABLE; i++) {
       const angle = (i * TAU) / STOOLS_PER_TABLE + STOOL_RING_PHASE;
-      stool(x + Math.cos(angle) * STOOL_RING_RADIUS, z + Math.sin(angle) * STOOL_RING_RADIUS);
+      stool(
+        x + Math.cos(angle) * STOOL_RING_RADIUS,
+        z + Math.sin(angle) * STOOL_RING_RADIUS,
+      );
     }
     candle(x, ROUND_TABLE_TOP, z, { light: true });
     mug(x + 0.2, ROUND_TABLE_TOP, z - 0.1);
@@ -252,10 +319,16 @@ const WARDROBE_MIN_HALF_DEPTH = 2.6;
 // Upstairs is a bedroom kept to the west side, clear of the stairwell.
 function furnishBedroom(room: HouseRoom): void {
   const { ix, iz } = room;
-  bed(-ix + 1.15, -iz + 0.62, PI / 2, { len: BED_LENGTH, blanket: room.blanket });
+  bed(-ix + 1.15, -iz + 0.62, PI / 2, {
+    len: BED_LENGTH,
+    blanket: room.blanket,
+  });
   nightstand(-ix + 0.35, -iz + 1.55, PI / 2);
   if (ix > SECOND_BED_MIN_HALF_WIDTH) {
-    bed(-ix + 3.3, -iz + 0.62, PI / 2, { len: BED_LENGTH, blanket: pick(SECOND_BLANKET_COLORS) });
+    bed(-ix + 3.3, -iz + 0.62, PI / 2, {
+      len: BED_LENGTH,
+      blanket: pick(SECOND_BLANKET_COLORS),
+    });
   }
   rug(-ix * 0.35, 0.4, 0, 2.2, 1.4, room.rugColor);
   chest(-ix + 0.6, iz - 0.55, PI / 2);

@@ -58,7 +58,9 @@ describe("a replay rewound past a knockout", () => {
 describe("the report's chronicle, rewound with a replay", () => {
   it("ends as it would have with no rewind: nothing played twice is counted twice", () => {
     const w = createMapWorld("compass-rose", { seed: 5, objectives: true });
-    const ais = Object.fromEntries(sidesOf(w).map((f, i) => [f, createAiState("rush", "normal", 40 + i)]));
+    const ais = Object.fromEntries(
+      sidesOf(w).map((f, i) => [f, createAiState("rush", "normal", 40 + i)]),
+    );
     const c = new Chronicle(w);
     const turns = new Map<number, Command[]>();
     // (a tick as GameScene plays it: the step, its events to the chronicle, the chronicle's sample)

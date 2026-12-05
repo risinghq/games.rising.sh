@@ -1,10 +1,10 @@
 // ---- area registry: folk inside custom houses and wanderers --------------------------------------------------------------------
-import { TAU, makeRng } from '../../../core/shared.js';
-import { pip } from '../../../core/physics.js';
-import { Building } from '../../../build/building_state.js';
-import { EditorArea, EditorNpcCharacter, EditorPoint } from '../../types.js';
-import { hashStr } from '../../catalogue/ground.js';
-import { clearWalk } from '../area-templates.js';
+import { TAU, makeRng } from "../../../core/shared.js";
+import { pip } from "../../../core/physics.js";
+import { Building } from "../../../build/building_state.js";
+import { EditorArea, EditorNpcCharacter, EditorPoint } from "../../types.js";
+import { hashStr } from "../../catalogue/ground.js";
+import { clearWalk } from "../area-templates.js";
 
 const AREA_FOLK_FLOOR_SLACK = 0.5,
   AREA_WANDER_ATTEMPTS = 30,
@@ -13,7 +13,10 @@ const AREA_FOLK_FLOOR_SLACK = 0.5,
   AREA_WANDER_FRACTION_SPREAD = 0.65;
 
 // The custom house whose footprint and height contain this character, if any.
-function houseHolding(char: EditorNpcCharacter, houses: Building[]): Building | undefined {
+function houseHolding(
+  char: EditorNpcCharacter,
+  houses: Building[],
+): Building | undefined {
   return houses.find(
     (house) =>
       house.zone &&
@@ -34,7 +37,9 @@ function pickWanderPoints(char: EditorNpcCharacter): EditorPoint[] {
     attempt++
   ) {
     const angle = stream() * TAU,
-      distance = char.wander! * (AREA_WANDER_MIN_FRACTION + stream() * AREA_WANDER_FRACTION_SPREAD),
+      distance =
+        char.wander! *
+        (AREA_WANDER_MIN_FRACTION + stream() * AREA_WANDER_FRACTION_SPREAD),
       x = char.x + Math.cos(angle) * distance,
       z = char.z + Math.sin(angle) * distance;
     if (clearWalk(char.x, char.z, x, z, char.y)) points.push([x, z]);

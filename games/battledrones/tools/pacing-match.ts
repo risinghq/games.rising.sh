@@ -1,6 +1,11 @@
 // One AI-vs-AI match with the pacing panel's measurements (tools/pacing.ts).
 // Pure simulation: no Node APIs, so tests can import it.
-import { createAiState, tickAi, type Difficulty, type StrategyName } from "../src/sim/ai/commander";
+import {
+  createAiState,
+  tickAi,
+  type Difficulty,
+  type StrategyName,
+} from "../src/sim/ai/commander";
 import { BUILDINGS, OBJECTIVES, TICK_RATE, UNITS } from "../src/sim/balance";
 import { createMapWorld } from "../src/sim/maps";
 import { pickAiOpener } from "../src/sim/openers";
@@ -11,7 +16,18 @@ import { buildingCenter, hqOf } from "../src/sim/world";
 import { perSide } from "../src/sim/sides";
 
 const COMBAT = new Set<UnitKind>([
-  "stinger", "flak-crawler", "mortar", "mastodon", "lancer", "wasp", "raptor", "hornet", "mender", "trooper", "rocket-squad", "sniper"
+  "stinger",
+  "flak-crawler",
+  "mortar",
+  "mastodon",
+  "lancer",
+  "wasp",
+  "raptor",
+  "hornet",
+  "mender",
+  "trooper",
+  "rocket-squad",
+  "sniper",
 ]);
 const SIDES: Faction[] = ["blue", "red"];
 
@@ -85,31 +101,70 @@ export interface PlayOptions {
   noGoliath?: boolean;
 }
 
-export function playMatch(map: string, blue: StrategyName, red: StrategyName, seed: number, aiSeed: number, opts: PlayOptions = {}): Match {
-  const openers = { blue: pickAiOpener(blue, seed, "blue"), red: pickAiOpener(red, seed, "red") };
+export function playMatch(
+  map: string,
+  blue: StrategyName,
+  red: StrategyName,
+  seed: number,
+  aiSeed: number,
+  opts: PlayOptions = {},
+): Match {
+  const openers = {
+    blue: pickAiOpener(blue, seed, "blue"),
+    red: pickAiOpener(red, seed, "red"),
+  };
   const w = createMapWorld(map, { seed, objectives: true, openers });
   if (opts.noGoliath) {
     const r = rulesOf(w);
-    w.rules = { ...r, bannedUnits: [...r.bannedUnits, "goliath"], bannedBuildings: [...r.bannedBuildings, "gantry"] };
+    w.rules = {
+      ...r,
+      bannedUnits: [...r.bannedUnits, "goliath"],
+      bannedBuildings: [...r.bannedBuildings, "gantry"],
+    };
   }
   const diff = opts.difficulty ?? "normal";
-  const ai = { blue: createAiState(blue, diff, aiSeed), red: createAiState(red, diff, aiSeed + 1) };
+  const ai = {
+    blue: createAiState(blue, diff, aiSeed),
+    red: createAiState(red, diff, aiSeed + 1),
+  };
   const A = buildingCenter(hqOf(w, "blue")!);
   const B = buildingCenter(hqOf(w, "red")!);
   const vx = B.x - A.x;
   const vy = B.y - A.y;
   const vv = vx * vx + vy * vy;
   const m: Match = {
-    map, blue, red, seed, openers, winner: "draw", min: 0, firstCombatDeath: null,
-    bins: new Array(10).fill(0), combatBins: new Array(10).fill(0), leadAt: {}, leadChanges: 0,
+    map,
+    blue,
+    red,
+    seed,
+    openers,
+    winner: "draw",
+    min: 0,
+    firstCombatDeath: null,
+    bins: new Array(10).fill(0),
+    combatBins: new Array(10).fill(0),
+    leadAt: {},
+    leadChanges: 0,
     // (a duel's two sides: perSide fills in the four-player map's other two, never used here)
-    wasBehind: perSide(() => false), series: [], fights: [], calldowns: perSide(() => ({})),
-    uplinkFlips: 0, uplinkLost: 0, cratesLanded: 0, cratesClaimed: 0, harvest4: perSide(() => 0),
+    wasBehind: perSide(() => false),
+    series: [],
+    fights: [],
+    calldowns: perSide(() => ({})),
+    uplinkFlips: 0,
+    uplinkLost: 0,
+    cratesLanded: 0,
+    cratesClaimed: 0,
+    harvest4: perSide(() => 0),
     built: perSide(() => ({ infantry: 0, condor: 0, air: 0, vehicles: 0 })),
     unloads: { relay: 0, elsewhere: 0, bailout: 0 },
-    islandCaptures: perSide(() => 0), islandRetakes: perSide(() => 0), firstIsland: perSide(() => null),
-    crewedSecs: perSide(() => 0), unitDeaths: 0, relayDeaths: 0, condorsLost: perSide(() => 0),
-    income: perSide(() => ({ harvested: 0, uplinks: 0 }))
+    islandCaptures: perSide(() => 0),
+    islandRetakes: perSide(() => 0),
+    firstIsland: perSide(() => null),
+    crewedSecs: perSide(() => 0),
+    unitDeaths: 0,
+    relayDeaths: 0,
+    condorsLost: perSide(() => 0),
+    income: perSide(() => ({ harvested: 0, uplinks: 0 })),
   };
   const uplinks = w.objectives.uplinks;
   const R = OBJECTIVES.uplink.radius;
@@ -119,8 +174,10 @@ export function playMatch(map: string, blue: StrategyName, red: StrategyName, se
   let worstTick = 0;
   const value = (f: Faction) => {
     let v = w.factions[f].scrap;
-    for (const u of w.units.values()) if (u.faction === f) v += UNITS[u.kind].cost * (u.hp / UNITS[u.kind].hp);
-    for (const b of w.buildings.values()) if (b.faction === f) v += BUILDINGS[b.kind].cost;
+    for (const u of w.units.values())
+      if (u.faction === f) v += UNITS[u.kind].cost * (u.hp / UNITS[u.kind].hp);
+    for (const b of w.buildings.values())
+      if (b.faction === f) v += BUILDINGS[b.kind].cost;
     return v;
   };
   let leader: Faction | null = null;
@@ -128,18 +185,28 @@ export function playMatch(map: string, blue: StrategyName, red: StrategyName, se
   for (let i = 0; i < 25 * 60 * TICK_RATE && !w.winner; i++) {
     const tickStart = opts.timing ? performance.now() : 0;
     step(w, [...tickAi(w, "blue", ai.blue), ...tickAi(w, "red", ai.red)]);
-    if (opts.timing) worstTick = Math.max(worstTick, performance.now() - tickStart);
+    if (opts.timing)
+      worstTick = Math.max(worstTick, performance.now() - tickStart);
     const t = w.tick / TICK_RATE;
     for (const ev of w.fx as FxEvent[]) {
       if (ev.type === "death") {
-        window += ev.unitKind ? UNITS[ev.unitKind].cost : BUILDINGS[ev.buildingKind!].cost || 500;
+        window += ev.unitKind
+          ? UNITS[ev.unitKind].cost
+          : BUILDINGS[ev.buildingKind!].cost || 500;
         if (!ev.unitKind) continue;
         m.unitDeaths++;
-        if (uplinks.some((l) => Math.hypot(l.x - ev.x, l.y - ev.y) <= 8)) m.relayDeaths++;
+        if (uplinks.some((l) => Math.hypot(l.x - ev.x, l.y - ev.y) <= 8))
+          m.relayDeaths++;
         if (ev.unitKind === "condor") m.condorsLost[ev.faction]++;
         const combat = COMBAT.has(ev.unitKind);
         if (combat && m.firstCombatDeath === null) m.firstCombatDeath = t;
-        const bin = Math.max(0, Math.min(9, Math.floor((((ev.x - A.x) * vx + (ev.y - A.y) * vy) / vv) * 10)));
+        const bin = Math.max(
+          0,
+          Math.min(
+            9,
+            Math.floor((((ev.x - A.x) * vx + (ev.y - A.y) * vy) / vv) * 10),
+          ),
+        );
         m.bins[bin]!++;
         if (combat) m.combatBins[bin]!++;
       } else if (ev.type === "uplinkFlip") {
@@ -148,7 +215,8 @@ export function playMatch(map: string, blue: StrategyName, red: StrategyName, se
         const l = uplinks.find((u) => u.id === ev.id);
         if (ev.owner && l?.infantryOnly) {
           m.islandCaptures[ev.owner]++;
-          if (lastHeld.get(ev.id) && lastHeld.get(ev.id) !== ev.owner) m.islandRetakes[ev.owner]++;
+          if (lastHeld.get(ev.id) && lastHeld.get(ev.id) !== ev.owner)
+            m.islandRetakes[ev.owner]++;
           m.firstIsland[ev.owner] ??= t;
         }
         if (ev.owner) lastHeld.set(ev.id, ev.owner);
@@ -158,12 +226,15 @@ export function playMatch(map: string, blue: StrategyName, red: StrategyName, se
         if (u && g) m.built[u.faction][g] += UNITS[u.kind].cost;
       } else if (ev.type === "disembark") {
         if (ev.bailout) m.unloads.bailout += ev.unitIds.length;
-        else if (uplinks.some((l) => Math.hypot(l.x - ev.x, l.y - ev.y) <= R)) m.unloads.relay += ev.unitIds.length;
+        else if (uplinks.some((l) => Math.hypot(l.x - ev.x, l.y - ev.y) <= R))
+          m.unloads.relay += ev.unitIds.length;
         else m.unloads.elsewhere += ev.unitIds.length;
       } else if (ev.type === "crateLanded") m.cratesLanded++;
       else if (ev.type === "crateClaimed") m.cratesClaimed++;
     }
-    if (w.tick % TICK_RATE === 0) for (const l of uplinks) if (l.infantryOnly && l.owner && l.crewed) m.crewedSecs[l.owner]++;
+    if (w.tick % TICK_RATE === 0)
+      for (const l of uplinks)
+        if (l.infantryOnly && l.owner && l.crewed) m.crewedSecs[l.owner]++;
     if (w.tick % (10 * TICK_RATE) === 0) {
       m.series.push(window);
       window = 0;
@@ -176,10 +247,12 @@ export function playMatch(map: string, blue: StrategyName, red: StrategyName, se
       if (d < -800) m.wasBehind.blue = true;
       if (d > 800) m.wasBehind.red = true;
     }
-    if (w.tick === 4 * 60 * TICK_RATE) for (const s of SIDES) m.harvest4[s] = w.factions[s].stats.scrapHarvested;
+    if (w.tick === 4 * 60 * TICK_RATE)
+      for (const s of SIDES) m.harvest4[s] = w.factions[s].stats.scrapHarvested;
     if (w.tick % (60 * TICK_RATE) === 0 && w.tick <= 6 * 60 * TICK_RATE) {
       const d = value("blue") - value("red");
-      m.leadAt[w.tick / (60 * TICK_RATE)] = Math.abs(d) < 200 ? null : d > 0 ? "blue" : "red";
+      m.leadAt[w.tick / (60 * TICK_RATE)] =
+        Math.abs(d) < 200 ? null : d > 0 ? "blue" : "red";
     }
   }
   if (window > 0) m.series.push(window);
@@ -202,9 +275,15 @@ export function playMatch(map: string, blue: StrategyName, red: StrategyName, se
   if (f && (f as { destroyed: number }).destroyed >= 1000) m.fights.push(f);
   for (const s of SIDES) {
     m.calldowns[s] = { ...w.powers.fired[s] };
-    m.income[s] = { harvested: Math.round(w.factions[s].stats.scrapHarvested), uplinks: Math.round(w.objectives.stats[s].uplinkScrap) };
+    m.income[s] = {
+      harvested: Math.round(w.factions[s].stats.scrapHarvested),
+      uplinks: Math.round(w.objectives.stats[s].uplinkScrap),
+    };
   }
-  if (opts.timing) m.perf = { msPerMin: Math.round((performance.now() - t0) / Math.max(1e-9, m.min)), worstTick: Math.round(worstTick * 10) / 10 };
+  if (opts.timing)
+    m.perf = {
+      msPerMin: Math.round((performance.now() - t0) / Math.max(1e-9, m.min)),
+      worstTick: Math.round(worstTick * 10) / 10,
+    };
   return m;
 }
-

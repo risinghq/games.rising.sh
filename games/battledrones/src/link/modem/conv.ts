@@ -42,7 +42,11 @@ function parity(x: number): number {
  * Encode n bits from state 0: coded bit 2i is G0's, 2i + 1 is G1's. The
  * register is (u << 6) | state, with the newest previous bit at state bit 5.
  */
-export function convEncode(bits: ArrayLike<number>, n: number, out: Uint8Array): void {
+export function convEncode(
+  bits: ArrayLike<number>,
+  n: number,
+  out: Uint8Array,
+): void {
   let s = 0;
   for (let i = 0; i < n; i++) {
     const r = ((bits[i]! & 1) << 6) | s;
@@ -133,7 +137,11 @@ export class Viterbi {
  * The gate: how many of the 2·steps coded bits that re-encoding `decoded`
  * gives disagree with the hard decisions of `soft` (negative means 1).
  */
-export function gateErrors(decoded: Uint8Array, steps: number, soft: Float64Array): number {
+export function gateErrors(
+  decoded: Uint8Array,
+  steps: number,
+  soft: Float64Array,
+): number {
   let s = 0;
   let errs = 0;
   for (let i = 0; i < steps; i++) {

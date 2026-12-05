@@ -48,16 +48,22 @@ export class FxView {
 
   play(ev: FxEvent): void {
     switch (ev.type) {
-      case "shot": return this.shot(ev);
-      case "explosion": return this.explosion(ev);
-      case "heal": return this.heal(ev);
-      case "built": return this.built(ev);
+      case "shot":
+        return this.shot(ev);
+      case "explosion":
+        return this.explosion(ev);
+      case "heal":
+        return this.heal(ev);
+      case "built":
+        return this.built(ev);
       case "sold":
         this.d.entities.markSold(ev.id);
         sfx.play("sell");
         return;
-      case "hit": return this.hit(ev);
-      case "rankUp": return this.rankUp(ev);
+      case "hit":
+        return this.hit(ev);
+      case "rankUp":
+        return this.rankUp(ev);
     }
   }
 
@@ -69,13 +75,24 @@ export class FxView {
 
   private shot(ev: Extract<FxEvent, { type: "shot" }>): void {
     const { world, vision, entities, fx } = this.d;
-    const src = world.units.get(ev.sourceId) ?? world.buildings.get(ev.sourceId);
+    const src =
+      world.units.get(ev.sourceId) ?? world.buildings.get(ev.sourceId);
     // (a Goliath is always seen: its guns flash even in the fog)
     const always = !!src && "goliath" in src && !!src.goliath;
-    if (!always && !vision.tileVisible(ev.x, ev.y) && !vision.tileVisible(ev.tx, ev.ty)) return;
+    if (
+      !always &&
+      !vision.tileVisible(ev.x, ev.y) &&
+      !vision.tileVisible(ev.tx, ev.ty)
+    )
+      return;
     const faction = src?.faction ?? PLAYER;
-    entities.fired(ev.sourceId, Math.atan2(ev.tx - ev.x, -(ev.ty - ev.y)), ev.fx);
-    const from = entities.muzzle(ev.sourceId, ev.fx) ?? this.at(ev.x, ev.y, ev.fromAir);
+    entities.fired(
+      ev.sourceId,
+      Math.atan2(ev.tx - ev.x, -(ev.ty - ev.y)),
+      ev.fx,
+    );
+    const from =
+      entities.muzzle(ev.sourceId, ev.fx) ?? this.at(ev.x, ev.y, ev.fromAir);
     const jitter = () => (Math.random() - 0.5) * 0.22;
     const to = this.at(ev.tx + jitter(), ev.ty + jitter(), ev.air, 0.22);
     fx.shot(ev, from, to, faction);
@@ -87,16 +104,34 @@ export class FxView {
     const goliath = ev.kind === "unit" ? this.goliathDeathAt(ev.x, ev.y) : null;
     if (goliath) {
       const p = entities.pos(goliath);
-      fx.goliathBlast(p ? { x: p.x, y: p.y, h: p.h + p.top * 0.6 } : this.at(ev.x, ev.y, false, 1.6));
+      fx.goliathBlast(
+        p
+          ? { x: p.x, y: p.y, h: p.h + p.top * 0.6 }
+          : this.at(ev.x, ev.y, false, 1.6),
+      );
       return;
     }
-    const shown = ev.kind === "building" ? vision.buildingBlastShown(ev.x, ev.y, ev.size) : vision.tileVisible(ev.x, ev.y);
-    if (shown) fx.explosion(ev, this.at(ev.x, ev.y, ev.air, ev.kind === "building" ? 0.4 : 0.2));
+    const shown =
+      ev.kind === "building"
+        ? vision.buildingBlastShown(ev.x, ev.y, ev.size)
+        : vision.tileVisible(ev.x, ev.y);
+    if (shown)
+      fx.explosion(
+        ev,
+        this.at(ev.x, ev.y, ev.air, ev.kind === "building" ? 0.4 : 0.2),
+      );
   }
 
   /** The Goliath that died at (x, y) this tick, if the unit blast there is a Goliath's (its death event says so). */
   private goliathDeathAt(x: number, y: number): number | null {
-    for (const e of this.d.world.fx) if (e.type === "death" && e.unitKind === "goliath" && e.x === x && e.y === y) return e.id;
+    for (const e of this.d.world.fx)
+      if (
+        e.type === "death" &&
+        e.unitKind === "goliath" &&
+        e.x === x &&
+        e.y === y
+      )
+        return e.id;
     return null;
   }
 
@@ -105,10 +140,17 @@ export class FxView {
     if (!vision.tileVisible(ev.x, ev.y)) return;
     // (no beam into the fog, or onto a Sniper Team hidden in the woods: it would mark the spot)
     const target = world.units.get(ev.targetId);
-    if (target ? !vision.unitVisible(target) : !vision.tileVisible(ev.tx, ev.ty)) return;
+    if (
+      target ? !vision.unitVisible(target) : !vision.tileVisible(ev.tx, ev.ty)
+    )
+      return;
     const from = entities.pos(ev.sourceId);
     const to = entities.pos(ev.targetId);
-    if (from && to) fx.heal({ x: from.x, y: from.y, h: from.h - 0.05 }, { x: to.x, y: to.y, h: (to.h + to.top) / 2 });
+    if (from && to)
+      fx.heal(
+        { x: from.x, y: from.y, h: from.h - 0.05 },
+        { x: to.x, y: to.y, h: (to.h + to.top) / 2 },
+      );
   }
 
   private built(ev: Extract<FxEvent, { type: "built" }>): void {
@@ -129,7 +171,10 @@ export class FxView {
   private hit(ev: Extract<FxEvent, { type: "hit" }>): void {
     if (ev.faction !== PLAYER || this.d.spectator) return;
     const hud = this.d.hud();
-    if (this.d.simSeconds() - this.lastAlert > ALERT_GAP && !this.d.rig.onScreen(ev.x, ev.y)) {
+    if (
+      this.d.simSeconds() - this.lastAlert > ALERT_GAP &&
+      !this.d.rig.onScreen(ev.x, ev.y)
+    ) {
       this.lastAlert = this.d.simSeconds();
       sfx.play("alert", 0.8);
       const text = this.attackAlert(ev);
@@ -145,7 +190,11 @@ export class FxView {
     const hq = ev.building && world.buildings.get(ev.id)?.kind === "hq";
     const goliath = !ev.building && !!world.units.get(ev.id)?.goliath;
     // (a drop to 1× for this attack already put "Speed 1× — HQ under attack" in the ticker)
-    if ((hq && aware.slowedFor("hq")) || (goliath && aware.slowedFor("goliath"))) return null;
+    if (
+      (hq && aware.slowedFor("hq")) ||
+      (goliath && aware.slowedFor("goliath"))
+    )
+      return null;
     if (hq) return "HQ under attack!";
     if (goliath) return "Goliath under attack!";
     return ev.building ? "Base under attack!" : "Units under attack!";
@@ -157,7 +206,14 @@ export class FxView {
     // (a Veterans crate promotes a hidden Sniper Team too: no gold ring on its spot)
     if (!u || !vision.unitVisible(u)) return;
     const p = entities.pos(u.id);
-    fx.pulse(u.x, u.y, 0xffd66e, 1, UNITS[u.kind].domain === "air" && p ? p.h - 0.1 : undefined);
-    if (u.faction === PLAYER && !voices.answers(this.d.voiceHooks())) sfx.play("rank", 0.7); // else a voiced sparkle
+    fx.pulse(
+      u.x,
+      u.y,
+      0xffd66e,
+      1,
+      UNITS[u.kind].domain === "air" && p ? p.h - 0.1 : undefined,
+    );
+    if (u.faction === PLAYER && !voices.answers(this.d.voiceHooks()))
+      sfx.play("rank", 0.7); // else a voiced sparkle
   }
 }

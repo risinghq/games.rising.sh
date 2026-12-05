@@ -1,13 +1,13 @@
 # llm-tools-battledrones
 
-Battle Drones agent battles for [LLM](https://llm.datasette.io/): a toolbox
-that commands one side of a battle served by `tools/arena.ts`, and an
+Battle Drones agent battles for [LLM](https://llm.datasette.io/): a toolbox that
+commands one side of a battle served by `tools/arena.ts`, and an
 `llm battledrones` command that pits two models against each other, round by
 round, each seeing only what its side could see. The design is in
 [AGENT-BATTLES.md](../AGENT-BATTLES.md).
 
-It lives in the battledrones repo because it changes with the arena's
-protocol. Install it from a checkout (after `npm ci`):
+It lives in the battledrones repo because it changes with the arena's protocol.
+Install it from a checkout (after `npm ci`):
 
 ```bash
 llm install -e llm-tools-battledrones
@@ -23,24 +23,24 @@ llm battledrones series --a gpt-6-luna --b gpt-6-sol --maps all --seeds 3   # mi
 llm battledrones stats battles/*.json
 ```
 
-`run` starts `npx vite-node tools/arena.ts serve` itself, and plays every
-round as a fresh chain for each seat, both at once: the system prompt (rules,
-tool guide and briefing, the same for both) and that round's observation,
-then a short tool loop that ends with `end_round`. Either side can be a model
-id or a built-in seat (`ai:<personality>:<difficulty>`, `scripted`).
+`run` starts `npx vite-node tools/arena.ts serve` itself, and plays every round
+as a fresh chain for each seat, both at once: the system prompt (rules, tool
+guide and briefing, the same for both) and that round's observation, then a
+short tool loop that ends with `end_round`. Either side can be a model id or a
+built-in seat (`ai:<personality>:<difficulty>`, `scripted`).
 
-Budgets per seat per round, the same for both: `--chain-limit` model
-responses (10), `--tool-calls` (12; `end_round` and `wait` are free),
-`--output-tokens` (off) and a wall-clock `--timeout` (300 s) that only catches
-a hung request. A seat that runs out plays the round with the orders it gave.
-Provider errors are retried with backoff and don't cost the round. Model
-options go with `-o` (both seats), `--blue-option` and `--red-option`.
+Budgets per seat per round, the same for both: `--chain-limit` model responses
+(10), `--tool-calls` (12; `end_round` and `wait` are free), `--output-tokens`
+(off) and a wall-clock `--timeout` (300 s) that only catches a hung request. A
+seat that runs out plays the round with the orders it gave. Provider errors are
+retried with backoff and don't cost the round. Model options go with `-o` (both
+seats), `--blue-option` and `--red-option`.
 
 Everything lands next to each other in `battles/`:
 
 - `<id>.json`: the battle record (setup, every command, a hash trail, each
-  side's orders, results, notes and radio per round, token use). Replay it
-  with `npx vite-node tools/arena.ts replay`, watch it in 3D with
+  side's orders, results, notes and radio per round, token use). Replay it with
+  `npx vite-node tools/arena.ts replay`, watch it in 3D with
   `npx vite-node tools/arena.ts watch`.
 - `<id>.logs.db`: LLM's log of every prompt and response:
   `llm logs -d battles/<id>.logs.db --tool BattleDrones_orders`, or

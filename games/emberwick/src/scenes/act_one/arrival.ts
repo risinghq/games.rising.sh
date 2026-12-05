@@ -1,22 +1,21 @@
 // ---- act one: the village at dusk. Arrival, the alarm, the lantern -----------------------------
-import { IS_TOUCH, PI } from '../../core/shared.js';
-import { player } from '../../chars/population/placement.js';
-import { TIME } from '../../systems/lighting/time_keys.js';
-import { UI } from '../../ui/compose.js';
-import { G, q, qSet } from '../../state.js';
-import { wait } from '../../dialog/waits.js';
-import { say } from '../../dialog/dialogue.js';
-import { cutscene } from '../../dialog/cutscene.js';
-import { SCENE } from '../../dialog/scene.js';
-import { walkTo } from '../../dialog/movers.js';
-import { camFocus } from '../../dialog/camera.js';
-import { fadeIn } from '../../dialog/fades.js';
-import { giveLantern } from '../../magic/lantern.js';
-import { AUDIO } from '../../audio/audio.js';
-import { BR, EL, N } from '../../story/types-and-helpers.js';
-import { face, goHome, putAt } from '../../world/shared-types-helpers.js';
-import { partyNear } from '../shared.js';
-
+import { IS_TOUCH, PI } from "../../core/shared.js";
+import { player } from "../../chars/population/placement.js";
+import { TIME } from "../../systems/lighting/time_keys.js";
+import { UI } from "../../ui/compose.js";
+import { G, q, qSet } from "../../state.js";
+import { wait } from "../../dialog/waits.js";
+import { say } from "../../dialog/dialogue.js";
+import { cutscene } from "../../dialog/cutscene.js";
+import { SCENE } from "../../dialog/scene.js";
+import { walkTo } from "../../dialog/movers.js";
+import { camFocus } from "../../dialog/camera.js";
+import { fadeIn } from "../../dialog/fades.js";
+import { giveLantern } from "../../magic/lantern.js";
+import { AUDIO } from "../../audio/audio.js";
+import { BR, EL, N } from "../../story/types-and-helpers.js";
+import { face, goHome, putAt } from "../../world/shared-types-helpers.js";
+import { partyNear } from "../shared.js";
 
 const OPENING_HOUR = 17.3;
 const OPENING_PARTY_SPOT = { x: -3.6, z: -14.4, facing: 0.1 };
@@ -31,12 +30,22 @@ export async function sceneOpening(): Promise<void> {
   await cutscene("opening", async () => {
     UI.fade(1, 0);
     TIME.h = OPENING_HOUR;
-    partyNear(OPENING_PARTY_SPOT.x, OPENING_PARTY_SPOT.z, OPENING_PARTY_SPOT.facing);
+    partyNear(
+      OPENING_PARTY_SPOT.x,
+      OPENING_PARTY_SPOT.z,
+      OPENING_PARTY_SPOT.facing,
+    );
     await wait(0.5);
     await fadeIn(OPENING_FADE_IN_SECONDS);
     UI.showBanner("Emberwick", "Harvest Eve");
-    await say(BR(), `That cider was everything they promised. I can't feel my teeth.`);
-    await say(EL(), `The Elder lights the festival lanterns at dusk. We should be in the square.`);
+    await say(
+      BR(),
+      `That cider was everything they promised. I can't feel my teeth.`,
+    );
+    await say(
+      EL(),
+      `The Elder lights the festival lanterns at dusk. We should be in the square.`,
+    );
     await say(BR(), `You said that about the cider.`);
     await say(EL(), `And was I wrong?`);
   });
@@ -66,10 +75,17 @@ export async function sceneAlarm(): Promise<void> {
   const pell = N("pell")!;
   const rook = N("rook")!;
   await cutscene("alarm", async () => {
-    if (Math.hypot(player.x - thom.x, player.z - thom.z) > ALARM_GREETING_DISTANCE) {
-      await walkTo(player, thom.x + ALARM_PLAYER_OFFSET.x, thom.z + ALARM_PLAYER_OFFSET.z, {
-        speed: 3.2,
-      });
+    if (
+      Math.hypot(player.x - thom.x, player.z - thom.z) > ALARM_GREETING_DISTANCE
+    ) {
+      await walkTo(
+        player,
+        thom.x + ALARM_PLAYER_OFFSET.x,
+        thom.z + ALARM_PLAYER_OFFSET.z,
+        {
+          speed: 3.2,
+        },
+      );
     }
     face(player, thom);
     face(thom, player);
@@ -79,7 +95,10 @@ export async function sceneAlarm(): Promise<void> {
       (player.z + thom.z) / 2,
       ALARM_CAMERA.distance,
     );
-    await say(thom, `Travellers! Welcome to Emberwick, on the best night of the year.`);
+    await say(
+      thom,
+      `Travellers! Welcome to Emberwick, on the best night of the year.`,
+    );
     await say(
       thom,
       `At dusk we light the lanterns from the Hearthstone, and at midnight, on the Long Field, every fire in the vale is lit anew from it. You've come on the right night.`,
@@ -87,13 +106,25 @@ export async function sceneAlarm(): Promise<void> {
     await say(BR(), `Is there food at this lighting?`);
     await say(thom, `There is a great deal of food at this lighting.`);
     putAt(pell, PELL_ALARM_SPOT.x, PELL_ALARM_SPOT.z, PELL_ALARM_SPOT.facing);
-    putAt(rook, ROOK_ALARM_SPOT.x, ROOK_ALARM_SPOT.z, ROOK_ALARM_SPOT.facing, { act: "spear" });
+    putAt(rook, ROOK_ALARM_SPOT.x, ROOK_ALARM_SPOT.z, ROOK_ALARM_SPOT.facing, {
+      act: "spear",
+    });
     AUDIO.bell?.(ALARM_BELL_RINGS);
     await say(pell, `ELDER! Elder Thom!`);
-    walkTo(rook, thom.x + ROOK_ARRIVAL_OFFSET.x, thom.z + ROOK_ARRIVAL_OFFSET.z, { speed: 3 });
-    await walkTo(pell, thom.x + PELL_ARRIVAL_OFFSET.x, thom.z + PELL_ARRIVAL_OFFSET.z, {
-      speed: 5,
-    });
+    walkTo(
+      rook,
+      thom.x + ROOK_ARRIVAL_OFFSET.x,
+      thom.z + ROOK_ARRIVAL_OFFSET.z,
+      { speed: 3 },
+    );
+    await walkTo(
+      pell,
+      thom.x + PELL_ARRIVAL_OFFSET.x,
+      thom.z + PELL_ARRIVAL_OFFSET.z,
+      {
+        speed: 5,
+      },
+    );
     face(pell, thom);
     face(thom, pell);
     face(rook, thom);
@@ -117,8 +148,14 @@ export async function sceneAlarm(): Promise<void> {
       `Not in this vale, Master Dwarf. For three hundred years every flame here has been the Hearthstone's child. When the year turns, it calls them home. And they go.`,
     );
     await say(EL(), `…So it is true.`);
-    await say(rook, `I'm taking the watch up the cave road. If that troll's got it, I'll—`);
-    await say(thom, `Gently, Captain. Nobody goes into that cave with a spear.`);
+    await say(
+      rook,
+      `I'm taking the watch up the cave road. If that troll's got it, I'll—`,
+    );
+    await say(
+      thom,
+      `Gently, Captain. Nobody goes into that cave with a spear.`,
+    );
     face(pell, player);
     await say(
       pell,

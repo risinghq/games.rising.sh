@@ -1,9 +1,8 @@
 import {
   THEME_COUNTERS,
-
   wavesSurvived,
   type SurvivalDifficulty,
-  type WaveTheme
+  type WaveTheme,
 } from "../sim/modes/survival";
 import { TICK_RATE } from "../sim/balance";
 import type { FxEvent, World } from "../sim/types";
@@ -21,7 +20,7 @@ export const THEME_ICONS: Record<WaveTheme, string> = {
   artillery: "💥",
   mixed: "⚔",
   swarm: "🤖",
-  boss: "☠"
+  boss: "☠",
 };
 
 // ------------------------------------------------------------- records ---
@@ -50,7 +49,10 @@ function loadAll(): Records {
   }
 }
 
-export function loadBest(mapId: string, difficulty: string): LastStandRecord | null {
+export function loadBest(
+  mapId: string,
+  difficulty: string,
+): LastStandRecord | null {
   const r = loadAll()[recKey(mapId, difficulty)];
   return r && typeof r.best === "number" ? r : null;
 }
@@ -70,7 +72,12 @@ const finished = new WeakMap<World, RunResult>();
  * Settle a finished run: save it if it beat the record. Idempotent per
  * world (the scene and the end screen both ask). Spectated runs don't count.
  */
-export function finishRun(w: World, mapId: string, difficulty: string, record = true): RunResult {
+export function finishRun(
+  w: World,
+  mapId: string,
+  difficulty: string,
+  record = true,
+): RunResult {
   const done = finished.get(w);
   if (done) return done;
   const waves = wavesSurvived(w);
@@ -82,8 +89,8 @@ export function finishRun(w: World, mapId: string, difficulty: string, record = 
   if (record) {
     all[recKey(mapId, difficulty)] = {
       best: Math.max(prevBest, waves),
-      kills: isNew ? kills : prev?.kills ?? kills,
-      runs: (prev?.runs ?? 0) + 1
+      kills: isNew ? kills : (prev?.kills ?? kills),
+      runs: (prev?.runs ?? 0) + 1,
     };
     try {
       localStorage.setItem(KEY, JSON.stringify(all));
@@ -91,12 +98,19 @@ export function finishRun(w: World, mapId: string, difficulty: string, record = 
       /* ignore */
     }
   }
-  const result = { waves, kills, prevBest, best: Math.max(prevBest, waves), isNew };
+  const result = {
+    waves,
+    kills,
+    prevBest,
+    best: Math.max(prevBest, waves),
+    isNew,
+  };
   finished.set(w, result);
   return result;
 }
 
-export const fmtSecs = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const fmtSecs = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 // ---------------------------------------------------------- presenter ---
 
@@ -115,10 +129,12 @@ export class SurvivalPresenter {
       difficulty: SurvivalDifficulty;
       spectator: boolean;
       ping(x: number, y: number): void;
-    }
+    },
   ) {
     this.difficulty = opts.difficulty;
-    this.prevBest = opts.spectator ? Infinity : loadBest(opts.mapId, opts.difficulty)?.best ?? 0;
+    this.prevBest = opts.spectator
+      ? Infinity
+      : (loadBest(opts.mapId, opts.difficulty)?.best ?? 0);
   }
 
   handleFx(ev: FxEvent): boolean {
@@ -127,7 +143,9 @@ export class SurvivalPresenter {
         const boss = ev.theme === "boss";
         // the theme is the headline (it's what to react to), then where and when, then what beats
         // it (the wave before's "cleared" banner names it too, but wave 1 has none)
-        const sub = [`${THEME_ICONS[ev.theme]} ${boss ? "Boss wave" : "Wave"} ${ev.wave} from the ${ev.dir} in ${Math.round(ev.eta / TICK_RATE)} s`];
+        const sub = [
+          `${THEME_ICONS[ev.theme]} ${boss ? "Boss wave" : "Wave"} ${ev.wave} from the ${ev.dir} in ${Math.round(ev.eta / TICK_RATE)} s`,
+        ];
         if (ev.early > 0) sub.push(`+${ev.early} scrap`);
         announce({
           key: boss ? "boss-incoming" : "wave-incoming",
@@ -136,7 +154,7 @@ export class SurvivalPresenter {
           tone: boss ? "epic" : "bad",
           x: ev.x,
           y: ev.y,
-          priority: 1
+          priority: 1,
         });
         sfx.play("alert", 0.9);
         this.opts.ping(ev.x, ev.y);
@@ -151,10 +169,12 @@ export class SurvivalPresenter {
         const milestone = ev.wave % 10 === 0;
         announce({
           key: "wave-cleared",
-          text: milestone ? `Wave ${ev.wave} cleared!` : `Wave ${ev.wave} cleared`,
+          text: milestone
+            ? `Wave ${ev.wave} cleared!`
+            : `Wave ${ev.wave} cleared`,
           sub: `+${ev.bonus} scrap · next ${THEME_ICONS[ev.nextTheme]} ${ev.next} — ${THEME_COUNTERS[ev.nextTheme]}`,
           tone: milestone ? "epic" : "good",
-          priority: 2
+          priority: 2,
         });
         sfx.play("rank", 0.8);
         this.checkRecord();
@@ -170,6 +190,12 @@ export class SurvivalPresenter {
     const waves = wavesSurvived(this.w);
     if (waves <= this.prevBest) return;
     this.recordAnnounced = true;
-    announce({ key: "new-record", text: "New record!", sub: `${waves} waves — your best was ${this.prevBest}`, tone: "epic", priority: 2 });
+    announce({
+      key: "new-record",
+      text: "New record!",
+      sub: `${waves} waves — your best was ${this.prevBest}`,
+      tone: "epic",
+      priority: 2,
+    });
   }
 }

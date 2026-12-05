@@ -1,15 +1,15 @@
 // ---- fire & light: lamp post, torch, candles and the bare light -----------------------------------
-import { rnd } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { cyl, lathe } from '../../../core/geometry/primitives.js';
-import { colCirc } from '../../../core/physics.js';
-import { MET, WOOD, candle, fire, light } from '../../../props/context.js';
-import { lampPost } from '../../../props/specialty_fixtures.js';
-import { EditorHandle, EditorResolved } from '../../types.js';
-import { AP } from '../../catalogue/prop_specs.js';
-import { akind } from '../../catalogue/kind.js';
-import { hexc } from '../../catalogue/colors.js';
-import { inF, q2 } from '../../catalogue/ground.js';
+import { rnd } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { cyl, lathe } from "../../../core/geometry/primitives.js";
+import { colCirc } from "../../../core/physics.js";
+import { MET, WOOD, candle, fire, light } from "../../../props/context.js";
+import { lampPost } from "../../../props/specialty_fixtures.js";
+import { EditorHandle, EditorResolved } from "../../types.js";
+import { AP } from "../../catalogue/prop_specs.js";
+import { akind } from "../../catalogue/kind.js";
+import { hexc } from "../../catalogue/colors.js";
+import { inF, q2 } from "../../catalogue/ground.js";
 
 const LAMPPOST_INTENSITY = 7,
   TORCH_INTENSITY = 3.5,
@@ -73,7 +73,13 @@ function candleCluster(count: number) {
       holder: false,
     });
   }
-  light(0, 0.4, 0, { color: CANDLES_GLOW_COLOR, int: 1.8, range: 4.5, glow: 0.5, flick: 0.25 });
+  light(0, 0.4, 0, {
+    color: CANDLES_GLOW_COLOR,
+    int: 1.8,
+    range: 4.5,
+    glow: 0.5,
+    flick: 0.25,
+  });
 }
 
 akind("candles", {

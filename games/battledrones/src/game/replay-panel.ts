@@ -18,9 +18,13 @@ import { BUILD_TAG } from "../core/build-id";
 function pinnedLink(feed: ReplayFeed): string | null {
   const v = feed.record.version;
   // (the record's own word: only a version tag, as upstream's Pages archive published them)
-  if (!v || v === BUILD_TAG || !feed.url || !/^v[0-9][A-Za-z0-9.+-]*$/.test(v)) return null;
+  if (!v || v === BUILD_TAG || !feed.url || !/^v[0-9][A-Za-z0-9.+-]*$/.test(v))
+    return null;
   // the site's root: a version's build is a folder in it (/battledrones/v11/)
-  const root = new URL(BUILD_TAG ? "../" : "./", new URL(import.meta.env.BASE_URL, location.href));
+  const root = new URL(
+    BUILD_TAG ? "../" : "./",
+    new URL(import.meta.env.BASE_URL, location.href),
+  );
   return `${new URL(`${v}/`, root).href}?replay=${encodeURIComponent(feed.url)}`;
 }
 
@@ -63,7 +67,12 @@ export function replayPanel(feed: ReplayFeed, scene: GameScene): ReplayPanel {
   const r = feed.record;
   // (the sides that played: blue and red, and a four-player map's green and purple)
   const sides = FACTIONS.filter((f) => feed.labels[f] !== undefined);
-  const vs = sides.map((f) => `<span class="${f}">${SIDE_NAME[f]}</span> ${esc(feed.labels[f]!)}`).join(" vs ");
+  const vs = sides
+    .map(
+      (f) =>
+        `<span class="${f}">${SIDE_NAME[f]}</span> ${esc(feed.labels[f]!)}`,
+    )
+    .join(" vs ");
   root.innerHTML = `
     <div class="rp-bar">
       <div class="rp-vs${sides.length > 2 ? " multi" : ""}">${vs} · ${esc(r.map)} seed ${esc(String(r.seed))}</div>
@@ -71,7 +80,10 @@ export function replayPanel(feed: ReplayFeed, scene: GameScene): ReplayPanel {
       <input type="range" min="0" step="1" value="0" aria-label="Seek">
       <button data-jump="-300" title="Back 30 s">−30s</button><button data-jump="300" title="Forward 30 s">+30s</button>
       <button data-fog="off" title="The whole battlefield">All</button>${sides
-        .map((f) => `<button data-fog="${f}" title="Through ${f}'s eyes">${SIDE_NAME[f]}'s eyes</button>`)
+        .map(
+          (f) =>
+            `<button data-fog="${f}" title="Through ${f}'s eyes">${SIDE_NAME[f]}'s eyes</button>`,
+        )
         .join("")}
       <button data-notes title="Orders and notes">Notes</button>
     </div>
@@ -93,8 +105,12 @@ export function replayPanel(feed: ReplayFeed, scene: GameScene): ReplayPanel {
     scene.seek(Number(seek.value));
   });
   for (const b of root.querySelectorAll<HTMLButtonElement>("[data-jump]"))
-    b.addEventListener("click", () => scene.seek(Math.min(feed.playedTo, scene.tick + Number(b.dataset.jump))));
-  const fogButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-fog]")];
+    b.addEventListener("click", () =>
+      scene.seek(Math.min(feed.playedTo, scene.tick + Number(b.dataset.jump))),
+    );
+  const fogButtons = [
+    ...root.querySelectorAll<HTMLButtonElement>("[data-fog]"),
+  ];
   for (const b of fogButtons)
     b.addEventListener("click", () => {
       const v = b.dataset.fog;
@@ -112,7 +128,9 @@ export function replayPanel(feed: ReplayFeed, scene: GameScene): ReplayPanel {
     let l = null;
     for (let k = round; k >= 0 && !l; k--) l = feed.logFor(k, side);
     if (!l) return `<h4 class="${side}">${side}</h4><pre>(nothing yet)</pre>`;
-    const orders = l.orders.length ? l.orders.map((o) => JSON.stringify(o)).join("\n") : "(no orders)";
+    const orders = l.orders.length
+      ? l.orders.map((o) => JSON.stringify(o)).join("\n")
+      : "(no orders)";
     return (
       `<h4 class="${side}">${side} · round ${l.round}${l.round !== round ? " (waiting since)" : ""}${l.ended && l.ended !== "end_round" ? ` · ${esc(l.ended)}` : ""}</h4>` +
       (l.radio ? `<div class="rp-radio">“${esc(l.radio)}”</div>` : "") +
@@ -132,11 +150,16 @@ export function replayPanel(feed: ReplayFeed, scene: GameScene): ReplayPanel {
       seek.max = String(end);
       if (!dragging) seek.value = String(t);
       const fog = scene.fogShown();
-      for (const b of fogButtons) b.classList.toggle("on", (b.dataset.fog === "off" && !fog) || b.dataset.fog === fog);
+      for (const b of fogButtons)
+        b.classList.toggle(
+          "on",
+          (b.dataset.fog === "off" && !fog) || b.dataset.fog === fog,
+        );
       // a live battle caught up with: the commanders are still on the next round
       const waiting = feed.follow && !feed.record.end && t >= end;
       status.hidden = !waiting;
-      if (waiting) status.textContent = `Round ${feed.roundAt(t)}: the commanders are thinking… ${clock(((performance.now() - feed.grewAt) / 1000) * 10)}`;
+      if (waiting)
+        status.textContent = `Round ${feed.roundAt(t)}: the commanders are thinking… ${clock(((performance.now() - feed.grewAt) / 1000) * 10)}`;
       // where this version of the game plays the battle differently: found ahead (checkAhead), or as it played
       const drift = feed.divergedAt ?? feed.driftsAt;
       warn.hidden = drift === null;
@@ -145,18 +168,21 @@ export function replayPanel(feed: ReplayFeed, scene: GameScene): ReplayPanel {
         const pinned = pinnedLink(feed);
         warn.innerHTML =
           `⚠ This replay diverges at ${clock(drift)}: what you see after that didn't happen` +
-          (pinned ? ` · <a href="${esc(pinned)}">▶ Watch it in ${esc(feed.record.version!)}</a>` : "");
+          (pinned
+            ? ` · <a href="${esc(pinned)}">▶ Watch it in ${esc(feed.record.version!)}</a>`
+            : "");
       }
       const round = feed.roundAt(Math.max(0, t - 1));
       if (!notes.hidden && round !== shownRound) {
         shownRound = round;
-        for (const side of sides) $(`.rp-side[data-side=${side}]`).innerHTML = sideHtml(side, round);
+        for (const side of sides)
+          $(`.rp-side[data-side=${side}]`).innerHTML = sideHtml(side, round);
       } else if (notes.hidden) shownRound = -1;
     },
     destroy() {
       root.remove();
       style.remove();
-    }
+    },
   };
 }
 
@@ -168,11 +194,20 @@ function asPlayed(r: ReplayFeed["record"]): string | null {
   const was = r.upgraded?.[0]?.end;
   const now = r.end;
   // (an ending a few ticks off isn't worth a note)
-  if (!was || (was.winner === now?.winner && Math.abs(was.tick - (now?.tick ?? 0)) < 10)) return null;
-  const how = was.winner ? `${was.winner} won at ${clock(was.tick)}` : `it was a draw at ${clock(was.tick)}`;
+  if (
+    !was ||
+    (was.winner === now?.winner && Math.abs(was.tick - (now?.tick ?? 0)) < 10)
+  )
+    return null;
+  const how = was.winner
+    ? `${was.winner} won at ${clock(was.tick)}`
+    : `it was a draw at ${clock(was.tick)}`;
   return `Re-simulated on newer game code, so the ending differs: as played, ${how}`;
 }
 
 function esc(s: string): string {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  return s.replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
+  );
 }

@@ -10,7 +10,11 @@ export interface Part {
 }
 
 /** Records a finished builder as a part on a joint. */
-export type AddPart = (joint: GoliathJoint, part: GoliathPart, b: ModelBuilder) => void;
+export type AddPart = (
+  joint: GoliathJoint,
+  part: GoliathPart,
+  b: ModelBuilder,
+) => void;
 
 /** Mech parts: per-part grade, so stacked armour separates at a glance. */
 export const pb = () => new ModelBuilder({ grade: 0.24 });

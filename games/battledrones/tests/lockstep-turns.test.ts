@@ -1,10 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { PacketAir, type PacketAirOptions } from "../src/link/packet-air";
-import { nextFrameIndex, type LinkTransport, type OutFrame } from "../src/link/transport";
+import {
+  nextFrameIndex,
+  type LinkTransport,
+  type OutFrame,
+} from "../src/link/transport";
 import { hash32 } from "../src/sim/rand";
 import type { Command, Faction } from "../src/sim/types";
-import { BitWriter, C_MAX, canonicalize, commandBits, encodeCommands } from "../src/versus/codec";
-import { AHEAD_MAX, END_CHECK_MS, HEADER_MAX, Lockstep, SLACK_FRAMES, TRAIL_START, foldTrail, minCapacity, readGameFrame, rxqOf, segmentsFor, unwrap16 } from "../src/versus/lockstep";
+import {
+  BitWriter,
+  C_MAX,
+  canonicalize,
+  commandBits,
+  encodeCommands,
+} from "../src/versus/codec";
+import {
+  AHEAD_MAX,
+  END_CHECK_MS,
+  HEADER_MAX,
+  Lockstep,
+  SLACK_FRAMES,
+  TRAIL_START,
+  foldTrail,
+  minCapacity,
+  readGameFrame,
+  rxqOf,
+  segmentsFor,
+  unwrap16,
+} from "../src/versus/lockstep";
 import { perSide } from "../src/sim/sides";
 import { MAP, checkList } from "./lockstep-helpers";
 
@@ -14,18 +37,34 @@ import { MAP, checkList } from "./lockstep-helpers";
  * Two Locksteps on a perfect wire: each exchange() is one packet each way, the frame after the last one sent in
  * key rotation, as a transport sends them; the clock moves with advance().
  */
-function wire(o: { delay?: number; capacity?: number; setupHash?: number; segmentsMax?: number } = {}) {
+function wire(
+  o: {
+    delay?: number;
+    capacity?: number;
+    setupHash?: number;
+    segmentsMax?: number;
+  } = {},
+) {
   let t = 0;
   const now = () => t;
   const mk = (local: Faction) =>
     new Lockstep({
-      local, delay: o.delay ?? 4, mapWidth: MAP.width, mapHeight: MAP.height, capacity: o.capacity ?? 188, setupHash: o.setupHash ?? 0x1234, now,
-      segmentsMax: o.segmentsMax
+      local,
+      delay: o.delay ?? 4,
+      mapWidth: MAP.width,
+      mapHeight: MAP.height,
+      capacity: o.capacity ?? 188,
+      setupHash: o.setupHash ?? 0x1234,
+      now,
+      segmentsMax: o.segmentsMax,
     });
   const a = mk("blue");
   const b = mk("red");
   const sizes: number[] = [];
-  const lastKey = new Map<Lockstep, number | null>([[a, null], [b, null]]);
+  const lastKey = new Map<Lockstep, number | null>([
+    [a, null],
+    [b, null],
+  ]);
   /** The frame `ls`'s next packet carries. */
   const packet = (ls: Lockstep): OutFrame => {
     const { frames } = ls.frames();
@@ -41,20 +80,45 @@ function wire(o: { delay?: number; capacity?: number; setupHash?: number; segmen
     if (dir !== "ba") b.receive(fa.bits, fa.nbits, t);
     if (dir !== "ab") a.receive(fb.bits, fb.nbits, t);
   };
-  return { a, b, exchange, packet, sizes, advance: (ms: number) => void (t += ms), now };
+  return {
+    a,
+    b,
+    exchange,
+    packet,
+    sizes,
+    advance: (ms: number) => void (t += ms),
+    now,
+  };
 }
 
-
 /** Step a lockstep's tick if it can, folding a stand-in world hash; returns the commands or null. */
-function tryStep(ls: Lockstep, drain: () => Command[] = () => [], hash = (t: number) => hash32(t, 77), decided: (t: number) => boolean = () => false) {
+function tryStep(
+  ls: Lockstep,
+  drain: () => Command[] = () => [],
+  hash = (t: number) => hash32(t, 77),
+  decided: (t: number) => boolean = () => false,
+) {
   const t = ls.status().tick;
   const cmds = ls.commandsFor(t, drain);
-  if (cmds) ls.afterStep(t, hash(t), decided(t) ? { winner: "blue", resigned: null } : null);
+  if (cmds)
+    ls.afterStep(
+      t,
+      hash(t),
+      decided(t) ? { winner: "blue", resigned: null } : null,
+    );
   return cmds;
 }
 
 /** A hand-built game frame, for the rejection and out-of-order cases: `turns` are absolute and ascending. */
-function rawFrame(f: { type?: number; to: number; span?: number; tickLag?: number; ack?: number; nonEmpty?: number; turns?: [number, Command[]][] }) {
+function rawFrame(f: {
+  type?: number;
+  to: number;
+  span?: number;
+  tickLag?: number;
+  ack?: number;
+  nonEmpty?: number;
+  turns?: [number, Command[]][];
+}) {
   const wr = new BitWriter();
   wr.bits(f.type ?? 1, 2);
   wr.bits(0, 1 + 2 + 3);
@@ -79,7 +143,9 @@ describe("lockstep turns and frames", () => {
   it("starts holding turns 0 … D−1, with a one-turn frame", () => {
     const { a } = wire({ delay: 5 });
     const s = a.status();
-    expect([s.tick, s.newestSealed, s.ackThrough, s.peerAck, s.slack]).toEqual([0, 4, 4, 4, 4]);
+    expect([s.tick, s.newestSealed, s.ackThrough, s.peerAck, s.slack]).toEqual([
+      0, 4, 4, 4, 4,
+    ]);
     expect(a.trail()).toBe(foldTrail(TRAIL_START, 0x1234));
     const l = a.frames();
     expect(l.frames.length).toBe(1);
@@ -87,9 +153,25 @@ describe("lockstep turns and frames", () => {
     expect(f.key).toBe(4);
     expect(f.nbits).toBeLessThanOrEqual(HEADER_MAX);
     const g = readGameFrame(f.bits, f.nbits, MAP, "blue", 4);
-    expect(g).toMatchObject({ from: 4, to: 4, tickLag: 4, ack: 0, turns: [], end: "playing", paused: false, checkpoint: null });
+    expect(g).toMatchObject({
+      from: 4,
+      to: 4,
+      tickLag: 4,
+      ack: 0,
+      turns: [],
+      end: "playing",
+      paused: false,
+      checkpoint: null,
+    });
     expect(a.frames().version).toBe(l.version); // (unchanged: no rebuild)
-    expect([a.segmentsMax, segmentsFor(3), segmentsFor(4), segmentsFor(5), segmentsFor(6), segmentsFor(8)]).toEqual([3, 1, 2, 3, 4, 4]);
+    expect([
+      a.segmentsMax,
+      segmentsFor(3),
+      segmentsFor(4),
+      segmentsFor(5),
+      segmentsFor(6),
+      segmentsFor(8),
+    ]).toEqual([3, 1, 2, 3, 4, 4]);
   });
 
   it("seals once per tick, and stalls at tick D without the peer", () => {
@@ -106,19 +188,39 @@ describe("lockstep turns and frames", () => {
     }
     expect(drained).toBe(5); // ticks 0 … 4 sealed turns 4 … 8, once each
     const s = a.status();
-    expect(s).toMatchObject({ tick: 4, stalled: true, newestSealed: 8, ackThrough: 3, slack: -1 });
+    expect(s).toMatchObject({
+      tick: 4,
+      stalled: true,
+      newestSealed: 8,
+      ackThrough: 3,
+      slack: -1,
+    });
     expect(s.stallMs).toBe(500);
   });
 
   it("steps the same decoded commands on both phones, blue's first", () => {
     const { a, b, exchange } = wire({ delay: 4 });
     const raw: Record<"blue" | "red", Command> = {
-      blue: { type: "move", faction: "blue", unitIds: [9, 3, 3], x: 10.123456, y: 7.77 },
-      red: { type: "attack", faction: "blue" /* (stamped by the receiver as red) */, unitIds: [44], targetId: 3 }
+      blue: {
+        type: "move",
+        faction: "blue",
+        unitIds: [9, 3, 3],
+        x: 10.123456,
+        y: 7.77,
+      },
+      red: {
+        type: "attack",
+        faction: "blue" /* (stamped by the receiver as red) */,
+        unitIds: [44],
+        targetId: 3,
+      },
     };
     const stepped: Record<Faction, Command[][]> = perSide(() => []);
     for (let t = 0; t < 12; t++) {
-      for (const [ls, side] of [[a, "blue"], [b, "red"]] as const) {
+      for (const [ls, side] of [
+        [a, "blue"],
+        [b, "red"],
+      ] as const) {
         const cmds = tryStep(ls, () => (t === 0 ? [raw[side]] : []));
         if (cmds) stepped[side].push(cmds);
       }
@@ -126,11 +228,23 @@ describe("lockstep turns and frames", () => {
     }
     expect(stepped.blue).toEqual(stepped.red);
     const ctx = { width: 56, height: 56 };
-    expect(stepped.blue[4]).toEqual([...canonicalize(raw.blue, { ...ctx, local: "blue" }), ...canonicalize(raw.red, { ...ctx, local: "red" })]);
-    expect(stepped.blue[4]![0]).toEqual({ type: "move", faction: "blue", unitIds: [3, 9], x: 161.5 / 16, y: 124.5 / 16 });
+    expect(stepped.blue[4]).toEqual([
+      ...canonicalize(raw.blue, { ...ctx, local: "blue" }),
+      ...canonicalize(raw.red, { ...ctx, local: "red" }),
+    ]);
+    expect(stepped.blue[4]![0]).toEqual({
+      type: "move",
+      faction: "blue",
+      unitIds: [3, 9],
+      x: 161.5 / 16,
+      y: 124.5 / 16,
+    });
     expect(stepped.blue[4]![1]!.faction).toBe("red");
     expect(a.turns()).toEqual(b.turns());
-    expect(a.turns()).toEqual([[4, "blue", [stepped.blue[4]![0]]], [4, "red", [stepped.blue[4]![1]]]]);
+    expect(a.turns()).toEqual([
+      [4, "blue", [stepped.blue[4]![0]]],
+      [4, "red", [stepped.blue[4]![1]]],
+    ]);
     expect(a.trail()).toBe(b.trail());
   });
 
@@ -141,12 +255,34 @@ describe("lockstep turns and frames", () => {
     for (let i = 0; i < 40; i++)
       burst.push(
         i % 3 === 0
-          ? { type: "attackMove", faction: "blue", unitIds: Array.from({ length: 30 }, (_, j) => 300 + i * 50 + j * 7), x: i + 0.3, y: 20.7 }
+          ? {
+              type: "attackMove",
+              faction: "blue",
+              unitIds: Array.from(
+                { length: 30 },
+                (_, j) => 300 + i * 50 + j * 7,
+              ),
+              x: i + 0.3,
+              y: 20.7,
+            }
           : i % 3 === 1
-            ? { type: "produce", faction: "blue", buildingId: 100 + i, unit: "scout" }
-            : { type: "rally", faction: "blue", buildingId: 3, x: i * 1.1, y: 4.4 }
+            ? {
+                type: "produce",
+                faction: "blue",
+                buildingId: 100 + i,
+                unit: "scout",
+              }
+            : {
+                type: "rally",
+                faction: "blue",
+                buildingId: 3,
+                x: i * 1.1,
+                y: 4.4,
+              },
       );
-    const want = burst.flatMap((c) => canonicalize(c, { local: "blue", ...MAP }));
+    const want = burst.flatMap((c) =>
+      canonicalize(c, { local: "blue", ...MAP }),
+    );
     expect(want.length).toBeGreaterThan(55);
     let maxQueued = 0;
     for (let t = 0; t < 400; t++) {
@@ -162,7 +298,9 @@ describe("lockstep turns and frames", () => {
     const got = b.turns().filter(([, side]) => side === "blue");
     for (const [, , cmds] of got) {
       expect(cmds.length).toBeLessThanOrEqual(15);
-      expect(cmds.reduce((n, c) => n + commandBits(c, MAP), 0)).toBeLessThanOrEqual(a.turnMax);
+      expect(
+        cmds.reduce((n, c) => n + commandBits(c, MAP), 0),
+      ).toBeLessThanOrEqual(a.turnMax);
     }
     expect(got.flatMap(([, , cmds]) => cmds)).toEqual(want);
     // (frames take turns in rotation, so the two may stop a tick or two apart: bring both to the same tick)
@@ -190,12 +328,16 @@ describe("lockstep turns and frames", () => {
       rawFrame({ to: 3 + 201 }), // `to` too far from the last one
       rawFrame({ to: 70, span: 65 }), // span > 64
       rawFrame({ to: 3, span: 5 }), // from < 0
-      rawFrame({ to: 10, span: 2, nonEmpty: 4 }) // more non-empty turns than turns
+      rawFrame({ to: 10, span: 2, nonEmpty: 4 }), // more non-empty turns than turns
     ];
     for (const f of bad) expect(a.receive(f.bits, f.nbits, 0)).toBe("invalid");
     const after = a.status();
     expect(after.framesBad).toBe(bad.length);
-    expect([after.ackThrough, after.peerAck, after.newestSealed]).toEqual([before.ackThrough, before.peerAck, before.newestSealed]);
+    expect([after.ackThrough, after.peerAck, after.newestSealed]).toEqual([
+      before.ackThrough,
+      before.peerAck,
+      before.newestSealed,
+    ]);
     // a `to` past 65535 unwraps to the value nearest the last one
     expect(unwrap16(5, 65530)).toBe(65541);
     expect(unwrap16(65530, 5)).toBe(-6);
@@ -206,10 +348,27 @@ describe("lockstep turns and frames", () => {
     const { a, b, advance } = wire({ delay: 5 });
     const old: { bits: Uint8Array; nbits: number }[] = [];
     let seed = 5;
-    const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
+    const rnd = () =>
+      (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296;
     for (let t = 0; t < 600; t++) {
-      tryStep(a, () => (t % 7 === 0 ? [{ type: "attackMove", faction: "blue", unitIds: [t, t + 2], x: t % 50, y: 3 }] : []));
-      tryStep(b, () => (t % 5 === 0 ? [{ type: "produce", faction: "red", buildingId: t, unit: "wasp" }] : []));
+      tryStep(a, () =>
+        t % 7 === 0
+          ? [
+              {
+                type: "attackMove",
+                faction: "blue",
+                unitIds: [t, t + 2],
+                x: t % 50,
+                y: 3,
+              },
+            ]
+          : [],
+      );
+      tryStep(b, () =>
+        t % 5 === 0
+          ? [{ type: "produce", faction: "red", buildingId: t, unit: "wasp" }]
+          : [],
+      );
       old.push(...b.frames().frames);
       // a hears b's frames late, twice, and now and then one from the past
       if (rnd() < 0.7) {
@@ -251,7 +410,10 @@ describe("lockstep turns and frames", () => {
     }
     expect(drained).toBe(0);
     expect(a.status().newestSealed).toBe(sealed);
-    for (const f of a.frames().frames) expect(readGameFrame(f.bits, f.nbits, MAP, "blue", sealed).paused).toBe(true);
+    for (const f of a.frames().frames)
+      expect(readGameFrame(f.bits, f.nbits, MAP, "blue", sealed).paused).toBe(
+        true,
+      );
     const sb = b.status();
     expect(sb).toMatchObject({ stalled: true, peerPaused: true });
     expect(sb.tick - a.status().tick).toBeLessThanOrEqual(4 + 1);
@@ -281,7 +443,11 @@ describe("lockstep turns and frames", () => {
     a.setRxq(5);
     const f = a.frames();
     expect(f.version).not.toBe(version);
-    for (const g of f.frames) expect(readGameFrame(g.bits, g.nbits, MAP, "blue", a.status().newestSealed).rxq).toBe(5);
+    for (const g of f.frames)
+      expect(
+        readGameFrame(g.bits, g.nbits, MAP, "blue", a.status().newestSealed)
+          .rxq,
+      ).toBe(5);
     // the same quality again rebuilds nothing
     a.setRxq(5.9);
     expect(a.frames().version).toBe(f.version);
@@ -338,7 +504,9 @@ describe("lockstep turns and frames", () => {
     exchange();
     expect([a.speed(), b.speed()]).toEqual([1.1, 0.9]);
     expect(rxqOf(null)).toBe(0);
-    expect([-3, 0, 8.9, 9, 20, 21, 99].map(rxqOf)).toEqual([0, 0, 2, 3, 6, 7, 7]);
+    expect([-3, 0, 8.9, 9, 20, 21, 99].map(rxqOf)).toEqual([
+      0, 0, 2, 3, 6, 7, 7,
+    ]);
   });
 
   it("ends both phones as desync when a checkpoint differs", () => {
@@ -351,14 +519,25 @@ describe("lockstep turns and frames", () => {
       exchange();
     }
     for (const s of [a.status(), b.status()]) expect(s.desync).toBe(true);
-    expect([a.status().desyncReason, b.status().desyncReason]).toContain("checkpoint");
-    expect(Math.max(a.status().tick, b.status().tick)).toBeLessThanOrEqual(150 + 4 + 2);
+    expect([a.status().desyncReason, b.status().desyncReason]).toContain(
+      "checkpoint",
+    );
+    expect(Math.max(a.status().tick, b.status().tick)).toBeLessThanOrEqual(
+      150 + 4 + 2,
+    );
     // and the debug trails show where
-    expect(a.debug().own.map(([t]) => t)).toEqual([0, 50, 100, 150].filter((t) => t < a.status().tick));
+    expect(a.debug().own.map(([t]) => t)).toEqual(
+      [0, 50, 100, 150].filter((t) => t < a.status().tick),
+    );
   });
 
   it("checks the end: in sync, out of sync, one-sided, unanswered", () => {
-    const end = (o: { hashA?: (t: number) => number; decidedA: (t: number) => boolean; decidedB: (t: number) => boolean; deaf?: boolean }) => {
+    const end = (o: {
+      hashA?: (t: number) => number;
+      decidedA: (t: number) => boolean;
+      decidedB: (t: number) => boolean;
+      deaf?: boolean;
+    }) => {
       const w = wire({ delay: 4 });
       for (let i = 0; i < 200; i++) {
         tryStep(w.a, undefined, o.hashA, o.decidedA);
@@ -373,9 +552,18 @@ describe("lockstep turns and frames", () => {
     // both decided at 70 with equal trails
     let [sa, sb] = end({ decidedA: at(70), decidedB: at(70) });
     expect([sa.endCheck, sb.endCheck]).toEqual(["ok", "ok"]);
-    expect(sa).toMatchObject({ end: "decided", peerEnd: "decided", desync: false, decided: { tick: 70, winner: "blue" } });
+    expect(sa).toMatchObject({
+      end: "decided",
+      peerEnd: "decided",
+      desync: false,
+      decided: { tick: 70, winner: "blue" },
+    });
     // both decided at 70, but the worlds drifted at 60 (after the last checkpoint)
-    [sa, sb] = end({ hashA: (t) => hash32(t, 77) + (t >= 60 ? 1 : 0), decidedA: at(70), decidedB: at(70) });
+    [sa, sb] = end({
+      hashA: (t) => hash32(t, 77) + (t >= 60 ? 1 : 0),
+      decidedA: at(70),
+      decidedB: at(70),
+    });
     expect([sa.desync, sb.desync]).toEqual([true, true]);
     expect([sa.endCheck, sb.endCheck]).toEqual(["mismatch", "mismatch"]);
     expect(sa.desyncReason).toBe("end");
@@ -395,7 +583,12 @@ describe("lockstep turns and frames", () => {
     const T = 70;
     // as many orders as a turn takes: the window rule fills turn tick + D almost to TURN_MAX
     const many = (): Command[] =>
-      Array.from({ length: 15 }, (_, j): Command => ({ type: "produce", faction: "blue", buildingId: 1000 + j, unit: "scout" }));
+      Array.from({ length: 15 }, (_, j): Command => ({
+        type: "produce",
+        faction: "blue",
+        buildingId: 1000 + j,
+        unit: "scout",
+      }));
     // the full turn is T + D (past the decision: no one steps it) or T itself (the peer needs it to check the end)
     for (const fullTurn of [T + 4, T])
       for (const oneSided of [false, true]) {
@@ -404,17 +597,31 @@ describe("lockstep turns and frames", () => {
         let filled = 0; // (the orders the full turn took)
         for (let i = 0; i < 200; i++) {
           const before = a.status().tick;
-          tryStep(a, () => (a.status().tick === fullTurn - 4 ? many() : []), undefined, (t) => t === T);
+          tryStep(
+            a,
+            () => (a.status().tick === fullTurn - 4 ? many() : []),
+            undefined,
+            (t) => t === T,
+          );
           if (before === fullTurn - 4) filled = 15 - a.status().queued;
           tryStep(b, undefined, undefined, (t) => !oneSided && t === T);
           if (a.status().decided && a.status().end === "decided") {
             const list = a.frames().frames;
-            const g = list.map((f) => readGameFrame(f.bits, f.nbits, MAP, "blue", a.status().newestSealed));
+            const g = list.map((f) =>
+              readGameFrame(
+                f.bits,
+                f.nbits,
+                MAP,
+                "blue",
+                a.status().newestSealed,
+              ),
+            );
             // (the report rides in the newest segment's frame alone)
             if (g.at(-1)!.end === "playing") endless++;
             for (const h of g.slice(0, -1)) expect(h.end).toBe("playing");
             // (past the decision every turn is described as empty)
-            for (const h of g) for (const [turn] of h.turns) expect(turn).toBeLessThanOrEqual(T);
+            for (const h of g)
+              for (const [turn] of h.turns) expect(turn).toBeLessThanOrEqual(T);
           }
           exchange();
           advance(100);
@@ -423,16 +630,30 @@ describe("lockstep turns and frames", () => {
         const label = `full turn ${fullTurn}, ${oneSided ? "one-sided" : "in sync"}`;
         // the turn really was full (and when it's T, the peer stepped it)
         expect(filled, label).toBeGreaterThanOrEqual(3);
-        if (fullTurn === T) expect(b.turns().find(([t, side]) => t === T && side === "blue")?.[2].length, label).toBe(filled);
+        if (fullTurn === T)
+          expect(
+            b.turns().find(([t, side]) => t === T && side === "blue")?.[2]
+              .length,
+            label,
+          ).toBe(filled);
         expect(endless, label).toBeLessThanOrEqual(3);
         if (!oneSided) {
           expect([sa.endCheck, sb.endCheck], label).toEqual(["ok", "ok"]);
-          expect([sa.peerEnd, sb.peerEnd], label).toEqual(["decided", "decided"]);
+          expect([sa.peerEnd, sb.peerEnd], label).toEqual([
+            "decided",
+            "decided",
+          ]);
         } else {
           // b steps T without a decision, hears a's report and ends, instead of stalling for good at T + D + 1
           expect([sa.desync, sb.desync], label).toEqual([true, true]);
-          expect([sa.desyncReason, sb.desyncReason], label).toEqual(["peer", "end"]);
-          expect([sa.endCheck, sb.endCheck], label).toEqual(["mismatch", "mismatch"]);
+          expect([sa.desyncReason, sb.desyncReason], label).toEqual([
+            "peer",
+            "end",
+          ]);
+          expect([sa.endCheck, sb.endCheck], label).toEqual([
+            "mismatch",
+            "mismatch",
+          ]);
           expect(sb.tick, label).toBe(T + 1);
           expect(b.over(), label).toBe(true);
         }
@@ -450,7 +671,10 @@ describe("lockstep turns and frames", () => {
     // ones would be out of reach (`to` is expected near ackThrough, which only turns taken move)
     const { ackThrough, peerAck } = a.status();
     const got = [150, 300, 450].map((d) => {
-      const f = rawFrame({ to: ackThrough + d, ack: peerAck - (ackThrough + d) });
+      const f = rawFrame({
+        to: ackThrough + d,
+        ack: peerAck - (ackThrough + d),
+      });
       return a.receive(f.bits, f.nbits, 0);
     });
     expect(got).toEqual(["game", "invalid", "invalid"]);
@@ -460,7 +684,11 @@ describe("lockstep turns and frames", () => {
       tryStep(b);
       exchange();
     }
-    expect(a.status()).toMatchObject({ tick: 400, framesBad: 2, stalled: false });
+    expect(a.status()).toMatchObject({
+      tick: 400,
+      framesBad: 2,
+      stalled: false,
+    });
     expect(b.status().tick).toBe(400);
   });
 
@@ -475,35 +703,67 @@ describe("lockstep turns and frames", () => {
       }
       expect(a.status().queued).toBe(0);
       expect(a.turns()).toEqual(b.turns());
-      return b.turns().flatMap(([t, side, cmds]) => (side === "blue" ? cmds.map((c) => [t, c] as const) : []));
+      return b
+        .turns()
+        .flatMap(([t, side, cmds]) =>
+          side === "blue" ? cmds.map((c) => [t, c] as const) : [],
+        );
     };
     const U = Array.from({ length: 30 }, (_, i) => 400 + i * 41); // (5 pieces)
     const F = Array.from({ length: 30 }, (_, i) => 3000 + i * 41); // (filler: keeps the window busy for a few ticks)
-    const move = (unitIds: number[], x: number): Command => ({ type: "move", faction: "blue", unitIds, x, y: 10 });
-    const idsOf = (cs: readonly Command[]) => cs.flatMap((c) => ("unitIds" in c ? c.unitIds : []));
-    const at = (x: number) => (c: Command) => c.type === "move" && Math.floor(c.x) === x;
+    const move = (unitIds: number[], x: number): Command => ({
+      type: "move",
+      faction: "blue",
+      unitIds,
+      x,
+      y: 10,
+    });
+    const idsOf = (cs: readonly Command[]) =>
+      cs.flatMap((c) => ("unitIds" in c ? c.unitIds : []));
+    const at = (x: number) => (c: Command) =>
+      c.type === "move" && Math.floor(c.x) === x;
 
     it("lets a newer move replace the queued pieces of an older one, the longest waiting first", () => {
-      const steps = blueSteps((t) => (t === 0 ? [move(U, 10)] : t === 1 ? [move(U, 20)] : []));
+      const steps = blueSteps((t) =>
+        t === 0 ? [move(U, 10)] : t === 1 ? [move(U, 20)] : [],
+      );
       const first = steps.map(([, c]) => c).filter(at(10));
       const second = steps.map(([, c]) => c).filter(at(20));
-      const pieces = canonicalize(move(U, 10), { local: "blue", ...MAP }).length;
+      const pieces = canonicalize(move(U, 10), {
+        local: "blue",
+        ...MAP,
+      }).length;
       // only what went out before the second order: its other pieces were dropped
       expect(first.length).toBeGreaterThan(0);
       expect(first.length).toBeLessThan(pieces);
       // every unit gets the second order, the ones that lost the first one before the rest
       const sent = new Set(idsOf(first));
-      expect(idsOf(second)).toEqual([...U.filter((id) => !sent.has(id)), ...U.filter((id) => sent.has(id))]);
+      expect(idsOf(second)).toEqual([
+        ...U.filter((id) => !sent.has(id)),
+        ...U.filter((id) => sent.has(id)),
+      ]);
     });
 
     it("keeps a queued order when anything queued after it names one of its units", () => {
-      const board: Command = { type: "board", faction: "blue", unitIds: [U[29]!], carrierId: 7 };
-      const steps = blueSteps((t) => (t === 0 ? [move(U, 10), board] : t === 1 ? [move(U, 20)] : [])).map(([, c]) => c);
-      const firstWith = (pred: (c: Command) => boolean) => steps.findIndex((c) => pred(c) && idsOf([c]).includes(U[29]!));
+      const board: Command = {
+        type: "board",
+        faction: "blue",
+        unitIds: [U[29]!],
+        carrierId: 7,
+      };
+      const steps = blueSteps((t) =>
+        t === 0 ? [move(U, 10), board] : t === 1 ? [move(U, 20)] : [],
+      ).map(([, c]) => c);
+      const firstWith = (pred: (c: Command) => boolean) =>
+        steps.findIndex((c) => pred(c) && idsOf([c]).includes(U[29]!));
       // the piece of the first move that names the boarding unit still goes out, then the board, then the second move
       expect(firstWith(at(10))).toBeGreaterThanOrEqual(0);
-      expect(firstWith(at(10))).toBeLessThan(steps.indexOf(steps.find((c) => c.type === "board")!));
-      expect(steps.findIndex((c) => c.type === "board")).toBeLessThan(firstWith(at(20)));
+      expect(firstWith(at(10))).toBeLessThan(
+        steps.indexOf(steps.find((c) => c.type === "board")!),
+      );
+      expect(steps.findIndex((c) => c.type === "board")).toBeLessThan(
+        firstWith(at(20)),
+      );
       expect(new Set(idsOf(steps.filter(at(20))))).toEqual(new Set(U));
     });
 
@@ -527,27 +787,65 @@ describe("lockstep turns and frames", () => {
         }
       };
       const cases: [Command["type"], Command["type"], boolean][] = [
-        ["move", "move", true], ["attack", "move", true], ["harvest", "attackMove", true], ["stop", "move", true],
-        ["move", "attackMove", true], ["stop", "stop", true], ["attack", "attack", true],
+        ["move", "move", true],
+        ["attack", "move", true],
+        ["harvest", "attackMove", true],
+        ["stop", "move", true],
+        ["move", "attackMove", true],
+        ["stop", "stop", true],
+        ["attack", "attack", true],
         // a stop doesn't pack an anchored Goliath up, an attack leaves a lift's destination, a harvest may not apply
-        ["move", "stop", false], ["move", "attack", false], ["attackMove", "attack", false], ["harvest", "harvest", false],
-        ["anchor", "move", false], ["unload", "move", false]
+        ["move", "stop", false],
+        ["move", "attack", false],
+        ["attackMove", "attack", false],
+        ["harvest", "harvest", false],
+        ["anchor", "move", false],
+        ["unload", "move", false],
       ];
       for (const [older, newer, replaced] of cases) {
-        const steps = blueSteps((t) => (t === 0 ? [move(F, 30), order(older, 11)] : t === 1 ? [order(newer, 22)] : []), 60).map(([, c]) => c);
-        const olders = steps.filter((c) => c.type === older && idsOf([c]).join() === V.join());
-        expect(olders.length - (older === newer ? 1 : 0), `${older} then ${newer}`).toBe(replaced ? 0 : 1);
+        const steps = blueSteps(
+          (t) =>
+            t === 0
+              ? [move(F, 30), order(older, 11)]
+              : t === 1
+                ? [order(newer, 22)]
+                : [],
+          60,
+        ).map(([, c]) => c);
+        const olders = steps.filter(
+          (c) => c.type === older && idsOf([c]).join() === V.join(),
+        );
+        expect(
+          olders.length - (older === newer ? 1 : 0),
+          `${older} then ${newer}`,
+        ).toBe(replaced ? 0 : 1);
       }
       // and only when the newer one names every unit of the queued one
-      const steps = blueSteps((t) => (t === 0 ? [move(F, 30), move([5, 6, 7], 11)] : t === 1 ? [move([5, 6], 22)] : []), 60).map(([, c]) => c);
+      const steps = blueSteps(
+        (t) =>
+          t === 0
+            ? [move(F, 30), move([5, 6, 7], 11)]
+            : t === 1
+              ? [move([5, 6], 22)]
+              : [],
+        60,
+      ).map(([, c]) => c);
       expect(steps.filter(at(11)).length).toBe(1);
     });
 
     it("puts a resign first: it lands D ticks later, whatever is waiting", () => {
-      const steps = blueSteps((t) => (t === 0 ? [move(F, 30), move(U, 31)] : t === 2 ? [{ type: "resign", faction: "blue" }] : []));
+      const steps = blueSteps((t) =>
+        t === 0
+          ? [move(F, 30), move(U, 31)]
+          : t === 2
+            ? [{ type: "resign", faction: "blue" }]
+            : [],
+      );
       const resignAt = steps.find(([, c]) => c.type === "resign")![0];
       expect(resignAt).toBe(2 + 4);
-      expect(steps.filter(([t, c]) => c.type === "move" && t > resignAt).length).toBeGreaterThan(3);
+      expect(
+        steps.filter(([t, c]) => c.type === "move" && t > resignAt).length,
+      ).toBeGreaterThan(3);
     });
   });
 
@@ -580,14 +878,31 @@ describe("lockstep turns and frames", () => {
 
 describe("segments and rotation", () => {
   /** A 30-unit move: three pieces of 93–95 bits, one turn each. */
-  const order: Command = { type: "move", faction: "blue", unitIds: Array.from({ length: 30 }, (_, i) => 200 + 5 * i), x: 20.2, y: 30.3 };
+  const order: Command = {
+    type: "move",
+    faction: "blue",
+    unitIds: Array.from({ length: 30 }, (_, i) => 200 + 5 * i),
+    x: 20.2,
+    y: 30.3,
+  };
   const pieces = canonicalize(order, { local: "blue", ...MAP });
 
   /** `ls`'s frames as read back: key, from, to, and the turns with commands. */
   const read = (ls: Lockstep) =>
     ls.frames().frames.map((f) => {
-      const g = readGameFrame(f.bits, f.nbits, MAP, ls.local, ls.status().newestSealed);
-      return { key: f.key, from: g.from, to: g.to, turns: g.turns.map(([t]) => t) };
+      const g = readGameFrame(
+        f.bits,
+        f.nbits,
+        MAP,
+        ls.local,
+        ls.status().newestSealed,
+      );
+      return {
+        key: f.key,
+        from: g.from,
+        to: g.to,
+        turns: g.turns.map(([t]) => t),
+      };
     });
 
   /** A frame from the peer that only says it holds `ls`'s turns through `upTo`, and that its slack is `slack`. */
@@ -625,27 +940,45 @@ describe("segments and rotation", () => {
     expect(read(a)).toEqual([
       { key: k0, from, to: T, turns: [T] },
       { key: T + 1, from: T + 1, to: T + 1, turns: [T + 1] },
-      { key: T + 2, from: T + 2, to: T + 2, turns: [T + 2] }
+      { key: T + 2, from: T + 2, to: T + 2, turns: [T + 2] },
     ]);
     expect(a.status()).toMatchObject({ segments: 3, queued: 0 });
     // a newer turn joins the newest segment: no boundary moves
     tryStep(a);
-    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([[k0, from, T], [T + 1, T + 1, T + 1], [T + 2, T + 2, T + 3]]);
+    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([
+      [k0, from, T],
+      [T + 1, T + 1, T + 1],
+      [T + 2, T + 2, T + 3],
+    ]);
     // acks trim the oldest segment's from, then drop whole segments; keys stay where the segments were cut
     ackTo(a, T - 1);
-    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([[k0, T, T], [T + 1, T + 1, T + 1], [T + 2, T + 2, T + 3]]);
+    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([
+      [k0, T, T],
+      [T + 1, T + 1, T + 1],
+      [T + 2, T + 2, T + 3],
+    ]);
     ackTo(a, T);
-    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([[T + 1, T + 1, T + 1], [T + 2, T + 2, T + 3]]);
+    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([
+      [T + 1, T + 1, T + 1],
+      [T + 2, T + 2, T + 3],
+    ]);
     ackTo(a, T + 2);
-    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([[T + 2, T + 3, T + 3]]);
+    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([
+      [T + 2, T + 3, T + 3],
+    ]);
     // (all held: the newest turn alone, as before segments)
     ackTo(a, T + 3);
-    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([[T + 2, T + 3, T + 3]]);
+    expect(read(a).map((f) => [f.key, f.from, f.to])).toEqual([
+      [T + 2, T + 3, T + 3],
+    ]);
     expect(a.status().segments).toBe(1);
   });
 
   /** Another 30-unit move, of other units: with `order`, a burst of six pieces. */
-  const other: Command = { ...order, unitIds: order.type === "move" ? order.unitIds.map((id) => id + 1000) : [] };
+  const other: Command = {
+    ...order,
+    unitIds: order.type === "move" ? order.unitIds.map((id) => id + 1000) : [],
+  };
   /** `ls` drains the burst of six pieces and seals it over four ticks without hearing back: the segments it cuts. */
   const cut = (ls: Lockstep) => {
     for (let i = 0; i < 4; i++) tryStep(ls, () => (i ? [] : [order, other]));
@@ -664,9 +997,13 @@ describe("segments and rotation", () => {
       return cut(w.a);
     };
     // a packet a tick (fast): one more segment per tick of slack beyond the one kept in hand
-    expect([4, 3, 2, 1, 0].map((slack) => burst(slack, 100))).toEqual([4, 3, 2, 1, 1]);
+    expect([4, 3, 2, 1, 0].map((slack) => burst(slack, 100))).toEqual([
+      4, 3, 2, 1, 1,
+    ]);
     // a packet every two ticks (robust): one per two
-    expect([5, 4, 3, 2].map((slack) => burst(slack, 200))).toEqual([3, 2, 2, 1]);
+    expect([5, 4, 3, 2].map((slack) => burst(slack, 200))).toEqual([
+      3, 2, 2, 1,
+    ]);
   });
 
   it("rotates at this phone's own packet period, whatever the peer's arrivals say: modes are per direction", () => {
@@ -683,9 +1020,13 @@ describe("segments and rotation", () => {
     };
     // robust here, the peer fast: one more segment per two ticks of slack, as when both are robust (read off the
     // peer's arrivals, 100 ms apart, it opened twice the extra segments: [4, 4, 3, 2])
-    expect([5, 4, 3, 2].map((slack) => burst(slack, 100, 200))).toEqual([3, 2, 2, 1]);
+    expect([5, 4, 3, 2].map((slack) => burst(slack, 100, 200))).toEqual([
+      3, 2, 2, 1,
+    ]);
     // fast here, the peer robust: one per tick, as when both are fast (read off its arrivals: [2, 2, 1, 1, 1])
-    expect([4, 3, 2, 1, 0].map((slack) => burst(slack, 200, 100))).toEqual([4, 3, 2, 1, 1]);
+    expect([4, 3, 2, 1, 0].map((slack) => burst(slack, 200, 100))).toEqual([
+      4, 3, 2, 1, 1,
+    ]);
     // a new period starts the window over (the slack the peer reported of the other mode's packets says nothing of
     // what it will have now); the same period again doesn't
     const switched = (to: number) => {
@@ -796,13 +1137,24 @@ describe("segments and rotation", () => {
     // four segments, a packet every 100 ms: (4 + 1) packets and 2D ticks
     const starve = (4 + 1) * 100 + 2 * 6 * 100;
     while (w.now() - since < starve) {
-      expect(a.frames().frames.map((f) => f.key), `${w.now() - since} ms`).toEqual(keys);
+      expect(
+        a.frames().frames.map((f) => f.key),
+        `${w.now() - since} ms`,
+      ).toEqual(keys);
       w.advance(100);
       ackTo(a, held, -1, w.now());
     }
     const alone = a.frames().frames;
     expect(alone.map((f) => f.key)).toEqual([keys[0]]);
-    expect(readGameFrame(alone[0]!.bits, alone[0]!.nbits, MAP, "blue", a.status().newestSealed)).toMatchObject({ from: held + 1, to: keys[1]! - 1 });
+    expect(
+      readGameFrame(
+        alone[0]!.bits,
+        alone[0]!.nbits,
+        MAP,
+        "blue",
+        a.status().newestSealed,
+      ),
+    ).toMatchObject({ from: held + 1, to: keys[1]! - 1 });
     // until the peer holds it: then the rest go round again
     ackTo(a, keys[1]! - 1, 0, w.now());
     expect(a.frames().frames.map((f) => f.key)).toEqual(keys.slice(1));
@@ -844,21 +1196,47 @@ describe("segments and rotation", () => {
   it("needs the capacity a lone largest command takes at its input delay, and always gets one through with it", () => {
     // the window always holds the empty turns latency leaves unacknowledged, so a lone 96-bit command joins the newest
     // segment, with its gap and the span at their bound 2D + 1 (at D = 8 and 176 bits it waited for ever)
-    expect([3, 4, 5, 6, 7, 8].map(minCapacity)).toEqual([175, 175, 177, 177, 183, 183]);
-    const lone: Command = { type: "attackMove", faction: "blue", unitIds: [100, 164, 228, 292, 356], x: 20.2, y: 30.3 };
+    expect([3, 4, 5, 6, 7, 8].map(minCapacity)).toEqual([
+      175, 175, 177, 177, 183, 183,
+    ]);
+    const lone: Command = {
+      type: "attackMove",
+      faction: "blue",
+      unitIds: [100, 164, 228, 292, 356],
+      x: 20.2,
+      y: 30.3,
+    };
     const [piece] = canonicalize(lone, { local: "blue", ...MAP });
     expect(commandBits(piece!, MAP)).toBe(C_MAX);
     for (let delay = 3; delay <= 8; delay++) {
       const make = (capacity: number) => () =>
-        new Lockstep({ local: "blue", delay, mapWidth: MAP.width, mapHeight: MAP.height, capacity, setupHash: 1, now: () => 0 });
+        new Lockstep({
+          local: "blue",
+          delay,
+          mapWidth: MAP.width,
+          mapHeight: MAP.height,
+          capacity,
+          setupHash: 1,
+          now: () => 0,
+        });
       expect(make(minCapacity(delay) - 1), `D ${delay}`).toThrow(RangeError);
       expect(make(minCapacity(delay)), `D ${delay}`).not.toThrow();
       // over the air at the longest latency the pairing picks this D for, K = 1
-      const { a, b, run } = overAir({ delay, segmentsMax: 1, air: { latencyMs: 100 * delay - 150, capacity: minCapacity(delay) } });
+      const { a, b, run } = overAir({
+        delay,
+        segmentsMax: 1,
+        air: { latencyMs: 100 * delay - 150, capacity: minCapacity(delay) },
+      });
       run(6_000);
       a.orders.push(lone);
       run(5_000, () => b.ls.turns().some(([, side]) => side === "blue"));
-      expect(b.ls.turns().filter(([, side]) => side === "blue").map(([, , c]) => c), `D ${delay}`).toEqual([[piece]]);
+      expect(
+        b.ls
+          .turns()
+          .filter(([, side]) => side === "blue")
+          .map(([, , c]) => c),
+        `D ${delay}`,
+      ).toEqual([[piece]]);
     }
   });
 
@@ -869,12 +1247,30 @@ describe("segments and rotation", () => {
    * for a new peer turn; `frames`: the most frames it handed over at once.
    */
   const overAir = (o: {
-    delay: number; segmentsMax?: number; air?: PacketAirOptions; drain?: (side: Faction, tick: number) => Command[]; every?: (air: PacketAir) => void;
+    delay: number;
+    segmentsMax?: number;
+    air?: PacketAirOptions;
+    drain?: (side: Faction, tick: number) => Command[];
+    every?: (air: PacketAir) => void;
   }) => {
     const air = new PacketAir({ seed: 21, mode: "fast", ...o.air });
     const end = (local: Faction, link: LinkTransport) => ({
-      ls: new Lockstep({ local, delay: o.delay, mapWidth: MAP.width, mapHeight: MAP.height, capacity: link.capacity(), setupHash: 1, now: () => link.now(), segmentsMax: o.segmentsMax }),
-      link, acc: 0, sent: 0, orders: [] as Command[], longest: 0, frames: 0
+      ls: new Lockstep({
+        local,
+        delay: o.delay,
+        mapWidth: MAP.width,
+        mapHeight: MAP.height,
+        capacity: link.capacity(),
+        setupHash: 1,
+        now: () => link.now(),
+        segmentsMax: o.segmentsMax,
+      }),
+      link,
+      acc: 0,
+      sent: 0,
+      orders: [] as Command[],
+      longest: 0,
+      frames: 0,
     });
     const [a, b] = [end("blue", air.a), end("red", air.b)];
     const run = (ms: number, done: () => boolean = () => false) => {
@@ -886,7 +1282,12 @@ describe("segments and rotation", () => {
           e.acc += 10 * e.ls.speed();
           while (e.acc >= 100) {
             const tick = e.ls.status().tick;
-            if (!e.ls.commandsFor(tick, () => [...e.orders.splice(0), ...(o.drain?.(e.ls.local, tick) ?? [])])) {
+            if (
+              !e.ls.commandsFor(tick, () => [
+                ...e.orders.splice(0),
+                ...(o.drain?.(e.ls.local, tick) ?? []),
+              ])
+            ) {
               e.acc = 99.9;
               break;
             }
@@ -894,7 +1295,8 @@ describe("segments and rotation", () => {
             e.acc -= 100;
           }
           const s = e.ls.status();
-          if (s.stalled) e.longest = Math.max(e.longest, e.link.now() - s.lastNewTurnAt);
+          if (s.stalled)
+            e.longest = Math.max(e.longest, e.link.now() - s.lastNewTurnAt);
           const f = e.ls.frames();
           if (f.version !== e.sent) {
             checkList(e.ls, f.frames);
@@ -909,7 +1311,11 @@ describe("segments and rotation", () => {
   };
 
   /** From an idle window, blue drains the 30-unit order: the ticks from then until red holds every piece, and the most segments blue had. */
-  const landing = (o: { delay: number; segmentsMax?: number; air?: PacketAirOptions }) => {
+  const landing = (o: {
+    delay: number;
+    segmentsMax?: number;
+    air?: PacketAirOptions;
+  }) => {
     const { air, a, b, run } = overAir(o);
     run(6_000);
     const before = a.ls.status().newestSealed;
@@ -920,24 +1326,41 @@ describe("segments and rotation", () => {
     run(20_000, () => {
       const s = a.ls.status();
       most = Math.max(most, s.segments);
-      if (last < 0 && s.newestSealed > before && s.queued === 0) last = s.newestSealed; // (the turn the last piece went in)
+      if (last < 0 && s.newestSealed > before && s.queued === 0)
+        last = s.newestSealed; // (the turn the last piece went in)
       return last >= 0 && b.ls.status().ackThrough >= last;
     });
     const ticks = (air.now() - t0) / 100;
     run(1_000);
-    expect(b.ls.turns().filter(([, side]) => side === "blue").flatMap(([, , c]) => c)).toEqual(pieces);
-    return { ticks, most, stalls: [a.ls.status().stallMs, b.ls.status().stallMs] };
+    expect(
+      b.ls
+        .turns()
+        .filter(([, side]) => side === "blue")
+        .flatMap(([, , c]) => c),
+    ).toEqual(pieces);
+    return {
+      ticks,
+      most,
+      stalls: [a.ls.status().stallMs, b.ls.status().stallMs],
+    };
   };
 
   it("lands a 30-unit order from an idle window within about one rotation, where the slack affords it", () => {
     // [delay, latency, mode] → ticks from the drain until the peer holds all three pieces, and the most segments
-    const got = ([[7, 250, "fast"], [6, 250, "fast"], [5, 150, "fast"], [5, 250, "fast"], [7, 250, "robust"], [5, 150, "robust"]] as const).map(
-      ([delay, latencyMs, mode]) => ({
-        k: landing({ delay, air: { latencyMs, mode } }),
-        one: landing({ delay, air: { latencyMs, mode }, segmentsMax: 1 }),
-        latencyMs
-      })
-    );
+    const got = (
+      [
+        [7, 250, "fast"],
+        [6, 250, "fast"],
+        [5, 150, "fast"],
+        [5, 250, "fast"],
+        [7, 250, "robust"],
+        [5, 150, "robust"],
+      ] as const
+    ).map(([delay, latencyMs, mode]) => ({
+      k: landing({ delay, air: { latencyMs, mode } }),
+      one: landing({ delay, air: { latencyMs, mode }, segmentsMax: 1 }),
+      latencyMs,
+    }));
     const [d7, d6, l150, tight, d7Robust, l150Robust] = got;
     // three segments afforded: the pieces go out in the turns after the drain, one rotation apart at most
     expect(d7!.k.most).toBe(3);
@@ -952,7 +1375,8 @@ describe("segments and rotation", () => {
     // no slack to spare (D = 5 at 250 ms, and robust at 150 ms): the gate keeps one segment, exactly as K = 1
     for (const r of [tight!, l150Robust!]) expect(r.k).toEqual(r.one);
     // and the peer never stalled for it
-    for (const r of got) expect([...r.k.stalls, ...r.one.stalls]).toEqual([0, 0, 0, 0]);
+    for (const r of got)
+      expect([...r.k.stalls, ...r.one.stalls]).toEqual([0, 0, 0, 0]);
   });
 
   it("with K = 1 the same burst waits for acks, a piece a round trip", () => {
@@ -966,31 +1390,45 @@ describe("segments and rotation", () => {
     expect(a.status().queued).toBe(2);
   });
 
-  it("gets a segment through a loss as periodic as the rotation", { timeout: 60_000 }, () => {
-    // from 6 s on, every second packet blue sends is lost (an interferer at 5 Hz), and blue moves 30 units every 2 s:
-    // with two segments in the rotation the same one rode every lost packet, and both phones waited for ever (at
-    // about tick 110 of 1200). The peer starving for it sends it alone, and the peer's stall ends rotation for the match.
-    const move = (t: number): Command => ({ ...order, x: 5 + (t % 40) } as Command);
-    const losing = (segmentsMax?: number) => {
-      const r = overAir({
-        delay: 7, segmentsMax, air: { latencyMs: 250, phaseMs: [5, 55] },
-        drain: (side, t) => (side === "blue" && t >= 100 && t % 20 === 0 ? [move(t)] : []),
-        every: (air) => {
-          if (air.now() >= 6_000 && air.now() % 200 === 0) air.outage(10, "ab"); // (blue's packets start at 5 + 100k ms)
-        }
-      });
-      r.run(120_000);
-      return r;
-    };
-    const k = losing();
-    expect(k.a.frames).toBe(2);
-    for (const e of [k.a, k.b]) expect(e.ls.status().tick).toBeGreaterThanOrEqual(1190);
-    expect(k.b.longest).toBeLessThan(3_000);
-    expect(k.a.ls.status().stallMs + k.b.ls.status().stallMs).toBeLessThan(5_000);
-    // (K = 1 carries everything in every packet: half of them is plenty)
-    const one = losing(1);
-    expect([one.a.ls.status().stallMs, one.b.ls.status().stallMs]).toEqual([0, 0]);
-  });
+  it(
+    "gets a segment through a loss as periodic as the rotation",
+    { timeout: 60_000 },
+    () => {
+      // from 6 s on, every second packet blue sends is lost (an interferer at 5 Hz), and blue moves 30 units every 2 s:
+      // with two segments in the rotation the same one rode every lost packet, and both phones waited for ever (at
+      // about tick 110 of 1200). The peer starving for it sends it alone, and the peer's stall ends rotation for the match.
+      const move = (t: number): Command =>
+        ({ ...order, x: 5 + (t % 40) }) as Command;
+      const losing = (segmentsMax?: number) => {
+        const r = overAir({
+          delay: 7,
+          segmentsMax,
+          air: { latencyMs: 250, phaseMs: [5, 55] },
+          drain: (side, t) =>
+            side === "blue" && t >= 100 && t % 20 === 0 ? [move(t)] : [],
+          every: (air) => {
+            if (air.now() >= 6_000 && air.now() % 200 === 0)
+              air.outage(10, "ab"); // (blue's packets start at 5 + 100k ms)
+          },
+        });
+        r.run(120_000);
+        return r;
+      };
+      const k = losing();
+      expect(k.a.frames).toBe(2);
+      for (const e of [k.a, k.b])
+        expect(e.ls.status().tick).toBeGreaterThanOrEqual(1190);
+      expect(k.b.longest).toBeLessThan(3_000);
+      expect(k.a.ls.status().stallMs + k.b.ls.status().stallMs).toBeLessThan(
+        5_000,
+      );
+      // (K = 1 carries everything in every packet: half of them is plenty)
+      const one = losing(1);
+      expect([one.a.ls.status().stallMs, one.b.ls.status().stallMs]).toEqual([
+        0, 0,
+      ]);
+    },
+  );
 
   it("keeps a segment that arrives before the one it follows: a lost packet costs one rotation", () => {
     const w = wire({ delay: 5 });
@@ -1020,12 +1458,18 @@ describe("segments and rotation", () => {
     b.receive(p2.bits, p2.nbits, 0);
     expect(b.status().ackThrough).toBe(T + 2);
     while (b.status().tick <= T + 2) tryStep(b);
-    expect(b.turns().filter(([, side]) => side === "blue")).toEqual(pieces.map((c, i) => [T + i, "blue", [c]]));
+    expect(b.turns().filter(([, side]) => side === "blue")).toEqual(
+      pieces.map((c, i) => [T + i, "blue", [c]]),
+    );
   });
 
   it("takes turns from a frame up to 128 turns past ackThrough, each turn once", () => {
     const { a } = wire({ delay: 4 });
-    const stop = (id: number): Command => ({ type: "stop", faction: "red", unitIds: [id] });
+    const stop = (id: number): Command => ({
+      type: "stop",
+      faction: "red",
+      unitIds: [id],
+    });
     expect(a.status().ackThrough).toBe(3);
     // turns 6–9 arrive before 4–5: held, but ackThrough waits for the gap
     let f = rawFrame({ to: 9, span: 3, turns: [[7, [stop(5)]]] });
@@ -1043,7 +1487,12 @@ describe("segments and rotation", () => {
     expect(stepped.filter((c, t) => t !== 7 && c.length)).toEqual([]);
     // 128 turns past ackThrough is the furthest a frame's turns are taken from
     const base = a.status().ackThrough;
-    for (const [to, span] of [[base + AHEAD_MAX + 1, 0], [base + AHEAD_MAX, 0], [base + 64, 63], [base + AHEAD_MAX - 1, AHEAD_MAX - 66]] as const) {
+    for (const [to, span] of [
+      [base + AHEAD_MAX + 1, 0],
+      [base + AHEAD_MAX, 0],
+      [base + 64, 63],
+      [base + AHEAD_MAX - 1, AHEAD_MAX - 66],
+    ] as const) {
       f = rawFrame({ to, span });
       expect(a.receive(f.bits, f.nbits, 400)).toBe("game");
     }
@@ -1055,22 +1504,58 @@ describe("segments and rotation", () => {
 
   it("hands out lists that ascend by key, each frame within capacity, through random orders, loss and delays", () => {
     let seed = 99;
-    const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296;
+    const rnd = () =>
+      (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296;
     const randomOrder = (side: Faction): Command => {
       const n = 1 + Math.floor(rnd() * 40);
       const spacing = 1 + Math.floor(rnd() * 60);
-      const unitIds = Array.from({ length: n }, (_, i) => 50 + i * spacing + Math.floor(rnd() * spacing));
+      const unitIds = Array.from(
+        { length: n },
+        (_, i) => 50 + i * spacing + Math.floor(rnd() * spacing),
+      );
       const r = rnd();
-      if (r < 0.4) return { type: "move", faction: side, unitIds, x: rnd() * 56, y: rnd() * 56 };
-      if (r < 0.6) return { type: "attack", faction: side, unitIds, targetId: Math.floor(rnd() * 5000) };
-      if (r < 0.8) return { type: "produce", faction: side, buildingId: Math.floor(rnd() * 3000), unit: "scout" };
+      if (r < 0.4)
+        return {
+          type: "move",
+          faction: side,
+          unitIds,
+          x: rnd() * 56,
+          y: rnd() * 56,
+        };
+      if (r < 0.6)
+        return {
+          type: "attack",
+          faction: side,
+          unitIds,
+          targetId: Math.floor(rnd() * 5000),
+        };
+      if (r < 0.8)
+        return {
+          type: "produce",
+          faction: side,
+          buildingId: Math.floor(rnd() * 3000),
+          unit: "scout",
+        };
       return { type: "stop", faction: side, unitIds };
     };
-    for (const [delay, capacity] of [[3, 188], [4, 186], [5, 188], [6, minCapacity(6)], [8, minCapacity(8)], [8, 188]] as [number, number][]) {
+    for (const [delay, capacity] of [
+      [3, 188],
+      [4, 186],
+      [5, 188],
+      [6, minCapacity(6)],
+      [8, minCapacity(8)],
+      [8, 188],
+    ] as [number, number][]) {
       const w = wire({ delay, capacity });
       let most = 0;
       for (let t = 0; t < 400; t++) {
-        tryStep(w.a, () => (rnd() < 0.2 ? Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => randomOrder("blue")) : []));
+        tryStep(w.a, () =>
+          rnd() < 0.2
+            ? Array.from({ length: 1 + Math.floor(rnd() * 3) }, () =>
+                randomOrder("blue"),
+              )
+            : [],
+        );
         tryStep(w.b, () => (rnd() < 0.2 ? [randomOrder("red")] : []));
         most = Math.max(most, w.a.status().segments);
         // a packet each way most ticks, some of them lost (packet() checks every list it takes from)
@@ -1104,13 +1589,22 @@ const tiny = (type: number, v: number) => {
   wr.bits(v, 8);
   return wr;
 };
-const byteOf = (p: { bits: Uint8Array }) => ((p.bits[0]! << 2) | (p.bits[1]! >> 6)) & 0xff;
+const byteOf = (p: { bits: Uint8Array }) =>
+  ((p.bits[0]! << 2) | (p.bits[1]! >> 6)) & 0xff;
 /** A list of one frame for send(). */
-const one = (wr: BitWriter, key = 0): OutFrame => ({ bits: wr.bytes(), nbits: wr.nbits, key });
+const one = (wr: BitWriter, key = 0): OutFrame => ({
+  bits: wr.bytes(),
+  nbits: wr.nbits,
+  key,
+});
 
 describe("PacketAir", () => {
   it("sends the newest payload every period at each end's own phase, and delivers it after the latency", () => {
-    const air = new PacketAir({ mode: "fast", phaseMs: [10, 60], clockOffsetMs: [0, 5000] });
+    const air = new PacketAir({
+      mode: "fast",
+      phaseMs: [10, 60],
+      clockOffsetMs: [0, 5000],
+    });
     expect([air.a.capacity(), air.b.capacity()]).toEqual([188, 188]);
     air.a.send([one(tiny(2, 1))]);
     air.advance(95);
@@ -1128,13 +1622,20 @@ describe("PacketAir", () => {
       expect([...p.bits.slice(2)].every((b) => b === 0)).toBe(true);
     }
     expect(air.a.poll()).toEqual([]); // (b never sent anything)
-    expect(() => air.a.send([{ bits: new Uint8Array(30), nbits: 189, key: 0 }])).toThrow(RangeError);
+    expect(() =>
+      air.a.send([{ bits: new Uint8Array(30), nbits: 189, key: 0 }]),
+    ).toThrow(RangeError);
     // a mode change takes effect at the next packet
     air.a.setMode("robust");
     air.advance(1000);
     expect(air.a.slots()).toEqual([510, 710, 910, 1110, 1310]);
     expect(air.a.stats()).toMatchObject({ txMode: "robust", plan: "high" });
-    expect(air.b.stats()).toMatchObject({ rxMode: "robust", rxOk: 9, rxBad: 0, locked: true }); // (the starts up to 1245 have arrived)
+    expect(air.b.stats()).toMatchObject({
+      rxMode: "robust",
+      rxOk: 9,
+      rxBad: 0,
+      locked: true,
+    }); // (the starts up to 1245 have arrived)
   });
 
   it("sends one frame a packet in key rotation, and keeps its place when the list is replaced", () => {
@@ -1146,19 +1647,27 @@ describe("PacketAir", () => {
     air.a.send([one(tiny(2, 5), 5), one(tiny(2, 12), 12)]);
     air.advance(300);
     expect(air.b.poll().map(byteOf)).toEqual([5, 12, 5]);
-    expect(() => air.a.send([one(tiny(2, 1), 3), one(tiny(2, 2), 3)])).toThrow(RangeError);
+    expect(() => air.a.send([one(tiny(2, 1), 3), one(tiny(2, 2), 3)])).toThrow(
+      RangeError,
+    );
     expect(() => air.a.send([])).toThrow(RangeError);
   });
 
   it("drops game frames between ends whose session keys differ", () => {
-    const deliver = (ka: [number, number] | null, kb: [number, number] | null) => {
+    const deliver = (
+      ka: [number, number] | null,
+      kb: [number, number] | null,
+    ) => {
       const air = new PacketAir({ mode: "fast", latencyMs: 0 });
       if (ka) air.a.setSessionKey(...ka);
       if (kb) air.b.setSessionKey(...kb);
       air.a.send([one(tiny(1, 9))]); // a game frame
       air.b.send([one(tiny(2, 9))]); // a lobby frame
       air.advance(1000);
-      return [air.b.poll().map((p) => p.session), air.a.poll().map((p) => p.session)];
+      return [
+        air.b.poll().map((p) => p.session),
+        air.a.poll().map((p) => p.session),
+      ];
     };
     const ten = (v: boolean) => Array.from({ length: 10 }, () => v);
     expect(deliver([1, 2], [1, 2])).toEqual([ten(true), ten(false)]);
@@ -1169,7 +1678,12 @@ describe("PacketAir", () => {
 
   it("loses packets as seeded: Bernoulli, bursts and outages", () => {
     const losses = (o: PacketAirOptions, ms = 200_000) => {
-      const air = new PacketAir({ mode: "fast", latencyMs: 0, phaseMs: [0, 50], ...o });
+      const air = new PacketAir({
+        mode: "fast",
+        latencyMs: 0,
+        phaseMs: [0, 50],
+        ...o,
+      });
       air.a.send([one(tiny(2, 0))]);
       const got: boolean[] = [];
       for (let t = 0; t < ms; t += 100) {
@@ -1185,7 +1699,10 @@ describe("PacketAir", () => {
     expect(losses({ loss: 0.3, seed: 5 })).toEqual(p30);
     expect(losses({ loss: 0.3, seed: 6 })).not.toEqual(p30);
     // Gilbert–Elliott: losses come in runs
-    const ge = losses({ burst: { pGoodToBad: 0.02, pBadToGood: 0.25 }, seed: 5 });
+    const ge = losses({
+      burst: { pGoodToBad: 0.02, pBadToGood: 0.25 },
+      seed: 5,
+    });
     let runs = 0;
     let lost = 0;
     ge.forEach((ok, i) => {
@@ -1219,4 +1736,3 @@ describe("PacketAir", () => {
     expect(air.b.poll()).toEqual([]);
   });
 });
-

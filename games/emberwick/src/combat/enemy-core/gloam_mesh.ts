@@ -1,8 +1,8 @@
-import * as THREE from 'three';
-import { PI } from '../../core/shared.js';
-import { scene } from '../../world/scene.js';
-import { ENEMY } from './state_stats.js';
-import { gloamMaterial } from './gloam_material.js';
+import * as THREE from "three";
+import { PI } from "../../core/shared.js";
+import { scene } from "../../world/scene.js";
+import { ENEMY } from "./state_stats.js";
+import { gloamMaterial } from "./gloam_material.js";
 
 export const GL_GEO = {
   body: new THREE.IcosahedronGeometry(1, 2),
@@ -52,26 +52,46 @@ const GLOAMLING_TAIL = {
 const GLOAMLING_EYE = { scale: 0.16, spread: 0.38, height: 0.2, forward: 0.86 };
 
 function addShadeParts(g: THREE.Group, mat: THREE.ShaderMaterial): void {
-  const profile = SHADE_PROFILE.map(([radius, height]) => new THREE.Vector2(radius, height));
-  g.add(new THREE.Mesh(new THREE.LatheGeometry(profile, SHADE_LATHE_SEGMENTS), mat));
+  const profile = SHADE_PROFILE.map(
+    ([radius, height]) => new THREE.Vector2(radius, height),
+  );
+  g.add(
+    new THREE.Mesh(new THREE.LatheGeometry(profile, SHADE_LATHE_SEGMENTS), mat),
+  );
   for (const side of BOTH_SIDES) {
     const eye = new THREE.Mesh(GL_GEO.eye, EYE_MAT);
     eye.scale.setScalar(SHADE_EYE_SCALE);
-    eye.position.set(side * SHADE_EYE_SPREAD, SHADE_EYE_HEIGHT, SHADE_EYE_FORWARD);
+    eye.position.set(
+      side * SHADE_EYE_SPREAD,
+      SHADE_EYE_HEIGHT,
+      SHADE_EYE_FORWARD,
+    );
     g.add(eye);
   }
   for (const side of BOTH_SIDES) {
     const arm = new THREE.Mesh(
-      new THREE.ConeGeometry(SHADE_ARM.radius, SHADE_ARM.length, SHADE_ARM.sides),
+      new THREE.ConeGeometry(
+        SHADE_ARM.radius,
+        SHADE_ARM.length,
+        SHADE_ARM.sides,
+      ),
       mat,
     );
-    arm.position.set(side * SHADE_ARM.spread, SHADE_ARM.height, SHADE_ARM.forward);
+    arm.position.set(
+      side * SHADE_ARM.spread,
+      SHADE_ARM.height,
+      SHADE_ARM.forward,
+    );
     arm.rotation.z = side * SHADE_ARM.tilt;
     g.add(arm);
   }
 }
 
-function addGloamlingParts(g: THREE.Group, mat: THREE.ShaderMaterial, size: number): void {
+function addGloamlingParts(
+  g: THREE.Group,
+  mat: THREE.ShaderMaterial,
+  size: number,
+): void {
   const body = new THREE.Mesh(GL_GEO.body, mat);
   body.scale.set(size, size * GLOAMLING_BODY_STRETCH, size);
   g.add(body);
@@ -100,7 +120,10 @@ function addGloamlingParts(g: THREE.Group, mat: THREE.ShaderMaterial, size: numb
   }
 }
 
-export function makeGloamMesh(type: string): { g: THREE.Group; mat: THREE.ShaderMaterial } {
+export function makeGloamMesh(type: string): {
+  g: THREE.Group;
+  mat: THREE.ShaderMaterial;
+} {
   const stats = ENEMY[type] || ENEMY.gloamling;
   const g = new THREE.Group();
   const mat = gloamMaterial();

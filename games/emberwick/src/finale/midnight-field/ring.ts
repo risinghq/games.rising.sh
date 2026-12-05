@@ -1,8 +1,8 @@
-import { TAU, rnd } from '../../core/shared.js';
-import { spawnEnemy } from '../../combat/enemy-core/enemy_lifecycle.js';
-import { StoryEnemy } from '../../world/shared-types-helpers.js';
-import { FIELD } from '../../world/npc-state.js';
-import { FINALE } from './state.js';
+import { TAU, rnd } from "../../core/shared.js";
+import { spawnEnemy } from "../../combat/enemy-core/enemy_lifecycle.js";
+import { StoryEnemy } from "../../world/shared-types-helpers.js";
+import { FIELD } from "../../world/npc-state.js";
+import { FINALE } from "./state.js";
 
 const RING_ENEMY_COUNT = 24;
 const RING_RADIUS_RANGE = [15, 18.5] as const;

@@ -1,12 +1,11 @@
 // ---- humanoid cloak and carried gear ------------------------------------------------------------
-import { PI } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { ball, box, cyl } from '../../core/geometry/primitives.js';
-import { MET, WOOD } from '../../props/context.js';
-import { ActorLookFull } from '../types.js';
-import { HumanoidProportions } from './proportions.js';
-
+import { PI } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { ball, box, cyl } from "../../core/geometry/primitives.js";
+import { MET, WOOD } from "../../props/context.js";
+import { ActorLookFull } from "../types.js";
+import { HumanoidProportions } from "./proportions.js";
 
 const CLOAK = {
   y: -0.55,
@@ -77,12 +76,24 @@ const BACK_PACK = {
   rollSegments: 7,
 };
 
-export function drawBackItem(look: ActorLookFull, p: HumanoidProportions): void {
+export function drawBackItem(
+  look: ActorLookFull,
+  p: HumanoidProportions,
+): void {
   const { torsoH, torsoW, torsoD } = p;
   if (look.back === "axe") {
     const a = BACK_AXE;
     B.push(0, torsoH * a.y, torsoD * a.z, 0, 0, a.lean);
-    cyl(0, a.haftY, 0, a.haftRadius, a.haftRadius, a.haftLength, a.haftSegments, WOOD.mid);
+    cyl(
+      0,
+      a.haftY,
+      0,
+      a.haftRadius,
+      a.haftRadius,
+      a.haftLength,
+      a.haftSegments,
+      WOOD.mid,
+    );
     for (const side of [1, -1]) {
       box(
         side * a.bladeSpread,
@@ -161,21 +172,52 @@ const CHEST_LUTE = {
   neckDepth: 0.03,
 };
 
-export function drawHipAndChestItems(look: ActorLookFull, p: HumanoidProportions): void {
+export function drawHipAndChestItems(
+  look: ActorLookFull,
+  p: HumanoidProportions,
+): void {
   const { torsoH, torsoW, torsoD } = p;
   if (look.hip === "sword") {
     const s = HIP_SWORD;
     B.push(torsoW * s.side, torsoH * s.y, s.z, 0, s.swing, s.lean);
-    box(0, s.scabbardY, 0, s.scabbardWidth, s.scabbardLength, s.scabbardDepth, s.scabbardColor);
-    box(0, 0, 0, s.guardWidth, s.guardHeight, s.guardDepth, MET.brass, PAT.METAL);
+    box(
+      0,
+      s.scabbardY,
+      0,
+      s.scabbardWidth,
+      s.scabbardLength,
+      s.scabbardDepth,
+      s.scabbardColor,
+    );
+    box(
+      0,
+      0,
+      0,
+      s.guardWidth,
+      s.guardHeight,
+      s.guardDepth,
+      MET.brass,
+      PAT.METAL,
+    );
     box(0, s.gripY, 0, s.gripSize, s.gripLength, s.gripSize, s.gripColor);
     B.pop();
   }
   if (look.chest === "lute") {
     const l = CHEST_LUTE;
     B.push(l.x, torsoH * l.y, torsoD * l.z, 0, 0, l.lean);
-    ball(0, 0, 0, l.bodyRadius, l.bodyColor, PAT.PLANK, { sz: l.bodyFlatten, sy: l.bodyStretchY });
-    box(0, l.neckY, l.neckZ, l.neckWidth, l.neckLength, l.neckDepth, l.neckColor);
+    ball(0, 0, 0, l.bodyRadius, l.bodyColor, PAT.PLANK, {
+      sz: l.bodyFlatten,
+      sy: l.bodyStretchY,
+    });
+    box(
+      0,
+      l.neckY,
+      l.neckZ,
+      l.neckWidth,
+      l.neckLength,
+      l.neckDepth,
+      l.neckColor,
+    );
     B.pop();
   }
 }

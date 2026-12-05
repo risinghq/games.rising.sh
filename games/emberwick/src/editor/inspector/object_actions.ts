@@ -1,9 +1,9 @@
-import { EditorObject } from '../../areas/types.js';
-import { edFly } from '../camera_pick.js';
-import { edDeleteSel, edDuplicate, edSnap } from '../objects.js';
-import { edSelHandle } from '../selection.js';
-import { edField } from '../inspector_controls/basic.js';
-import { EditorObjectUpdate } from './/index.js';
+import { EditorObject } from "../../areas/types.js";
+import { edFly } from "../camera_pick.js";
+import { edDeleteSel, edDuplicate, edSnap } from "../objects.js";
+import { edSelHandle } from "../selection.js";
+import { edField } from "../inspector_controls/basic.js";
+import { EditorObjectUpdate } from ".//index.js";
 
 export function edAppendMultiPointControls(
   fields: HTMLElement,
@@ -54,7 +54,8 @@ export function edAppendObjectActions(box: HTMLElement): void {
   buttons.className = "ed-btns ed-foot";
   buttons.innerHTML = `<button class="btn" data-a="dup" title="Ctrl+D">Duplicate</button><button class="btn" data-a="focus" title="F">Look at it</button><button class="btn danger" data-a="del" title="Delete">Remove</button>`;
   buttons.addEventListener("click", (event) => {
-    const button = event.target instanceof Element ? event.target.closest("button") : null;
+    const button =
+      event.target instanceof Element ? event.target.closest("button") : null;
     if (!button) return;
 
     if (button.dataset.a === "dup") edDuplicate();
@@ -62,7 +63,11 @@ export function edAppendObjectActions(box: HTMLElement): void {
     if (button.dataset.a === "focus") {
       const handle = edSelHandle();
       if (handle?.anchor)
-        edFly(handle.anchor.x, handle.anchor.z, Math.max(14, handle.anchor.r * 4));
+        edFly(
+          handle.anchor.x,
+          handle.anchor.z,
+          Math.max(14, handle.anchor.r * 4),
+        );
     }
   });
   box.appendChild(buttons);

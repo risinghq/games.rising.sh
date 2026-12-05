@@ -1,25 +1,39 @@
 // ---- the humanoid rig --------------------------------------------------------------------------
-import * as THREE from 'three';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { ball, box } from '../../core/geometry/primitives.js';
-import { ActorLook, ActorLookFull, ActorRig } from '../types.js';
-import { partMesh } from './parts.js';
-import { makeBlobShadow } from './blob_shadow.js';
-import { DEFAULT_HUMANOID_LOOK, HumanoidProportions, humanoidProportions } from './proportions.js';
-import { drawTorso } from './figure/torso.js';
-import { drawHead } from './figure/head.js';
-import { drawHair } from './figure/hair.js';
-import { drawEarsAndHorns } from './figure/ears_horns.js';
-import { drawTail } from './figure/tail.js';
-import { drawBeard } from './figure/beard.js';
-import { drawHat } from './headwear.js';
-import { drawBackItem, drawCloak, drawHipAndChestItems } from './gear.js';
-import { attachHeldItem } from './held_items.js';
+import * as THREE from "three";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { ball, box } from "../../core/geometry/primitives.js";
+import { ActorLook, ActorLookFull, ActorRig } from "../types.js";
+import { partMesh } from "./parts.js";
+import { makeBlobShadow } from "./blob_shadow.js";
+import {
+  DEFAULT_HUMANOID_LOOK,
+  HumanoidProportions,
+  humanoidProportions,
+} from "./proportions.js";
+import { drawTorso } from "./figure/torso.js";
+import { drawHead } from "./figure/head.js";
+import { drawHair } from "./figure/hair.js";
+import { drawEarsAndHorns } from "./figure/ears_horns.js";
+import { drawTail } from "./figure/tail.js";
+import { drawBeard } from "./figure/beard.js";
+import { drawHat } from "./headwear.js";
+import { drawBackItem, drawCloak, drawHipAndChestItems } from "./gear.js";
+import { attachHeldItem } from "./held_items.js";
 
-
-const UPPER_ARM = { y: 0.55, width: 0.11, length: 0.62, depth: 0.12, taper: 0.95 };
+const UPPER_ARM = {
+  y: 0.55,
+  width: 0.11,
+  length: 0.62,
+  depth: 0.12,
+  taper: 0.95,
+};
 const FOREARM = { y: 0.95, width: 0.095, length: 0.42, depth: 0.1 };
-const HAND = { forward: 0.01, radius: 0.06, widthSegments: 6, heightSegments: 5 };
+const HAND = {
+  forward: 0.01,
+  radius: 0.06,
+  widthSegments: 6,
+  heightSegments: 5,
+};
 const SHOULDER_GAP = 0.065;
 
 const THIGH = { width: 0.13, depth: 0.14, taper: 0.9, overlap: 0.02 };
@@ -133,7 +147,11 @@ export function makeHumanoid(look: ActorLook = {}): ActorRig {
   attachHeldItem(rig, full, p.armLen);
 
   for (const side of [-1, 1]) {
-    const leg = partMesh(() => drawThigh(full, p), hips, side * p.torsoW * HIP_SPREAD);
+    const leg = partMesh(
+      () => drawThigh(full, p),
+      hips,
+      side * p.torsoW * HIP_SPREAD,
+    );
     const knee = partMesh(() => drawShinAndBoot(full, p), leg, 0, -p.thigh);
     if (side > 0) {
       rig.legR = leg;

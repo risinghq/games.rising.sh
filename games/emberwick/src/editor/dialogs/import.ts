@@ -1,15 +1,14 @@
 // ---- editor dialogs: import and delete -----------------------------------------------------------------
-import { escH } from '../../core/shared.js';
-import { initGlows } from '../../systems/lighting/glows.js';
-import { UI } from '../../ui/compose.js';
-import { EditorArea } from '../../areas/types.js';
-import { aparse } from '../../areas/text/read/parse.js';
-import { fq } from '../../areas/text/write.js';
-import { AREAS } from '../../areas/runtime/area-registry/registry.js';
-import { EDIT } from '../types_state.js';
-import { edSetArea } from '../objects.js';
-import { edCloseModal, edModal } from './modal.js';
-
+import { escH } from "../../core/shared.js";
+import { initGlows } from "../../systems/lighting/glows.js";
+import { UI } from "../../ui/compose.js";
+import { EditorArea } from "../../areas/types.js";
+import { aparse } from "../../areas/text/read/parse.js";
+import { fq } from "../../areas/text/write.js";
+import { AREAS } from "../../areas/runtime/area-registry/registry.js";
+import { EDIT } from "../types_state.js";
+import { edSetArea } from "../objects.js";
+import { edCloseModal, edModal } from "./modal.js";
 
 const AREA_LINE = /^area\b/i;
 const AREA_NAME_IN_LINE = /^area\s+("(?:[^"\\]|\\.)*"|\S+)/im;
@@ -36,7 +35,8 @@ function edSplitAreas(text: string) {
 function uniqueAreaName(base: string) {
   let name = base;
   let suffix = 2;
-  while (AREAS.list.some((a) => a.hdr && a.hdr.name === name)) name = `${base} (${suffix++})`;
+  while (AREAS.list.some((a) => a.hdr && a.hdr.name === name))
+    name = `${base} (${suffix++})`;
   return name;
 }
 
@@ -59,7 +59,8 @@ export function edImport() {
   body.querySelector('[data-x="go"]')!.addEventListener("click", () => {
     const chunks = edSplitAreas(textarea.value);
     if (!chunks.length) {
-      body.querySelector(".ed-mmsg")!.textContent = "There’s no line starting with “area” in that.";
+      body.querySelector(".ed-mmsg")!.textContent =
+        "There’s no line starting with “area” in that.";
       return;
     }
     let last = null;
@@ -67,7 +68,12 @@ export function edImport() {
     initGlows();
     edCloseModal();
     edSetArea(last);
-    UI.toast("Imported", `${chunks.length} area${chunks.length > 1 ? "s" : ""} added.`, "done", 3);
+    UI.toast(
+      "Imported",
+      `${chunks.length} area${chunks.length > 1 ? "s" : ""} added.`,
+      "done",
+      3,
+    );
   });
 }
 

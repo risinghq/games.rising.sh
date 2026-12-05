@@ -1,12 +1,11 @@
 // ---- Southfields: oaks in the field corners, gorse on the southern slopes ------------------------------
-import { R, fbm2, rnd } from '../../core/shared.js';
-import { WORLD, longFieldK } from '../../core/terrain/layout.js';
-import { wFen } from '../../core/terrain/natural_height.js';
-import { inWorld } from '../../core/terrain/height_cache.js';
-import { plant } from '../../reg_a/instancing.js';
-import { SOUTH_ROAD, polyAt } from '../region-types-paths.js';
-import { farOk } from './far_placement.js';
-
+import { R, fbm2, rnd } from "../../core/shared.js";
+import { WORLD, longFieldK } from "../../core/terrain/layout.js";
+import { wFen } from "../../core/terrain/natural_height.js";
+import { inWorld } from "../../core/terrain/height_cache.js";
+import { plant } from "../../reg_a/instancing.js";
+import { SOUTH_ROAD, polyAt } from "../region-types-paths.js";
+import { farOk } from "./far_placement.js";
 
 const COUNTRY_ATTEMPTS = 1800;
 const COUNTRY_X_RANGE = { min: -80, max: 120 };
@@ -21,7 +20,11 @@ const COUNTRY_DENSE_NOISE = 0.66;
 const FARMYARD_BOX = { x0: 18, x1: 52, z0: 86, z1: 120 };
 const ORCHARD_BOX = { x0: 54, x1: 92, z0: 42, z1: 82 };
 
-function insideBox(x: number, z: number, area: { x0: number; x1: number; z0: number; z1: number }) {
+function insideBox(
+  x: number,
+  z: number,
+  area: { x0: number; x1: number; z0: number; z1: number },
+) {
   return x > area.x0 && x < area.x1 && z > area.z0 && z < area.z1;
 }
 
@@ -36,7 +39,12 @@ function plantCountryAt(x: number, z: number, noise: number) {
   const roll = R();
   const distanceFromCentre = Math.hypot(x - WORLD.cx, z - WORLD.cz);
   if (distanceFromCentre > COUNTRY_FAR_RADIUS || noise > COUNTRY_DENSE_NOISE) {
-    plant(roll < 0.5 ? "oak" : roll < 0.75 ? "maple" : "pine", x, z, rnd(0.9, 1.35));
+    plant(
+      roll < 0.5 ? "oak" : roll < 0.75 ? "maple" : "pine",
+      x,
+      z,
+      rnd(0.9, 1.35),
+    );
   } else if (roll < 0.35) {
     plant("gorse", x, z, rnd(0.8, 1.2), { col: false });
   } else if (roll < 0.6) {
@@ -53,7 +61,8 @@ export function scatterCountry() {
     if (!inWorld(x, z) || !farOk(x, z, COUNTRY_MIN_TREE_GAP)) continue;
     if (countryBlocked(x, z)) continue;
     const noise = fbm2(x * 0.03 + 3, z * 0.03 - 8);
-    if (noise < COUNTRY_WOODLAND_NOISE && R() < COUNTRY_WOODLAND_SKIP_CHANCE) continue;
+    if (noise < COUNTRY_WOODLAND_NOISE && R() < COUNTRY_WOODLAND_SKIP_CHANCE)
+      continue;
     plantCountryAt(x, z, noise);
   }
 }

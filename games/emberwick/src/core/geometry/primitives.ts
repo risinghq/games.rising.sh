@@ -2,14 +2,19 @@
 // builds or reuses cached geometry, and emits it. `pattern` selects the surface texture.
 // Source cache keys only need to be unique per shape, so they list every parameter that
 // changes the geometry.
-import * as THREE from 'three';
-import { CoreVec2, CoreVec3, PI, TAU, V3 } from '../shared.js';
-import { PAT } from '../materials/pattern_ids_uniforms.js';
-import { CoreEmitOpts, emit } from './emission.js';
-import { placeL } from './placement.js';
-import { CoreGeoSrc, boxSrc, geoArrays, geoSrc, jitterGeo } from './geometry_sources.js';
-import { gy } from './build_context.js';
-
+import * as THREE from "three";
+import { CoreVec2, CoreVec3, PI, TAU, V3 } from "../shared.js";
+import { PAT } from "../materials/pattern_ids_uniforms.js";
+import { CoreEmitOpts, emit } from "./emission.js";
+import { placeL } from "./placement.js";
+import {
+  CoreGeoSrc,
+  boxSrc,
+  geoArrays,
+  geoSrc,
+  jitterGeo,
+} from "./geometry_sources.js";
+import { gy } from "./build_context.js";
 
 function emitPlaced(
   source: CoreGeoSrc,
@@ -56,7 +61,11 @@ export function cyl(
   segments: number,
   color: THREE.ColorRepresentation,
   pattern = 0,
-  options: CoreEmitOpts & { open?: boolean; smooth?: boolean; r0?: number } = {},
+  options: CoreEmitOpts & {
+    open?: boolean;
+    smooth?: boolean;
+    r0?: number;
+  } = {},
 ): void {
   const { open = false, smooth = false, r0: turn = 0 } = options;
   const key = `c${topRadius},${bottomRadius},${height},${segments},${+open},${+smooth},${turn}`;
@@ -139,7 +148,9 @@ export function lathe(
   options: CoreEmitOpts & { smooth?: boolean } = {},
 ): void {
   const { smooth = false } = options;
-  const profileKey = profile.map(([r, h]) => `${r.toFixed(3)}:${h.toFixed(3)}`).join(";");
+  const profileKey = profile
+    .map(([r, h]) => `${r.toFixed(3)}:${h.toFixed(3)}`)
+    .join(";");
   const source = geoSrc(
     `l${profileKey}|${segments}${smooth ? "s" : ""}`,
     () =>
@@ -168,7 +179,14 @@ export function torus(
   const arc = options.arc || TAU;
   const source = geoSrc(
     `t${radius},${tubeRadius},${radialSegments},${tubularSegments},${arc}`,
-    () => new THREE.TorusGeometry(radius, tubeRadius, radialSegments, tubularSegments, arc),
+    () =>
+      new THREE.TorusGeometry(
+        radius,
+        tubeRadius,
+        radialSegments,
+        tubularSegments,
+        arc,
+      ),
     true,
   );
   emitPlaced(source, x, y, z, color, pattern, options);
@@ -197,8 +215,14 @@ export function pumpkinSrc(radius: number): CoreGeoSrc {
       for (let i = 0; i < positions.count; i++) {
         vertex.fromBufferAttribute(positions, i);
         const angleAroundAxis = Math.atan2(vertex.z, vertex.x);
-        const ribScale = 1 + PUMPKIN_LOBE_DEPTH * Math.cos(angleAroundAxis * PUMPKIN_LOBES);
-        positions.setXYZ(i, vertex.x * ribScale, vertex.y * PUMPKIN_SQUASH, vertex.z * ribScale);
+        const ribScale =
+          1 + PUMPKIN_LOBE_DEPTH * Math.cos(angleAroundAxis * PUMPKIN_LOBES);
+        positions.setXYZ(
+          i,
+          vertex.x * ribScale,
+          vertex.y * PUMPKIN_SQUASH,
+          vertex.z * ribScale,
+        );
       }
       geometry.translate(0, radius * PUMPKIN_SQUASH, 0);
       geometry.computeVertexNormals();
@@ -220,13 +244,28 @@ export function pumpkin(
   const groundY = y + gy(x, z);
   emitPlaced(pumpkinSrc(radius), x, groundY, z, color, PAT.NOISE, options);
   const stemY = groundY + radius * 1.4;
-  cyl(x, stemY, z, radius * 0.07, radius * 0.1, radius * 0.3, 5, PUMPKIN_STEM_COLOR, 0, {
-    rz: 0.25,
-  });
+  cyl(
+    x,
+    stemY,
+    z,
+    radius * 0.07,
+    radius * 0.1,
+    radius * 0.3,
+    5,
+    PUMPKIN_STEM_COLOR,
+    0,
+    {
+      rz: 0.25,
+    },
+  );
 }
 
 // A triangular prism: a house end wall with its peak at `height`, `thickness` along x.
-function gableSrc(width: number, height: number, thickness: number): CoreGeoSrc {
+function gableSrc(
+  width: number,
+  height: number,
+  thickness: number,
+): CoreGeoSrc {
   return geoSrc(
     `g${width},${height},${thickness}`,
     () => {
@@ -258,7 +297,15 @@ export function gable(
   pattern = 0,
   options: CoreEmitOpts = {},
 ): void {
-  emitPlaced(gableSrc(width, height, thickness), x, y, z, color, pattern, options);
+  emitPlaced(
+    gableSrc(width, height, thickness),
+    x,
+    y,
+    z,
+    color,
+    pattern,
+    options,
+  );
 }
 
 // A flat floor or deck: the [x, z] outline with optional holes, raised to y, `thickness` thick.
@@ -273,7 +320,8 @@ export function slab(
   options: CoreEmitOpts = {},
 ): void {
   const shape = new THREE.Shape(groundOutline(outline));
-  for (const hole of holes || []) shape.holes.push(new THREE.Path(groundOutline(hole)));
+  for (const hole of holes || [])
+    shape.holes.push(new THREE.Path(groundOutline(hole)));
 
   let geometry: THREE.BufferGeometry = new THREE.ExtrudeGeometry(shape, {
     depth: thickness,

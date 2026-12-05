@@ -4,7 +4,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
-import { BIOMES, parseRandomMapId, randomMapDef, randomMapId } from "../src/sim/mapgen";
+import {
+  BIOMES,
+  parseRandomMapId,
+  randomMapDef,
+  randomMapId,
+} from "../src/sim/mapgen";
 import { BUILDINGS } from "../src/sim/balance";
 import type { Biome } from "../src/sim/types";
 
@@ -19,16 +24,34 @@ const only = opt("--biome") as Biome | undefined;
 const ascii = args.includes("--ascii");
 const ids = args.filter((a) => !a.startsWith("--"));
 let s = 0x5eed;
-const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
-if (!ids.length) for (const b of only ? [only] : BIOMES) for (let i = 0; i < (roll || 2); i++) ids.push(randomMapId(b, Math.floor(rnd() * 2 ** 32)));
+const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+if (!ids.length)
+  for (const b of only ? [only] : BIOMES)
+    for (let i = 0; i < (roll || 2); i++)
+      ids.push(randomMapId(b, Math.floor(rnd() * 2 ** 32)));
 
 /** Tile colours per terrain code (Ground…Deep), with the biome's ground, water and woods. */
 const PALETTE: Record<Biome, number[]> = {
-  temperate: [0x6f8f4e, 0x6b6660, 0xb08a3c, 0x3d6f9e, 0x9c8f78, 0x7d6a4a, 0x2f5a2c, 0x7fd8e8, 0xa0522d, 0x7fb0c8, 0x23476e],
-  desert: [0xd9b77a, 0x9a6a45, 0x8a7a5a, 0x3f8fae, 0xb8a080, 0xc49a62, 0x6e8a3a, 0x7fd8e8, 0x8b5a2b, 0x8fc4c8, 0x23476e],
-  arctic: [0xe6edf2, 0x6e7680, 0x8a8a7a, 0x5a8fb8, 0xb0b4b8, 0xc4ccd4, 0x3e5e4e, 0x7fd8e8, 0x6a5040, 0xb4d8ea, 0x2a4a70],
-  volcanic: [0x4a403a, 0x1f1b1a, 0x8a7a5a, 0xe2581c, 0x6e6660, 0x77665a, 0x4f4a2c, 0x7fd8e8, 0x9a9aa0, 0xc07040, 0x8a2010],
-  tropical: [0x5fa04a, 0x6b6660, 0xb08a3c, 0x2f9fb0, 0xb8a888, 0x8a7a4a, 0x1f6a2a, 0x7fd8e8, 0x9a6a3a, 0x7fd0c8, 0x18507a]
+  temperate: [
+    0x6f8f4e, 0x6b6660, 0xb08a3c, 0x3d6f9e, 0x9c8f78, 0x7d6a4a, 0x2f5a2c,
+    0x7fd8e8, 0xa0522d, 0x7fb0c8, 0x23476e,
+  ],
+  desert: [
+    0xd9b77a, 0x9a6a45, 0x8a7a5a, 0x3f8fae, 0xb8a080, 0xc49a62, 0x6e8a3a,
+    0x7fd8e8, 0x8b5a2b, 0x8fc4c8, 0x23476e,
+  ],
+  arctic: [
+    0xe6edf2, 0x6e7680, 0x8a8a7a, 0x5a8fb8, 0xb0b4b8, 0xc4ccd4, 0x3e5e4e,
+    0x7fd8e8, 0x6a5040, 0xb4d8ea, 0x2a4a70,
+  ],
+  volcanic: [
+    0x4a403a, 0x1f1b1a, 0x8a7a5a, 0xe2581c, 0x6e6660, 0x77665a, 0x4f4a2c,
+    0x7fd8e8, 0x9a9aa0, 0xc07040, 0x8a2010,
+  ],
+  tropical: [
+    0x5fa04a, 0x6b6660, 0xb08a3c, 0x2f9fb0, 0xb8a888, 0x8a7a4a, 0x1f6a2a,
+    0x7fd8e8, 0x9a6a3a, 0x7fd0c8, 0x18507a,
+  ],
 };
 // terrain enum -> char: Ground . Rock # Scrap $ Water ~ Road = Rough : Forest T Crystal * Bridge H Shallows , Deep (space)
 const CH = ".#$~=:T*H, ";
@@ -59,8 +82,17 @@ function png(width: number, height: number, rgb: Uint8Array): Buffer {
   ihdr.writeUInt32BE(height, 4);
   ihdr.set([8, 2, 0, 0, 0], 8);
   const raw = Buffer.alloc((width * 3 + 1) * height);
-  for (let y = 0; y < height; y++) raw.set(rgb.subarray(y * width * 3, (y + 1) * width * 3), y * (width * 3 + 1) + 1);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+  for (let y = 0; y < height; y++)
+    raw.set(
+      rgb.subarray(y * width * 3, (y + 1) * width * 3),
+      y * (width * 3 + 1) + 1,
+    );
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }
 
 mkdirSync(out, { recursive: true });
@@ -92,10 +124,16 @@ for (const id of ids) {
     }
   const box = (cx: number, cy: number, r: number, c: number) => {
     for (let y = Math.round((cy - r) * PX); y <= (cy + r) * PX; y++)
-      for (let x = Math.round((cx - r) * PX); x <= (cx + r) * PX; x++) put(x, y, c);
+      for (let x = Math.round((cx - r) * PX); x <= (cx + r) * PX; x++)
+        put(x, y, c);
   };
   const ring = (cx: number, cy: number, r: number, c: number) => {
-    for (let a = 0; a < 64; a++) put(Math.round((cx + Math.cos(a / 10) * r) * PX), Math.round((cy + Math.sin(a / 10) * r) * PX), c);
+    for (let a = 0; a < 64; a++)
+      put(
+        Math.round((cx + Math.cos(a / 10) * r) * PX),
+        Math.round((cy + Math.sin(a / 10) * r) * PX),
+        c,
+      );
   };
   const hs = BUILDINGS.hq.size;
   const [hx, hy] = def.hq;
@@ -103,7 +141,10 @@ for (const id of ids) {
   box(S - hx - hs / 2, S - hy - hs / 2, hs / 2, 0xff3030);
   for (const u of def.uplinks) {
     const [x, y] = Array.isArray(u) ? u : u.at;
-    for (const [px, py] of [[x, y], [S - x, S - y]]) {
+    for (const [px, py] of [
+      [x, y],
+      [S - x, S - y],
+    ]) {
       box(px!, py!, 0.6, 0xffffff);
       ring(px!, py!, 2, 0xffffff);
     }

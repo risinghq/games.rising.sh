@@ -1,15 +1,18 @@
 // ---- a rectangular building, built phase by phase: walls, floors, stairs, roof, furniture ----
-import { DEG } from '../../core/shared.js';
-import { rectPts } from '../../core/physics.js';
-import { addPad, padLevel } from '../../core/terrain/pads.js';
-import { GeomVec2 } from '../../props/context.js';
-import { Building, GeomRectSpec } from '../building_state.js';
-import { RectPlan, rectSides } from './model.js';
-import { addRectWalls } from './walls.js';
-import { addRectDoorSteps, addRectFoundationAndFloor, addRectUpperSlabs } from './floors.js';
-import { addRectPartitions, addRectStairs } from './interior.js';
-import { addRectFurniture, addRectRoof } from './roof.js';
-
+import { DEG } from "../../core/shared.js";
+import { rectPts } from "../../core/physics.js";
+import { addPad, padLevel } from "../../core/terrain/pads.js";
+import { GeomVec2 } from "../../props/context.js";
+import { Building, GeomRectSpec } from "../building_state.js";
+import { RectPlan, rectSides } from "./model.js";
+import { addRectWalls } from "./walls.js";
+import {
+  addRectDoorSteps,
+  addRectFoundationAndFloor,
+  addRectUpperSlabs,
+} from "./floors.js";
+import { addRectPartitions, addRectStairs } from "./interior.js";
+import { addRectFurniture, addRectRoof } from "./roof.js";
 
 const DEFAULT_WALL_THICKNESS = 0.3;
 
@@ -19,7 +22,8 @@ function planRect(spec: GeomRectSpec): RectPlan {
   const depth = spec.d;
   const wallThickness = spec.t ?? DEFAULT_WALL_THICKNESS;
   const ry = (spec.rot || 0) * DEG;
-  if (spec.y === undefined) spec.y = padLevel(spec.x, spec.z, ry, width / 2, depth / 2);
+  if (spec.y === undefined)
+    spec.y = padLevel(spec.x, spec.z, ry, width / 2, depth / 2);
   if (!spec.noPad) {
     addPad({
       x: spec.x,
@@ -42,8 +46,12 @@ function planRect(spec: GeomRectSpec): RectPlan {
   const innerWidth = width - 2 * wallThickness;
   const innerDepth = depth - 2 * wallThickness;
   const toWorld = (p: GeomVec2) => building.local(p[0], p[1]);
-  building.zone = rectPts(0, 0, innerWidth - 0.1, innerDepth - 0.1).map(toWorld);
-  building.zoneOut = rectPts(0, 0, innerWidth + 0.25, innerDepth + 0.25).map(toWorld);
+  building.zone = rectPts(0, 0, innerWidth - 0.1, innerDepth - 0.1).map(
+    toWorld,
+  );
+  building.zoneOut = rectPts(0, 0, innerWidth + 0.25, innerDepth + 0.25).map(
+    toWorld,
+  );
   return {
     spec,
     building,

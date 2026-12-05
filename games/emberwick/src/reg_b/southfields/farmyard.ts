@@ -1,22 +1,28 @@
 // ---- Southfields: Wil's farmyard, the orchard and the cider shed ---------------------------------------
-import { R, pick, rnd } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, pumpkin } from '../../core/geometry/primitives.js';
-import { addCircW, addColW } from '../../core/physics.js';
-import { riverDist } from '../../core/terrain/natural_height.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { WOOD } from '../../props/context.js';
-import { barrel } from '../../props/interior_fixtures.js';
-import { hayBale } from '../../props/specialty_fixtures.js';
-import { cart, fence, scarecrow, well } from '../../props/outdoor.js';
-import { NO_GRASS } from '../../world/scene.js';
-import { plant } from '../../reg_a/instancing.js';
-import { SITES } from '../region-types-paths.js';
-import { startSouthfieldsBatch } from './road.js';
+import { R, pick, rnd } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, pumpkin } from "../../core/geometry/primitives.js";
+import { addCircW, addColW } from "../../core/physics.js";
+import { riverDist } from "../../core/terrain/natural_height.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { WOOD } from "../../props/context.js";
+import { barrel } from "../../props/interior_fixtures.js";
+import { hayBale } from "../../props/specialty_fixtures.js";
+import { cart, fence, scarecrow, well } from "../../props/outdoor.js";
+import { NO_GRASS } from "../../world/scene.js";
+import { plant } from "../../reg_a/instancing.js";
+import { SITES } from "../region-types-paths.js";
+import { startSouthfieldsBatch } from "./road.js";
 
-
-const PUMPKIN_PATCH = { x: 23, z: 108, columns: 7, count: 34, spacing: 1.7, gapChance: 0.2 };
+const PUMPKIN_PATCH = {
+  x: 23,
+  z: 108,
+  columns: 7,
+  count: 34,
+  spacing: 1.7,
+  gapChance: 0.2,
+};
 const PUMPKIN_COLOURS = [0xd8661c, 0xe07a24, 0xc85a1a, 0xe8a03a];
 const PUMPKIN_LEAF_COUNT = 24;
 const PUMPKIN_LEAF_AREA = { width: 11, depth: 7.5 };
@@ -85,7 +91,10 @@ const CIDER_SHED = { x: 80, z: 46, turn: 0.6 };
 function plantOrchard() {
   for (let row = 0; row < ORCHARD.rows; row++) {
     for (let column = 0; column < ORCHARD.columns; column++) {
-      const x = ORCHARD.x + column * ORCHARD.columnSpacing + (row % 2) * ORCHARD.rowStagger;
+      const x =
+        ORCHARD.x +
+        column * ORCHARD.columnSpacing +
+        (row % 2) * ORCHARD.rowStagger;
       const z = ORCHARD.z + row * ORCHARD.rowSpacing;
       if (riverDist(x, z) < ORCHARD_RIVER_CLEARANCE) continue;
       plant("apple", x + rnd(-0.4, 0.4), z + rnd(-0.4, 0.4), rnd(0.9, 1.15));
@@ -130,7 +139,16 @@ function buildCiderShed() {
   box(0, 1.6, 0, 1.0, 0.1, 0.1, WOOD.dark);
   B.pop();
   B.pop();
-  addColW(x, z, 1.8, 1.3, Math.cos(-CIDER_SHED.turn), Math.sin(-CIDER_SHED.turn), y - 0.5, y + 2.4);
+  addColW(
+    x,
+    z,
+    1.8,
+    1.3,
+    Math.cos(-CIDER_SHED.turn),
+    Math.sin(-CIDER_SHED.turn),
+    y - 0.5,
+    y + 2.4,
+  );
   SITES.ciderShed = { x, z };
 }
 

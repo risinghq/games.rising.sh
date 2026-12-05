@@ -1,10 +1,9 @@
 // ---- the two niches of bones ----
-import { PI, R, pick } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { box, lathe } from '../../../core/geometry/primitives.js';
-import { bones, skull } from '../../props/remains.js';
-import { CRYPT_NICHE_X, STONE_PALE } from './layout.js';
-
+import { PI, R, pick } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { box, lathe } from "../../../core/geometry/primitives.js";
+import { bones, skull } from "../../props/remains.js";
+import { CRYPT_NICHE_X, STONE_PALE } from "./layout.js";
 
 const NICHE_SHELF_HEIGHTS = [0.45, 1.25];
 const NICHE_SHELF = { width: 1.5, thickness: 0.08, depth: 0.5 };
@@ -44,7 +43,16 @@ export function furnishNiche(dx: number, dz: number, side: number) {
       const x = dx - NICHE_SLOT_FIRST_X + slot * NICHE_SLOT_SPACING;
       const y = shelfY + NICHE_SHELF.thickness / 2;
       if (R() < NICHE_SKULL_CHANCE) skull(x, y, nicheZ, facing, 1.1);
-      else lathe(x, y, nicheZ, URN_PROFILE, URN_SIDES, pick(URN_COLORS), PAT.NOISE);
+      else
+        lathe(
+          x,
+          y,
+          nicheZ,
+          URN_PROFILE,
+          URN_SIDES,
+          pick(URN_COLORS),
+          PAT.NOISE,
+        );
     }
   }
   bones(dx - CRYPT_NICHE_X, dz + side * NICHE_BONES_OFFSET_Z, 5, 0.9);

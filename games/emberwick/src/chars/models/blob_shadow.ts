@@ -1,7 +1,6 @@
 // ---- the soft shadow under every character -----------------------------------------------------
-import * as THREE from 'three';
-import { PI } from '../../core/shared.js';
-
+import * as THREE from "three";
+import { PI } from "../../core/shared.js";
 
 const BLOB_RADIUS = 0.5;
 const BLOB_SEGMENTS = 20;
@@ -16,9 +15,10 @@ const BLOB_RENDER_ORDER = 2;
 const BLOB_TORSO_FACTOR = 2.4;
 const BLOB_MARGIN = 0.2;
 
-export const BLOB_GEO: THREE.CircleGeometry = new THREE.CircleGeometry(BLOB_RADIUS, BLOB_SEGMENTS).rotateX(
-  -PI / 2,
-);
+export const BLOB_GEO: THREE.CircleGeometry = new THREE.CircleGeometry(
+  BLOB_RADIUS,
+  BLOB_SEGMENTS,
+).rotateX(-PI / 2);
 
 function makeBlobTexture(): THREE.CanvasTexture {
   const size = BLOB_TEXTURE_SIZE;
@@ -26,7 +26,14 @@ function makeBlobTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const context = canvas.getContext("2d")!;
-  const gradient = context.createRadialGradient(centre, centre, 0, centre, centre, centre);
+  const gradient = context.createRadialGradient(
+    centre,
+    centre,
+    0,
+    centre,
+    centre,
+    centre,
+  );
   gradient.addColorStop(0, `rgba(0,0,0,${BLOB_CENTRE_OPACITY})`);
   gradient.addColorStop(BLOB_MID_STOP, `rgba(0,0,0,${BLOB_MID_OPACITY})`);
   gradient.addColorStop(1, "rgba(0,0,0,0)");

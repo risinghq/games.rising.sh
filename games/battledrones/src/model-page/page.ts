@@ -6,7 +6,14 @@
 //
 // One WebGL renderer draws every viewer in sight, one after another, each
 // copied into its own 2D canvas: a page of sixteen WebGL contexts would hit
-import { BUILDING_GROUPS, GROUPS, card, siteCard, siteName, type SiteKind } from "../unit-info";
+import {
+  BUILDING_GROUPS,
+  GROUPS,
+  card,
+  siteCard,
+  siteName,
+  type SiteKind,
+} from "../unit-info";
 import { UNITS } from "../sim/balance";
 import type { UnitKind } from "../sim/types";
 import { renderer } from "./stage";
@@ -14,15 +21,26 @@ import { Viewer } from "./viewer";
 
 /** The page's two tabs: units and buildings, each its nav, groups and rows of card and viewer. */
 const TABS = {
-  units: { groups: GROUPS, name: (k: string) => UNITS[k as UnitKind].name, card: (k: string) => card(k as UnitKind, { portrait: false, id: false }) },
-  buildings: { groups: BUILDING_GROUPS, name: (k: string) => siteName(k as SiteKind), card: (k: string) => siteCard(k as SiteKind, { id: false }) }
+  units: {
+    groups: GROUPS,
+    name: (k: string) => UNITS[k as UnitKind].name,
+    card: (k: string) => card(k as UnitKind, { portrait: false, id: false }),
+  },
+  buildings: {
+    groups: BUILDING_GROUPS,
+    name: (k: string) => siteName(k as SiteKind),
+    card: (k: string) => siteCard(k as SiteKind, { id: false }),
+  },
 };
 type Tab = keyof typeof TABS;
 
 for (const [tab, t] of Object.entries(TABS) as [Tab, (typeof TABS)[Tab]][]) {
   const kinds = t.groups.flatMap((g) => g.kinds as string[]);
   document.querySelector(`#tab-${tab} nav`)!.innerHTML = kinds
-    .map((k) => `<a href="#${k}"><img src="./assets/icons/${k}.webp" alt="" />${t.name(k)}</a>`)
+    .map(
+      (k) =>
+        `<a href="#${k}"><img src="./assets/icons/${k}.webp" alt="" />${t.name(k)}</a>`,
+    )
     .join("");
   document.querySelector(`#tab-${tab} .rows`)!.innerHTML = t.groups
     .map(
@@ -36,9 +54,9 @@ for (const [tab, t] of Object.entries(TABS) as [Tab, (typeof TABS)[Tab]][]) {
                 ${renderer ? `<canvas aria-label="${t.name(k)} 3D model"></canvas><div class="hint">Drag to turn · pinch or ⌃-scroll to zoom</div>` : `<p class="nogl">This browser can't show 3D models (WebGL is off or unavailable).</p>`}
                 <div class="controls"></div>
               </div>
-            </section>`
+            </section>`,
           )
-          .join("")
+          .join(""),
     )
     .join("");
 }
@@ -47,10 +65,15 @@ for (const [tab, t] of Object.entries(TABS) as [Tab, (typeof TABS)[Tab]][]) {
 function showTab(hash: string): void {
   const id = hash.replace(/^#/, "");
   const target = id ? document.getElementById(id) : null;
-  const tab: Tab = id === "buildings" || target?.closest("#tab-buildings") ? "buildings" : "units";
+  const tab: Tab =
+    id === "buildings" || target?.closest("#tab-buildings")
+      ? "buildings"
+      : "units";
   for (const t of Object.keys(TABS) as Tab[]) {
     (document.getElementById(`tab-${t}`) as HTMLElement).hidden = t !== tab;
-    document.querySelector(`[data-tab="${t}"]`)!.setAttribute("aria-selected", String(t === tab));
+    document
+      .querySelector(`[data-tab="${t}"]`)!
+      .setAttribute("aria-selected", String(t === tab));
   }
   if (target?.classList.contains("row")) target.scrollIntoView();
 }
@@ -72,10 +95,14 @@ if (renderer) {
         if (v) v.visible = e.isIntersecting;
       }
     },
-    { rootMargin: "100px" }
+    { rootMargin: "100px" },
   );
   for (const el of document.querySelectorAll<HTMLElement>(".viewer")) {
-    const v = new Viewer(el.dataset.kind as UnitKind | SiteKind, el.querySelector("canvas")!, el.querySelector(".controls")!);
+    const v = new Viewer(
+      el.dataset.kind as UnitKind | SiteKind,
+      el.querySelector("canvas")!,
+      el.querySelector(".controls")!,
+    );
     viewers.set(el, v);
     seen.observe(el);
     el.querySelector(".controls")!.addEventListener("click", (e) => {
@@ -83,7 +110,11 @@ if (renderer) {
       if (act) v.click(act);
     });
     // a plain scroll wheel scrolls the page past the model; ⌃/⌘-scroll (and a trackpad pinch) zooms
-    el.addEventListener("wheel", (e) => !e.ctrlKey && !e.metaKey && e.stopPropagation(), { capture: true });
+    el.addEventListener(
+      "wheel",
+      (e) => !e.ctrlKey && !e.metaKey && e.stopPropagation(),
+      { capture: true },
+    );
   }
   let last = performance.now();
   const loop = (now: number) => {

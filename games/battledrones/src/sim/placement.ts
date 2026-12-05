@@ -8,7 +8,13 @@ import { BUILDINGS, ECONOMY, GOLIATH, TERRAIN } from "./balance";
 import { canPlaceBuilding, inBaseRange } from "./economy";
 import { anchoredGoliaths, inGoliathRing, overlapsGoliath } from "./goliath";
 import { Terrain, type BuildingKind, type Faction, type World } from "./types";
-import { buildingAtTile, buildingCenter, domainOf, inBounds, terrainAt } from "./world";
+import {
+  buildingAtTile,
+  buildingCenter,
+  domainOf,
+  inBounds,
+  terrainAt,
+} from "./world";
 import { hypot } from "./fmath";
 
 /** Short names for unbuildable ground, per biome where it differs. */
@@ -21,7 +27,13 @@ function groundName(w: World, t: Terrain): string {
     case Terrain.Rock:
       return "rock";
     case Terrain.Rough:
-      return { temperate: "mud", desert: "scree", arctic: "slush", volcanic: "cinders", tropical: "mudflat" }[w.biome];
+      return {
+        temperate: "mud",
+        desert: "scree",
+        arctic: "slush",
+        volcanic: "cinders",
+        tropical: "mudflat",
+      }[w.biome];
     case Terrain.Forest:
       return "woods";
     case Terrain.Scrap:
@@ -47,7 +59,7 @@ export function placementBlocker(
   faction: Faction,
   kind: BuildingKind,
   tx: number,
-  ty: number
+  ty: number,
 ): string | null {
   if (canPlaceBuilding(w, faction, kind, tx, ty)) return null;
   const size = BUILDINGS[kind].size;
@@ -63,16 +75,26 @@ export function placementBlocker(
         continue;
       }
       if (buildingAtTile(w, x, y)) building = true;
-      else if (!TERRAIN[terrainAt(w, x, y)].buildable && ground === null) ground = terrainAt(w, x, y);
+      else if (!TERRAIN[terrainAt(w, x, y)].buildable && ground === null)
+        ground = terrainAt(w, x, y);
     }
   if (offMap) return "Off the map";
   // the most fundamental problem first: nothing nearby can be fixed by nudging
-  if (!inBuildRange(w, faction, tx + size / 2, ty + size / 2) && (kind === "hq" || !inGoliathRing(w, faction, tx, ty, size)))
+  if (
+    !inBuildRange(w, faction, tx + size / 2, ty + size / 2) &&
+    (kind === "hq" || !inGoliathRing(w, faction, tx, ty, size))
+  )
     return "Too far from base";
   if (ground !== null) return `Not on ${groundName(w, ground)}`;
   if (building) return "Blocked";
   for (const u of w.units.values())
-    if (domainOf(u) === "ground" && u.x >= tx && u.x < tx + size && u.y >= ty && u.y < ty + size)
+    if (
+      domainOf(u) === "ground" &&
+      u.x >= tx &&
+      u.x < tx + size &&
+      u.y >= ty &&
+      u.y < ty + size
+    )
       return "Unit in the way";
   if (overlapsGoliath(w, tx, ty, size)) return "Unit in the way";
   return "Blocked"; // a rule this explainer doesn't know about yet
@@ -83,7 +105,12 @@ export function placementBlocker(
  * Outposts (built in a Goliath's ring) never count as base; the rings
  * themselves are inGoliathRing.
  */
-export function inBuildRange(w: World, faction: Faction, cx: number, cy: number): boolean {
+export function inBuildRange(
+  w: World,
+  faction: Faction,
+  cx: number,
+  cy: number,
+): boolean {
   return inBaseRange(w, faction, cx, cy);
 }
 
@@ -98,10 +125,14 @@ function cramped(w: World, tx: number, ty: number, size: number): boolean {
       [tx + i, ty - 1],
       [tx + i, ty + size],
       [tx - 1, ty + i],
-      [tx + size, ty + i]
+      [tx + size, ty + i],
     ] as [number, number][]) {
       if (!inBounds(w, x, y)) continue;
-      if (w.occupancy[y * w.width + x] === 0 && TERRAIN[terrainAt(w, x, y)].ground) free++;
+      if (
+        w.occupancy[y * w.width + x] === 0 &&
+        TERRAIN[terrainAt(w, x, y)].ground
+      )
+        free++;
     }
   return free < (size + 2) * 2;
 }
@@ -115,7 +146,7 @@ export function suggestPlacement(
   w: World,
   faction: Faction,
   kind: BuildingKind,
-  anchor: { x: number; y: number }
+  anchor: { x: number; y: number },
 ): { tx: number; ty: number } | null {
   const size = BUILDINGS[kind].size;
   const seen = new Set<number>();
@@ -124,8 +155,14 @@ export function suggestPlacement(
   // search around the base's buildings (not outposts: they don't count) and anchored Goliaths' rings
   const centres: { c: { x: number; y: number }; r: number }[] = [];
   for (const b of w.buildings.values())
-    if (b.faction === faction && !b.outpost) centres.push({ c: buildingCenter(b), r: Math.ceil(ECONOMY.buildRadius + size) });
-  if (kind !== "hq") for (const g of anchoredGoliaths(w, faction)) centres.push({ c: g, r: Math.ceil(GOLIATH.buildRing + size) });
+    if (b.faction === faction && !b.outpost)
+      centres.push({
+        c: buildingCenter(b),
+        r: Math.ceil(ECONOMY.buildRadius + size),
+      });
+  if (kind !== "hq")
+    for (const g of anchoredGoliaths(w, faction))
+      centres.push({ c: g, r: Math.ceil(GOLIATH.buildRing + size) });
   for (const { c, r } of centres) {
     for (let dy = -r; dy <= r; dy++)
       for (let dx = -r; dx <= r; dx++) {
@@ -138,7 +175,12 @@ export function suggestPlacement(
         if (d >= bestScore) continue;
         if (!canPlaceBuilding(w, faction, kind, tx, ty)) continue;
         const score = d + (size > 1 && cramped(w, tx, ty, size) ? 4 : 0);
-        if (score < bestScore || (score === bestScore && best && (ty < best.ty || (ty === best.ty && tx < best.tx)))) {
+        if (
+          score < bestScore ||
+          (score === bestScore &&
+            best &&
+            (ty < best.ty || (ty === best.ty && tx < best.tx)))
+        ) {
           best = { tx, ty };
           bestScore = score;
         }
@@ -157,11 +199,21 @@ export function snapPlacement(
   faction: Faction,
   kind: BuildingKind,
   tx: number,
-  ty: number
+  ty: number,
 ): { tx: number; ty: number } {
   if (canPlaceBuilding(w, faction, kind, tx, ty)) return { tx, ty };
-  const ring: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+  const ring: [number, number][] = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+  ];
   for (const [dx, dy] of ring)
-    if (canPlaceBuilding(w, faction, kind, tx + dx, ty + dy)) return { tx: tx + dx, ty: ty + dy };
+    if (canPlaceBuilding(w, faction, kind, tx + dx, ty + dy))
+      return { tx: tx + dx, ty: ty + dy };
   return { tx, ty };
 }

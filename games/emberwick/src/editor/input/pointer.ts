@@ -1,13 +1,33 @@
 // ---- editor input: pointer ----------------------------------------------------------------------------------------------------
-import { clamp } from '../../core/shared.js';
-import { camera } from '../../world/scene.js';
-import { EDIT, EditorDrag, EditorPick } from '../types_state.js';
-import { edFly, edGround, edPick, editorCamera } from '../camera_pick.js';
-import { edRebuildOv } from '../overlay/rebuild.js';
-import { edFinishLine, edPlaceAt, edSelect, edSetArea, edSetTool } from '../objects.js';
-import { CLICK_MAX_PX, DRAG_START_PX, EDITOR_PITCH_MAX, EDITOR_PITCH_MIN, EDITOR_WHEEL_ZOOM_IN, EDITOR_WHEEL_ZOOM_OUT, MOUSE_BUTTON, ORBIT_PITCH_PER_PX, ORBIT_YAW_PER_PX, PINCH_MIN_SPAN_PX, PINCH_MOVED_PX, TOOL_CLICK_MAX_PX, setEditorZoom } from './constants.js';
-import { edDragEnd, edDragMove, edDragStart, edSnapW } from './drag.js';
-import { edHint } from '../view_slot.js';
+import { clamp } from "../../core/shared.js";
+import { camera } from "../../world/scene.js";
+import { EDIT, EditorDrag, EditorPick } from "../types_state.js";
+import { edFly, edGround, edPick, editorCamera } from "../camera_pick.js";
+import { edRebuildOv } from "../overlay/rebuild.js";
+import {
+  edFinishLine,
+  edPlaceAt,
+  edSelect,
+  edSetArea,
+  edSetTool,
+} from "../objects.js";
+import {
+  CLICK_MAX_PX,
+  DRAG_START_PX,
+  EDITOR_PITCH_MAX,
+  EDITOR_PITCH_MIN,
+  EDITOR_WHEEL_ZOOM_IN,
+  EDITOR_WHEEL_ZOOM_OUT,
+  MOUSE_BUTTON,
+  ORBIT_PITCH_PER_PX,
+  ORBIT_YAW_PER_PX,
+  PINCH_MIN_SPAN_PX,
+  PINCH_MOVED_PX,
+  TOOL_CLICK_MAX_PX,
+  setEditorZoom,
+} from "./constants.js";
+import { edDragEnd, edDragMove, edDragStart, edSnapW } from "./drag.js";
+import { edHint } from "../view_slot.js";
 
 export function bindPointer(el: HTMLCanvasElement) {
   el.addEventListener("wheel", onEditorWheel, { passive: false });
@@ -24,7 +44,10 @@ export function bindPointer(el: HTMLCanvasElement) {
 function onEditorWheel(e: WheelEvent) {
   if (!EDIT.on) return;
   e.preventDefault();
-  setEditorZoom(EDIT.cam.distT * (e.deltaY > 0 ? EDITOR_WHEEL_ZOOM_OUT : EDITOR_WHEEL_ZOOM_IN));
+  setEditorZoom(
+    EDIT.cam.distT *
+      (e.deltaY > 0 ? EDITOR_WHEEL_ZOOM_OUT : EDITOR_WHEEL_ZOOM_IN),
+  );
 }
 
 function onEditorDoubleClick(e: MouseEvent) {
@@ -34,12 +57,18 @@ function onEditorDoubleClick(e: MouseEvent) {
     return;
   }
   const picked = edPick(e.clientX, e.clientY);
-  if (picked && picked.h && picked.h.anchor) edFly(picked.h.anchor.x, picked.h.anchor.z);
+  if (picked && picked.h && picked.h.anchor)
+    edFly(picked.h.anchor.x, picked.h.anchor.z);
 }
 
 function touchPair() {
   const [p, q] = [...EDIT.touches.values()];
-  return { p, q, span: Math.hypot(p.x - q.x, p.y - q.y), angle: Math.atan2(q.y - p.y, q.x - p.x) };
+  return {
+    p,
+    q,
+    span: Math.hypot(p.x - q.x, p.y - q.y),
+    angle: Math.atan2(q.y - p.y, q.x - p.x),
+  };
 }
 
 // Two fingers pinch to zoom and twist to turn. Any drag already under way is undone first.
@@ -148,7 +177,8 @@ function onEditorPointerMove(e: PointerEvent) {
     return;
   }
   if (d.moved < DRAG_START_PX) return;
-  if (d.mode === "move?" || d.mode === "point?" || d.mode === "area?") edDragStart(d);
+  if (d.mode === "move?" || d.mode === "point?" || d.mode === "area?")
+    edDragStart(d);
   if (d.mode === "move" || d.mode === "point" || d.mode === "area")
     edDragMove(d, e.clientX, e.clientY);
 }
@@ -156,7 +186,11 @@ function onEditorPointerMove(e: PointerEvent) {
 function orbitCamera(dx: number, dy: number) {
   const C = EDIT.cam;
   C.yawT -= dx * ORBIT_YAW_PER_PX;
-  C.pitchT = clamp(C.pitchT + dy * ORBIT_PITCH_PER_PX, EDITOR_PITCH_MIN, EDITOR_PITCH_MAX);
+  C.pitchT = clamp(
+    C.pitchT + dy * ORBIT_PITCH_PER_PX,
+    EDITOR_PITCH_MIN,
+    EDITOR_PITCH_MAX,
+  );
 }
 
 // Keeps the grabbed point of ground under the pointer.
@@ -189,7 +223,12 @@ function onEditorPointerUp(e: PointerEvent) {
     useToolAt(e.clientX, e.clientY);
     return;
   }
-  if (d.mode === "tool" && d.moved >= TOOL_CLICK_MAX_PX && d.btn === MOUSE_BUTTON.primary) return;
+  if (
+    d.mode === "tool" &&
+    d.moved >= TOOL_CLICK_MAX_PX &&
+    d.btn === MOUSE_BUTTON.primary
+  )
+    return;
   if (d.btn === MOUSE_BUTTON.secondary && d.moved < CLICK_MAX_PX && EDIT.tool) {
     if (EDIT.tool.multi && EDIT.tool.pts.length >= 2) edFinishLine();
     else edSetTool(null);
@@ -199,7 +238,8 @@ function onEditorPointerUp(e: PointerEvent) {
     edDragEnd(d);
     return;
   }
-  if (d.moved < CLICK_MAX_PX && d.btn === MOUSE_BUTTON.primary) selectPicked(d.pick);
+  if (d.moved < CLICK_MAX_PX && d.btn === MOUSE_BUTTON.primary)
+    selectPicked(d.pick);
 }
 
 function useToolAt(cx: number, cy: number) {

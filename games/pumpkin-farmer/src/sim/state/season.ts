@@ -1,5 +1,5 @@
 // Season state: the farmer, the road, families, cars and the day's totals.
-import type { Rng } from './core.js';
+import type { Rng } from "./core.js";
 
 export interface SeasonFarmerTarget {
   x: number;
@@ -185,7 +185,12 @@ export interface SeasonCensus {
 }
 
 // One planned arrival: the game-minute, the crowd index its dice come from, the species, a scripted visit.
-export type CrowdEntry = [minute: number, i: number, species: string, script?: string | null];
+export type CrowdEntry = [
+  minute: number,
+  i: number,
+  species: string,
+  script?: string | null,
+];
 
 export interface FamilyWant {
   v: string;

@@ -52,59 +52,113 @@
 //   giant/creak { plot, practice, soft }, giant/heal, giant/split { plot, kind }, giant/soak { swing }, giant/swing,
 //   giant/scald, giant/talk { phrase }, giant/thanks (UI only, never logged), giant/crier { told }, giant/rotate { crack },
 //   giant/grow { plot, gain } (overnight), giant/setting { key, value }.
-export { RITUALS, RADIO, GLIDE } from './ctx.js';
-export type { Fruiting } from './ctx.js';
-export { plants, plantOf, hasFruit, alive } from './plants.js';
-export { ottOf, chartOf, cWater, cLight, slowdown, target, stressOf } from './model.js';
-export { secretOf, ritualKept, ritualsKept, moonInfo } from './rituals.js';
-export { tape, enterable,publishedEstimate, chartEstimate, trueWeight, hiddenCavity, addScar, markMustache, recordResult, crierEffects, heistInterest, rivalBoasts } from './weight.js';
-export { rootDaysFor } from './moving.js';
-export { beesOut, rootOdds, setChanceOf } from './odds.js';
-export { estText } from './cards.js';
-export { tipDue, tipDoze } from './tips.js';
-export { knockPitch } from './actions.js';
-export { takeTape, nextTapeDay, dialOpen } from './tape.js';
-export { vanceUsual, pace } from './pace.js';
-export { botChoice } from './bots.js';
-export { commas, fraction, consequence } from './consequence.js';
-import { label, dowName } from '../calendar.js';
-import { chance } from '../rng.js';
-import { round3, fill, own } from '../util.js';
-import { line } from '../story.js';
-import { fireNow } from '../events.js';
-import { has } from '../economy.js';
-import * as gen from '../genetics.js';
-import { CL } from '../lines-giant.js';
-import type { SimModule, State, Ctx } from '../types.js';
-import { ACTIONS } from './actions.js';
-import { BEATS } from './beats.js';
-import { bot } from './bots.js';
-import { crierCard, estText, fatherFor, setFruit } from './cards.js';
-import { beesOut, setChanceOf } from './odds.js';
-import { cullLabel } from './consequence.js';
-import { D, GL, GT, Y1, clean, growing } from './ctx.js';
-import { EVENTS } from './events.js';
-import { dawnStep, queued, startSeeds } from './germination.js';
-import { movingCard, rootingStep, transplant } from './moving.js';
-import { night } from './night.js';
-import { alive, hasFruit, plantOf, plants, setup } from './plants.js';
-import { fileReceipt, logChoice, receiptLine, receiptSaid } from './receipts.js';
-import { payFeed, refill, stageStep } from './steps.js';
-import { chartEstimate, hiddenCavity, recordResult, trueWeight } from './weight.js';
+export { RITUALS, RADIO, GLIDE } from "./ctx.js";
+export type { Fruiting } from "./ctx.js";
+export { plants, plantOf, hasFruit, alive } from "./plants.js";
+export {
+  ottOf,
+  chartOf,
+  cWater,
+  cLight,
+  slowdown,
+  target,
+  stressOf,
+} from "./model.js";
+export { secretOf, ritualKept, ritualsKept, moonInfo } from "./rituals.js";
+export {
+  tape,
+  enterable,
+  publishedEstimate,
+  chartEstimate,
+  trueWeight,
+  hiddenCavity,
+  addScar,
+  markMustache,
+  recordResult,
+  crierEffects,
+  heistInterest,
+  rivalBoasts,
+} from "./weight.js";
+export { rootDaysFor } from "./moving.js";
+export { beesOut, rootOdds, setChanceOf } from "./odds.js";
+export { estText } from "./cards.js";
+export { tipDue, tipDoze } from "./tips.js";
+export { knockPitch } from "./actions.js";
+export { takeTape, nextTapeDay, dialOpen } from "./tape.js";
+export { vanceUsual, pace } from "./pace.js";
+export { botChoice } from "./bots.js";
+export { commas, fraction, consequence } from "./consequence.js";
+import { label, dowName } from "../calendar.js";
+import { chance } from "../rng.js";
+import { round3, fill, own } from "../util.js";
+import { line } from "../story.js";
+import { fireNow } from "../events.js";
+import { has } from "../economy.js";
+import * as gen from "../genetics.js";
+import { CL } from "../lines-giant.js";
+import type { SimModule, State, Ctx } from "../types.js";
+import { ACTIONS } from "./actions.js";
+import { BEATS } from "./beats.js";
+import { bot } from "./bots.js";
+import { crierCard, estText, fatherFor, setFruit } from "./cards.js";
+import { beesOut, setChanceOf } from "./odds.js";
+import { cullLabel } from "./consequence.js";
+import { D, GL, GT, Y1, clean, growing } from "./ctx.js";
+import { EVENTS } from "./events.js";
+import { dawnStep, queued, startSeeds } from "./germination.js";
+import { movingCard, rootingStep, transplant } from "./moving.js";
+import { night } from "./night.js";
+import { alive, hasFruit, plantOf, plants, setup } from "./plants.js";
+import {
+  fileReceipt,
+  logChoice,
+  receiptLine,
+  receiptSaid,
+} from "./receipts.js";
+import { payFeed, refill, stageStep } from "./steps.js";
+import {
+  chartEstimate,
+  hiddenCavity,
+  recordResult,
+  trueWeight,
+} from "./weight.js";
 
 // ------------------------------------------------------------ module
 export default {
-  id: 'giant',
-  init(s) { setup(s, null); },
-  newYear(s: State) { setup(s, s.giant); },
+  id: "giant",
+  init(s) {
+    setup(s, null);
+  },
+  newYear(s: State) {
+    setup(s, s.giant);
+  },
   dayStart(s: State, ctx: Ctx) {
     if (!growing(s)) return;
-    const g = s.giant, d = s.clock.day;
-    if (d === 0 && s.clock.year > 1 && g.stage === 'tin') ctx.goal('giantSeed', GL.goalSeed, { kind: 'station', id: 'giant', control: 'start' });
-    if (g.stage === 'tin' && d >= GT.autoStart && s.clock.phase === 'grow') { startSeeds(s, ctx); ctx.say('gran', [GL.autoStart]); ctx.goalDone('seed'); ctx.goalDone('giantSeed'); }
+    const g = s.giant,
+      d = s.clock.day;
+    if (d === 0 && s.clock.year > 1 && g.stage === "tin")
+      ctx.goal("giantSeed", GL.goalSeed, {
+        kind: "station",
+        id: "giant",
+        control: "start",
+      });
+    if (g.stage === "tin" && d >= GT.autoStart && s.clock.phase === "grow") {
+      startSeeds(s, ctx);
+      ctx.say("gran", [GL.autoStart]);
+      ctx.goalDone("seed");
+      ctx.goalDone("giantSeed");
+    }
     // [C] years 2+: Moving Day is a card every May 1 (year 1's is Gran's lesson, the giant.moving beat)
-    const cables = has(s, 'cables') ? GT.cablesDays : 0;
-    if (s.clock.year > 1 && s.clock.phase === 'grow' && !g.moving && g.stage === 'sprout' && d >= D(Y1.moving) - cables && !queued(s, 'moving')) movingCard(s, ctx);
+    const cables = has(s, "cables") ? GT.cablesDays : 0;
+    if (
+      s.clock.year > 1 &&
+      s.clock.phase === "grow" &&
+      !g.moving &&
+      g.stage === "sprout" &&
+      d >= D(Y1.moving) - cables &&
+      !queued(s, "moving")
+    )
+      movingCard(s, ctx);
     for (const p of plants(s)) stageStep(s, ctx, p, d);
     for (const p of plants(s)) rootingStep(s, ctx, p, d);
     if (g.transplantDay == null) return;
@@ -112,112 +166,235 @@ export default {
     // or on cullBy if she never creaked
     const yday = s.weather.days[d - 1];
     if (s.weather.heat && !yday?.heat) g.wave = { from: d, scalds: 0 };
-    else if (!s.weather.heat && yday?.heat && g.wave && s.unlocks.shade && alive(g)) { fileReceipt(s, ctx, { which: 'heat', scalds: g.wave.scalds }); g.wave = null; }
-    if (d >= D(GT.receipts.cullBy) && alive(g) && g.cull) fileReceipt(s, ctx, { which: 'cull', creaked: false });
-    if (has(s, 'shadeMotor') && g.motor && s.unlocks.shade) g.shade = !!g.motorCall;
+    else if (
+      !s.weather.heat &&
+      yday?.heat &&
+      g.wave &&
+      s.unlocks.shade &&
+      alive(g)
+    ) {
+      fileReceipt(s, ctx, { which: "heat", scalds: g.wave.scalds });
+      g.wave = null;
+    }
+    if (d >= D(GT.receipts.cullBy) && alive(g) && g.cull)
+      fileReceipt(s, ctx, { which: "cull", creaked: false });
+    if (has(s, "shadeMotor") && g.motor && s.unlocks.shade)
+      g.shade = !!g.motorCall;
     payFeed(s, ctx);
     for (const p of plants(s)) if (p.transplantDay != null) refill(s, ctx, p);
-    if (s.clock.year > 1 && d >= D(Y1.crier) && !g.crier && !queued(s, 'crier') && s.clock.phase === 'grow' && alive(g)) { crierCard(s, ctx); g.crier = { told: false, est: null, day: d, pending: true }; }
+    if (
+      s.clock.year > 1 &&
+      d >= D(Y1.crier) &&
+      !g.crier &&
+      !queued(s, "crier") &&
+      s.clock.phase === "grow" &&
+      alive(g)
+    ) {
+      crierCard(s, ctx);
+      g.crier = { told: false, est: null, day: d, pending: true };
+    }
     for (const p of plants(s)) dawnStep(s, ctx, p, d);
     // the colour shows by August: a white or striped sport is a story
-    if (d >= D('Aug 1') && alive(g) && g.genome.mut && !g.mutationShown && (g.color === 'W' || g.stripe)) {
-      g.mutationShown = true; g.mutation = g.color === 'W' ? 'white' : 'stripe';
-      if (fireNow(s, ctx, 'mutation')) ctx.story('mutation', 30, { NAME: (g.name || 'her').toUpperCase() });
+    if (
+      d >= D("Aug 1") &&
+      alive(g) &&
+      g.genome.mut &&
+      !g.mutationShown &&
+      (g.color === "W" || g.stripe)
+    ) {
+      g.mutationShown = true;
+      g.mutation = g.color === "W" ? "white" : "stripe";
+      if (fireNow(s, ctx, "mutation"))
+        ctx.story("mutation", 30, { NAME: (g.name || "her").toUpperCase() });
     }
     const [lo, hi] = GT.thirsty;
-    if (!g.thirsty && hasFruit(g) && g.m < lo) { g.thirsty = true; ctx.alert('giantThirsty', { text: line(s, GL.thirsty, { name: g.name || 'Your giant' }), cls: 'warn' }); }
+    if (!g.thirsty && hasFruit(g) && g.m < lo) {
+      g.thirsty = true;
+      ctx.alert("giantThirsty", {
+        text: line(s, GL.thirsty, { name: g.name || "Your giant" }),
+        cls: "warn",
+      });
+    }
     if (g.thirsty && g.m >= hi) g.thirsty = false;
   },
   dayEnd(s: State, ctx) {
     if (!growing(s)) return;
-    const g = s.giant, d = s.clock.day;
+    const g = s.giant,
+      d = s.clock.day;
     for (const p of plants(s)) night(s, ctx, p, d);
     if (g.kelpFree > 0 && g.transplantDay != null) g.kelpFree--;
     g.motorCall = s.weather.forecast?.[0]?.heat ? 1 : 0;
   },
   phase(s: State, ctx: Ctx, from, to) {
-    if (from === 'weighoff' && to === 'halloween') {
+    if (from === "weighoff" && to === "halloween") {
       // FALLBACK until the weigh-off slice records results: the honest scale, a hidden cavity is exhibition only
-      for (const p of plants(s)) if (hasFruit(p) && !p.result) {
-        const W = trueWeight(s, p), E = chartEstimate(s, p);
-        recordResult(s, p, { W: alive(p) ? W : null, pct: alive(p) && E ? round3(W / E - 1) : null, place: null,
-          exhibition: hiddenCavity(p) || p.split === 'blowout', dq: p.split === 'blowout', fallback: true });
-      }
+      for (const p of plants(s))
+        if (hasFruit(p) && !p.result) {
+          const W = trueWeight(s, p),
+            E = chartEstimate(s, p);
+          recordResult(s, p, {
+            W: alive(p) ? W : null,
+            pct: alive(p) && E ? round3(W / E - 1) : null,
+            place: null,
+            exhibition: hiddenCavity(p) || p.split === "blowout",
+            dq: p.split === "blowout",
+            fallback: true,
+          });
+        }
     }
-    if (from === 'halloween' && to === 'winter') {
-      const best = plants(s).filter((p) => hasFruit(p) && (p.split !== 'blowout' || p.seedsOk)).sort((a, b) => (b.result?.W || b.wc) - (a.result?.W || a.wc))[0];
+    if (from === "halloween" && to === "winter") {
+      const best = plants(s)
+        .filter((p) => hasFruit(p) && (p.split !== "blowout" || p.seedsOk))
+        .sort((a, b) => (b.result?.W || b.wc) - (a.result?.W || a.wc))[0];
       if (s.genetics.lotYear !== s.clock.year) {
         const lot = gen.scoopSeeds(s, ctx, best);
-        if (!lot.length) ctx.emit({ type: 'toast', text: GL.noSeeds, cls: 'warn' });
+        if (!lot.length)
+          ctx.emit({ type: "toast", text: GL.noSeeds, cls: "warn" });
       }
     }
-    if (to === 'winter') {
+    if (to === "winter") {
       const g = s.giant;
-      g.history = [...g.history.slice(-4), { year: s.clock.year, name: g.name, measures: g.measures.map((m) => ({ t: m.day - (g.setDay ?? m.day), est: m.est })),
-        result: g.result ? { W: g.result.W, place: g.result.place ?? null, exhibition: !!g.result.exhibition } : null, split: g.split, creaks: g.creaks.length }];
+      g.history = [
+        ...g.history.slice(-4),
+        {
+          year: s.clock.year,
+          name: g.name,
+          measures: g.measures.map((m) => ({
+            t: m.day - (g.setDay ?? m.day),
+            est: m.est,
+          })),
+          result: g.result
+            ? {
+                W: g.result.W,
+                place: g.result.place ?? null,
+                exhibition: !!g.result.exhibition,
+              }
+            : null,
+          split: g.split,
+          creaks: g.creaks.length,
+        },
+      ];
     }
   },
   actions: ACTIONS,
   cards: {
     // [C] Moving Day: the morning she goes out (this morning moves her now; a later one on that morning)
     moving(s, card, choice, ctx) {
-      const g = s.giant, k = Math.max(0, Math.min((card.data.days || []).length - 1, +choice || 0)), day = card.data.days?.[k] ?? s.clock.day;
+      const g = s.giant,
+        k = Math.max(
+          0,
+          Math.min((card.data.days || []).length - 1, +choice || 0),
+        ),
+        day = card.data.days?.[k] ?? s.clock.day;
       if (g.moving || g.transplantDay != null) return undefined;
-      g.moving = { day, pick: k, fc: card.data.fc?.[k] ?? null, f: null, rootDays: null, rootedDay: null, foggier: false };
-      logChoice(s, 'moving', card.data.choices?.[k]?.label || label(day));
-      ctx.emit({ type: 'giant/moving', day, pick: k, text: fill(CL.moving.picked, { day: k === 0 ? 'this morning' : k === 1 ? 'tomorrow' : dowName(day, true) }) });
+      g.moving = {
+        day,
+        pick: k,
+        fc: card.data.fc?.[k] ?? null,
+        f: null,
+        rootDays: null,
+        rootedDay: null,
+        foggier: false,
+      };
+      logChoice(s, "moving", card.data.choices?.[k]?.label || label(day));
+      ctx.emit({
+        type: "giant/moving",
+        day,
+        pick: k,
+        text: fill(CL.moving.picked, {
+          day:
+            k === 0
+              ? "this morning"
+              : k === 1
+                ? "tomorrow"
+                : dowName(day, true),
+        }),
+      });
       if (day <= s.clock.day) {
-        const cables = has(s, 'cables') ? GT.cablesDays : 0;
-        for (const p of plants(s)) if (p.stage === 'sprout') transplant(s, ctx, p, s.clock.day, cables);
+        const cables = has(s, "cables") ? GT.cablesDays : 0;
+        for (const p of plants(s))
+          if (p.stage === "sprout") transplant(s, ctx, p, s.clock.day, cables);
       }
       return undefined;
     },
     pollinate(s, card, choice, ctx) {
-      const p = plantOf(s, card.data.plot), d = s.clock.day;
+      const p = plantOf(s, card.data.plot),
+        d = s.clock.day;
       if (!p || p.setDay != null) return undefined;
-      if (choice === 'wait') {
-        p.dawn++; p.cardDay = d + 1;
-        ctx.emit({ type: 'toast', text: GL.waited, cls: '' });
+      if (choice === "wait") {
+        p.dawn++;
+        p.cardDay = d + 1;
+        ctx.emit({ type: "toast", text: GL.waited, cls: "" });
         return undefined;
       }
-      const father = fatherFor(s, p, choice), f = s.weather.f, bees = choice === 'open';
-      if (!chance(ctx.rng('giant'), setChanceOf(f, choice))) {
-        p.fails++; p.cardDay = d + GT.failedSetDelay;
-        ctx.emit({ type: 'giant/noset', plot: p.plot });
-        ctx.emit({ type: 'toast', text: GL.noSet, cls: 'warn' });
+      const father = fatherFor(s, p, choice),
+        f = s.weather.f,
+        bees = choice === "open";
+      if (!chance(ctx.rng("giant"), setChanceOf(f, choice))) {
+        p.fails++;
+        p.cardDay = d + GT.failedSetDelay;
+        ctx.emit({ type: "giant/noset", plot: p.plot });
+        ctx.emit({ type: "toast", text: GL.noSet, cls: "warn" });
         return undefined;
       }
       setFruit(s, ctx, p, father);
       // [C] Old Moss's receipt follows SHE TOOK (rulings R9): how she took, and whether reading the bees paid
       if (p.plot === 1) {
         const fog = beesOut(f) < GT.set.beesShown[0];
-        logChoice(s, 'dawn', `${bees ? CL.dawn.bees : CL.dawn.paws}, ${fog ? 'a fog dawn' : 'a clear dawn'}`);
-        fileReceipt(s, ctx, { which: 'dawn', how: bees ? 'bees' : 'paws', fog, late: p.fails > 0 || p.dawn > 1 });
+        logChoice(
+          s,
+          "dawn",
+          `${bees ? CL.dawn.bees : CL.dawn.paws}, ${fog ? "a fog dawn" : "a clear dawn"}`,
+        );
+        fileReceipt(s, ctx, {
+          which: "dawn",
+          how: bees ? "bees" : "paws",
+          fog,
+          late: p.fails > 0 || p.dawn > 1,
+        });
       }
       return undefined;
     },
     cull(s, card, choice, ctx, a) {
       const p = plantOf(s, card.data.plot);
-      if (!p || p.stage !== 'set') return undefined;
-      p.cull = choice; p.twins = choice === 'twins';
+      if (!p || p.stage !== "set") return undefined;
+      p.cull = choice;
+      p.twins = choice === "twins";
       p.secret.potEff *= own(GT.cull, choice) ?? 1;
-      p.name = clean(a.name, GT.nameMax) || card.data.names?.[0] || 'Big Earl';
-      p.stage = 'fruit';
-      if (p.plot === 1) logChoice(s, 'cull', `${cullLabel(choice)?.[0] ?? choice}: ${p.name}`);
-      ctx.emit({ type: 'giant/cull', plot: p.plot, choice });
-      if (s.firsts?.career?.named) ctx.emit({ type: 'toast', text: line(s, GL.meet, { name: p.name }), cls: 'good' });   // (MEET {NAME} the first time)
-      if (choice === 'twins') ctx.say('vance', [GL.twins]);
-      ctx.story('named', 1, { name: p.name });
+      p.name = clean(a.name, GT.nameMax) || card.data.names?.[0] || "Big Earl";
+      p.stage = "fruit";
+      if (p.plot === 1)
+        logChoice(s, "cull", `${cullLabel(choice)?.[0] ?? choice}: ${p.name}`);
+      ctx.emit({ type: "giant/cull", plot: p.plot, choice });
+      if (s.firsts?.career?.named)
+        ctx.emit({
+          type: "toast",
+          text: line(s, GL.meet, { name: p.name }),
+          cls: "good",
+        }); // (MEET {NAME} the first time)
+      if (choice === "twins") ctx.say("vance", [GL.twins]);
+      ctx.story("named", 1, { name: p.name });
       return undefined;
     },
     crier(s, card, choice, ctx) {
-      const told = choice === 'tell';
-      s.giant.crier = { told, est: told ? card.data.est : null, day: s.clock.day };
-      logChoice(s, 'crier', told ? line(s, CL.crier.tell[0] ?? '', { est: estText(card.data.est) }) : CL.crier.secret[0] ?? '');
-      if (told && s.rep) s.rep.buzz = round3(Math.max(s.rep.buzz || 0, GT.crier.buzz));     // the Cove reads it before W1
-      ctx.say('edna', [told ? GL.tellCrier : GL.keepSecret]);
-      ctx.emit({ type: 'giant/crier', told });
-      if (told) ctx.story('crierTold', 5, { est: card.data.est });
+      const told = choice === "tell";
+      s.giant.crier = {
+        told,
+        est: told ? card.data.est : null,
+        day: s.clock.day,
+      };
+      logChoice(
+        s,
+        "crier",
+        told
+          ? line(s, CL.crier.tell[0] ?? "", { est: estText(card.data.est) })
+          : (CL.crier.secret[0] ?? ""),
+      );
+      if (told && s.rep)
+        s.rep.buzz = round3(Math.max(s.rep.buzz || 0, GT.crier.buzz)); // the Cove reads it before W1
+      ctx.say("edna", [told ? GL.tellCrier : GL.keepSecret]);
+      ctx.emit({ type: "giant/crier", told });
+      if (told) ctx.story("crierTold", 5, { est: card.data.est });
       return undefined;
     },
   },
@@ -233,7 +410,10 @@ export default {
         receiptSaid(s, r[1]);
         logChoice(s, `receipt:${m.data.which}`, r[1]);
       },
-      drop(s, _ctx, m) { const r = receiptLine(s, m.data); if (r) logChoice(s, `receipt:${m.data.which}`, r[1]); },   // filed in the Notebook
+      drop(s, _ctx, m) {
+        const r = receiptLine(s, m.data);
+        if (r) logChoice(s, `receipt:${m.data.which}`, r[1]);
+      }, // filed in the Notebook
     },
   },
   // a goal lets go when its moment has passed (story.js): the honey is in, the creak went quiet or split
@@ -241,6 +421,12 @@ export default {
   bot,
   summary(s: State) {
     const g = s.giant;
-    return { giantW: alive(g) ? trueWeight(s, g) : 0, giantEst: g.est, giantSplit: g.split ? 1 : 0, giantBlowout: g.split === 'blowout' ? 1 : 0, giantCreaks: g.creaks.length };
+    return {
+      giantW: alive(g) ? trueWeight(s, g) : 0,
+      giantEst: g.est,
+      giantSplit: g.split ? 1 : 0,
+      giantBlowout: g.split === "blowout" ? 1 : 0,
+      giantCreaks: g.creaks.length,
+    };
   },
 } satisfies SimModule;

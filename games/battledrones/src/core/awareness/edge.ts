@@ -9,7 +9,11 @@ export interface Rect {
  * Where the ray from the rect's centre toward (tx, ty) leaves the rect, and
  * the ray's angle (radians, 0 = right, clockwise in screen space).
  */
-export function edgePoint(r: Rect, tx: number, ty: number): { x: number; y: number; angle: number } {
+export function edgePoint(
+  r: Rect,
+  tx: number,
+  ty: number,
+): { x: number; y: number; angle: number } {
   const cx = (r.x0 + r.x1) / 2;
   const cy = (r.y0 + r.y1) / 2;
   const dx = tx - cx;
@@ -18,11 +22,15 @@ export function edgePoint(r: Rect, tx: number, ty: number): { x: number; y: numb
   if (dx === 0 && dy === 0) return { x: cx, y: r.y0, angle: -Math.PI / 2 };
   const hx = (r.x1 - r.x0) / 2;
   const hy = (r.y1 - r.y0) / 2;
-  const k = Math.min(dx !== 0 ? hx / Math.abs(dx) : Infinity, dy !== 0 ? hy / Math.abs(dy) : Infinity);
+  const k = Math.min(
+    dx !== 0 ? hx / Math.abs(dx) : Infinity,
+    dy !== 0 ? hy / Math.abs(dy) : Infinity,
+  );
   return { x: cx + dx * k, y: cy + dy * k, angle };
 }
 
-const overlaps = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const overlaps = (a: Rect, b: Rect) =>
+  a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 /** Point at perimeter distance `s` (clockwise from the top-left corner). */
 function perimeterPoint(r: Rect, s: number): { x: number; y: number } {
@@ -39,7 +47,12 @@ function perimeterPoint(r: Rect, s: number): { x: number; y: number } {
 function perimeterS(r: Rect, p: { x: number; y: number }): number {
   const w = r.x1 - r.x0;
   const h = r.y1 - r.y0;
-  const d = [Math.abs(p.y - r.y0), Math.abs(p.x - r.x1), Math.abs(p.y - r.y1), Math.abs(p.x - r.x0)];
+  const d = [
+    Math.abs(p.y - r.y0),
+    Math.abs(p.x - r.x1),
+    Math.abs(p.y - r.y1),
+    Math.abs(p.x - r.x0),
+  ];
   const side = d.indexOf(Math.min(...d));
   if (side === 0) return p.x - r.x0;
   if (side === 1) return w + (p.y - r.y0);
@@ -59,14 +72,19 @@ export function placeOnEdge(
   size: number,
   avoid: readonly Rect[],
   maxSlide = Infinity,
-  step = 6
+  step = 6,
 ): { x: number; y: number } | null {
   if (r.x1 <= r.x0 || r.y1 <= r.y0) return null;
   const P = 2 * (r.x1 - r.x0 + r.y1 - r.y0);
   const s0 = perimeterS(r, p);
   const half = size / 2;
   const free = (q: { x: number; y: number }) => {
-    const box = { x0: q.x - half, y0: q.y - half, x1: q.x + half, y1: q.y + half };
+    const box = {
+      x0: q.x - half,
+      y0: q.y - half,
+      x1: q.x + half,
+      y1: q.y + half,
+    };
     return !avoid.some((a) => overlaps(box, a));
   };
   const limit = Math.min(maxSlide, P / 2);

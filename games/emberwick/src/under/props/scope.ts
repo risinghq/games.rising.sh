@@ -1,8 +1,8 @@
 // ---- underground props: scope helpers ---------------------------------------------------
 // Run `build` with emitters tagged for a zone and geometry going into that zone's batch.
-import { B } from '../../core/geometry/builder.js';
-import { CTX } from '../../props/context.js';
-import { ugBatch } from '../state.js';
+import { B } from "../../core/geometry/builder.js";
+import { CTX } from "../../props/context.js";
+import { ugBatch } from "../state.js";
 
 export function ugIn(zone: string, build: () => void) {
   const previousZone = CTX.zone;

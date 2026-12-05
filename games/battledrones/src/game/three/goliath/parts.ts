@@ -9,7 +9,8 @@ import { addArms, addMachineGuns, addPods } from "./weapons";
 function buildParts(faction: Faction): Part[] {
   const t = TEAMS[faction];
   const out: Part[] = [];
-  const add: AddPart = (joint, part, b) => out.push({ joint, part, geo: b.build() });
+  const add: AddPart = (joint, part, b) =>
+    out.push({ joint, part, geo: b.build() });
   addLegs(t, add);
   addPelvis(t, add);
   addSpikes(add);

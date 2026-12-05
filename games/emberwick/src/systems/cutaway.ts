@@ -1,44 +1,70 @@
 // ---- cutaway ---------------------------------------------------------------------------
-import { dampf } from '../core/shared.js';
-import { SU } from '../core/materials/pattern_ids_uniforms.js';
-import { pip } from '../core/physics.js';
-import { fadeGroups } from '../core/fade_groups.js';
-import { BUILDINGS, Building } from '../build/building_state.js';
-import { camera } from '../world/scene.js';
-import { UG } from '../under/state.js';
-import { player } from '../chars/population/placement.js';
-import { ActorCut, ActorHook } from './particles.js';
-import { CAM } from './camera.js';
-import { EDITOR } from '../editor/api.js';
+import { dampf } from "../core/shared.js";
+import { SU } from "../core/materials/pattern_ids_uniforms.js";
+import { pip } from "../core/physics.js";
+import { fadeGroups } from "../core/fade_groups.js";
+import { BUILDINGS, Building } from "../build/building_state.js";
+import { camera } from "../world/scene.js";
+import { UG } from "../under/state.js";
+import { player } from "../chars/population/placement.js";
+import { ActorCut, ActorHook } from "./particles.js";
+import { CAM } from "./camera.js";
+import { EDITOR } from "../editor/api.js";
 
-export const CUT: ActorCut = { b: null, f: 0, enabled: true, occ: true, occK: 1, faded: 0 };
-export const HOOKS: { enter: ActorHook[]; floor: ActorHook[] } = { enter: [], floor: [] };
+export const CUT: ActorCut = {
+  b: null,
+  f: 0,
+  enabled: true,
+  occ: true,
+  occK: 1,
+  faded: 0,
+};
+export const HOOKS: { enter: ActorHook[]; floor: ActorHook[] } = {
+  enter: [],
+  floor: [],
+};
 export function updateCutaway(dt: number) {
   let nb: Building | null = null;
   for (const b of BUILDINGS) {
     const poly = b === CUT.b ? b.zoneOut : b.zone;
     if (!poly) continue;
-    if (pip(poly, player.x, player.z) && player.y > (b.s.y || 0) - (b.s.cellar ? 2.2 : 0.6) && player.y < (b.s.y || 0) + b.wallTop + 0.5) { nb = b; break; }
+    if (
+      pip(poly, player.x, player.z) &&
+      player.y > (b.s.y || 0) - (b.s.cellar ? 2.2 : 0.6) &&
+      player.y < (b.s.y || 0) + b.wallTop + 0.5
+    ) {
+      nb = b;
+      break;
+    }
   }
   if (UG.zone || EDITOR.active) nb = null;
   const f = nb ? nb.floorOf(player.y) : 0;
-  if (nb !== CUT.b) { CUT.b = nb; CUT.f = f; HOOKS.enter.forEach((h) => h(nb, f)); }
-  else if (nb && f !== CUT.f) { CUT.f = f; HOOKS.floor.forEach((h) => h(nb, f)); }
-  const cx = camera.position.x, cz = camera.position.z;
+  if (nb !== CUT.b) {
+    CUT.b = nb;
+    CUT.f = f;
+    HOOKS.enter.forEach((h) => h(nb, f));
+  } else if (nb && f !== CUT.f) {
+    CUT.f = f;
+    HOOKS.floor.forEach((h) => h(nb, f));
+  }
+  const cx = camera.position.x,
+    cz = camera.position.z;
   let faded = 0;
   for (const g of fadeGroups) {
     let t = 1;
     const b = g.building;
     if (CUT.enabled && b && b === nb) {
-      if (g.kind === 'roof') t = 0;
-      else if (g.kind !== 'base' && g.floor > f) t = 0;
+      if (g.kind === "roof") t = 0;
+      else if (g.kind !== "base" && g.floor > f) t = 0;
       else if (g.plane && g.floor === f) {
         const P = g.plane;
         const sp = (player.x - P.px) * P.nx + (player.z - P.pz) * P.nz;
         const sc = (cx - P.px) * P.nx + (cz - P.pz) * P.nz;
         if (sp * sc < 0 && Math.abs(sp) > 0.04) {
-          if (g.kind === 'iwall') {
-            const k = sp / (sp - sc), ix = player.x + (cx - player.x) * k, iz = player.z + (cz - player.z) * k;
+          if (g.kind === "iwall") {
+            const k = sp / (sp - sc),
+              ix = player.x + (cx - player.x) * k,
+              iz = player.z + (cz - player.z) * k;
             const u = (ix - P.px) * P.tx + (iz - P.pz) * P.tz;
             if (Math.abs(u) < P.hl + 1.2) t = g.ghost;
           } else t = g.ghost;

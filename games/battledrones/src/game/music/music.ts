@@ -26,7 +26,7 @@ import {
   type MusicLayer,
   type MusicMode,
   type NoteEvent,
-  type StingerKind
+  type StingerKind,
 } from "../../core/score";
 import { buildGraph, tuneGraph, type Graph, type MusicEngine } from "./graph";
 import { Pad } from "./pad";
@@ -36,7 +36,13 @@ import { Voices } from "./voices";
 const LOOKAHEAD = 0.2;
 const TICK_MS = 25;
 /** Mix level of each layer at full target. */
-const LEVEL: Record<MusicLayer, number> = { pad: 0.17, bell: 0.32, bass: 0.26, drums: 0.85, arp: 0.42 };
+const LEVEL: Record<MusicLayer, number> = {
+  pad: 0.17,
+  bell: 0.32,
+  bass: 0.26,
+  drums: 0.85,
+  arp: 0.42,
+};
 /** Swing: odd 16ths of the hats and tabla land this fraction of a step late. */
 const SWING = 0.1;
 
@@ -64,7 +70,10 @@ export class Music {
   private hidden = false;
   private running = false;
   private timer = 0;
-  private composer = new Composer(FLAVOURS.temperate, (Math.random() * 1e9) | 0);
+  private composer = new Composer(
+    FLAVOURS.temperate,
+    (Math.random() * 1e9) | 0,
+  );
   private nextTime = 0;
   private padFlavour: Flavour | null = null;
   private input: MusicInput = { intensity: 0, alarm: false, paused: false };
@@ -104,7 +113,8 @@ export class Music {
     this.composer.setFlavour(FLAVOURS[biome]);
     if (this.running && this.rig && this.e) {
       const ambience = this.rig.g.ambience;
-      if (mode === "battle") ambience.start(biome, this.e.ctx.currentTime + 0.5);
+      if (mode === "battle")
+        ambience.start(biome, this.e.ctx.currentTime + 0.5);
       else ambience.stop(this.e.ctx.currentTime);
     }
     this.sync();
@@ -132,14 +142,22 @@ export class Music {
    * coda with no sting, since the love sting would tell of hearts that never
    * showed. Victory and defeat don't change with it.
    */
-  finale(kind: "victory" | "defeat" | "draw", o: { love?: boolean } = {}): boolean {
+  finale(
+    kind: "victory" | "defeat" | "draw",
+    o: { love?: boolean } = {},
+  ): boolean {
     if (this.finished) return true;
     if (!this.running || !this.e || !this.rig) return false;
     this.finished = true;
     this.mode = "end";
     const t = this.nextBeat(0.04);
     this.renderEvents(this.composer.closeGates(), t);
-    this.rig.pad.chord(this.composer.holdTonic(kind !== "defeat", 64).notes, t, this.composer.flavour, true);
+    this.rig.pad.chord(
+      this.composer.holdTonic(kind !== "defeat", 64).notes,
+      t,
+      this.composer.flavour,
+      true,
+    );
     if (kind !== "draw" || o.love !== false) this.playStinger(kind, t, true);
     this.rig.g.ambience.stop(t + 2);
     return true;
@@ -147,7 +165,8 @@ export class Music {
 
   /** Play a stinger at the next beat (announced big moments; other systems may call it). */
   sting(kind: StingerKind): void {
-    if (!this.running || !this.e || this.finished || this.mode !== "battle") return;
+    if (!this.running || !this.e || this.finished || this.mode !== "battle")
+      return;
     const now = this.e.ctx.currentTime;
     if (now < this.stingerUntil || now - this.lastStinger < 3.5) return;
     this.playStinger(kind, this.nextBeat(0.03), false);
@@ -227,7 +246,10 @@ export class Music {
 
   private effectiveIntensity(): number {
     const now = this.e?.ctx.currentTime ?? 0;
-    return Math.max(this.input.intensity, now < this.bumpUntil ? this.bumpLevel : 0);
+    return Math.max(
+      this.input.intensity,
+      now < this.bumpUntil ? this.bumpLevel : 0,
+    );
   }
 
   /** Our base is under fire in a battle: the score sharpens. */
@@ -262,10 +284,16 @@ export class Music {
       const ev = this.composer.next({
         mode: this.mode === "off" ? "battle" : this.mode,
         intensity: this.effectiveIntensity(),
-        alarm: this.input.alarm
+        alarm: this.input.alarm,
       });
       // a step that is already late keeps its state changes but drops its notes
-      this.renderEvents(t < now - 0.01 ? ev.filter((x) => x.kind === "gate" || x.kind === "chord") : ev, Math.max(t, now), step);
+      this.renderEvents(
+        t < now - 0.01
+          ? ev.filter((x) => x.kind === "gate" || x.kind === "chord")
+          : ev,
+        Math.max(t, now),
+        step,
+      );
       this.nextTime = t + this.composer.stepSeconds;
     }
     g.ambience.tick(horizon);
@@ -302,7 +330,11 @@ export class Music {
     for (const x of ev) {
       switch (x.kind) {
         case "gate":
-          g.gate[x.layer].gain.setTargetAtTime(x.on ? 1 : 0, t, x.on ? 0.03 : 0.6);
+          g.gate[x.layer].gain.setTargetAtTime(
+            x.on ? 1 : 0,
+            t,
+            x.on ? 0.03 : 0.6,
+          );
           break;
         case "chord":
           pad.chord(x.notes, t, f, false);
@@ -311,19 +343,35 @@ export class Music {
           voices.bass(t, x.midi, x.len * sec, x.vel, f, this.alarmed());
           break;
         case "bell":
-          voices.bell(t, f.bell, x.midi, Math.max(0.5, x.len * sec), x.vel * (this.mode === "menu" ? 0.8 : 1));
+          voices.bell(
+            t,
+            f.bell,
+            x.midi,
+            Math.max(0.5, x.len * sec),
+            x.vel * (this.mode === "menu" ? 0.8 : 1),
+          );
           break;
         case "arp":
           voices.arp(t, x.midi, x.vel, f);
           break;
         case "drum":
-          voices.drum(x.voice === "hat" || x.voice === "open" || x.voice === "tak" ? swung : t, x.voice, x.vel);
+          voices.drum(
+            x.voice === "hat" || x.voice === "open" || x.voice === "tak"
+              ? swung
+              : t,
+            x.voice,
+            x.vel,
+          );
           break;
       }
     }
     // the arp brightens with the alarm and with intensity
     if (step % 16 === 0) {
-      const open = this.alarmed() ? 4200 : this.mode === "menu" ? 1300 : 1900 + 1200 * this.effectiveIntensity();
+      const open = this.alarmed()
+        ? 4200
+        : this.mode === "menu"
+          ? 1300
+          : 1900 + 1200 * this.effectiveIntensity();
       g.arpFilter.frequency.setTargetAtTime(open, t, 0.4);
     }
   }
@@ -337,7 +385,11 @@ export class Music {
     this.stingerUntil = t + len;
     // the bed steps back under the stinger
     g.bed.gain.setTargetAtTime(finale ? 0.6 : 0.55, t - 0.02, 0.05);
-    g.bed.gain.setTargetAtTime(this.input.paused ? 0.75 : 1, t + len * 0.8, finale ? 1.5 : 0.4);
+    g.bed.gain.setTargetAtTime(
+      this.input.paused ? 0.75 : 1,
+      t + len * 0.8,
+      finale ? 1.5 : 0.4,
+    );
     const level = kind === "good" ? 0.6 : 1;
     for (const n of notes) {
       const at = t + n.beat * beat;

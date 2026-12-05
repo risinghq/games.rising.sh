@@ -45,7 +45,13 @@ export function turningPoint(samples: Sample[], hold = 30): Turn | null {
     if (held < hold) return;
     if (established && established !== r.leader) {
       const s = samples[r.i0]!;
-      found = { t: s.t, leader: r.leader, held, toEnd: !next, army: { ...s.army } };
+      found = {
+        t: s.t,
+        leader: r.leader,
+        held,
+        toEnd: !next,
+        army: { ...s.army },
+      };
     }
     established = r.leader;
   });
@@ -57,7 +63,10 @@ export function turningPoint(samples: Sample[], hold = 30): Turn | null {
  * there to the end, for at least `hold` seconds — the story of a match whose
  * lead never changed hands.
  */
-export function pulledAway(samples: Sample[], hold = 30): { t: number; leader: Faction; army: PerSide<number> } | null {
+export function pulledAway(
+  samples: Sample[],
+  hold = 30,
+): { t: number; leader: Faction; army: PerSide<number> } | null {
   if (samples.length < 2) return null;
   const decisive = (s: Sample, l: Faction) => {
     const a = s.army[l] ?? 0;

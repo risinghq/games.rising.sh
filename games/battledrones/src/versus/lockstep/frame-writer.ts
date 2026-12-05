@@ -4,7 +4,14 @@ import type { Limits } from "./limits";
 import type { Outbox, Sealed } from "./outbox";
 import type { Outcome } from "./outcome";
 import type { HashTrail } from "./trail";
-import { CHECKPOINT_BITS, CHECKPOINT_EVERY, END_CODES, END_REPORT_BITS, FIXED_BITS, type EndState } from "./wire";
+import {
+  CHECKPOINT_BITS,
+  CHECKPOINT_EVERY,
+  END_CODES,
+  END_REPORT_BITS,
+  FIXED_BITS,
+  type EndState,
+} from "./wire";
 
 /** What a frame says about this phone right now. */
 export interface FrameInputs {
@@ -22,7 +29,8 @@ interface Packed {
 }
 
 /** tickLag as a frame ending at `to` writes it: clamped to its bounds (see the lockstep header). */
-export const lagOf = (limits: Limits, to: number, tick: number): number => Math.max(limits.lag.min, Math.min(limits.lag.max, to - tick));
+export const lagOf = (limits: Limits, to: number, tick: number): number =>
+  Math.max(limits.lag.min, Math.min(limits.lag.max, to - tick));
 
 /** ack as a frame ending at `to` writes it: clamped to its bounds. */
 export const ackOf = (limits: Limits, to: number, ackThrough: number): number =>
@@ -34,7 +42,7 @@ export class FrameWriter {
     private readonly limits: Limits,
     private readonly outbox: Outbox,
     private readonly outcome: Outcome,
-    private readonly hashTrail: HashTrail
+    private readonly hashTrail: HashTrail,
   ) {}
 
   /** The frames for the air, one per segment, keys (start turns) ascending. */
@@ -47,7 +55,15 @@ export class FrameWriter {
     for (let i = 0; i < segs.length; i++) {
       const key = segs[i]!;
       const newest = i === segs.length - 1;
-      out.push({ ...this.frame(s, Math.max(key, lo), newest ? newestSealed : segs[i + 1]! - 1, newest), key });
+      out.push({
+        ...this.frame(
+          s,
+          Math.max(key, lo),
+          newest ? newestSealed : segs[i + 1]! - 1,
+          newest,
+        ),
+        key,
+      });
     }
     return s.focused ? out.slice(0, 1) : out;
   }
@@ -60,10 +76,18 @@ export class FrameWriter {
   private described(u: number): Sealed | undefined {
     const sealed = this.outbox.turn(u);
     const { decision } = this.outcome;
-    return sealed?.cmds.length && !(decision && u > decision.tick) ? sealed : undefined;
+    return sealed?.cmds.length && !(decision && u > decision.tick)
+      ? sealed
+      : undefined;
   }
 
-  private frameBits(s: FrameInputs, from: number, to: number, checkpoint: boolean, end: EndState): number {
+  private frameBits(
+    s: FrameInputs,
+    from: number,
+    to: number,
+    checkpoint: boolean,
+    end: EndState,
+  ): number {
     let n = 0;
     let body = 0;
     let last = from - 1;
@@ -71,20 +95,35 @@ export class FrameWriter {
       const sealed = this.described(u);
       if (!sealed) continue;
       n++;
-      body += ueBits(u - last - 1) + ueBits(sealed.cmds.length - 1) + sealed.nbits;
+      body +=
+        ueBits(u - last - 1) + ueBits(sealed.cmds.length - 1) + sealed.nbits;
       last = u;
     }
     return (
-      FIXED_BITS + ueBits(to - from) + seBits(lagOf(this.limits, to, s.tick)) + seBits(ackOf(this.limits, to, s.ackThrough)) + ueBits(n) + body +
-      (checkpoint ? CHECKPOINT_BITS : 1) + (end === "decided" ? END_REPORT_BITS : 0)
+      FIXED_BITS +
+      ueBits(to - from) +
+      seBits(lagOf(this.limits, to, s.tick)) +
+      seBits(ackOf(this.limits, to, s.ackThrough)) +
+      ueBits(n) +
+      body +
+      (checkpoint ? CHECKPOINT_BITS : 1) +
+      (end === "decided" ? END_REPORT_BITS : 0)
     );
   }
 
   /** One segment's frame, from … to. Only the newest carries the end report. */
-  private frame(s: FrameInputs, from: number, to: number, newest: boolean): Packed {
+  private frame(
+    s: FrameInputs,
+    from: number,
+    to: number,
+    newest: boolean,
+  ): Packed {
     const { capacity } = this.limits;
     const cp = this.hashTrail.latest();
-    let end: EndState = this.outcome.state === "decided" && !newest ? "playing" : this.outcome.state;
+    let end: EndState =
+      this.outcome.state === "decided" && !newest
+        ? "playing"
+        : this.outcome.state;
     let checkpoint = cp !== null;
     if (end === "decided") {
       // room for the report: the checkpoint goes first, then the newest turns (they go out once acks arrive);
@@ -97,17 +136,28 @@ export class FrameWriter {
         else if (t > from) t--;
         else break;
       }
-      if (this.frameBits(s, from, t, checkpoint, end) <= capacity) return this.write(s, from, t, checkpoint, end);
+      if (this.frameBits(s, from, t, checkpoint, end) <= capacity)
+        return this.write(s, from, t, checkpoint, end);
       end = "playing";
       checkpoint = cp !== null;
     }
     // (the window rule cut the segment so that its frame fits with the checkpoint, at the header's bounds)
-    if (checkpoint && this.frameBits(s, from, to, true, end) > capacity) checkpoint = false;
-    if (this.frameBits(s, from, to, checkpoint, end) > capacity) throw new Error(`lockstep: the frame for turns ${from}–${to} doesn't fit`);
+    if (checkpoint && this.frameBits(s, from, to, true, end) > capacity)
+      checkpoint = false;
+    if (this.frameBits(s, from, to, checkpoint, end) > capacity)
+      throw new Error(
+        `lockstep: the frame for turns ${from}–${to} doesn't fit`,
+      );
     return this.write(s, from, to, checkpoint, end);
   }
 
-  private write(s: FrameInputs, from: number, to: number, checkpoint: boolean, end: EndState): Packed {
+  private write(
+    s: FrameInputs,
+    from: number,
+    to: number,
+    checkpoint: boolean,
+    end: EndState,
+  ): Packed {
     const wr = new BitWriter();
     wr.bits(0b01, 2);
     wr.bit(s.paused ? 1 : 0);

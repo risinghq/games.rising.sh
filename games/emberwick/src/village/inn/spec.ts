@@ -1,12 +1,11 @@
 // ---- The Gilded Goose: spec, facade, taproom, guest rooms and yard ----
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { buildRect } from '../../build/rectangular/plan.js';
-import { V, dr, wn } from '../state.js';
-import { hangInnSign } from './facade.js';
-import { furnishInnTaproom } from './taproom.js';
-import { furnishInnGuestRooms } from './guest_rooms.js';
-import { furnishInnYard } from './yard.js';
-
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { buildRect } from "../../build/rectangular/plan.js";
+import { V, dr, wn } from "../state.js";
+import { hangInnSign } from "./facade.js";
+import { furnishInnTaproom } from "./taproom.js";
+import { furnishInnGuestRooms } from "./guest_rooms.js";
+import { furnishInnYard } from "./yard.js";
 
 export function buildInn() {
   V.inn = buildRect({

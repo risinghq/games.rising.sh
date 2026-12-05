@@ -61,9 +61,20 @@ import { setupWorld } from "../../sim/setup";
 import type { Command, Faction, World } from "../../sim/types";
 import type { DuelHud } from "../../ui/hud";
 import { addReportSection } from "../../ui/report";
-import { duelReportSection, mountDuelOverlay, type DuelOverlay, type DuelReportView, type OverlayState } from "../hud";
+import {
+  duelReportSection,
+  mountDuelOverlay,
+  type DuelOverlay,
+  type DuelReportView,
+  type OverlayState,
+} from "../hud";
 import type { PairingResult } from "../pairing";
-import { downloadRecord, tallyLine, writeRematch, type DuelOutcome } from "../records";
+import {
+  downloadRecord,
+  tallyLine,
+  writeRematch,
+  type DuelOutcome,
+} from "../records";
 import type { Session } from "../session";
 import { ReconnectCover, type DuelRig } from "./cover";
 import { browserEnv, type FeedEnv } from "./env";
@@ -155,8 +166,15 @@ export class VersusFeed implements MatchFeed {
     this.env = { ...browserEnv(), ...o.env };
     this.local = r.local;
     this.opponent = o.opponent ?? "your friend";
-    this.config = { mapId: r.mapId, mutators: r.setup.mutators.slice(), local: r.local };
-    this.labels = { [r.local]: "You", [OTHER[r.local]]: "Friend" } as Record<Faction, string>;
+    this.config = {
+      mapId: r.mapId,
+      mutators: r.setup.mutators.slice(),
+      local: r.local,
+    };
+    this.labels = { [r.local]: "You", [OTHER[r.local]]: "Friend" } as Record<
+      Faction,
+      string
+    >;
     this.log = new MatchLog(r, this.env.date().toISOString(), o.practice);
     this.orders = new OrdersInFlight(r.delay);
     this.cover = new ReconnectCover(o.rig);
@@ -174,7 +192,17 @@ export class VersusFeed implements MatchFeed {
       resigning: () => this.resignAt !== null,
       rematch: () => this.exit("rematch"),
       menu: () => this.exit("menu"),
-      actions: () => (this.env.document ? [{ id: "duel-save", label: "Save battle", cls: "alt", on: () => this.save() }] : [])
+      actions: () =>
+        this.env.document
+          ? [
+              {
+                id: "duel-save",
+                label: "Save battle",
+                cls: "alt",
+                on: () => this.save(),
+              },
+            ]
+          : [],
     };
     this.listen();
     this.startPumping();
@@ -190,7 +218,9 @@ export class VersusFeed implements MatchFeed {
         if (hidden) this.standing.wentHidden(this.currentOutcome());
       };
       doc.addEventListener("visibilitychange", vis);
-      this.teardown.push(() => doc.removeEventListener("visibilitychange", vis));
+      this.teardown.push(() =>
+        doc.removeEventListener("visibilitychange", vis),
+      );
       vis();
     }
     const win = this.env.window;
@@ -226,8 +256,20 @@ export class VersusFeed implements MatchFeed {
     const root = this.env.document?.getElementById("hud");
     if (root) {
       const online = this.room !== null;
-      this.ui = mountDuelOverlay(root, { reconnect: () => this.reconnect(), leave: () => this.leave() }, online);
-      this.teardown.push(addReportSection(duelReportSection(() => this.reportView(), { reconnect: () => this.reconnect() }, online)));
+      this.ui = mountDuelOverlay(
+        root,
+        { reconnect: () => this.reconnect(), leave: () => this.leave() },
+        online,
+      );
+      this.teardown.push(
+        addReportSection(
+          duelReportSection(
+            () => this.reportView(),
+            { reconnect: () => this.reconnect() },
+            online,
+          ),
+        ),
+      );
     }
     this.pump();
   }
@@ -243,7 +285,8 @@ export class VersusFeed implements MatchFeed {
       sealed = true;
       return this.orders.seal(this.world, scene.ctrl.drainCommands(), tick);
     });
-    if (sealed && this.session.lockstep?.status().queued === 0) this.orders.drainedAllOn(tick);
+    if (sealed && this.session.lockstep?.status().queued === 0)
+      this.orders.drainedAllOn(tick);
     this.stepping = cmds;
     return cmds;
   }
@@ -254,7 +297,11 @@ export class VersusFeed implements MatchFeed {
     this.stepping = null;
     const t = w.tick - 1;
     const hash = worldHash(w);
-    this.session.afterStep(t, parseInt(hash, 16), w.winner ? { winner: w.winner, resigned: w.resigned ?? null } : null);
+    this.session.afterStep(
+      t,
+      parseInt(hash, 16),
+      w.winner ? { winner: w.winner, resigned: w.resigned ?? null } : null,
+    );
     this.log.stepped(t, cmds, hash, this.session.lockstep?.trail());
     const mine = cmds.filter((c) => c.faction === this.local);
     this.scene?.ctrl.landed(mine);
@@ -297,7 +344,11 @@ export class VersusFeed implements MatchFeed {
     if (scene) this.syncPause(scene);
     if (this.exiting) {
       const st = this.session.status();
-      if (st.closable || this.session.transport.now() - this.exiting.at >= EXIT_WAIT_MS) this.finish(this.exiting.to);
+      if (
+        st.closable ||
+        this.session.transport.now() - this.exiting.at >= EXIT_WAIT_MS
+      )
+        this.finish(this.exiting.to);
       return;
     }
     if (!ls || !scene) return;
@@ -306,8 +357,10 @@ export class VersusFeed implements MatchFeed {
     // the end check still running: a failed one moves it to no contest)
     if (st.desync) this.abort("desync");
     else if (!st.decided && st.peerEnd === "left") this.abort("left");
-    else if (st.decided) this.standing.settle(outcomeOf(st.decided.winner, this.local));
-    if (this.resignLeave && this.world.winner && !this.aborted) scene.skipFinale();
+    else if (st.decided)
+      this.standing.settle(outcomeOf(st.decided.winner, this.local));
+    if (this.resignLeave && this.world.winner && !this.aborted)
+      scene.skipFinale();
     this.cover.watch();
   }
 
@@ -323,7 +376,10 @@ export class VersusFeed implements MatchFeed {
   overlay(): OverlayState {
     const st = this.session.status();
     const ls = st.lockstep;
-    const over = this.aborted !== null || !!this.world.winner || this.session.phase === "ended";
+    const over =
+      this.aborted !== null ||
+      !!this.world.winner ||
+      this.session.phase === "ended";
     return {
       stall: this.stalls.observe(st, over, this.userPaused),
       queued: !over && !!ls && ls.queuedTicks > QUEUED_TICKS,
@@ -332,8 +388,12 @@ export class VersusFeed implements MatchFeed {
       reconnect:
         this.cover.phase === "ok" || this.exiting || over
           ? null
-          : { phase: this.cover.phase, leave: this.cover.failures >= LEAVE_AFTER_FAILURES, why: this.cover.failedWhy() },
-      leaving: this.exiting !== null
+          : {
+              phase: this.cover.phase,
+              leave: this.cover.failures >= LEAVE_AFTER_FAILURES,
+              why: this.cover.failedWhy(),
+            },
+      leaving: this.exiting !== null,
     };
   }
 
@@ -342,7 +402,14 @@ export class VersusFeed implements MatchFeed {
   /** Resign (the pause menu, confirmed): it lands D ticks later on both phones; input is locked meanwhile. */
   private resign(leave: boolean): void {
     const scene = this.scene;
-    if (!scene || this.resignAt !== null || this.aborted || this.world.winner || this.exiting) return;
+    if (
+      !scene ||
+      this.resignAt !== null ||
+      this.aborted ||
+      this.world.winner ||
+      this.exiting
+    )
+      return;
     scene.ctrl.enqueue({ type: "resign", faction: this.local });
     scene.ctrl.locked = true;
     scene.ctrl.placing = null;
@@ -363,7 +430,7 @@ export class VersusFeed implements MatchFeed {
   reconnect(): void {
     this.cover.tap(
       () => !this.closed,
-      () => this.pump()
+      () => this.pump(),
     );
   }
 
@@ -381,7 +448,10 @@ export class VersusFeed implements MatchFeed {
     this.aborted = reason;
     this.standing.settle(reason === "desync" ? "noContest" : "abandoned");
     this.scene?.ctrl.dropInFlight();
-    this.scene?.abort(reason, reason === "desync" ? this.debugInfo() : undefined);
+    this.scene?.abort(
+      reason,
+      reason === "desync" ? this.debugInfo() : undefined,
+    );
   }
 
   /** The outcome as the lockstep has it: out of sync, else decided; null while neither. */
@@ -410,10 +480,15 @@ export class VersusFeed implements MatchFeed {
       const r = this.result;
       writeRematch(
         {
-          role: r.role, plan: r.plan, micMode: this.rig?.micMode ?? "raw", hostSide: OTHER[r.config.hostSide], mapId: r.mapId, mutators: r.config.mutators.slice(),
-          ...(this.room ? { room: this.room } : {})
+          role: r.role,
+          plan: r.plan,
+          micMode: this.rig?.micMode ?? "raw",
+          hostSide: OTHER[r.config.hostSide],
+          mapId: r.mapId,
+          mutators: r.config.mutators.slice(),
+          ...(this.room ? { room: this.room } : {}),
         },
-        this.env.session
+        this.env.session,
       );
     }
     this.close();
@@ -495,7 +570,7 @@ export class VersusFeed implements MatchFeed {
       tick: this.world.tick,
       trails: ls?.debug() ?? null,
       desync: ls?.status().desyncReason ?? null,
-      turns: this.log.turns
+      turns: this.log.turns,
     });
   }
 
@@ -505,15 +580,30 @@ export class VersusFeed implements MatchFeed {
     const ls = st.lockstep;
     const check = ls?.endCheck;
     const sync: DuelReportView["sync"] =
-      this.aborted ?? (ls?.desync || check === "mismatch" ? "desync" : check === "ok" || check === "unverified" ? check : "pending");
+      this.aborted ??
+      (ls?.desync || check === "mismatch"
+        ? "desync"
+        : check === "ok" || check === "unverified"
+          ? check
+          : "pending");
     return {
-      record: this.practice ? null : tallyLine(this.standing.tallyNow(this.currentOutcome())),
+      record: this.practice
+        ? null
+        : tallyLine(this.standing.tallyNow(this.currentOutcome())),
       sync,
       // (the link still brings the end check and the friend's rematch; not once this phone has left)
-      relink: this.cover.phase === "ok" || this.exiting || this.aborted === "lost" ? null : { phase: this.cover.phase, why: this.cover.failedWhy() },
+      relink:
+        this.cover.phase === "ok" || this.exiting || this.aborted === "lost"
+          ? null
+          : { phase: this.cover.phase, why: this.cover.failedWhy() },
       // (a lobby frame after the friend's game frames: its page reloaded into the lobby)
       friendInLobby: !!ls && ls.peerInLobby && ls.framesIn > 0 && !this.exiting,
-      link: { good: st.link.rxOk, bad: st.link.rxBad, stallMs: ls?.stallMs ?? 0, orders: ls?.orderWait ?? null }
+      link: {
+        good: st.link.rxOk,
+        bad: st.link.rxBad,
+        stallMs: ls?.stallMs ?? 0,
+        orders: ls?.orderWait ?? null,
+      },
     };
   }
 }

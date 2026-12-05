@@ -1,19 +1,29 @@
-import { $ } from '../../ui/shared.js';
-import { EditorArea, EditorKind, EditorObject } from '../../areas/types.js';
-import { AK } from '../../areas/catalogue/kinds.js';
-import { AREAS } from '../../areas/runtime/area-registry/registry.js';
-import { EDIT } from '../types_state.js';
-import { edNewArea, edObjCopy, edReplaceObj } from '../objects.js';
-import { EditorDraft } from '../tool_looks.js';
-import { edAppendKindHeader } from './kind_header.js';
-import { edAreaInspector } from '../inspector_area.js';
-import { edToolInspector } from '../inspector_views.js';
-import { edAppendObjectNameFields, edAppendObjectPlacementFields, edAppendObjectPropertyFields } from './object_fields.js';
-import { edAppendMultiPointControls, edAppendObjectActions } from './object_actions.js';
+import { $ } from "../../ui/shared.js";
+import { EditorArea, EditorKind, EditorObject } from "../../areas/types.js";
+import { AK } from "../../areas/catalogue/kinds.js";
+import { AREAS } from "../../areas/runtime/area-registry/registry.js";
+import { EDIT } from "../types_state.js";
+import { edNewArea, edObjCopy, edReplaceObj } from "../objects.js";
+import { EditorDraft } from "../tool_looks.js";
+import { edAppendKindHeader } from "./kind_header.js";
+import { edAreaInspector } from "../inspector_area.js";
+import { edToolInspector } from "../inspector_views.js";
+import {
+  edAppendObjectNameFields,
+  edAppendObjectPlacementFields,
+  edAppendObjectPropertyFields,
+} from "./object_fields.js";
+import {
+  edAppendMultiPointControls,
+  edAppendObjectActions,
+} from "./object_actions.js";
 
-import { bindInspectorRender } from './render_slot.js';
+import { bindInspectorRender } from "./render_slot.js";
 
-export type EditorObjectUpdate = (update: (draft: EditorDraft) => void, delay?: number) => void;
+export type EditorObjectUpdate = (
+  update: (draft: EditorDraft) => void,
+  delay?: number,
+) => void;
 
 export function edRenderInspector(): void {
   const box = EDIT.ui?.insp;
@@ -51,7 +61,11 @@ function edEmptyInspector(box: HTMLElement): void {
   $("edEx").addEventListener("click", () => edNewArea("example"));
 }
 
-function edObjectInspector(box: HTMLElement, area: EditorArea, object: EditorObject): void {
+function edObjectInspector(
+  box: HTMLElement,
+  area: EditorArea,
+  object: EditorObject,
+): void {
   const kind = AK[object.kind];
   const handle = area.handles.find((candidate) => candidate.obj === object);
   const updateObject = edCreateObjectUpdate(object);

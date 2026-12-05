@@ -1,10 +1,10 @@
-import { TAU, rnd } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, sph } from '../../core/geometry/primitives.js';
-import { colBox } from '../../core/physics.js';
-import { gy, light } from '../../props/context.js';
-import { Building } from '../../build/building_state.js';
+import { TAU, rnd } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, sph } from "../../core/geometry/primitives.js";
+import { colBox } from "../../core/physics.js";
+import { gy, light } from "../../props/context.js";
+import { Building } from "../../build/building_state.js";
 
 const TOWER_STONE_COUNT = 9;
 const TOWER_MUSHROOM_COUNT = 12;

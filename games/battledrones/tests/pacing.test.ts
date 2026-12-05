@@ -5,7 +5,12 @@ import { OBJECTIVES, POWERS, TICK_RATE, UNITS } from "../src/sim/balance";
 import { tickFog } from "../src/sim/fog";
 import type { Command, Faction, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
-import { buildingCenter, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
+import {
+  buildingCenter,
+  hqOf,
+  spawnBuilding,
+  spawnUnit,
+} from "../src/sim/world";
 import { playMatch } from "../tools/pacing-match";
 
 /**
@@ -27,19 +32,34 @@ function armyAt(w: World, staged: number, guards: number) {
   const c = buildingCenter(hqOf(w, "red")!);
   const far = { x: w.width - c.x, y: w.height - c.y };
   const len = Math.hypot(far.x - c.x, far.y - c.y);
-  const stage = { x: c.x + ((far.x - c.x) / len) * 9, y: c.y + ((far.y - c.y) / len) * 9 };
+  const stage = {
+    x: c.x + ((far.x - c.x) / len) * 9,
+    y: c.y + ((far.y - c.y) / len) * 9,
+  };
   const ids: number[] = [];
   for (let i = 0; i < staged; i++)
-    ids.push(spawnUnit(w, "stinger", "red", stage.x + (i % 3) * 0.7 - 0.7, stage.y + Math.floor(i / 3) * 0.7 - 0.7).id);
+    ids.push(
+      spawnUnit(
+        w,
+        "stinger",
+        "red",
+        stage.x + (i % 3) * 0.7 - 0.7,
+        stage.y + Math.floor(i / 3) * 0.7 - 0.7,
+      ).id,
+    );
   // beside the HQ, on the side away from the staging point
-  for (let i = 0; i < guards; i++) spawnUnit(w, "stinger", "red", c.x + 2.2, c.y + 0.5 + i * 0.7);
+  for (let i = 0; i < guards; i++)
+    spawnUnit(w, "stinger", "red", c.x + 2.2, c.y + 0.5 + i * 0.7);
   return { c, far, stage, ids };
 }
 
 /** Did any command send units at the enemy HQ (the wave launching)? */
 const launched = (cmds: Command[], far: { x: number; y: number }) =>
   cmds.some(
-    (c) => (c.type === "attackMove" || c.type === "move") && Math.hypot(c.x - far.x, c.y - far.y) < 3 && c.faction === "red"
+    (c) =>
+      (c.type === "attackMove" || c.type === "move") &&
+      Math.hypot(c.x - far.x, c.y - far.y) < 3 &&
+      c.faction === "red",
   );
 
 describe("AI waves", () => {
@@ -64,9 +84,14 @@ describe("AI waves", () => {
     const s = createAiState("balanced", "normal", 1);
     const cmds = tickAi(w, "red", s);
     expect(s.mode).toBe("assault");
-    const wave = cmds.find((c) => c.type === "attackMove" && Math.hypot(c.x - p.far.x, c.y - p.far.y) < 3);
+    const wave = cmds.find(
+      (c) =>
+        c.type === "attackMove" && Math.hypot(c.x - p.far.x, c.y - p.far.y) < 3,
+    );
     expect(wave).toBeDefined();
-    expect(new Set((wave as { unitIds: number[] }).unitIds)).toEqual(new Set(p.ids));
+    expect(new Set((wave as { unitIds: number[] }).unitIds)).toEqual(
+      new Set(p.ids),
+    );
   });
 
   it("lowers the bar for an all-in push from 7:00, not before", () => {
@@ -84,7 +109,8 @@ describe("AI waves", () => {
   });
 
   it("every personality still waits for a real army (no sub-1,000 trickle waves)", () => {
-    for (const st of Object.values(STRATEGIES)) expect(st.assaultValue * 0.75).toBeGreaterThanOrEqual(1000);
+    for (const st of Object.values(STRATEGIES))
+      expect(st.assaultValue * 0.75).toBeGreaterThanOrEqual(1000);
   });
 });
 
@@ -93,28 +119,46 @@ describe("calldowns stay big moments", () => {
     const w = createWorld(40, 40);
     spawnBuilding(w, "hq", "blue", 2, 2);
     spawnBuilding(w, "hq", "red", 35, 35);
-    for (let i = 0; i < n; i++) spawnUnit(w, "stinger", "blue", 18 + (i % 3) * 0.6, 18 + Math.floor(i / 3) * 0.6);
+    for (let i = 0; i < n; i++)
+      spawnUnit(
+        w,
+        "stinger",
+        "blue",
+        18 + (i % 3) * 0.6,
+        18 + Math.floor(i / 3) * 0.6,
+      );
     tickFog(w);
     w.fog.red.vis.fill(2);
     w.powers.meter.red = 100;
     const s = createAiState("balanced", "normal", 1);
     const red = [...w.units.values()].filter((u) => u.faction === "red");
     const cmds = planCalldowns(w, "red" as Faction, s, {
-      mode: "buildup", hqC: { x: 36.5, y: 36.5 }, guardPoint: { x: 33, y: 33 }, enemyHqPos: { x: 3.5, y: 3.5 }, army: red, threats: []
+      mode: "buildup",
+      hqC: { x: 36.5, y: 36.5 },
+      guardPoint: { x: 33, y: 33 },
+      enemyHqPos: { x: 3.5, y: 3.5 },
+      army: red,
+      threats: [],
     });
     return { w, cmds };
   }
 
   it("the AI doesn't spend a Barrage on a handful of Stingers, but shells a real column", () => {
     const small = clump(5); // 750
-    expect(small.cmds.some((c) => c.type === "calldown" && c.power === "barrage")).toBe(false);
+    expect(
+      small.cmds.some((c) => c.type === "calldown" && c.power === "barrage"),
+    ).toBe(false);
     const big = clump(6); // 900
-    expect(big.cmds.some((c) => c.type === "calldown" && c.power === "barrage")).toBe(true);
+    expect(
+      big.cmds.some((c) => c.type === "calldown" && c.power === "barrage"),
+    ).toBe(true);
   });
 
   it("the meter is fed by fighting: passive charge alone doesn't buy an EMP in 10 minutes, and losses charge 4× faster than kills", () => {
     expect(POWERS.passive * 600).toBeLessThan(POWERS.emp.cost);
-    expect(POWERS.perScrapLost / POWERS.perScrapKilled).toBeGreaterThanOrEqual(4);
+    expect(POWERS.perScrapLost / POWERS.perScrapKilled).toBeGreaterThanOrEqual(
+      4,
+    );
     // a held Uplink is a nudge, not a second engine
     expect(OBJECTIVES.uplink.charge).toBeLessThan(POWERS.passive * 2);
   });
@@ -129,11 +173,15 @@ describe("pacing panel (tools/pacing.ts)", () => {
     // every 10 s window is accounted for, and fights are runs inside it
     expect(a.series.length).toBe(Math.ceil((a.min * 60) / 10));
     for (const f of a.fights) {
-      const destroyed = a.series.slice(f.start / 10, f.end / 10).reduce((x, y) => x + y, 0);
+      const destroyed = a.series
+        .slice(f.start / 10, f.end / 10)
+        .reduce((x, y) => x + y, 0);
       expect(f.destroyed).toBe(destroyed);
       expect(f.destroyed).toBeGreaterThanOrEqual(1000);
     }
-    expect(a.bins.reduce((x, y) => x + y, 0)).toBeGreaterThanOrEqual(a.combatBins.reduce((x, y) => x + y, 0));
+    expect(a.bins.reduce((x, y) => x + y, 0)).toBeGreaterThanOrEqual(
+      a.combatBins.reduce((x, y) => x + y, 0),
+    );
     expect(a.firstCombatDeath).not.toBeNull();
   }, 30000);
 });

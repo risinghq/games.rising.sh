@@ -20,15 +20,42 @@ export const GOLIATH_RIG = {
   /** The mortar pods' rest pitch (rad, up). */
   podPitch: 0.55,
   /** For bars and labels. */
-  height: 2.55
+  height: 2.55,
 };
 
 /** The rig's joints, parents first. */
 export const JOINTS = [
-  "body", "pelvis", "thighL", "shinL", "footL", "thighR", "shinR", "footR",
-  "spikeFL", "rodFL", "spikeFR", "rodFR", "spikeBL", "rodBL", "spikeBR", "rodBR",
-  "torso", "head", "shoulderL", "cannonL", "shoulderR", "cannonR", "podL", "podR", "mgL", "mgR",
-  "hopper", "lid", "boom", "jib", "hook"
+  "body",
+  "pelvis",
+  "thighL",
+  "shinL",
+  "footL",
+  "thighR",
+  "shinR",
+  "footR",
+  "spikeFL",
+  "rodFL",
+  "spikeFR",
+  "rodFR",
+  "spikeBL",
+  "rodBL",
+  "spikeBR",
+  "rodBR",
+  "torso",
+  "head",
+  "shoulderL",
+  "cannonL",
+  "shoulderR",
+  "cannonR",
+  "podL",
+  "podR",
+  "mgL",
+  "mgR",
+  "hopper",
+  "lid",
+  "boom",
+  "jib",
+  "hook",
 ] as const;
 export type GoliathJoint = (typeof JOINTS)[number];
 
@@ -64,20 +91,35 @@ export const AT: Record<GoliathJoint, [GoliathJoint | null, Vec3]> = {
   lid: ["hopper", [0, 0.4, 0.32]],
   boom: ["torso", [0.36, 0.64, 0.48]],
   jib: ["boom", [0, 0.9, 0]],
-  hook: ["jib", [0, 0.6, 0]]
+  hook: ["jib", [0, 0.6, 0]],
 };
 
 /** A part that kicks when its weapon fires. */
-export type GoliathGun = "cannonL" | "cannonR" | "podL" | "podR" | "mgL" | "mgR" | "eye";
+export type GoliathGun =
+  | "cannonL"
+  | "cannonR"
+  | "podL"
+  | "podR"
+  | "mgL"
+  | "mgR"
+  | "eye";
 
-export const GUNS: readonly GoliathGun[] = ["cannonL", "cannonR", "podL", "podR", "mgL", "mgR", "eye"];
+export const GUNS: readonly GoliathGun[] = [
+  "cannonL",
+  "cannonR",
+  "podL",
+  "podR",
+  "mgL",
+  "mgR",
+  "eye",
+];
 
 /** Muzzles and hook points in their joints' space. */
 export const MUZZLE: Record<"laser" | "cannon" | "pod" | "mg", Vec3> = {
   laser: [0, 0.11, -0.27],
   cannon: [0, 0, -0.98],
   pod: [0, 0.17, -0.38],
-  mg: [0, 0, -0.38]
+  mg: [0, 0, -0.38],
 };
 
 /**
@@ -88,8 +130,21 @@ export const MUZZLE: Record<"laser" | "cannon" | "pod" | "mg", Vec3> = {
  * eye (lit or dark: two meshes, glow is baked), the spikes, hopper and crane.
  */
 export type GoliathPart =
-  | "legs" | "pelvis" | "frame" | "plates" | "panels" | "arms" | "pods" | "mg"
-  | "head" | "eyeLit" | "eyeDark" | "eyeLove" | "spikes" | "hopper" | "crane";
+  | "legs"
+  | "pelvis"
+  | "frame"
+  | "plates"
+  | "panels"
+  | "arms"
+  | "pods"
+  | "mg"
+  | "head"
+  | "eyeLit"
+  | "eyeDark"
+  | "eyeLove"
+  | "spikes"
+  | "hopper"
+  | "crane";
 
 /**
  * The half-built Goliath on a Gantry's cradle, stage by stage (render/goliath/gantry.ts):
@@ -101,5 +156,19 @@ export const GANTRY_STAGES: readonly (readonly GoliathPart[])[] = [
   ["legs"],
   ["legs", "pelvis", "frame"],
   ["legs", "pelvis", "frame", "plates", "arms", "pods"],
-  ["legs", "pelvis", "frame", "plates", "panels", "arms", "pods", "mg", "head", "eyeDark", "spikes", "hopper", "crane"]
+  [
+    "legs",
+    "pelvis",
+    "frame",
+    "plates",
+    "panels",
+    "arms",
+    "pods",
+    "mg",
+    "head",
+    "eyeDark",
+    "spikes",
+    "hopper",
+    "crane",
+  ],
 ];

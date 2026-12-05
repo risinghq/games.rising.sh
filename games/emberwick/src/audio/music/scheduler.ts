@@ -1,8 +1,14 @@
-import { R, clamp, pick } from '../../core/shared.js';
-import { UG } from '../../under/state.js';
-import { RulesAudio, RulesMood } from '../index.js';
-import { AUDIO_MOODS } from './moods.js';
-import { chooseMoodName, maybePlayCaveDrip, maybePlayFireCrackle, maybePlayNightChirp, updateAmbienceBeds } from './ambience.js';
+import { R, clamp, pick } from "../../core/shared.js";
+import { UG } from "../../under/state.js";
+import { RulesAudio, RulesMood } from "../index.js";
+import { AUDIO_MOODS } from "./moods.js";
+import {
+  chooseMoodName,
+  maybePlayCaveDrip,
+  maybePlayFireCrackle,
+  maybePlayNightChirp,
+  updateAmbienceBeds,
+} from "./ambience.js";
 
 const SCHEDULE_AHEAD_SECONDS = 0.25;
 const BEATS_PER_PAD_CHORD = 16;
@@ -17,23 +23,40 @@ interface BeatContext {
   secondsPerBeat: number;
 }
 
-function playPadChord({ audio, mood, index, time, secondsPerBeat }: BeatContext): void {
+function playPadChord({
+  audio,
+  mood,
+  index,
+  time,
+  secondsPerBeat,
+}: BeatContext): void {
   const inSecondHalfOfPhrase = index % 64 >= 32;
-  const colorInterval = inSecondHalfOfPhrase && mood.scale.length > 3 ? mood.scale[3] - 7 : 0;
+  const colorInterval =
+    inSecondHalfOfPhrase && mood.scale.length > 3 ? mood.scale[3] - 7 : 0;
   for (const interval of mood.padIntervals) {
     const note = mood.rootMidi - 12 + interval + colorInterval;
-    audio.tone(audio.midiToFrequency(note), secondsPerBeat * BEATS_PER_PAD_CHORD, {
-      type: "sawtooth",
-      volume: 0.022,
-      attackSeconds: 1.4,
-      lowPassFrequencyHz: 700,
-      startAt: time,
-      output: audio.musicGain,
-    });
+    audio.tone(
+      audio.midiToFrequency(note),
+      secondsPerBeat * BEATS_PER_PAD_CHORD,
+      {
+        type: "sawtooth",
+        volume: 0.022,
+        attackSeconds: 1.4,
+        lowPassFrequencyHz: 700,
+        startAt: time,
+        output: audio.musicGain,
+      },
+    );
   }
 }
 
-function playBassNote({ audio, mood, index, time, secondsPerBeat }: BeatContext): void {
+function playBassNote({
+  audio,
+  mood,
+  index,
+  time,
+  secondsPerBeat,
+}: BeatContext): void {
   const inSecondHalfOfPattern = index % 32 >= 16;
   const note = mood.rootMidi - 24 + (inSecondHalfOfPattern ? mood.scale[2] : 0);
   audio.tone(audio.midiToFrequency(note), secondsPerBeat * 3.5, {
@@ -45,7 +68,13 @@ function playBassNote({ audio, mood, index, time, secondsPerBeat }: BeatContext)
   });
 }
 
-function maybePlayMelodyNote({ audio, mood, index, time, secondsPerBeat }: BeatContext): void {
+function maybePlayMelodyNote({
+  audio,
+  mood,
+  index,
+  time,
+  secondsPerBeat,
+}: BeatContext): void {
   const onBeatWeight = index % 2 === 0 ? 1 : 0.5;
   if (R() >= mood.melodyDensity * onBeatWeight) return;
   const highestDegree = mood.scale.length * 2 - 1;
@@ -80,7 +109,11 @@ function playDrumHit({ audio, index, time }: BeatContext): void {
   });
 }
 
-function scheduleRulesMusic(audio: RulesAudio, context: AudioContext, mood: RulesMood): void {
+function scheduleRulesMusic(
+  audio: RulesAudio,
+  context: AudioContext,
+  mood: RulesMood,
+): void {
   const secondsPerBeat = 60 / mood.tempoBpm / 2;
   while (audio.nextBeatTime < context.currentTime + SCHEDULE_AHEAD_SECONDS) {
     const beat: BeatContext = {

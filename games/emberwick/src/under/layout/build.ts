@@ -1,26 +1,29 @@
 // ---- the underground build: heights, rooms, tunnels, cave, then geometry and meshes ------------
-import * as THREE from 'three';
-import { PI, entriesOf, lerp } from '../../core/shared.js';
-import { worldMat } from '../../core/materials/world_material.js';
-import { MOUTH } from '../../core/terrain/layout.js';
-import { addCarve } from '../../core/terrain/carves.js';
-import { Building } from '../../build/building_state.js';
-import { scene } from '../../world/scene.js';
-import { makeWater } from '../../world/water.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { UGB, UGM, UGMAT, UGP, UGR, UGS, UGZ, setUGMAT } from '../state.js';
-import { ugCorridor, ugRect, ugRegion, ugSeg } from '../regions/shapes.js';
-import { ugBuildWalls } from '../regions/walls.js';
-import { ugFloor, ugSteps, ugWalkables } from '../regions/floors.js';
-import { cryptRegions } from './crypt/layout.js';
-import { dressCrypt } from './crypt/dress.js';
-import { caveDress, tunnelDress, ugCheckDepth } from './dress.js';
-import { dressCellar } from '../room_dressing/cellar.js';
-import { VAULT_APOTHEM, VAULT_WALL_THICKNESS, dressVault } from '../room_dressing/vault.js';
-import { dressTunnels } from '../room_dressing/tunnels.js';
-import { dressCave } from '../room_dressing/cave.js';
-import { V } from '../../village/state.js';
-
+import * as THREE from "three";
+import { PI, entriesOf, lerp } from "../../core/shared.js";
+import { worldMat } from "../../core/materials/world_material.js";
+import { MOUTH } from "../../core/terrain/layout.js";
+import { addCarve } from "../../core/terrain/carves.js";
+import { Building } from "../../build/building_state.js";
+import { scene } from "../../world/scene.js";
+import { makeWater } from "../../world/water.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { UGB, UGM, UGMAT, UGP, UGR, UGS, UGZ, setUGMAT } from "../state.js";
+import { ugCorridor, ugRect, ugRegion, ugSeg } from "../regions/shapes.js";
+import { ugBuildWalls } from "../regions/walls.js";
+import { ugFloor, ugSteps, ugWalkables } from "../regions/floors.js";
+import { cryptRegions } from "./crypt/layout.js";
+import { dressCrypt } from "./crypt/dress.js";
+import { caveDress, tunnelDress, ugCheckDepth } from "./dress.js";
+import { dressCellar } from "../room_dressing/cellar.js";
+import {
+  VAULT_APOTHEM,
+  VAULT_WALL_THICKNESS,
+  dressVault,
+} from "../room_dressing/vault.js";
+import { dressTunnels } from "../room_dressing/tunnels.js";
+import { dressCave } from "../room_dressing/cave.js";
+import { V } from "../../village/state.js";
 
 // Each room's floor sits this far under the level above it; its ceiling sits just under that slab.
 const FLOOR_BELOW_LEVEL = 3.3;
@@ -158,7 +161,12 @@ export function buildUnderground() {
   const inn = V.inn;
   const tower = V.tower;
   const lv = undergroundLevels(inn, tower);
-  Object.assign(UGP, { CY: lv.cellarY, VY: lv.vaultY, DY: lv.denY, F: lv.caveY });
+  Object.assign(UGP, {
+    CY: lv.cellarY,
+    VY: lv.vaultY,
+    DY: lv.denY,
+    F: lv.caveY,
+  });
 
   addCellar(inn, lv);
   addVault(tower, lv);
@@ -201,7 +209,8 @@ function addCellar(inn: Building, lv: UndergroundLevels) {
 function addVault(tower: Building, lv: UndergroundLevels) {
   const toWorld = (x: number, z: number) => tower.local(x, z);
   const towerLevelY = tower.s.y! + tower.levels[0];
-  const radius = (VAULT_APOTHEM - VAULT_WALL_THICKNESS) / Math.cos(PI / VAULT_SIDES);
+  const radius =
+    (VAULT_APOTHEM - VAULT_WALL_THICKNESS) / Math.cos(PI / VAULT_SIDES);
   const corners: RegionPoint[] = [];
   for (let k = 0; k < VAULT_SIDES; k++) {
     const a = PI / VAULT_SIDES + (k * PI) / (VAULT_SIDES / 2);
@@ -237,7 +246,11 @@ interface NorthTunnel {
 }
 
 // ---- the smugglers' den and its three tunnels ----
-function addDenAndTunnels(inn: Building, tower: Building, lv: UndergroundLevels): NorthTunnel {
+function addDenAndTunnels(
+  inn: Building,
+  tower: Building,
+  lv: UndergroundLevels,
+): NorthTunnel {
   const { cellarY, vaultY, denY, caveY } = lv;
   const den = DEN_CENTER;
   ugRect(den[0], den[1], DEN_WIDTH, DEN_DEPTH, {
@@ -247,21 +260,39 @@ function addDenAndTunnels(inn: Building, tower: Building, lv: UndergroundLevels)
     zone: "den",
     lift: ROOM_FLOOR_LIFT,
   });
-  const tunnel = { h: TUNNEL_HEIGHT, style: UGS.earth, zone: "tunnels", onWall: tunnelDress };
+  const tunnel = {
+    h: TUNNEL_HEIGHT,
+    style: UGS.earth,
+    zone: "tunnels",
+    onWall: tunnelDress,
+  };
 
   const cellarDoor = inn.local(CELLAR_DOOR_TO_DEN[0], CELLAR_DOOR_TO_DEN[1]);
   const cellarBend = inn.local(CELLAR_TUNNEL_BEND[0], CELLAR_TUNNEL_BEND[1]);
   ugCorridor(
-    [cellarDoor, cellarBend, CELLAR_TUNNEL_TURN, offsetPoint(den, DEN_EAST_EXIT)],
+    [
+      cellarDoor,
+      cellarBend,
+      CELLAR_TUNNEL_TURN,
+      offsetPoint(den, DEN_EAST_EXIT),
+    ],
     [cellarY, cellarY + 0.08, lerp(cellarY, denY, 0.6), denY],
     CELLAR_TO_DEN_WIDTH,
     tunnel,
   );
 
   const vaultDoor = tower.local(VAULT_DOOR_TO_DEN[0], VAULT_DOOR_TO_DEN[1]);
-  const vaultApproach: RegionPoint = [vaultDoor[0] + VAULT_TUNNEL_APPROACH, vaultDoor[1]];
+  const vaultApproach: RegionPoint = [
+    vaultDoor[0] + VAULT_TUNNEL_APPROACH,
+    vaultDoor[1],
+  ];
   ugCorridor(
-    [offsetPoint(den, DEN_WEST_EXIT), DEN_VAULT_TUNNEL_BEND, vaultApproach, vaultDoor],
+    [
+      offsetPoint(den, DEN_WEST_EXIT),
+      DEN_VAULT_TUNNEL_BEND,
+      vaultApproach,
+      vaultDoor,
+    ],
     [denY, lerp(denY, vaultY, 0.45), vaultY, vaultY],
     DEN_TO_VAULT_WIDTH,
     tunnel,
@@ -327,7 +358,8 @@ function addCave(lv: UndergroundLevels) {
   UGP.mouthIn = [mouthX, mouthZ - CAVE_MOUTH_LANDING];
   // the hillside over the cave stays solid underfoot; only the way in at the mouth is open
   for (const r of UGR)
-    if (r.zone === "cave" || r.zone === null) addCarve(r.pts, { maxY: y + CAVE_SOLID_MARGIN });
+    if (r.zone === "cave" || r.zone === null)
+      addCarve(r.pts, { maxY: y + CAVE_SOLID_MARGIN });
 }
 
 function buildUndergroundGeometry(
@@ -368,7 +400,9 @@ function buildUndergroundMeshes() {
 
 // A still pool in the cave, with the same water as the river.
 function buildCavePoolMesh(at: { x: number; y: number; z: number }) {
-  const geometry = new THREE.CircleGeometry(POOL_RADIUS, POOL_SEGMENTS).rotateX(-PI / 2);
+  const geometry = new THREE.CircleGeometry(POOL_RADIUS, POOL_SEGMENTS).rotateX(
+    -PI / 2,
+  );
   geometry.scale(1, 1, POOL_SQUASH_Z);
   const water = new THREE.Mesh(geometry, makeWater(POOL_WATER_STRENGTH, true));
   water.position.set(at.x, at.y, at.z);

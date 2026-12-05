@@ -1,14 +1,21 @@
-import * as THREE from 'three';
-import { R, TAU, UPV, V3, rnd } from '../core/shared.js';
-import { worldMat } from '../core/materials/world_material.js';
-import { Batch } from '../core/geometry/batches.js';
-import { B } from '../core/geometry/builder.js';
-import { addCircW } from '../core/physics.js';
-import { terrainH } from '../core/terrain/height_cache.js';
-import { withLocal } from '../build/building_state.js';
-import { CANOPIES, scene } from '../world/scene.js';
-import { BASEVEG } from '../world/vegetation_state.js';
-import { IVEG, RegionPlantOpts, RegionVegBuiltInstance, RegionVegInstance, RegionVegMeta, RegionVegRecord } from './vegetation-types.js';
+import * as THREE from "three";
+import { R, TAU, UPV, V3, rnd } from "../core/shared.js";
+import { worldMat } from "../core/materials/world_material.js";
+import { Batch } from "../core/geometry/batches.js";
+import { B } from "../core/geometry/builder.js";
+import { addCircW } from "../core/physics.js";
+import { terrainH } from "../core/terrain/height_cache.js";
+import { withLocal } from "../build/building_state.js";
+import { CANOPIES, scene } from "../world/scene.js";
+import { BASEVEG } from "../world/vegetation_state.js";
+import {
+  IVEG,
+  RegionPlantOpts,
+  RegionVegBuiltInstance,
+  RegionVegInstance,
+  RegionVegMeta,
+  RegionVegRecord,
+} from "./vegetation-types.js";
 
 const VEG_TILE_SIZE = 64;
 const VEG_DEFAULT_SINK = -0.05;
@@ -17,7 +24,11 @@ const VEG_DEFAULT_RADIUS = 0.6;
 const VEG_DEFAULT_COLLIDER_HEIGHT = 3;
 
 // Build the variant meshes of one kind. Each variant draws into its own batch.
-export function vegKind(name: string, variantCount: number, make: (v: number) => RegionVegMeta | void) {
+export function vegKind(
+  name: string,
+  variantCount: number,
+  make: (v: number) => RegionVegMeta | void,
+) {
   const geometries: THREE.BufferGeometry[] = [];
   const metas: RegionVegMeta[] = [];
   const previousOcclusion = B.occ;
@@ -46,7 +57,13 @@ function vegFootprintRadius(meta: RegionVegMeta, scale: number): number {
   return VEG_DEFAULT_RADIUS * scale;
 }
 
-export function plant(kind: string, x: number, z: number, s = 1, o: RegionPlantOpts = {}) {
+export function plant(
+  kind: string,
+  x: number,
+  z: number,
+  s = 1,
+  o: RegionPlantOpts = {},
+) {
   const variants = IVEG.kinds.get(kind);
   if (!variants) return null;
 
@@ -116,7 +133,8 @@ export function buildIVeg() {
       scale.set(instance.s, instance.s, instance.s);
       position.set(instance.x, instance.y, instance.z);
       mesh.setMatrixAt(index, matrix.compose(position, rotation, scale));
-      if (typeof instance.c === "number") color.setRGB(instance.c, instance.c, instance.c);
+      if (typeof instance.c === "number")
+        color.setRGB(instance.c, instance.c, instance.c);
       else color.copy(instance.c);
       mesh.setColorAt(index, color);
     });

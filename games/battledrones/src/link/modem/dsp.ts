@@ -15,7 +15,8 @@ export class FFT {
   ops = 0;
 
   constructor(size: number) {
-    if (size < 2 || (size & (size - 1)) !== 0) throw new RangeError(`FFT size ${size} is not a power of two`);
+    if (size < 2 || (size & (size - 1)) !== 0)
+      throw new RangeError(`FFT size ${size} is not a power of two`);
     this.size = size;
     this.cos = new Float64Array(size / 2);
     this.sin = new Float64Array(size / 2);
@@ -47,7 +48,13 @@ export class FFT {
    * several audio blocks (pass 0 is the bit-reversal, pass p ≥ 1 the
    * butterflies of length 2^p).
    */
-  runPasses(re: Float64Array, im: Float64Array, inverse: boolean, first: number, last: number): void {
+  runPasses(
+    re: Float64Array,
+    im: Float64Array,
+    inverse: boolean,
+    first: number,
+    last: number,
+  ): void {
     const n = this.size;
     if (first === 0) {
       this.ops += n;
@@ -67,7 +74,11 @@ export class FFT {
     const sgn = inverse ? 1 : -1;
     const ct = this.cos;
     const st = this.sin;
-    for (let len = 1 << Math.max(1, first), end = 1 << (last - 1); len <= end; len <<= 1) {
+    for (
+      let len = 1 << Math.max(1, first), end = 1 << (last - 1);
+      len <= end;
+      len <<= 1
+    ) {
       const half = len >> 1;
       const step = n / len;
       this.ops += n >> 1;
@@ -105,7 +116,8 @@ function besselI0(x: number): number {
 /** Kaiser β for a stopband `atten` dB down (Kaiser's formula). */
 function kaiserBeta(atten: number): number {
   if (atten > 50) return 0.1102 * (atten - 8.7);
-  if (atten >= 21) return 0.5842 * Math.pow(atten - 21, 0.4) + 0.07886 * (atten - 21);
+  if (atten >= 21)
+    return 0.5842 * Math.pow(atten - 21, 0.4) + 0.07886 * (atten - 21);
   return 0;
 }
 
@@ -114,7 +126,13 @@ function kaiserBeta(atten: number): number {
  * −6 dB points there: a Kaiser-windowed difference of two sincs. Unit gain in
  * the passband.
  */
-export function bandpassFir(sr: number, loHz: number, hiHz: number, length: number, atten = 60): Float64Array {
+export function bandpassFir(
+  sr: number,
+  loHz: number,
+  hiHz: number,
+  length: number,
+  atten = 60,
+): Float64Array {
   if ((length & 1) === 0) throw new RangeError("the FIR length must be odd");
   const h = new Float64Array(length);
   const mid = (length - 1) / 2;
@@ -124,7 +142,11 @@ export function bandpassFir(sr: number, loHz: number, hiHz: number, length: numb
   const b = hiHz / sr;
   for (let i = 0; i < length; i++) {
     const n = i - mid;
-    const ideal = n === 0 ? 2 * (b - a) : (Math.sin(2 * Math.PI * b * n) - Math.sin(2 * Math.PI * a * n)) / (Math.PI * n);
+    const ideal =
+      n === 0
+        ? 2 * (b - a)
+        : (Math.sin(2 * Math.PI * b * n) - Math.sin(2 * Math.PI * a * n)) /
+          (Math.PI * n);
     const r = n / mid;
     h[i] = ideal * (besselI0(beta * Math.sqrt(Math.max(0, 1 - r * r))) / i0b);
   }

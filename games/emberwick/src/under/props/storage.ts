@@ -1,12 +1,11 @@
 // ---- underground props: wine, barrels and hanging meat ----------------------------------
-import { CoreVec2, PI, R, pick, shade, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, lathe } from '../../core/geometry/primitives.js';
-import { colBox } from '../../core/physics.js';
-import { MET, WOOD, gy } from '../../props/context.js';
-import { occluding } from './scope.js';
-
+import { CoreVec2, PI, R, pick, shade, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, lathe } from "../../core/geometry/primitives.js";
+import { colBox } from "../../core/physics.js";
+import { MET, WOOD, gy } from "../../props/context.js";
+import { occluding } from "./scope.js";
 
 const WINE_BOTTLE_COLORS = [0x1f3a24, 0x3a1218, 0x2a2a14, 0x4a2410];
 const WINE_SLOT_SIZE = 0.3;
@@ -39,7 +38,14 @@ interface RegionWineRackOpts {
 }
 
 // A lattice of shelves with a pair of bottles lying in most slots.
-export function wineRack(x: number, z: number, ry: number, w = 1.8, h = 2.0, o: RegionWineRackOpts = {}) {
+export function wineRack(
+  x: number,
+  z: number,
+  ry: number,
+  w = 1.8,
+  h = 2.0,
+  o: RegionWineRackOpts = {},
+) {
   const emptyChance = o.empty ?? WINE_RACK_EMPTY_CHANCE;
   const columns = Math.max(2, Math.round(w / WINE_SLOT_SIZE));
   const rows = Math.max(2, Math.round(h / WINE_SLOT_SIZE));
@@ -59,10 +65,22 @@ export function wineRack(x: number, z: number, ry: number, w = 1.8, h = 2.0, o: 
         if (R() < emptyChance) continue;
         const glass = pick(WINE_BOTTLE_COLORS);
         for (const side of [-1, 1]) {
-          const bottleX = -w / 2 + (i + 0.5) * columnWidth + side * WINE_BOTTLE_HALF_SPACING;
-          cyl(bottleX, j * rowHeight + 0.07, 0.12, 0.045, 0.045, 0.28, 7, glass, PAT.METAL, {
-            rx: PI / 2 + 0.02,
-          });
+          const bottleX =
+            -w / 2 + (i + 0.5) * columnWidth + side * WINE_BOTTLE_HALF_SPACING;
+          cyl(
+            bottleX,
+            j * rowHeight + 0.07,
+            0.12,
+            0.045,
+            0.045,
+            0.28,
+            7,
+            glass,
+            PAT.METAL,
+            {
+              rx: PI / 2 + 0.02,
+            },
+          );
         }
       }
     }
@@ -84,7 +102,9 @@ export function barrelRack(x: number, z: number, ry: number, n = 3, tiers = 2) {
       for (let i = 0; i < n; i++) {
         const barrelX = -length / 2 + (i + 0.5) * BARREL_SPACING;
         B.push(barrelX, y + 0.1 + 0.33, -0.45, 0, PI / 2);
-        lathe(0, 0, 0, BARREL_PROFILE, 12, vary(WOOD.mid, 0.08), PAT.BARK, { uvs: 0.5 });
+        lathe(0, 0, 0, BARREL_PROFILE, 12, vary(WOOD.mid, 0.08), PAT.BARK, {
+          uvs: 0.5,
+        });
         for (const hoopY of BARREL_HOOP_HEIGHTS) {
           cyl(0, hoopY, 0, 0.33, 0.33, 0.04, 12, MET.iron, PAT.METAL);
         }

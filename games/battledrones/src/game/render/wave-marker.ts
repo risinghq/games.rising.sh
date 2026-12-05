@@ -9,7 +9,12 @@ import type { GroundGfx } from "../three/ground-gfx";
  * from. Drawn above the fog: where a wave comes from is public. `spawnedAt` is
  * the tick the last wave spawned.
  */
-export function drawWaveMarker(g: GroundGfx, w: World, spawnedAt: number, now: number): void {
+export function drawWaveMarker(
+  g: GroundGfx,
+  w: World,
+  spawnedAt: number,
+  now: number,
+): void {
   const st = survivalStatus(w);
   // shown while the wave is announced and as it enters, not for its whole life
   if (!st?.site || (!st.warned && w.tick - spawnedAt > 15 * TICK_RATE)) return;

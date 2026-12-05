@@ -1,14 +1,19 @@
 // ---- the editor panels: one-time setup ---------------------------------------------------------
-import * as THREE from 'three';
-import { $ } from '../../ui/shared.js';
-import { EDIT, EditorUi } from '../types_state.js';
-import { DOT_HEIGHT_SEGMENTS, DOT_RADIUS, DOT_WIDTH_SEGMENTS, MARK_RADIUS, edBuildMaterials } from './materials.js';
-import { edBuildPalette, edWirePaletteSearch } from './palette.js';
-import { edWireTopBar } from './top_bar.js';
-import { edWireTextArea } from './text_editor.js';
-import { edWireTouchControls } from './touch.js';
-import { edDownloads } from '../dialogs/export.js';
-
+import * as THREE from "three";
+import { $ } from "../../ui/shared.js";
+import { EDIT, EditorUi } from "../types_state.js";
+import {
+  DOT_HEIGHT_SEGMENTS,
+  DOT_RADIUS,
+  DOT_WIDTH_SEGMENTS,
+  MARK_RADIUS,
+  edBuildMaterials,
+} from "./materials.js";
+import { edBuildPalette, edWirePaletteSearch } from "./palette.js";
+import { edWireTopBar } from "./top_bar.js";
+import { edWireTextArea } from "./text_editor.js";
+import { edWireTouchControls } from "./touch.js";
+import { edDownloads } from "../dialogs/export.js";
 
 export function initPanels() {
   if (EDIT.ui) return;
@@ -16,7 +21,11 @@ export function initPanels() {
   EDIT.ov = new THREE.Group();
   EDIT.ov.name = "editor-overlay";
   EDIT.mats = edBuildMaterials();
-  EDIT.dotGeo = new THREE.SphereGeometry(DOT_RADIUS, DOT_WIDTH_SEGMENTS, DOT_HEIGHT_SEGMENTS);
+  EDIT.dotGeo = new THREE.SphereGeometry(
+    DOT_RADIUS,
+    DOT_WIDTH_SEGMENTS,
+    DOT_HEIGHT_SEGMENTS,
+  );
   EDIT.markGeo = new THREE.OctahedronGeometry(MARK_RADIUS, 0);
   const ui = (EDIT.ui = edCollectPanels());
   edBuildPalette($("edPalList"));

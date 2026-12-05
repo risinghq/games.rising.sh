@@ -1,16 +1,23 @@
-import * as THREE from 'three';
-import { PI, col } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { Batch } from '../../core/geometry/batches.js';
-import { B } from '../../core/geometry/builder.js';
-import { ball, box, cyl, torus } from '../../core/geometry/primitives.js';
-import { colCirc } from '../../core/physics.js';
-import { ANIMS, MET, SPARKLES, WOOD, candle, light } from '../../props/context.js';
-import { bookshelf, chair, table } from '../../props/furniture.js';
-import { rug } from '../../props/interior_fixtures.js';
-import { telescope } from '../../props/specialty_fixtures.js';
-import { Building, withLocal } from '../../build/building_state.js';
-import { TOWER_FLOOR, towerWallPos } from './dimensions.js';
+import * as THREE from "three";
+import { PI, col } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { Batch } from "../../core/geometry/batches.js";
+import { B } from "../../core/geometry/builder.js";
+import { ball, box, cyl, torus } from "../../core/geometry/primitives.js";
+import { colCirc } from "../../core/physics.js";
+import {
+  ANIMS,
+  MET,
+  SPARKLES,
+  WOOD,
+  candle,
+  light,
+} from "../../props/context.js";
+import { bookshelf, chair, table } from "../../props/furniture.js";
+import { rug } from "../../props/interior_fixtures.js";
+import { telescope } from "../../props/specialty_fixtures.js";
+import { Building, withLocal } from "../../build/building_state.js";
+import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 
 const ORRERY_POSITION = { x: 0, y: 1.12, z: 0.5 };
 const ORRERY_TURN_RATE = 0.25;
@@ -41,7 +48,11 @@ function addOrrery(b: Building) {
   const base = B.m
     .clone()
     .multiply(
-      new THREE.Matrix4().makeTranslation(ORRERY_POSITION.x, ORRERY_POSITION.y, ORRERY_POSITION.z),
+      new THREE.Matrix4().makeTranslation(
+        ORRERY_POSITION.x,
+        ORRERY_POSITION.y,
+        ORRERY_POSITION.z,
+      ),
     );
   withLocal(() => {
     B.to(arm);
@@ -62,9 +73,18 @@ function addOrrery(b: Building) {
           ry: -a,
         },
       );
-      ball(Math.cos(a) * r, 0, Math.sin(a) * r, 0.04 + i * 0.012, ORRERY_PLANET_COLORS[i], 0);
+      ball(
+        Math.cos(a) * r,
+        0,
+        Math.sin(a) * r,
+        0.04 + i * 0.012,
+        ORRERY_PLANET_COLORS[i],
+        0,
+      );
     }
-    torus(0, 0, 0, 0.62, 0.012, 4, 24, MET.brass, PAT.METAL, { rx: PI / 2 + 0.3 });
+    torus(0, 0, 0, 0.62, 0.012, 4, 24, MET.brass, PAT.METAL, {
+      rx: PI / 2 + 0.3,
+    });
   });
   const mesh = new THREE.Mesh(arm.toGeometry(), group.mat);
   mesh.matrixAutoUpdate = false;
@@ -85,7 +105,13 @@ function addScryingPedestal(b: Building) {
   torus(0, 0.92, 0, 0.16, 0.03, 4, 10, MET.brass, PAT.METAL, { rx: PI / 2 });
   colCirc(0, 0, 0.3, 0, 1.3);
   B.pop();
-  light(-1.2, 1.4, 1.9, { color: 0xb090ff, int: 3.5, range: 6, glow: 0.8, flick: 0.04 });
+  light(-1.2, 1.4, 1.9, {
+    color: 0xb090ff,
+    int: 3.5,
+    range: 6,
+    glow: 0.8,
+    flick: 0.04,
+  });
   SPARKLES.push({
     p: B.wp(-1.2, 1.05, 1.9),
     r: 0.3,

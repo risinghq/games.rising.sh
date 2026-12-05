@@ -17,11 +17,49 @@ const MINIMAP_SHROUD = "rgb(5,7,12)";
  * sees it exactly as before; a red player sees red lifted a step and blue
  * dimmed by about the same step (7 L*), still clear of blue's building fill.
  */
-const MINIMAP_SIDE: Record<Faction, { building: string; own: string; foe: string; ring: string; goliath: string; goliathRim: string }> = {
-  blue: { building: "#3d8bff", own: "#9fd0ff", foe: "#78bcff", ring: "rgba(159,208,255,0.6)", goliath: "#cfe8ff", goliathRim: "#1d4f8f" },
-  red: { building: "#ff4a3a", own: "#ffccc2", foe: "#ffb0a0", ring: "rgba(255,140,120,0.6)", goliath: "#ff7a66", goliathRim: "#5a0f08" },
-  green: { building: "#2fbf55", own: "#c2f7cf", foe: "#8ee6a4", ring: "rgba(150,240,170,0.6)", goliath: "#c8ffd6", goliathRim: "#0f4d22" },
-  purple: { building: "#9a55ff", own: "#e3ccff", foe: "#c9a8ff", ring: "rgba(200,160,255,0.6)", goliath: "#e6d4ff", goliathRim: "#3a1270" }
+const MINIMAP_SIDE: Record<
+  Faction,
+  {
+    building: string;
+    own: string;
+    foe: string;
+    ring: string;
+    goliath: string;
+    goliathRim: string;
+  }
+> = {
+  blue: {
+    building: "#3d8bff",
+    own: "#9fd0ff",
+    foe: "#78bcff",
+    ring: "rgba(159,208,255,0.6)",
+    goliath: "#cfe8ff",
+    goliathRim: "#1d4f8f",
+  },
+  red: {
+    building: "#ff4a3a",
+    own: "#ffccc2",
+    foe: "#ffb0a0",
+    ring: "rgba(255,140,120,0.6)",
+    goliath: "#ff7a66",
+    goliathRim: "#5a0f08",
+  },
+  green: {
+    building: "#2fbf55",
+    own: "#c2f7cf",
+    foe: "#8ee6a4",
+    ring: "rgba(150,240,170,0.6)",
+    goliath: "#c8ffd6",
+    goliathRim: "#0f4d22",
+  },
+  purple: {
+    building: "#9a55ff",
+    own: "#e3ccff",
+    foe: "#c9a8ff",
+    ring: "rgba(200,160,255,0.6)",
+    goliath: "#e6d4ff",
+    goliathRim: "#3a1270",
+  },
 };
 
 /**
@@ -39,13 +77,18 @@ export function minimapDot(f: Faction, pov: Faction | null): string {
  * minimap): a run per row, on whole pixels, covering every pixel an unexplored tile touches —
  * translucent tiles meeting mid-pixel would let the map's thumbnail through at their seams.
  */
-export function shroudRects(vis: ArrayLike<number>, W: number, H: number, S: number): number[] {
+export function shroudRects(
+  vis: ArrayLike<number>,
+  W: number,
+  H: number,
+  S: number,
+): number[] {
   const k = S / W;
   const out: number[] = [];
   for (let ty = 0; ty < H; ty++) {
     const y0 = Math.floor(ty * k);
     const y1 = Math.ceil((ty + 1) * k);
-    for (let tx = 0; tx < W; ) {
+    for (let tx = 0; tx < W;) {
       if (vis[ty * W + tx] !== Vis.Unexplored) {
         tx++;
         continue;
@@ -82,7 +125,10 @@ export interface Minimap {
 }
 
 /** The corner map: draws the battlefield, and a press on it flies the camera there. */
-export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Minimap {
+export function createMinimap(
+  canvas: HTMLCanvasElement,
+  api: MinimapDeps,
+): Minimap {
   const { world: w, uncharted } = api;
   canvas.width = MINIMAP_PX;
   canvas.height = MINIMAP_PX;
@@ -90,11 +136,15 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
   // (under Uncharted it only ever shows through scouted tiles: drawMinimap)
   const thumb = new Image();
   thumb.src = mapThumbUrl(w.mapId);
-  const pings: { x: number; y: number; t: number; kind?: "hit" | "inbound" }[] = [];
+  const pings: { x: number; y: number; t: number; kind?: "hit" | "inbound" }[] =
+    [];
 
   const moveCameraTo = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    api.centerCamera(((e.clientX - r.left) / r.width) * w.width, ((e.clientY - r.top) / r.height) * w.height);
+    api.centerCamera(
+      ((e.clientX - r.left) / r.width) * w.width,
+      ((e.clientY - r.top) / r.height) * w.height,
+    );
   };
   let pressed = false;
   canvas.addEventListener("pointerdown", (e) => {
@@ -112,7 +162,8 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
     const fogOn = api.ctrl.showFog;
     const vis = w.fog[PLAYER].vis;
     mctx.clearRect(0, 0, S, S);
-    if (thumb.complete && thumb.naturalWidth > 0) mctx.drawImage(thumb, 0, 0, S, S);
+    if (thumb.complete && thumb.naturalWidth > 0)
+      mctx.drawImage(thumb, 0, 0, S, S);
     else {
       mctx.fillStyle = "#26301f";
       mctx.fillRect(0, 0, S, S);
@@ -121,14 +172,17 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
       for (let ty = 0; ty < w.height; ty++)
         for (let tx = 0; tx < w.width; tx++) {
           const v = vis[ty * w.width + tx];
-          if (v === Vis.Visible || (uncharted && v === Vis.Unexplored)) continue;
-          mctx.fillStyle = v === Vis.Unexplored ? "rgba(5,7,12,0.96)" : "rgba(5,7,12,0.5)";
+          if (v === Vis.Visible || (uncharted && v === Vis.Unexplored))
+            continue;
+          mctx.fillStyle =
+            v === Vis.Unexplored ? "rgba(5,7,12,0.96)" : "rgba(5,7,12,0.5)";
           mctx.fillRect(tx * k, ty * k, k + 0.5, k + 0.5);
         }
       if (uncharted) {
         mctx.fillStyle = MINIMAP_SHROUD;
         const r = shroudRects(vis, w.width, w.height, S);
-        for (let i = 0; i < r.length; i += 4) mctx.fillRect(r[i]!, r[i + 1]!, r[i + 2]!, r[i + 3]!);
+        for (let i = 0; i < r.length; i += 4)
+          mctx.fillRect(r[i]!, r[i + 1]!, r[i + 2]!, r[i + 3]!);
       }
     }
     // resource fields that still hold anything
@@ -142,7 +196,8 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
     }
     // wrecks worth salvaging (fog-respecting: the renderer only lists ones we've seen)
     mctx.fillStyle = "#ffd66e";
-    for (const r of api.wrecks?.() ?? []) mctx.fillRect(r.x * k - 2, r.y * k - 2, 4, 4);
+    for (const r of api.wrecks?.() ?? [])
+      mctx.fillRect(r.x * k - 2, r.y * k - 2, 4, 4);
     const enemyBuildings = fogOn
       ? [...w.fog[PLAYER].known.values()]
       : [...w.buildings.values()].filter((b) => b.faction !== PLAYER);
@@ -161,7 +216,10 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
     for (const u of w.units.values()) {
       // (in sight, and not a Sniper Team hidden in the woods; an enemy Goliath can't hide)
       if (u.faction !== PLAYER && fogOn && !unitSeenBy(w, PLAYER, u)) continue;
-      mctx.fillStyle = minimapDot(u.faction, api.ctrl.spectator ? null : PLAYER);
+      mctx.fillStyle = minimapDot(
+        u.faction,
+        api.ctrl.spectator ? null : PLAYER,
+      );
       if (u.goliath) goliaths.push(u);
       else mctx.fillRect(u.x * k - 2, u.y * k - 2, 4, 4);
     }
@@ -174,7 +232,13 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
         mctx.strokeStyle = side.ring;
         mctx.lineWidth = 1;
         mctx.beginPath();
-        mctx.arc(x, y, Math.max(7, (GOLIATH.buildRing + GOLIATH.footprint / 2) * k), 0, Math.PI * 2);
+        mctx.arc(
+          x,
+          y,
+          Math.max(7, (GOLIATH.buildRing + GOLIATH.footprint / 2) * k),
+          0,
+          Math.PI * 2,
+        );
         mctx.stroke();
       }
       // (the minimap shows at under half its canvas size on a phone: a unit blip is ~2 px there, this ~8)
@@ -232,7 +296,9 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
     mctx.strokeStyle = "rgba(255,255,255,0.85)";
     mctx.lineWidth = 1.5;
     mctx.beginPath();
-    quad.forEach((p, i) => (i === 0 ? mctx.moveTo(p.x * k, p.y * k) : mctx.lineTo(p.x * k, p.y * k)));
+    quad.forEach((p, i) =>
+      i === 0 ? mctx.moveTo(p.x * k, p.y * k) : mctx.lineTo(p.x * k, p.y * k),
+    );
     mctx.closePath();
     mctx.stroke();
   }
@@ -245,7 +311,8 @@ export function createMinimap(canvas: HTMLCanvasElement, api: MinimapDeps): Mini
       drawMinimap();
     },
     ping(x, y, kind) {
-      if (pings.length < 12 || kind === "inbound") pings.push({ x, y, t: api.matchSeconds(), kind });
-    }
+      if (pings.length < 12 || kind === "inbound")
+        pings.push({ x, y, t: api.matchSeconds(), kind });
+    },
   };
 }

@@ -63,10 +63,16 @@ export class PlayerOrders {
       let left: readonly number[] = c.unitIds;
       for (let i = 0; i < fl.length && left.length > 0; i++) {
         const f = fl[i]!.c;
-        if (!("unitIds" in f) || !sameOrder(f, c) || !f.unitIds.some((id) => left.includes(id))) continue;
+        if (
+          !("unitIds" in f) ||
+          !sameOrder(f, c) ||
+          !f.unitIds.some((id) => left.includes(id))
+        )
+          continue;
         const rest = f.unitIds.filter((id) => !left.includes(id));
         left = left.filter((id) => !f.unitIds.includes(id));
-        if (rest.length > 0) fl[i] = { c: { ...f, unitIds: rest }, at: fl[i]!.at };
+        if (rest.length > 0)
+          fl[i] = { c: { ...f, unitIds: rest }, at: fl[i]!.at };
         else fl.splice(i--, 1);
       }
     }

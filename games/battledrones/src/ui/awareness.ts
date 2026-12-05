@@ -69,40 +69,94 @@ export const MARKER = { size: 46, margin: 8 } as const;
 
 const rectOf = (el: Element, pad = 0): Rect => {
   const r = el.getBoundingClientRect();
-  return { x0: r.left - pad, y0: r.top - pad, x1: r.right + pad, y1: r.bottom + pad };
+  return {
+    x0: r.left - pad,
+    y0: r.top - pad,
+    x1: r.right + pad,
+    y1: r.bottom + pad,
+  };
 };
 
 /** HUD widgets the edge arrows steer around (other features can opt in with data-edge-avoid). */
 const AVOID = [
-  ".minimap-wrap", ".tl", ".topbar", ".zoombtns", "#toasts > .toast", ".chips > .chip", ".selpanel",
-  ".banner.in", "#card", "#versus", ".bmeter", "[data-edge-avoid]"
+  ".minimap-wrap",
+  ".tl",
+  ".topbar",
+  ".zoombtns",
+  "#toasts > .toast",
+  ".chips > .chip",
+  ".selpanel",
+  ".banner.in",
+  "#card",
+  "#versus",
+  ".bmeter",
+  "[data-edge-avoid]",
 ].join(",");
 
 /** Which side of its marker an arrow's label goes: toward the battlefield, clear of HUD widgets. */
-function labelSide(a: ArrowSpec, text: string, avoid: Rect[]): "l" | "r" | "t" | "b" {
+function labelSide(
+  a: ArrowSpec,
+  text: string,
+  avoid: Rect[],
+): "l" | "r" | "t" | "b" {
   const W = window.innerWidth;
   const H = window.innerHeight;
-  const pref = a.x < W * 0.33 ? "r" : a.x > W * 0.67 ? "l" : a.y < H / 2 ? "b" : "t";
+  const pref =
+    a.x < W * 0.33 ? "r" : a.x > W * 0.67 ? "l" : a.y < H / 2 ? "b" : "t";
   const w = text.length * 7 + 14;
   const hh = 9;
   const half = MARKER.size / 2;
   const rect = (s: string): Rect =>
-    s === "r" ? { x0: a.x + half - 2, y0: a.y - hh, x1: a.x + half - 2 + w, y1: a.y + hh }
-    : s === "l" ? { x0: a.x - half + 2 - w, y0: a.y - hh, x1: a.x - half + 2, y1: a.y + hh }
-    : s === "b" ? { x0: a.x - w / 2, y0: a.y + half - 2, x1: a.x + w / 2, y1: a.y + half + 2 * hh }
-    : { x0: a.x - w / 2, y0: a.y - half - 2 * hh, x1: a.x + w / 2, y1: a.y - half + 2 };
+    s === "r"
+      ? {
+          x0: a.x + half - 2,
+          y0: a.y - hh,
+          x1: a.x + half - 2 + w,
+          y1: a.y + hh,
+        }
+      : s === "l"
+        ? {
+            x0: a.x - half + 2 - w,
+            y0: a.y - hh,
+            x1: a.x - half + 2,
+            y1: a.y + hh,
+          }
+        : s === "b"
+          ? {
+              x0: a.x - w / 2,
+              y0: a.y + half - 2,
+              x1: a.x + w / 2,
+              y1: a.y + half + 2 * hh,
+            }
+          : {
+              x0: a.x - w / 2,
+              y0: a.y - half - 2 * hh,
+              x1: a.x + w / 2,
+              y1: a.y - half + 2,
+            };
   const clear = (s: string) => {
     const r = rect(s);
     if (r.x0 < 0 || r.x1 > W || r.y0 < 0 || r.y1 > H) return false;
     // (ignore a widget the marker itself sits on)
-    return !avoid.some((o) => !(a.x >= o.x0 && a.x <= o.x1 && a.y >= o.y0 && a.y <= o.y1) && r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0);
+    return !avoid.some(
+      (o) =>
+        !(a.x >= o.x0 && a.x <= o.x1 && a.y >= o.y0 && a.y <= o.y1) &&
+        r.x0 < o.x1 &&
+        r.x1 > o.x0 &&
+        r.y0 < o.y1 &&
+        r.y1 > o.y0,
+    );
   };
   for (const s of [pref, "b", "t", "l", "r"] as const) if (clear(s)) return s;
   return pref;
 }
 
-export function mountAwareness(root: HTMLElement, h: AwarenessUiHooks): AwarenessUi {
-  const shield = (el: HTMLElement) => el.addEventListener("pointerdown", (e) => e.stopPropagation());
+export function mountAwareness(
+  root: HTMLElement,
+  h: AwarenessUiHooks,
+): AwarenessUi {
+  const shield = (el: HTMLElement) =>
+    el.addEventListener("pointerdown", (e) => e.stopPropagation());
 
   // ------------------------------------------------------------ speed ---
   const clock = root.querySelector<HTMLElement>("#clock");
@@ -211,7 +265,12 @@ export function mountAwareness(root: HTMLElement, h: AwarenessUiHooks): Awarenes
       if (el) top = Math.max(top, el.getBoundingClientRect().bottom);
     }
     const m = MARKER.margin + MARKER.size / 2;
-    const markers: Rect = { x0: play.x0 + m, y0: Math.max(play.y0 + m, top + 6 + MARKER.size / 2), x1: play.x1 - m, y1: play.y1 - m };
+    const markers: Rect = {
+      x0: play.x0 + m,
+      y0: Math.max(play.y0 + m, top + 6 + MARKER.size / 2),
+      x1: play.x1 - m,
+      y1: play.y1 - m,
+    };
     const avoid: Rect[] = [];
     root.querySelectorAll(AVOID).forEach((el) => {
       if ((el as HTMLElement).hidden) return;
@@ -334,6 +393,6 @@ export function mountAwareness(root: HTMLElement, h: AwarenessUiHooks): Awarenes
       tempo.remove();
       edges.remove();
       jump.remove();
-    }
+    },
   };
 }

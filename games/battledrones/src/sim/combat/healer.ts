@@ -9,16 +9,25 @@ import { atan2, hypot } from "../fmath";
 /** Menders: repair the most damaged friendly nearby. */
 export function tickHealer(w: World, u: Unit, engaged: Set<number>): void {
   const stats = UNITS[u.kind];
-  const reach = stats.range + COMBAT.acquireBonus + (u.order.type === "idle" ? 2.5 : 0);
-  let best: { id: number; x: number; y: number; d: number; unit: boolean } | null = null;
+  const reach =
+    stats.range + COMBAT.acquireBonus + (u.order.type === "idle" ? 2.5 : 0);
+  let best: {
+    id: number;
+    x: number;
+    y: number;
+    d: number;
+    unit: boolean;
+  } | null = null;
   let bestScore = Infinity;
   for (const o of w.units.values()) {
-    if (o.faction !== u.faction || o.id === u.id || o.hp >= UNITS[o.kind].hp) continue;
+    if (o.faction !== u.faction || o.id === u.id || o.hp >= UNITS[o.kind].hp)
+      continue;
     if (o.goliath && isStunned(w, o.id)) continue; // an EMP blocks repair on a Goliath while it lasts
     const d = hypot(o.x - u.x, o.y - u.y);
     if (d > reach) continue;
     // (a Goliath with a weapon down, or about to come back, comes first)
-    const s = d + (o.hp / UNITS[o.kind].hp) * 3 - (o.goliath ? repairUrgency(o) : 0);
+    const s =
+      d + (o.hp / UNITS[o.kind].hp) * 3 - (o.goliath ? repairUrgency(o) : 0);
     if (s < bestScore) {
       bestScore = s;
       best = { id: o.id, x: o.x, y: o.y, d, unit: true };
@@ -54,5 +63,13 @@ export function tickHealer(w: World, u: Unit, engaged: Set<number>): void {
     b.hp = Math.min(BUILDINGS[b.kind].hp, b.hp + amount);
   }
   if (w.tick % 5 === 0)
-    w.fx.push({ type: "heal", x: u.x, y: u.y, tx: best.x, ty: best.y, sourceId: u.id, targetId: best.id });
+    w.fx.push({
+      type: "heal",
+      x: u.x,
+      y: u.y,
+      tx: best.x,
+      ty: best.y,
+      sourceId: u.id,
+      targetId: best.id,
+    });
 }

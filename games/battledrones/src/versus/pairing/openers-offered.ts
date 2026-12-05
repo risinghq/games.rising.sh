@@ -18,12 +18,22 @@ export interface OpenersOffered {
 export class OpenerCache {
   private kept: (OpenersOffered & { key: string }) | null = null;
 
-  offered(c: DuelConfig, hostNonce: number, guestNonce: number): OpenersOffered {
+  offered(
+    c: DuelConfig,
+    hostNonce: number,
+    guestNonce: number,
+  ): OpenersOffered {
     const seed = matchSeed(hostNonce, guestNonce);
     const key = `${c.mapId}|${seed}|${c.mutators.join(",")}`;
     if (this.kept?.key !== key) {
-      const world = setupWorld({ map: c.mapId, seed, mutators: c.mutators.slice(), openers: {} });
-      const allowed = (side: Faction) => OPENER_IDS.filter((id) => !openerBlocked(world, side, id));
+      const world = setupWorld({
+        map: c.mapId,
+        seed,
+        mutators: c.mutators.slice(),
+        openers: {},
+      });
+      const allowed = (side: Faction) =>
+        OPENER_IDS.filter((id) => !openerBlocked(world, side, id));
       this.kept = { key, blue: allowed("blue"), red: allowed("red"), world };
     }
     return this.kept;

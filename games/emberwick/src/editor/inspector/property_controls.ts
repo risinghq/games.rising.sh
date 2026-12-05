@@ -1,8 +1,8 @@
-import { EditorKind, EditorObject, EditorPoint } from '../../areas/types.js';
-import { edInput, edNum, edSlider } from '../inspector_controls/basic.js';
-import { edChoice, edColor } from '../inspector_controls/choice_color.js';
-import { EditorLine, edLinesCtl } from '../inspector_controls/lines.js';
-import { EditorObjectUpdate } from './/index.js';
+import { EditorKind, EditorObject, EditorPoint } from "../../areas/types.js";
+import { edInput, edNum, edSlider } from "../inspector_controls/basic.js";
+import { edChoice, edColor } from "../inspector_controls/choice_color.js";
+import { EditorLine, edLinesCtl } from "../inspector_controls/lines.js";
+import { EditorObjectUpdate } from ".//index.js";
 
 export function edCreateObjectPropertyControl(
   object: EditorObject,
@@ -50,10 +50,9 @@ export function edCreateObjectPropertyControl(
   }
 
   if (spec.t === "lines") {
-    const lines = ((object.p[key] as string[] | undefined) || []).map((line): EditorLine => [
-      null,
-      line,
-    ]);
+    const lines = ((object.p[key] as string[] | undefined) || []).map(
+      (line): EditorLine => [null, line],
+    );
     return edLinesCtl(lines, false, (nextLines) => {
       update((draft) => {
         if (nextLines.length) draft.p[key] = nextLines.map((line) => line[1]);

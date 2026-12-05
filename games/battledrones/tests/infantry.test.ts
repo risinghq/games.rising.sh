@@ -1,20 +1,54 @@
 import { describe, expect, it } from "vitest";
 import { createAiState, tickAi } from "../src/sim/ai/commander";
-import { DAMAGE_VS, INFANTRY, OBJECTIVES, TERRAIN, TICK_RATE, UNITS, shotDamage } from "../src/sim/balance";
+import {
+  DAMAGE_VS,
+  INFANTRY,
+  OBJECTIVES,
+  TERRAIN,
+  TICK_RATE,
+  UNITS,
+  shotDamage,
+} from "../src/sim/balance";
 import { areaBlast, findTarget } from "../src/sim/combat";
 import { tickFog } from "../src/sim/fog";
 import { tickCrush } from "../src/sim/combat/crush";
-import { concealedFrom, isInfantry, squadAlive, squadFirepower, unitSeenBy } from "../src/sim/infantry";
+import {
+  concealedFrom,
+  isInfantry,
+  squadAlive,
+  squadFirepower,
+  unitSeenBy,
+} from "../src/sim/infantry";
 import { MAPS, createMapWorld } from "../src/sim/maps";
 import { findPath, unitStepSpeed } from "../src/sim/movement";
 import { presence, setupObjectives } from "../src/sim/objectives";
 import { OPS } from "../src/sim/ops";
 import { wreckValue } from "../src/sim/salvage";
 import { step } from "../src/sim/sim";
-import { carrierOf, dropPoint, findUnit, freeSeats, isLoaded } from "../src/sim/transport";
-import { Terrain, type Command, type Faction, type FxEvent, type Unit, type World } from "../src/sim/types";
+import {
+  carrierOf,
+  dropPoint,
+  findUnit,
+  freeSeats,
+  isLoaded,
+} from "../src/sim/transport";
+import {
+  Terrain,
+  type Command,
+  type Faction,
+  type FxEvent,
+  type Unit,
+  type World,
+} from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
-import { distToBuilding, hqOf, passable, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import {
+  distToBuilding,
+  hqOf,
+  passable,
+  setTerrain,
+  spawnBuilding,
+  spawnUnit,
+} from "../src/sim/world";
 
 /** Step with these commands on the first tick, then `n - 1` empty ticks; returns every fx event. */
 function run(w: World, n: number, cmds: Command[] = []): FxEvent[] {
@@ -30,12 +64,26 @@ function run(w: World, n: number, cmds: Command[] = []): FxEvent[] {
 const freeze = (w: World, u: Unit) => w.powers.stunned.set(u.id, 1e9);
 
 /** Paint a rectangle of terrain (inclusive). */
-function paint(w: World, x0: number, y0: number, x1: number, y1: number, t: Terrain): void {
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) setTerrain(w, x, y, t);
+function paint(
+  w: World,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  t: Terrain,
+): void {
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) setTerrain(w, x, y, t);
 }
 
 /** A Condor with squads already aboard (as if they had boarded). */
-function loadedCondor(w: World, faction: Faction, x: number, y: number, kinds: Unit["kind"][] = ["trooper", "rocket-squad"]) {
+function loadedCondor(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+  kinds: Unit["kind"][] = ["trooper", "rocket-squad"],
+) {
   const c = spawnUnit(w, "condor", faction, x, y);
   const squads = kinds.map((k) => {
     const s = spawnUnit(w, k, faction, x, y);
@@ -46,7 +94,10 @@ function loadedCondor(w: World, faction: Faction, x: number, y: number, kinds: U
   return { c, squads };
 }
 
-const mirrorPt = (w: World, p: { x: number; y: number }) => ({ x: w.width - p.x, y: w.height - p.y });
+const mirrorPt = (w: World, p: { x: number; y: number }) => ({
+  x: w.width - p.x,
+  y: w.height - p.y,
+});
 
 describe("squads", () => {
   it("lose a robot each time HP crosses a 1/N step", () => {
@@ -60,7 +111,9 @@ describe("squads", () => {
     expect(alive(1)).toBe(1);
     expect(alive(0)).toBe(0);
     expect(squadAlive({ kind: "sniper", hp: UNITS.sniper.hp })).toBe(2);
-    expect(squadAlive({ kind: "rocket-squad", hp: UNITS["rocket-squad"].hp / 2 })).toBe(2);
+    expect(
+      squadAlive({ kind: "rocket-squad", hp: UNITS["rocket-squad"].hp / 2 }),
+    ).toBe(2);
     // vehicles are one "robot": full firepower whatever their HP
     expect(squadFirepower({ kind: "mastodon", hp: 10 })).toBe(1);
   });
@@ -75,10 +128,15 @@ describe("squads", () => {
       return UNITS.harvester.hp - target.hp;
     };
     const full = shotAt(UNITS.trooper.hp);
-    expect(full).toBeCloseTo(shotDamage(UNITS.trooper) * DAMAGE_VS.kinetic.medium, 9);
+    expect(full).toBeCloseTo(
+      shotDamage(UNITS.trooper) * DAMAGE_VS.kinetic.medium,
+      9,
+    );
     expect(shotAt(UNITS.trooper.hp * 0.6) / full).toBeCloseTo(3 / 5, 9); // 3 of 5 robots
     expect(shotAt(UNITS.trooper.hp * 0.2) / full).toBeCloseTo(1 / 5, 9); // the last robot
-    expect(squadFirepower({ kind: "trooper", hp: UNITS.trooper.hp * 0.6 })).toBeCloseTo(0.6, 9);
+    expect(
+      squadFirepower({ kind: "trooper", hp: UNITS.trooper.hp * 0.6 }),
+    ).toBeCloseTo(0.6, 9);
   });
 });
 
@@ -109,7 +167,12 @@ describe("precision damage (Sniper Teams)", () => {
     expect(squadAlive(rockets)).toBe(1);
     const fx = run(w, Math.round(UNITS.sniper.shotInterval! * TICK_RATE) + 1);
     expect(w.units.has(rockets.id)).toBe(false);
-    expect(fx.some((e) => e.type === "death" && e.id === rockets.id && e.killerId === sniper.id)).toBe(true);
+    expect(
+      fx.some(
+        (e) =>
+          e.type === "death" && e.id === rockets.id && e.killerId === sniper.id,
+      ),
+    ).toBe(true);
   });
 
   it("is feeble against vehicles and buildings", () => {
@@ -134,22 +197,33 @@ describe("infantry terrain", () => {
       return UNITS[kind].hp - u.hp;
     };
     expect(INFANTRY.woodsCover).toBe(0.5);
-    expect(hurt("trooper", Terrain.Forest) / hurt("trooper", Terrain.Ground)).toBeCloseTo(0.5, 9);
-    expect(hurt("sniper", Terrain.Forest) / hurt("sniper", Terrain.Ground)).toBeCloseTo(0.5, 9);
-    expect(hurt("stinger", Terrain.Forest) / hurt("stinger", Terrain.Ground)).toBeCloseTo(TERRAIN[Terrain.Forest].cover, 9);
+    expect(
+      hurt("trooper", Terrain.Forest) / hurt("trooper", Terrain.Ground),
+    ).toBeCloseTo(0.5, 9);
+    expect(
+      hurt("sniper", Terrain.Forest) / hurt("sniper", Terrain.Ground),
+    ).toBeCloseTo(0.5, 9);
+    expect(
+      hurt("stinger", Terrain.Forest) / hurt("stinger", Terrain.Ground),
+    ).toBeCloseTo(TERRAIN[Terrain.Forest].cover, 9);
   });
 
   it("walks at full speed through Woods and Rough, slower in Shallows, never on Water or Rock", () => {
     const w = createWorld(12, 12);
     const tiles: [Terrain, number][] = [
-      [Terrain.Ground, 1], [Terrain.Forest, 1], [Terrain.Rough, 1], [Terrain.Shallows, 0.8]
+      [Terrain.Ground, 1],
+      [Terrain.Forest, 1],
+      [Terrain.Rough, 1],
+      [Terrain.Shallows, 0.8],
     ];
     tiles.forEach(([t], i) => setTerrain(w, i, 0, t));
     setTerrain(w, 5, 0, Terrain.Water);
     setTerrain(w, 6, 0, Terrain.Rock);
     const base = UNITS.trooper.speed / TICK_RATE;
     tiles.forEach(([t, mult], i) => {
-      expect(passable(w, i, 0, "foot"), `foot on ${TERRAIN[t].name}`).toBe(true);
+      expect(passable(w, i, 0, "foot"), `foot on ${TERRAIN[t].name}`).toBe(
+        true,
+      );
       const u = spawnUnit(w, "trooper", "blue", i + 0.5, 0.5);
       expect(unitStepSpeed(w, u)).toBeCloseTo(base * mult, 9);
     });
@@ -157,7 +231,10 @@ describe("infantry terrain", () => {
     expect(passable(w, 6, 0, "foot")).toBe(false);
     // a tank is slowed by the woods the squad strolls through
     const tank = spawnUnit(w, "stinger", "blue", 1.5, 0.5);
-    expect(unitStepSpeed(w, tank)).toBeCloseTo((UNITS.stinger.speed / TICK_RATE) * TERRAIN[Terrain.Forest].speed, 9);
+    expect(unitStepSpeed(w, tank)).toBeCloseTo(
+      (UNITS.stinger.speed / TICK_RATE) * TERRAIN[Terrain.Forest].speed,
+      9,
+    );
   });
 
   it("paths around water it can't wade", () => {
@@ -165,7 +242,9 @@ describe("infantry terrain", () => {
     paint(w, 9, 0, 10, 15, Terrain.Water); // a river with a crossing at the south end
     const path = findPath(w, 4.5, 4.5, 15.5, 4.5, "foot", "blue")!;
     expect(path).not.toBeNull();
-    expect(path.every((p) => passable(w, Math.floor(p.x), Math.floor(p.y), "foot"))).toBe(true);
+    expect(
+      path.every((p) => passable(w, Math.floor(p.x), Math.floor(p.y), "foot")),
+    ).toBe(true);
     expect(Math.max(...path.map((p) => p.y))).toBeGreaterThan(15);
   });
 });
@@ -175,13 +254,19 @@ describe("boarding a Condor", () => {
     const w = createWorld(30, 30);
     const c = spawnUnit(w, "condor", "blue", 10.5, 10.5);
     const t = spawnUnit(w, "trooper", "blue", 11.3, 10.5);
-    const fx = run(w, INFANTRY.boardTime * TICK_RATE - 1, [{ type: "board", faction: "blue", unitIds: [t.id], carrierId: c.id }]);
+    const fx = run(w, INFANTRY.boardTime * TICK_RATE - 1, [
+      { type: "board", faction: "blue", unitIds: [t.id], carrierId: c.id },
+    ]);
     expect(w.units.has(t.id)).toBe(true); // still climbing in
     expect(fx.some((e) => e.type === "embark")).toBe(false);
     const more = run(w, 2);
     expect(w.units.has(t.id)).toBe(false);
     expect(c.passengers!.map((p) => p.id)).toEqual([t.id]);
-    expect(more.find((e) => e.type === "embark")).toMatchObject({ faction: "blue", carrierId: c.id, unitId: t.id });
+    expect(more.find((e) => e.type === "embark")).toMatchObject({
+      faction: "blue",
+      carrierId: c.id,
+      unitId: t.id,
+    });
     expect(findUnit(w, t.id)).toBe(t);
     expect(carrierOf(w, t.id)).toBe(c);
     expect(freeSeats(c)).toBe(1);
@@ -191,7 +276,9 @@ describe("boarding a Condor", () => {
     expect(findTarget(w, "red", "ground", red.x, red.y, 10)).toBeNull();
     // a board order for a squad already aboard is ignored
     const other = spawnUnit(w, "condor", "blue", 20.5, 20.5);
-    run(w, 3, [{ type: "board", faction: "blue", unitIds: [t.id], carrierId: other.id }]);
+    run(w, 3, [
+      { type: "board", faction: "blue", unitIds: [t.id], carrierId: other.id },
+    ]);
     expect(carrierOf(w, t.id)).toBe(c);
   });
 
@@ -201,9 +288,16 @@ describe("boarding a Condor", () => {
     const squads = [
       spawnUnit(w, "trooper", "blue", 11.2, 10.5),
       spawnUnit(w, "sniper", "blue", 9.8, 10.5),
-      spawnUnit(w, "rocket-squad", "blue", 10.5, 11.2)
+      spawnUnit(w, "rocket-squad", "blue", 10.5, 11.2),
     ];
-    run(w, 3 * TICK_RATE, [{ type: "board", faction: "blue", unitIds: squads.map((s) => s.id), carrierId: c.id }]);
+    run(w, 3 * TICK_RATE, [
+      {
+        type: "board",
+        faction: "blue",
+        unitIds: squads.map((s) => s.id),
+        carrierId: c.id,
+      },
+    ]);
     expect(c.passengers).toHaveLength(UNITS.condor.capacity!);
     expect(freeSeats(c)).toBe(0);
     const left = squads.filter((s) => w.units.has(s.id));
@@ -215,7 +309,9 @@ describe("boarding a Condor", () => {
     const w = createWorld(30, 30);
     const c = spawnUnit(w, "condor", "blue", 22.5, 10.5);
     const t = spawnUnit(w, "trooper", "blue", 4.5, 10.5);
-    run(w, 10, [{ type: "board", faction: "blue", unitIds: [t.id], carrierId: c.id }]);
+    run(w, 10, [
+      { type: "board", faction: "blue", unitIds: [t.id], carrierId: c.id },
+    ]);
     expect(c.x).toBeLessThan(22.5 - 2); // flying toward the squad
     run(w, 6 * TICK_RATE);
     expect(carrierOf(w, t.id)).toBe(c);
@@ -231,11 +327,13 @@ describe("boarding a Condor", () => {
     freeze(w, foe);
     run(w, 2 * TICK_RATE, [
       { type: "board", faction: "blue", unitIds: [tank.id], carrierId: c.id },
-      { type: "board", faction: "red", unitIds: [foe.id], carrierId: c.id }
+      { type: "board", faction: "red", unitIds: [foe.id], carrierId: c.id },
     ]);
     expect(c.passengers).toHaveLength(0);
     const t = spawnUnit(w, "trooper", "blue", 3.5, 3.5);
-    run(w, 1, [{ type: "board", faction: "blue", unitIds: [t.id], carrierId: c.id }]);
+    run(w, 1, [
+      { type: "board", faction: "blue", unitIds: [t.id], carrierId: c.id },
+    ]);
     expect(t.order.type).toBe("board");
     w.units.delete(c.id);
     run(w, 1);
@@ -248,12 +346,19 @@ describe("unloading", () => {
     const w = createWorld(30, 30);
     const { c, squads } = loadedCondor(w, "blue", 10.5, 10.5);
     const hover = INFANTRY.unloadHover * TICK_RATE;
-    const early = run(w, hover - 1, [{ type: "unload", faction: "blue", unitIds: [c.id] }]);
+    const early = run(w, hover - 1, [
+      { type: "unload", faction: "blue", unitIds: [c.id] },
+    ]);
     expect(c.order.type).toBe("unload");
     expect(early.some((e) => e.type === "disembark")).toBe(false);
     const fx = run(w, 3);
     const drop = fx.find((e) => e.type === "disembark");
-    expect(drop).toMatchObject({ faction: "blue", carrierId: c.id, unitIds: squads.map((s) => s.id), bailout: false });
+    expect(drop).toMatchObject({
+      faction: "blue",
+      carrierId: c.id,
+      unitIds: squads.map((s) => s.id),
+      bailout: false,
+    });
     for (const s of squads) {
       expect(w.units.get(s.id)).toBe(s);
       expect(Math.hypot(s.x - 10.5, s.y - 10.5)).toBeLessThan(1);
@@ -261,19 +366,32 @@ describe("unloading", () => {
     }
     expect(c.passengers).toHaveLength(0);
     // …then lifts off their heads: backs off the way it came (it faced north), and idles
-    expect(c.order).toMatchObject({ type: "move", x: 10.5, y: 10.5 + INFANTRY.dropBackOff });
+    expect(c.order).toMatchObject({
+      type: "move",
+      x: 10.5,
+      y: 10.5 + INFANTRY.dropBackOff,
+    });
     run(w, TICK_RATE);
     expect(c.order.type).toBe("idle");
-    for (const s of squads) expect(Math.hypot(s.x - c.x, s.y - c.y)).toBeGreaterThan(1);
+    for (const s of squads)
+      expect(Math.hypot(s.x - c.x, s.y - c.y)).toBeGreaterThan(1);
   });
 
   it("flies to a long-pressed point and drops there", () => {
     const w = createWorld(30, 30);
     const { c, squads } = loadedCondor(w, "blue", 5.5, 5.5);
-    run(w, 1, [{ type: "unload", faction: "blue", unitIds: [c.id], x: 20.5, y: 12.5 }]);
-    expect(c.order).toMatchObject({ type: "unload", x: 20.5, y: 12.5, hover: -1 });
+    run(w, 1, [
+      { type: "unload", faction: "blue", unitIds: [c.id], x: 20.5, y: 12.5 },
+    ]);
+    expect(c.order).toMatchObject({
+      type: "unload",
+      x: 20.5,
+      y: 12.5,
+      hover: -1,
+    });
     run(w, 10 * TICK_RATE);
-    for (const s of squads) expect(Math.hypot(s.x - 20.5, s.y - 12.5)).toBeLessThan(1);
+    for (const s of squads)
+      expect(Math.hypot(s.x - 20.5, s.y - 12.5)).toBeLessThan(1);
     expect(isLoaded(c)).toBe(false);
   });
 
@@ -282,7 +400,9 @@ describe("unloading", () => {
     paint(w, 10, 0, 19, 29, Terrain.Water);
     paint(w, 20, 0, 21, 29, Terrain.Rock);
     const { c, squads } = loadedCondor(w, "blue", 5.5, 5.5);
-    run(w, 12 * TICK_RATE, [{ type: "unload", faction: "blue", unitIds: [c.id], x: 13.5, y: 8.5 }]);
+    run(w, 12 * TICK_RATE, [
+      { type: "unload", faction: "blue", unitIds: [c.id], x: 13.5, y: 8.5 },
+    ]);
     expect(isLoaded(c)).toBe(false);
     for (const s of squads) {
       expect(passable(w, Math.floor(s.x), Math.floor(s.y), "foot")).toBe(true);
@@ -293,13 +413,22 @@ describe("unloading", () => {
     const sea = createWorld(30, 30);
     paint(sea, 0, 0, 29, 29, Terrain.Water);
     paint(sea, 0, 0, 3, 29, Terrain.Ground);
-    expect(dropPoint(sea, "blue", 8.5, 15.5)).toEqual({ x: 4 - INFANTRY.dropClear, y: 15.5 });
+    expect(dropPoint(sea, "blue", 8.5, 15.5)).toEqual({
+      x: 4 - INFANTRY.dropClear,
+      y: 15.5,
+    });
     // …and out over open water with no shore within INFANTRY.dropSearch, onto the nearest one anywhere
     const far = loadedCondor(sea, "blue", 15.5, 15.5);
-    expect(dropPoint(sea, "blue", 15.5, 15.5)).toEqual({ x: 4 - INFANTRY.dropClear, y: 15.5 });
-    run(sea, 8 * TICK_RATE, [{ type: "unload", faction: "blue", unitIds: [far.c.id] }]);
+    expect(dropPoint(sea, "blue", 15.5, 15.5)).toEqual({
+      x: 4 - INFANTRY.dropClear,
+      y: 15.5,
+    });
+    run(sea, 8 * TICK_RATE, [
+      { type: "unload", faction: "blue", unitIds: [far.c.id] },
+    ]);
     expect(far.c.passengers).toHaveLength(0);
-    for (const s of far.squads) expect(s.x).toBeLessThanOrEqual(4 - INFANTRY.dropClear + 1e-9);
+    for (const s of far.squads)
+      expect(s.x).toBeLessThanOrEqual(4 - INFANTRY.dropClear + 1e-9);
     // only with no ground anywhere does the chip do nothing
     const ocean = createWorld(12, 12);
     paint(ocean, 0, 0, 11, 11, Terrain.Water);
@@ -313,7 +442,13 @@ describe("unloading", () => {
       for (let ty = Math.floor(y) - 1; ty <= Math.floor(y) + 1; ty++)
         for (let tx = Math.floor(x) - 1; tx <= Math.floor(x) + 1; tx++)
           if (!passable(w, tx, ty, "foot"))
-            d = Math.min(d, Math.hypot(Math.max(tx - x, 0, x - tx - 1), Math.max(ty - y, 0, y - ty - 1)));
+            d = Math.min(
+              d,
+              Math.hypot(
+                Math.max(tx - x, 0, x - tx - 1),
+                Math.max(ty - y, 0, y - ty - 1),
+              ),
+            );
       return d;
     };
     // a lake with a jagged shore, an inlet and the map's edge close by
@@ -325,20 +460,38 @@ describe("unloading", () => {
       return w;
     };
     for (const f of ["blue", "red"] as const)
-      for (const [x, y] of [[8.95, 8.5], [8.1, 6.9], [8.6, 12.5], [0.2, 0.3], [12.5, 4.5]] as const) {
+      for (const [x, y] of [
+        [8.95, 8.5],
+        [8.1, 6.9],
+        [8.6, 12.5],
+        [0.2, 0.3],
+        [12.5, 4.5],
+      ] as const) {
         const w = shore();
         const { c, squads } = loadedCondor(w, f, x, y);
-        run(w, 5 * TICK_RATE, [{ type: "unload", faction: f, unitIds: [c.id] }]);
+        run(w, 5 * TICK_RATE, [
+          { type: "unload", faction: f, unitIds: [c.id] },
+        ]);
         expect(c.passengers).toHaveLength(0);
-        for (const s of squads) expect(clearance(w, s.x, s.y), `${f} drop at ${x},${y}`).toBeGreaterThanOrEqual(INFANTRY.dropClear - 1e-9);
-        expect(Math.hypot(squads[0]!.x - squads[1]!.x, squads[0]!.y - squads[1]!.y)).toBeGreaterThanOrEqual(0.8 - 1e-9);
+        for (const s of squads)
+          expect(
+            clearance(w, s.x, s.y),
+            `${f} drop at ${x},${y}`,
+          ).toBeGreaterThanOrEqual(INFANTRY.dropClear - 1e-9);
+        expect(
+          Math.hypot(squads[0]!.x - squads[1]!.x, squads[0]!.y - squads[1]!.y),
+        ).toBeGreaterThanOrEqual(0.8 - 1e-9);
         // shot down right at the water's edge
         if (!passable(w, Math.floor(x), Math.floor(y), "foot")) continue;
         const w2 = shore();
         const down = loadedCondor(w2, f, x, y);
         down.c.hp = 0;
         run(w2, 1);
-        for (const s of down.squads) expect(clearance(w2, s.x, s.y), `${f} bail-out at ${x},${y}`).toBeGreaterThanOrEqual(INFANTRY.dropClear - 1e-9);
+        for (const s of down.squads)
+          expect(
+            clearance(w2, s.x, s.y),
+            `${f} bail-out at ${x},${y}`,
+          ).toBeGreaterThanOrEqual(INFANTRY.dropClear - 1e-9);
       }
   });
 
@@ -351,7 +504,11 @@ describe("unloading", () => {
           const b = dropPoint(w, "blue", x, y);
           const m = mirrorPt(w, { x, y });
           const r = dropPoint(w, "red", m.x, m.y);
-          expect(r === null ? null : mirrorPt(w, r)).toEqual(b === null ? null : { x: expect.closeTo(b.x, 9), y: expect.closeTo(b.y, 9) });
+          expect(r === null ? null : mirrorPt(w, r)).toEqual(
+            b === null
+              ? null
+              : { x: expect.closeTo(b.x, 9), y: expect.closeTo(b.y, 9) },
+          );
           if (b && (b.x !== x || b.y !== y)) n++;
         }
       expect(n, `snapped drops on ${def.name}`).toBeGreaterThan(0);
@@ -361,8 +518,12 @@ describe("unloading", () => {
   it("is called off by stop or a new move, and pauses while the Condor is EMP'd", () => {
     const w = createWorld(30, 30);
     const { c } = loadedCondor(w, "blue", 5.5, 5.5);
-    run(w, 3, [{ type: "unload", faction: "blue", unitIds: [c.id], x: 20.5, y: 5.5 }]);
-    run(w, 1, [{ type: "move", faction: "blue", unitIds: [c.id], x: 5.5, y: 20.5 }]);
+    run(w, 3, [
+      { type: "unload", faction: "blue", unitIds: [c.id], x: 20.5, y: 5.5 },
+    ]);
+    run(w, 1, [
+      { type: "move", faction: "blue", unitIds: [c.id], x: 5.5, y: 20.5 },
+    ]);
     expect(c.order.type).toBe("move");
     run(w, 1, [{ type: "unload", faction: "blue", unitIds: [c.id] }]);
     run(w, 1, [{ type: "stop", faction: "blue", unitIds: [c.id] }]);
@@ -389,11 +550,17 @@ describe("a Condor shot down", () => {
     c.lastAttackerId = killer.id;
     const fx = run(w, 1);
     expect(w.units.has(c.id)).toBe(false);
-    expect(fx.find((e) => e.type === "disembark")).toMatchObject({ carrierId: c.id, unitIds: squads.map((s) => s.id), bailout: true });
+    expect(fx.find((e) => e.type === "disembark")).toMatchObject({
+      carrierId: c.id,
+      unitIds: squads.map((s) => s.id),
+      bailout: true,
+    });
     expect(squads[0]!.hp).toBeCloseTo(UNITS.trooper.hp * INFANTRY.bailoutHp, 9);
     expect(squads[1]!.hp).toBeCloseTo(UNITS["rocket-squad"].hp * 0.3, 9);
     for (const s of squads) expect(w.units.get(s.id)).toBe(s);
-    expect(fx.filter((e) => e.type === "death").map((e) => (e as { id: number }).id)).toEqual([c.id]);
+    expect(
+      fx.filter((e) => e.type === "death").map((e) => (e as { id: number }).id),
+    ).toEqual([c.id]);
     expect(w.factions.blue.stats.unitsLost).toBe(1);
   });
 
@@ -405,16 +572,28 @@ describe("a Condor shot down", () => {
     c.hp = 0;
     c.lastAttackerId = killer.id;
     const fx = run(w, 1);
-    const deaths = fx.filter((e): e is Extract<FxEvent, { type: "death" }> => e.type === "death");
-    expect(deaths.map((e) => e.id).sort()).toEqual([c.id, ...squads.map((s) => s.id)].sort());
+    const deaths = fx.filter(
+      (e): e is Extract<FxEvent, { type: "death" }> => e.type === "death",
+    );
+    expect(deaths.map((e) => e.id).sort()).toEqual(
+      [c.id, ...squads.map((s) => s.id)].sort(),
+    );
     for (const s of squads)
-      expect(deaths.find((e) => e.id === s.id)).toMatchObject({ faction: "blue", unitKind: s.kind, killerId: killer.id, killerKind: "rocket-squad", value: UNITS[s.kind].cost });
+      expect(deaths.find((e) => e.id === s.id)).toMatchObject({
+        faction: "blue",
+        unitKind: s.kind,
+        killerId: killer.id,
+        killerKind: "rocket-squad",
+        value: UNITS[s.kind].cost,
+      });
     expect(fx.some((e) => e.type === "disembark")).toBe(false);
     for (const s of squads) expect(findUnit(w, s.id)).toBeNull();
     expect(w.factions.blue.stats.unitsLost).toBe(3);
     expect(w.factions.red.stats.unitsKilled).toBe(3);
     expect(killer.kills).toBe(3);
-    expect(killer.xp).toBe(UNITS.condor.cost + UNITS.trooper.cost + UNITS["rocket-squad"].cost);
+    expect(killer.xp).toBe(
+      UNITS.condor.cost + UNITS.trooper.cost + UNITS["rocket-squad"].cost,
+    );
   });
 });
 
@@ -425,17 +604,36 @@ describe("crushing", () => {
     mastodon.cooldown = 1e9; // (never fires: only the treads hurt)
     const squad = spawnUnit(w, "trooper", "red", 10.5, 5.5);
     freeze(w, squad);
-    const fx = run(w, 20 * TICK_RATE, [{ type: "move", faction: "blue", unitIds: [mastodon.id], x: 20.5, y: 5.5 }]);
+    const fx = run(w, 20 * TICK_RATE, [
+      {
+        type: "move",
+        faction: "blue",
+        unitIds: [mastodon.id],
+        x: 20.5,
+        y: 5.5,
+      },
+    ]);
     expect(mastodon.x).toBeGreaterThan(18); // it drove straight through
     const lost = UNITS.trooper.hp - squad.hp;
     const hits = fx.filter((e) => e.type === "hit" && e.id === squad.id);
     expect(lost).toBeGreaterThan(0);
     expect(lost).toBeCloseTo(hits.length * (INFANTRY.crushDps / TICK_RATE), 6);
-    expect(hits.every((e) => e.type === "hit" && e.attackerId === mastodon.id)).toBe(true);
-    expect(fx.some((e) => e.type === "crush" && e.id === squad.id && e.attackerId === mastodon.id)).toBe(true);
+    expect(
+      hits.every((e) => e.type === "hit" && e.attackerId === mastodon.id),
+    ).toBe(true);
+    expect(
+      fx.some(
+        (e) =>
+          e.type === "crush" &&
+          e.id === squad.id &&
+          e.attackerId === mastodon.id,
+      ),
+    ).toBe(true);
     // contact lasts as long as the Mastodon takes to cross its reach and back out
     const reach = UNITS.mastodon.radius + INFANTRY.crushReach;
-    expect(hits.length).toBeLessThanOrEqual(Math.ceil((2 * reach) / (UNITS.mastodon.speed / TICK_RATE)) + 1);
+    expect(hits.length).toBeLessThanOrEqual(
+      Math.ceil((2 * reach) / (UNITS.mastodon.speed / TICK_RATE)) + 1,
+    );
   });
 
   it("deals exactly crushDps per second under a Mastodon that keeps moving, credited to it", () => {
@@ -450,7 +648,10 @@ describe("crushing", () => {
     mastodon.cooldown = 1e9;
     step(w, []);
     const kill = w.fx.find((e) => e.type === "death" && e.id === squad.id);
-    expect(kill).toMatchObject({ killerId: mastodon.id, killerKind: "mastodon" });
+    expect(kill).toMatchObject({
+      killerId: mastodon.id,
+      killerKind: "mastodon",
+    });
     expect(mastodon.kills).toBe(1);
   });
 
@@ -471,9 +672,27 @@ describe("crushing", () => {
     const squad = spawnUnit(w, "trooper", "blue", 10.5, 5.5);
     let closest = Infinity;
     for (let i = 0; i < 20 * TICK_RATE; i++) {
-      step(w, i === 0 ? [{ type: "move", faction: "blue", unitIds: [mastodon.id], x: 20.5, y: 5.5 }] : []);
-      closest = Math.min(closest, Math.hypot(mastodon.x - squad.x, mastodon.y - squad.y));
-      expect(w.fx.some((e) => e.type === "crush" || e.type === "hit")).toBe(false);
+      step(
+        w,
+        i === 0
+          ? [
+              {
+                type: "move",
+                faction: "blue",
+                unitIds: [mastodon.id],
+                x: 20.5,
+                y: 5.5,
+              },
+            ]
+          : [],
+      );
+      closest = Math.min(
+        closest,
+        Math.hypot(mastodon.x - squad.x, mastodon.y - squad.y),
+      );
+      expect(w.fx.some((e) => e.type === "crush" || e.type === "hit")).toBe(
+        false,
+      );
     }
     expect(mastodon.x).toBeGreaterThan(18); // the Mastodon was never held up
     expect(squad.hp).toBe(UNITS.trooper.hp);
@@ -487,7 +706,20 @@ describe("crushing", () => {
     const h = spawnUnit(w, "harvester", "blue", 3.5, 5.5);
     const squad = spawnUnit(w, "trooper", "blue", 10.5, 5.5);
     for (let i = 0; i < 10 * TICK_RATE; i++) {
-      step(w, i === 0 ? [{ type: "harvest", faction: "blue", unitIds: [h.id], x: 20.5, y: 5.5 }] : []);
+      step(
+        w,
+        i === 0
+          ? [
+              {
+                type: "harvest",
+                faction: "blue",
+                unitIds: [h.id],
+                x: 20.5,
+                y: 5.5,
+              },
+            ]
+          : [],
+      );
       expect(h.y).toBe(5.5); // never shouldered off its line
     }
     expect(h.x).toBeGreaterThan(18);
@@ -499,7 +731,15 @@ describe("crushing", () => {
     const w = createWorld(30, 30);
     const tank = spawnUnit(w, "stinger", "blue", 4.5, 10.5);
     const squad = spawnUnit(w, "trooper", "blue", 4.5, 11.5);
-    run(w, 30 * TICK_RATE, [{ type: "move", faction: "blue", unitIds: [tank.id, squad.id], x: 15.5, y: 10.5 }]);
+    run(w, 30 * TICK_RATE, [
+      {
+        type: "move",
+        faction: "blue",
+        unitIds: [tank.id, squad.id],
+        x: 15.5,
+        y: 10.5,
+      },
+    ]);
     expect(tank.order.type).toBe("idle");
     expect(squad.order.type).toBe("idle");
     // a parked Stinger, Mastodon or harvester on its way, whichever way it faces
@@ -509,7 +749,9 @@ describe("crushing", () => {
         const v = spawnUnit(w2, kind, "blue", 12.5, 10.5);
         v.facing = facing;
         const s = spawnUnit(w2, "trooper", "blue", 4.5, 10.5);
-        run(w2, 30 * TICK_RATE, [{ type: "move", faction: "blue", unitIds: [s.id], x: 20.5, y: 10.5 }]);
+        run(w2, 30 * TICK_RATE, [
+          { type: "move", faction: "blue", unitIds: [s.id], x: 20.5, y: 10.5 },
+        ]);
         expect(s.order.type, `${kind} facing ${facing}`).toBe("idle");
         expect(Math.hypot(s.x - 20.5, s.y - 10.5)).toBeLessThan(1);
       }
@@ -521,7 +763,9 @@ describe("crushing", () => {
     tank.cooldown = 1e9;
     const squad = spawnUnit(w, "trooper", "red", 10.5, 5.5);
     freeze(w, squad);
-    run(w, 10 * TICK_RATE, [{ type: "move", faction: "blue", unitIds: [tank.id], x: 20.5, y: 5.5 }]);
+    run(w, 10 * TICK_RATE, [
+      { type: "move", faction: "blue", unitIds: [tank.id], x: 20.5, y: 5.5 },
+    ]);
     expect(tank.x).toBeGreaterThan(18);
     expect(squad.x).toBe(10.5);
     expect(squad.y).toBe(5.5);
@@ -575,14 +819,33 @@ describe("Sniper concealment", () => {
   it("drops out of attack orders while hidden, and snipes from cover", () => {
     const { w, sniper, watcher } = woods(5);
     sniper.cooldown = 1e9; // (holding fire)
-    run(w, 1, [{ type: "attack", faction: "blue", unitIds: [watcher.id], targetId: sniper.id }]);
+    run(w, 1, [
+      {
+        type: "attack",
+        faction: "blue",
+        unitIds: [watcher.id],
+        targetId: sniper.id,
+      },
+    ]);
     expect(watcher.order.type).toBe("idle"); // nothing there to shoot at
     expect(watcher.autoTargetId).toBeNull();
     // it opens fire (range 7) from cover: now it can be fought back
     sniper.cooldown = 0;
-    const fx = run(w, 1, [{ type: "attack", faction: "blue", unitIds: [watcher.id], targetId: sniper.id }]);
-    expect(fx.some((e) => e.type === "shot" && e.sourceId === sniper.id)).toBe(true);
-    expect(watcher.order).toMatchObject({ type: "attack", targetId: sniper.id });
+    const fx = run(w, 1, [
+      {
+        type: "attack",
+        faction: "blue",
+        unitIds: [watcher.id],
+        targetId: sniper.id,
+      },
+    ]);
+    expect(fx.some((e) => e.type === "shot" && e.sourceId === sniper.id)).toBe(
+      true,
+    );
+    expect(watcher.order).toMatchObject({
+      type: "attack",
+      targetId: sniper.id,
+    });
   });
 });
 
@@ -596,7 +859,10 @@ describe("infantry and the map", () => {
     expect(presence(w, l!).blue).toBe(INFANTRY.captureWeight);
     expect(presence(w, m!).red).toBe(1);
     run(w, TICK_RATE);
-    expect(l!.progress).toBeCloseTo(OBJECTIVES.uplink.perUnit * INFANTRY.captureWeight, 6);
+    expect(l!.progress).toBeCloseTo(
+      OBJECTIVES.uplink.perUnit * INFANTRY.captureWeight,
+      6,
+    );
     expect(m!.progress).toBeCloseTo(-OBJECTIVES.uplink.perUnit, 6);
   });
 
@@ -616,34 +882,64 @@ describe("infantry and the map", () => {
   it("claims supply crates", () => {
     const w = createWorld(20, 20);
     const t = spawnUnit(w, "trooper", "blue", 8.5, 8.5);
-    w.objectives.crates.push({ id: 999, x: 8.6, y: 8.5, reward: "scrap", drop: 0, announcedTick: 0, landTick: 0, expireTick: 1000 });
+    w.objectives.crates.push({
+      id: 999,
+      x: 8.6,
+      y: 8.5,
+      reward: "scrap",
+      drop: 0,
+      announcedTick: 0,
+      landTick: 0,
+      expireTick: 1000,
+    });
     const fx = run(w, 1);
-    expect(fx.find((e) => e.type === "crateClaimed")).toMatchObject({ faction: "blue", collectorId: t.id });
+    expect(fx.find((e) => e.type === "crateClaimed")).toMatchObject({
+      faction: "blue",
+      collectorId: t.id,
+    });
   });
 });
 
 describe("the starting Trooper Squad", () => {
   // (on the island map it starts aboard the side's Condor: counted there)
   const troopers = (w: World, f: Faction) =>
-    [...w.units.values()].flatMap((u) => [u, ...(u.passengers ?? [])]).filter((u) => u.faction === f && u.kind === "trooper");
+    [...w.units.values()]
+      .flatMap((u) => [u, ...(u.passengers ?? [])])
+      .filter((u) => u.faction === f && u.kind === "trooper");
 
   it("stands beside every HQ, as mirror images, on ground it can stand on", () => {
     for (const def of MAPS)
-      for (const opts of [{}, { objectives: true }, { openers: { blue: "blitz" as const, red: "airwing" as const } }]) {
+      for (const opts of [
+        {},
+        { objectives: true },
+        { openers: { blue: "blitz" as const, red: "airwing" as const } },
+      ]) {
         const w = createMapWorld(def.id, opts);
         const [b] = troopers(w, "blue");
         const [r] = troopers(w, "red");
         expect(troopers(w, "blue")).toHaveLength(1);
         expect(troopers(w, "red")).toHaveLength(1);
-        expect(mirrorPt(w, r!)).toEqual({ x: expect.closeTo(b!.x, 9), y: expect.closeTo(b!.y, 9) });
-        for (const [u, f] of [[b!, "blue"], [r!, "red"]] as const) {
+        expect(mirrorPt(w, r!)).toEqual({
+          x: expect.closeTo(b!.x, 9),
+          y: expect.closeTo(b!.y, 9),
+        });
+        for (const [u, f] of [
+          [b!, "blue"],
+          [r!, "red"],
+        ] as const) {
           if (def.squadAboard) {
             // aboard the map's Condor, parked beside the HQ
             expect(carrierOf(w, u.id)?.faction).toBe(f);
-            expect(distToBuilding(hqOf(w, f)!, u.x, u.y)).toBeLessThanOrEqual(4);
+            expect(distToBuilding(hqOf(w, f)!, u.x, u.y)).toBeLessThanOrEqual(
+              4,
+            );
           } else {
-            expect(passable(w, Math.floor(u.x), Math.floor(u.y), "foot")).toBe(true);
-            expect(distToBuilding(hqOf(w, f)!, u.x, u.y)).toBeLessThanOrEqual(3);
+            expect(passable(w, Math.floor(u.x), Math.floor(u.y), "foot")).toBe(
+              true,
+            );
+            expect(distToBuilding(hqOf(w, f)!, u.x, u.y)).toBeLessThanOrEqual(
+              3,
+            );
           }
           expect(u.order.type).toBe("idle");
         }
@@ -656,9 +952,13 @@ describe("the starting Trooper Squad", () => {
       expect(troopers(w, "blue"), op.id).toHaveLength(1);
       expect(troopers(w, "red"), op.id).toHaveLength(hqOf(w, "red") ? 1 : 0);
     }
-    const ls = createMapWorld("riverlands", { survival: { difficulty: "normal" } });
+    const ls = createMapWorld("riverlands", {
+      survival: { difficulty: "normal" },
+    });
     expect(troopers(ls, "blue")).toHaveLength(1);
-    expect([...ls.units.values()].filter((u) => u.faction === "red")).toHaveLength(0);
+    expect(
+      [...ls.units.values()].filter((u) => u.faction === "red"),
+    ).toHaveLength(0);
   });
 });
 
@@ -666,8 +966,14 @@ describe("determinism", () => {
   /** A short AI-vs-AI match with drops, boarding and crushing thrown in; returns a fingerprint. */
   function play(seed: number): string {
     const w = createMapWorld("riverlands", { seed, objectives: true });
-    const ai = { blue: createAiState("balanced", "normal", seed), red: createAiState("rush", "normal", seed + 1) };
-    const extra: Record<Faction, { condor: number; squads: number[]; mastodon: number }> = { blue: null!, red: null!, green: null!, purple: null! };
+    const ai = {
+      blue: createAiState("balanced", "normal", seed),
+      red: createAiState("rush", "normal", seed + 1),
+    };
+    const extra: Record<
+      Faction,
+      { condor: number; squads: number[]; mastodon: number }
+    > = { blue: null!, red: null!, green: null!, purple: null! };
     for (const f of ["blue", "red"] as const) {
       const hq = hqOf(w, f)!;
       const s = f === "blue" ? 1 : -1;
@@ -675,50 +981,126 @@ describe("determinism", () => {
       const y = hq.ty + 1.5 - 3 * s;
       extra[f] = {
         condor: spawnUnit(w, "condor", f, x, y).id,
-        squads: [spawnUnit(w, "sniper", f, x + s, y).id, spawnUnit(w, "rocket-squad", f, x, y + s).id],
-        mastodon: spawnUnit(w, "mastodon", f, x - s, y + s).id
+        squads: [
+          spawnUnit(w, "sniper", f, x + s, y).id,
+          spawnUnit(w, "rocket-squad", f, x, y + s).id,
+        ],
+        mastodon: spawnUnit(w, "mastodon", f, x - s, y + s).id,
       };
     }
     const lines: string[] = [];
     for (let i = 0; i < 60 * TICK_RATE && !w.winner; i++) {
-      const cmds: Command[] = [...tickAi(w, "blue", ai.blue), ...tickAi(w, "red", ai.red)];
+      const cmds: Command[] = [
+        ...tickAi(w, "blue", ai.blue),
+        ...tickAi(w, "red", ai.red),
+      ];
       for (const f of ["blue", "red"] as const) {
         const e = extra[f];
-        if (i === 5) cmds.push({ type: "board", faction: f, unitIds: e.squads, carrierId: e.condor });
-        if (i === 80) cmds.push({ type: "unload", faction: f, unitIds: [e.condor], x: 28, y: 28 });
-        if (i === 90) cmds.push({ type: "attackMove", faction: f, unitIds: [e.mastodon], x: 28, y: 28 });
+        if (i === 5)
+          cmds.push({
+            type: "board",
+            faction: f,
+            unitIds: e.squads,
+            carrierId: e.condor,
+          });
+        if (i === 80)
+          cmds.push({
+            type: "unload",
+            faction: f,
+            unitIds: [e.condor],
+            x: 28,
+            y: 28,
+          });
+        if (i === 90)
+          cmds.push({
+            type: "attackMove",
+            faction: f,
+            unitIds: [e.mastodon],
+            x: 28,
+            y: 28,
+          });
       }
       step(w, cmds);
-      for (const ev of w.fx) if (ev.type === "embark" || ev.type === "disembark" || ev.type === "crush" || ev.type === "death") lines.push(`${w.tick} ${JSON.stringify(ev)}`);
+      for (const ev of w.fx)
+        if (
+          ev.type === "embark" ||
+          ev.type === "disembark" ||
+          ev.type === "crush" ||
+          ev.type === "death"
+        )
+          lines.push(`${w.tick} ${JSON.stringify(ev)}`);
     }
-    const units = [...w.units.values()].map((u) => `${u.id} ${u.kind} ${u.x.toFixed(6)} ${u.y.toFixed(6)} ${u.hp.toFixed(4)} ${u.passengers?.map((p) => p.id).join(",") ?? ""}`);
-    return [...lines, ...units, w.factions.blue.scrap.toFixed(4), w.factions.red.scrap.toFixed(4)].join("\n");
+    const units = [...w.units.values()].map(
+      (u) =>
+        `${u.id} ${u.kind} ${u.x.toFixed(6)} ${u.y.toFixed(6)} ${u.hp.toFixed(4)} ${u.passengers?.map((p) => p.id).join(",") ?? ""}`,
+    );
+    return [
+      ...lines,
+      ...units,
+      w.factions.blue.scrap.toFixed(4),
+      w.factions.red.scrap.toFixed(4),
+    ].join("\n");
   }
 
   it("plays a drop on each side as mirror images", () => {
     const w = createMapWorld("riverlands");
     const side = (f: Faction) => {
-      const at = (x: number, y: number) => (f === "blue" ? { x, y } : mirrorPt(w, { x, y }));
+      const at = (x: number, y: number) =>
+        f === "blue" ? { x, y } : mirrorPt(w, { x, y });
       const c = at(12.5, 44.5);
       const condor = spawnUnit(w, "condor", f, c.x, c.y);
-      const squads = [at(9.5, 44.5), at(12.5, 47.5)].map((p, i) => spawnUnit(w, i ? "sniper" : "rocket-squad", f, p.x, p.y));
+      const squads = [at(9.5, 44.5), at(12.5, 47.5)].map((p, i) =>
+        spawnUnit(w, i ? "sniper" : "rocket-squad", f, p.x, p.y),
+      );
       return { condor, squads, drop: at(15.2, 17.7) }; // out over the river: it snaps to a bank
     };
     const b = side("blue");
     const r = side("red");
-    const cmds = (s: typeof b, f: Faction): Command[] => [{ type: "board", faction: f, unitIds: s.squads.map((u) => u.id), carrierId: s.condor.id }];
+    const cmds = (s: typeof b, f: Faction): Command[] => [
+      {
+        type: "board",
+        faction: f,
+        unitIds: s.squads.map((u) => u.id),
+        carrierId: s.condor.id,
+      },
+    ];
     run(w, 1, [...cmds(b, "blue"), ...cmds(r, "red")]);
     run(w, 5 * TICK_RATE);
     expect(b.condor.passengers).toHaveLength(2);
     run(w, 1, [
-      { type: "unload", faction: "blue", unitIds: [b.condor.id], x: b.drop.x, y: b.drop.y },
-      { type: "unload", faction: "red", unitIds: [r.condor.id], x: r.drop.x, y: r.drop.y }
+      {
+        type: "unload",
+        faction: "blue",
+        unitIds: [b.condor.id],
+        x: b.drop.x,
+        y: b.drop.y,
+      },
+      {
+        type: "unload",
+        faction: "red",
+        unitIds: [r.condor.id],
+        x: r.drop.x,
+        y: r.drop.y,
+      },
     ]);
     run(w, 15 * TICK_RATE);
     expect(isLoaded(b.condor)).toBe(false);
-    for (const [u, v] of [[b.condor, r.condor], ...b.squads.map((s, i) => [s, r.squads[i]!])] as [Unit, Unit][]) {
-      expect(mirrorPt(w, v)).toEqual({ x: expect.closeTo(u.x, 9), y: expect.closeTo(u.y, 9) });
-      expect(passable(w, Math.floor(u.x), Math.floor(u.y), u.kind === "condor" ? "air" : "foot")).toBe(true);
+    for (const [u, v] of [
+      [b.condor, r.condor],
+      ...b.squads.map((s, i) => [s, r.squads[i]!]),
+    ] as [Unit, Unit][]) {
+      expect(mirrorPt(w, v)).toEqual({
+        x: expect.closeTo(u.x, 9),
+        y: expect.closeTo(u.y, 9),
+      });
+      expect(
+        passable(
+          w,
+          Math.floor(u.x),
+          Math.floor(u.y),
+          u.kind === "condor" ? "air" : "foot",
+        ),
+      ).toBe(true);
     }
   });
 

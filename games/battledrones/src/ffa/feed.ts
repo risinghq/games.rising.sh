@@ -100,14 +100,20 @@ function browserEnv(): FfaFeedEnv {
     document: typeof document === "undefined" ? null : document,
     session,
     reload: () => fullscreen.reload(),
-    forgetInvite: () => history.replaceState(history.state, "", location.pathname + location.search),
+    forgetInvite: () =>
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      ),
     setTimeout: (fn, ms) => setTimeout(fn, ms),
-    now: () => performance.now()
+    now: () => performance.now(),
   };
 }
 
 /** Who plays a seat, for the labels: a person's name, or the commander's personality. */
-const seatLabel = (s: FfaSetup["seats"][number]): string => (s.kind === "human" ? s.name : `${STRATEGIES[s.strategy].label} AI`);
+const seatLabel = (s: FfaSetup["seats"][number]): string =>
+  s.kind === "human" ? s.name : `${STRATEGIES[s.strategy].label} AI`;
 
 export class FfaFeed implements MatchFeed {
   readonly world: World;
@@ -141,12 +147,15 @@ export class FfaFeed implements MatchFeed {
     this.host = o.host ?? null;
     this.guest = o.guest ?? null;
     this.env = { ...browserEnv(), ...o.env };
-    this.labels = Object.fromEntries(match.setup.seats.map((s) => [s.side, seatLabel(s)])) as PerSide<string>;
+    this.labels = Object.fromEntries(
+      match.setup.seats.map((s) => [s.side, seatLabel(s)]),
+    ) as PerSide<string>;
     if (this.host) this.host.onDesync = () => this.abort("split");
     const hosting = !!this.host;
     this.duel = {
       opponent: this.opponent,
-      delayMs: () => (this.host ? HOST_DELAY * 100 : Math.round(this.guest?.rtt ?? 0)),
+      delayMs: () =>
+        this.host ? HOST_DELAY * 100 : Math.round(this.guest?.rtt ?? 0),
       resign: () => this.resign(),
       leave: () => this.leave(),
       exits: () => ({ resignAndLeave: false, leave: true }),
@@ -162,14 +171,18 @@ export class FfaFeed implements MatchFeed {
         leave: hosting
           ? "Leave? The battle runs on this page: it ends for everyone, with no result."
           : "Leave the battle? An AI takes over your side.",
-        leaveButton: hosting ? "End the battle and leave" : "Leave (an AI takes over)"
-      }
+        leaveButton: hosting
+          ? "End the battle and leave"
+          : "Leave (an AI takes over)",
+      },
     };
   }
 
   /** The host's knock-out note: its page holds the battle, so it should stay. */
   get outNote(): string | undefined {
-    return this.host ? "You're out. Keep this page open: the battle runs on it. Watch the rest from here" : undefined;
+    return this.host
+      ? "You're out. Keep this page open: the battle runs on it. Watch the rest from here"
+      : undefined;
   }
 
   // ------------------------------------------------------- MatchFeed ---
@@ -186,7 +199,7 @@ export class FfaFeed implements MatchFeed {
         },
         trail: () => feed.match.trail(),
         desync: () => feed.match.desyncAt,
-        sealed: () => feed.match.sealed()
+        sealed: () => feed.match.sealed(),
       };
     const root = this.env.document?.getElementById("hud");
     if (root) {
@@ -292,7 +305,8 @@ export class FfaFeed implements MatchFeed {
       if (now) this.standIns.add(s.side);
       else this.standIns.delete(s.side);
       if (this.world.out?.some((o) => o.faction === s.side)) continue; // (nothing left to play)
-      const who = s.side === this.local ? "You" : `${s.name} (${SIDE_NAME[s.side]})`;
+      const who =
+        s.side === this.local ? "You" : `${s.name} (${SIDE_NAME[s.side]})`;
       this.scene?.alert(
         now
           ? s.side === this.local
@@ -300,7 +314,7 @@ export class FfaFeed implements MatchFeed {
             : `${who} dropped: an AI plays for them until they're back`
           : s.side === this.local
             ? "You're back in command"
-            : `${who} is back`
+            : `${who} is back`,
       );
     }
   }
@@ -325,7 +339,14 @@ export class FfaFeed implements MatchFeed {
 
   private resign(): void {
     const scene = this.scene;
-    if (!scene || this.resigned || this.aborted || this.world.winner || this.isOut()) return;
+    if (
+      !scene ||
+      this.resigned ||
+      this.aborted ||
+      this.world.winner ||
+      this.isOut()
+    )
+      return;
     scene.ctrl.enqueue({ type: "resign", faction: this.local });
     scene.ctrl.locked = true;
     scene.ctrl.placing = null;
@@ -346,7 +367,12 @@ export class FfaFeed implements MatchFeed {
     if (this.host) {
       const s = this.match.setup;
       if (rematch && env.session) {
-        const plan: FfaRematch = { code: this.host.code, map: s.map, mutators: s.mutators.slice(), difficulty: s.standIn.difficulty };
+        const plan: FfaRematch = {
+          code: this.host.code,
+          map: s.map,
+          mutators: s.mutators.slice(),
+          difficulty: s.standIn.difficulty,
+        };
         try {
           env.session.setItem(FFA_REMATCH_KEY, JSON.stringify(plan));
           env.session.setItem("battledrones.rematch", "ffa");
@@ -379,14 +405,16 @@ export class FfaFeed implements MatchFeed {
     const g = this.guest;
     if (g) {
       if (g.hostQuiet()) return "The host's page has gone quiet…";
-      if (this.match.aiPlays(this.local) && !this.isOut()) return "Reconnecting: an AI plays your side meanwhile";
+      if (this.match.aiPlays(this.local) && !this.isOut())
+        return "Reconnecting: an AI plays your side meanwhile";
       if (this.match.sealed() - this.world.tick > 30) return "Catching up…";
     } else {
       const f = this.host!.waitingFor();
       if (f) return `Waiting for ${f.name} (${SIDE_NAME[f.side]})…`;
     }
     const s = this.stalledSince;
-    if (s !== null && this.env.now() - s > WAIT_SHOW_MS) return g ? "Waiting for the host…" : "Waiting…";
+    if (s !== null && this.env.now() - s > WAIT_SHOW_MS)
+      return g ? "Waiting for the host…" : "Waiting…";
     return "";
   }
 }

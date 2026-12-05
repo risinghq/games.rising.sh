@@ -1,18 +1,22 @@
 // ---- rebuilding the overlay: area edges, the pin, markers, hover, selection, the line being drawn
-import * as THREE from 'three';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { EditorArea, EditorHandle, EditorPoint } from '../../areas/types.js';
-import { AK } from '../../areas/catalogue/kinds.js';
-import { AREAS } from '../../areas/runtime/area-registry/registry.js';
-import { EDIT, EditorMats, editorRuntime } from '../types_state.js';
-import { ED_MARKED } from '../camera_pick.js';
-import { edRibbon } from './ribbon.js';
-import { EditorOutline, edCircle, edOutline, padPoly } from './outline.js';
-import { capsule } from './capsule.js';
-import { edSelHandle } from '../selection.js';
+import * as THREE from "three";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { EditorArea, EditorHandle, EditorPoint } from "../../areas/types.js";
+import { AK } from "../../areas/catalogue/kinds.js";
+import { AREAS } from "../../areas/runtime/area-registry/registry.js";
+import { EDIT, EditorMats, editorRuntime } from "../types_state.js";
+import { ED_MARKED } from "../camera_pick.js";
+import { edRibbon } from "./ribbon.js";
+import { EditorOutline, edCircle, edOutline, padPoly } from "./outline.js";
+import { capsule } from "./capsule.js";
+import { edSelHandle } from "../selection.js";
 
-
-const AREA_RING = { currentWidth: 0.32, otherWidth: 0.22, minSegments: 48, segmentsPerUnit: 3 };
+const AREA_RING = {
+  currentWidth: 0.32,
+  otherWidth: 0.22,
+  minSegments: 48,
+  segmentsPerUnit: 3,
+};
 const AREA_RING_STYLE = { dash: 1.6, step: 0.8, lift: 0.1, order: 18 };
 
 const PIN_POLE = { radius: 0.05, height: 2.6, segments: 6 };
@@ -53,12 +57,19 @@ function edClearOv() {
 }
 
 // Every area's edge, yours brightest.
-function edAddAreaRings(ov: THREE.Group, M: EditorMats, current: EditorArea | null) {
+function edAddAreaRings(
+  ov: THREE.Group,
+  M: EditorMats,
+  current: EditorArea | null,
+) {
   for (const area of AREAS.list) {
     if (!area.hdr) continue;
     const isCurrent = area === current;
     const { x, z, r } = area.hdr;
-    const segments = Math.max(AREA_RING.minSegments, Math.round(r * AREA_RING.segmentsPerUnit));
+    const segments = Math.max(
+      AREA_RING.minSegments,
+      Math.round(r * AREA_RING.segmentsPerUnit),
+    );
     const ring = edRibbon(
       edCircle(x, z, r, segments),
       true,
@@ -85,7 +96,10 @@ function edAddPin(ov: THREE.Group, M: EditorMats, area: EditorArea) {
     M.pin,
   );
   pole.position.y = PIN_POLE.height / 2;
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(PIN_GEM.radius, 0), M.pinGem);
+  const gem = new THREE.Mesh(
+    new THREE.OctahedronGeometry(PIN_GEM.radius, 0),
+    M.pinGem,
+  );
   gem.position.y = PIN_GEM.y;
   gem.scale.y = PIN_GEM.stretch;
   EDIT.pinGem = gem;
@@ -122,11 +136,28 @@ function edMarkerRing(h: EditorHandle, M: EditorMats): THREE.Object3D | null {
     });
   switch (h.obj.kind) {
     case "light":
-      return ring(LIGHT_RING.radius, LIGHT_RING.segments, LIGHT_RING.width, M.light);
+      return ring(
+        LIGHT_RING.radius,
+        LIGHT_RING.segments,
+        LIGHT_RING.width,
+        M.light,
+      );
     case "gloam":
-      return ring(o.P.radius!, GLOAM_RING.segments, GLOAM_RING.width, M.gloam, GLOAM_RING.dash);
+      return ring(
+        o.P.radius!,
+        GLOAM_RING.segments,
+        GLOAM_RING.width,
+        M.gloam,
+        GLOAM_RING.dash,
+      );
     case "clear":
-      return ring(o.P.radius!, CLEAR_RING.segments, CLEAR_RING.width, M.clear, CLEAR_RING.dash);
+      return ring(
+        o.P.radius!,
+        CLEAR_RING.segments,
+        CLEAR_RING.width,
+        M.clear,
+        CLEAR_RING.dash,
+      );
     case "flatten":
       return h.fp
         ? edRibbon(h.fp as EditorPoint[], true, FLATTEN_RING.width, M.clear, {
@@ -135,7 +166,13 @@ function edMarkerRing(h: EditorHandle, M: EditorMats): THREE.Object3D | null {
           })
         : null;
     case "pond":
-      return ring(o.P.radius!, POND_RING.segments, POND_RING.width, M.water, POND_RING.dash);
+      return ring(
+        o.P.radius!,
+        POND_RING.segments,
+        POND_RING.width,
+        M.water,
+        POND_RING.dash,
+      );
     default:
       return null;
   }
@@ -171,7 +208,10 @@ function edOutlinePoints(ol: EditorOutline): EditorPoint[] {
 // The hovered thing, and the selected one (always on top).
 function edAddHoverAndSelection(ov: THREE.Group, M: EditorMats) {
   const selected = edSelHandle();
-  const hovered = EDIT.hover && !EDIT.hover.dead && EDIT.hover !== selected ? EDIT.hover : null;
+  const hovered =
+    EDIT.hover && !EDIT.hover.dead && EDIT.hover !== selected
+      ? EDIT.hover
+      : null;
   if (hovered) {
     const outline = edOutline(hovered);
     if (outline) {
@@ -186,10 +226,16 @@ function edAddHoverAndSelection(ov: THREE.Group, M: EditorMats) {
   if (!selected) return;
   const outline = edOutline(selected);
   if (outline) {
-    const mesh = edRibbon(edOutlinePoints(outline), true, SELECTED_OUTLINE.width, M.sel, {
-      order: SELECTED_OUTLINE.order,
-      lift: SELECTED_OUTLINE.lift,
-    });
+    const mesh = edRibbon(
+      edOutlinePoints(outline),
+      true,
+      SELECTED_OUTLINE.width,
+      M.sel,
+      {
+        order: SELECTED_OUTLINE.order,
+        lift: SELECTED_OUTLINE.lift,
+      },
+    );
     ov.add(mesh);
     EDIT.selMesh = mesh;
   }
@@ -212,7 +258,8 @@ function edAddDrawingLine(ov: THREE.Group, M: EditorMats) {
         round: true,
       }),
     );
-    const bandWidth = tool.kind === "path" ? DRAWING_PATH_WIDTH : AK[tool.kind].r * 2;
+    const bandWidth =
+      tool.kind === "path" ? DRAWING_PATH_WIDTH : AK[tool.kind].r * 2;
     ov.add(
       edRibbon(capsule(pts, bandWidth / 2), true, DRAWING_BAND.width, M.draw, {
         order: DRAWING_LINE.order,

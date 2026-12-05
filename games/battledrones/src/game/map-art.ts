@@ -11,7 +11,8 @@
 
 /** Each map's terrain revision (vite.config.ts); not defined outside a Vite build (the tests). */
 declare const __TERRAIN_REVS__: Record<string, string> | undefined;
-const TERRAIN_REVS: Record<string, string> = typeof __TERRAIN_REVS__ === "undefined" ? {} : __TERRAIN_REVS__;
+const TERRAIN_REVS: Record<string, string> =
+  typeof __TERRAIN_REVS__ === "undefined" ? {} : __TERRAIN_REVS__;
 
 /** Requests for map art, revision query and all: the service worker serves them cache-first. */
 export const MAP_ART = /\/assets\/maps\/.*\.webp(\?|$)/;
@@ -21,7 +22,12 @@ export function mapAssetBase(mapId: string): string {
 }
 
 /** A painted terrain chunk (column c, row r) of a map, at its current revision. */
-export function terrainChunkUrl(mapId: string, c: number, r: number, revs: Record<string, string> = TERRAIN_REVS): string {
+export function terrainChunkUrl(
+  mapId: string,
+  c: number,
+  r: number,
+  revs: Record<string, string> = TERRAIN_REVS,
+): string {
   const rev = revs[mapId];
   return `${mapAssetBase(mapId)}/t_${c}_${r}.webp${rev ? `?v=${rev}` : ""}`;
 }

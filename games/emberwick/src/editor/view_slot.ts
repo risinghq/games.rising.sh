@@ -1,4 +1,4 @@
-import type { EditorOpts } from './types_state.js';
+import type { EditorOpts } from "./types_state.js";
 
 interface EditorView {
   init(): void;
@@ -17,12 +17,13 @@ export function bindEditorView(panels: EditorView): void {
 }
 
 const bound = (): EditorView => {
-  if (!view) throw new Error('editor view used before assembleEditor()');
+  if (!view) throw new Error("editor view used before assembleEditor()");
   return view;
 };
 
 export const edInit = (): void => bound().init();
 export const edHint = (): void => bound().hint();
-export const edRefreshAll = (opts?: EditorOpts): void => bound().refreshAll(opts);
+export const edRefreshAll = (opts?: EditorOpts): void =>
+  bound().refreshAll(opts);
 export const edBarState = (): void => bound().barState();
 export const edAreaSelect = (): void => bound().areaSelect();

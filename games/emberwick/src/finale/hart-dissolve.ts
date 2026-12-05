@@ -1,9 +1,8 @@
 // The Hart comes apart at midnight: into dark motes when the village holds the heart, into green
 // and gold when the heart is given back. updateHartDissolve runs every frame.
-import { clamp, pick, rnd } from '../core/shared.js';
-import { PS, _pc } from '../systems/particles.js';
-import { STORY, StoryHart } from '../world/shared-types-helpers.js';
-
+import { clamp, pick, rnd } from "../core/shared.js";
+import { PS, _pc } from "../systems/particles.js";
+import { STORY, StoryHart } from "../world/shared-types-helpers.js";
 
 const HART_DISSOLVE_SECONDS = 3;
 const HART_MOTES_PER_FRAME = 6;
@@ -27,7 +26,8 @@ export function updateHartDissolve(dt: number): void {
   if (dissolve.healed) hart.heal = Math.max(hart.heal, 1);
   hart.mat.uniforms.uFade.value = 1 - progress;
 
-  for (let i = 0; i < HART_MOTES_PER_FRAME; i++) spawnHartMote(hart, dissolve.healed);
+  for (let i = 0; i < HART_MOTES_PER_FRAME; i++)
+    spawnHartMote(hart, dissolve.healed);
 
   if (progress >= 1) {
     hart.g.visible = false;
@@ -37,7 +37,9 @@ export function updateHartDissolve(dt: number): void {
 
 // One mote drifting off the Hart. The draw order keeps the seeded sequence stable.
 function spawnHartMote(hart: StoryHart, healed: boolean): void {
-  const color: number = healed ? pick(HEALED_MOTE_COLORS) : pick(DARK_MOTE_COLORS);
+  const color: number = healed
+    ? pick(HEALED_MOTE_COLORS)
+    : pick(DARK_MOTE_COLORS);
   const system = healed ? PS.a : PS.n;
   const position = hart.g.position;
   system.spawn(

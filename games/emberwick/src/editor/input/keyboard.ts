@@ -1,21 +1,38 @@
 // ---- editor input: keyboard ---------------------------------------------------------------------------------------------------
-import { renderer } from '../../world/scene.js';
-import { CAM } from '../../systems/camera.js';
-import { $ } from '../../ui/shared.js';
-import { UI } from '../../ui/compose.js';
-import { EDIT } from '../types_state.js';
-import { editClose, editOpen } from '../session.js';
-import { edFly } from '../camera_pick.js';
-import { edRebuildOv } from '../overlay/rebuild.js';
-import { edDeleteSel, edDuplicate, edFinishLine, edRotateSel, edSelect, edSetTool } from '../objects.js';
-import { edSelHandle } from '../selection.js';
-import { edUndo } from '../undo.js';
-import { EDITOR_FIELD_TAGS, EDITOR_KEY_ZOOM_IN, EDITOR_KEY_ZOOM_OUT, EDITOR_SCROLL_KEYS, FOCUS_MIN_DIST, FOCUS_RADIUS_FACTOR, RESIZE_DEBOUNCE_MS, ROTATE_STEP_DEG, setEditorZoom } from './constants.js';
-import { bindPointer } from './pointer.js';
-import { edToggleView } from '../panels/top_bar.js';
-import { edHint } from '../view_slot.js';
-import { edHighlight } from '../text.js';
-import { edCloseModal } from '../dialogs/modal.js';
+import { renderer } from "../../world/scene.js";
+import { CAM } from "../../systems/camera.js";
+import { $ } from "../../ui/shared.js";
+import { UI } from "../../ui/compose.js";
+import { EDIT } from "../types_state.js";
+import { editClose, editOpen } from "../session.js";
+import { edFly } from "../camera_pick.js";
+import { edRebuildOv } from "../overlay/rebuild.js";
+import {
+  edDeleteSel,
+  edDuplicate,
+  edFinishLine,
+  edRotateSel,
+  edSelect,
+  edSetTool,
+} from "../objects.js";
+import { edSelHandle } from "../selection.js";
+import { edUndo } from "../undo.js";
+import {
+  EDITOR_FIELD_TAGS,
+  EDITOR_KEY_ZOOM_IN,
+  EDITOR_KEY_ZOOM_OUT,
+  EDITOR_SCROLL_KEYS,
+  FOCUS_MIN_DIST,
+  FOCUS_RADIUS_FACTOR,
+  RESIZE_DEBOUNCE_MS,
+  ROTATE_STEP_DEG,
+  setEditorZoom,
+} from "./constants.js";
+import { bindPointer } from "./pointer.js";
+import { edToggleView } from "../panels/top_bar.js";
+import { edHint } from "../view_slot.js";
+import { edHighlight } from "../text.js";
+import { edCloseModal } from "../dialogs/modal.js";
 
 export function edBind() {
   if (EDIT.bound) return;
@@ -69,11 +86,16 @@ function onEditorKeyDown(e: KeyboardEvent) {
     if (e.code === "Escape") target?.blur();
     return;
   }
-  if (target instanceof HTMLButtonElement && (e.code === "Space" || e.code === "Enter")) return;
+  if (
+    target instanceof HTMLButtonElement &&
+    (e.code === "Space" || e.code === "Enter")
+  )
+    return;
   EDIT.keys.add(e.code);
   if (EDITOR_SCROLL_KEYS.includes(e.code)) e.preventDefault();
   if (runEditorShortcut(e, mod)) return;
-  if (e.code === "Equal" || e.code === "NumpadAdd") setEditorZoom(EDIT.cam.distT * EDITOR_KEY_ZOOM_IN);
+  if (e.code === "Equal" || e.code === "NumpadAdd")
+    setEditorZoom(EDIT.cam.distT * EDITOR_KEY_ZOOM_IN);
   if (e.code === "Minus" || e.code === "NumpadSubtract")
     setEditorZoom(EDIT.cam.distT * EDITOR_KEY_ZOOM_OUT);
 }

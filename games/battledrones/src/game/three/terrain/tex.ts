@@ -66,7 +66,8 @@ function fractal(out: Uint8Array, ch: number, seed: number): void {
     hi = Math.max(hi, acc[i]!);
   }
   // stretch to the full 0..1 range so thresholds in the shaders mean the same everywhere
-  for (let i = 0; i < acc.length; i++) out[i * 4 + ch] = Math.round(((acc[i]! - lo) / (hi - lo)) * 255);
+  for (let i = 0; i < acc.length; i++)
+    out[i * 4 + ch] = Math.round(((acc[i]! - lo) / (hi - lo)) * 255);
 }
 
 /** Tileable cellular pattern: B = distance to the cell border (F2 − F1), A = per-cell value. */
@@ -115,7 +116,9 @@ function cellular(out: Uint8Array, seed: number): void {
           } else if (d < f2) f2 = d;
         }
       const i = (y * S + x) * 4;
-      out[i + 2] = Math.round(Math.min(1, (Math.sqrt(f2) - Math.sqrt(f1)) / cs) * 255);
+      out[i + 2] = Math.round(
+        Math.min(1, (Math.sqrt(f2) - Math.sqrt(f1)) / cs) * 255,
+      );
       out[i + 3] = Math.round(v * 255);
     }
 }
@@ -142,7 +145,9 @@ export function terrainNoise(): THREE.DataTexture {
 /** A loaded texture's average colour (linear), from its image drawn onto a 2D canvas; null if it can't be read. */
 export function textureMean(tex: THREE.Texture): THREE.Color | null {
   try {
-    const img = tex.image as (CanvasImageSource & { width: number; height: number }) | undefined;
+    const img = tex.image as
+      | (CanvasImageSource & { width: number; height: number })
+      | undefined;
     if (!img || !img.width) return null;
     const c = document.createElement("canvas");
     c.width = img.width;
@@ -154,7 +159,8 @@ export function textureMean(tex: THREE.Texture): THREE.Color | null {
     // (averaged in linear light, like the shader sees it: a table for the sRGB decode)
     const lin = new Float32Array(256);
     const col = new THREE.Color();
-    for (let i = 0; i < 256; i++) lin[i] = col.setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r;
+    for (let i = 0; i < 256; i++)
+      lin[i] = col.setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r;
     let r = 0;
     let g = 0;
     let b = 0;
@@ -190,7 +196,7 @@ export class PaintedColors {
     H: number,
     chunks: (THREE.Texture | null)[][],
     pxPerTile: number,
-    chunk: number
+    chunk: number,
   ) {
     this.w = W * PER_TILE;
     this.h = H * PER_TILE;
@@ -204,18 +210,31 @@ export class PaintedColors {
       let any = false;
       chunks.forEach((row, r) =>
         row.forEach((tex, col) => {
-          const img = tex?.image as CanvasImageSource & { width: number; height: number } | undefined;
+          const img = tex?.image as
+            | (CanvasImageSource & { width: number; height: number })
+            | undefined;
           if (!img || !img.width) return;
-          ctx.drawImage(img, col * chunk * k, r * chunk * k, img.width * k, img.height * k);
+          ctx.drawImage(
+            img,
+            col * chunk * k,
+            r * chunk * k,
+            img.width * k,
+            img.height * k,
+          );
           any = true;
-        })
+        }),
       );
       if (!any) return;
       const px = ctx.getImageData(0, 0, this.w, this.h).data;
       const out = new Float32Array(this.w * this.h * 3);
       const col = new THREE.Color();
       for (let i = 0; i < this.w * this.h; i++) {
-        col.setRGB(px[i * 4]! / 255, px[i * 4 + 1]! / 255, px[i * 4 + 2]! / 255, THREE.SRGBColorSpace);
+        col.setRGB(
+          px[i * 4]! / 255,
+          px[i * 4 + 1]! / 255,
+          px[i * 4 + 2]! / 255,
+          THREE.SRGBColorSpace,
+        );
         out[i * 3] = col.r;
         out[i * 3 + 1] = col.g;
         out[i * 3 + 2] = col.b;

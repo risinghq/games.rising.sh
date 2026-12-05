@@ -1,18 +1,17 @@
 // ---- Southfields: the gate over the road and the crossroads --------------------------------------------
-import { PI } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, gable, pumpkin } from '../../core/geometry/primitives.js';
-import { colBox, colCirc } from '../../core/physics.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { MET, WOOD } from '../../props/context.js';
-import { wallLantern } from '../../props/lights_plants.js';
-import { hayBale } from '../../props/specialty_fixtures.js';
-import { signpost } from '../../props/outdoor.js';
-import { OUT } from '../../world/scene.js';
-import { SITES, SOUTH_ROAD, kfire, polyAt } from '../region-types-paths.js';
-import { wayfirePillar } from '../region-setpieces.js';
-
+import { PI } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, gable, pumpkin } from "../../core/geometry/primitives.js";
+import { colBox, colCirc } from "../../core/physics.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { MET, WOOD } from "../../props/context.js";
+import { wallLantern } from "../../props/lights_plants.js";
+import { hayBale } from "../../props/specialty_fixtures.js";
+import { signpost } from "../../props/outdoor.js";
+import { OUT } from "../../world/scene.js";
+import { SITES, SOUTH_ROAD, kfire, polyAt } from "../region-types-paths.js";
+import { wayfirePillar } from "../region-setpieces.js";
 
 // Starts a fresh batch of solid scenery on the outdoor mesh.
 export function startSouthfieldsBatch(occludes: 0 | 1) {
@@ -42,7 +41,8 @@ export function buildRoadGate() {
   }
   box(0, 3.75, 0, 5.6, 0.22, 0.24, WOOD.dark, PAT.BARK);
   box(0, 3.05, 0.1, 3.1, 0.62, 0.08, WOOD.mid, PAT.PLANK);
-  for (const side of [-1, 1]) box(side * 0.9, 3.66, 0.1, 0.04, 0.12, 0.04, MET.iron);
+  for (const side of [-1, 1])
+    box(side * 0.9, 3.66, 0.1, 0.04, 0.12, 0.04, MET.iron);
   box(0, 3.12, 0.15, 2.7, 0.44, 0.02, 0x3a2a1a, PAT.NOISE);
   for (let i = 0; i < ROAD_GATE_LETTER_COUNT; i++) {
     const letterX = -1.05 + i * ROAD_GATE_LETTER_SPACING;
@@ -87,8 +87,18 @@ function buildShrine() {
 
 // The crossroads: a signpost, the shrine of the travellers' flame and a wayfire pillar.
 export function buildCrossroads() {
-  signpost(CROSSROADS.x + 3.2, CROSSROADS.z - 3.4, 0.4, [0, PI / 2, PI, -PI / 2 + 0.3]);
+  signpost(CROSSROADS.x + 3.2, CROSSROADS.z - 3.4, 0.4, [
+    0,
+    PI / 2,
+    PI,
+    -PI / 2 + 0.3,
+  ]);
   buildShrine();
   SITES.cross = { x: CROSSROADS.x, z: CROSSROADS.z };
-  wayfirePillar("wf_cross", CROSSROADS_PILLAR.x, CROSSROADS_PILLAR.z, "Crossroads");
+  wayfirePillar(
+    "wf_cross",
+    CROSSROADS_PILLAR.x,
+    CROSSROADS_PILLAR.z,
+    "Crossroads",
+  );
 }

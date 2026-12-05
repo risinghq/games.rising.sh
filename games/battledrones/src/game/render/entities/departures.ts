@@ -17,7 +17,7 @@ export class Departures {
   constructor(
     private s: Stage,
     /** Squads that climbed into a Condor since the last sync (unit → carrier). */
-    private boarded: ReadonlyMap<number, number>
+    private boarded: ReadonlyMap<number, number>,
   ) {}
 
   /** A unit's view lost its unit. A seek back in a replay (`rewound`) just drops it: it isn't gone yet. */
@@ -79,7 +79,14 @@ export class Departures {
       const alive = rig.bots.filter((b) => b.up).length;
       rig.root.updateMatrixWorld(true);
       // (a Condor out of sight isn't drawn where it is: they hop up to where it's hovering)
-      const to = c.m.ramp && c.visible ? rampLip(c, tmp) : tmp.set(c.gx, this.s.v.terrain.groundAt(c.gx, c.gy) + CONDOR_LOW - 0.1, c.gy);
+      const to =
+        c.m.ramp && c.visible
+          ? rampLip(c, tmp)
+          : tmp.set(
+              c.gx,
+              this.s.v.terrain.groundAt(c.gx, c.gy) + CONDOR_LOW - 0.1,
+              c.gy,
+            );
       rig.board(rig.root.worldToLocal(to));
       this.leaving.push({ rig, alive });
     } else {
@@ -90,7 +97,8 @@ export class Departures {
 
   /** The Condor carrying squad `id`, if any. */
   private carrierOf(id: number): number | undefined {
-    for (const u of this.s.world.units.values()) if (u.passengers?.some((p) => p.id === id)) return u.id;
+    for (const u of this.s.world.units.values())
+      if (u.passengers?.some((p) => p.id === id)) return u.id;
     return undefined;
   }
 }

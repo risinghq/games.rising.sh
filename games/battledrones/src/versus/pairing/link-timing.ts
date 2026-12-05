@@ -77,7 +77,12 @@ export class LinkTiming {
     return {
       ping,
       echo: this.echo?.ping ?? 0,
-      hold: this.echo ? Math.max(0, Math.min(HOLD_NONE, Math.round((start - this.echo.at) / 10))) : HOLD_NONE
+      hold: this.echo
+        ? Math.max(
+            0,
+            Math.min(HOLD_NONE, Math.round((start - this.echo.at) / 10)),
+          )
+        : HOLD_NONE,
     };
   }
 

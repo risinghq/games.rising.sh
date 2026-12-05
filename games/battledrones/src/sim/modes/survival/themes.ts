@@ -9,7 +9,7 @@ export const THEME_NAMES: Record<WaveTheme, string> = {
   artillery: "Artillery",
   mixed: "Mixed Assault",
   swarm: "Bot Swarm",
-  boss: "Boss"
+  boss: "Boss",
 };
 
 /** What beats each theme (shown to the player ahead of the wave). */
@@ -19,7 +19,7 @@ export const THEME_COUNTERS: Record<WaveTheme, string> = {
   artillery: "rush the guns with Stingers, Wasps",
   mixed: "a mixed army, Turrets",
   swarm: "Mortars, Turrets, Hornets, Sniper Teams",
-  boss: "everything you've got"
+  boss: "everything you've got",
 };
 
 const BOSS_NAMES = ["Mastodon Spearhead", "Bomber Wing", "Elite Strike Force"];
@@ -27,7 +27,12 @@ const BOSS_NAMES = ["Mastodon Spearhead", "Bomber Wing", "Elite Strike Force"];
 const BOSS_PREVIEW: RegularTheme[] = ["armour", "air", "mixed"];
 
 /** Seeded Fisher–Yates shuffle (a copy). */
-function shuffled<T>(w: World, items: readonly T[], salt: string, ...keys: number[]): T[] {
+function shuffled<T>(
+  w: World,
+  items: readonly T[],
+  salt: string,
+  ...keys: number[]
+): T[] {
   const perm = [...items];
   for (let i = perm.length - 1; i > 0; i--) {
     const j = worldPick(w, i + 1, salt, ...keys, i);
@@ -57,7 +62,10 @@ function benchOrder(w: World, cycle: number): number[] {
   const ok = (order: number[]) =>
     order[0] !== prevLast &&
     (cycle > 0 || !FIRST_BLOCK.has(all[order[0]!]!)) &&
-    order.every((t, i) => all[t] !== BOSS_PREVIEW[bossVariant(w, (cycle * L + i) * 5 + 5)]);
+    order.every(
+      (t, i) =>
+        all[t] !== BOSS_PREVIEW[bossVariant(w, (cycle * L + i) * 5 + 5)],
+    );
   const idx = all.map((_, i) => i);
   // a few seeded draws find one: each slot rules out at most three themes, and
   // no theme is ruled out of more than three slots (bosses repeat at most twice in five)
@@ -76,7 +84,9 @@ function blockThemes(w: World, block: number): RegularTheme[] {
   const all = SURVIVAL.themes;
   let pool = [...all];
   if (all.length > 4) {
-    const out = benchOrder(w, Math.floor(block / all.length))[block % all.length]!;
+    const out = benchOrder(w, Math.floor(block / all.length))[
+      block % all.length
+    ]!;
     pool = pool.filter((_, i) => i !== out);
   }
   const perm = shuffled(w, pool, "wave-theme", block).slice(0, 4);

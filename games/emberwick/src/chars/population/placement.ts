@@ -1,9 +1,8 @@
 // Who lives where. Helpers that turn building-local positions into actor spawn fields.
-import { CoreVec2, DEG } from '../../core/shared.js';
-import { Building } from '../../build/building_state.js';
-import { ActorCircle, ActorInB } from '../types.js';
-import { Character } from '../character.js';
-
+import { CoreVec2, DEG } from "../../core/shared.js";
+import { Building } from "../../build/building_state.js";
+import { ActorCircle, ActorInB } from "../types.js";
+import { Character } from "../character.js";
 
 export const PARTY: Character[] = [];
 export let player!: Character;
@@ -17,7 +16,10 @@ interface InBuildingSpot {
 
 // Spawn fields for an actor standing on a building floor. `x` and `z` are in the building's
 // frame, and the facing turns with the building.
-export function placeInBuilding(building: Building, spot: InBuildingSpot): ActorInB {
+export function placeInBuilding(
+  building: Building,
+  spot: InBuildingSpot,
+): ActorInB {
   const { floor, x, z, face = 0 } = spot;
   const world = building.localY(x, building.levels[floor], z);
   return {
@@ -31,12 +33,20 @@ export function placeInBuilding(building: Building, spot: InBuildingSpot): Actor
 }
 
 // World height of a point `rise` above a floor, for actors who sit or lie above it.
-export function heightAboveFloor(building: Building, floor: number, rise: number): number {
+export function heightAboveFloor(
+  building: Building,
+  floor: number,
+  rise: number,
+): number {
   return building.localY(0, building.levels[floor] + rise, 0).y;
 }
 
 // A seat on a circle round a table, turned to face the table's centre.
-export function seatAroundTable(table: CoreVec2, radius: number, angle: number) {
+export function seatAroundTable(
+  table: CoreVec2,
+  radius: number,
+  angle: number,
+) {
   const [tableX, tableZ] = table;
   const x = tableX + radius * Math.cos(angle);
   const z = tableZ + radius * Math.sin(angle);
@@ -47,7 +57,10 @@ export function seatAroundTable(table: CoreVec2, radius: number, angle: number) 
 export function pushedOutward(point: CoreVec2, extra: number): CoreVec2 {
   const [x, z] = point;
   const distance = Math.hypot(x, z);
-  return [(x * (distance + extra)) / distance, (z * (distance + extra)) / distance];
+  return [
+    (x * (distance + extra)) / distance,
+    (z * (distance + extra)) / distance,
+  ];
 }
 
 export function seated(sitHeight: number) {

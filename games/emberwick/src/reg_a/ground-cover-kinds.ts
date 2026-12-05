@@ -1,10 +1,19 @@
 // Shrubs, reeds, toadstools, stones and stubble. The draw order keeps the seeded sequence stable.
-import { R, pick, rnd, vary } from '../core/shared.js';
-import { PAT } from '../core/materials/pattern_ids_uniforms.js';
-import { ball, cyl, lathe, sph } from '../core/geometry/primitives.js';
-import { vegKind } from './instancing.js';
-import { defineApple, defineBirch, defineDeadTree, defineGloamTree, defineHawthorn, defineMaple, defineOak, definePine, defineWillow } from './tree-kinds.js';
-
+import { R, pick, rnd, vary } from "../core/shared.js";
+import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { ball, cyl, lathe, sph } from "../core/geometry/primitives.js";
+import { vegKind } from "./instancing.js";
+import {
+  defineApple,
+  defineBirch,
+  defineDeadTree,
+  defineGloamTree,
+  defineHawthorn,
+  defineMaple,
+  defineOak,
+  definePine,
+  defineWillow,
+} from "./tree-kinds.js";
 
 function defineBush(): void {
   const leafColors = [0x4a7a32, 0x5a8a36, 0x6a8a3a, 0x8a7a32];
@@ -12,19 +21,35 @@ function defineBush(): void {
   vegKind("bush", 4, (variant) => {
     const leafColor = vary(leafColors[variant]!, 0.1);
     for (let i = 0; i < 3; i++) {
-      sph(rnd(-0.4, 0.4), 0.35, rnd(-0.4, 0.4), rnd(0.45, 0.65), vary(leafColor, 0.08), PAT.LEAF, {
-        det: 1,
-        jit: 0.2,
-        sway: 0.25,
-        sy: 0.75,
-      });
+      sph(
+        rnd(-0.4, 0.4),
+        0.35,
+        rnd(-0.4, 0.4),
+        rnd(0.45, 0.65),
+        vary(leafColor, 0.08),
+        PAT.LEAF,
+        {
+          det: 1,
+          jit: 0.2,
+          sway: 0.25,
+          sy: 0.75,
+        },
+      );
     }
     if (variant === BERRY_VARIANT) {
       for (let i = 0; i < 6; i++) {
-        ball(rnd(-0.5, 0.5), rnd(0.4, 0.7), rnd(-0.5, 0.5), 0.05, pick([0xc8302a, 0x9b5ad8]), 0, {
-          ws: 5,
-          hs: 4,
-        });
+        ball(
+          rnd(-0.5, 0.5),
+          rnd(0.4, 0.7),
+          rnd(-0.5, 0.5),
+          0.05,
+          pick([0xc8302a, 0x9b5ad8]),
+          0,
+          {
+            ws: 5,
+            hs: 4,
+          },
+        );
       }
     }
     return {};
@@ -48,7 +73,10 @@ function defineHedge(): void {
     }
     if (variant === BERRY_VARIANT) {
       for (let i = 0; i < 8; i++) {
-        ball(rnd(-1, 1), rnd(0.5, 1.1), rnd(-0.4, 0.4), 0.045, 0xb8282a, 0, { ws: 5, hs: 4 });
+        ball(rnd(-1, 1), rnd(0.5, 1.1), rnd(-0.4, 0.4), 0.045, 0xb8282a, 0, {
+          ws: 5,
+          hs: 4,
+        });
       }
     }
     return { r: 0.7, h: 1.4 };
@@ -58,15 +86,31 @@ function defineHedge(): void {
 function defineGorse(): void {
   vegKind("gorse", 2, (variant) => {
     for (let i = 0; i < 3; i++) {
-      sph(rnd(-0.35, 0.35), 0.3, rnd(-0.35, 0.35), rnd(0.35, 0.5), vary(0x4a5a2a, 0.1), PAT.LEAF, {
-        det: 0,
-        jit: 0.25,
-        sy: 0.8,
-      });
+      sph(
+        rnd(-0.35, 0.35),
+        0.3,
+        rnd(-0.35, 0.35),
+        rnd(0.35, 0.5),
+        vary(0x4a5a2a, 0.1),
+        PAT.LEAF,
+        {
+          det: 0,
+          jit: 0.25,
+          sy: 0.8,
+        },
+      );
     }
     const flowerColor = variant ? 0xf2c030 : 0xe8a820;
     for (let i = 0; i < 16; i++) {
-      ball(rnd(-0.5, 0.5), rnd(0.2, 0.7), rnd(-0.5, 0.5), 0.045, flowerColor, 0, { ws: 4, hs: 3 });
+      ball(
+        rnd(-0.5, 0.5),
+        rnd(0.2, 0.7),
+        rnd(-0.5, 0.5),
+        0.045,
+        flowerColor,
+        0,
+        { ws: 4, hs: 3 },
+      );
     }
     return {};
   });
@@ -85,7 +129,10 @@ function defineReeds(): void {
         rx: rnd(-0.12, 0.12),
         rz: rnd(-0.12, 0.12),
       });
-      if (R() < 0.55) cyl(x, height * 0.72, z, 0.035, 0.035, 0.22, 5, 0x5a3a22, 0, { sway: 0.6 });
+      if (R() < 0.55)
+        cyl(x, height * 0.72, z, 0.035, 0.035, 0.22, 5, 0x5a3a22, 0, {
+          sway: 0.6,
+        });
     }
     return {};
   });
@@ -101,7 +148,18 @@ function defineGloamToadstools(): void {
       const z = rnd(-0.45, 0.45);
       const stalkHeight = rnd(0.1, 0.3);
       const capRadius = stalkHeight * rnd(0.4, 0.6);
-      cyl(x, -0.02, z, capRadius * 0.22, capRadius * 0.3, stalkHeight, 6, 0x8a8478, 0, { occ: 0 });
+      cyl(
+        x,
+        -0.02,
+        z,
+        capRadius * 0.22,
+        capRadius * 0.3,
+        stalkHeight,
+        6,
+        0x8a8478,
+        0,
+        { occ: 0 },
+      );
       lathe(
         x,
         stalkHeight - 0.02,
@@ -127,7 +185,11 @@ function defineStone(): void {
   const PALE_VARIANT = 3;
   vegKind("stone", 4, (variant) => {
     const stoneColor = variant === PALE_VARIANT ? 0xa8a49a : 0x8a8a84;
-    sph(0, 0.1, 0, 0.6, vary(stoneColor, 0.12), PAT.ROCK, { det: 0, jit: 0.3, sy: 0.6 });
+    sph(0, 0.1, 0, 0.6, vary(stoneColor, 0.12), PAT.ROCK, {
+      det: 0,
+      jit: 0.3,
+      sy: 0.6,
+    });
     return { r: 0.4, h: 1 };
   });
 }

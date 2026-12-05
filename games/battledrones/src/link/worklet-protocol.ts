@@ -21,7 +21,13 @@ export type ToWorklet =
   /** Enable the session CRC. */
   | { t: "session"; hostNonce: number; guestNonce: number }
   /** ModemCore.reconfigure: the fields given change, the rest stay. */
-  | { t: "config"; plan?: BandPlan; tx?: BandRole; rx?: BandRole | "detect"; gain?: number }
+  | {
+      t: "config";
+      plan?: BandPlan;
+      tx?: BandRole;
+      rx?: BandRole | "detect";
+      gain?: number;
+    }
   /**
    * The context stopped rendering for this many frames' worth of time while
    * the world went on (suspended, interrupted, stalled), a whole number ≥ 1:

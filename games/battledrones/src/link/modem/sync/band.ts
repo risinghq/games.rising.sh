@@ -47,7 +47,13 @@ export class CorrBand {
   private best = -1;
   private bestR = 0;
 
-  constructor(t: Timing, tables: BandTables, M: number, Md: number, h: Float64Array) {
+  constructor(
+    t: Timing,
+    tables: BandTables,
+    M: number,
+    Md: number,
+    h: Float64Array,
+  ) {
     this.tables = tables;
     const span = bandWindow(t, tables, M, Md);
     this.kLo = span.kLo;
@@ -91,7 +97,13 @@ export class CorrBand {
   }
 
   /** Feed the detector the new values [n0, n1); push candidates. */
-  detect(n0: number, n1: number, W: number, F: number, out: CandidateQueue): void {
+  detect(
+    n0: number,
+    n1: number,
+    W: number,
+    F: number,
+    out: CandidateQueue,
+  ): void {
     for (let n = n0; n < n1; n++) {
       const r = this.peak(n);
       if (r >= RHO_DETECT && (this.best < 0 || r > this.bestR)) {

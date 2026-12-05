@@ -1,9 +1,33 @@
-import { COMBAT, INFANTRY, OBJECTIVES, POWERS, TICK_RATE, UNITS } from "./balance";
+import {
+  COMBAT,
+  INFANTRY,
+  OBJECTIVES,
+  POWERS,
+  TICK_RATE,
+  UNITS,
+} from "./balance";
 import { isInfantry } from "./infantry";
 import { worldPick, worldRandom } from "./rand";
-import type { Crate, CrateReward, Faction, ObjectiveState, PerSide, Unit, UnitKind, Uplink, World } from "./types";
+import type {
+  Crate,
+  CrateReward,
+  Faction,
+  ObjectiveState,
+  PerSide,
+  Unit,
+  UnitKind,
+  Uplink,
+  World,
+} from "./types";
 import { FACE, buildingAtTile, inBounds, passable, spawnUnit } from "./world";
-import { isMulti, perSide, sidesOf, symmetryTurns, turnPoint, turnVec } from "./sides";
+import {
+  isMulti,
+  perSide,
+  sidesOf,
+  symmetryTurns,
+  turnPoint,
+  turnVec,
+} from "./sides";
 import { hypot } from "./fmath";
 
 /**
@@ -26,7 +50,13 @@ const U = OBJECTIVES.uplink;
 const D = OBJECTIVES.drops;
 const ticks = (secs: number) => Math.round(secs * TICK_RATE);
 
-export const CRATE_REWARDS: CrateReward[] = ["scrap", "veterans", "repair", "charge", "unit"];
+export const CRATE_REWARDS: CrateReward[] = [
+  "scrap",
+  "veterans",
+  "repair",
+  "charge",
+  "unit",
+];
 
 /** Short names for HUD lines ("Supply drop inbound: Veterans"). */
 export const CRATE_NAMES: Record<CrateReward, string> = {
@@ -34,16 +64,32 @@ export const CRATE_NAMES: Record<CrateReward, string> = {
   veterans: "Veterans",
   repair: "Field Repair",
   charge: `+${D.charge} command charge`,
-  unit: "Free Lancer"
+  unit: "Free Lancer",
 };
 
 export function createObjectiveState(): ObjectiveState {
-  const zero = () => ({ uplinkScrap: 0, crateScrap: 0, captures: 0, crates: 0 });
-  return { uplinks: [], crates: [], dropSites: [], drops: 0, lastSite: -1, stats: perSide(zero) };
+  const zero = () => ({
+    uplinkScrap: 0,
+    crateScrap: 0,
+    captures: 0,
+    crates: 0,
+  });
+  return {
+    uplinks: [],
+    crates: [],
+    dropSites: [],
+    drops: 0,
+    lastSite: -1,
+    stats: perSide(zero),
+  };
 }
 
 /** The point-mirror of (x, y): maps are symmetric under a 180° turn about the centre. */
-export function mirrorPoint(w: World, x: number, y: number): { x: number; y: number } {
+export function mirrorPoint(
+  w: World,
+  x: number,
+  y: number,
+): { x: number; y: number } {
   return { x: w.width - x, y: w.height - y };
 }
 
@@ -54,7 +100,12 @@ export function mirrorPoint(w: World, x: number, y: number): { x: number; y: num
  */
 export type UplinkDef =
   | [number, number]
-  | { at: [number, number]; infantryOnly?: boolean; income?: number; charge?: number };
+  | {
+      at: [number, number];
+      infantryOnly?: boolean;
+      income?: number;
+      charge?: number;
+    };
 
 /**
  * Put a map's objectives into the world: an Uplink at each listed point and
@@ -63,17 +114,31 @@ export type UplinkDef =
  * a four-player map each point is copied a quarter turn at a time instead,
  * blue's, green's, red's and purple's in that order.
  */
-export function setupObjectives(w: World, uplinks: readonly UplinkDef[], dropSites: [number, number][]): void {
+export function setupObjectives(
+  w: World,
+  uplinks: readonly UplinkDef[],
+  dropSites: [number, number][],
+): void {
   const o = w.objectives;
   const add = (x: number, y: number, extra: Partial<Uplink>) => {
     if (o.uplinks.some((l) => hypot(l.x - x, l.y - y) < 0.01)) return;
-    o.uplinks.push({ id: w.nextId++, x, y, owner: null, progress: 0, pushing: null, contested: false, ...extra });
+    o.uplinks.push({
+      id: w.nextId++,
+      x,
+      y,
+      owner: null,
+      progress: 0,
+      pushing: null,
+      contested: false,
+      ...extra,
+    });
   };
   for (const def of uplinks) {
     const [x, y] = Array.isArray(def) ? def : def.at;
     const extra: Partial<Uplink> = {};
     if (!Array.isArray(def)) {
-      if (def.infantryOnly) Object.assign(extra, { infantryOnly: true, crewed: false });
+      if (def.infantryOnly)
+        Object.assign(extra, { infantryOnly: true, crewed: false });
       if (def.income !== undefined) extra.income = def.income;
       if (def.charge !== undefined) extra.charge = def.charge;
     }
@@ -118,12 +183,17 @@ export function dropAnnounceTick(k: number): number {
 
 /** Tick the next drop will be announced, or null when this match has none. */
 export function nextDropTick(w: World): number | null {
-  return w.objectives.dropSites.length > 0 ? dropAnnounceTick(w.objectives.drops) : null;
+  return w.objectives.dropSites.length > 0
+    ? dropAnnounceTick(w.objectives.drops)
+    : null;
 }
 
 /** Capture-zone presence: each unit inside, weighted by captureWeight (per side playing). */
 export function presence(w: World, l: Uplink): PerSide<number> {
-  const p = Object.fromEntries(sidesOf(w).map((f) => [f, 0])) as Record<Faction, number>;
+  const p = Object.fromEntries(sidesOf(w).map((f) => [f, 0])) as Record<
+    Faction,
+    number
+  >;
   const r2 = U.radius * U.radius;
   for (const u of w.units.values()) {
     const k = captureWeight(l, u.kind);
@@ -151,8 +221,12 @@ function towards(v: number, target: number, d: number): number {
  * `bar` and a fill (tickUplinkMulti).
  */
 export function uplinkBar(l: Uplink): { side: Faction | null; fill: number } {
-  if (l.bar !== undefined) return { side: l.progress > 0 ? l.bar : null, fill: l.progress };
-  return { side: l.progress > 0 ? "blue" : l.progress < 0 ? "red" : null, fill: Math.abs(l.progress) };
+  if (l.bar !== undefined)
+    return { side: l.progress > 0 ? l.bar : null, fill: l.progress };
+  return {
+    side: l.progress > 0 ? "blue" : l.progress < 0 ? "red" : null,
+    fill: Math.abs(l.progress),
+  };
 }
 
 /** Advance one Uplink's capture bar and settle who owns it. */
@@ -171,9 +245,20 @@ function tickUplink(w: World, l: Uplink): void {
     if (l.progress === target) l.pushing = null; // fully held already
     else {
       if (l.pushing !== f)
-        w.fx.push({ type: "uplinkContest", id: l.id, x: l.x, y: l.y, faction: f, owner: l.owner });
+        w.fx.push({
+          type: "uplinkContest",
+          id: l.id,
+          x: l.x,
+          y: l.y,
+          faction: f,
+          owner: l.owner,
+        });
       l.pushing = f;
-      l.progress = towards(l.progress, target, Math.min(U.maxRate, U.perUnit * p[f]) * dt);
+      l.progress = towards(
+        l.progress,
+        target,
+        Math.min(U.maxRate, U.perUnit * p[f]) * dt,
+      );
     }
   } else {
     l.pushing = null;
@@ -184,14 +269,30 @@ function tickUplink(w: World, l: Uplink): void {
   if (l.owner && l.progress * sign(l.owner) <= 0) {
     const prev = l.owner;
     l.owner = null;
-    w.fx.push({ type: "uplinkFlip", id: l.id, x: l.x, y: l.y, owner: null, prev, by: prev === "blue" ? "red" : "blue" });
+    w.fx.push({
+      type: "uplinkFlip",
+      id: l.id,
+      x: l.x,
+      y: l.y,
+      owner: null,
+      prev,
+      by: prev === "blue" ? "red" : "blue",
+    });
   }
   if (!l.owner && Math.abs(l.progress) >= 100) {
     const f: Faction = l.progress > 0 ? "blue" : "red";
     l.owner = f;
     if (l.infantryOnly) l.crewed = p[f] > 0;
     w.objectives.stats[f].captures++;
-    w.fx.push({ type: "uplinkFlip", id: l.id, x: l.x, y: l.y, owner: f, prev: null, by: f });
+    w.fx.push({
+      type: "uplinkFlip",
+      id: l.id,
+      x: l.x,
+      y: l.y,
+      owner: f,
+      prev: null,
+      by: f,
+    });
   }
 }
 
@@ -215,10 +316,22 @@ function tickUplinkMulti(w: World, l: Uplink): void {
     const f = inside[0]!;
     if (bar === f && l.progress >= 100) l.pushing = null; // fully held already
     else {
-      if (l.pushing !== f) w.fx.push({ type: "uplinkContest", id: l.id, x: l.x, y: l.y, faction: f, owner: l.owner });
+      if (l.pushing !== f)
+        w.fx.push({
+          type: "uplinkContest",
+          id: l.id,
+          x: l.x,
+          y: l.y,
+          faction: f,
+          owner: l.owner,
+        });
       l.pushing = f;
       // the bar as f sees it: its own fill, or someone else's as negative
-      const v = towards(bar === f || bar === null ? l.progress : -l.progress, 100, Math.min(U.maxRate, U.perUnit * (p[f] ?? 0)) * dt);
+      const v = towards(
+        bar === f || bar === null ? l.progress : -l.progress,
+        100,
+        Math.min(U.maxRate, U.perUnit * (p[f] ?? 0)) * dt,
+      );
       if (v > 0) l.bar = f;
       else if (v === 0) l.bar = null;
       l.progress = Math.abs(v);
@@ -231,21 +344,42 @@ function tickUplinkMulti(w: World, l: Uplink): void {
   if (l.owner && (l.bar !== l.owner || l.progress <= 0)) {
     const prev = l.owner;
     l.owner = null;
-    w.fx.push({ type: "uplinkFlip", id: l.id, x: l.x, y: l.y, owner: null, prev, by: l.pushing ?? prev });
+    w.fx.push({
+      type: "uplinkFlip",
+      id: l.id,
+      x: l.x,
+      y: l.y,
+      owner: null,
+      prev,
+      by: l.pushing ?? prev,
+    });
   }
   if (!l.owner && l.bar && l.progress >= 100) {
     const f = l.bar;
     l.owner = f;
     if (l.infantryOnly) l.crewed = (p[f] ?? 0) > 0;
     w.objectives.stats[f].captures++;
-    w.fx.push({ type: "uplinkFlip", id: l.id, x: l.x, y: l.y, owner: f, prev: null, by: f });
+    w.fx.push({
+      type: "uplinkFlip",
+      id: l.id,
+      x: l.x,
+      y: l.y,
+      owner: f,
+      prev: null,
+      by: f,
+    });
   }
 }
 
 /** Per tick, after deaths and salvage: capture bars, Uplink income, and supply drops. */
 export function tickObjectives(w: World): void {
   const o = w.objectives;
-  if (o.uplinks.length === 0 && o.dropSites.length === 0 && o.crates.length === 0) return;
+  if (
+    o.uplinks.length === 0 &&
+    o.dropSites.length === 0 &&
+    o.crates.length === 0
+  )
+    return;
   for (const l of o.uplinks) tickUplink(w, l);
   // owned Uplinks: scrap once a second (like the HQ trickle), charge every tick
   const paySecond = (w.tick + 1) % TICK_RATE === 0;
@@ -253,14 +387,18 @@ export function tickObjectives(w: World): void {
     if (!l.owner) continue;
     if (l.infantryOnly && !l.crewed) continue; // an empty island relay pays nothing
     const m = w.powers.meter;
-    m[l.owner] = Math.min(POWERS.meterMax, m[l.owner] + (l.charge ?? U.charge) / TICK_RATE);
+    m[l.owner] = Math.min(
+      POWERS.meterMax,
+      m[l.owner] + (l.charge ?? U.charge) / TICK_RATE,
+    );
     if (!paySecond) continue;
     const f = w.factions[l.owner];
     const amount = uplinkPay(l) * f.incomeMult;
     f.scrap += amount;
     o.stats[l.owner].uplinkScrap += amount;
   }
-  if (o.dropSites.length > 0 && w.tick >= dropAnnounceTick(o.drops)) announceDrop(w);
+  if (o.dropSites.length > 0 && w.tick >= dropAnnounceTick(o.drops))
+    announceDrop(w);
   if (o.crates.length > 0) tickCrates(w);
 }
 
@@ -280,7 +418,8 @@ export function rollReward(w: World, k: number): CrateReward {
 export function pickDropSite(w: World, k: number, last: number): number {
   const n = w.objectives.dropSites.length;
   let i = worldPick(w, n, "drop-site", k);
-  if (n > 1 && i === last) i = (i + 1 + worldPick(w, n - 1, "drop-site-reroll", k)) % n;
+  if (n > 1 && i === last)
+    i = (i + 1 + worldPick(w, n - 1, "drop-site-reroll", k)) % n;
   return i;
 }
 
@@ -290,8 +429,15 @@ export function pickDropSite(w: World, k: number, last: number): number {
  * lands on the mirror of its twin's tile; `q`: in the frame that many quarter
  * turns round, for a four-player map's copies).
  */
-function crateSpot(w: World, x: number, y: number, mirrored = false, q = mirrored ? 2 : 0): { x: number; y: number } | null {
-  const ok = (tx: number, ty: number) => inBounds(w, tx, ty) && passable(w, tx, ty, "ground");
+function crateSpot(
+  w: World,
+  x: number,
+  y: number,
+  mirrored = false,
+  q = mirrored ? 2 : 0,
+): { x: number; y: number } | null {
+  const ok = (tx: number, ty: number) =>
+    inBounds(w, tx, ty) && passable(w, tx, ty, "ground");
   const tx = Math.floor(x);
   const ty = Math.floor(y);
   if (ok(tx, ty)) return { x, y };
@@ -321,16 +467,38 @@ function announceDrop(w: World): void {
   const m = mirrorPoint(w, s.x, s.y);
   const landTick = dropLandTick(k);
   // (a four-player map: one crate in each side's quarter, the same spot turned)
-  const at4 = isMulti(w) ? symmetryTurns(w).map((q) => ({ ...turnPoint(q, w.width, w.height, s.x, s.y), q })) : null;
-  for (const at of at4 ?? [{ ...s, q: 0 }, { ...m, q: 2 }]) {
+  const at4 = isMulti(w)
+    ? symmetryTurns(w).map((q) => ({
+        ...turnPoint(q, w.width, w.height, s.x, s.y),
+        q,
+      }))
+    : null;
+  for (const at of at4 ?? [
+    { ...s, q: 0 },
+    { ...m, q: 2 },
+  ]) {
     const spot = crateSpot(w, at.x, at.y, false, at.q);
     if (!spot) continue;
     const c: Crate = {
-      id: w.nextId++, x: spot.x, y: spot.y, reward, drop: k,
-      announcedTick: w.tick, landTick, expireTick: landTick + ticks(D.ttl)
+      id: w.nextId++,
+      x: spot.x,
+      y: spot.y,
+      reward,
+      drop: k,
+      announcedTick: w.tick,
+      landTick,
+      expireTick: landTick + ticks(D.ttl),
     };
     o.crates.push(c);
-    w.fx.push({ type: "crateIncoming", id: c.id, x: c.x, y: c.y, reward, landTick, drop: k });
+    w.fx.push({
+      type: "crateIncoming",
+      id: c.id,
+      x: c.x,
+      y: c.y,
+      reward,
+      landTick,
+      drop: k,
+    });
   }
 }
 
@@ -344,7 +512,14 @@ function tickCrates(w: World): void {
       keep.push(c);
       continue;
     }
-    if (w.tick === c.landTick) w.fx.push({ type: "crateLanded", id: c.id, x: c.x, y: c.y, reward: c.reward });
+    if (w.tick === c.landTick)
+      w.fx.push({
+        type: "crateLanded",
+        id: c.id,
+        x: c.x,
+        y: c.y,
+        reward: c.reward,
+      });
     if (w.tick >= c.expireTick) {
       w.fx.push({ type: "crateExpired", id: c.id, x: c.x, y: c.y });
       continue;
@@ -377,7 +552,12 @@ function tickCrates(w: World): void {
 }
 
 /** Hand a crate's reward to `faction` and announce it. */
-export function claimCrate(w: World, c: Crate, faction: Faction, collectorId: number): void {
+export function claimCrate(
+  w: World,
+  c: Crate,
+  faction: Faction,
+  collectorId: number,
+): void {
   const o = w.objectives;
   const f = w.factions[faction];
   let amount = 0;
@@ -385,7 +565,9 @@ export function claimCrate(w: World, c: Crate, faction: Faction, collectorId: nu
   let unused = 0;
   const unitIds: number[] = [];
   const near = (r: number) =>
-    [...w.units.values()].filter((u) => u.faction === faction && hypot(u.x - c.x, u.y - c.y) <= r);
+    [...w.units.values()].filter(
+      (u) => u.faction === faction && hypot(u.x - c.x, u.y - c.y) <= r,
+    );
   switch (c.reward) {
     case "scrap":
       amount = D.scrap * f.incomeMult;
@@ -430,7 +612,8 @@ export function claimCrate(w: World, c: Crate, faction: Faction, collectorId: nu
     }
   }
   // a kit with nothing to work on (no one hurt, meter full…) is stripped for scrap instead
-  if ((c.reward === "veterans" || c.reward === "repair") && amount <= 0) unused = 1;
+  if ((c.reward === "veterans" || c.reward === "repair") && amount <= 0)
+    unused = 1;
   let scrap = c.reward === "scrap" ? amount : 0;
   if (unused > 0.01) {
     scrap = Math.round(D.fallbackScrap * unused * f.incomeMult);
@@ -439,7 +622,16 @@ export function claimCrate(w: World, c: Crate, faction: Faction, collectorId: nu
   }
   o.stats[faction].crates++;
   w.fx.push({
-    type: "crateClaimed", id: c.id, x: c.x, y: c.y, faction, collectorId, reward: c.reward, amount, unitIds, scrap
+    type: "crateClaimed",
+    id: c.id,
+    x: c.x,
+    y: c.y,
+    faction,
+    collectorId,
+    reward: c.reward,
+    amount,
+    unitIds,
+    scrap,
   });
 }
 
@@ -454,11 +646,19 @@ function promote(u: Unit): void {
  * Would a building footprint sit on an Uplink's platform or a supply crate?
  * (Placement rule: objectives stay open ground.)
  */
-export function blocksObjective(w: World, tx: number, ty: number, size: number): boolean {
+export function blocksObjective(
+  w: World,
+  tx: number,
+  ty: number,
+  size: number,
+): boolean {
   const o = w.objectives;
   if (o.uplinks.length === 0 && o.crates.length === 0) return false;
   const gap = (x: number, y: number) =>
-    hypot(Math.max(tx - x, 0, x - (tx + size)), Math.max(ty - y, 0, y - (ty + size)));
+    hypot(
+      Math.max(tx - x, 0, x - (tx + size)),
+      Math.max(ty - y, 0, y - (ty + size)),
+    );
   for (const l of o.uplinks) if (gap(l.x, l.y) < PAD_RADIUS) return true;
   for (const c of o.crates) if (gap(c.x, c.y) < 0.5) return true;
   return false;
@@ -468,11 +668,13 @@ export function blocksObjective(w: World, tx: number, ty: number, size: number):
 const PAD_RADIUS = 1.2;
 
 /** Is this Uplink paying its holder right now? (An island relay only while crewed.) */
-const uplinkPaying = (l: Uplink): boolean => !!l.owner && (!l.infantryOnly || !!l.crewed);
+const uplinkPaying = (l: Uplink): boolean =>
+  !!l.owner && (!l.infantryOnly || !!l.crewed);
 
 /** Scrap per minute a side earns from its Uplinks right now (before income multipliers). */
 export function uplinkIncome(w: World, f: Faction): number {
   let s = 0;
-  for (const l of w.objectives.uplinks) if (l.owner === f && uplinkPaying(l)) s += uplinkPay(l);
+  for (const l of w.objectives.uplinks)
+    if (l.owner === f && uplinkPaying(l)) s += uplinkPay(l);
   return s * 60;
 }

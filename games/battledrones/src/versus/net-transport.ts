@@ -26,17 +26,40 @@
  * rejects with a NetError instead, and so it does if no connection opens in
  * OPEN_TIMEOUT_MS (Fly may have to start the relay's machine first).
  */
-import { type BandRole, type LinkPacket, type LinkStats, type LinkTransport, type ModemMode, type OutFrame } from "../link/transport";
+import {
+  type BandRole,
+  type LinkPacket,
+  type LinkStats,
+  type LinkTransport,
+  type ModemMode,
+  type OutFrame,
+} from "../link/transport";
 import { RelayTransport, type RelayWindow } from "./relay-transport";
-import { RelaySocket, type NetState, type NetTimers, type SocketLike } from "../net/relay-socket";
+import {
+  RelaySocket,
+  type NetState,
+  type NetTimers,
+  type SocketLike,
+} from "../net/relay-socket";
 
 export {
-  FINAL_CLOSE, NetError, OPEN_TIMEOUT_MS, RETRY_MS, STALE_MS, isRoomCode, roomCode,
-  type NetState, type NetTimers, type SocketLike
+  FINAL_CLOSE,
+  NetError,
+  OPEN_TIMEOUT_MS,
+  RETRY_MS,
+  STALE_MS,
+  isRoomCode,
+  roomCode,
+  type NetState,
+  type NetTimers,
+  type SocketLike,
 } from "../net/relay-socket";
 
 /** The invite link: this page (its version path included) with `#vs=<code>`. */
-export function inviteUrl(loc: Pick<Location, "origin" | "pathname">, code: string): string {
+export function inviteUrl(
+  loc: Pick<Location, "origin" | "pathname">,
+  code: string,
+): string {
   return `${loc.origin}${loc.pathname}#vs=${code}`;
 }
 
@@ -82,16 +105,23 @@ export class NetTransport implements LinkTransport {
   constructor(o: NetOptions) {
     this.code = o.code;
     this.role = o.role;
-    this.win = { __duelOut: (base64, nbits) => this.socket.send(`${nbits} ${base64}`) };
+    this.win = {
+      __duelOut: (base64, nbits) => this.socket.send(`${nbits} ${base64}`),
+    };
     const clock = o.now ?? (() => performance.now());
     const timers = o.timers ?? {
       setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
       clearTimeout: (h: unknown) => clearTimeout(h as number),
       setInterval: (fn: () => void, ms: number) => setInterval(fn, ms),
-      clearInterval: (h: unknown) => clearInterval(h as number)
+      clearInterval: (h: unknown) => clearInterval(h as number),
     };
     // (the relay transport first: a socket that opens at once may hear a packet before the constructor returns)
-    this.relay = new RelayTransport({ role: o.role, win: this.win, now: clock, timers });
+    this.relay = new RelayTransport({
+      role: o.role,
+      win: this.win,
+      now: clock,
+      timers,
+    });
     this.socket = new RelaySocket({
       code: o.code,
       role: o.role,
@@ -103,7 +133,7 @@ export class NetTransport implements LinkTransport {
       onMessage: (data) => {
         const p = parsePacket(data)!;
         this.win.__duelIn?.(p.base64, p.nbits);
-      }
+      },
     });
     this.socket.onError = (message) => {
       this.relay.close();

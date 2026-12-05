@@ -10,7 +10,8 @@ const PREFIX_MATCH_DISTANCE = 0.5;
 
 // Levenshtein distance; words whose lengths differ too much are simply "far".
 function editDistance(a: string, b: string): number {
-  if (Math.abs(a.length - b.length) > EDIT_DISTANCE_LENGTH_GAP) return EDIT_DISTANCE_TOO_FAR;
+  if (Math.abs(a.length - b.length) > EDIT_DISTANCE_LENGTH_GAP)
+    return EDIT_DISTANCE_TOO_FAR;
   let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const row = [i];
@@ -24,15 +25,21 @@ function editDistance(a: string, b: string): number {
 }
 
 function closeness(word: string, candidate: string): number {
-  const isPrefix = word.length >= PREFIX_MATCH_MIN_LENGTH && candidate.startsWith(word);
+  const isPrefix =
+    word.length >= PREFIX_MATCH_MIN_LENGTH && candidate.startsWith(word);
   return isPrefix ? PREFIX_MATCH_DISTANCE : editDistance(word, candidate);
 }
 
 // The sentence to append to an error, or "" when nothing is close enough. A later candidate wins a tie.
-export function didYouMean(word: string, candidates: readonly string[]): string {
+export function didYouMean(
+  word: string,
+  candidates: readonly string[],
+): string {
   let best: string | null = null;
   let bestDistance =
-    word.length < SHORT_WORD_LENGTH ? SHORT_WORD_MAX_DISTANCE : LONG_WORD_MAX_DISTANCE;
+    word.length < SHORT_WORD_LENGTH
+      ? SHORT_WORD_MAX_DISTANCE
+      : LONG_WORD_MAX_DISTANCE;
   for (const candidate of candidates) {
     const distance = closeness(word, candidate);
     if (distance <= bestDistance) {

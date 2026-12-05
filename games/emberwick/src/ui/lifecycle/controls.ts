@@ -1,22 +1,27 @@
-import { PI, qsaAll } from '../../core/shared.js';
-import { MOUTH } from '../../core/terrain/layout.js';
-import { TIME } from '../../systems/lighting/time_keys.js';
-import { CUT, HOOKS } from '../../systems/cutaway.js';
-import { CAM } from '../../systems/camera.js';
-import { dash } from '../../systems/input/actions.js';
-import { teleportParty } from '../../systems/companions.js';
-import { interact } from '../../systems/interaction.js';
-import { $ } from '../shared.js';
-import { UI } from '../compose.js';
-import { G, SAVE_KEY, loadFieldCheckpoint } from '../../state.js';
-import { DLG, dlgAdvance } from '../../dialog/dialogue.js';
-import { AUDIO } from '../../audio/audio.js';
-import { EDITOR } from '../../editor/api.js';
+import { PI, qsaAll } from "../../core/shared.js";
+import { MOUTH } from "../../core/terrain/layout.js";
+import { TIME } from "../../systems/lighting/time_keys.js";
+import { CUT, HOOKS } from "../../systems/cutaway.js";
+import { CAM } from "../../systems/camera.js";
+import { dash } from "../../systems/input/actions.js";
+import { teleportParty } from "../../systems/companions.js";
+import { interact } from "../../systems/interaction.js";
+import { $ } from "../shared.js";
+import { UI } from "../compose.js";
+import { G, SAVE_KEY, loadFieldCheckpoint } from "../../state.js";
+import { DLG, dlgAdvance } from "../../dialog/dialogue.js";
+import { AUDIO } from "../../audio/audio.js";
+import { EDITOR } from "../../editor/api.js";
 
 const VOLUME_STORAGE_PREFIX = "emberwick.vol.";
 
 // Built on demand: MOUTH is defined by a later module than this one's top level.
-function travelDestinations(): [label: string, x: number, z: number, facing: number][] {
+function travelDestinations(): [
+  label: string,
+  x: number,
+  z: number,
+  facing: number,
+][] {
   return [
     ["Square", 0, 10.4, PI],
     ["Tower", -30, -24.5, PI],
@@ -37,7 +42,10 @@ function onClick(id: string, handler: (event: MouseEvent) => void): void {
 }
 
 // Runs the handler, then drops focus so the next key press reaches the game.
-function onClickThenBlur(id: string, handler: (button: HTMLElement) => void): void {
+function onClickThenBlur(
+  id: string,
+  handler: (button: HTMLElement) => void,
+): void {
   onClick(id, (event) => {
     const button = event.currentTarget as HTMLElement;
     handler(button);
@@ -49,7 +57,9 @@ function isTitleScreenReady(): boolean {
   return CAM.intro && !($("go") as HTMLButtonElement).disabled;
 }
 
-async function copyTextToClipboard(textarea: HTMLTextAreaElement): Promise<boolean> {
+async function copyTextToClipboard(
+  textarea: HTMLTextAreaElement,
+): Promise<boolean> {
   textarea.select();
   try {
     await navigator.clipboard.writeText(textarea.value);
@@ -115,7 +125,9 @@ function bindPanelButtons(): void {
   onClickThenBlur("menuBtn", () => UI.openMenu());
   onClick("tracker", () => UI.openJournal());
   onClick("bigmap", (event) => UI.mapClick(event));
-  $("bigmap").addEventListener("mousemove", (event: MouseEvent) => UI.mapHover(event));
+  $("bigmap").addEventListener("mousemove", (event: MouseEvent) =>
+    UI.mapHover(event),
+  );
 }
 
 function bindEditorEntryPoints(): void {
@@ -157,7 +169,8 @@ function bindSaveCodeControls(): void {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch (storageError) {
-      $("scMsg").textContent = "This browser won’t let the game keep a save here.";
+      $("scMsg").textContent =
+        "This browser won’t let the game keep a save here.";
       return;
     }
     G.started = false; // so nothing overwrites it on the way out
@@ -168,7 +181,10 @@ function bindSaveCodeControls(): void {
 function bindModalAndMenuControls(): void {
   for (const modal of qsaAll(".modal")) {
     modal.addEventListener("click", (event: MouseEvent) => {
-      if (event.target === modal || (event.target as HTMLElement).closest("[data-close]")) {
+      if (
+        event.target === modal ||
+        (event.target as HTMLElement).closest("[data-close]")
+      ) {
         UI.closeModals();
       }
     });
@@ -242,7 +258,11 @@ function announceBuildingEntry(): void {
     UI.partyBanter(building);
   });
   HOOKS.floor.push((building, floor) =>
-    UI.showBanner(building!.name, `${building!.floorNames[floor] || "Floor " + (floor + 1)}`, true),
+    UI.showBanner(
+      building!.name,
+      `${building!.floorNames[floor] || "Floor " + (floor + 1)}`,
+      true,
+    ),
   );
 }
 

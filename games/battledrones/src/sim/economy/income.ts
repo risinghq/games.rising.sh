@@ -3,7 +3,13 @@ import { hasGoliath } from "../goliath";
 import { moveUnitToward } from "../movement";
 import { isStunned } from "../stun";
 import { Terrain, type World } from "../types";
-import { isResource, nearestDropSite, sideFrame, tileIndex, type DropSite } from "../world";
+import {
+  isResource,
+  nearestDropSite,
+  sideFrame,
+  tileIndex,
+  type DropSite,
+} from "../world";
 import { incomeOf, rulesOf } from "../rules";
 import { hypot } from "../fmath";
 import { QUARTER, turnTile } from "../sides";
@@ -14,7 +20,8 @@ export function tickTrickle(w: World): void {
   if ((w.tick + 1) % TICK_RATE !== 0) return; // once per full second
   for (const b of w.buildings.values())
     if (b.kind === "hq") {
-      w.factions[b.faction].scrap += (rulesOf(w).hqTrickle ?? ECONOMY.hqTrickle) * incomeOf(w, b.faction);
+      w.factions[b.faction].scrap +=
+        (rulesOf(w).hqTrickle ?? ECONOMY.hqTrickle) * incomeOf(w, b.faction);
     }
 }
 
@@ -29,14 +36,21 @@ function distToSite(s: DropSite, x: number, y: number): number {
 const FLEE_TICKS = 4 * TICK_RATE;
 
 /** Where a harvester parks to unload at a drop site: just outside the footprint, nearest side. */
-function dockPoint(w: World, b: DropSite, x: number, y: number): { x: number; y: number } {
+function dockPoint(
+  w: World,
+  b: DropSite,
+  x: number,
+  y: number,
+): { x: number; y: number } {
   const q = QUARTER[b.faction];
   if (q === 1 || q === 3) {
     // a quarter-turned side: worked out in its own frame (as blue's), then turned back
     const fr = sideFrame(w, b.faction);
     const [tx, ty] = turnTile(4 - q, w.width, w.height, b.tx, b.ty, b.size);
     const p = fr.toFrame({ x, y });
-    return fr.toWorld(dockPoint(w, { ...b, faction: "blue", tx, ty }, p.x, p.y));
+    return fr.toWorld(
+      dockPoint(w, { ...b, faction: "blue", tx, ty }, p.x, p.y),
+    );
   }
   const size = b.size;
   const cx = Math.max(b.tx + 0.5, Math.min(b.tx + size - 0.5, x));
@@ -49,7 +63,8 @@ function dockPoint(w: World, b: DropSite, x: number, y: number): { x: number; y:
   const dy = cy - c.y;
   const east = dx > 0 || (dx === 0 && !red);
   const south = dy > 0 || (dy === 0 && !red);
-  if (Math.abs(dx) >= Math.abs(dy)) return { x: east ? b.tx + size + 0.5 : b.tx - 0.5, y: cy };
+  if (Math.abs(dx) >= Math.abs(dy))
+    return { x: east ? b.tx + size + 0.5 : b.tx - 0.5, y: cy };
   return { x: cx, y: south ? b.ty + size + 0.5 : b.ty - 0.5 };
 }
 
@@ -80,7 +95,10 @@ export function tickHarvest(w: World): void {
       // resolves the jam where several harvesters contest one tile centre
       // and separation steering keeps all but one from ever "arriving"
       const curI = tileIndex(w, Math.floor(u.x), Math.floor(u.y));
-      if (isResource(w, curI) && hypot(Math.floor(u.x) - o.fieldX, Math.floor(u.y) - o.fieldY) < 4) {
+      if (
+        isResource(w, curI) &&
+        hypot(Math.floor(u.x) - o.fieldX, Math.floor(u.y) - o.fieldY) < 4
+      ) {
         o.fieldX = Math.floor(u.x);
         o.fieldY = Math.floor(u.y);
         o.phase = "harvesting";
@@ -99,7 +117,8 @@ export function tickHarvest(w: World): void {
       if (moveUnitToward(w, u, o.fieldX + 0.5, o.fieldY + 0.5)) {
         // unreachable fields make moveUnitToward "arrive" instantly — only
         // start digging if we're really there
-        if (hypot(o.fieldX + 0.5 - u.x, o.fieldY + 0.5 - u.y) < 2.2) o.phase = "harvesting";
+        if (hypot(o.fieldX + 0.5 - u.x, o.fieldY + 0.5 - u.y) < 2.2)
+          o.phase = "harvesting";
         else {
           // that field is cut off — settle for the nearest one we can reach
           const next = nearestReachableResource(w, u.x, u.y, u.faction);
@@ -139,7 +158,14 @@ export function tickHarvest(w: World): void {
         o.phase = "unloading";
         const c = { x: home.tx + home.size / 2, y: home.ty + home.size / 2 };
         const amount = u.cargo * incomeOf(w, u.faction);
-        w.fx.push({ type: "deposit", faction: u.faction, id: u.id, x: c.x, y: c.y, amount });
+        w.fx.push({
+          type: "deposit",
+          faction: u.faction,
+          id: u.id,
+          x: c.x,
+          y: c.y,
+          amount,
+        });
       }
     } else {
       // unloading

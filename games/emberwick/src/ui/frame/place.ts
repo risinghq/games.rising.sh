@@ -1,14 +1,14 @@
 // ---- frame: region banners and the place label -----------------------------------------------------------------------------------
-import { escH } from '../../core/shared.js';
-import { UG, UGZ } from '../../under/state.js';
-import { player } from '../../chars/population/placement.js';
-import { CUT } from '../../systems/cutaway.js';
-import { CAM } from '../../systems/camera.js';
-import { $, REGION_NAMES, regionAt } from '../shared.js';
-import { UI } from '../compose.js';
-import { SCENE } from '../../dialog/scene.js';
-import { AREAS } from '../../areas/runtime/area-registry/registry.js';
-import { EDITOR } from '../../editor/api.js';
+import { escH } from "../../core/shared.js";
+import { UG, UGZ } from "../../under/state.js";
+import { player } from "../../chars/population/placement.js";
+import { CUT } from "../../systems/cutaway.js";
+import { CAM } from "../../systems/camera.js";
+import { $, REGION_NAMES, regionAt } from "../shared.js";
+import { UI } from "../compose.js";
+import { SCENE } from "../../dialog/scene.js";
+import { AREAS } from "../../areas/runtime/area-registry/registry.js";
+import { EDITOR } from "../../editor/api.js";
 
 const FRAME_REGION_CHECK_SECONDS = 0.5,
   FRAME_OWN_PLACE_SUBTITLE = "a place of your own";
@@ -26,7 +26,8 @@ export function frameUpdateRegionBanners(dt: number) {
   if (region && region !== UI.region) {
     const previous = UI.region;
     UI.region = region;
-    if (previous && frameCanAnnouncePlace() && !UI.areaIn) UI.showBanner(...REGION_NAMES[region]);
+    if (previous && frameCanAnnouncePlace() && !UI.areaIn)
+      UI.showBanner(...REGION_NAMES[region]);
   }
   const area = UG.zone || EDITOR.active ? null : AREAS.at(player.x, player.z);
   if (area === UI.areaIn) return;

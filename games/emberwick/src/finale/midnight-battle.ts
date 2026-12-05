@@ -1,18 +1,17 @@
 // The timed battle before midnight. finaleUpdate runs every frame while FINALE.battle is set:
 // it advances the clock toward midnight, frees ringed gloamlings to attack, refills the ring
 // and slams the ground under the player. The fight gets faster in its last stretch.
-import { TAU, clamp, lerp, rnd } from '../core/shared.js';
-import { player } from '../chars/population/placement.js';
-import { TIME } from '../systems/lighting/time_keys.js';
-import { SCENE } from '../dialog/scene.js';
-import { COMBAT } from '../combat/enemy-core/state_stats.js';
-import { spawnEnemy } from '../combat/enemy-core/enemy_lifecycle.js';
-import { shadowSlam } from '../combat/shadow_slam.js';
-import { AUDIO } from '../audio/audio.js';
-import { StoryEnemy } from '../world/shared-types-helpers.js';
-import { FIELD } from '../world/npc-state.js';
-import { FINALE } from './midnight-field/state.js';
-
+import { TAU, clamp, lerp, rnd } from "../core/shared.js";
+import { player } from "../chars/population/placement.js";
+import { TIME } from "../systems/lighting/time_keys.js";
+import { SCENE } from "../dialog/scene.js";
+import { COMBAT } from "../combat/enemy-core/state_stats.js";
+import { spawnEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { shadowSlam } from "../combat/shadow_slam.js";
+import { AUDIO } from "../audio/audio.js";
+import { StoryEnemy } from "../world/shared-types-helpers.js";
+import { FIELD } from "../world/npc-state.js";
+import { FINALE } from "./midnight-field/state.js";
 
 export const MIDNIGHT_BATTLE_SECONDS = 46;
 export const FIRST_REINFORCEMENT_DELAY = 1.5;
@@ -44,14 +43,22 @@ export function finaleUpdate(dt: number): void {
   if (!battle) return;
 
   battle.t += dt;
-  TIME.h = lerp(CLOCK_START_HOUR, CLOCK_END_HOUR, clamp(battle.t / battle.dur, 0, 1));
+  TIME.h = lerp(
+    CLOCK_START_HOUR,
+    CLOCK_END_HOUR,
+    clamp(battle.t / battle.dur, 0, 1),
+  );
   battle.next -= dt;
   battle.slam -= dt;
 
   const isLate = battle.t > BATTLE_LATE_SECONDS;
   if (battle.next <= 0) {
-    battle.next = isLate ? REINFORCEMENT_INTERVAL.late : REINFORCEMENT_INTERVAL.early;
-    const ringedBeforeRelease = releaseRingedEnemies(battle.t > BATTLE_SURGE_SECONDS ? 3 : 2);
+    battle.next = isLate
+      ? REINFORCEMENT_INTERVAL.late
+      : REINFORCEMENT_INTERVAL.early;
+    const ringedBeforeRelease = releaseRingedEnemies(
+      battle.t > BATTLE_SURGE_SECONDS ? 3 : 2,
+    );
     if (ringedBeforeRelease < RING_REFILL_BELOW) refillRing();
   }
   if (battle.slam <= 0 && !COMBAT.down) {

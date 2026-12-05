@@ -8,7 +8,16 @@ import { sfx } from "../core/audio";
 import { announce } from "../core/announce";
 import { PLAYER, type Controller } from "../core/controller";
 import type { Chronicle } from "../core/chronicle";
-import { FINALE, Finale, LOVE_FINALE, finaleBanner, finaleOutcome, finaleZoom, freeAreaOffset, type FinaleCause } from "./finale";
+import {
+  FINALE,
+  Finale,
+  LOVE_FINALE,
+  finaleBanner,
+  finaleOutcome,
+  finaleZoom,
+  freeAreaOffset,
+  type FinaleCause,
+} from "./finale";
 import { homeBox } from "./framing";
 import type { MatchInput } from "./input";
 import { DEFAULT_ZOOM, MAX_ZOOM, type MatchCamera } from "./match-camera";
@@ -29,13 +38,28 @@ export type DuelAbortReason = "desync" | "left" | "lost";
 export type AbortReason = DuelAbortReason | "host" | "split";
 
 /** The end screen's head for each abort (SOUND-DUEL.md "Hash trail", "Leaving"). */
-const ABORT_HEAD: Record<AbortReason, { title: string; cls: "lose"; sub: string }> = {
-  desync: { title: "OUT OF SYNC", cls: "lose", sub: "No contest: the two phones' games drifted apart" },
+const ABORT_HEAD: Record<
+  AbortReason,
+  { title: string; cls: "lose"; sub: string }
+> = {
+  desync: {
+    title: "OUT OF SYNC",
+    cls: "lose",
+    sub: "No contest: the two phones' games drifted apart",
+  },
   left: { title: "FRIEND LEFT", cls: "lose", sub: "No result" },
   lost: { title: "SIGNAL LOST", cls: "lose", sub: "You left · No result" },
   // a four-player online battle (src/ffa): the host's page went, or the pages' worlds drifted apart
-  host: { title: "HOST LEFT", cls: "lose", sub: "The battle ended with the host's page · No result" },
-  split: { title: "OUT OF SYNC", cls: "lose", sub: "No contest: the players' games drifted apart" }
+  host: {
+    title: "HOST LEFT",
+    cls: "lose",
+    sub: "The battle ended with the host's page · No result",
+  },
+  split: {
+    title: "OUT OF SYNC",
+    cls: "lose",
+    sub: "No contest: the players' games drifted apart",
+  },
 };
 
 /** Where the match was decided, sized for what died. */
@@ -115,9 +139,22 @@ export class MatchEnding {
    */
   noteDecider(ev: FxEvent): void {
     const w = this.d.world;
-    if (ev.type !== "death" || !w.winner || w.winner === "draw" || ev.faction === w.winner) return;
-    if (ev.buildingKind === "hq") this.decidedAt = { x: ev.x, y: ev.y, size: BUILDINGS.hq.size, cause: "hq" };
-    else if (ev.unitKind === "goliath" && this.decidedAt?.cause !== "hq") this.decidedAt = { x: ev.x, y: ev.y, size: 2, cause: "goliath" };
+    if (
+      ev.type !== "death" ||
+      !w.winner ||
+      w.winner === "draw" ||
+      ev.faction === w.winner
+    )
+      return;
+    if (ev.buildingKind === "hq")
+      this.decidedAt = {
+        x: ev.x,
+        y: ev.y,
+        size: BUILDINGS.hq.size,
+        cause: "hq",
+      };
+    else if (ev.unitKind === "goliath" && this.decidedAt?.cause !== "hq")
+      this.decidedAt = { x: ev.x, y: ev.y, size: 2, cause: "goliath" };
   }
 
   /** (a sound duel) the finale looks at the side that gave up: its HQ, else the middle of its home box. */
@@ -126,8 +163,17 @@ export class MatchEnding {
     const w = this.d.world;
     const hq = hqOf(w, faction);
     const box = hq ? null : homeBox(w, faction);
-    const c = hq ? buildingCenter(hq) : box ? { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 } : { x: w.width / 2, y: w.height / 2 };
-    this.decidedAt = { x: c.x, y: c.y, size: hq ? BUILDINGS.hq.size : 2, cause: "resign" };
+    const c = hq
+      ? buildingCenter(hq)
+      : box
+        ? { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }
+        : { x: w.width / 2, y: w.height / 2 };
+    this.decidedAt = {
+      x: c.x,
+      y: c.y,
+      size: hq ? BUILDINGS.hq.size : 2,
+      cause: "resign",
+    };
   }
 
   /** The sim has a winner: settle the career and start the finale, once. */
@@ -138,7 +184,10 @@ export class MatchEnding {
     this.ended = true;
     const won = world.winner === PLAYER;
     // Last Stand always ends in defeat; a new record still gets the fanfare
-    const run = survival && !gameMode.spectator && !world.ops ? finishRun(world, world.mapId, survival.difficulty) : null;
+    const run =
+      survival && !gameMode.spectator && !world.ops
+        ? finishRun(world, world.mapId, survival.difficulty)
+        : null;
     this.d.chronicle().finish();
     // XP, medals, stars (spectators: no-op; a duel keeps its own record, src/versus/records.ts)
     if (!this.d.interactive) settleCareer(world, PLAYER);
@@ -146,10 +195,20 @@ export class MatchEnding {
       // at the flash the score resolves into a fanfare / lament; the SFX jingle covers music-off
       // (Robot Love: a draw resolves on its own sweet sting; its chime has already rung for music-off)
       const draw = world.winner === "draw";
-      const outcome = draw ? "draw" : finaleOutcome({ won, newRecord: !!run?.isNew, spectator: gameMode.spectator, survival: !!survival });
+      const outcome = draw
+        ? "draw"
+        : finaleOutcome({
+            won,
+            newRecord: !!run?.isNew,
+            spectator: gameMode.spectator,
+            survival: !!survival,
+          });
       // (a duel's draw is Robot Love's only when two Goliaths fell in love: both resigning has no love sting, SOUND-DUEL.md "Resign")
-      const played = this.d.interactive ? music.finale(outcome, { love: !!world.love }) : music.finale(outcome);
-      if (!played && !gameMode.spectator && outcome !== "draw") sfx.play(outcome);
+      const played = this.d.interactive
+        ? music.finale(outcome, { love: !!world.love })
+        : music.finale(outcome);
+      if (!played && !gameMode.spectator && outcome !== "draw")
+        sfx.play(outcome);
     });
   }
 
@@ -187,7 +246,15 @@ export class MatchEnding {
     this.d.powerUi()?.cancel();
     const hud = this.d.hud();
     const opts: EndOpts = { head: ABORT_HEAD[reason] };
-    if (info !== undefined) opts.actions = [{ id: "copy-debug", label: "Copy debug info", cls: "alt", on: () => copyDebugInfo(hud, info) }];
+    if (info !== undefined)
+      opts.actions = [
+        {
+          id: "copy-debug",
+          label: "Copy debug info",
+          cls: "alt",
+          on: () => copyDebugInfo(hud, info),
+        },
+      ];
     hud.showEnd(null, opts);
   }
 
@@ -201,20 +268,34 @@ export class MatchEnding {
     ctrl.placing = null;
   }
 
-  private playFinale(ops: OpsPresenter | null, survival: SurvivalPresenter | null, stinger: () => void): void {
+  private playFinale(
+    ops: OpsPresenter | null,
+    survival: SurvivalPresenter | null,
+    stinger: () => void,
+  ): void {
     const { world, rig, camera } = this.d;
     const winner = world.winner!;
     // an op that ended on its objective has no HQ wreck: look where it was decided, skip the blasts
     const opEnd = world.ops?.result;
-    const love = winner === "draw" ? world.love ?? null : null;
+    const love = winner === "draw" ? (world.love ?? null) : null;
     if (love) this.d.entities.love(love.ids, love.x, love.y);
-    const at: DecidedAt =
-      (love ? { x: love.x, y: love.y, size: 2, cause: "love" } : null) ??
-      (opEnd?.byGoal ? { x: opEnd.x, y: opEnd.y, size: 3, cause: "hq" } : null) ??
-      this.decidedAt ?? { x: world.width / 2, y: world.height / 2, size: 3, cause: "hq" };
+    const at: DecidedAt = (love
+      ? { x: love.x, y: love.y, size: 2, cause: "love" }
+      : null) ??
+      (opEnd?.byGoal
+        ? { x: opEnd.x, y: opEnd.y, size: 3, cause: "hq" }
+        : null) ??
+      this.decidedAt ?? {
+        x: world.width / 2,
+        y: world.height / 2,
+        size: 3,
+        cause: "hq",
+      };
     this.releasePlayer();
     // (Robot Love pushes in close: it's their eyes and the hearts you want to see)
-    const zoom = love ? Math.min(MAX_ZOOM, Math.max(rig.zoom * 1.5, 72)) : finaleZoom(rig.zoom, DEFAULT_ZOOM);
+    const zoom = love
+      ? Math.min(MAX_ZOOM, Math.max(rig.zoom * 1.5, 72))
+      : finaleZoom(rig.zoom, DEFAULT_ZOOM);
     const free = freeAreaOffset();
     this.finale = new Finale({
       view: this.d.view,
@@ -233,17 +314,32 @@ export class MatchEnding {
           ops && !love
             ? ops.endAnnouncement()
             : survival && !love
-            ? { key: "base-overrun", text: "Base overrun", sub: "The HQ has fallen", tone: "bad", priority: 0, x: at.x, y: at.y }
-            : finaleBanner({
-                cause: at.cause, winner, player: PLAYER, spectator: gameMode.spectator, x: at.x, y: at.y,
-                ...(isMulti(world) ? { lastOut: world.out?.at(-1)?.faction ?? null } : {})
-              })
+              ? {
+                  key: "base-overrun",
+                  text: "Base overrun",
+                  sub: "The HQ has fallen",
+                  tone: "bad",
+                  priority: 0,
+                  x: at.x,
+                  y: at.y,
+                }
+              : finaleBanner({
+                  cause: at.cause,
+                  winner,
+                  player: PLAYER,
+                  spectator: gameMode.spectator,
+                  x: at.x,
+                  y: at.y,
+                  ...(isMulti(world)
+                    ? { lastOut: world.out?.at(-1)?.faction ?? null }
+                    : {}),
+                }),
         );
       },
       onDone: () => {
         this.finale = null;
         this.d.hud().showEnd(winner);
-      }
+      },
     });
     camera.zoomBy(zoom / camera.zoomTarget);
   }
@@ -251,7 +347,8 @@ export class MatchEnding {
 
 function copyDebugInfo(hud: Hud, info: string): void {
   const ok = () => hud.notify("Debug info copied", "good");
-  const no = () => hud.notify("Couldn't copy: this browser doesn't allow it", "bad");
+  const no = () =>
+    hud.notify("Couldn't copy: this browser doesn't allow it", "bad");
   try {
     void navigator.clipboard.writeText(info).then(ok, no);
   } catch {

@@ -6,7 +6,10 @@
  */
 import { openSheet } from "./career";
 
-export function showReplayPicker(host: HTMLElement, watch: (json: string) => Promise<void>): void {
+export function showReplayPicker(
+  host: HTMLElement,
+  watch: (json: string) => Promise<void>,
+): void {
   const wrap = openSheet(
     host,
     "replaysheet",
@@ -15,7 +18,7 @@ export function showReplayPicker(host: HTMLElement, watch: (json: string) => Pro
      <textarea id="replay-json" spellcheck="false" autocomplete="off" placeholder='{"v":1,"map":"riverlands",…}'></textarea>
      <label class="cta alt replay-file">📂 Choose a file…<input type="file" accept=".json,application/json" hidden></label>
      <p class="sh-note replay-error" role="alert" hidden></p>
-     <div class="sh-actions"><button class="cta alt sheet-close">Cancel</button><button class="cta" id="replay-go">▶ Watch</button></div>`
+     <div class="sh-actions"><button class="cta alt sheet-close">Cancel</button><button class="cta" id="replay-go">▶ Watch</button></div>`,
   );
   const text = wrap.querySelector<HTMLTextAreaElement>("#replay-json")!;
   const error = wrap.querySelector<HTMLElement>(".replay-error")!;
@@ -33,11 +36,13 @@ export function showReplayPicker(host: HTMLElement, watch: (json: string) => Pro
     }
   };
   go.addEventListener("click", () => void play(text.value));
-  wrap.querySelector<HTMLInputElement>("input[type=file]")!.addEventListener("change", async (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    text.value = await file.text();
-    void play(text.value);
-  });
+  wrap
+    .querySelector<HTMLInputElement>("input[type=file]")!
+    .addEventListener("change", async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      text.value = await file.text();
+      void play(text.value);
+    });
   text.focus();
 }

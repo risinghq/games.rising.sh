@@ -1,6 +1,11 @@
 // ---- area registry: saving and loading ------------------------------------------------------------------------------------------
-import { AREA_KEY, EditorArea, EditorSavedData, parseEditorSavedData } from '../../types.js';
-import { EDITOR } from '../../../editor/api.js';
+import {
+  AREA_KEY,
+  EditorArea,
+  EditorSavedData,
+  parseEditorSavedData,
+} from "../../types.js";
+import { EDITOR } from "../../../editor/api.js";
 
 const AREA_STORAGE_VERSION = 1;
 export const AREA_SAVE_DELAY_MS = 350;
@@ -11,7 +16,9 @@ export function newEditorArea(id: string, text: string): EditorArea {
 
 export function readSavedAreas(): EditorSavedData | null {
   try {
-    return parseEditorSavedData(JSON.parse(localStorage.getItem(AREA_KEY) || "null"));
+    return parseEditorSavedData(
+      JSON.parse(localStorage.getItem(AREA_KEY) || "null"),
+    );
   } catch {
     return null;
   }

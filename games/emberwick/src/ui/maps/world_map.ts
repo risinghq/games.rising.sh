@@ -1,18 +1,25 @@
 // ---- the world map: labels, wayfires, fast travel -------------------------------------------------
-import { TAU } from '../../core/shared.js';
-import { KFIRES } from '../../reg_b/region-types-paths.js';
-import { UG } from '../../under/state.js';
-import { player } from '../../chars/population/placement.js';
-import { $, ActorMapSpot, MAPR, MAP_LABELS } from '../shared.js';
-import { MAP_COLD_FIRE_BIG, MAP_FOLK_DOT, MAP_LIT_FIRE, MAP_PLAYER_OUTLINE, mapPlayerArrow, mapProjector, mapTargetDiamond } from './style.js';
-import { UI } from '../compose.js';
-import { G } from '../../state.js';
-import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/scene.js';
-import { COMBAT } from '../../combat/enemy-core/state_stats.js';
-import { fastTravel } from '../../scenes/lifecycle.js';
-import { EDITOR } from '../../editor/api.js';
-
+import { TAU } from "../../core/shared.js";
+import { KFIRES } from "../../reg_b/region-types-paths.js";
+import { UG } from "../../under/state.js";
+import { player } from "../../chars/population/placement.js";
+import { $, ActorMapSpot, MAPR, MAP_LABELS } from "../shared.js";
+import {
+  MAP_COLD_FIRE_BIG,
+  MAP_FOLK_DOT,
+  MAP_LIT_FIRE,
+  MAP_PLAYER_OUTLINE,
+  mapPlayerArrow,
+  mapProjector,
+  mapTargetDiamond,
+} from "./style.js";
+import { UI } from "../compose.js";
+import { G } from "../../state.js";
+import { DLG } from "../../dialog/dialogue.js";
+import { SCENE } from "../../dialog/scene.js";
+import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { fastTravel } from "../../scenes/lifecycle.js";
+import { EDITOR } from "../../editor/api.js";
 
 const WORLD_MAP_SHADE = "rgba(10,8,6,0.18)";
 const MAP_LABEL_FONT_SIZE = 28;
@@ -31,7 +38,8 @@ export function mapTravelSpots() {
 function mapEnemyNearPlayer(): boolean {
   return COMBAT.enemies.some(
     (e: { alive: boolean; x: number; z: number }) =>
-      e.alive && Math.hypot(e.x - player.x, e.z - player.z) < TRAVEL_BLOCKED_ENEMY_RANGE,
+      e.alive &&
+      Math.hypot(e.x - player.x, e.z - player.z) < TRAVEL_BLOCKED_ENEMY_RANGE,
   );
 }
 
@@ -92,7 +100,9 @@ function mapHoverHint(): string {
   const hovered = UI.mapHoverF;
   if (hovered) {
     if (!hovered.lit) return `${hovered.label} · unlit`;
-    return UI.canTravel() ? `travel to ${hovered.label}` : "you can’t travel right now";
+    return UI.canTravel()
+      ? `travel to ${hovered.label}`
+      : "you can’t travel right now";
   }
   return UI.travelSpots().length > 1
     ? "click a lit wayfire to travel there"
@@ -129,8 +139,12 @@ export function mapPickWayfire(event: MouseEvent): ActorMapSpot | null {
   const canvas = $("bigmap") as HTMLCanvasElement;
   const rect = canvas.getBoundingClientRect();
   const metersPerPixel = MAPR.size / canvas.width;
-  const x = MAPR.x0 + ((event.clientX - rect.left) / rect.width) * canvas.width * metersPerPixel;
-  const z = MAPR.z0 + ((event.clientY - rect.top) / rect.height) * canvas.width * metersPerPixel;
+  const x =
+    MAPR.x0 +
+    ((event.clientX - rect.left) / rect.width) * canvas.width * metersPerPixel;
+  const z =
+    MAPR.z0 +
+    ((event.clientY - rect.top) / rect.height) * canvas.width * metersPerPixel;
   let nearest: ActorMapSpot | null = null;
   let nearestDistance = WAYFIRE_PICK_RADIUS;
   for (const fire of KFIRES) {
@@ -157,7 +171,9 @@ export function mapClickWayfire(event: MouseEvent) {
   if (!UI.canTravel()) {
     UI.toast(
       "Not now",
-      UG.zone ? "Find your way back up to the open sky first." : "Not with the gloam this close.",
+      UG.zone
+        ? "Find your way back up to the open sky first."
+        : "Not with the gloam this close.",
       "info",
     );
     return;

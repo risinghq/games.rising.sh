@@ -1,9 +1,22 @@
 // ---- side quests: each stage has only text and a locator, and the last one is `done` ---------------
-import { q } from '../../state.js';
-import { StoryQuest } from '../types-and-helpers.js';
-import { HILL_BEACONS, atC, atF, litBeaconCount, locateCatIsle, locateNearestDarkBeacon, locateNettle, locateNettleSack, locateStash, locateToadIsle, locateTrollFire, locateTrollToWake, locateTunnelCollapse } from './locators.js';
-import { MAIN_STAGE_BEFORE_MIDNIGHT } from './main.js';
-
+import { q } from "../../state.js";
+import { StoryQuest } from "../types-and-helpers.js";
+import {
+  HILL_BEACONS,
+  atC,
+  atF,
+  litBeaconCount,
+  locateCatIsle,
+  locateNearestDarkBeacon,
+  locateNettle,
+  locateNettleSack,
+  locateStash,
+  locateToadIsle,
+  locateTrollFire,
+  locateTrollToWake,
+  locateTunnelCollapse,
+} from "./locators.js";
+import { MAIN_STAGE_BEFORE_MIDNIGHT } from "./main.js";
 
 export const OVEN_QUEST: StoryQuest = {
   side: true,
@@ -18,7 +31,11 @@ export const OVEN_QUEST: StoryQuest = {
         `Mira’s oven is warm again. Go and tell her${q("main") >= MAIN_STAGE_BEFORE_MIDNIGHT ? " — she’s with everyone on the Long Field" : ""}.`,
       at: atC("mira"),
     },
-    { text: "Mira’s oven is warm again.", done: true, log: "Mira’s oven, warm again." },
+    {
+      text: "Mira’s oven is warm again.",
+      done: true,
+      log: "Mira’s oven, warm again.",
+    },
   ],
 };
 
@@ -30,7 +47,10 @@ export const BASIL_QUEST: StoryQuest = {
       text: "Sir Basil has slept upstairs at the Gilded Goose since noon, and his grate has gone cold. Marta wants it lit.",
       at: atF("grate_basil"),
     },
-    { text: "The grate is lit and Sir Basil is awake. Tell Marta.", at: atC("marta") },
+    {
+      text: "The grate is lit and Sir Basil is awake. Tell Marta.",
+      at: atC("marta"),
+    },
     { text: "Sir Basil is awake, warm and very confused.", done: true },
   ],
 };

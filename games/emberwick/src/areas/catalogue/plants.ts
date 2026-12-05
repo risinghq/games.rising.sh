@@ -1,12 +1,11 @@
 // ---- plants from the valley's own instanced kinds, gathered per object and drawn as instances ----
-import * as THREE from 'three';
-import { R, TAU, UPV, V3, rnd } from '../../core/shared.js';
-import { addCircW } from '../../core/physics.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { CANOPIES } from '../../world/scene.js';
-import { IVEG } from '../../reg_a/vegetation-types.js';
-import { EditorHandle } from '../types.js';
-
+import * as THREE from "three";
+import { R, TAU, UPV, V3, rnd } from "../../core/shared.js";
+import { addCircW } from "../../core/physics.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { CANOPIES } from "../../world/scene.js";
+import { IVEG } from "../../reg_a/vegetation-types.js";
+import { EditorHandle } from "../types.js";
 
 const PLANT_SINK = -0.05;
 const PLANT_TINT_SPREAD = 0.16;
@@ -48,7 +47,13 @@ export function aPlant(
     c: o.c ?? 1 + (R() - 0.5) * PLANT_TINT_SPREAD,
   });
   if (o.col !== false && meta.r) {
-    addCircW(x, z, meta.r * s, y - PLANT_COLLIDER_DEPTH, y + (meta.h || PLANT_DEFAULT_HEIGHT) * s);
+    addCircW(
+      x,
+      z,
+      meta.r * s,
+      y - PLANT_COLLIDER_DEPTH,
+      y + (meta.h || PLANT_DEFAULT_HEIGHT) * s,
+    );
   }
   if (meta.canopy && o.leaves !== false) {
     CANOPIES.push({

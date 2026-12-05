@@ -25,7 +25,14 @@ export const CINE = {
   /** Interest left after one sim second. */
   decayPerS: 0.8,
   /** Interest added per event. */
-  heat: { shot: 0.04, hit: 0.12, hitBuilding: 0.2, hitHq: 0.45, death: 0.35, deathPer100: 0.1 },
+  heat: {
+    shot: 0.04,
+    hit: 0.12,
+    hitBuilding: 0.2,
+    hitHq: 0.45,
+    death: 0.35,
+    deathPer100: 0.1,
+  },
   /** A subject colder than this is no fight at all: tour the armies instead. */
   warm: 0.6,
   /** Re-pick the subject this often (real seconds). */
@@ -59,7 +66,7 @@ export const CINE = {
   panOmega: 1.5,
   zoomOmega: 0.9,
   /** After the player pans or zooms, the director waits this long (real seconds) before taking the camera back. */
-  handBackS: 8
+  handBackS: 8,
 } as const;
 
 export interface Shot {
@@ -95,7 +102,12 @@ export interface Subject {
 }
 
 /** How surprising an event is (≥ CINE.surpriseMin takes the camera), or 0. */
-function surprise(ev: FxEvent, w: World, hqHitAt: Partial<Record<Faction, number>>, t: number): number {
+function surprise(
+  ev: FxEvent,
+  w: World,
+  hqHitAt: Partial<Record<Faction, number>>,
+  t: number,
+): number {
   switch (ev.type) {
     case "calldown":
       return 5;
@@ -128,7 +140,13 @@ function surprise(ev: FxEvent, w: World, hqHitAt: Partial<Record<Faction, number
 }
 
 /** Critically damped spring step (implicit, stable at any dt). */
-function spring(x: number, v: number, to: number, omega: number, dt: number): [number, number] {
+function spring(
+  x: number,
+  v: number,
+  to: number,
+  omega: number,
+  dt: number,
+): [number, number] {
   const f = 1 + 2 * dt * omega;
   const oo = omega * omega;
   const hoo = dt * oo;
@@ -137,7 +155,8 @@ function spring(x: number, v: number, to: number, omega: number, dt: number): [n
   return [(f * x + dt * v + hhoo * to) * inv, (v + hoo * (to - x)) * inv];
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
 
 /** Zoom for a subject: close in on a tight scrap, back off for a sprawling one. */
 export function zoomForSpread(spread: number): number {
@@ -157,9 +176,20 @@ export class Director {
   private tourSide: Faction = "blue";
   private tourSince = -Infinity;
   /** Where the shot is aimed (tiles) and how close. */
-  private aim: { x: number; y: number; zoom: number } = { x: 0, y: 0, zoom: CINE.zoom.mid };
+  private aim: { x: number; y: number; zoom: number } = {
+    x: 0,
+    y: 0,
+    zoom: CINE.zoom.mid,
+  };
   /** The camera's eased state: look-at point, log zoom, and their velocities. */
-  private cam = { x: 0, y: 0, lz: Math.log(CINE.zoom.mid), vx: 0, vy: 0, vz: 0 };
+  private cam = {
+    x: 0,
+    y: 0,
+    lz: Math.log(CINE.zoom.mid),
+    vx: 0,
+    vy: 0,
+    vz: 0,
+  };
   private seeded = false;
   private pending: { x: number; y: number; score: number } | null = null;
   private lastCut = -Infinity;
@@ -180,14 +210,25 @@ export class Director {
     for (const ev of fx) {
       if (ev.type === "shot") this.add(ev.tx, ev.ty, H.shot);
       else if (ev.type === "hit") {
-        const hq = ev.building && this.world.buildings.get(ev.id)?.kind === "hq";
-        this.add(ev.x, ev.y, hq ? H.hitHq : ev.building ? H.hitBuilding : H.hit);
-      } else if (ev.type === "death") this.add(ev.x, ev.y, H.death + (H.deathPer100 * Math.min(ev.value, 600)) / 100);
+        const hq =
+          ev.building && this.world.buildings.get(ev.id)?.kind === "hq";
+        this.add(
+          ev.x,
+          ev.y,
+          hq ? H.hitHq : ev.building ? H.hitBuilding : H.hit,
+        );
+      } else if (ev.type === "death")
+        this.add(
+          ev.x,
+          ev.y,
+          H.death + (H.deathPer100 * Math.min(ev.value, 600)) / 100,
+        );
       const s = surprise(ev, this.world, this.hqHitAt, t);
       if (s <= 0 || !("x" in ev)) continue;
       // a surprise is interesting in itself: it keeps the camera there once it arrives
       this.add(ev.x, ev.y, s * 0.3);
-      if (s >= CINE.surpriseMin && (!this.pending || s > this.pending.score)) this.pending = { x: ev.x, y: ev.y, score: s };
+      if (s >= CINE.surpriseMin && (!this.pending || s > this.pending.score))
+        this.pending = { x: ev.x, y: ev.y, score: s };
     }
   }
 
@@ -203,7 +244,14 @@ export class Director {
 
   /** Start easing from `view` (switched on, or handed back). */
   reset(view: CameraView): void {
-    this.cam = { x: view.x, y: view.y, lz: Math.log(view.zoom), vx: 0, vy: 0, vz: 0 };
+    this.cam = {
+      x: view.x,
+      y: view.y,
+      lz: Math.log(view.zoom),
+      vx: 0,
+      vy: 0,
+      vz: 0,
+    };
     this.aim = { x: view.x, y: view.y, zoom: view.zoom };
     this.seeded = true;
     this.heldFor = 0;
@@ -230,13 +278,18 @@ export class Director {
     const p = this.pending;
     this.pending = null;
     // (one already in shot just keeps the camera there: its heat holds the subject)
-    if (p && this.t - this.lastSurprise >= CINE.holdAfterSurpriseS && Math.hypot(p.x - this.aim.x, p.y - this.aim.y) >= CINE.sameTiles / 2) {
+    if (
+      p &&
+      this.t - this.lastSurprise >= CINE.holdAfterSurpriseS &&
+      Math.hypot(p.x - this.aim.x, p.y - this.aim.y) >= CINE.sameTiles / 2
+    ) {
       this.lastSurprise = this.t;
       this.pushAt = this.t;
       this.subject = { x: p.x, y: p.y, heat: p.score, spread: 3 };
       this.since = this.t;
       this.aim = { x: p.x, y: p.y, zoom: CINE.zoom.mid };
-      const far = Math.hypot(p.x - this.cam.x, p.y - this.cam.y) > CINE.cutTiles;
+      const far =
+        Math.hypot(p.x - this.cam.x, p.y - this.cam.y) > CINE.cutTiles;
       if (far && this.t - this.lastCut >= CINE.cutCooldownS) {
         cut = true;
         this.lastCut = this.t;
@@ -260,9 +313,17 @@ export class Director {
     const c = this.cam;
     [c.x, c.vx] = spring(c.x, c.vx, this.aim.x + dx, CINE.panOmega, dt);
     [c.y, c.vy] = spring(c.y, c.vy, this.aim.y + dy, CINE.panOmega, dt);
-    const push = this.t - this.pushAt < CINE.pushS ? 1 + (CINE.pushIn - 1) * (1 - (this.t - this.pushAt) / CINE.pushS) : 1;
-    const breathe = 1 + CINE.breathe * Math.sin((this.t / CINE.breatheS) * Math.PI * 2);
-    const z = clamp(this.aim.zoom * push * breathe, CINE.zoom.wide * 0.9, CINE.zoom.close * 1.3);
+    const push =
+      this.t - this.pushAt < CINE.pushS
+        ? 1 + (CINE.pushIn - 1) * (1 - (this.t - this.pushAt) / CINE.pushS)
+        : 1;
+    const breathe =
+      1 + CINE.breathe * Math.sin((this.t / CINE.breatheS) * Math.PI * 2);
+    const z = clamp(
+      this.aim.zoom * push * breathe,
+      CINE.zoom.wide * 0.9,
+      CINE.zoom.close * 1.3,
+    );
     [c.lz, c.vz] = spring(c.lz, c.vz, Math.log(z), CINE.zoomOmega, dt);
     if (cut) c.lz = Math.log(z);
     return { x: c.x, y: c.y, zoom: Math.exp(c.lz), cut };
@@ -296,7 +357,9 @@ export class Director {
     }
     sums.sort((a, b) => b.heat - a.heat);
     const out: Subject[] = [];
-    for (const s of sums) if (!out.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < CINE.sameTiles)) out.push(s);
+    for (const s of sums)
+      if (!out.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < CINE.sameTiles))
+        out.push(s);
     return out;
   }
 
@@ -306,12 +369,22 @@ export class Director {
     const best = list[0];
     const cur = this.subject;
     // the current subject, followed as the fight moves
-    const mine = cur ? list.find((s) => Math.hypot(s.x - cur.x, s.y - cur.y) < CINE.sameTiles) ?? null : null;
+    const mine = cur
+      ? (list.find(
+          (s) => Math.hypot(s.x - cur.x, s.y - cur.y) < CINE.sameTiles,
+        ) ?? null)
+      : null;
     const held = this.t - this.since;
     let next: Subject | null = mine;
     if (best && best.heat >= CINE.warm) {
-      if (!mine || mine.heat < CINE.warm * 0.5) next = held >= 2 || !mine ? best : mine;
-      else if (best !== mine && held >= CINE.holdS && best.heat > mine.heat * CINE.switchRatio) next = best;
+      if (!mine || mine.heat < CINE.warm * 0.5)
+        next = held >= 2 || !mine ? best : mine;
+      else if (
+        best !== mine &&
+        held >= CINE.holdS &&
+        best.heat > mine.heat * CINE.switchRatio
+      )
+        next = best;
     } else if (mine && mine.heat < CINE.warm * 0.5) next = null;
     if (next && next.heat < CINE.warm * 0.3) next = null;
     if (next !== mine || !cur) this.since = this.t;
@@ -324,10 +397,19 @@ export class Director {
     const sides = sidesLeft(this.world);
     if (this.t - this.tourSince >= CINE.tourS) {
       this.tourSince = this.t;
-      this.tourSide = sides[(sides.indexOf(this.tourSide) + 1) % sides.length] ?? "blue";
+      this.tourSide =
+        sides[(sides.indexOf(this.tourSide) + 1) % sides.length] ?? "blue";
     }
-    const a = this.army(this.tourSide) ?? sides.map((f) => this.army(f)).find((p) => p) ?? null;
-    if (a) this.aim = { x: a.x, y: a.y, zoom: CINE.zoom.wide + (CINE.zoom.mid - CINE.zoom.wide) * 0.35 };
+    const a =
+      this.army(this.tourSide) ??
+      sides.map((f) => this.army(f)).find((p) => p) ??
+      null;
+    if (a)
+      this.aim = {
+        x: a.x,
+        y: a.y,
+        zoom: CINE.zoom.wide + (CINE.zoom.mid - CINE.zoom.wide) * 0.35,
+      };
   }
 
   /** The densest knot of `side`'s fighting units (its HQ when it has none out). */
@@ -336,7 +418,8 @@ export class Director {
     const grid = new Map<number, { sx: number; sy: number; n: number }>();
     for (const u of this.world.units.values()) {
       // (a Goliath's guns are its own weapon systems, not a dps figure)
-      if (u.faction !== side || (UNITS[u.kind].dps <= 0 && !u.goliath)) continue;
+      if (u.faction !== side || (UNITS[u.kind].dps <= 0 && !u.goliath))
+        continue;
       const key = Math.floor(u.y / C) * 4096 + Math.floor(u.x / C);
       const g = grid.get(key) ?? { sx: 0, sy: 0, n: 0 };
       g.sx += u.x;
@@ -348,7 +431,11 @@ export class Director {
     for (const g of grid.values()) if (!best || g.n > best.n) best = g;
     if (best) return { x: best.sx / best.n, y: best.sy / best.n };
     for (const b of this.world.buildings.values())
-      if (b.faction === side && b.kind === "hq") return { x: b.tx + BUILDINGS.hq.size / 2, y: b.ty + BUILDINGS.hq.size / 2 };
+      if (b.faction === side && b.kind === "hq")
+        return {
+          x: b.tx + BUILDINGS.hq.size / 2,
+          y: b.ty + BUILDINGS.hq.size / 2,
+        };
     return null;
   }
 

@@ -1,8 +1,8 @@
-import { CoreVec2, R, TAU, rnd } from '../../core/shared.js';
-import { POND } from '../../core/terrain/layout.js';
-import { Building } from '../../build/building_state.js';
-import { V } from '../../village/state.js';
-import { makeAnimal } from '../animals.js';
+import { CoreVec2, R, TAU, rnd } from "../../core/shared.js";
+import { POND } from "../../core/terrain/layout.js";
+import { Building } from "../../build/building_state.js";
+import { V } from "../../village/state.js";
+import { makeAnimal } from "../animals.js";
 
 interface AnimalPen {
   // Where animals start, as [minX, maxX, minZ, maxZ].
@@ -15,7 +15,10 @@ const CHICKEN_YARD: AnimalPen = {
   spawn: [-13.8, -8.2, 25.2, 29.8],
   wander: [-14, 24.9, -8.0, 30.1],
 };
-const SHEEP_PASTURE: AnimalPen = { spawn: [72, 82, -4, 4], wander: [71, -5, 83, 5] };
+const SHEEP_PASTURE: AnimalPen = {
+  spawn: [72, 82, -4, 4],
+  wander: [71, -5, 83, 5],
+};
 const CHICKEN_COUNT = 6;
 const SHEEP_COUNT = 5;
 const DUCK_COUNT = 4;
@@ -60,7 +63,11 @@ function spawnSleepingCat(
   yaw: number,
 ): void {
   const cat = makeAnimal("cat");
-  const world = building.localY(spot.x, building.levels[floor] + (spot.rise ?? 0), spot.z);
+  const world = building.localY(
+    spot.x,
+    building.levels[floor] + (spot.rise ?? 0),
+    spot.z,
+  );
   cat.x = world.x;
   cat.z = world.z;
   cat.y = world.y;

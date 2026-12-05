@@ -1,6 +1,6 @@
 // ---- editor input: tuning ---------------------------------------------------------------------------------------------------
-import { clamp } from '../../core/shared.js';
-import { EDIT } from '../types_state.js';
+import { clamp } from "../../core/shared.js";
+import { EDIT } from "../types_state.js";
 
 export const EDITOR_DIST_MIN = 6,
   EDITOR_DIST_MAX = 140;
@@ -22,7 +22,14 @@ export const ROTATE_STEP_DEG = 15;
 export const FOCUS_MIN_DIST = 14,
   FOCUS_RADIUS_FACTOR = 4;
 export const EDITOR_FIELD_TAGS = /INPUT|TEXTAREA|SELECT/;
-export const EDITOR_SCROLL_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"];
+export const EDITOR_SCROLL_KEYS = [
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "Space",
+  "Tab",
+];
 export const MOUSE_BUTTON = { primary: 0, middle: 1, secondary: 2 };
 
 export function setEditorZoom(dist: number) {

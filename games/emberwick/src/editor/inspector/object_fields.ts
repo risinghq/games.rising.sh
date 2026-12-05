@@ -1,12 +1,17 @@
-import { entriesOf } from '../../core/shared.js';
-import { EditorKind, EditorObject } from '../../areas/types.js';
-import { aprops } from '../../areas/text/write.js';
-import { EDIT } from '../types_state.js';
-import { edField, edInput, edNum, edSlider } from '../inspector_controls/basic.js';
-import { edChoice } from '../inspector_controls/choice_color.js';
-import { edRot } from '../inspector_controls/rotation.js';
-import { EditorObjectUpdate } from './/index.js';
-import { edCreateObjectPropertyControl } from './property_controls.js';
+import { entriesOf } from "../../core/shared.js";
+import { EditorKind, EditorObject } from "../../areas/types.js";
+import { aprops } from "../../areas/text/write.js";
+import { EDIT } from "../types_state.js";
+import {
+  edField,
+  edInput,
+  edNum,
+  edSlider,
+} from "../inspector_controls/basic.js";
+import { edChoice } from "../inspector_controls/choice_color.js";
+import { edRot } from "../inspector_controls/rotation.js";
+import { EditorObjectUpdate } from ".//index.js";
+import { edCreateObjectPropertyControl } from "./property_controls.js";
 
 export function edAppendObjectNameFields(
   fields: HTMLElement,
@@ -15,19 +20,23 @@ export function edAppendObjectNameFields(
   update: EditorObjectUpdate,
 ): void {
   if (kind.variants) {
-    const variantControl = edChoice(kind.variants, object.variant || kind.def, (variant) => {
-      (EDIT.lastVar ||= {})[kind.name] = variant;
-      update((draft) => {
-        draft.variant = variant;
-        if (kind.name === "house") {
-          delete draft.p.size;
-          delete draft.p.roof;
-          delete draft.p.wall;
-          delete draft.p.roofcolor;
-          delete draft.p.door;
-        }
-      });
-    });
+    const variantControl = edChoice(
+      kind.variants,
+      object.variant || kind.def,
+      (variant) => {
+        (EDIT.lastVar ||= {})[kind.name] = variant;
+        update((draft) => {
+          draft.variant = variant;
+          if (kind.name === "house") {
+            delete draft.p.size;
+            delete draft.p.roof;
+            delete draft.p.wall;
+            delete draft.p.roofcolor;
+            delete draft.p.door;
+          }
+        });
+      },
+    );
     fields.appendChild(edField("kind", variantControl));
   }
 
@@ -87,31 +96,40 @@ export function edAppendObjectPlacementFields(
   }
 
   if (kind.rot) {
-    const rotationControl = edRot((object.p.rot as number | undefined) || 0, (rotation) => {
-      update((draft) => {
-        if (rotation) draft.p.rot = rotation;
-        else delete draft.p.rot;
-      }, 120);
-    });
+    const rotationControl = edRot(
+      (object.p.rot as number | undefined) || 0,
+      (rotation) => {
+        update((draft) => {
+          if (rotation) draft.p.rot = rotation;
+          else delete draft.p.rot;
+        }, 120);
+      },
+    );
     fields.appendChild(edField("rot", rotationControl));
   }
 
   if (kind.scale) {
     const scale = kind.scale;
-    const scaleControl = edSlider(object.p.scale ?? (scale.def as number), scale, (value) =>
-      update((draft) => {
-        draft.p.scale = value;
-      }, 250),
+    const scaleControl = edSlider(
+      object.p.scale ?? (scale.def as number),
+      scale,
+      (value) =>
+        update((draft) => {
+          draft.p.scale = value;
+        }, 250),
     );
     fields.appendChild(edField("scale", scaleControl));
   }
 
   if (kind.lift) {
-    const liftControl = edSlider((object.p.y as number | undefined) ?? 0, kind.keys.y, (height) =>
-      update((draft) => {
-        if (height) draft.p.y = height;
-        else delete draft.p.y;
-      }, 250),
+    const liftControl = edSlider(
+      (object.p.y as number | undefined) ?? 0,
+      kind.keys.y,
+      (height) =>
+        update((draft) => {
+          if (height) draft.p.y = height;
+          else delete draft.p.y;
+        }, 250),
     );
     fields.appendChild(edField("lift", liftControl));
   }
@@ -129,7 +147,13 @@ export function edAppendObjectPropertyFields(
     if (key === "roam" && properties.mode !== "wander") continue;
     if (key === "route" && properties.mode !== "patrol") continue;
 
-    const control = edCreateObjectPropertyControl(object, key, spec, properties[key], update);
+    const control = edCreateObjectPropertyControl(
+      object,
+      key,
+      spec,
+      properties[key],
+      update,
+    );
     if (!control) continue;
 
     const label = spec.label || key;

@@ -1,13 +1,12 @@
 // ---- the palette of things to place ------------------------------------------------------------
-import { valuesOf } from '../../core/shared.js';
-import { $ } from '../../ui/shared.js';
-import { ACATS, EditorKind } from '../../areas/types.js';
-import { AK } from '../../areas/catalogue/kinds.js';
-import { EDIT } from '../types_state.js';
-import { edIcon } from '../ui_assets.js';
-import { edSetTool } from '../objects.js';
-import { edIsCompactLayout } from './touch.js';
-
+import { valuesOf } from "../../core/shared.js";
+import { $ } from "../../ui/shared.js";
+import { ACATS, EditorKind } from "../../areas/types.js";
+import { AK } from "../../areas/catalogue/kinds.js";
+import { EDIT } from "../types_state.js";
+import { edIcon } from "../ui_assets.js";
+import { edSetTool } from "../objects.js";
+import { edIsCompactLayout } from "./touch.js";
 
 export function edBuildPalette(list: HTMLElement) {
   for (const category of ACATS) {
@@ -34,7 +33,8 @@ function edPaletteButton(kind: EditorKind): HTMLButtonElement {
   button.addEventListener("click", () => {
     edTogglePaletteTool(kind);
     button.blur();
-    if (EDIT.tool && edIsCompactLayout()) $("editor").classList.remove("pal-on");
+    if (EDIT.tool && edIsCompactLayout())
+      $("editor").classList.remove("pal-on");
   });
   return button;
 }
@@ -61,7 +61,8 @@ export function edWirePaletteSearch(list: HTMLElement) {
   $("edSearch").addEventListener("input", (e) => {
     const query = (e.target as HTMLInputElement).value.trim().toLowerCase();
     for (const item of list.querySelectorAll<HTMLElement>(".ed-item")) {
-      item.hidden = !!query && !edKindMatchesSearch(AK[item.dataset.kind!], query);
+      item.hidden =
+        !!query && !edKindMatchesSearch(AK[item.dataset.kind!], query);
     }
     for (const section of list.querySelectorAll<HTMLElement>(".ed-cat")) {
       const items = [...section.querySelectorAll<HTMLElement>(".ed-item")];

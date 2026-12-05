@@ -2,7 +2,13 @@ import { BUILDINGS, ECONOMY, GOLIATH } from "../../sim/balance";
 import { canPlaceBuilding } from "../../sim/economy";
 import { anchoredGoliaths } from "../../sim/goliath";
 import type { BuildingKind, Faction, World } from "../../sim/types";
-import { buildingCenter, distToBuilding, hqOf, inBounds, isResource } from "../../sim/world";
+import {
+  buildingCenter,
+  distToBuilding,
+  hqOf,
+  inBounds,
+  isResource,
+} from "../../sim/world";
 import { frameOf } from "../frame";
 
 /** Would this footprint leave no free tile along any side (walling in)? (ai/commander.ts tooCramped) */
@@ -13,7 +19,7 @@ function tooCramped(w: World, tx: number, ty: number, size: number): boolean {
       [tx + i, ty - 1],
       [tx + i, ty + size],
       [tx - 1, ty + i],
-      [tx + size, ty + i]
+      [tx + size, ty + i],
     ] as [number, number][]) {
       if (!inBounds(w, x, y)) continue;
       if (w.occupancy[y * w.width + x] === 0) free++;
@@ -28,7 +34,12 @@ function tooCramped(w: World, tx: number, ty: number, size: number): boolean {
  * in the side's own frame, so mirror-image bases get mirror-image spots.
  * `near` (world point) overrides the anchor.
  */
-export function suggestSpot(w: World, side: Faction, kind: BuildingKind, near?: { x: number; y: number }): [number, number] | null {
+export function suggestSpot(
+  w: World,
+  side: Faction,
+  kind: BuildingKind,
+  near?: { x: number; y: number },
+): [number, number] | null {
   const fr = frameOf(w, side);
   const hq = hqOf(w, side);
   const size = BUILDINGS[kind].size;
@@ -41,12 +52,17 @@ export function suggestSpot(w: World, side: Faction, kind: BuildingKind, near?: 
     return ap.y - bp.y || ap.x - bp.x || a.id - b.id;
   });
   if (bases.length === 0 && goliaths.length === 0) return null;
-  const home = framed(hq || bases[0] ? buildingCenter(hq ?? bases[0]!) : goliaths[0]!);
+  const home = framed(
+    hq || bases[0] ? buildingCenter(hq ?? bases[0]!) : goliaths[0]!,
+  );
   const toward = (d: number) => {
     const cx = w.width / 2;
     const cy = w.height / 2;
     const len = Math.max(1, Math.hypot(cx - home.x, cy - home.y));
-    return { x: home.x + ((cx - home.x) / len) * d, y: home.y + ((cy - home.y) / len) * d };
+    return {
+      x: home.x + ((cx - home.x) / len) * d,
+      y: home.y + ((cy - home.y) / len) * d,
+    };
   };
   let anchor = near ? fr.pt(near.x, near.y) : home;
   if (!near) {
@@ -61,8 +77,12 @@ export function suggestSpot(w: World, side: Faction, kind: BuildingKind, near?: 
         for (let fx = 0; fx < w.width; fx++) {
           const [tx, ty] = fr.worldTile(fx, fy);
           if (!isResource(w, ty * w.width + tx)) continue;
-          if (drops.some((b) => distToBuilding(b, tx + 0.5, ty + 0.5) < 7)) continue;
-          if (goliaths.some((g) => Math.hypot(g.x - tx - 0.5, g.y - ty - 0.5) < 7)) continue;
+          if (drops.some((b) => distToBuilding(b, tx + 0.5, ty + 0.5) < 7))
+            continue;
+          if (
+            goliaths.some((g) => Math.hypot(g.x - tx - 0.5, g.y - ty - 0.5) < 7)
+          )
+            continue;
           const d = Math.hypot(fx + 0.5 - home.x, fy + 0.5 - home.y);
           if (d < bestD) [best, bestD] = [{ x: fx + 0.5, y: fy + 0.5 }, d];
         }
@@ -71,14 +91,19 @@ export function suggestSpot(w: World, side: Faction, kind: BuildingKind, near?: 
   }
   let spot: [number, number] | null = null;
   let bestScore = Infinity;
-  const r = Math.max(ECONOMY.buildRadius, goliaths.length ? GOLIATH.buildRing : 0) + size;
+  const r =
+    Math.max(ECONOMY.buildRadius, goliaths.length ? GOLIATH.buildRing : 0) +
+    size;
   for (const root of [...bases.map(buildingCenter), ...goliaths]) {
     const c = framed(root);
     for (let dy = -r; dy <= r; dy++)
       for (let dx = -r; dx <= r; dx++) {
         const fx = Math.round(c.x + dx - size / 2);
         const fy = Math.round(c.y + dy - size / 2);
-        const score = Math.hypot(fx + size / 2 - anchor.x, fy + size / 2 - anchor.y);
+        const score = Math.hypot(
+          fx + size / 2 - anchor.x,
+          fy + size / 2 - anchor.y,
+        );
         if (score >= bestScore) continue;
         const [tx, ty] = fr.worldTopLeft(kind, fx, fy);
         if (!canPlaceBuilding(w, side, kind, tx, ty)) continue;

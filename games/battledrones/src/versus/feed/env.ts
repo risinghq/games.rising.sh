@@ -31,8 +31,16 @@ function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
 export function browserEnv(): FeedEnv {
   if (typeof window === "undefined")
     return {
-      setInterval: () => null, clearInterval: () => undefined, requestAnimationFrame: null, cancelAnimationFrame: () => undefined,
-      document: null, window: null, local: null, session: null, reload: () => undefined, date: () => new Date()
+      setInterval: () => null,
+      clearInterval: () => undefined,
+      requestAnimationFrame: null,
+      cancelAnimationFrame: () => undefined,
+      document: null,
+      window: null,
+      local: null,
+      session: null,
+      reload: () => undefined,
+      date: () => new Date(),
     };
   return {
     setInterval: (fn, ms) => window.setInterval(fn, ms),
@@ -44,6 +52,6 @@ export function browserEnv(): FeedEnv {
     local: storage("localStorage"),
     session: storage("sessionStorage"),
     reload: () => fullscreen.reload(),
-    date: () => new Date()
+    date: () => new Date(),
   };
 }

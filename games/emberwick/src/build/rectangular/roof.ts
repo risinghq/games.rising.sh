@@ -1,10 +1,10 @@
-import { PI } from '../../core/shared.js';
-import { B } from '../../core/geometry/builder.js';
-import { Building, GeomRoof } from '../building_state.js';
-import { chimney } from '../stairs_fixtures.js';
-import { gableRoof, hipRoof } from '../roofs.js';
-import { RectPlan } from './model.js';
-import { OUT } from '../../world/scene.js';
+import { PI } from "../../core/shared.js";
+import { B } from "../../core/geometry/builder.js";
+import { Building, GeomRoof } from "../building_state.js";
+import { chimney } from "../stairs_fixtures.js";
+import { gableRoof, hipRoof } from "../roofs.js";
+import { RectPlan } from "./model.js";
+import { OUT } from "../../world/scene.js";
 
 const THATCH_THICKNESS = 0.42;
 const TILE_ROOF_THICKNESS = 0.16;
@@ -17,7 +17,15 @@ export function addRectRoof(plan: RectPlan) {
   const roof = spec.roof;
   if (roof.type === "gable" || roof.type === "thatch") addGableRoof(plan, roof);
   else if (roof.type === "hip") {
-    hipRoof(plan.width, plan.depth, spec.wallTop, roof.pitch, roof.oh, roof.c, roof.pat);
+    hipRoof(
+      plan.width,
+      plan.depth,
+      spec.wallTop,
+      roof.pitch,
+      roof.oh,
+      roof.c,
+      roof.pat,
+    );
   }
   for (const ch of spec.chimneys || []) {
     building.frame();
@@ -69,7 +77,9 @@ export function addRectFurniture(plan: RectPlan) {
   const { spec, building, levelCount } = plan;
   if (spec.furnish) {
     for (let floor = 0; floor < levelCount; floor++) {
-      building.furnish(floor, (bb: Building, ff: number) => spec.furnish?.(bb, ff));
+      building.furnish(floor, (bb: Building, ff: number) =>
+        spec.furnish?.(bb, ff),
+      );
     }
   }
   if (spec.exterior) {

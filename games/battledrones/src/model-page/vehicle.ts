@@ -22,14 +22,21 @@ export function vehicle(kind: UnitKind, f: Faction, glows: Glows): Model {
   const armed = u.targets !== "none" && !u.heal;
   const legs = !!m.parts[CRAWLER_LEGS[0]!.name];
   const anims = air
-    ? ["Hover", "Fly", "Bank", ...(armed ? ["Fire"] : []), ...(u.heal ? ["Repair"] : []), "Wreck"]
+    ? [
+        "Hover",
+        "Fly",
+        "Bank",
+        ...(armed ? ["Fire"] : []),
+        ...(u.heal ? ["Repair"] : []),
+        "Wreck",
+      ]
     : [
         legs ? "Walk" : "Drive",
         "Idle",
         ...(kind === "harvester" ? ["Haul"] : []),
         ...(m.turret ? ["Aim"] : []),
         ...(armed ? ["Fire"] : []),
-        "Wreck"
+        "Wreck",
       ];
   let aim = 0;
   let recoil = 0;
@@ -56,25 +63,40 @@ export function vehicle(kind: UnitKind, f: Faction, glows: Glows): Model {
     anims,
     step(anim, t, dt) {
       const wreck = anim === "Wreck";
-      if (wreck !== burnt) setVariant(m.root, (burnt = wreck) ? "burnt" : "normal");
+      if (wreck !== burnt)
+        setVariant(m.root, (burnt = wreck) ? "burnt" : "normal");
       let speed = 0;
       let turn = 0;
       let aimAt = 0;
-      if (anim === "Drive" || anim === "Walk" || anim === "Haul" || anim === "Fly") speed = u.speed;
+      if (
+        anim === "Drive" ||
+        anim === "Walk" ||
+        anim === "Haul" ||
+        anim === "Fly"
+      )
+        speed = u.speed;
       if (anim === "Bank") {
         // weaving: turning one way, then the other
         speed = u.speed * 0.7;
         turn = Math.sin(t * 0.9) * 1.3;
       }
-      if (anim === "Aim") aimAt = [0.9, -0.7, 0.25, -1.5, 1.6][Math.floor(t / 2.2) % 5]!;
+      if (anim === "Aim")
+        aimAt = [0.9, -0.7, 0.25, -1.5, 1.6][Math.floor(t / 2.2) % 5]!;
       if (anim === "Fire") aimAt = m.turret ? 0.35 : 0;
       face += turn * dt;
       aim += (aimAt - aim) * (1 - Math.exp(-dt * 4));
-      if (anim === "Fire" && fire(t, Math.min(2, Math.max(0.3, u.shotInterval ?? 0.5)))) {
+      if (
+        anim === "Fire" &&
+        fire(t, Math.min(2, Math.max(0.3, u.shotInterval ?? 0.5)))
+      ) {
         recoil = 1;
         const at = muzzle();
         if (laser) glows.beam(at, fwd, 2.4, LASER_TINT[f]);
-        else glows.flash(at, kind === "mastodon" || kind === "mortar" ? 0.55 : 0.38);
+        else
+          glows.flash(
+            at,
+            kind === "mastodon" || kind === "mortar" ? 0.55 : 0.38,
+          );
       }
       recoil = Math.max(0, recoil - dt * 6);
 
@@ -88,9 +110,11 @@ export function vehicle(kind: UnitKind, f: Faction, glows: Glows): Model {
         if (wreck) m.body.rotation.set(0.12, -face, 0.22);
         else m.body.rotation.set(pitch, -face, bank);
       } else {
-        m.root.position.y = u.hover && !wreck ? HOVER_H + Math.sin(t / 0.3) * 0.02 : 0;
+        m.root.position.y =
+          u.hover && !wreck ? HOVER_H + Math.sin(t / 0.3) * 0.02 : 0;
         // the engine's rumble on the move
-        const rumble = speed > 0 && !legs && !u.hover ? Math.sin(t * 47) * 0.004 : 0;
+        const rumble =
+          speed > 0 && !legs && !u.hover ? Math.sin(t * 47) * 0.004 : 0;
         m.body.position.y = rumble;
         m.body.rotation.set(rumble * 2, -face, wreck ? 0.05 : 0);
       }
@@ -98,7 +122,11 @@ export function vehicle(kind: UnitKind, f: Faction, glows: Glows): Model {
         m.turret.rotation.y = -aim;
         const kick = recoil * (kind === "mastodon" ? 0.08 : 0.05);
         const at = m.def.mount;
-        m.turret.position.set(at[0] + Math.sin(-aim) * kick, at[1], at[2] + Math.cos(-aim) * kick);
+        m.turret.position.set(
+          at[0] + Math.sin(-aim) * kick,
+          at[1],
+          at[2] + Math.cos(-aim) * kick,
+        );
       }
       if (legs) {
         // an alternating tripod gait whose feet keep pace with the ground (render/entities.ts walk)
@@ -108,10 +136,13 @@ export function vehicle(kind: UnitKind, f: Faction, glows: Glows): Model {
           const p = m.parts[leg.name]!;
           const ph = gait + leg.tripod * Math.PI;
           p.rotation.y = leg.side * Math.sin(ph) * LEG_SWING * amp;
-          p.position.y = m.def.parts![leg.name]!.at[1] + Math.max(0, Math.cos(ph)) * LEG_LIFT * amp;
+          p.position.y =
+            m.def.parts![leg.name]!.at[1] +
+            Math.max(0, Math.cos(ph)) * LEG_LIFT * amp;
         }
       }
-      if (!wreck) for (const r of m.rotors) r.obj.rotation[r.axis] += r.speed * dt;
+      if (!wreck)
+        for (const r of m.rotors) r.obj.rotation[r.axis] += r.speed * dt;
       if (m.cargo) m.cargo.visible = anim === "Haul";
       if (anim === "Repair" && fire(t, 0.12)) {
         // the repair beam, down onto whatever it is mending
@@ -122,6 +153,6 @@ export function vehicle(kind: UnitKind, f: Faction, glows: Glows): Model {
         glows.flash(v3.set(at.x, 0.06, at.z), 0.5, 0x7dff9a, 0.2);
       }
       return [Math.sin(face) * speed, -Math.cos(face) * speed];
-    }
+    },
   };
 }

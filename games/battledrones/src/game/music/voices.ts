@@ -1,4 +1,9 @@
-import { mtof, type BellKind, type DrumVoice, type Flavour } from "../../core/score";
+import {
+  mtof,
+  type BellKind,
+  type DrumVoice,
+  type Flavour,
+} from "../../core/score";
 import type { Graph, MusicEngine } from "./graph";
 
 /** Transient-voice budget by priority (stingers may use the top of it). */
@@ -17,11 +22,17 @@ export class Voices {
 
   constructor(
     private readonly e: MusicEngine,
-    private readonly g: Graph
+    private readonly g: Graph,
   ) {}
 
   /** Book a transient oscillator if the budget allows it. */
-  private osc(prio: keyof typeof CAP, type: OscillatorType, freq: number, t: number, end: number): OscillatorNode | null {
+  private osc(
+    prio: keyof typeof CAP,
+    type: OscillatorType,
+    freq: number,
+    t: number,
+    end: number,
+  ): OscillatorNode | null {
     if (this.live >= CAP[prio]) return null;
     const o = this.e.ctx.createOscillator();
     o.type = type;
@@ -36,7 +47,11 @@ export class Voices {
     return o;
   }
 
-  private noiseSrc(t: number, end: number, rate = 1): AudioBufferSourceNode | null {
+  private noiseSrc(
+    t: number,
+    end: number,
+    rate = 1,
+  ): AudioBufferSourceNode | null {
     if (this.liveNoise >= NOISE_CAP) return null;
     const s = this.e.ctx.createBufferSource();
     s.buffer = this.e.noise;
@@ -51,7 +66,14 @@ export class Voices {
   }
 
   /** An exponential envelope gain: quick attack to `peak`, decay to silence by `end`. */
-  private env(t: number, peak: number, attack: number, end: number, to: AudioNode, hold = 0): GainNode {
+  private env(
+    t: number,
+    peak: number,
+    attack: number,
+    end: number,
+    to: AudioNode,
+    hold = 0,
+  ): GainNode {
     const gn = this.e.ctx.createGain();
     const p = gn.gain;
     p.setValueAtTime(0.0001, t);
@@ -71,11 +93,27 @@ export class Voices {
   }
 
   /** `alarmed` opens the shared bass filter wider. */
-  bass(t: number, midi: number, dur: number, vel: number, f: Flavour, alarmed: boolean): void {
+  bass(
+    t: number,
+    midi: number,
+    dur: number,
+    vel: number,
+    f: Flavour,
+    alarmed: boolean,
+  ): void {
     const end = t + Math.max(0.12, dur * 0.92);
     const o = this.osc("bass", f.bass.wave, mtof(midi), t, end + 0.02);
     if (!o) return;
-    o.connect(this.env(t, 0.55 * vel * (1 - 0.45 * f.bass.drive), 0.006, end, this.g.bassFilter, Math.max(0, dur * 0.92 - 0.12)));
+    o.connect(
+      this.env(
+        t,
+        0.55 * vel * (1 - 0.45 * f.bass.drive),
+        0.006,
+        end,
+        this.g.bassFilter,
+        Math.max(0, dur * 0.92 - 0.12),
+      ),
+    );
     // a pluck on the shared filter (bass notes never overlap)
     const cut = this.g.bassFilter.frequency;
     const base = alarmed ? f.bass.cutoff * 1.6 : f.bass.cutoff;
@@ -83,7 +121,13 @@ export class Voices {
     cut.setTargetAtTime(base, t + 0.02, 0.07);
   }
 
-  bell(t: number, kind: BellKind, midi: number, dur: number, vel: number): void {
+  bell(
+    t: number,
+    kind: BellKind,
+    midi: number,
+    dur: number,
+    vel: number,
+  ): void {
     const out = this.g.level.bell;
     const fr = mtof(midi);
     switch (kind) {
@@ -159,7 +203,8 @@ export class Voices {
     const end = t + 0.2;
     const o = this.osc("arp", f.arp, mtof(midi), t, end);
     if (!o) return;
-    const peak = (f.arp === "sine" ? 0.75 : f.arp === "triangle" ? 0.6 : 0.5) * vel;
+    const peak =
+      (f.arp === "sine" ? 0.75 : f.arp === "triangle" ? 0.6 : 0.5) * vel;
     o.connect(this.env(t, peak, 0.004, end, this.g.arpFilter));
   }
 
@@ -193,7 +238,15 @@ export class Voices {
       case "open": {
         const len = voice === "open" ? 0.2 : 0.04;
         const n = this.noiseSrc(t, t + len + 0.01, 1.3);
-        n?.connect(this.env(t, (voice === "open" ? 0.2 : 0.3) * vel, 0.001, t + len, g.hatFilter));
+        n?.connect(
+          this.env(
+            t,
+            (voice === "open" ? 0.2 : 0.3) * vel,
+            0.001,
+            t + len,
+            g.hatFilter,
+          ),
+        );
         break;
       }
       case "tak": {
@@ -223,7 +276,15 @@ export class Voices {
       }
       case "crash": {
         const n = this.noiseSrc(t, t + 1.8, 0.9);
-        n?.connect(this.env(t, 0.2 * vel, 0.003, t + 1.7, out ? this.highpass(out) : g.crashFilter));
+        n?.connect(
+          this.env(
+            t,
+            0.2 * vel,
+            0.003,
+            t + 1.7,
+            out ? this.highpass(out) : g.crashFilter,
+          ),
+        );
         break;
       }
     }
@@ -259,8 +320,14 @@ export class Voices {
     lp.frequency.setTargetAtTime(1300, t + 0.1, 0.25);
     const amp = c.createGain();
     amp.gain.setValueAtTime(0.0001, t);
-    amp.gain.exponentialRampToValueAtTime((0.2 * vel) / Math.sqrt(Math.max(1, midis.length)), t + 0.04);
-    amp.gain.setValueAtTime((0.17 * vel) / Math.sqrt(Math.max(1, midis.length)), t + dur);
+    amp.gain.exponentialRampToValueAtTime(
+      (0.2 * vel) / Math.sqrt(Math.max(1, midis.length)),
+      t + 0.04,
+    );
+    amp.gain.setValueAtTime(
+      (0.17 * vel) / Math.sqrt(Math.max(1, midis.length)),
+      t + dur,
+    );
     amp.gain.exponentialRampToValueAtTime(0.0001, end);
     lp.connect(amp).connect(this.g.sting);
     midis.forEach((m, i) => {

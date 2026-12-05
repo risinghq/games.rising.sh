@@ -20,14 +20,19 @@ appUpdate.watch();
 // drop it (import.meta.env.DEV is false there).
 const params = new URLSearchParams(location.search);
 const replayLink = params.get("replay")?.trim();
-if (replayLink) void watchLinked(replayLink, import.meta.env.DEV && params.has("follow"));
+if (replayLink)
+  void watchLinked(replayLink, import.meta.env.DEV && params.has("follow"));
 else {
   // /?map=<id> (the random map panel's 🔗 link): preselect that map once; the saved pick carries it after
   const linkedMap = params.get("map")?.trim().toLowerCase();
   if (params.has("map")) {
     params.delete("map");
     const q = params.toString();
-    history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}${q ? `?${q}` : ""}${location.hash}`,
+    );
   }
   showMenu(linkedMap);
 }

@@ -1,19 +1,24 @@
 // ---- area registry: resolving, ground pass and build pass ---------------------------------------------------------------------
-import * as THREE from 'three';
-import { DEG, R, makeRng, setR } from '../../../core/shared.js';
-import { Batch } from '../../../core/geometry/batches.js';
-import { B, UD0 } from '../../../core/geometry/builder.js';
-import { terrainH } from '../../../core/terrain/height_cache.js';
-import { CTX } from '../../../props/context.js';
-import { NO_GRASS } from '../../../world/scene.js';
-import { fireVisual } from '../../../magic/fires.js';
-import { EditorBounds, EditorHandle, EditorPoint, EditorResolved } from '../../types.js';
-import { AK } from '../../catalogue/kinds.js';
-import { hashStr, ystand } from '../../catalogue/ground.js';
-import { bUnion, boundsAround, boundsPts } from '../../catalogue/bounds.js';
-import { flushPlants } from '../../catalogue/plants.js';
-import { aprops } from '../../text/write.js';
-import { capture, errorMessage } from '../capture-lifecycle.js';
+import * as THREE from "three";
+import { DEG, R, makeRng, setR } from "../../../core/shared.js";
+import { Batch } from "../../../core/geometry/batches.js";
+import { B, UD0 } from "../../../core/geometry/builder.js";
+import { terrainH } from "../../../core/terrain/height_cache.js";
+import { CTX } from "../../../props/context.js";
+import { NO_GRASS } from "../../../world/scene.js";
+import { fireVisual } from "../../../magic/fires.js";
+import {
+  EditorBounds,
+  EditorHandle,
+  EditorPoint,
+  EditorResolved,
+} from "../../types.js";
+import { AK } from "../../catalogue/kinds.js";
+import { hashStr, ystand } from "../../catalogue/ground.js";
+import { bUnion, boundsAround, boundsPts } from "../../catalogue/bounds.js";
+import { flushPlants } from "../../catalogue/plants.js";
+import { aprops } from "../../text/write.js";
+import { capture, errorMessage } from "../capture-lifecycle.js";
 
 const AREA_PICK_BOUNDS_PAD = 0.5,
   AREA_PATH_BOUNDS_PAD = 1,
@@ -49,7 +54,9 @@ export function resolveHandle(handle: EditorHandle): EditorResolved {
   }
   resolved.t = terrainH(resolved.x, resolved.z);
   resolved.y =
-    kind.lift || !kind.multi ? ystand(resolved.x, resolved.z, resolved.lift) : resolved.t;
+    kind.lift || !kind.multi
+      ? ystand(resolved.x, resolved.z, resolved.lift)
+      : resolved.t;
   return resolved;
 }
 
@@ -111,7 +118,10 @@ function endAreaBuilder() {
   CTX.grp = null;
 }
 
-function runBuildPass(handle: EditorHandle, batch: Batch): EditorResolved | undefined {
+function runBuildPass(
+  handle: EditorHandle,
+  batch: Batch,
+): EditorResolved | undefined {
   const kind = AK[handle.obj.kind];
   let resolved: EditorResolved | undefined;
   withSeededRandom(handle.fid, () => {
@@ -152,8 +162,10 @@ function attachBuiltContent(
     if (fire.src) captured.fires.push(fire.src);
   }
   flushPlants(handle, plantMaterial);
-  for (const char of captured.chars) if (char.root.parent !== group) group.add(char.root);
-  for (const animal of captured.animals) if (animal.root.parent !== group) group.add(animal.root);
+  for (const char of captured.chars)
+    if (char.root.parent !== group) group.add(char.root);
+  for (const animal of captured.animals)
+    if (animal.root.parent !== group) group.add(animal.root);
 }
 
 // Where the object is, for picking, outlines and rebuilding.
@@ -161,15 +173,26 @@ function recordHandleBounds(handle: EditorHandle, resolved: EditorResolved) {
   const kind = AK[handle.obj.kind],
     pickRadius = kind.pickR ? kind.pickR(resolved.P) : kind.r,
     box = new THREE.Box3().setFromObject(handle.group!);
-  handle.anchor = { x: resolved.x, y: resolved.y, z: resolved.z, r: pickRadius };
+  handle.anchor = {
+    x: resolved.x,
+    y: resolved.y,
+    z: resolved.z,
+    r: pickRadius,
+  };
   let bounds: EditorBounds | null = boundsAround(
     resolved.x,
     resolved.z,
     pickRadius + AREA_PICK_BOUNDS_PAD,
   );
-  if (resolved.pts) bounds = bUnion(bounds, boundsPts(resolved.pts, AREA_PATH_BOUNDS_PAD));
+  if (resolved.pts)
+    bounds = bUnion(bounds, boundsPts(resolved.pts, AREA_PATH_BOUNDS_PAD));
   if (!box.isEmpty())
-    bounds = bUnion(bounds, { x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z });
+    bounds = bUnion(bounds, {
+      x0: box.min.x,
+      x1: box.max.x,
+      z0: box.min.z,
+      z1: box.max.z,
+    });
   handle.bb = bounds;
 }
 

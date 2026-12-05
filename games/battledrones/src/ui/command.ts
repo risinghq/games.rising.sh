@@ -19,11 +19,26 @@ import { buildingBlocker, unitBlocker } from "../sim/economy";
 import { canWalk } from "../sim/goliath";
 import { isInfantry, isTransport } from "../sim/infantry";
 import { canCarry } from "../sim/lift";
-import type { BuildingKind, Faction, FxEvent, UnitKind, World } from "../sim/types";
+import type {
+  BuildingKind,
+  Faction,
+  FxEvent,
+  UnitKind,
+  World,
+} from "../sim/types";
 import { sfx } from "../core/audio";
 import { PLAYER, type Controller } from "../core/controller";
 import { SQUAD } from "../core/squads";
-import { ADVISOR, COUNTERS, EnemyIntel, FACTORY_TAB, IdleWatch, adviceNote, counterAdvice, type FactoryTab } from "../core/advisor";
+import {
+  ADVISOR,
+  COUNTERS,
+  EnemyIntel,
+  FACTORY_TAB,
+  IdleWatch,
+  adviceNote,
+  counterAdvice,
+  type FactoryTab,
+} from "../core/advisor";
 import { HINTS, type HintOffer } from "../core/hints";
 import { iconUrl } from "../core/side-style";
 
@@ -62,15 +77,32 @@ const TAB_OF = (key: string): "build" | FactoryTab => {
 /** Build-bar tabs, as the HUD names them (src/ui/hud.ts). */
 const TABS: ("build" | FactoryTab)[] = ["build", "ground", "infantry", "air"];
 /** Defences with a counter entry: the Base tab's ⚔ while another tab is open. */
-const DEFENCES = (Object.keys(COUNTERS) as (UnitKind | BuildingKind)[]).filter((k): k is BuildingKind => k in BUILDINGS);
+const DEFENCES = (Object.keys(COUNTERS) as (UnitKind | BuildingKind)[]).filter(
+  (k): k is BuildingKind => k in BUILDINGS,
+);
 
 /** One-time tips offered when the selection calls for them (CommandUi.update). */
 const SELECTION_HINTS: [string, string][] = [
-  ["squads", "Squads: hold 1, 2 or 3 to save the selected units. Tap it to select them, double-tap to fly there."],
-  ["infantry", "Infantry cross woods at full speed and take half damage there. Keep them clear of Mastodons: they get crushed."],
-  ["condor", "Condor: select squads, then tap the Condor to load them. Long-press the map (or tap an island) to fly there and drop them, or tap ⇣ Unload."],
-  ["goliath", `⚓ Anchor (G) to take scrap, train squads and build within ${GOLIATH.buildRing} tiles. Pack up to move.`],
-  ["lift", "Two empty Condors lift a Goliath: tap your Goliath to hook on, then long-press where to set it down."]
+  [
+    "squads",
+    "Squads: hold 1, 2 or 3 to save the selected units. Tap it to select them, double-tap to fly there.",
+  ],
+  [
+    "infantry",
+    "Infantry cross woods at full speed and take half damage there. Keep them clear of Mastodons: they get crushed.",
+  ],
+  [
+    "condor",
+    "Condor: select squads, then tap the Condor to load them. Long-press the map (or tap an island) to fly there and drop them, or tap ⇣ Unload.",
+  ],
+  [
+    "goliath",
+    `⚓ Anchor (G) to take scrap, train squads and build within ${GOLIATH.buildRing} tiles. Pack up to move.`,
+  ],
+  [
+    "lift",
+    "Two empty Condors lift a Goliath: tap your Goliath to hook on, then long-press where to set it down.",
+  ],
 ];
 
 interface SquadEl {
@@ -84,12 +116,19 @@ interface SquadEl {
 export class CommandUi {
   readonly intel: EnemyIntel;
   readonly idleWatch: IdleWatch;
-  idle: Record<FactoryTab, boolean> = { ground: false, infantry: false, air: false };
+  idle: Record<FactoryTab, boolean> = {
+    ground: false,
+    infantry: false,
+    air: false,
+  };
   private simT = 0;
   private row: HTMLElement | null = null;
   private squadsEl: HTMLElement | null = null;
   private chips: SquadEl[] = [];
-  private lastTap: number[] = Array.from({ length: SQUAD.slots }, () => -Infinity);
+  private lastTap: number[] = Array.from(
+    { length: SQUAD.slots },
+    () => -Infinity,
+  );
   private badgeAt = -Infinity;
   /** When each build option's counter badge lit (wall ms), for the fresh pulse. */
   private litAt = new Map<string, number>();
@@ -124,16 +163,22 @@ export class CommandUi {
     row.append(squads, chipsEl);
     this.row = row;
     this.squadsEl = squads;
-    for (let i = 0; i < SQUAD.slots; i++) this.chips.push(this.makeSquad(i, squads));
+    for (let i = 0; i < SQUAD.slots; i++)
+      this.chips.push(this.makeSquad(i, squads));
 
     for (const t of TABS) {
-      const tab = this.h.root.querySelector<HTMLElement>(`.tab[data-tab="${t}"]`);
+      const tab = this.h.root.querySelector<HTMLElement>(
+        `.tab[data-tab="${t}"]`,
+      );
       if (!tab) continue;
       const notes = document.createElement("span");
       notes.className = "tnotes";
       notes.innerHTML = `<span class="tidle" hidden>idle</span><span class="tctr" hidden>⚔</span>`;
       tab.appendChild(notes);
-      this.tabNotes.set(t, { idle: notes.firstElementChild as HTMLElement, ctr: notes.lastElementChild as HTMLElement });
+      this.tabNotes.set(t, {
+        idle: notes.firstElementChild as HTMLElement,
+        ctr: notes.lastElementChild as HTMLElement,
+      });
     }
   }
 
@@ -169,12 +214,14 @@ export class CommandUi {
       }, SQUAD.holdMs);
     });
     btn.addEventListener("pointermove", (e) => {
-      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) cancel();
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12)
+        cancel();
     });
     btn.addEventListener("pointerup", () => {
       // a busy main thread can deliver the release before the hold timer
       // runs: a press that lasted the full hold time still counts as a hold
-      const held = !!down && !fired && performance.now() - down.t >= SQUAD.holdMs;
+      const held =
+        !!down && !fired && performance.now() - down.t >= SQUAD.holdMs;
       const tapped = !!down && !fired && !held;
       cancel();
       if (held) {
@@ -190,7 +237,7 @@ export class CommandUi {
       img: btn.querySelector<HTMLImageElement>(".sqi")!,
       count: btn.querySelector<HTMLElement>(".sqc")!,
       hp: btn.querySelector<HTMLElement>(".sqhp > i")!,
-      key: ""
+      key: "",
     };
   }
 
@@ -205,7 +252,11 @@ export class CommandUi {
         ctrl.squads.clear(i);
         sfx.play("sell", 0.4);
         this.h.tip(`Squad ${i + 1} cleared`, 2200);
-      } else this.h.tip(`Select some units first, then hold ${i + 1} to save them as a squad.`, 3500);
+      } else
+        this.h.tip(
+          `Select some units first, then hold ${i + 1} to save them as a squad.`,
+          3500,
+        );
       return;
     }
     const n = ctrl.assignSquad(i);
@@ -234,7 +285,7 @@ export class CommandUi {
         ctrl.selectedUnits.size > 0
           ? `Hold ${i + 1} to save the selected units as squad ${i + 1}.`
           : `Squad ${i + 1} is empty: select units, then hold ${i + 1} to save them.`,
-        3500
+        3500,
       );
       return;
     }
@@ -255,7 +306,9 @@ export class CommandUi {
   /** The advisor's line for an info card. */
   cardNote(kind: UnitKind | BuildingKind): string | null {
     if (this.h.spectator) return null;
-    return adviceNote(counterAdvice(this.h.world, PLAYER, this.intel, kind, this.simT));
+    return adviceNote(
+      counterAdvice(this.h.world, PLAYER, this.intel, kind, this.simT),
+    );
   }
 
   private seen(id: string): void {
@@ -288,10 +341,12 @@ export class CommandUi {
           ? HINTS.priority.placement
           : id === "infantry" || id === "condor"
             ? HINTS.priority.transport
-            : id === "goliath" || id === "lift" ? HINTS.priority.goliath : HINTS.priority.squads,
+            : id === "goliath" || id === "lift"
+              ? HINTS.priority.goliath
+              : HINTS.priority.squads,
       ttlS: 20,
       valid,
-      onShow: () => this.seen(id)
+      onShow: () => this.seen(id),
     });
   }
 
@@ -313,7 +368,8 @@ export class CommandUi {
       case "squads": {
         // a real group (two or more, harvesters aside)
         let army = 0;
-        for (const uid of ctrl.selectedUnits) if (w.units.get(uid)?.kind !== "harvester") army++;
+        for (const uid of ctrl.selectedUnits)
+          if (w.units.get(uid)?.kind !== "harvester") army++;
         return army >= 2;
       }
       default:
@@ -331,7 +387,9 @@ export class CommandUi {
       if (u && u.faction === PLAYER && canCarry(ahead.unit(u))) empty++;
     }
     if (empty < 2) return false;
-    for (const u of w.units.values()) if (u.goliath && u.faction === PLAYER && canWalk(ahead.unit(u))) return true;
+    for (const u of w.units.values())
+      if (u.goliath && u.faction === PLAYER && canWalk(ahead.unit(u)))
+        return true;
     return false;
   }
 
@@ -349,7 +407,8 @@ export class CommandUi {
   private condorMoment(): boolean {
     if (this.selecting(isTransport)) return true;
     if (!this.selecting(isInfantry)) return false;
-    for (const u of this.h.world.units.values()) if (u.faction === PLAYER && isTransport(u.kind)) return true;
+    for (const u of this.h.world.units.values())
+      if (u.faction === PLAYER && isTransport(u.kind)) return true;
     return false;
   }
 
@@ -362,7 +421,13 @@ export class CommandUi {
     this.h.ctrl.squads.events(fx, performance.now());
     this.intel.update(t);
     // a squad dropped from a Condor: the player has found the whole load-and-drop loop
-    if (!this.hints.has("condor") && fx.some((e) => e.type === "disembark" && !e.bailout && e.faction === PLAYER)) this.seen("condor");
+    if (
+      !this.hints.has("condor") &&
+      fx.some(
+        (e) => e.type === "disembark" && !e.bailout && e.faction === PLAYER,
+      )
+    )
+      this.seen("condor");
   }
 
   /** Every frame, after the HUD update. */
@@ -381,7 +446,9 @@ export class CommandUi {
         const on = !!s && ctrl.squads.matches(i, ctrl.selectedUnits, w);
         const hurt = !!s && ctrl.squads.isHurt(i, now);
         const hp = s ? Math.round(s.hp * 20) / 20 : 0;
-        const key = s ? `${s.kind}:${s.count}:${hp}:${on}:${hurt}` : `empty:${on}`;
+        const key = s
+          ? `${s.kind}:${s.count}:${hp}:${on}:${hurt}`
+          : `empty:${on}`;
         if (key === c.key) continue;
         c.key = key;
         c.btn.classList.toggle("empty", !s);
@@ -400,7 +467,12 @@ export class CommandUi {
       // robot infantry and the Condor (the first time the player picks them up)
       if (ctrl.selectedUnits.size > 0)
         for (const [id, msg] of SELECTION_HINTS)
-          if (!this.hints.has(id) && (id !== "squads" || ctrl.squads.isEmpty()) && this.hintApplies(id)) this.hint(id, msg);
+          if (
+            !this.hints.has(id) &&
+            (id !== "squads" || ctrl.squads.isEmpty()) &&
+            this.hintApplies(id)
+          )
+            this.hint(id, msg);
     }
     if (now - this.badgeAt >= BADGE_MS) {
       this.badgeAt = now;
@@ -412,8 +484,15 @@ export class CommandUi {
   private badges(now: number): void {
     const w = this.h.world;
     this.idle = this.idleWatch.update(this.simT);
-    const tabCtr: Record<"build" | FactoryTab, boolean> = { build: false, ground: false, infantry: false, air: false };
-    for (const btn of this.h.root.querySelectorAll<HTMLElement>(".bb[data-key]")) {
+    const tabCtr: Record<"build" | FactoryTab, boolean> = {
+      build: false,
+      ground: false,
+      infantry: false,
+      air: false,
+    };
+    for (const btn of this.h.root.querySelectorAll<HTMLElement>(
+      ".bb[data-key]",
+    )) {
       const key = btn.dataset.key!;
       const kind = key.slice(2) as UnitKind | BuildingKind;
       const a = counterAdvice(w, PLAYER, this.intel, kind, this.simT);
@@ -421,18 +500,30 @@ export class CommandUi {
       if (lit && !this.litAt.has(key)) this.litAt.set(key, now);
       if (!lit) this.litAt.delete(key);
       btn.classList.toggle("counter", lit);
-      btn.classList.toggle("fresh", lit && now - this.litAt.get(key)! < ADVISOR.freshMs);
+      btn.classList.toggle(
+        "fresh",
+        lit && now - this.litAt.get(key)! < ADVISOR.freshMs,
+      );
       if (lit && !btn.classList.contains("locked")) tabCtr[TAB_OF(key)] = true;
     }
     // buttons on other tabs are detached from the DOM: judge their tabs from the rules directly
     for (const kind of Object.keys(UNITS) as UnitKind[]) {
       const tab = TAB_OF(`u:${kind}`);
-      if (tabCtr[tab] || this.h.root.querySelector(`.bb[data-key="u:${kind}"]`)) continue;
-      if (counterAdvice(w, PLAYER, this.intel, kind, this.simT).active && !unitBlocker(w, PLAYER, kind)) tabCtr[tab] = true;
+      if (tabCtr[tab] || this.h.root.querySelector(`.bb[data-key="u:${kind}"]`))
+        continue;
+      if (
+        counterAdvice(w, PLAYER, this.intel, kind, this.simT).active &&
+        !unitBlocker(w, PLAYER, kind)
+      )
+        tabCtr[tab] = true;
     }
     if (
       !this.h.root.querySelector('.bb[data-key^="b:"]') &&
-      DEFENCES.some((k) => counterAdvice(w, PLAYER, this.intel, k, this.simT).active && !buildingBlocker(w, PLAYER, k))
+      DEFENCES.some(
+        (k) =>
+          counterAdvice(w, PLAYER, this.intel, k, this.simT).active &&
+          !buildingBlocker(w, PLAYER, k),
+      )
     )
       tabCtr.build = true;
     for (const [t, n] of this.tabNotes) {

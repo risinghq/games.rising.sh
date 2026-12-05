@@ -53,7 +53,12 @@
  *    for its FIR (guard-fir.ts): its own Nyquist is the guard.
  */
 import { guardFir, type GuardPlan } from "../guard-fir";
-import { compressorMakeupDb, GLUE, setCompressor, type CompressorSettings } from "./compressor";
+import {
+  compressorMakeupDb,
+  GLUE,
+  setCompressor,
+  type CompressorSettings,
+} from "./compressor";
 
 export type { GuardPlan } from "../guard-fir";
 
@@ -78,7 +83,13 @@ export const GUARD_CUT_DB = 10;
  * audio around −17 dBFS RMS after the guard is where fast packets start to
  * go). The loud battle itself, with the 10 dB cut, plays at −38 dBFS RMS.
  */
-export const GUARD_LIMITER: Readonly<CompressorSettings> = { threshold: -30, knee: 0, ratio: 20, attack: 0.002, release: 0.15 };
+export const GUARD_LIMITER: Readonly<CompressorSettings> = {
+  threshold: -30,
+  knee: 0,
+  ratio: 20,
+  attack: 0.002,
+  release: 0.15,
+};
 
 /** The guard's high-pass corner (Hz): the bass a phone speaker can't play only drives its distortion and the limiter. */
 export const GUARD_HIGHPASS_HZ = 300;
@@ -114,7 +125,6 @@ interface GuardNodes {
   restore: ReturnType<typeof setTimeout> | null;
 }
 
-
 /** The link guard's state and its chain between the master and the destination. */
 export class LinkGuard {
   private nodes: GuardNodes | null = null;
@@ -123,7 +133,9 @@ export class LinkGuard {
 
   /** Ask for the guard on (a plan) or off (null); apply() puts the chain in line. */
   request(plan: GuardPlan | null, opts: LinkGuardOptions = {}): void {
-    this.want = plan ? { plan, cutDb: Math.max(0, opts.cutDb ?? GUARD_CUT_DB) } : null;
+    this.want = plan
+      ? { plan, cutDb: Math.max(0, opts.cutDb ?? GUARD_CUT_DB) }
+      : null;
   }
 
   /** The requested plan, or null when off (or fading out). */
@@ -132,7 +144,11 @@ export class LinkGuard {
   }
 
   /** Rewire the chain to what was requested: fade it in, move it, or fade it out and restore. */
-  apply(ctx: AudioContext, master: GainNode, comp: DynamicsCompressorNode): void {
+  apply(
+    ctx: AudioContext,
+    master: GainNode,
+    comp: DynamicsCompressorNode,
+  ): void {
     const want = this.want;
     const now = ctx.currentTime;
     const fade = (p: AudioParam, to: number) => {
@@ -147,24 +163,30 @@ export class LinkGuard {
       fade(g.dry.gain, 1);
       for (const f of Object.values(g.fir)) fade(f.gain.gain, 0);
       const nodes = g;
-      g.restore = setTimeout(() => {
-        if (this.nodes !== nodes) return;
-        this.nodes = null;
-        master.disconnect();
-        nodes.hp.disconnect();
-        nodes.cut.disconnect();
-        comp.disconnect();
-        nodes.dry.disconnect();
-        for (const f of Object.values(nodes.fir)) {
-          f.conv.disconnect();
-          f.gain.disconnect();
-        }
-        setCompressor(comp, GLUE);
-        master.connect(comp).connect(ctx.destination);
-      }, (GUARD_FADE + 0.01) * 1000);
+      g.restore = setTimeout(
+        () => {
+          if (this.nodes !== nodes) return;
+          this.nodes = null;
+          master.disconnect();
+          nodes.hp.disconnect();
+          nodes.cut.disconnect();
+          comp.disconnect();
+          nodes.dry.disconnect();
+          for (const f of Object.values(nodes.fir)) {
+            f.conv.disconnect();
+            f.gain.disconnect();
+          }
+          setCompressor(comp, GLUE);
+          master.connect(comp).connect(ctx.destination);
+        },
+        (GUARD_FADE + 0.01) * 1000,
+      );
       return;
     }
-    const cutLevel = Math.pow(10, -(want.cutDb + compressorMakeupDb(GUARD_LIMITER)) / 20);
+    const cutLevel = Math.pow(
+      10,
+      -(want.cutDb + compressorMakeupDb(GUARD_LIMITER)) / 20,
+    );
     // the plan's FIR (once per plan) before anything is rewired: if it fails, the chain stays as it was
     let made: { conv: ConvolverNode; gain: GainNode } | null = null;
     if (!g?.fir[want.plan]) {
@@ -211,6 +233,7 @@ export class LinkGuard {
       g.fir[want.plan] = made;
     }
     fade(g.dry.gain, 0);
-    for (const [plan, f] of Object.entries(g.fir)) fade(f.gain.gain, plan === want.plan ? 1 : 0);
+    for (const [plan, f] of Object.entries(g.fir))
+      fade(f.gain.gain, plan === want.plan ? 1 : 0);
   }
 }

@@ -1,10 +1,18 @@
 // Genetics state: genomes, seeds, pollen and offers.
 
-
-export type Plump = 'Plump' | 'Average' | 'Thin';
+export type Plump = "Plump" | "Average" | "Thin";
 
 /** One haplotype, the loci in order S1, COL, S2, DEN, S3, EVN, TGH, SHP (genetics.ts names them). */
-export type Haplotype = [number, string, number, number, number, number, number, string];
+export type Haplotype = [
+  number,
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  string,
+];
 
 /** A diploid genome: plain JSON. `mut` names the mutation a gamete carried ('white' or 'stripe'). */
 export interface Genome {
@@ -70,14 +78,14 @@ export interface GeneticsOfferBase {
 
 /** A Grange pollen pack. */
 export interface GeneticsPollenOffer extends GeneticsOfferBase {
-  kind: 'pollen';
+  kind: "pollen";
   W: number;
   genome: Genome;
 }
 
 /** A Grange seed lot, or the mystery packet (W is null). */
 export interface GeneticsSeedOffer extends GeneticsOfferBase {
-  kind: 'seed' | 'mystery';
+  kind: "seed" | "mystery";
   W: number | null;
   genomes: Genome[];
 }

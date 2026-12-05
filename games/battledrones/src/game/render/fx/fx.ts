@@ -1,11 +1,32 @@
 import type * as THREE from "three";
 import { sfx, type SfxName } from "../../../core/audio";
-import type { Biome, Faction, FxEvent, Projectile, WeaponFx } from "../../../sim/types";
+import type {
+  Biome,
+  Faction,
+  FxEvent,
+  Projectile,
+  WeaponFx,
+} from "../../../sim/types";
 import { modelMesh, rubbleGeometry } from "../../three/models";
 import { TEX, type EmitCfg } from "../../three/particles";
 import type { P3, View } from "../../three/view";
 import { fireBeam } from "./beam";
-import { BURN_SMOKE, DAMAGE_SMOKE, DEBRIS, EMBERS, FIRE, GUNSMOKE, HEAL, HEARTS, RAIL_WAKE, SMOKE, SPARKS, STEAM, tintedSparks, WELD } from "./emitters";
+import {
+  BURN_SMOKE,
+  DAMAGE_SMOKE,
+  DEBRIS,
+  EMBERS,
+  FIRE,
+  GUNSMOKE,
+  HEAL,
+  HEARTS,
+  RAIL_WAKE,
+  SMOKE,
+  SPARKS,
+  STEAM,
+  tintedSparks,
+  WELD,
+} from "./emitters";
 import { Fliers } from "./fliers";
 import { inFog } from "./fog";
 import { Ground } from "./ground";
@@ -27,7 +48,12 @@ export interface SquadFire {
   diedAt(x: number, y: number): boolean;
 }
 
-const LASER_TINT: Record<Faction, number> = { blue: 0x7fd4ff, red: 0xff6a4a, green: 0x8affa6, purple: 0xd6a4ff };
+const LASER_TINT: Record<Faction, number> = {
+  blue: 0x7fd4ff,
+  red: 0xff6a4a,
+  green: 0x8affa6,
+  purple: 0xd6a4ff,
+};
 /** Rubble piles kept on the ground before the oldest is cleared away. */
 const RUBBLE_KEPT = 40;
 
@@ -50,7 +76,7 @@ export class Fx {
     private v: View,
     biome: Biome,
     /** Volume for a sound at tile point (x, y): 0 when far off-screen. */
-    private earshot: (x: number, y: number) => number
+    private earshot: (x: number, y: number) => number,
   ) {
     this.light = new Light(v);
     this.ground = new Ground(v, biome);
@@ -77,7 +103,8 @@ export class Fx {
   /** A weapon fired from `from` toward `to` (tiles + height). `faction` colours lasers. */
   shot(ev: ShotEvent, from: P3, to: P3, faction: Faction): void {
     const fx: WeaponFx = ev.fx;
-    const flash = (scale: number, tint = 0xffd27a) => this.light.muzzle(from, scale, tint);
+    const flash = (scale: number, tint = 0xffd27a) =>
+      this.light.muzzle(from, scale, tint);
     const squad = this.squads?.shooters(ev.sourceId, fx);
     if (squad) {
       this.volley(ev, squad, from, to);
@@ -104,9 +131,17 @@ export class Fx {
       case "flak": {
         flash(0.42);
         this.fliers.tracer(from, to, 0.7, () => {
-          const p = { x: to.x + (Math.random() - 0.5) * 0.45, y: to.y + (Math.random() - 0.5) * 0.45, h: to.h + (Math.random() - 0.3) * 0.4 };
+          const p = {
+            x: to.x + (Math.random() - 0.5) * 0.45,
+            y: to.y + (Math.random() - 0.5) * 0.45,
+            h: to.h + (Math.random() - 0.3) * 0.4,
+          };
           this.light.flash(p, 0.55, 0xffb35a);
-          this.emit({ ...this.ground.smoke, size: [0.22, 0.28], life: [600, 1000] }, p, 1);
+          this.emit(
+            { ...this.ground.smoke, size: [0.22, 0.28], life: [600, 1000] },
+            p,
+            1,
+          );
           this.emit(SPARKS, p, 3);
         });
         this.sound("flak", from.x, from.y, 0.7);
@@ -117,14 +152,22 @@ export class Fx {
           const nx = -(to.y - from.y);
           const ny = to.x - from.x;
           const len = Math.hypot(nx, ny) || 1;
-          const o = { x: from.x + (nx / len) * 0.11 * side, y: from.y + (ny / len) * 0.11 * side, h: from.h };
-          this.fliers.missile(o, to, 240 + side * 30, false, () => this.impact(to, 0.45, ev.air));
+          const o = {
+            x: from.x + (nx / len) * 0.11 * side,
+            y: from.y + (ny / len) * 0.11 * side,
+            h: from.h,
+          };
+          this.fliers.missile(o, to, 240 + side * 30, false, () =>
+            this.impact(to, 0.45, ev.air),
+          );
         }
         this.light.flash(from, 0.35, 0xffc070, 0.7);
         this.sound("rocket", from.x, from.y, 0.7);
         break;
       case "missile":
-        this.fliers.missile(from, to, 420, true, () => this.impact(to, 0.5, ev.air));
+        this.fliers.missile(from, to, 420, true, () =>
+          this.impact(to, 0.5, ev.air),
+        );
         this.light.flash(from, 0.3, 0xffc070, 0.7);
         this.sound("missile", from.x, from.y, 0.7);
         break;
@@ -163,23 +206,45 @@ export class Fx {
     const id = ev.sourceId;
     const spread = ev.fx === "snipe" ? 0 : ev.fx === "rockets" ? 0.18 : 0.3;
     robots.forEach((i, k) => {
-      const delay = ev.fx === "rockets" ? k * 120 + Math.random() * 40 : ev.fx === "rifle" ? k * 30 + Math.random() * 70 : 0;
+      const delay =
+        ev.fx === "rockets"
+          ? k * 120 + Math.random() * 40
+          : ev.fx === "rifle"
+            ? k * 30 + Math.random() * 70
+            : 0;
       const go = () => {
         const m = this.squads?.fire(id, i) ?? (k === 0 ? from : null);
         if (!m) return;
-        const t = { x: to.x + (Math.random() - 0.5) * spread, y: to.y + (Math.random() - 0.5) * spread, h: to.h + (Math.random() - 0.4) * spread * 0.5 };
+        const t = {
+          x: to.x + (Math.random() - 0.5) * spread,
+          y: to.y + (Math.random() - 0.5) * spread,
+          h: to.h + (Math.random() - 0.4) * spread * 0.5,
+        };
         if (ev.fx === "rifle") {
           this.light.muzzle(m, 0.2, 0xffd27a);
-          this.fliers.tracer(m, t, 0.42, k < 2 ? () => this.emit({ ...SPARKS, size: [0.12, 0.18] }, t, 2) : undefined);
+          this.fliers.tracer(
+            m,
+            t,
+            0.42,
+            k < 2
+              ? () => this.emit({ ...SPARKS, size: [0.12, 0.18] }, t, 2)
+              : undefined,
+          );
           if (k === 0) this.sound("rifle", m.x, m.y, 0.55);
         } else if (ev.fx === "rockets") {
           // the launcher's backblast puffs out behind the robot
           const dx = t.x - m.x;
           const dy = t.y - m.y;
           const d = Math.hypot(dx, dy) || 1;
-          this.emit({ ...GUNSMOKE, size: [0.12, 0.17] }, { x: m.x - (dx / d) * 0.24, y: m.y - (dy / d) * 0.24, h: m.h }, 2);
+          this.emit(
+            { ...GUNSMOKE, size: [0.12, 0.17] },
+            { x: m.x - (dx / d) * 0.24, y: m.y - (dy / d) * 0.24, h: m.h },
+            2,
+          );
           this.light.flash(m, 0.3, 0xffc070, 0.75);
-          this.fliers.missile(m, t, 280, false, () => this.impact(t, 0.42, ev.air));
+          this.fliers.missile(m, t, 280, false, () =>
+            this.impact(t, 0.42, ev.air),
+          );
           this.sound("rocket", m.x, m.y, 0.55);
         } else this.rail(m, t);
       };
@@ -194,10 +259,21 @@ export class Fx {
     this.light.muzzle(from, 0.36, 0xfff0c8);
     this.light.flash(to, 0.45, 0xffe2a0);
     this.emit(SPARKS, to, 5);
-    const n = Math.max(2, Math.round(Math.hypot(to.x - from.x, to.y - from.y) * 1.6));
+    const n = Math.max(
+      2,
+      Math.round(Math.hypot(to.x - from.x, to.y - from.y) * 1.6),
+    );
     for (let i = 1; i < n; i++) {
       const k = i / n;
-      this.emit(RAIL_WAKE, { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, h: from.h + (to.h - from.h) * k }, 1);
+      this.emit(
+        RAIL_WAKE,
+        {
+          x: from.x + (to.x - from.x) * k,
+          y: from.y + (to.y - from.y) * k,
+          h: from.h + (to.h - from.h) * k,
+        },
+        1,
+      );
     }
     this.sound("snipe", from.x, from.y, 0.8);
   }
@@ -220,8 +296,16 @@ export class Fx {
 
   /** A robot goes down: a spray of sparks and a clank where it lands. */
   robotDown(p: P3): void {
-    this.emit({ ...SPARKS, size: [0.13, 0.2], speed: [0.6, 2.2], up: [0.6, 1.8] }, p, 6);
-    this.emit({ ...DEBRIS, size: [0.07, 0.11], speed: [0.4, 1.4], up: [1, 2] }, p, 2);
+    this.emit(
+      { ...SPARKS, size: [0.13, 0.2], speed: [0.6, 2.2], up: [0.6, 1.8] },
+      p,
+      6,
+    );
+    this.emit(
+      { ...DEBRIS, size: [0.07, 0.11], speed: [0.4, 1.4], up: [1, 2] },
+      p,
+      2,
+    );
     this.light.flash(p, 0.32, 0xffd27a, 0.7);
     this.sound("clank", p.x, p.y, 0.5);
   }
@@ -230,14 +314,23 @@ export class Fx {
   crush(x: number, y: number): void {
     const p = { x, y, h: this.v.terrain.surfaceAt(x, y) + 0.08 };
     this.emit({ ...SPARKS, speed: [0.8, 2.6], up: [0.4, 1.6] }, p, 7);
-    this.emit({ ...DEBRIS, size: [0.08, 0.13], speed: [0.8, 2], up: [1.2, 2.4] }, p, 3);
+    this.emit(
+      { ...DEBRIS, size: [0.08, 0.13], speed: [0.8, 2], up: [1.2, 2.4] },
+      p,
+      3,
+    );
     this.kick(x, y, 1);
     this.sound("crush", x, y, 0.75);
   }
 
   /** A dropship's downwash where squads climb aboard or jump down: dust blown out along the ground. */
   wash(x: number, y: number, n = 3): void {
-    for (let i = 0; i < n; i++) this.kick(x + (Math.random() - 0.5) * 0.5, y + (Math.random() - 0.5) * 0.5, 1);
+    for (let i = 0; i < n; i++)
+      this.kick(
+        x + (Math.random() - 0.5) * 0.5,
+        y + (Math.random() - 0.5) * 0.5,
+        1,
+      );
     this.sound("thrust", x, y, 0.5);
   }
 
@@ -269,7 +362,14 @@ export class Fx {
    * `flashK`/`flashA` size the bloom: small deaths keep it modest so the
    * fight underneath stays readable; building deaths keep the full flare.
    */
-  private boom(p: P3, size: number, air: boolean, decal: boolean, flashK = 1.5, flashA = 1): void {
+  private boom(
+    p: P3,
+    size: number,
+    air: boolean,
+    decal: boolean,
+    flashK = 1.5,
+    flashA = 1,
+  ): void {
     const pt = this.v.particles;
     // big blasts overlap many additive puffs: dim each so the fireball stays orange, not white
     const k = size > 1 ? 1 / Math.sqrt(size) : 1;
@@ -277,27 +377,63 @@ export class Fx {
     const n = (a: number, b: number) => Math.round(a + size * b);
     // smoke first, so the fire draws over it
     pt.emit(
-      { ...this.ground.smoke, size: [0.32 * size + 0.18, 0.45 * size + 0.22], life: [1100 + size * 300, 1900 + size * 500], up: [0.4, 0.75 + size * 0.2], speed: [0.1, 0.25 + size * 0.2] },
-      p.x, p.y, p.h + 0.15, n(1.5, 2.5)
+      {
+        ...this.ground.smoke,
+        size: [0.32 * size + 0.18, 0.45 * size + 0.22],
+        life: [1100 + size * 300, 1900 + size * 500],
+        up: [0.4, 0.75 + size * 0.2],
+        speed: [0.1, 0.25 + size * 0.2],
+      },
+      p.x,
+      p.y,
+      p.h + 0.15,
+      n(1.5, 2.5),
     );
     // the fireball's body: opaque flame (reads on snow and sand alike), loosely clustered so it
     // billows rather than merging into one disc, that burns out fast into the smoke behind it
     pt.emit(
       {
-        tex: TEX.fire, life: [280 + size * 40, 460 + size * 90], speed: [0.2 * size, 0.9 * size + 0.2], up: [0.3, 0.9], drag: 0.12,
-        size: [0.3 * size + 0.1, 0.55 * size + 0.16], grow: [1.5, 2.3], easeOut: true, spin: 1.6, spread: 0.14 * size,
-        alpha: [1, 0], fadeFast: true, tints: [0xffdc8a, 0xffc060, 0xffa848], end: 0xc4400e
+        tex: TEX.fire,
+        life: [280 + size * 40, 460 + size * 90],
+        speed: [0.2 * size, 0.9 * size + 0.2],
+        up: [0.3, 0.9],
+        drag: 0.12,
+        size: [0.3 * size + 0.1, 0.55 * size + 0.16],
+        grow: [1.5, 2.3],
+        easeOut: true,
+        spin: 1.6,
+        spread: 0.14 * size,
+        alpha: [1, 0],
+        fadeFast: true,
+        tints: [0xffdc8a, 0xffc060, 0xffa848],
+        end: 0xc4400e,
       },
-      p.x, p.y, p.h + 0.1, n(2, 3)
+      p.x,
+      p.y,
+      p.h + 0.1,
+      n(2, 3),
     );
     // its hot core, still glowing inside the smoke a moment after the flames are spent
     pt.emit(
       {
-        tex: TEX.fire, additive: true, life: [300, 480 + size * 90], speed: [0.05 * size, 0.25 * size], up: [0.2, 0.5], drag: 0.2,
-        size: [0.36 * size + 0.1, 0.5 * size + 0.12], grow: [1.2, 1.5], easeOut: true, spin: 1.6,
-        alpha: [0.65 * k, 0], tints: [0xffa040, 0xffb347], end: 0xa82c08
+        tex: TEX.fire,
+        additive: true,
+        life: [300, 480 + size * 90],
+        speed: [0.05 * size, 0.25 * size],
+        up: [0.2, 0.5],
+        drag: 0.2,
+        size: [0.36 * size + 0.1, 0.5 * size + 0.12],
+        grow: [1.2, 1.5],
+        easeOut: true,
+        spin: 1.6,
+        alpha: [0.65 * k, 0],
+        tints: [0xffa040, 0xffb347],
+        end: 0xa82c08,
       },
-      p.x, p.y, p.h + 0.1, n(1, 2)
+      p.x,
+      p.y,
+      p.h + 0.1,
+      n(1, 2),
     );
     if (size >= 0.9) this.emit(EMBERS, p, n(-1, 3));
     if (!air && size >= 0.5) {
@@ -311,10 +447,22 @@ export class Fx {
   plume(x: number, y: number, h: number, size: number, n: number): void {
     this.v.particles.emit(
       {
-        ...SMOKE, life: [2400, 3600], up: [0.5, 1.0], speed: [0.05, 0.25], size: [0.5 * size, 0.7 * size], grow: [2.4, 3.2],
-        alpha: [0.75, 0], tints: this.ground.plumeTints, end: 0x8a857e, spread: 0.35 * size, fadeIn: 0.2
+        ...SMOKE,
+        life: [2400, 3600],
+        up: [0.5, 1.0],
+        speed: [0.05, 0.25],
+        size: [0.5 * size, 0.7 * size],
+        grow: [2.4, 3.2],
+        alpha: [0.75, 0],
+        tints: this.ground.plumeTints,
+        end: 0x8a857e,
+        spread: 0.35 * size,
+        fadeIn: 0.2,
       },
-      x, y, h, n
+      x,
+      y,
+      h,
+      n,
     );
   }
 
@@ -322,15 +470,37 @@ export class Fx {
     if (ev.kind === "building") {
       const size = ev.size;
       for (let i = 0; i < 3 + size * 2; i++) {
-        const o = { x: at.x + (Math.random() - 0.5) * size * 0.8, y: at.y + (Math.random() - 0.5) * size * 0.8, h: at.h + Math.random() * 0.5 };
-        this.v.tweens.after(i * 110, () => this.boom(o, 1.2 + Math.random() * 0.8, false, i === 0, 1.2, 0.75));
+        const o = {
+          x: at.x + (Math.random() - 0.5) * size * 0.8,
+          y: at.y + (Math.random() - 0.5) * size * 0.8,
+          h: at.h + Math.random() * 0.5,
+        };
+        this.v.tweens.after(i * 110, () =>
+          this.boom(o, 1.2 + Math.random() * 0.8, false, i === 0, 1.2, 0.75),
+        );
       }
-      this.emit({ ...DEBRIS, speed: [1.2, 3.4], size: [0.14, 0.28] }, { ...at, h: at.h + 0.4 }, 16);
+      this.emit(
+        { ...DEBRIS, speed: [1.2, 3.4], size: [0.14, 0.28] },
+        { ...at, h: at.h + 0.4 },
+        16,
+      );
       this.shock(at.x, at.y, size * 0.9, 0xffe0b0, 0.6, 420);
-      this.v.tweens.after(250, () => this.plume(at.x, at.y, at.h + 0.3, 0.8 + size * 0.25, 3 + Math.round(size * 2)));
+      this.v.tweens.after(250, () =>
+        this.plume(
+          at.x,
+          at.y,
+          at.h + 0.3,
+          0.8 + size * 0.25,
+          3 + Math.round(size * 2),
+        ),
+      );
       // camera shake is decided by render/juice-view.ts (on-screen deaths only)
       this.sound("bigExplosion", at.x, at.y);
-    } else if (ev.kind === "unit" && !ev.air && this.squads?.diedAt(ev.x, ev.y)) {
+    } else if (
+      ev.kind === "unit" &&
+      !ev.air &&
+      this.squads?.diedAt(ev.x, ev.y)
+    ) {
       // a robot squad wiped out: its last robots topple in sparks (render/entities/), no fireball
       this.emit({ ...SPARKS, speed: [0.8, 2.6] }, { ...at, h: at.h + 0.1 }, 6);
       this.light.flash(at, 0.5, 0xffd27a, 0.6);
@@ -338,13 +508,27 @@ export class Fx {
       // small hulls pop smaller; Mastodons and Hornets keep their big fireball. A ground
       // unit's wreck appears where it died: the blast erupts out of it, not hidden inside it
       const c = ev.air ? at : { x: at.x, y: at.y, h: at.h + 0.22 };
-      this.boom(c, ev.size >= 1 ? 0.8 + ev.size : 0.5 + ev.size * 0.85, ev.air, true, 0.9, 0.85);
+      this.boom(
+        c,
+        ev.size >= 1 ? 0.8 + ev.size : 0.5 + ev.size * 0.85,
+        ev.air,
+        true,
+        0.9,
+        0.85,
+      );
       this.emit(DEBRIS, c, 7);
       this.emit(SPARKS, c, 5);
       this.sound("explosion", at.x, at.y, 0.9);
       // the wreck falls to the ground and burns out there (over water or lava it sinks: render/wrecks.ts splashes it)
       if (ev.air && !this.liquid(at.x, at.y))
-        this.v.tweens.after(300, () => this.boom({ x: at.x, y: at.y, h: this.v.terrain.surfaceAt(at.x, at.y) + 0.3 }, 0.6, false, true));
+        this.v.tweens.after(300, () =>
+          this.boom(
+            { x: at.x, y: at.y, h: this.v.terrain.surfaceAt(at.x, at.y) + 0.3 },
+            0.6,
+            false,
+            true,
+          ),
+        );
     } else {
       this.boom(at, 0.5 + ev.size * 0.7, false, true, 1.1, 0.8);
       this.emit(DEBRIS, at, 3);
@@ -377,8 +561,17 @@ export class Fx {
       const r = size * (0.25 + Math.random() * 0.25);
       this.kick(x + Math.cos(a) * r, y + Math.sin(a) * r, 1);
     }
-    this.emit({ ...DEBRIS, speed: [1, 3], size: [0.12, 0.24] }, { x, y, h: h + 0.2 }, 12);
-    for (let i = 0; i < 6; i++) this.dust(x + (Math.random() - 0.5) * size, y + (Math.random() - 0.5) * size, 2);
+    this.emit(
+      { ...DEBRIS, speed: [1, 3], size: [0.12, 0.24] },
+      { x, y, h: h + 0.2 },
+      12,
+    );
+    for (let i = 0; i < 6; i++)
+      this.dust(
+        x + (Math.random() - 0.5) * size,
+        y + (Math.random() - 0.5) * size,
+        2,
+      );
   }
 
   /** Shards of metal or rock tossed up. */
@@ -465,7 +658,14 @@ export class Fx {
   }
 
   /** A blast front racing out along the ground. */
-  shock(x: number, y: number, size: number, tint: number, alpha = 0.6, ms = 300): void {
+  shock(
+    x: number,
+    y: number,
+    size: number,
+    tint: number,
+    alpha = 0.6,
+    ms = 300,
+  ): void {
     this.light.shock(x, y, size, tint, alpha, ms);
   }
 
@@ -475,7 +675,15 @@ export class Fx {
   }
 
   /** A ring of light racing out along the ground from radius `r0` to `r1` tiles over `ms`. */
-  ring(x: number, y: number, tint: number, r0: number, r1: number, ms: number, alpha = 1): void {
+  ring(
+    x: number,
+    y: number,
+    tint: number,
+    r0: number,
+    r1: number,
+    ms: number,
+    alpha = 1,
+  ): void {
     this.light.ring(x, y, tint, r0, r1, ms, alpha);
   }
 
@@ -511,8 +719,11 @@ export class Fx {
   }
 
   /** Draw the sim's slow projectiles (shells arc, bombs fall). */
-  projectiles(list: Projectile[], alpha: number, prev: Map<number, { x: number; y: number }>): void {
+  projectiles(
+    list: Projectile[],
+    alpha: number,
+    prev: Map<number, { x: number; y: number }>,
+  ): void {
     this.shells.draw(list, alpha, prev);
   }
-
 }

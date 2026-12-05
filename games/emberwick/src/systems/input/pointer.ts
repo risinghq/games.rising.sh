@@ -1,13 +1,13 @@
-import { player } from '../../chars/population/placement.js';
-import { ActorInput } from '../particles.js';
-import { CAM } from '../camera.js';
-import { INPUT, screenToGround, zoomCamera } from './state.js';
-import { castSpellKey, clickAt } from './actions.js';
-import { UI } from '../../ui/compose.js';
-import { G } from '../../state.js';
-import { DLG } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/scene.js';
-import { EDITOR } from '../../editor/api.js';
+import { player } from "../../chars/population/placement.js";
+import { ActorInput } from "../particles.js";
+import { CAM } from "../camera.js";
+import { INPUT, screenToGround, zoomCamera } from "./state.js";
+import { castSpellKey, clickAt } from "./actions.js";
+import { UI } from "../../ui/compose.js";
+import { G } from "../../state.js";
+import { DLG } from "../../dialog/dialogue.js";
+import { SCENE } from "../../dialog/scene.js";
+import { EDITOR } from "../../editor/api.js";
 
 const WHEEL_ZOOM_OUT = 1.1;
 const WHEEL_ZOOM_IN = 0.9;
@@ -33,7 +33,14 @@ export function onPointerDown(el: HTMLElement, e: PointerEvent) {
   el.setPointerCapture?.(e.pointerId);
   const now = performance.now();
   if (e.pointerType === "mouse") {
-    INPUT.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, btn: e.button, moved: 0, t: now };
+    INPUT.drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      btn: e.button,
+      moved: 0,
+      t: now,
+    };
   } else {
     INPUT.joy = {
       id: e.pointerId,
@@ -67,7 +74,8 @@ function dragCamera(drag: NonNullable<ActorInput["drag"]>, e: PointerEvent) {
   drag.x = e.clientX;
   drag.y = e.clientY;
   const rightDrag = drag.btn === 2;
-  const shiftDrag = drag.btn === 0 && drag.moved > ROTATE_DRAG_MIN_TRAVEL && e.shiftKey;
+  const shiftDrag =
+    drag.btn === 0 && drag.moved > ROTATE_DRAG_MIN_TRAVEL && e.shiftKey;
   if (rightDrag || shiftDrag) CAM.yawT -= dx * ROTATE_PER_PX;
 }
 
@@ -95,7 +103,13 @@ export function onPointerUp(e: PointerEvent) {
   if (drag && drag.id === e.pointerId) {
     const tapped = drag.moved < CLICK_MAX_TRAVEL;
     if (drag.btn === 0 && tapped) clickAt(e.clientX, e.clientY);
-    if (drag.btn === 2 && tapped && G.spells.wisp && !DLG.active && !SCENE.active) {
+    if (
+      drag.btn === 2 &&
+      tapped &&
+      G.spells.wisp &&
+      !DLG.active &&
+      !SCENE.active
+    ) {
       const p = screenToGround(e.clientX, e.clientY, player.y);
       if (p) castSpellKey(4, p.x, p.z);
     }
@@ -103,7 +117,9 @@ export function onPointerUp(e: PointerEvent) {
   }
   const joy = INPUT.joy;
   if (joy && joy.id === e.pointerId) {
-    const tapped = joy.moved < JOY_TAP_MAX_TRAVEL && performance.now() - joy.t < JOY_TAP_MAX_MS;
+    const tapped =
+      joy.moved < JOY_TAP_MAX_TRAVEL &&
+      performance.now() - joy.t < JOY_TAP_MAX_MS;
     if (tapped) clickAt(e.clientX, e.clientY);
     INPUT.joy = null;
     INPUT.jx = INPUT.jy = 0;

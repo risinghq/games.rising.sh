@@ -3,7 +3,7 @@
 // Sun Crier (a little newspaper with the reveal photo), the Scrapbook page, and the winter hub (Seeds · Grange · Hardware
 // · KQSC · Almanac) whose FAB is "Year N+1". The FAB is Next / Goodnight / Year N+1 throughout.
 // Each part registers its screen, tap, FAB or sheet on import; the order is the registration order.
-import './halloween.js';
-import './winter.js';
-import './fab.js';
-import './menu.js';
+import "./halloween.js";
+import "./winter.js";
+import "./fab.js";
+import "./menu.js";

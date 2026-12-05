@@ -1,21 +1,29 @@
-import { CAM } from '../camera.js';
-import { CAMERA_TURN_STEP, KEYS, zoomCamera } from './state.js';
-import { castSpellKey, dash } from './actions.js';
-import { interact } from '../interaction.js';
-import { $ } from '../../ui/shared.js';
-import { UI } from '../../ui/compose.js';
-import { DLG, dlgAdvance, pickChoice } from '../../dialog/dialogue.js';
-import { SCENE } from '../../dialog/scene.js';
-import { EDITOR } from '../../editor/api.js';
+import { CAM } from "../camera.js";
+import { CAMERA_TURN_STEP, KEYS, zoomCamera } from "./state.js";
+import { castSpellKey, dash } from "./actions.js";
+import { interact } from "../interaction.js";
+import { $ } from "../../ui/shared.js";
+import { UI } from "../../ui/compose.js";
+import { DLG, dlgAdvance, pickChoice } from "../../dialog/dialogue.js";
+import { SCENE } from "../../dialog/scene.js";
+import { EDITOR } from "../../editor/api.js";
 
-const ARROW_AND_SPACE_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
+const ARROW_AND_SPACE_KEYS = [
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "Space",
+];
 const DIGIT_KEY = /^(Digit|Numpad)[1-9]$/;
 const SPELL_DIGIT_KEY = /^(Digit|Numpad)[1-4]$/;
 const KEY_ZOOM_IN = 0.88;
 const KEY_ZOOM_OUT = 1.12;
 
 function isTextField(target: EventTarget | null): boolean {
-  return !!target && /INPUT|TEXTAREA|SELECT/.test((target as HTMLElement).tagName);
+  return (
+    !!target && /INPUT|TEXTAREA|SELECT/.test((target as HTMLElement).tagName)
+  );
 }
 
 function isButton(target: EventTarget | null): boolean {
@@ -84,7 +92,10 @@ function onDialogueKey(e: KeyboardEvent) {
     if (DIGIT_KEY.test(e.code)) pickChoice(+e.code.slice(-1) - 1);
   }
   const advances =
-    e.code === "KeyF" || e.code === "Space" || e.code === "Enter" || e.code === "KeyE";
+    e.code === "KeyF" ||
+    e.code === "Space" ||
+    e.code === "Enter" ||
+    e.code === "KeyE";
   if (advances && !e.repeat) {
     e.preventDefault();
     dlgAdvance();
@@ -99,8 +110,10 @@ function onWorldKey(e: KeyboardEvent) {
     interact();
   }
   if (e.code === "Space" && !e.repeat) dash();
-  if (SPELL_DIGIT_KEY.test(e.code) && !e.repeat) castSpellKey(+e.code.slice(-1));
+  if (SPELL_DIGIT_KEY.test(e.code) && !e.repeat)
+    castSpellKey(+e.code.slice(-1));
   if (e.code === "KeyC") UI.toggleCutaway();
   if (e.code === "Equal" || e.code === "NumpadAdd") zoomCamera(KEY_ZOOM_IN);
-  if (e.code === "Minus" || e.code === "NumpadSubtract") zoomCamera(KEY_ZOOM_OUT);
+  if (e.code === "Minus" || e.code === "NumpadSubtract")
+    zoomCamera(KEY_ZOOM_OUT);
 }

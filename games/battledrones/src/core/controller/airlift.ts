@@ -36,11 +36,16 @@ export class Airlift {
   /** Is tile (tx, ty) island ground, cut off from our base by the sea (an island map only)? */
   onIsland(tx: number, ty: number): boolean {
     const w = this.host.world;
-    return !!w.rules?.islands && regionAt(w, tx, ty, "foot") > 0 && !onHomeLand(w, PLAYER, tx, ty);
+    return (
+      !!w.rules?.islands &&
+      regionAt(w, tx, ty, "foot") > 0 &&
+      !onHomeLand(w, PLAYER, tx, ty)
+    );
   }
 
   /** A tap on an island while squads were boarding: those Condors drop there once loaded (see prune). */
-  private pendingDrop: { carriers: number[]; x: number; y: number } | null = null;
+  private pendingDrop: { carriers: number[]; x: number; y: number } | null =
+    null;
 
   /** A new order replaces a drop still waiting on boarders. */
   cancelPendingDrop(): void {
@@ -50,7 +55,8 @@ export class Airlift {
   /** A tap on an island while selected squads are still walking to a Condor: keep them boarding, and drop them there once aboard. False when none are. */
   promiseDrop(wx: number, wy: number): boolean {
     const carriers = new Set<number>();
-    for (const u of this.host.selectedOwn()) if (u.order.type === "board") carriers.add(u.order.carrierId);
+    for (const u of this.host.selectedOwn())
+      if (u.order.type === "board") carriers.add(u.order.carrierId);
     if (carriers.size === 0) return false;
     this.pendingDrop = { carriers: [...carriers], x: wx, y: wy };
     this.host.tip = "Boarding: they'll drop there once they're aboard";
@@ -100,7 +106,13 @@ export class Airlift {
       return false;
     });
     if (ready.length > 0) {
-      this.host.enqueue({ type: "unload", faction: PLAYER, unitIds: ready, x: p.x, y: p.y });
+      this.host.enqueue({
+        type: "unload",
+        faction: PLAYER,
+        unitIds: ready,
+        x: p.x,
+        y: p.y,
+      });
       this.host.lastFeedback = { kind: "drop", x: p.x, y: p.y };
     }
     if (p.carriers.length === 0) this.pendingDrop = null;
@@ -144,10 +156,16 @@ export class Airlift {
   unloadSelected(): boolean {
     if (this.host.spectator) return false;
     const cs = this.loadedSelected();
-    const up = this.liftsSelected().filter((g) => g.goliath!.lift!.phase === "carrying");
+    const up = this.liftsSelected().filter(
+      (g) => g.goliath!.lift!.phase === "carrying",
+    );
     if (cs.length === 0 && up.length === 0) return false;
     for (const g of up) this.pendingLifts.delete(g.id);
-    this.host.enqueue({ type: "unload", faction: PLAYER, unitIds: [...cs, ...up].map((u) => u.id) });
+    this.host.enqueue({
+      type: "unload",
+      faction: PLAYER,
+      unitIds: [...cs, ...up].map((u) => u.id),
+    });
     const at = cs[0] ?? up[0]!;
     this.host.lastFeedback = { kind: "drop", x: at.x, y: at.y };
     return true;
@@ -166,10 +184,27 @@ export class Airlift {
     const cs = this.loadedSelected();
     if (cs.length === 0 && this.liftsSelected().length === 0) return false;
     const ids = cs.map((c) => c.id);
-    if (ids.length > 0) this.host.enqueue({ type: "unload", faction: PLAYER, unitIds: ids, x: wx, y: wy });
+    if (ids.length > 0)
+      this.host.enqueue({
+        type: "unload",
+        faction: PLAYER,
+        unitIds: ids,
+        x: wx,
+        y: wy,
+      });
     const lifting = this.orderLifts(wx, wy, true);
-    const rest = this.host.selectedOwn().filter((u) => !ids.includes(u.id) && !lifting.has(u.id) && !isRooted(u)).map((u) => u.id);
-    if (rest.length > 0) this.host.enqueue({ type: this.host.forceMove ? "move" : "attackMove", faction: PLAYER, unitIds: rest, x: wx, y: wy });
+    const rest = this.host
+      .selectedOwn()
+      .filter((u) => !ids.includes(u.id) && !lifting.has(u.id) && !isRooted(u))
+      .map((u) => u.id);
+    if (rest.length > 0)
+      this.host.enqueue({
+        type: this.host.forceMove ? "move" : "attackMove",
+        faction: PLAYER,
+        unitIds: rest,
+        x: wx,
+        y: wy,
+      });
     this.host.forceMove = false;
     this.host.lastFeedback = { kind: "drop", x: wx, y: wy };
     return true;
@@ -178,7 +213,10 @@ export class Airlift {
   // ----------------------------------------------------------------- lift --
 
   /** Orders for lifts still hooking on, by Goliath id: sent once they are up (see prune). */
-  private pendingLifts = new Map<number, { x: number; y: number; setDown: boolean }>();
+  private pendingLifts = new Map<
+    number,
+    { x: number; y: number; setDown: boolean }
+  >();
 
   /** ■ Stop: a lift still hooking on is called off. */
   cancelPendingLifts(): void {
@@ -195,7 +233,8 @@ export class Airlift {
     const out: Unit[] = [];
     for (const u of this.host.selectedOwn()) {
       const g = a.liftOf(u);
-      if (g && g.faction === PLAYER && !out.some((o) => o.id === g.id)) out.push(g);
+      if (g && g.faction === PLAYER && !out.some((o) => o.id === g.id))
+        out.push(g);
     }
     return out;
   }
@@ -226,7 +265,14 @@ export class Airlift {
         this.pendingLifts.delete(g.id);
       } else this.pendingLifts.set(g.id, { x, y, setDown });
     }
-    if (up.length > 0) this.host.enqueue({ type: setDown ? "unload" : "move", faction: PLAYER, unitIds: up, x, y });
+    if (up.length > 0)
+      this.host.enqueue({
+        type: setDown ? "unload" : "move",
+        faction: PLAYER,
+        unitIds: up,
+        x,
+        y,
+      });
     return members;
   }
 
@@ -240,7 +286,13 @@ export class Airlift {
       if (lift?.phase === "hooking") continue;
       this.pendingLifts.delete(id);
       if (!lift) continue; // (called off, or it fell)
-      this.host.enqueue({ type: p.setDown ? "unload" : "move", faction: PLAYER, unitIds: [id], x: p.x, y: p.y });
+      this.host.enqueue({
+        type: p.setDown ? "unload" : "move",
+        faction: PLAYER,
+        unitIds: [id],
+        x: p.x,
+        y: p.y,
+      });
     }
   }
 
@@ -258,15 +310,22 @@ export class Airlift {
       const loaded = condors.filter((c) => isLoaded(c)).length;
       if (why === "Needs two empty Condors") {
         if (free + loaded >= 2) this.host.tip = "Unload the Condors first";
-        else if (!g.goliath?.lift) this.host.tip = "Two empty Condors lift a Goliath";
-      } else this.host.tip = why === "Pack up first" ? "Pack up first (G)" : why;
+        else if (!g.goliath?.lift)
+          this.host.tip = "Two empty Condors lift a Goliath";
+      } else
+        this.host.tip = why === "Pack up first" ? "Pack up first (G)" : why;
       return false;
     }
     const pair = condors
       .filter(canCarry)
       .sort((a, b) => pointDist(a, g) - pointDist(b, g) || a.id - b.id)
       .slice(0, 2);
-    this.host.enqueue({ type: "lift", faction: PLAYER, unitIds: pair.map((c) => c.id), goliathId: g.id });
+    this.host.enqueue({
+      type: "lift",
+      faction: PLAYER,
+      unitIds: pair.map((c) => c.id),
+      goliathId: g.id,
+    });
     this.host.selectUnits([...pair.map((c) => c.id), g.id]);
     this.host.lastFeedback = { kind: "board", x: g.x, y: g.y };
     return true;
@@ -291,7 +350,12 @@ export class Airlift {
     const sel = this.host.selectedOwn();
     const squads = sel.filter((u) => isInfantry(u.kind));
     // a loaded Condor over our own island garrison: the tap reinforces it, it doesn't pick the garrison up
-    if (isInfantry(tapped.kind) && squads.length === 0 && this.onIsland(Math.floor(tapped.x), Math.floor(tapped.y)) && this.dropAt(tapped.x, tapped.y))
+    if (
+      isInfantry(tapped.kind) &&
+      squads.length === 0 &&
+      this.onIsland(Math.floor(tapped.x), Math.floor(tapped.y)) &&
+      this.dropAt(tapped.x, tapped.y)
+    )
       return true;
     let carrier: Unit | null = null;
     let riders: Unit[] = [];
@@ -301,27 +365,46 @@ export class Airlift {
         this.host.tip = `${UNITS[tapped.kind].name} full: unload it first`;
         return false; // (selects it, Unload chip and all)
       }
-      riders = [...squads].sort((a, b) => pointDist(a, tapped) - pointDist(b, tapped) || a.id - b.id).slice(0, seats);
-      if (riders.length < squads.length) this.host.tip = `Room for ${seats} squad${seats === 1 ? "" : "s"} only`;
+      riders = [...squads]
+        .sort(
+          (a, b) => pointDist(a, tapped) - pointDist(b, tapped) || a.id - b.id,
+        )
+        .slice(0, seats);
+      if (riders.length < squads.length)
+        this.host.tip = `Room for ${seats} squad${seats === 1 ? "" : "s"} only`;
       carrier = tapped;
     } else if (isInfantry(tapped.kind) && squads.length === 0) {
       const condors = sel.filter((u) => isTransport(u.kind));
       if (condors.length === 0) return false;
       const open = condors.filter((c) => this.openSeats(c, [tapped]) > 0);
       if (open.length === 0) {
-        this.host.tip = condors.length > 1 ? "Those Condors are full" : `${UNITS[condors[0]!.kind].name} full: unload it first`;
+        this.host.tip =
+          condors.length > 1
+            ? "Those Condors are full"
+            : `${UNITS[condors[0]!.kind].name} full: unload it first`;
         return false;
       }
-      carrier = open.sort((a, b) => pointDist(a, tapped) - pointDist(b, tapped) || a.id - b.id)[0]!;
+      carrier = open.sort(
+        (a, b) => pointDist(a, tapped) - pointDist(b, tapped) || a.id - b.id,
+      )[0]!;
       riders = [tapped];
     } else if (tapped.goliath) {
       const condors = sel.filter((u) => isTransport(u.kind));
       return condors.length > 0 && this.liftTap(tapped, condors);
     } else return false;
-    this.host.enqueue({ type: "board", faction: PLAYER, unitIds: riders.map((u) => u.id), carrierId: carrier.id });
+    this.host.enqueue({
+      type: "board",
+      faction: PLAYER,
+      unitIds: riders.map((u) => u.id),
+      carrierId: carrier.id,
+    });
     // a Condor on its way somewhere waits for them instead (idle, it flies over to meet them)
     if (carrier.order.type === "move" || carrier.order.type === "attackMove")
-      this.host.enqueue({ type: "stop", faction: PLAYER, unitIds: [carrier.id] });
+      this.host.enqueue({
+        type: "stop",
+        faction: PLAYER,
+        unitIds: [carrier.id],
+      });
     this.host.forceMove = false;
     this.host.lastFeedback = { kind: "board", x: carrier.x, y: carrier.y };
     return true;
@@ -333,7 +416,12 @@ export class Airlift {
     let promised = 0;
     for (const u of this.host.world.units.values()) {
       const o = a.unit(u).order;
-      if (o.type === "board" && o.carrierId === c.id && !riders.some((r) => r.id === u.id)) promised++;
+      if (
+        o.type === "board" &&
+        o.carrierId === c.id &&
+        !riders.some((r) => r.id === u.id)
+      )
+        promised++;
     }
     return freeSeats(c) - promised;
   }

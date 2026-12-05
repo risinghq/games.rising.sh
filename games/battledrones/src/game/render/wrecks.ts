@@ -6,7 +6,13 @@ import type { Faction, FxEvent, UnitKind, World, Wreck } from "../../sim/types";
 import { announce } from "../../core/announce";
 import { sfx } from "../../core/audio";
 import { discMat, setVariant } from "../three/materials";
-import { instance, pileDef, unitDef, unitScale, type ModelInstance } from "../three/models";
+import {
+  instance,
+  pileDef,
+  unitDef,
+  unitScale,
+  type ModelInstance,
+} from "../three/models";
 import { TEX, type EmitCfg } from "../three/particles";
 import type { Label } from "../three/screen";
 import { Ease } from "../three/tween";
@@ -15,7 +21,12 @@ import type { Fx } from "./fx";
 import { TOPPLE_SLAM_MS } from "./goliath";
 
 /** A spectator's salvage pop, in the collector's colour. */
-const SALVAGE_CSS: Record<Faction, string> = { blue: "#9fd0ff", red: "#ff9a8a", green: "#a6f3b8", purple: "#d8bcff" };
+const SALVAGE_CSS: Record<Faction, string> = {
+  blue: "#9fd0ff",
+  red: "#ff9a8a",
+  green: "#a6f3b8",
+  purple: "#d8bcff",
+};
 
 /**
  * Battlefield wrecks (sim: salvage.ts). A destroyed combat unit's own model
@@ -91,17 +102,49 @@ const HINT_KEY = "battledrones.hint.salvage";
 
 /** Oily black smoke off a burning hull, greying as it climbs and leaning downwind. */
 const SMOKE: EmitCfg = {
-  tex: TEX.puff, tex2: TEX.puff2, life: [1300, 2100], speed: [0.04, 0.14], up: [0.3, 0.55], size: [0.2, 0.27], grow: [3, 4],
-  alpha: [0.62, 0], tints: [0x3a3633, 0x45403b, 0x2f2c2a], end: 0x8a857e, spin: 0.4, rot: 0.4, wind: [0.16, 0.08], fadeIn: 0.12, easeOut: true
+  tex: TEX.puff,
+  tex2: TEX.puff2,
+  life: [1300, 2100],
+  speed: [0.04, 0.14],
+  up: [0.3, 0.55],
+  size: [0.2, 0.27],
+  grow: [3, 4],
+  alpha: [0.62, 0],
+  tints: [0x3a3633, 0x45403b, 0x2f2c2a],
+  end: 0x8a857e,
+  spin: 0.4,
+  rot: 0.4,
+  wind: [0.16, 0.08],
+  fadeIn: 0.12,
+  easeOut: true,
 };
 /** Low flames licking the hull while it's too hot to touch. */
 const FLAMES: EmitCfg = {
-  tex: TEX.fire, additive: true, life: [220, 480], speed: [0.03, 0.15], up: [0.25, 0.6], size: [0.24, 0.32], grow: [0.4, 0.65],
-  alpha: [0.9, 0], tints: [0xffc257, 0xff9a2e, 0xffe39a], end: 0xc2380e, spin: 2.5
+  tex: TEX.fire,
+  additive: true,
+  life: [220, 480],
+  speed: [0.03, 0.15],
+  up: [0.25, 0.6],
+  size: [0.24, 0.32],
+  grow: [0.4, 0.65],
+  alpha: [0.9, 0],
+  tints: [0xffc257, 0xff9a2e, 0xffe39a],
+  end: 0xc2380e,
+  spin: 2.5,
 };
 const EMBERS: EmitCfg = {
-  tex: TEX.glow, additive: true, life: [500, 900], speed: [0.1, 0.4], up: [0.6, 1.3], size: [0.06, 0.09], grow: [0.4, 0.6],
-  alpha: [1, 0], tints: [0xffd27a], end: 0xff4a10, gravity: -0.8, drag: 0.6
+  tex: TEX.glow,
+  additive: true,
+  life: [500, 900],
+  speed: [0.1, 0.4],
+  up: [0.6, 1.3],
+  size: [0.06, 0.09],
+  grow: [0.4, 0.6],
+  alpha: [1, 0],
+  tints: [0xffd27a],
+  end: 0xff4a10,
+  gravity: -0.8,
+  drag: 0.6,
 };
 
 const auraGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -115,7 +158,10 @@ const rnd = (id: number, k: number) => {
 export class WreckRenderer {
   private views = new Map<number, WreckView>();
   /** Poses of units that died this frame, consumed when their wreck appears. */
-  private deaths = new Map<number, { pose: UnitPose | null; ev: Extract<FxEvent, { type: "death" }> }>();
+  private deaths = new Map<
+    number,
+    { pose: UnitPose | null; ev: Extract<FxEvent, { type: "death" }> }
+  >();
   /** Goliaths and Gantries that fell this frame (their scrap piles fly out of them), and when (ms after). */
   private scatters: { x: number; y: number; delay: number }[] = [];
   private collected = new Set<number>();
@@ -124,19 +170,29 @@ export class WreckRenderer {
   private hinted = false;
   private time = 0;
   /** Live "+52" pops: pickups landing together merge into one running total. */
-  private floats: { label: Label; x: number; y: number; amount: number; color: string; born: number }[] = [];
+  private floats: {
+    label: Label;
+    x: number;
+    y: number;
+    amount: number;
+    color: string;
+    born: number;
+  }[] = [];
   private group = new THREE.Group();
 
   constructor(
     private v: View,
     private world: World,
     private fx: Fx,
-    private opts: WreckRendererOpts
+    private opts: WreckRendererOpts,
   ) {
     v.scene.add(this.group);
     try {
       // (no tip on a frozen economy — an op's: wrecks pay its side nothing)
-      this.hinted = opts.spectator || incomeOf(world, opts.player) <= 0 || localStorage.getItem(HINT_KEY) === "1";
+      this.hinted =
+        opts.spectator ||
+        incomeOf(world, opts.player) <= 0 ||
+        localStorage.getItem(HINT_KEY) === "1";
     } catch {
       this.hinted = true;
     }
@@ -150,10 +206,19 @@ export class WreckRenderer {
     if (ev.type === "death" && ev.unitKind === "goliath") {
       // (no hull: its piles are thrown out as it slams down)
       const p = this.opts.pose(ev.id);
-      this.scatters.push({ x: p?.gx ?? ev.x, y: p?.gy ?? ev.y, delay: TOPPLE_SLAM_MS });
+      this.scatters.push({
+        x: p?.gx ?? ev.x,
+        y: p?.gy ?? ev.y,
+        delay: TOPPLE_SLAM_MS,
+      });
     } else if (ev.type === "death" && ev.buildingKind === "gantry") {
       this.scatters.push({ x: ev.x, y: ev.y, delay: 250 });
-    } else if (ev.type === "death" && ev.unitKind && ev.unitKind !== "harvester" && !isInfantry(ev.unitKind)) {
+    } else if (
+      ev.type === "death" &&
+      ev.unitKind &&
+      ev.unitKind !== "harvester" &&
+      !isInfantry(ev.unitKind)
+    ) {
       this.deaths.set(ev.id, { pose: this.opts.pose(ev.id), ev });
     } else if (ev.type === "salvage") {
       this.collected.add(ev.wreckId);
@@ -171,7 +236,13 @@ export class WreckRenderer {
       this.trackHaul(amount, ev.x, ev.y);
     } else {
       // spectating: each side's haul in its team colour; playing: the enemy's in muted red
-      this.floatText(ev.x, ev.y, amount, this.opts.spectator ? SALVAGE_CSS[ev.faction] : "#ff9a8a", 13);
+      this.floatText(
+        ev.x,
+        ev.y,
+        amount,
+        this.opts.spectator ? SALVAGE_CSS[ev.faction] : "#ff9a8a",
+        13,
+      );
     }
   }
 
@@ -179,12 +250,21 @@ export class WreckRenderer {
   private trackHaul(amount: number, x: number, y: number): void {
     const now = performance.now();
     this.haul.push({ t: now, v: amount });
-    while (this.haul.length && now - this.haul[0]!.t > HAUL_WINDOW) this.haul.shift();
+    while (this.haul.length && now - this.haul[0]!.t > HAUL_WINDOW)
+      this.haul.shift();
     const sum = this.haul.reduce((s, h) => s + h.v, 0);
     if (sum >= HAUL_AT && now - this.lastHaul > 30000) {
       this.lastHaul = now;
       this.haul = [];
-      announce({ key: "salvage-haul", text: "SALVAGE HAUL", sub: `+${sum} scrap from the wreckage`, tone: "good", priority: 3, x, y });
+      announce({
+        key: "salvage-haul",
+        text: "SALVAGE HAUL",
+        sub: `+${sum} scrap from the wreckage`,
+        tone: "good",
+        priority: 3,
+        x,
+        y,
+      });
     }
   }
 
@@ -203,7 +283,8 @@ export class WreckRenderer {
     }
     // aircraft lost where no tank could ever reach (water, lava, rock): fall and sink
     for (const [id, d] of this.deaths)
-      if (!live.has(id) && d.ev.air && d.pose?.visible) this.sink(d.ev.unitKind!, d.ev.faction, d.pose);
+      if (!live.has(id) && d.ev.air && d.pose?.visible)
+        this.sink(d.ev.unitKind!, d.ev.faction, d.pose);
     this.deaths.clear();
     this.scatters.length = 0;
 
@@ -243,7 +324,8 @@ export class WreckRenderer {
   /** Wrecks the player currently knows about (tile coords), for minimap dots. */
   dots(): { x: number; y: number }[] {
     const out: { x: number; y: number }[] = [];
-    for (const v of this.views.values()) if (v.seen && !v.landing) out.push({ x: v.x, y: v.y });
+    for (const v of this.views.values())
+      if (v.seen && !v.landing) out.push({ x: v.x, y: v.y });
     return out;
   }
 
@@ -258,7 +340,11 @@ export class WreckRenderer {
     // a slight twist: it slewed as it died; aircraft come down nose-first and broken
     const face = r.facing + (rnd(r.id, 1) - 0.5) * 0.5;
     m.body.rotation.order = "YXZ";
-    m.body.rotation.set(air ? -0.25 : (rnd(r.id, 9) - 0.5) * 0.12, -face, air ? (rnd(r.id, 10) - 0.5) * 0.7 : (rnd(r.id, 11) - 0.5) * 0.15);
+    m.body.rotation.set(
+      air ? -0.25 : (rnd(r.id, 9) - 0.5) * 0.12,
+      -face,
+      air ? (rnd(r.id, 10) - 0.5) * 0.7 : (rnd(r.id, 11) - 0.5) * 0.15,
+    );
     m.root.scale.setScalar(unitScale(r.kind) * 0.95);
     m.root.position.set(r.x, ground - (air ? 0.06 : 0.02), r.y);
     for (const ro of m.rotors) ro.obj.visible = rnd(r.id, 12) < 0.5;
@@ -269,7 +355,11 @@ export class WreckRenderer {
       m.turret.position.x += Math.sin(a) * d;
       m.turret.position.z += Math.cos(a) * d;
       m.turret.position.y -= 0.03;
-      m.turret.rotation.set((rnd(r.id, 7) - 0.5) * 0.7, (rnd(r.id, 6) - 0.5) * 2.4, (rnd(r.id, 8) - 0.5) * 0.7);
+      m.turret.rotation.set(
+        (rnd(r.id, 7) - 0.5) * 0.7,
+        (rnd(r.id, 6) - 0.5) * 2.4,
+        (rnd(r.id, 8) - 0.5) * 0.7,
+      );
     }
     const auraMat = discMat(0xffb53d, 0);
     const aura = new THREE.Mesh(auraGeo, auraMat);
@@ -278,10 +368,22 @@ export class WreckRenderer {
     aura.renderOrder = 3;
     this.group.add(m.root, aura);
     const v: WreckView = {
-      id: r.id, kind: r.kind, x: r.x, y: r.y, ground, m, aura, auraMat,
-      seen: false, gone: false,
-      expireTick: this.world.tick + r.ttl, coolTick: this.world.tick + r.hot,
-      landing: false, smokeT: 0, glintT: 600 + rnd(r.id, 2) * 1800, phase: rnd(r.id, 3) * Math.PI * 2
+      id: r.id,
+      kind: r.kind,
+      x: r.x,
+      y: r.y,
+      ground,
+      m,
+      aura,
+      auraMat,
+      seen: false,
+      gone: false,
+      expireTick: this.world.tick + r.ttl,
+      coolTick: this.world.tick + r.hot,
+      landing: false,
+      smokeT: 0,
+      glintT: 600 + rnd(r.id, 2) * 1800,
+      phase: rnd(r.id, 3) * Math.PI * 2,
     };
     this.views.set(r.id, v);
 
@@ -291,7 +393,8 @@ export class WreckRenderer {
       const p = death.pose;
       v.seen = true;
       if (air) this.fall(v, p);
-      else if (Math.hypot(p.gx - r.x, p.gy - r.y) > 0.03) this.slide(v, p.gx, p.gy);
+      else if (Math.hypot(p.gx - r.x, p.gy - r.y) > 0.03)
+        this.slide(v, p.gx, p.gy);
     }
     return v;
   }
@@ -315,14 +418,27 @@ export class WreckRenderer {
     aura.renderOrder = 3;
     this.group.add(m.root, aura);
     const v: WreckView = {
-      id: r.id, kind: r.kind, x: r.x, y: r.y, ground, m, aura, auraMat,
-      seen: false, gone: false,
-      expireTick: this.world.tick + r.ttl, coolTick: this.world.tick + r.hot,
-      landing: false, smokeT: 0, glintT: 600 + rnd(r.id, 3) * 1800, phase: rnd(r.id, 4) * Math.PI * 2
+      id: r.id,
+      kind: r.kind,
+      x: r.x,
+      y: r.y,
+      ground,
+      m,
+      aura,
+      auraMat,
+      seen: false,
+      gone: false,
+      expireTick: this.world.tick + r.ttl,
+      coolTick: this.world.tick + r.hot,
+      landing: false,
+      smokeT: 0,
+      glintT: 600 + rnd(r.id, 3) * 1800,
+      phase: rnd(r.id, 4) * Math.PI * 2,
     };
     this.views.set(r.id, v);
     let from: { x: number; y: number; delay: number } | null = null;
-    for (const s of this.scatters) if (Math.hypot(s.x - r.x, s.y - r.y) < 5) from = s;
+    for (const s of this.scatters)
+      if (Math.hypot(s.x - r.x, s.y - r.y) < 5) from = s;
     if (from) {
       // (a Goliath and a Gantry are always seen: so is their scrap flying)
       v.seen = true;
@@ -342,7 +458,9 @@ export class WreckRenderer {
     const spin = (rnd(v.id, 6) - 0.5) * 6;
     const ry = v.m.body.rotation.y;
     this.v.tweens.add({
-      dur: 520, delay, owner: v,
+      dur: 520,
+      delay,
+      owner: v,
       update: (k) => {
         root.scale.setScalar(s * Math.min(1, 0.4 + k * 1.5));
         root.position.lerpVectors(from, to, k);
@@ -353,7 +471,7 @@ export class WreckRenderer {
         v.landing = false;
         this.fx.dust(v.x, v.y, 2);
         this.fx.kick(v.x, v.y, 1);
-      }
+      },
     });
   }
 
@@ -367,7 +485,9 @@ export class WreckRenderer {
     const ry = v.m.body.rotation.y;
     setVariant(root, "damaged");
     this.v.tweens.add({
-      dur: 320, ease: Ease.quadIn, owner: v,
+      dur: 320,
+      ease: Ease.quadIn,
+      owner: v,
       update: (k) => {
         root.position.lerpVectors(from, to, k);
         v.m.body.rotation.y = ry + spin * (1 - k);
@@ -375,8 +495,12 @@ export class WreckRenderer {
       done: () => {
         v.landing = false;
         setVariant(root, "burnt");
-        for (let i = 0; i < 4; i++) this.fx.dust(v.x + (rnd(v.id, 20 + i) - 0.5) * 0.5, v.y + (rnd(v.id, 30 + i) - 0.5) * 0.3);
-      }
+        for (let i = 0; i < 4; i++)
+          this.fx.dust(
+            v.x + (rnd(v.id, 20 + i) - 0.5) * 0.5,
+            v.y + (rnd(v.id, 30 + i) - 0.5) * 0.3,
+          );
+      },
     });
     root.position.copy(from);
   }
@@ -386,12 +510,18 @@ export class WreckRenderer {
     v.landing = true;
     const root = v.m.root;
     const to = root.position.clone();
-    const from = new THREE.Vector3(fromX, this.v.terrain.surfaceAt(fromX, fromY), fromY);
+    const from = new THREE.Vector3(
+      fromX,
+      this.v.terrain.surfaceAt(fromX, fromY),
+      fromY,
+    );
     root.position.copy(from);
     this.v.tweens.add({
-      dur: 260, ease: Ease.quadOut, owner: v,
+      dur: 260,
+      ease: Ease.quadOut,
+      owner: v,
       update: (k) => root.position.lerpVectors(from, to, k),
-      done: () => (v.landing = false)
+      done: () => (v.landing = false),
     });
   }
 
@@ -403,9 +533,14 @@ export class WreckRenderer {
     m.body.rotation.y = -p.face;
     this.group.add(m.root);
     const from = new THREE.Vector3(p.gx, p.bh, p.gy);
-    const to = new THREE.Vector3(p.gx, this.v.terrain.heightAt(p.gx, p.gy) - 0.3, p.gy);
+    const to = new THREE.Vector3(
+      p.gx,
+      this.v.terrain.heightAt(p.gx, p.gy) - 0.3,
+      p.gy,
+    );
     this.v.tweens.add({
-      dur: 520, ease: Ease.quadIn,
+      dur: 520,
+      ease: Ease.quadIn,
       update: (k) => {
         m.root.position.lerpVectors(from, to, k);
         m.body.rotation.x = -k * 0.9;
@@ -417,11 +552,12 @@ export class WreckRenderer {
         // (deep water and lava sit well below the ground; rock and roofs just take the dust)
         if (this.v.terrain.heightAt(p.gx, p.gy) < -0.3) {
           // swallowed by the lava (a gout of fire) or the water (a splash)
-          if (this.world.biome === "volcanic") this.fx.flash({ x: p.gx, y: p.gy, h: g + 0.2 }, 1.1, 0xff9a2e, 0.8);
+          if (this.world.biome === "volcanic")
+            this.fx.flash({ x: p.gx, y: p.gy, h: g + 0.2 }, 1.1, 0xff9a2e, 0.8);
           this.fx.splash(p.gx, p.gy, 7);
         }
         this.fx.dust(p.gx, p.gy, 3);
-      }
+      },
     });
   }
 
@@ -434,14 +570,19 @@ export class WreckRenderer {
     v.aura.visible = shown;
     if (!shown) return;
     if (!this.hinted && visibleNow && !v.gone && w.tick >= v.coolTick)
-      this.opts.hint("Glinting wrecks hold scrap: roll any ground unit over them.", v.x, v.y, () => {
-        this.hinted = true;
-        try {
-          localStorage.setItem(HINT_KEY, "1");
-        } catch {
-          /* ignore */
-        }
-      });
+      this.opts.hint(
+        "Glinting wrecks hold scrap: roll any ground unit over them.",
+        v.x,
+        v.y,
+        () => {
+          this.hinted = true;
+          try {
+            localStorage.setItem(HINT_KEY, "1");
+          } catch {
+            /* ignore */
+          }
+        },
+      );
 
     // burns out over its last 10 s: it settles into the ground
     const left = (v.expireTick - w.tick) / TICK_RATE;
@@ -449,11 +590,15 @@ export class WreckRenderer {
     if (!v.landing) v.m.root.position.y = v.ground - 0.02 - (1 - fade) * 0.4;
     const hot = w.tick < v.coolTick;
     // loot glow: a slow warm breath once it's cool enough to salvage
-    v.auraMat.opacity = hot || v.landing ? 0 : (0.22 + 0.1 * Math.sin(this.time / 520 + v.phase)) * fade;
+    v.auraMat.opacity =
+      hot || v.landing
+        ? 0
+        : (0.22 + 0.1 * Math.sin(this.time / 520 + v.phase)) * fade;
     if (!visibleNow || dtMs <= 0) return;
 
     // smoulder: fire and thick smoke while hot, a thin wisp for a few seconds after
-    const age = (w.tick - (v.coolTick - Math.round(SALVAGE.hot * TICK_RATE))) / TICK_RATE;
+    const age =
+      (w.tick - (v.coolTick - Math.round(SALVAGE.hot * TICK_RATE))) / TICK_RATE;
     const h = v.ground + 0.36; // (above the hull, or it hides the base of each puff)
     if (age < 7) {
       v.smokeT -= dtMs;
@@ -463,8 +608,15 @@ export class WreckRenderer {
         const sy = v.y + (rnd(v.id, w.tick + 2) - 0.5) * 0.22;
         this.v.particles.emit(SMOKE, sx, sy, h, 1);
         if (hot) {
-          this.v.particles.emit(FLAMES, sx, sy, h - 0.08, 1 + Math.round(rnd(v.id, w.tick + 3)));
-          if (rnd(v.id, w.tick + 4) < 0.35) this.v.particles.emit(EMBERS, sx, sy, h, 1);
+          this.v.particles.emit(
+            FLAMES,
+            sx,
+            sy,
+            h - 0.08,
+            1 + Math.round(rnd(v.id, w.tick + 3)),
+          );
+          if (rnd(v.id, w.tick + 4) < 0.35)
+            this.v.particles.emit(EMBERS, sx, sy, h, 1);
         }
       }
     }
@@ -476,10 +628,21 @@ export class WreckRenderer {
         const c = new THREE.Color(0xffe9a8);
         this.v.particles.spawn(
           {
-            x: v.x + (rnd(v.id, Math.floor(this.time)) - 0.5) * 0.4, y: h + 0.05, z: v.y + (rnd(v.id, Math.floor(this.time) + 9) - 0.5) * 0.35,
-            life: 420, tex: TEX.glint, size0: 0.7 * fade, size1: 0.05, alpha0: fade, alpha1: 0.2, spin: 2.4, r: c.r, g: c.g, b: c.b
+            x: v.x + (rnd(v.id, Math.floor(this.time)) - 0.5) * 0.4,
+            y: h + 0.05,
+            z: v.y + (rnd(v.id, Math.floor(this.time) + 9) - 0.5) * 0.35,
+            life: 420,
+            tex: TEX.glint,
+            size0: 0.7 * fade,
+            size1: 0.05,
+            alpha0: fade,
+            alpha1: 0.2,
+            spin: 2.4,
+            r: c.r,
+            g: c.g,
+            b: c.b,
           },
-          true
+          true,
         );
       }
     }
@@ -491,12 +654,46 @@ export class WreckRenderer {
     this.v.tweens.kill(v);
     const g = new THREE.Color(GOLD);
     const h = v.ground + 0.2;
-    this.v.particles.spawn({ x: v.x, y: v.ground + 0.08, z: v.y, life: 380, tex: TEX.ring, flat: true, size0: 0.4, size1: 1.4, alpha0: 1, alpha1: 0, r: g.r, g: g.g, b: g.b }, true);
+    this.v.particles.spawn(
+      {
+        x: v.x,
+        y: v.ground + 0.08,
+        z: v.y,
+        life: 380,
+        tex: TEX.ring,
+        flat: true,
+        size0: 0.4,
+        size1: 1.4,
+        alpha0: 1,
+        alpha1: 0,
+        r: g.r,
+        g: g.g,
+        b: g.b,
+      },
+      true,
+    );
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + rnd(v.id, 40);
       this.v.particles.spawn(
-        { x: v.x, y: h, z: v.y, vx: Math.sin(a) * 1.2, vz: -Math.cos(a) * 1.0, vy: 1.2, life: 420, tex: TEX.glint, size0: 0.45, size1: 0, alpha0: 1, alpha1: 0.4, spin: 3, r: g.r, g: g.g, b: g.b },
-        true
+        {
+          x: v.x,
+          y: h,
+          z: v.y,
+          vx: Math.sin(a) * 1.2,
+          vz: -Math.cos(a) * 1.0,
+          vy: 1.2,
+          life: 420,
+          tex: TEX.glint,
+          size0: 0.45,
+          size1: 0,
+          alpha0: 1,
+          alpha1: 0.4,
+          spin: 3,
+          r: g.r,
+          g: g.g,
+          b: g.b,
+        },
+        true,
       );
     }
     this.group.remove(v.aura);
@@ -504,9 +701,10 @@ export class WreckRenderer {
     const root = v.m.root;
     const s0 = root.scale.x;
     this.v.tweens.add({
-      dur: 220, ease: Ease.quadIn,
+      dur: 220,
+      ease: Ease.quadIn,
       update: (k) => root.scale.setScalar(s0 * (1 - 0.6 * k)),
-      done: () => this.group.remove(root)
+      done: () => this.group.remove(root),
     });
   }
 
@@ -522,7 +720,7 @@ export class WreckRenderer {
         root.position.y = y0 - k * 0.4;
         v.auraMat.opacity = o0 * (1 - k);
       },
-      done: () => this.destroy(v)
+      done: () => this.destroy(v),
     });
   }
 
@@ -537,17 +735,37 @@ export class WreckRenderer {
    * A gold "+52" that pops up from the wreck and drifts away. Pickups that
    * land together (a tank rolling through a wreck field) add up in one pop.
    */
-  private floatText(x: number, y: number, amount: number, color: string, cssPx: number): void {
+  private floatText(
+    x: number,
+    y: number,
+    amount: number,
+    color: string,
+    cssPx: number,
+  ): void {
     const now = performance.now();
     this.floats = this.floats.filter((f) => this.v.screen.has(f.label));
-    const near = this.floats.find((f) => f.color === color && now - f.born < 600 && Math.abs(f.x - x) < 1.7 && Math.abs(f.y - y) < 1.4);
+    const near = this.floats.find(
+      (f) =>
+        f.color === color &&
+        now - f.born < 600 &&
+        Math.abs(f.x - x) < 1.7 &&
+        Math.abs(f.y - y) < 1.4,
+    );
     if (near) {
       near.amount += amount;
       near.born = now;
       this.launch(near.label, `+${near.amount}`);
       return;
     }
-    const label = this.v.screen.label({ x, y, h: this.v.terrain.surfaceAt(x, y) + 0.5, text: "", size: cssPx, color, stroke: "#1b1306" });
+    const label = this.v.screen.label({
+      x,
+      y,
+      h: this.v.terrain.surfaceAt(x, y) + 0.5,
+      text: "",
+      size: cssPx,
+      color,
+      stroke: "#1b1306",
+    });
     this.floats.push({ label, x, y, amount, color, born: now });
     this.launch(label, `+${amount}`);
   }
@@ -558,15 +776,22 @@ export class WreckRenderer {
     l.dy = 0;
     l.alpha = 1;
     l.scale = 0.7;
-    this.v.tweens.add({ dur: 170, ease: Ease.backOut, owner: l, update: (k) => (l.scale = 0.7 + 0.3 * k) });
     this.v.tweens.add({
-      dur: 900, delay: 520, ease: Ease.quadIn, owner: l,
+      dur: 170,
+      ease: Ease.backOut,
+      owner: l,
+      update: (k) => (l.scale = 0.7 + 0.3 * k),
+    });
+    this.v.tweens.add({
+      dur: 900,
+      delay: 520,
+      ease: Ease.quadIn,
+      owner: l,
       update: (k) => {
         l.dy = -l.size * 1.6 * k;
         l.alpha = 1 - k;
       },
-      done: () => this.v.screen.remove(l)
+      done: () => this.v.screen.remove(l),
     });
   }
-
 }

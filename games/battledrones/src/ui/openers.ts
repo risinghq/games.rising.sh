@@ -28,17 +28,20 @@ const ICON = (kind: string, side: Faction) => iconUrl(kind, side);
 /** What each card promises, as icon pills. */
 function pills(id: OpenerId, side: Faction): string {
   const o = OPENERS[id];
-  const items: { icon?: string; label: string; cls?: string }[] = [{ icon: o.building, label: BUILDINGS[o.building].name }];
+  const items: { icon?: string; label: string; cls?: string }[] = [
+    { icon: o.building, label: BUILDINGS[o.building].name },
+  ];
   const counts = new Map<UnitKind, number>();
   for (const k of o.units) counts.set(k, (counts.get(k) ?? 0) + 1);
-  for (const [k, n] of counts) items.push({ icon: k, label: `${n} ${UNITS[k].name}s` });
+  for (const [k, n] of counts)
+    items.push({ icon: k, label: `${n} ${UNITS[k].name}s` });
   items.push({ icon: "harvester", label: `${o.harvesters} Harvesters` });
   if (o.scrap > 0) items.push({ label: `+${o.scrap} scrap` });
   if (o.scrap < 0) items.push({ label: `−${-o.scrap} scrap`, cls: "neg" });
   return items
     .map(
       (it) =>
-        `<span class="op-pill ${it.cls ?? ""}">${it.icon ? `<img src="${ICON(it.icon, side)}" alt="" draggable="false"/>` : `<i>⚙</i>`}${it.label}</span>`
+        `<span class="op-pill ${it.cls ?? ""}">${it.icon ? `<img src="${ICON(it.icon, side)}" alt="" draggable="false"/>` : `<i>⚙</i>`}${it.label}</span>`,
     )
     .join("");
 }
@@ -55,7 +58,9 @@ function art(id: OpenerId, side: Faction): string {
     </div>`;
 }
 
-export function showOpenerPicker(opts: OpenerPickerOptions): { destroy(): void } {
+export function showOpenerPicker(opts: OpenerPickerOptions): {
+  destroy(): void;
+} {
   const root = document.getElementById("hud")!;
   const side = opts.side ?? PLAYER;
   const el = document.createElement("div");
@@ -77,7 +82,7 @@ export function showOpenerPicker(opts: OpenerPickerOptions): { destroy(): void }
             <div class="op-pills">${pills(id, side)}</div>
           </div>
           <span class="op-key">${i + 1}</span>
-        </button>`
+        </button>`,
       ).join("")}
     </div>
     <p class="op-foot">The clock starts when you choose. The enemy picks too.</p>`;
@@ -94,7 +99,9 @@ export function showOpenerPicker(opts: OpenerPickerOptions): { destroy(): void }
     sfx.unlock();
     sfx.play("ready");
     el.classList.add("chosen");
-    el.querySelectorAll<HTMLElement>(".op-card").forEach((c) => c.classList.toggle("picked", c.dataset.id === id));
+    el.querySelectorAll<HTMLElement>(".op-card").forEach((c) =>
+      c.classList.toggle("picked", c.dataset.id === id),
+    );
     // let the pick register visually, then start the match as the cards fade
     timer = window.setTimeout(() => {
       opts.onPick(id);
@@ -102,7 +109,9 @@ export function showOpenerPicker(opts: OpenerPickerOptions): { destroy(): void }
       timer = window.setTimeout(destroy, 320);
     }, 380);
   };
-  el.querySelector(".op-back")!.addEventListener("click", () => fullscreen.reload());
+  el.querySelector(".op-back")!.addEventListener("click", () =>
+    fullscreen.reload(),
+  );
   el.querySelectorAll<HTMLButtonElement>(".op-card").forEach((b) => {
     const why = opts.blocked?.(b.dataset.id as OpenerId);
     const good = why ? null : opts.recommended?.(b.dataset.id as OpenerId);

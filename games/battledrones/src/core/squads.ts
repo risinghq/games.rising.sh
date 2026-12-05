@@ -19,7 +19,7 @@ export const SQUAD = {
   /** Second tap on the same chip within this flies the camera there (ms). */
   doubleTapMs: 400,
   /** Hold a chip this long to save the selection into it (ms). */
-  holdMs: 400
+  holdMs: 400,
 };
 
 export interface SquadSummary {
@@ -34,7 +34,10 @@ export interface SquadSummary {
 export class Squads {
   readonly slots: number[][] = Array.from({ length: SQUAD.slots }, () => []);
   /** Wall-clock ms until which each chip shows "hurt". */
-  private hurtUntil: number[] = Array.from({ length: SQUAD.slots }, () => -Infinity);
+  private hurtUntil: number[] = Array.from(
+    { length: SQUAD.slots },
+    () => -Infinity,
+  );
   /** Bumped on every assign/clear so views can tell a squad changed. */
   version = 0;
 
@@ -43,7 +46,9 @@ export class Squads {
   /** Save these units (own, living) as squad i, moving any that were in another squad. */
   assign(i: number, ids: Iterable<number>, w: World): number {
     if (i < 0 || i >= this.slots.length) return 0;
-    const list = [...new Set(ids)].filter((id) => w.units.get(id)?.faction === this.faction);
+    const list = [...new Set(ids)].filter(
+      (id) => w.units.get(id)?.faction === this.faction,
+    );
     const set = new Set(list);
     for (let j = 0; j < this.slots.length; j++)
       if (j !== i) this.slots[j] = this.slots[j]!.filter((id) => !set.has(id));
@@ -84,7 +89,8 @@ export class Squads {
       } else {
         aboard ??= aboardOf(w);
         const c = aboard.get(id)?.carrier;
-        if (c && c.faction === this.faction && !out.includes(c.id)) out.push(c.id);
+        if (c && c.faction === this.faction && !out.includes(c.id))
+          out.push(c.id);
       }
     }
     return out;
@@ -129,7 +135,11 @@ export class Squads {
     let kind: UnitKind | null = null;
     let n = 0;
     for (const [k, c] of counts)
-      if (kind === null || c > n || (c === n && UNITS[k].cost > UNITS[kind].cost)) {
+      if (
+        kind === null ||
+        c > n ||
+        (c === n && UNITS[k].cost > UNITS[kind].cost)
+      ) {
         kind = k;
         n = c;
       }
@@ -162,13 +172,18 @@ export class Squads {
   /** Does the current selection equal squad i exactly? */
   matches(i: number, selected: ReadonlySet<number>, w: World): boolean {
     const ids = this.ids(i, w);
-    return ids.length > 0 && ids.length === selected.size && ids.every((id) => selected.has(id));
+    return (
+      ids.length > 0 &&
+      ids.length === selected.size &&
+      ids.every((id) => selected.has(id))
+    );
   }
 
   /** This tick's sim events: a hit on a member lights its chip. */
   events(fx: readonly FxEvent[], now: number): void {
     for (const ev of fx) {
-      if (ev.type !== "hit" || ev.building || ev.faction !== this.faction) continue;
+      if (ev.type !== "hit" || ev.building || ev.faction !== this.faction)
+        continue;
       const i = this.slotOf(ev.id);
       if (i >= 0) this.hurtUntil[i] = now + SQUAD.hurtMs;
     }

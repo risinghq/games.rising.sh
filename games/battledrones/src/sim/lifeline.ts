@@ -30,8 +30,11 @@ export function setupLifeline(w: World): void {
 
 /** Does this side have a Condor flying, or one being built? */
 export function hasCondor(w: World, f: Faction): boolean {
-  for (const u of w.units.values()) if (u.faction === f && u.kind === "condor") return true;
-  for (const b of w.buildings.values()) if (b.faction === f && b.queue.some((q) => q.kind === "condor")) return true;
+  for (const u of w.units.values())
+    if (u.faction === f && u.kind === "condor") return true;
+  for (const b of w.buildings.values())
+    if (b.faction === f && b.queue.some((q) => q.kind === "condor"))
+      return true;
   return false;
 }
 
@@ -47,13 +50,20 @@ export function squadCount(w: World, f: Faction): number {
 }
 
 /** Where a side's replacement Condor appears and where it sets down (world coords). */
-export function lifelineRoute(w: World, f: Faction): { from: { x: number; y: number }; to: { x: number; y: number } } | null {
+export function lifelineRoute(
+  w: World,
+  f: Faction,
+): { from: { x: number; y: number }; to: { x: number; y: number } } | null {
   const hq = hqOf(w, f);
   const s = BUILDINGS.hq.size;
   // (no HQ: its base is its Goliath, the dug-in one first, the oldest of a kind)
   const gs = hq ? [] : goliathsOf(w, f);
   const g = gs.find(isAnchored) ?? gs[0];
-  const home = hq ? { x: hq.tx + s / 2, y: hq.ty + s / 2 } : g ? { x: g.x, y: g.y } : null;
+  const home = hq
+    ? { x: hq.tx + s / 2, y: hq.ty + s / 2 }
+    : g
+      ? { x: g.x, y: g.y }
+      : null;
   if (!home) return null;
   // in the side's own frame its HQ sits bottom left, so the two sides' routes mirror
   const fr = sideFrame(w, f);
@@ -63,7 +73,7 @@ export function lifelineRoute(w: World, f: Faction): { from: { x: number; y: num
     { d: c.x, p: { x: inset, y: c.y } },
     { d: w.height - c.y, p: { x: c.x, y: w.height - inset } },
     { d: c.y, p: { x: c.x, y: inset } },
-    { d: w.width - c.x, p: { x: w.width - inset, y: c.y } }
+    { d: w.width - c.x, p: { x: w.width - inset, y: c.y } },
   ];
   let near = edges[0]!;
   for (const e of edges) if (e.d < near.d - 1e-9) near = e;
@@ -78,7 +88,11 @@ export function tickLifeline(w: World): void {
   if (!lines || w.winner || !rulesOf(w).lifeline) return;
   for (const f of sidesOf(w)) {
     const slot = lines[f];
-    if ((!hqOf(w, f) && !hasGoliath(w, f)) || bannedBy(w, "condor", f) || hasCondor(w, f)) {
+    if (
+      (!hqOf(w, f) && !hasGoliath(w, f)) ||
+      bannedBy(w, "condor", f) ||
+      hasCondor(w, f)
+    ) {
       slot.due = null;
       continue;
     }
@@ -92,11 +106,22 @@ export function tickLifeline(w: World): void {
     if (!route) continue;
     const condor = flyIn(w, f, route);
     slot.given++;
-    w.fx.push({ type: "lifeline", faction: f, id: condor.id, x: condor.x, y: condor.y, squad: (condor.passengers?.length ?? 0) > 0 });
+    w.fx.push({
+      type: "lifeline",
+      faction: f,
+      id: condor.id,
+      x: condor.x,
+      y: condor.y,
+      squad: (condor.passengers?.length ?? 0) > 0,
+    });
   }
 }
 
-function flyIn(w: World, f: Faction, route: NonNullable<ReturnType<typeof lifelineRoute>>): Unit {
+function flyIn(
+  w: World,
+  f: Faction,
+  route: NonNullable<ReturnType<typeof lifelineRoute>>,
+): Unit {
   const c = spawnUnit(w, "condor", f, route.from.x, route.from.y);
   c.free = true;
   c.facing = c.aim = atan2(route.to.x - c.x, -(route.to.y - c.y));

@@ -1,11 +1,10 @@
 // ---- underground props: cobwebs, rock, crystals and mushrooms ---------------------------
-import { CoreVec2, PI, TAU, col, rnd, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, lathe, sph } from '../../core/geometry/primitives.js';
-import { colCirc } from '../../core/physics.js';
-import { CTX, SPARKLES, gy, light } from '../../props/context.js';
-
+import { CoreVec2, PI, TAU, col, rnd, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, lathe, sph } from "../../core/geometry/primitives.js";
+import { colCirc } from "../../core/physics.js";
+import { CTX, SPARKLES, gy, light } from "../../props/context.js";
 
 const COBWEB_COLOR = 0xd8d8d0;
 const COBWEB_SPOKES = 6;
@@ -25,8 +24,12 @@ const MUSHROOM_GLOW_COLOR = 0x5af0d0;
 // A web strung across a corner: spokes fanning over a quarter turn, joined by rings of thread.
 export function cobweb(x: number, y: number, z: number, ry: number, s = 0.8) {
   const thread = (cx: number, cy: number, length: number, angle: number) =>
-    box(cx, cy, 0, length, 0.008, 0.008, COBWEB_COLOR, 0, { rz: angle, occ: 0 });
-  const spokeAngle = (i: number, count: number) => -PI / 2 + (i / count) * COBWEB_QUARTER_TURN;
+    box(cx, cy, 0, length, 0.008, 0.008, COBWEB_COLOR, 0, {
+      rz: angle,
+      occ: 0,
+    });
+  const spokeAngle = (i: number, count: number) =>
+    -PI / 2 + (i / count) * COBWEB_QUARTER_TURN;
   B.push(x, y, z, ry);
   for (let i = 0; i < COBWEB_SPOKES; i++) {
     const angle = spokeAngle(i, COBWEB_SPOKES - 1);
@@ -52,7 +55,13 @@ export function cobweb(x: number, y: number, z: number, ry: number, s = 0.8) {
   B.pop();
 }
 
-export function rubble(x: number, z: number, n = 8, s = 1, c = CAVE_RUBBLE_COLOR) {
+export function rubble(
+  x: number,
+  z: number,
+  n = 8,
+  s = 1,
+  c = CAVE_RUBBLE_COLOR,
+) {
   for (let i = 0; i < n; i++) {
     const r = rnd(0.1, 0.32) * s;
     const stoneX = x + rnd(-0.8, 0.8) * s;
@@ -76,7 +85,13 @@ interface RegionBoulderOpts {
 }
 
 // A boulder sunk a fifth of its radius into the floor; solid unless `col` is false.
-export function boulder(x: number, z: number, s: number, c = BOULDER_COLOR, o: RegionBoulderOpts = {}) {
+export function boulder(
+  x: number,
+  z: number,
+  s: number,
+  c = BOULDER_COLOR,
+  o: RegionBoulderOpts = {},
+) {
   const y = (o.y ?? gy(x, z)) - s * 0.2;
   sph(x, y, z, s, vary(c, 0.1), PAT.ROCK, {
     det: 1,
@@ -90,7 +105,12 @@ export function boulder(x: number, z: number, s: number, c = BOULDER_COLOR, o: R
 }
 
 // A tapering spike of rock; only a tall one blocks light, and only a tall-enough one blocks walking.
-export function stalagmite(x: number, z: number, h: number, c = STALAGMITE_COLOR) {
+export function stalagmite(
+  x: number,
+  z: number,
+  h: number,
+  c = STALAGMITE_COLOR,
+) {
   const y = gy(x, z);
   const r = h * rnd(0.18, 0.26);
   const profile: CoreVec2[] = [
@@ -144,7 +164,11 @@ export function crystalCluster(
       },
     );
   }
-  sph(0, -0.05, 0, 0.3 * s, CRYSTAL_BASE_COLOR, PAT.STONE, { det: 0, sy: 0.4, occ: 0 });
+  sph(0, -0.05, 0, 0.3 * s, CRYSTAL_BASE_COLOR, PAT.STONE, {
+    det: 0,
+    sy: 0.4,
+    occ: 0,
+  });
   B.pop();
   if (o.light !== false) {
     light(x, y + 0.6 * s, z, {
@@ -205,7 +229,10 @@ export function mushrooms(
       [capRadius * 0.4, capRadius * 0.75],
       [0.001, capRadius * 0.8],
     ];
-    lathe(px, groundY + height - 0.02, pz, capProfile, 9, c, 0, { em: 1.2, occ: 0 });
+    lathe(px, groundY + height - 0.02, pz, capProfile, 9, c, 0, {
+      em: 1.2,
+      occ: 0,
+    });
   }
   if (o.light !== false) {
     light(x, groundY + 0.5, z, {

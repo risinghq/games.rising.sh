@@ -6,7 +6,7 @@ import {
   type Domain,
   type TargetDomain,
   type UnitKind,
-  type WeaponFx
+  type WeaponFx,
 } from "./types";
 
 /**
@@ -99,180 +99,521 @@ export interface BuildingStats extends ArmedStats {
  */
 export const UNITS: Record<UnitKind, UnitStats> = {
   harvester: {
-    name: "Harvester", role: "Mines scrap and crystal. Keep it safe.",
-    cost: 150, hp: 250, speed: 1.6, sight: 4, domain: "ground", armor: "medium",
-    targets: "none", dps: 0, range: 0,
-    buildTime: 10, builtAt: "hq", radius: 0.45
+    name: "Harvester",
+    role: "Mines scrap and crystal. Keep it safe.",
+    cost: 150,
+    hp: 250,
+    speed: 1.6,
+    sight: 4,
+    domain: "ground",
+    armor: "medium",
+    targets: "none",
+    dps: 0,
+    range: 0,
+    buildTime: 10,
+    builtAt: "hq",
+    radius: 0.45,
   },
   scout: {
-    name: "Scout", role: "Fast flying eyes. Unarmed.",
-    cost: 75, hp: 60, speed: 4.8, sight: 9, domain: "air", armor: "light",
-    targets: "none", dps: 0, range: 0,
-    buildTime: 4, builtAt: "airpad", radius: 0.3
+    name: "Scout",
+    role: "Fast flying eyes. Unarmed.",
+    cost: 75,
+    hp: 60,
+    speed: 4.8,
+    sight: 9,
+    domain: "air",
+    armor: "light",
+    targets: "none",
+    dps: 0,
+    range: 0,
+    buildTime: 4,
+    builtAt: "airpad",
+    radius: 0.3,
   },
   stinger: {
-    name: "Stinger", role: "Fast light tank. Beats Flak and Mortars. Can't hit air.",
-    cost: 150, hp: 255, speed: 2.3, sight: 5, domain: "ground", armor: "medium",
-    targets: "ground", dps: 22, range: 3.2, shotInterval: 0.6, dmgType: "kinetic", fx: "cannon",
-    buildTime: 7, builtAt: "fab-plant", turret: true, radius: 0.38
+    name: "Stinger",
+    role: "Fast light tank. Beats Flak and Mortars. Can't hit air.",
+    cost: 150,
+    hp: 255,
+    speed: 2.3,
+    sight: 5,
+    domain: "ground",
+    armor: "medium",
+    targets: "ground",
+    dps: 22,
+    range: 3.2,
+    shotInterval: 0.6,
+    dmgType: "kinetic",
+    fx: "cannon",
+    buildTime: 7,
+    builtAt: "fab-plant",
+    turret: true,
+    radius: 0.38,
   },
   "flak-crawler": {
-    name: "Flak Crawler", role: "Anti-air. Shreds drones. Helpless vs ground.",
-    cost: 190, hp: 285, speed: 1.9, sight: 6, domain: "ground", armor: "medium",
-    targets: "air", dps: 31, range: 5, shotInterval: 0.3, dmgType: "flak", fx: "flak",
-    buildTime: 8, builtAt: "fab-plant", turret: true, radius: 0.4
+    name: "Flak Crawler",
+    role: "Anti-air. Shreds drones. Helpless vs ground.",
+    cost: 190,
+    hp: 285,
+    speed: 1.9,
+    sight: 6,
+    domain: "ground",
+    armor: "medium",
+    targets: "air",
+    dps: 31,
+    range: 5,
+    shotInterval: 0.3,
+    dmgType: "flak",
+    fx: "flak",
+    buildTime: 8,
+    builtAt: "fab-plant",
+    turret: true,
+    radius: 0.4,
   },
   mortar: {
-    name: "Mortar", role: "Long-range splash artillery. Razes bases. Fragile up close.",
-    cost: 275, hp: 195, speed: 1.5, sight: 6, domain: "ground", armor: "light",
-    targets: "ground", dps: 18, range: 8, minRange: 2.5, shotInterval: 3,
-    splash: 1.1, projectileSpeed: 5.5, dmgType: "explosive", fx: "shell",
-    buildTime: 10, builtAt: "fab-plant", requires: "tech-lab", turret: true, radius: 0.42
+    name: "Mortar",
+    role: "Long-range splash artillery. Razes bases. Fragile up close.",
+    cost: 275,
+    hp: 195,
+    speed: 1.5,
+    sight: 6,
+    domain: "ground",
+    armor: "light",
+    targets: "ground",
+    dps: 18,
+    range: 8,
+    minRange: 2.5,
+    shotInterval: 3,
+    splash: 1.1,
+    projectileSpeed: 5.5,
+    dmgType: "explosive",
+    fx: "shell",
+    buildTime: 10,
+    builtAt: "fab-plant",
+    requires: "tech-lab",
+    turret: true,
+    radius: 0.42,
   },
   mastodon: {
-    name: "Mastodon", role: "Super-heavy tank. Crushes light armies. Can't hit air.",
-    cost: 475, hp: 1050, speed: 1.2, sight: 6, domain: "ground", armor: "heavy",
-    targets: "ground", dps: 46, range: 4, shotInterval: 1.2, dmgType: "cannon", fx: "heavy-cannon",
-    buildTime: 15, builtAt: "fab-plant", requires: "tech-lab", turret: true, radius: 0.55
+    name: "Mastodon",
+    role: "Super-heavy tank. Crushes light armies. Can't hit air.",
+    cost: 475,
+    hp: 1050,
+    speed: 1.2,
+    sight: 6,
+    domain: "ground",
+    armor: "heavy",
+    targets: "ground",
+    dps: 46,
+    range: 4,
+    shotInterval: 1.2,
+    dmgType: "cannon",
+    fx: "heavy-cannon",
+    buildTime: 15,
+    builtAt: "fab-plant",
+    requires: "tech-lab",
+    turret: true,
+    radius: 0.55,
   },
   lancer: {
-    name: "Lancer", role: "Hover laser tank. Burns through armour, hits air too. Crosses water.",
-    cost: 275, hp: 405, speed: 2.5, sight: 6, domain: "ground", armor: "medium",
+    name: "Lancer",
+    role: "Hover laser tank. Burns through armour, hits air too. Crosses water.",
+    cost: 275,
+    hp: 405,
+    speed: 2.5,
+    sight: 6,
+    domain: "ground",
+    armor: "medium",
     hover: true,
-    targets: "both", dps: 28, range: 4.5, shotInterval: 0.8, dmgType: "laser", fx: "laser", airMult: 0.65,
-    buildTime: 11, builtAt: "fab-plant", requires: "tech-lab", turret: true, radius: 0.42
+    targets: "both",
+    dps: 28,
+    range: 4.5,
+    shotInterval: 0.8,
+    dmgType: "laser",
+    fx: "laser",
+    airMult: 0.65,
+    buildTime: 11,
+    builtAt: "fab-plant",
+    requires: "tech-lab",
+    turret: true,
+    radius: 0.42,
   },
   wasp: {
-    name: "Wasp", role: "Strike drone. Rockets ground targets. Dies to Flak.",
-    cost: 200, hp: 205, speed: 3.6, sight: 6, domain: "air", armor: "light",
-    targets: "ground", dps: 28, range: 3, shotInterval: 1, dmgType: "missile", fx: "rockets",
-    buildTime: 8, builtAt: "airpad", radius: 0.35
+    name: "Wasp",
+    role: "Strike drone. Rockets ground targets. Dies to Flak.",
+    cost: 200,
+    hp: 205,
+    speed: 3.6,
+    sight: 6,
+    domain: "air",
+    armor: "light",
+    targets: "ground",
+    dps: 28,
+    range: 3,
+    shotInterval: 1,
+    dmgType: "missile",
+    fx: "rockets",
+    buildTime: 8,
+    builtAt: "airpad",
+    radius: 0.35,
   },
   raptor: {
-    name: "Raptor", role: "Interceptor. Hunts air units. Can't hit ground.",
-    cost: 250, hp: 265, speed: 4.1, sight: 7, domain: "air", armor: "medium",
-    targets: "air", dps: 32, range: 4, shotInterval: 0.8, dmgType: "missile", fx: "missile",
-    buildTime: 9, builtAt: "airpad", radius: 0.38
+    name: "Raptor",
+    role: "Interceptor. Hunts air units. Can't hit ground.",
+    cost: 250,
+    hp: 265,
+    speed: 4.1,
+    sight: 7,
+    domain: "air",
+    armor: "medium",
+    targets: "air",
+    dps: 32,
+    range: 4,
+    shotInterval: 0.8,
+    dmgType: "missile",
+    fx: "missile",
+    buildTime: 9,
+    builtAt: "airpad",
+    radius: 0.38,
   },
   hornet: {
-    name: "Hornet", role: "Heavy bomber. Carpet-bombs ground and bases. Needs escort.",
-    cost: 375, hp: 505, speed: 2.1, sight: 6, domain: "air", armor: "heavy",
-    targets: "ground", dps: 36, range: 1.6, shotInterval: 2, splash: 1.1,
-    projectileSpeed: 5, dmgType: "explosive", fx: "bomb",
-    buildTime: 14, builtAt: "airpad", requires: "tech-lab", radius: 0.5
+    name: "Hornet",
+    role: "Heavy bomber. Carpet-bombs ground and bases. Needs escort.",
+    cost: 375,
+    hp: 505,
+    speed: 2.1,
+    sight: 6,
+    domain: "air",
+    armor: "heavy",
+    targets: "ground",
+    dps: 36,
+    range: 1.6,
+    shotInterval: 2,
+    splash: 1.1,
+    projectileSpeed: 5,
+    dmgType: "explosive",
+    fx: "bomb",
+    buildTime: 14,
+    builtAt: "airpad",
+    requires: "tech-lab",
+    radius: 0.5,
   },
   mender: {
-    name: "Mender", role: "Repair drone. Heals nearby units and buildings.",
-    cost: 150, hp: 180, speed: 3.2, sight: 6, domain: "air", armor: "light",
-    targets: "none", dps: 0, range: 3, heal: 10,
-    buildTime: 7, builtAt: "airpad", radius: 0.32
+    name: "Mender",
+    role: "Repair drone. Heals nearby units and buildings.",
+    cost: 150,
+    hp: 180,
+    speed: 3.2,
+    sight: 6,
+    domain: "air",
+    armor: "light",
+    targets: "none",
+    dps: 0,
+    range: 3,
+    heal: 10,
+    buildTime: 7,
+    builtAt: "airpad",
+    radius: 0.32,
   },
   // ---- robot infantry (INFANTRY.md): one sim unit each, drawn as `squad` robots ----
   // (tuned down from the spec's 225 HP / 18 DPS: cost for cost those beat Stingers by
   // 0.48 in tools/balance.ts duels; Stingers are meant to handle infantry)
   trooper: {
-    name: "Trooper Squad", role: "Cheap rifle bots. Hit ground and air. Take cover in woods.",
-    cost: 100, hp: 190, speed: 1.8, sight: 5, domain: "ground", armor: "infantry",
-    targets: "both", dps: 15, range: 3, shotInterval: 0.4, dmgType: "kinetic", fx: "rifle", airMult: 0.5,
-    buildTime: 6, builtAt: "assembly-bay", radius: 0.4, squad: 5
+    name: "Trooper Squad",
+    role: "Cheap rifle bots. Hit ground and air. Take cover in woods.",
+    cost: 100,
+    hp: 190,
+    speed: 1.8,
+    sight: 5,
+    domain: "ground",
+    armor: "infantry",
+    targets: "both",
+    dps: 15,
+    range: 3,
+    shotInterval: 0.4,
+    dmgType: "kinetic",
+    fx: "rifle",
+    airMult: 0.5,
+    buildTime: 6,
+    builtAt: "assembly-bay",
+    radius: 0.4,
+    squad: 5,
   },
   // (the spec's 180 HP and 0.8× vs air lost to Hornets by 0.59 cost for cost — their bombs
   // splash whole clumps of squads; 210 HP and 1.5× vs air kill them, as the role says)
   "rocket-squad": {
-    name: "Rocket Squad", role: "Anti-armour rockets. Kill Mastodons and Hornets. Weak vs infantry.",
-    cost: 175, hp: 210, speed: 1.6, sight: 6, domain: "ground", armor: "infantry",
-    targets: "both", dps: 26, range: 4, shotInterval: 1.5, dmgType: "cannon", fx: "rockets", airMult: 1.5,
-    buildTime: 9, builtAt: "assembly-bay", radius: 0.4, squad: 3
+    name: "Rocket Squad",
+    role: "Anti-armour rockets. Kill Mastodons and Hornets. Weak vs infantry.",
+    cost: 175,
+    hp: 210,
+    speed: 1.6,
+    sight: 6,
+    domain: "ground",
+    armor: "infantry",
+    targets: "both",
+    dps: 26,
+    range: 4,
+    shotInterval: 1.5,
+    dmgType: "cannon",
+    fx: "rockets",
+    airMult: 1.5,
+    buildTime: 9,
+    builtAt: "assembly-bay",
+    radius: 0.4,
+    squad: 3,
   },
   sniper: {
-    name: "Sniper Team", role: "Long-range marksmen. Delete infantry. Useless vs vehicles.",
-    cost: 200, hp: 120, speed: 1.7, sight: 8, domain: "ground", armor: "infantry",
+    name: "Sniper Team",
+    role: "Long-range marksmen. Delete infantry. Useless vs vehicles.",
+    cost: 200,
+    hp: 120,
+    speed: 1.7,
+    sight: 8,
+    domain: "ground",
+    armor: "infantry",
     // 50 per shot; precision ×3 vs infantry = 150 (about three Trooper robots)
-    targets: "ground", dps: 20, range: 7, shotInterval: 2.5, dmgType: "precision", fx: "snipe",
-    buildTime: 10, builtAt: "assembly-bay", requires: "tech-lab", radius: 0.35, squad: 2
+    targets: "ground",
+    dps: 20,
+    range: 7,
+    shotInterval: 2.5,
+    dmgType: "precision",
+    fx: "snipe",
+    buildTime: 10,
+    builtAt: "assembly-bay",
+    requires: "tech-lab",
+    radius: 0.35,
+    squad: 2,
   },
   condor: {
-    name: "Condor", role: "Dropship. Carries two infantry squads over anything. Unarmed.",
-    cost: 200, hp: 400, speed: 3.6, sight: 6, domain: "air", armor: "medium",
-    targets: "none", dps: 0, range: 0,
-    buildTime: 9, builtAt: "airpad", radius: 0.5, capacity: 2
+    name: "Condor",
+    role: "Dropship. Carries two infantry squads over anything. Unarmed.",
+    cost: 200,
+    hp: 400,
+    speed: 3.6,
+    sight: 6,
+    domain: "air",
+    armor: "medium",
+    targets: "none",
+    dps: 0,
+    range: 0,
+    buildTime: 9,
+    builtAt: "airpad",
+    radius: 0.5,
+    capacity: 2,
   },
   // The Goliath fights with GOLIATH.weapons (goliath.ts), not these: they
   // summarise them for estimates and tooltips (every weapon's DPS together,
   // the mortars' reach). Cost is the first one's: each costs GOLIATH.costStep more.
   goliath: {
-    name: "Goliath", role: "Giant walking mech and mobile base. Anchor it to build, train and unload anywhere.",
-    cost: 1600, hp: 3000, speed: 1.0, sight: 10, domain: "ground", armor: "heavy",
-    targets: "both", dps: 125, range: 8,
-    buildTime: 60, builtAt: "gantry", radius: 1.0, alwaysVisible: true
-  }
+    name: "Goliath",
+    role: "Giant walking mech and mobile base. Anchor it to build, train and unload anywhere.",
+    cost: 1600,
+    hp: 3000,
+    speed: 1.0,
+    sight: 10,
+    domain: "ground",
+    armor: "heavy",
+    targets: "both",
+    dps: 125,
+    range: 8,
+    buildTime: 60,
+    builtAt: "gantry",
+    radius: 1.0,
+    alwaysVisible: true,
+  },
 };
 
 export const BUILDINGS: Record<BuildingKind, BuildingStats> = {
   hq: {
-    name: "HQ", role: "Command centre. Builds Harvesters, takes scrap. Lose it and every Goliath, lose the game.",
-    cost: 0, hp: 3200, sight: 7, size: 3, buildTime: 0, dropOff: true,
+    name: "HQ",
+    role: "Command centre. Builds Harvesters, takes scrap. Lose it and every Goliath, lose the game.",
+    cost: 0,
+    hp: 3200,
+    sight: 7,
+    size: 3,
+    buildTime: 0,
+    dropOff: true,
     // point defence: swats early drone raids, leaves ground assaults to real defences
-    targets: "air", dps: 9, range: 4.5, shotInterval: 0.5, dmgType: "kinetic", fx: "mg"
+    targets: "air",
+    dps: 9,
+    range: 4.5,
+    shotInterval: 0.5,
+    dmgType: "kinetic",
+    fx: "mg",
   },
   "fab-plant": {
-    name: "Fab Plant", role: "Builds ground vehicles.",
-    cost: 300, hp: 1000, sight: 4, size: 2, buildTime: 10,
-    targets: "none", dps: 0, range: 0
+    name: "Fab Plant",
+    role: "Builds ground vehicles.",
+    cost: 300,
+    hp: 1000,
+    sight: 4,
+    size: 2,
+    buildTime: 10,
+    targets: "none",
+    dps: 0,
+    range: 0,
   },
   airpad: {
-    name: "Airpad", role: "Builds flying drones.",
-    cost: 350, hp: 850, sight: 4, size: 2, buildTime: 12,
-    targets: "none", dps: 0, range: 0
+    name: "Airpad",
+    role: "Builds flying drones.",
+    cost: 350,
+    hp: 850,
+    sight: 4,
+    size: 2,
+    buildTime: 12,
+    targets: "none",
+    dps: 0,
+    range: 0,
   },
   "tech-lab": {
-    name: "Tech Lab", role: "Unlocks Mortar, Mastodon, Lancer, Hornet and Sniper.",
-    cost: 450, hp: 800, sight: 4, size: 2, buildTime: 20, requires: ["fab-plant", "airpad", "assembly-bay"],
-    targets: "none", dps: 0, range: 0
+    name: "Tech Lab",
+    role: "Unlocks Mortar, Mastodon, Lancer, Hornet and Sniper.",
+    cost: 450,
+    hp: 800,
+    sight: 4,
+    size: 2,
+    buildTime: 20,
+    requires: ["fab-plant", "airpad", "assembly-bay"],
+    targets: "none",
+    dps: 0,
+    range: 0,
   },
   depot: {
-    name: "Depot", role: "Forward scrap drop-off. Build it near distant fields.",
-    cost: 250, hp: 800, sight: 4, size: 2, buildTime: 10, dropOff: true,
-    targets: "none", dps: 0, range: 0
+    name: "Depot",
+    role: "Forward scrap drop-off. Build it near distant fields.",
+    cost: 250,
+    hp: 800,
+    sight: 4,
+    size: 2,
+    buildTime: 10,
+    dropOff: true,
+    targets: "none",
+    dps: 0,
+    range: 0,
   },
   turret: {
-    name: "Turret", role: "Autocannon defence. Hits ground and air.",
-    cost: 225, hp: 650, sight: 6, size: 1, buildTime: 8,
-    targets: "both", dps: 26, range: 4.5, shotInterval: 0.5, dmgType: "kinetic", fx: "cannon"
+    name: "Turret",
+    role: "Autocannon defence. Hits ground and air.",
+    cost: 225,
+    hp: 650,
+    sight: 6,
+    size: 1,
+    buildTime: 8,
+    targets: "both",
+    dps: 26,
+    range: 4.5,
+    shotInterval: 0.5,
+    dmgType: "kinetic",
+    fx: "cannon",
   },
   "sam-site": {
-    name: "SAM Site", role: "Long-range anti-air missiles.",
-    cost: 275, hp: 560, sight: 7, size: 1, buildTime: 9,
-    targets: "air", dps: 32, range: 6.5, shotInterval: 1.2, dmgType: "missile", fx: "missile"
+    name: "SAM Site",
+    role: "Long-range anti-air missiles.",
+    cost: 275,
+    hp: 560,
+    sight: 7,
+    size: 1,
+    buildTime: 9,
+    targets: "air",
+    dps: 32,
+    range: 6.5,
+    shotInterval: 1.2,
+    dmgType: "missile",
+    fx: "missile",
   },
   radar: {
-    name: "Radar", role: "Reveals a wide area through the fog.",
-    cost: 200, hp: 450, sight: 13, size: 1, buildTime: 8,
-    targets: "none", dps: 0, range: 0
+    name: "Radar",
+    role: "Reveals a wide area through the fog.",
+    cost: 200,
+    hp: 450,
+    sight: 13,
+    size: 1,
+    buildTime: 8,
+    targets: "none",
+    dps: 0,
+    range: 0,
   },
   "assembly-bay": {
-    name: "Assembly Bay", role: "Builds robot infantry.",
-    cost: 250, hp: 700, sight: 4, size: 2, buildTime: 15,
-    targets: "none", dps: 0, range: 0
+    name: "Assembly Bay",
+    role: "Builds robot infantry.",
+    cost: 250,
+    hp: 700,
+    sight: 4,
+    size: 2,
+    buildTime: 15,
+    targets: "none",
+    dps: 0,
+    range: 0,
   },
   gantry: {
-    name: "Gantry", role: "Builds the Goliath. One per side, and the enemy can always see it.",
-    cost: 600, hp: 1200, sight: 5, size: 3, buildTime: 25,
-    requiresAll: ["fab-plant", "airpad", "tech-lab", "assembly-bay"], unique: true, alwaysVisible: true,
-    targets: "none", dps: 0, range: 0
-  }
+    name: "Gantry",
+    role: "Builds the Goliath. One per side, and the enemy can always see it.",
+    cost: 600,
+    hp: 1200,
+    sight: 5,
+    size: 3,
+    buildTime: 25,
+    requiresAll: ["fab-plant", "airpad", "tech-lab", "assembly-bay"],
+    unique: true,
+    alwaysVisible: true,
+    targets: "none",
+    dps: 0,
+    range: 0,
+  },
 };
 
 /** Damage multiplier by damage type (row) vs armor class (column). */
 export const DAMAGE_VS: Record<DamageType, Record<ArmorClass, number>> = {
-  kinetic: { light: 1.0, medium: 1.0, heavy: 0.6, structure: 0.65, infantry: 1.0 },
-  cannon: { light: 0.8, medium: 1.0, heavy: 1.3, structure: 1.0, infantry: 0.4 },
-  flak: { light: 1.25, medium: 1.0, heavy: 1.15, structure: 0.5, infantry: 1.25 },
-  missile: { light: 1.15, medium: 1.0, heavy: 0.9, structure: 0.6, infantry: 0.7 },
-  explosive: { light: 1.2, medium: 0.9, heavy: 0.85, structure: 1.35, infantry: 1.3 },
-  laser: { light: 1.0, medium: 1.0, heavy: 1.55, structure: 0.8, infantry: 0.7 },
+  kinetic: {
+    light: 1.0,
+    medium: 1.0,
+    heavy: 0.6,
+    structure: 0.65,
+    infantry: 1.0,
+  },
+  cannon: {
+    light: 0.8,
+    medium: 1.0,
+    heavy: 1.3,
+    structure: 1.0,
+    infantry: 0.4,
+  },
+  flak: {
+    light: 1.25,
+    medium: 1.0,
+    heavy: 1.15,
+    structure: 0.5,
+    infantry: 1.25,
+  },
+  missile: {
+    light: 1.15,
+    medium: 1.0,
+    heavy: 0.9,
+    structure: 0.6,
+    infantry: 0.7,
+  },
+  explosive: {
+    light: 1.2,
+    medium: 0.9,
+    heavy: 0.85,
+    structure: 1.35,
+    infantry: 1.3,
+  },
+  laser: {
+    light: 1.0,
+    medium: 1.0,
+    heavy: 1.55,
+    structure: 0.8,
+    infantry: 0.7,
+  },
   // Sniper rail-rifles: deadly to robot infantry, next to useless against armour
-  precision: { light: 0.6, medium: 0.4, heavy: 0.25, structure: 0.15, infantry: 3.0 }
+  precision: {
+    light: 0.6,
+    medium: 0.4,
+    heavy: 0.25,
+    structure: 0.15,
+    infantry: 3.0,
+  },
 };
 
 export interface TerrainInfo {
@@ -293,17 +634,116 @@ export interface TerrainInfo {
 }
 
 export const TERRAIN: Record<Terrain, TerrainInfo> = {
-  [Terrain.Ground]: { name: "Ground", ground: true, hover: true, speed: 1, hoverSpeed: 1, footSpeed: 1, buildable: true, cover: 1 },
-  [Terrain.Rock]: { name: "Rock", ground: false, hover: false, speed: 0, hoverSpeed: 0, footSpeed: 0, buildable: false, cover: 1 },
-  [Terrain.Scrap]: { name: "Scrap field", ground: true, hover: true, speed: 0.85, hoverSpeed: 1, footSpeed: 0.85, buildable: false, cover: 1 },
-  [Terrain.Water]: { name: "Water", ground: false, hover: true, speed: 0, hoverSpeed: 1, footSpeed: 0, buildable: false, cover: 1 },
-  [Terrain.Road]: { name: "Road", ground: true, hover: true, speed: 1.35, hoverSpeed: 1.15, footSpeed: 1.35, buildable: true, cover: 1 },
-  [Terrain.Rough]: { name: "Rough ground", ground: true, hover: true, speed: 0.6, hoverSpeed: 1, footSpeed: 1, buildable: false, cover: 1 },
-  [Terrain.Forest]: { name: "Woods", ground: true, hover: true, speed: 0.55, hoverSpeed: 0.6, footSpeed: 1, buildable: false, cover: 0.7 },
-  [Terrain.Crystal]: { name: "Crystal field", ground: true, hover: true, speed: 0.85, hoverSpeed: 1, footSpeed: 0.85, buildable: false, cover: 1 },
-  [Terrain.Bridge]: { name: "Bridge", ground: true, hover: true, speed: 1.35, hoverSpeed: 1.15, footSpeed: 1.35, buildable: false, cover: 1 },
-  [Terrain.Shallows]: { name: "Shallows", ground: true, hover: true, speed: 0.5, hoverSpeed: 1, footSpeed: 0.8, buildable: false, cover: 1 },
-  [Terrain.Deep]: { name: "Open sea", ground: false, hover: false, speed: 0, hoverSpeed: 0, footSpeed: 0, buildable: false, cover: 1 }
+  [Terrain.Ground]: {
+    name: "Ground",
+    ground: true,
+    hover: true,
+    speed: 1,
+    hoverSpeed: 1,
+    footSpeed: 1,
+    buildable: true,
+    cover: 1,
+  },
+  [Terrain.Rock]: {
+    name: "Rock",
+    ground: false,
+    hover: false,
+    speed: 0,
+    hoverSpeed: 0,
+    footSpeed: 0,
+    buildable: false,
+    cover: 1,
+  },
+  [Terrain.Scrap]: {
+    name: "Scrap field",
+    ground: true,
+    hover: true,
+    speed: 0.85,
+    hoverSpeed: 1,
+    footSpeed: 0.85,
+    buildable: false,
+    cover: 1,
+  },
+  [Terrain.Water]: {
+    name: "Water",
+    ground: false,
+    hover: true,
+    speed: 0,
+    hoverSpeed: 1,
+    footSpeed: 0,
+    buildable: false,
+    cover: 1,
+  },
+  [Terrain.Road]: {
+    name: "Road",
+    ground: true,
+    hover: true,
+    speed: 1.35,
+    hoverSpeed: 1.15,
+    footSpeed: 1.35,
+    buildable: true,
+    cover: 1,
+  },
+  [Terrain.Rough]: {
+    name: "Rough ground",
+    ground: true,
+    hover: true,
+    speed: 0.6,
+    hoverSpeed: 1,
+    footSpeed: 1,
+    buildable: false,
+    cover: 1,
+  },
+  [Terrain.Forest]: {
+    name: "Woods",
+    ground: true,
+    hover: true,
+    speed: 0.55,
+    hoverSpeed: 0.6,
+    footSpeed: 1,
+    buildable: false,
+    cover: 0.7,
+  },
+  [Terrain.Crystal]: {
+    name: "Crystal field",
+    ground: true,
+    hover: true,
+    speed: 0.85,
+    hoverSpeed: 1,
+    footSpeed: 0.85,
+    buildable: false,
+    cover: 1,
+  },
+  [Terrain.Bridge]: {
+    name: "Bridge",
+    ground: true,
+    hover: true,
+    speed: 1.35,
+    hoverSpeed: 1.15,
+    footSpeed: 1.35,
+    buildable: false,
+    cover: 1,
+  },
+  [Terrain.Shallows]: {
+    name: "Shallows",
+    ground: true,
+    hover: true,
+    speed: 0.5,
+    hoverSpeed: 1,
+    footSpeed: 0.8,
+    buildable: false,
+    cover: 1,
+  },
+  [Terrain.Deep]: {
+    name: "Open sea",
+    ground: false,
+    hover: false,
+    speed: 0,
+    hoverSpeed: 0,
+    footSpeed: 0,
+    buildable: false,
+    cover: 1,
+  },
 };
 
 /**
@@ -317,7 +757,7 @@ export const LIFELINE = {
   delay: 45,
   squadUnder: 2,
   /** How far inside the map edge it appears (tiles). */
-  edgeInset: 1.5
+  edgeInset: 1.5,
 };
 
 export const ECONOMY = {
@@ -341,7 +781,7 @@ export const ECONOMY = {
   /** Scrap per second every HQ salvages on its own (keeps broke sides alive). */
   hqTrickle: 2,
   /** Max units queued per production building. */
-  maxQueue: 6
+  maxQueue: 6,
 };
 
 export const COMBAT = {
@@ -364,7 +804,7 @@ export const COMBAT = {
   /** Damage bonus per veterancy rank. */
   rankDamage: 0.15,
   /** HP/sec regenerated at rank 3 (fraction of max HP). */
-  eliteRegen: 0.01
+  eliteRegen: 0.01,
 };
 
 /**
@@ -397,12 +837,12 @@ export const INFANTRY = {
   /** After a drop the Condor backs off this far (tiles) the way it came, off its squads' heads. */
   dropBackOff: 1.5,
   /** A Condor shot down over walkable ground: passengers bail out with at most this share of their max HP. */
-  bailoutHp: 0.5
+  bailoutHp: 0.5,
 };
 
 export const FOG = {
   /** Visibility recompute cadence, in ticks (10Hz / 4 ≈ 2.5Hz–4Hz zone). */
-  intervalTicks: 3
+  intervalTicks: 3,
 };
 
 /** Damage per shot for a weapon, before armor/veterancy. */
@@ -426,7 +866,7 @@ export const SALVAGE = {
   /** A death spot no tank could reach (water, rock, a building) shifts to a passable tile this close, else no wreck. */
   shiftRadius: 2,
   /** Most wrecks on the field at once; past that the oldest burns out. */
-  maxWrecks: 60
+  maxWrecks: 60,
 };
 
 /**
@@ -447,37 +887,48 @@ export const POWERS = {
   /** Meter per scrap of enemy units and buildings you destroy. */
   perScrapKilled: 0.002,
   barrage: {
-    cost: 60, cooldown: 45, telegraph: 2.5,
+    cost: 60,
+    cooldown: 45,
+    telegraph: 2.5,
     /** Shells, the seconds between them, and their scatter (tiles) around the aim point. */
-    shells: 3, shellGap: 0.3, scatter: 0.9,
-    damage: 170, splash: 2,
+    shells: 3,
+    shellGap: 0.3,
+    scatter: 0.9,
+    damage: 170,
+    splash: 2,
     /** Reticle size: the area any shell can reach. */
-    radius: 2.9
+    radius: 2.9,
   },
   emp: {
-    cost: 40, cooldown: 40, telegraph: 0.8,
+    cost: 40,
+    cooldown: 40,
+    telegraph: 0.8,
     radius: 3,
     /** Seconds stunned units can't move or fire and buildings can't fire or produce. */
-    stun: 4
+    stun: 4,
   },
   droppod: {
-    cost: 70, cooldown: 60, telegraph: 2,
+    cost: 70,
+    cooldown: 60,
+    telegraph: 2,
     radius: 1.2,
     /** Light impact on enemy ground units right under the pod. */
     damage: 60,
     units: ["stinger", "stinger", "flak-crawler"] as UnitKind[],
     /** With a Tech Lab standing. */
-    techUnits: ["lancer", "lancer", "flak-crawler"] as UnitKind[]
+    techUnits: ["lancer", "lancer", "flak-crawler"] as UnitKind[],
   },
   hammer: {
     /** Comes online for both sides at this match time (seconds), then recharges. */
-    unlock: 6 * 60, cooldown: 150, telegraph: 3,
+    unlock: 6 * 60,
+    cooldown: 150,
+    telegraph: 3,
     radius: 2.5,
     /** Units: this × (1 − 0.5·d/r), any armour, ground or air. */
     unitDamage: 260,
     /** Buildings whose footprint is in the radius: flat (an HQ loses ~22%). */
-    buildingDamage: 700
-  }
+    buildingDamage: 700,
+  },
 };
 
 /**
@@ -502,7 +953,7 @@ export const OBJECTIVES = {
     /** The owner sees this far (tiles) around the relay. */
     sight: 7,
     /** Command meter per second to the owner (powers.ts). */
-    charge: 0.06
+    charge: 0.06,
   },
   drops: {
     /** Seconds into the match the first drop lands; then one every `every` seconds. */
@@ -515,7 +966,13 @@ export const OBJECTIVES = {
     /** The first non-harvester unit whose centre comes this close (tiles) claims it. */
     claimRadius: 0.8,
     /** Reward weights (both crates of a drop share the roll). */
-    weights: { scrap: 38, veterans: 20, repair: 15, charge: 17, unit: 10 } as Record<string, number>,
+    weights: {
+      scrap: 38,
+      veterans: 20,
+      repair: 15,
+      charge: 17,
+      unit: 10,
+    } as Record<string, number>,
     scrap: 200,
     /** Veterans: +1 rank to the claimer and its allies this close. */
     veteranRadius: 3,
@@ -528,8 +985,8 @@ export const OBJECTIVES = {
     fallbackScrap: 150,
     /** The rare drop: a free unit of this kind at this rank. */
     unit: "lancer" as UnitKind,
-    unitRank: 1
-  }
+    unitRank: 1,
+  },
 };
 
 /** One Goliath weapon system: a weapon, and the share of max HP below which damage takes it offline. */
@@ -571,23 +1028,51 @@ export const GOLIATH = {
     // only edged it, −0.14 in tools/balance.ts goliath duels; at 0.9, −0.39,
     // a real answer like Lancers, Wasps and Hornets, and it still beats Troopers.)
     mortars: {
-      name: "Mortars", lostBelow: 0.75,
-      targets: "ground", dps: 36, range: 8, minRange: 2.5, shotInterval: 1.5,
-      splash: 0.9, projectileSpeed: 5.5, dmgType: "explosive", fx: "shell"
+      name: "Mortars",
+      lostBelow: 0.75,
+      targets: "ground",
+      dps: 36,
+      range: 8,
+      minRange: 2.5,
+      shotInterval: 1.5,
+      splash: 0.9,
+      projectileSpeed: 5.5,
+      dmgType: "explosive",
+      fx: "shell",
     },
     laser: {
-      name: "Eye laser", lostBelow: 0.5,
-      targets: "both", dps: 28, range: 4.5, shotInterval: 0.8, dmgType: "laser", fx: "laser", airMult: 0.65
+      name: "Eye laser",
+      lostBelow: 0.5,
+      targets: "both",
+      dps: 28,
+      range: 4.5,
+      shotInterval: 0.8,
+      dmgType: "laser",
+      fx: "laser",
+      airMult: 0.65,
     },
     // two arm cannons taking turns: a Mastodon's damage, half a shell at a time
     cannons: {
-      name: "Arm cannons", lostBelow: 0.25,
-      targets: "ground", dps: 46, range: 4, shotInterval: 0.6, dmgType: "cannon", fx: "heavy-cannon"
+      name: "Arm cannons",
+      lostBelow: 0.25,
+      targets: "ground",
+      dps: 46,
+      range: 4,
+      shotInterval: 0.6,
+      dmgType: "cannon",
+      fx: "heavy-cannon",
     },
     mg: {
-      name: "Machine guns", lostBelow: 0,
-      targets: "both", dps: 15, range: 3, shotInterval: 0.4, dmgType: "kinetic", fx: "mg", airMult: 0.5
-    }
+      name: "Machine guns",
+      lostBelow: 0,
+      targets: "both",
+      dps: 15,
+      range: 3,
+      shotInterval: 0.4,
+      dmgType: "kinetic",
+      fx: "mg",
+      airMult: 0.5,
+    },
   } as Record<"mortars" | "laser" | "cannons" | "mg", GoliathWeaponStats>,
   /** Two-Condor lift (lift.ts). */
   lift: {
@@ -600,7 +1085,7 @@ export const GOLIATH = {
     /** A Condor within this distance (tiles) of its hook point has hooked on. */
     hookRange: 0.3,
     /** A set-down point that isn't ground a Goliath can stand on snaps to the nearest that is, this far (tiles) at most. */
-    setDownSearch: 6
+    setDownSearch: 6,
   },
   /** A destroyed Goliath scatters this share of its list price over `piles` scrap piles across ~2×`spread` tiles. */
   salvage: { share: 0.3, piles: [6, 8] as [number, number], spread: 2.5 },
@@ -611,5 +1096,5 @@ export const GOLIATH = {
   /** Robot Love mutator: enemy Goliaths this close (tiles, centre to centre) fall in love, and the match is a draw. */
   love: { range: 5 },
   /** Goliath Armada mutator: the four starting Goliaths hang this far (tiles) either way of the HQ's centre, on each axis (lift.ts armadaStart). */
-  armada: { gap: 2.2 }
+  armada: { gap: 2.2 },
 };

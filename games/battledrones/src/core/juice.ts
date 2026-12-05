@@ -35,7 +35,7 @@ export const JUICE = {
    */
   streakMs: 2500,
   /** A scrap drop of at least this much between frames counts as spending. */
-  spendThreshold: 50
+  spendThreshold: 50,
 } as const;
 
 // ------------------------------------------------------------- hit flash ---
@@ -47,7 +47,12 @@ export class FlashClock {
   private hits = 0;
 
   /** Register a hit at `now`; returns true when a new flash starts. */
-  hit(id: number, now: number, dur: number = JUICE.flashMs, gap: number = JUICE.flashGapMs): boolean {
+  hit(
+    id: number,
+    now: number,
+    dur: number = JUICE.flashMs,
+    gap: number = JUICE.flashGapMs,
+  ): boolean {
     const last = this.started.get(id);
     if (last !== undefined && now - last < gap) return false;
     // forget long-finished flashes now and then (dead entities never call back)
@@ -106,7 +111,8 @@ export class HpTrail {
     }
     const prev = st.t;
     st.t = now;
-    if (hp < st.lastHp && st.shown - st.lastHp < max * 0.002) st.holdUntil = now + JUICE.trailHoldMs;
+    if (hp < st.lastHp && st.shown - st.lastHp < max * 0.002)
+      st.holdUntil = now + JUICE.trailHoldMs;
     st.lastHp = hp;
     // drain only for the part of the frame that falls after the hold
     const dt = Math.max(0, now - Math.max(prev, st.holdUntil));
@@ -139,11 +145,19 @@ export function friendlyBarColor(ratio: number): number {
 
 /** Enemy bars are red, brighter when the target is nearly dead. */
 export function enemyBarColor(ratio: number): number {
-  return ratio > 0.5 ? 0xe25555 : ratio > JUICE.criticalRatio ? 0xef4848 : 0xff3b3b;
+  return ratio > 0.5
+    ? 0xe25555
+    : ratio > JUICE.criticalRatio
+      ? 0xef4848
+      : 0xff3b3b;
 }
 
 /** Alpha for a health bar fill: enemy bars blink at 2 Hz once critical. */
-export function barBlink(ratio: number, friendly: boolean, nowMs: number): number {
+export function barBlink(
+  ratio: number,
+  friendly: boolean,
+  nowMs: number,
+): number {
   if (friendly || ratio > JUICE.criticalRatio || ratio <= 0) return 1;
   const phase = (nowMs / 1000) * JUICE.blinkHz;
   return phase - Math.floor(phase) < 0.5 ? 1 : 0.35;
@@ -152,7 +166,10 @@ export function barBlink(ratio: number, friendly: boolean, nowMs: number): numbe
 // ---------------------------------------------------------- team rings ---
 
 /** Ticks since a unit last fired or took damage. */
-export function combatAge(u: { firedTick: number; damagedTick: number }, tick: number): number {
+export function combatAge(
+  u: { firedTick: number; damagedTick: number },
+  tick: number,
+): number {
   return tick - Math.max(u.firedTick, u.damagedTick);
 }
 
@@ -178,15 +195,27 @@ export interface DeathCue {
  * What a death should sound/feel like to the local player. Spectators get
  * neither cue (both sides are the computer's), so the two can't be confused.
  */
-export function deathCue(ev: DeathEvent, player: Faction, spectator: boolean, seen: boolean): DeathCue {
+export function deathCue(
+  ev: DeathEvent,
+  player: Faction,
+  spectator: boolean,
+  seen: boolean,
+): DeathCue {
   if (spectator) return { sound: null, vibrate: false };
   const ours = ev.faction === player;
-  if (ours) return { sound: ev.unitKind ? "lost" : null, vibrate: ev.buildingKind !== null };
+  if (ours)
+    return {
+      sound: ev.unitKind ? "lost" : null,
+      vibrate: ev.buildingKind !== null,
+    };
   return { sound: seen ? "kill" : null, vibrate: false };
 }
 
 /** Camera shake for a death on screen, scaled by what died. */
-export function shakeFor(ev: Pick<DeathEvent, "unitKind" | "buildingKind">): { ms: number; intensity: number } {
+export function shakeFor(ev: Pick<DeathEvent, "unitKind" | "buildingKind">): {
+  ms: number;
+  intensity: number;
+} {
   if (ev.buildingKind) {
     const size = BUILDINGS[ev.buildingKind].size;
     if (ev.buildingKind === "hq") return { ms: 600, intensity: 0.009 };
@@ -194,7 +223,8 @@ export function shakeFor(ev: Pick<DeathEvent, "unitKind" | "buildingKind">): { m
   }
   // (a Goliath's death is the jolt of its reactor going: its topple slams down harder, render/goliath.ts)
   if (ev.unitKind === "goliath") return { ms: 320, intensity: 0.005 };
-  if (ev.unitKind === "mastodon" || ev.unitKind === "hornet") return { ms: 140, intensity: 0.003 };
+  if (ev.unitKind === "mastodon" || ev.unitKind === "hornet")
+    return { ms: 140, intensity: 0.003 };
   const size = ev.unitKind ? UNITS[ev.unitKind].radius * 2 : 0.8;
   return { ms: 90, intensity: 0.0012 * size };
 }

@@ -26,15 +26,19 @@ export function wakeUp(ctx: AudioContext): void {
 }
 
 /** Resume again and wait (at most `ms`) for it to take. */
-export async function settleResume(env: RigEnv, ctx: AudioContext, ms = RESUME_WAIT_MS): Promise<boolean> {
+export async function settleResume(
+  env: RigEnv,
+  ctx: AudioContext,
+  ms = RESUME_WAIT_MS,
+): Promise<boolean> {
   if (ctx.state === "running") return true;
   let timer: unknown = null;
   await Promise.race([
     ctx.resume().then(
       () => undefined,
-      () => undefined
+      () => undefined,
     ),
-    new Promise<void>((r) => (timer = env.setTimeout(r, ms)))
+    new Promise<void>((r) => (timer = env.setTimeout(r, ms))),
   ]);
   env.clearTimeout(timer);
   return (ctx.state as string) === "running";
@@ -46,7 +50,10 @@ export async function settleResume(env: RigEnv, ctx: AudioContext, ms = RESUME_W
  * reads the session's rate afresh for a new context, and a page that is
  * capturing may start one without a tap.
  */
-export function higherRate(env: RigEnv, ctx: AudioContext): AudioContext | null {
+export function higherRate(
+  env: RigEnv,
+  ctx: AudioContext,
+): AudioContext | null {
   const again = makeContext(env);
   if (again && again.sampleRate > ctx.sampleRate && again.audioWorklet) {
     wakeUp(again);

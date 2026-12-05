@@ -1,11 +1,10 @@
 // ---- small helpers the builders share: hashing, naming, standing on the ground -------------------
-import { B } from '../../core/geometry/builder.js';
-import { terrainHA } from '../../core/terrain/pads.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { groundAt } from '../../core/terrain/ground.js';
-import { BASEVEG, vegShow } from '../../world/vegetation_state.js';
-import { EditorHandle, EditorPoint, EditorResolved } from '../types.js';
-
+import { B } from "../../core/geometry/builder.js";
+import { terrainHA } from "../../core/terrain/pads.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { groundAt } from "../../core/terrain/ground.js";
+import { BASEVEG, vegShow } from "../../world/vegetation_state.js";
+import { EditorHandle, EditorPoint, EditorResolved } from "../types.js";
 
 const FNV_OFFSET_BASIS = 2166136261;
 const FNV_PRIME = 16777619;
@@ -37,7 +36,8 @@ export const slug = (s: string): string =>
     .replace(/^-|-$/g, "")
     .slice(0, SLUG_MAX_LENGTH);
 
-export const q2 = (v: number): number => Math.round(v * SIZE_GRID_PER_UNIT) / SIZE_GRID_PER_UNIT;
+export const q2 = (v: number): number =>
+  Math.round(v * SIZE_GRID_PER_UNIT) / SIZE_GRID_PER_UNIT;
 
 // Runs `fn` with the builder placed at the object's spot.
 export function inF(o: EditorResolved, fn: () => void, dy = 0): void {
@@ -70,17 +70,32 @@ function forEachFootprintSample(
 }
 
 // The ground as it is right now, without whatever pad this object is about to add.
-export function levelAt(x: number, z: number, ry: number, hx: number, hz: number): number {
+export function levelAt(
+  x: number,
+  z: number,
+  ry: number,
+  hx: number,
+  hz: number,
+): number {
   let sum = 0;
   let count = 0;
   forEachFootprintSample(x, z, ry, hx, hz, (wx, wz) => {
     sum += terrainHA(wx, wz);
     count++;
   });
-  return Math.round((sum / count) * LEVEL_ROUNDING_PER_UNIT) / LEVEL_ROUNDING_PER_UNIT;
+  return (
+    Math.round((sum / count) * LEVEL_ROUNDING_PER_UNIT) /
+    LEVEL_ROUNDING_PER_UNIT
+  );
 }
 
-export function rangeAt(x: number, z: number, ry: number, hx: number, hz: number): EditorPoint {
+export function rangeAt(
+  x: number,
+  z: number,
+  ry: number,
+  hx: number,
+  hz: number,
+): EditorPoint {
   let lo = FAR_AWAY;
   let hi = -FAR_AWAY;
   forEachFootprintSample(x, z, ry, hx, hz, (wx, wz) => {
@@ -117,7 +132,10 @@ export function obbTest(
   };
 }
 
-export function clearVeg(h: EditorHandle, test: (x: number, z: number, r: number) => boolean): void {
+export function clearVeg(
+  h: EditorHandle,
+  test: (x: number, z: number, r: number) => boolean,
+): void {
   for (const v of BASEVEG) {
     if (!test(v.x, v.z, v.r * VEG_CLEAR_RADIUS_FACTOR)) continue;
     vegShow(v, false);

@@ -20,7 +20,7 @@ export function recordWants(
   islands: readonly Island[],
   targets: Targets,
   recruits: Recruits,
-  condors: readonly Unit[]
+  condors: readonly Unit[],
 ): void {
   let want = 0;
   let open = 0;
@@ -35,6 +35,11 @@ export function recordWants(
   m.openTargets = open;
   // (no more than the airlift's own Condors could carry: Condors bought for a Goliath's lift
   // and back from it don't keep a second wave of squads sitting at home)
-  const empty = Math.min(AIRLIFT.condors[s.difficulty], condors.filter((c) => !isLoaded(c)).length);
-  waiting.slice(0, Math.min(want, CONDOR_SEATS * empty)).forEach((u) => ctx.used.add(u.id));
+  const empty = Math.min(
+    AIRLIFT.condors[s.difficulty],
+    condors.filter((c) => !isLoaded(c)).length,
+  );
+  waiting
+    .slice(0, Math.min(want, CONDOR_SEATS * empty))
+    .forEach((u) => ctx.used.add(u.id));
 }

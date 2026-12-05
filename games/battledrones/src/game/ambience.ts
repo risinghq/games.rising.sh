@@ -9,7 +9,13 @@
 import type { Biome } from "../sim/types";
 
 /** Base bed level per biome, before the intensity duck. */
-const LEVEL: Record<Biome, number> = { temperate: 0.22, desert: 0.15, arctic: 0.17, volcanic: 0.25, tropical: 0.2 };
+const LEVEL: Record<Biome, number> = {
+  temperate: 0.22,
+  desert: 0.15,
+  arctic: 0.17,
+  volcanic: 0.25,
+  tropical: 0.2,
+};
 
 interface Bed {
   sources: AudioScheduledSourceNode[];
@@ -26,7 +32,10 @@ export class Ambience {
   /** Transient voices (birds, crackles) alive right now. */
   live = 0;
 
-  constructor(private ctx: BaseAudioContext, private dest: AudioNode) {
+  constructor(
+    private ctx: BaseAudioContext,
+    private dest: AudioNode,
+  ) {
     this.brown = loopNoise(ctx, 5, true);
     this.white = loopNoise(ctx, 3.7, false);
   }
@@ -124,15 +133,27 @@ export class Ambience {
     switch (biome) {
       case "temperate": {
         // wind through grass: low band of brown noise breathing in gusts
-        loop(this.brown, 1).connect(filter("bandpass", 420, 0.6)).connect(gain(1.1)).connect(gust);
-        loop(this.white, 0.9).connect(filter("bandpass", 1900, 0.9)).connect(gain(0.012)).connect(gust);
+        loop(this.brown, 1)
+          .connect(filter("bandpass", 420, 0.6))
+          .connect(gain(1.1))
+          .connect(gust);
+        loop(this.white, 0.9)
+          .connect(filter("bandpass", 1900, 0.9))
+          .connect(gain(0.012))
+          .connect(gust);
         lfo(gust.gain, 0.07, 0.38);
         break;
       }
       case "desert": {
         // a low roar of moving air and fine sand hiss, gusting
-        loop(this.brown, 0.85).connect(filter("lowpass", 280, 0.5)).connect(gain(1.0)).connect(gust);
-        loop(this.white, 1).connect(filter("highpass", 5200, 0.5)).connect(gain(0.05)).connect(gust);
+        loop(this.brown, 0.85)
+          .connect(filter("lowpass", 280, 0.5))
+          .connect(gain(1.0))
+          .connect(gust);
+        loop(this.white, 1)
+          .connect(filter("highpass", 5200, 0.5))
+          .connect(gain(0.05))
+          .connect(gust);
         lfo(gust.gain, 0.09, 0.45);
         break;
       }
@@ -141,24 +162,42 @@ export class Ambience {
         const whistle = filter("bandpass", 1400, 9);
         loop(this.white, 1).connect(whistle).connect(gain(0.35)).connect(gust);
         lfo(whistle.frequency, 0.05, 420);
-        loop(this.brown, 1.1).connect(filter("lowpass", 380, 0.5)).connect(gain(0.8)).connect(gust);
+        loop(this.brown, 1.1)
+          .connect(filter("lowpass", 380, 0.5))
+          .connect(gain(0.8))
+          .connect(gust);
         break;
       }
       case "tropical": {
         // surf rolling in about every ten seconds, its foam hiss, and a trade wind in the palms
         const swell = gain(0.5);
         swell.connect(gust);
-        loop(this.brown, 0.8).connect(filter("lowpass", 320, 0.6)).connect(gain(1.0)).connect(swell);
-        loop(this.white, 1).connect(filter("bandpass", 2400, 0.8)).connect(gain(0.05)).connect(swell);
+        loop(this.brown, 0.8)
+          .connect(filter("lowpass", 320, 0.6))
+          .connect(gain(1.0))
+          .connect(swell);
+        loop(this.white, 1)
+          .connect(filter("bandpass", 2400, 0.8))
+          .connect(gain(0.05))
+          .connect(swell);
         lfo(swell.gain, 0.1, 0.42);
-        loop(this.white, 0.95).connect(filter("highpass", 5500, 0.5)).connect(gain(0.012)).connect(gust);
+        loop(this.white, 0.95)
+          .connect(filter("highpass", 5500, 0.5))
+          .connect(gain(0.012))
+          .connect(gust);
         lfo(gust.gain, 0.05, 0.3);
         break;
       }
       case "volcanic": {
         // a deep ground rumble; crackle bursts come from tick()
-        loop(this.brown, 0.7).connect(filter("lowpass", 120, 0.9)).connect(gain(0.3)).connect(gust);
-        loop(this.brown, 1.3).connect(filter("bandpass", 260, 1.2)).connect(gain(0.6)).connect(gust);
+        loop(this.brown, 0.7)
+          .connect(filter("lowpass", 120, 0.9))
+          .connect(gain(0.3))
+          .connect(gust);
+        loop(this.brown, 1.3)
+          .connect(filter("bandpass", 260, 1.2))
+          .connect(gain(0.6))
+          .connect(gust);
         lfo(gust.gain, 0.04, 0.25);
         break;
       }
@@ -181,7 +220,10 @@ export class Ambience {
       o.type = "sine";
       const f0 = base * (0.9 + Math.random() * 0.25);
       o.frequency.setValueAtTime(f0, at);
-      o.frequency.exponentialRampToValueAtTime(f0 * (1.25 + Math.random() * 0.3), at + dur * 0.6);
+      o.frequency.exponentialRampToValueAtTime(
+        f0 * (1.25 + Math.random() * 0.3),
+        at + dur * 0.6,
+      );
       o.frequency.exponentialRampToValueAtTime(f0 * 0.85, at + dur);
       const m = c.createOscillator();
       m.frequency.value = 35 + Math.random() * 40;
@@ -305,7 +347,11 @@ export class Ambience {
  * A seamless noise loop: brown (integrated, warm) or white. The brown walk
  * is detrended so its end meets its start — no click at the loop point.
  */
-function loopNoise(ctx: BaseAudioContext, seconds: number, brown: boolean): AudioBuffer {
+function loopNoise(
+  ctx: BaseAudioContext,
+  seconds: number,
+  brown: boolean,
+): AudioBuffer {
   const len = Math.floor(ctx.sampleRate * seconds);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const d = buf.getChannelData(0);

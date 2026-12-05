@@ -10,7 +10,7 @@ export class WakeLock {
   /** `isOpen`: the rig still wants the lock (a grant that arrives after it closed is released at once). */
   constructor(
     private readonly env: RigEnv,
-    private readonly isOpen: () => boolean
+    private readonly isOpen: () => boolean,
   ) {}
 
   /** The screen is held awake. */
@@ -45,7 +45,7 @@ export class WakeLock {
         () => {
           this.asking = false;
           this.refused = true;
-        }
+        },
       );
     } catch {
       this.asking = false;

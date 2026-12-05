@@ -1,7 +1,7 @@
-import { CoreVec2, PI } from '../../core/shared.js';
-import { ActorLook } from '../types.js';
-import { Character } from '../character.js';
-import { PARTY, player, setPlayer } from './placement.js';
+import { CoreVec2, PI } from "../../core/shared.js";
+import { ActorLook } from "../types.js";
+import { Character } from "../character.js";
+import { PARTY, player, setPlayer } from "./placement.js";
 
 const PARTY_START: CoreVec2 = [-4.5, -14.8];
 
@@ -57,17 +57,19 @@ const ELOWEN_FOLLOW_DISTANCE = 3.3;
 export function spawnParty(): void {
   const [startX, startZ] = PARTY_START;
 
-  setPlayer(new Character({
-    id: "player",
-    name: "You",
-    x: startX,
-    z: startZ,
-    face: PI,
-    look: HERO_LOOK,
-    r: 0.34,
-    talk: false,
-    free: true,
-  }));
+  setPlayer(
+    new Character({
+      id: "player",
+      name: "You",
+      x: startX,
+      z: startZ,
+      face: PI,
+      look: HERO_LOOK,
+      r: 0.34,
+      talk: false,
+      free: true,
+    }),
+  );
   player.act = null;
 
   const brakka = new Character({

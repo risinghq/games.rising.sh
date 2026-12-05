@@ -41,7 +41,7 @@ export class Deal {
   constructor(
     private readonly role: BandRole,
     private readonly host: Required<HostOffer> | null,
-    private readonly link: DealLink
+    private readonly link: DealLink,
   ) {}
 
   clear(): void {
@@ -93,7 +93,9 @@ export class Deal {
     const h = this.held;
     if (!h) return null;
     const mine = this.hashOf(h.config);
-    return mine !== 0 && mine === h.hash ? { config: h.config, hash: mine } : null;
+    return mine !== 0 && mine === h.hash
+      ? { config: h.config, hash: mine }
+      : null;
   }
 
   /** Host: the config to offer now, once the guest hears it and D and fast have their data (nothing before). */
@@ -102,13 +104,14 @@ export class Deal {
     const rtt = timing.rttMedian();
     // (a receiver's first packets after lock read low: robust waits for them to leave the windows, see ROBUST_WAIT_FRAMES)
     const mode = quality.verdict();
-    if (!paired || timing.rttCount < RTT_MIN || rtt === null || mode === null) return;
+    if (!paired || timing.rttCount < RTT_MIN || rtt === null || mode === null)
+      return;
     const config: DuelConfig = {
       mapId: h.map,
       mutators: h.mutators.slice(),
       delay: delayFor(rtt, packetMs(this.link.plan(), mode)),
       hostSide: h.hostSide,
-      fast: mode === "fast"
+      fast: mode === "fast",
     };
     const hash = this.hashOf(config);
     this.offer = { config, hash };
@@ -126,10 +129,14 @@ export class Deal {
 
 /** The host's offer as the config will name it: the map's banned mutators dropped (as activeMutators() does), in the rules' order. */
 export function hostOffer(offer: HostOffer | undefined): Required<HostOffer> {
-  if (!offer) throw new RangeError("the host needs a map and mutators to offer");
-  for (const id of offer.mutators) if (!isMutatorId(id)) throw new RangeError(`no mutator ${id}`);
+  if (!offer)
+    throw new RangeError("the host needs a map and mutators to offer");
+  for (const id of offer.mutators)
+    if (!isMutatorId(id)) throw new RangeError(`no mutator ${id}`);
   mapCode(offer.map); // (throws if no frame can name it)
   const def = MAPS.find((m) => m.id === offer.map);
-  const mutators = MUTATOR_IDS.filter((id) => offer.mutators.includes(id) && !(def && mapBansMutator(def, id)));
+  const mutators = MUTATOR_IDS.filter(
+    (id) => offer.mutators.includes(id) && !(def && mapBansMutator(def, id)),
+  );
   return { map: offer.map, mutators, hostSide: offer.hostSide ?? "blue" };
 }

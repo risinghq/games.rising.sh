@@ -37,7 +37,7 @@ export const ADVISOR = {
   /** A factory with an empty queue this long (sim s) earns an "idle" badge. */
   idleS: 6,
   /** A counter that just lit pulses this long (ms, wall clock), then stays steady. */
-  freshMs: 6000
+  freshMs: 6000,
 };
 
 type Threat = UnitKind | "turret" | "sam-site";
@@ -55,7 +55,14 @@ export const COUNTERS: Partial<Record<UnitKind | BuildingKind, Threat[]>> = {
   lancer: ["mastodon", "goliath"],
   wasp: ["stinger", "mortar", "mastodon", "lancer", "goliath"],
   raptor: ["wasp", "hornet", "mender", "condor"],
-  hornet: ["mastodon", "mortar", "trooper", "rocket-squad", "sniper", "goliath"],
+  hornet: [
+    "mastodon",
+    "mortar",
+    "trooper",
+    "rocket-squad",
+    "sniper",
+    "goliath",
+  ],
   // robot infantry (INFANTRY.md): Troopers out-trade the anti-armour Rocket Squads,
   // Rocket Squads kill Mastodons and Hornets, Snipers delete other infantry;
   // the Goliath is tuned to fall to Rocket Squads, Wasps, Lancers and Hornets (GOLIATH.md)
@@ -63,7 +70,7 @@ export const COUNTERS: Partial<Record<UnitKind | BuildingKind, Threat[]>> = {
   "rocket-squad": ["mastodon", "hornet", "goliath"],
   sniper: ["trooper", "rocket-squad", "sniper"],
   turret: ["trooper", "rocket-squad", "sniper"],
-  "sam-site": ["hornet", "wasp", "condor"]
+  "sam-site": ["hornet", "wasp", "condor"],
 };
 
 const PLURAL: Partial<Record<Threat, string>> = {
@@ -71,15 +78,18 @@ const PLURAL: Partial<Record<Threat, string>> = {
   "flak-crawler": "Flak",
   trooper: "Trooper Squads",
   "rocket-squad": "Rocket Squads",
-  sniper: "Sniper Teams"
+  sniper: "Sniper Teams",
 };
 const plural = (k: Threat): string =>
-  PLURAL[k] ?? `${k in UNITS ? UNITS[k as UnitKind].name : BUILDINGS[k as BuildingKind].name}s`;
+  PLURAL[k] ??
+  `${k in UNITS ? UNITS[k as UnitKind].name : BUILDINGS[k as BuildingKind].name}s`;
 
-const threatCost = (k: Threat): number => (k in UNITS ? UNITS[k as UnitKind].cost : BUILDINGS[k as BuildingKind].cost);
+const threatCost = (k: Threat): number =>
+  k in UNITS ? UNITS[k as UnitKind].cost : BUILDINGS[k as BuildingKind].cost;
 
 /** How many sightings one enemy of this kind is worth toward ADVISOR.minSeen (a Goliath: two). */
-export const sightingWeight = (k: Threat): number => Math.max(1, Math.floor(threatCost(k) / ADVISOR.heavyValue));
+export const sightingWeight = (k: Threat): number =>
+  Math.max(1, Math.floor(threatCost(k) / ADVISOR.heavyValue));
 
 /** Fog-respecting memory of the enemy units this faction has seen. */
 export class EnemyIntel {
@@ -87,14 +97,22 @@ export class EnemyIntel {
   private seen = new Map<UnitKind, Map<number, number>>();
   private nextScan = 0;
 
-  constructor(private w: World, private faction: Faction) {}
+  constructor(
+    private w: World,
+    private faction: Faction,
+  ) {}
 
   /** Call every tick with the sim time; scans every ADVISOR.scanS. */
   update(t: number): void {
     if (t < this.nextScan) return;
     this.nextScan = t + ADVISOR.scanS;
     for (const u of this.w.units.values()) {
-      if (u.faction === this.faction || u.kind === "harvester" || u.kind === "scout") continue;
+      if (
+        u.faction === this.faction ||
+        u.kind === "harvester" ||
+        u.kind === "scout"
+      )
+        continue;
       if (!unitSeenBy(this.w, this.faction, u)) continue;
       let m = this.seen.get(u.kind);
       if (!m) this.seen.set(u.kind, (m = new Map()));
@@ -109,11 +127,13 @@ export class EnemyIntel {
     if (kind === "turret" || kind === "sam-site") {
       // defences are remembered on the fog map until seen destroyed
       let n = 0;
-      for (const kb of this.w.fog[this.faction].known.values()) if (kb.kind === kind) n++;
+      for (const kb of this.w.fog[this.faction].known.values())
+        if (kb.kind === kind) n++;
       return n;
     }
     let n = 0;
-    for (const at of this.seen.get(kind)?.values() ?? []) if (t - at <= ADVISOR.memoryS) n++;
+    for (const at of this.seen.get(kind)?.values() ?? [])
+      if (t - at <= ADVISOR.memoryS) n++;
     return n;
   }
 }
@@ -131,7 +151,7 @@ export function counterAdvice(
   faction: Faction,
   intel: EnemyIntel,
   kind: UnitKind | BuildingKind,
-  t: number
+  t: number,
 ): Advice {
   // an option this match's rules ban (a mutator, an op) counters nothing: no ⚔, no card line
   if (bannedBy(w, kind, faction)) return { threats: [], active: false };
@@ -139,14 +159,24 @@ export function counterAdvice(
     .map((k) => ({ kind: k, count: intel.count(k, t) }))
     .filter((x) => x.count > 0)
     .sort((a, b) => b.count - a.count);
-  const seen = threats.reduce((s, x) => s + x.count * sightingWeight(x.kind), 0);
+  const seen = threats.reduce(
+    (s, x) => s + x.count * sightingWeight(x.kind),
+    0,
+  );
   if (seen < ADVISOR.minSeen) return { threats, active: false };
   const threat = threats.reduce((s, x) => s + x.count * threatCost(x.kind), 0);
-  return { threats, active: ownValue(w, faction, kind) < threat * ADVISOR.coverShare };
+  return {
+    threats,
+    active: ownValue(w, faction, kind) < threat * ADVISOR.coverShare,
+  };
 }
 
 /** Scrap value of what the faction already has (and has queued) of `kind`. */
-function ownValue(w: World, faction: Faction, kind: UnitKind | BuildingKind): number {
+function ownValue(
+  w: World,
+  faction: Faction,
+  kind: UnitKind | BuildingKind,
+): number {
   let n = 0;
   if (kind in UNITS) {
     // (squads riding in a Condor are off the field, but still ours; so are those a Goliath is training)
@@ -157,10 +187,12 @@ function ownValue(w: World, faction: Faction, kind: UnitKind | BuildingKind): nu
         for (const q of u.goliath?.queue ?? []) if (q.kind === kind) n++;
       }
     for (const b of w.buildings.values())
-      if (b.faction === faction) for (const q of b.queue) if (q.kind === kind) n++;
+      if (b.faction === faction)
+        for (const q of b.queue) if (q.kind === kind) n++;
     return n * UNITS[kind as UnitKind].cost;
   }
-  for (const b of w.buildings.values()) if (b.faction === faction && b.kind === kind) n++;
+  for (const b of w.buildings.values())
+    if (b.faction === faction && b.kind === kind) n++;
   if (w.factions[faction].pending?.kind === kind) n++;
   return n * BUILDINGS[kind as BuildingKind].cost;
 }
@@ -179,17 +211,28 @@ export type FactoryTab = "ground" | "infantry" | "air";
  * The build-bar tab of each factory. (No Gantry: it builds one Goliath at a
  * time and sits idle between them by design, so it never earns an "idle".)
  */
-export const FACTORY_TAB: Partial<Record<BuildingKind, FactoryTab>> = { "fab-plant": "ground", "assembly-bay": "infantry", airpad: "air" };
+export const FACTORY_TAB: Partial<Record<BuildingKind, FactoryTab>> = {
+  "fab-plant": "ground",
+  "assembly-bay": "infantry",
+  airpad: "air",
+};
 
 /** Notices factories sitting idle while their cheapest unit is affordable. */
 export class IdleWatch {
   private since = new Map<number, number>();
 
-  constructor(private w: World, private faction: Faction) {}
+  constructor(
+    private w: World,
+    private faction: Faction,
+  ) {}
 
   /** Which tabs should show "idle" at sim time t. */
   update(t: number): Record<FactoryTab, boolean> {
-    const out: Record<FactoryTab, boolean> = { ground: false, infantry: false, air: false };
+    const out: Record<FactoryTab, boolean> = {
+      ground: false,
+      infantry: false,
+      air: false,
+    };
     const scrap = this.w.factions[this.faction].scrap;
     const alive = new Set<number>();
     for (const b of this.w.buildings.values()) {
@@ -205,17 +248,23 @@ export class IdleWatch {
       const cheapest = cheapestUnit(this.w, this.faction, b.kind);
       if (cheapest !== null && scrap >= cheapest) out[tab] = true;
     }
-    for (const id of this.since.keys()) if (!alive.has(id)) this.since.delete(id);
+    for (const id of this.since.keys())
+      if (!alive.has(id)) this.since.delete(id);
     return out;
   }
 }
 
 /** Cost of the cheapest unit `factory` can build right now (combat units first; scouts only if nothing else). */
-function cheapestUnit(w: World, faction: Faction, factory: BuildingKind): number | null {
+function cheapestUnit(
+  w: World,
+  faction: Faction,
+  factory: BuildingKind,
+): number | null {
   let best: number | null = null;
   for (const k of Object.keys(UNITS) as UnitKind[]) {
     const u = UNITS[k];
-    if (u.builtAt !== factory || k === "scout" || unitBlocker(w, faction, k)) continue;
+    if (u.builtAt !== factory || k === "scout" || unitBlocker(w, faction, k))
+      continue;
     if (best === null || u.cost < best) best = u.cost;
   }
   return best;

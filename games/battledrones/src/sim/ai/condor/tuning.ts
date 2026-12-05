@@ -61,7 +61,7 @@ export const CONDOR_AI = {
   /** …worth at least this much (scrap, within 5 tiles of its lead)… */
   frontValue: 500,
   /** …gets them set down this far (tiles) behind it, on the home side. */
-  frontBack: 3
+  frontBack: 3,
 };
 
 /** Share of army value an Airborne commander keeps in squads at least (see flysGivenCondor). */

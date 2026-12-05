@@ -1,10 +1,9 @@
 // ---- underground props: bones and treasure ----------------------------------------------
-import { CoreVec2, PI, R, TAU, col, pick, rnd } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { ball, box, cyl, lathe, sph } from '../../core/geometry/primitives.js';
-import { CTX, MET, SPARKLES, gy } from '../../props/context.js';
-
+import { CoreVec2, PI, R, TAU, col, pick, rnd } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { ball, box, cyl, lathe, sph } from "../../core/geometry/primitives.js";
+import { CTX, MET, SPARKLES, gy } from "../../props/context.js";
 
 const BONE_COLOR = 0xe0d8c0;
 const SKULL_COLOR = 0xe8e0c8;
@@ -17,12 +16,27 @@ const GEM_COUNT = 5;
 const GEM_SPREAD = 0.6;
 const GOLD_GLINT_COLOR = 0xffe08a;
 
-export function skull(x: number, y: number, z: number, ry = 0, s = 1, c = SKULL_COLOR) {
+export function skull(
+  x: number,
+  y: number,
+  z: number,
+  ry = 0,
+  s = 1,
+  c = SKULL_COLOR,
+) {
   B.push(x, y, z, ry);
   ball(0, 0.11 * s, 0, 0.1 * s, c, 0, { sy: 0.9, ws: 8, hs: 6 });
   box(0, 0.0, 0.04 * s, 0.11 * s, 0.05 * s, 0.09 * s, c, 0);
   for (const side of [-1, 1]) {
-    ball(side * 0.035 * s, 0.11 * s, 0.085 * s, 0.025 * s, SKULL_SOCKET_COLOR, 0, { ws: 5, hs: 4 });
+    ball(
+      side * 0.035 * s,
+      0.11 * s,
+      0.085 * s,
+      0.025 * s,
+      SKULL_SOCKET_COLOR,
+      0,
+      { ws: 5, hs: 4 },
+    );
   }
   B.pop();
 }
@@ -36,14 +50,27 @@ export function bones(x: number, z: number, n = 6, s = 1) {
     const length = rnd(0.25, 0.6) * s;
     const angle = rnd(0, TAU);
     B.push(px, y + 0.04, pz, angle);
-    cyl(-length / 2, 0, 0, 0.025, 0.025, length, 5, BONE_COLOR, 0, { rz: -PI / 2, occ: 0 });
+    cyl(-length / 2, 0, 0, 0.025, 0.025, length, 5, BONE_COLOR, 0, {
+      rz: -PI / 2,
+      occ: 0,
+    });
     for (const end of [-1, 1]) {
-      ball((end * length) / 2, 0.01, 0, 0.045, SKULL_COLOR, 0, { ws: 5, hs: 4, occ: 0 });
+      ball((end * length) / 2, 0.01, 0, 0.045, SKULL_COLOR, 0, {
+        ws: 5,
+        hs: 4,
+        occ: 0,
+      });
     }
     B.pop();
   }
   if (R() < BONES_SKULL_CHANCE) {
-    skull(x + rnd(-0.4, 0.4), y, z + rnd(-0.4, 0.4), rnd(-1, 1), s * rnd(0.9, 1.6));
+    skull(
+      x + rnd(-0.4, 0.4),
+      y,
+      z + rnd(-0.4, 0.4),
+      rnd(-1, 1),
+      s * rnd(0.9, 1.6),
+    );
   }
 }
 
@@ -55,7 +82,11 @@ function coinMound(x: number, y: number, z: number, r: number) {
     [r * 0.35, r * 0.4],
     [0.001, r * 0.45],
   ];
-  lathe(x, y - 0.02, z, profile, 14, MET.gold, PAT.METAL, { smooth: true, em: 0.25, occ: 0 });
+  lathe(x, y - 0.02, z, profile, 14, MET.gold, PAT.METAL, {
+    smooth: true,
+    em: 0.25,
+    occ: 0,
+  });
 }
 
 // Loose coins heaped toward the middle: the closer to the centre, the higher they sit.
@@ -123,7 +154,10 @@ function crown(x: number, y: number, z: number) {
   const CROWN_POINTS = 6;
   const CROWN_RADIUS = 0.13;
   B.push(x, y, z, 0.3, 0.3);
-  cyl(0, 0, 0, CROWN_RADIUS, CROWN_RADIUS, 0.08, 10, MET.gold, PAT.METAL, { open: true, occ: 0 });
+  cyl(0, 0, 0, CROWN_RADIUS, CROWN_RADIUS, 0.08, 10, MET.gold, PAT.METAL, {
+    open: true,
+    occ: 0,
+  });
   for (let i = 0; i < CROWN_POINTS; i++) {
     const angle = (i / CROWN_POINTS) * TAU;
     cyl(

@@ -1,6 +1,5 @@
 // Events state: what is active, the log, delights and slots.
 
-
 export interface EventsLast {
   y: number;
   d: number;
@@ -49,7 +48,7 @@ export interface EventsDelight {
 }
 
 /** Year 1's delight slots (T.lane.y1.slots). */
-export type SlotKey = 'A' | 'B' | 'C' | 'E' | 'F';
+export type SlotKey = "A" | "B" | "C" | "E" | "F";
 /** A slot's outcome: its delight fired (or a fallback), an earlier delight filled it, it was skipped, or one is queued. */
 export type EventsSlot =
   | { id: string; d: number; fallback: boolean }

@@ -1,24 +1,28 @@
 // ---- endings ------------------------------------------------------------------------------------------------------------------
-import { PI } from '../core/shared.js';
-import { KFIRES, SITES } from '../reg_b/region-types-paths.js';
-import { CHARS } from '../chars/models/parts.js';
-import { TIME } from '../systems/lighting/time_keys.js';
-import { teleportParty } from '../systems/companions.js';
-import { fixPartyY } from '../ui/support.js';
-import { UI } from '../ui/compose.js';
-import { CLOCK, G, saveGame } from '../state.js';
-import { wait } from '../dialog/waits.js';
-import { MAGIC } from '../magic/magic-types-config.js';
-import { setFireLit } from '../magic/fires.js';
-import { COMBAT } from '../combat/enemy-core/state_stats.js';
-import { killEnemy } from '../combat/enemy-core/enemy_lifecycle.js';
-import { AUDIO } from '../audio/audio.js';
-import { StoryFire } from '../story/types-and-helpers.js';
-import { STORY, StoryEnding, StoryEndingCard } from '../world/shared-types-helpers.js';
-import { applyNPCState } from '../world/npc-state.js';
-import { HEART_TINT } from '../scenes/shared.js';
-import { DARK, FINALE } from './midnight-field/state.js';
-import { epilogue, sparkList } from './epilogue.js';
+import { PI } from "../core/shared.js";
+import { KFIRES, SITES } from "../reg_b/region-types-paths.js";
+import { CHARS } from "../chars/models/parts.js";
+import { TIME } from "../systems/lighting/time_keys.js";
+import { teleportParty } from "../systems/companions.js";
+import { fixPartyY } from "../ui/support.js";
+import { UI } from "../ui/compose.js";
+import { CLOCK, G, saveGame } from "../state.js";
+import { wait } from "../dialog/waits.js";
+import { MAGIC } from "../magic/magic-types-config.js";
+import { setFireLit } from "../magic/fires.js";
+import { COMBAT } from "../combat/enemy-core/state_stats.js";
+import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { AUDIO } from "../audio/audio.js";
+import { StoryFire } from "../story/types-and-helpers.js";
+import {
+  STORY,
+  StoryEnding,
+  StoryEndingCard,
+} from "../world/shared-types-helpers.js";
+import { applyNPCState } from "../world/npc-state.js";
+import { HEART_TINT } from "../scenes/shared.js";
+import { DARK, FINALE } from "./midnight-field/state.js";
+import { epilogue, sparkList } from "./epilogue.js";
 
 export async function endGame(kind: StoryEnding): Promise<void> {
   G.ending = kind;
@@ -52,9 +56,15 @@ export function applyMorning(): void {
     if (
       f.wasLit ||
       G.fires[f.id] ||
-      ["hearth_inn", "forge", "chapel", "cauldron", "hearth_bess", "wf_square", "bonfire"].includes(
-        f.id,
-      )
+      [
+        "hearth_inn",
+        "forge",
+        "chapel",
+        "cauldron",
+        "hearth_bess",
+        "wf_square",
+        "bonfire",
+      ].includes(f.id)
     )
       setFireLit(f, true, true);
   }

@@ -71,7 +71,8 @@ const ROLES: readonly BandRole[] = ["host", "guest"];
 export const DUEL_MAPS = MAPS.filter((m) => m.players !== 4);
 const PICK_NONE = 3;
 
-const pickCode = (p: OpenerId | null): number => (p === null ? PICK_NONE : OPENER_IDS.indexOf(p));
+const pickCode = (p: OpenerId | null): number =>
+  p === null ? PICK_NONE : OPENER_IDS.indexOf(p);
 const pickOf = (code: number): OpenerId | null => OPENER_IDS[code] ?? null;
 
 /** A map's code in the frame (and a random map's seed). Throws RangeError for a map no frame can name (a ninth built-in map needs a wider field, and a new LOBBY_PROTO). */
@@ -80,16 +81,21 @@ export function mapCode(mapId: string): { code: number; seed: number | null } {
   if (i >= 0 && i < MAP_RANDOM) return { code: i, seed: null };
   const r = parseRandomMapId(mapId);
   const b = r ? BIOMES.indexOf(r.biome) : -1;
-  if (r && b >= 0 && MAP_RANDOM + b < 16) return { code: MAP_RANDOM + b, seed: r.seed };
+  if (r && b >= 0 && MAP_RANDOM + b < 16)
+    return { code: MAP_RANDOM + b, seed: r.seed };
   throw new RangeError(`map ${mapId} can't be named in a lobby frame`);
 }
 
 export function checkField(name: string, v: number, bits: number): void {
-  if (!Number.isInteger(v) || v < 0 || v >= 2 ** bits) throw new RangeError(`lobby frame ${name} ${v}: ${bits} bits`);
+  if (!Number.isInteger(v) || v < 0 || v >= 2 ** bits)
+    throw new RangeError(`lobby frame ${name} ${v}: ${bits} bits`);
 }
 
 /** Encode a lobby frame (MSB-first). Throws RangeError on a field out of range: a bug, never the air. */
-export function writeLobbyFrame(f: LobbyFrame): { bits: Uint8Array; nbits: number } {
+export function writeLobbyFrame(f: LobbyFrame): {
+  bits: Uint8Array;
+  nbits: number;
+} {
   checkField("proto", f.proto, 4);
   checkField("build", f.build, 16);
   checkField("nonce", f.nonce, 16);
@@ -99,7 +105,8 @@ export function writeLobbyFrame(f: LobbyFrame): { bits: Uint8Array; nbits: numbe
   checkField("echo", f.echo, 8);
   checkField("hold", f.hold, HOLD_BITS);
   checkField("confHash", f.confHash, 16);
-  if (f.config && f.role !== "host") throw new RangeError("only the host's frame carries a config");
+  if (f.config && f.role !== "host")
+    throw new RangeError("only the host's frame carries a config");
   if (f.go && !f.picked) throw new RangeError("GO before picking");
   const wr = new BitWriter();
   wr.bits(TYPE_LOBBY, 2);
@@ -118,11 +125,20 @@ export function writeLobbyFrame(f: LobbyFrame): { bits: Uint8Array; nbits: numbe
     const m = mapCode(c.mapId);
     wr.bits(m.code, 4);
     if (m.seed !== null) wr.bits(m.seed, 32);
-    for (const id of c.mutators) if (!isMutatorId(id)) throw new RangeError(`no mutator ${id}`);
-    if (MUTATOR_IDS.length > MUTATOR_BITS) throw new RangeError("more mutators than the frame's field: widen it, and bump LOBBY_PROTO");
+    for (const id of c.mutators)
+      if (!isMutatorId(id)) throw new RangeError(`no mutator ${id}`);
+    if (MUTATOR_IDS.length > MUTATOR_BITS)
+      throw new RangeError(
+        "more mutators than the frame's field: widen it, and bump LOBBY_PROTO",
+      );
     for (const id of MUTATOR_IDS) wr.bit(c.mutators.includes(id) ? 1 : 0);
     for (let i = MUTATOR_IDS.length; i < MUTATOR_BITS; i++) wr.bit(0);
-    if (!Number.isInteger(c.delay) || c.delay < DELAY_MIN || c.delay > DELAY_MAX) throw new RangeError(`input delay ${c.delay}`);
+    if (
+      !Number.isInteger(c.delay) ||
+      c.delay < DELAY_MIN ||
+      c.delay > DELAY_MAX
+    )
+      throw new RangeError(`input delay ${c.delay}`);
     wr.bits(c.delay - DELAY_MIN, 3);
     wr.bit(c.hostSide === "blue" ? 0 : 1);
     wr.bit(c.fast ? 1 : 0);
@@ -163,7 +179,8 @@ export function readLobbyFrame(bits: Uint8Array, nbits: number): LobbyFrame {
     const code = rd.bits(4);
     let mapId: string;
     if (code < DUEL_MAPS.length) mapId = DUEL_MAPS[code]!.id;
-    else if (code >= MAP_RANDOM && code < MAP_RANDOM + BIOMES.length) mapId = randomMapId(BIOMES[code - MAP_RANDOM]!, rd.bits(32));
+    else if (code >= MAP_RANDOM && code < MAP_RANDOM + BIOMES.length)
+      mapId = randomMapId(BIOMES[code - MAP_RANDOM]!, rd.bits(32));
     else throw new CodecError(`map code ${code}`);
     const mutators: MutatorId[] = [];
     for (let i = 0; i < MUTATOR_BITS; i++) {
@@ -184,6 +201,19 @@ export function readLobbyFrame(bits: Uint8Array, nbits: number): LobbyFrame {
   const go = rd.bit() === 1;
   if (go && !picked) throw new CodecError("GO before picking");
   const theirs = go ? pickOf(rd.bits(2)) : null;
-  return { ...head, nonce, heard, rxq, ping, echo, hold, config, confHash, pick, picked, go, theirs };
+  return {
+    ...head,
+    nonce,
+    heard,
+    rxq,
+    ping,
+    echo,
+    hold,
+    config,
+    confHash,
+    pick,
+    picked,
+    go,
+    theirs,
+  };
 }
-

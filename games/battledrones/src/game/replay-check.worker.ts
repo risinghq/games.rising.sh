@@ -5,4 +5,5 @@
  */
 import { replay, type BattleRecord } from "../arena/record";
 
-self.onmessage = (e: MessageEvent<BattleRecord>) => self.postMessage(replay(e.data).divergedAt);
+self.onmessage = (e: MessageEvent<BattleRecord>) =>
+  self.postMessage(replay(e.data).divergedAt);

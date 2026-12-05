@@ -28,7 +28,8 @@ export function tickAi(w: World, faction: Faction, s: AiState): Command[] {
   if (!hqOf(w, faction) && !hasGoliath(w, faction)) return [];
   // calldown reflex: scatter from enemy reticles every tick, not just on decision passes
   const reflex = w.winner ? [] : dodgeCalldowns(w, faction, s);
-  if (w.tick - s.lastDecisionTick < diff.interval * TICK_RATE || w.winner) return reflex;
+  if (w.tick - s.lastDecisionTick < diff.interval * TICK_RATE || w.winner)
+    return reflex;
   s.lastDecisionTick = w.tick;
 
   const sit = assess(w, faction, s);
@@ -42,6 +43,6 @@ export function tickAi(w: World, faction: Faction, s: AiState): Command[] {
     ...planHarvesters(w, faction, s, sit),
     ...production,
     ...planScouts(w, faction, s, sit),
-    ...planTactics(w, faction, s, sit, posture)
+    ...planTactics(w, faction, s, sit, posture),
   ];
 }

@@ -1,12 +1,17 @@
 // ---- folk: the person kind ------------------------------------------------------------------------------------------------------
-import { Character } from '../../../chars/character.js';
-import { say } from '../../../dialog/dialogue.js';
-import { EditorHandle, EditorNpcCharacter, EditorPoint, EditorResolved } from '../../types.js';
-import { AP } from '../../catalogue/prop_specs.js';
-import { akind } from '../../catalogue/kind.js';
-import { ystand } from '../../catalogue/ground.js';
-import { NPC_HELLO, NPC_LOOKS } from './looks.js';
-import { npcLook } from './npc_look.js';
+import { Character } from "../../../chars/character.js";
+import { say } from "../../../dialog/dialogue.js";
+import {
+  EditorHandle,
+  EditorNpcCharacter,
+  EditorPoint,
+  EditorResolved,
+} from "../../types.js";
+import { AP } from "../../catalogue/prop_specs.js";
+import { akind } from "../../catalogue/kind.js";
+import { ystand } from "../../catalogue/ground.js";
+import { NPC_HELLO, NPC_LOOKS } from "./looks.js";
+import { npcLook } from "./npc_look.js";
 
 const NPC_SIT_Y = 0.46,
   NPC_GROUND_SIT_Y = 0.12,
@@ -44,10 +49,15 @@ const NPC_ACTS = [
 
 // "ground" sits low on the same pose as "sit".
 function npcSeat(pose: string) {
-  return pose === "ground" ? { pose: "sit", sitY: NPC_GROUND_SIT_Y } : { pose, sitY: NPC_SIT_Y };
+  return pose === "ground"
+    ? { pose: "sit", sitY: NPC_GROUND_SIT_Y }
+    : { pose, sitY: NPC_SIT_Y };
 }
 
-function patrolRoute(h: EditorHandle, route: EditorPoint[]): [number, number][] {
+function patrolRoute(
+  h: EditorHandle,
+  route: EditorPoint[],
+): [number, number][] {
   const hdr = h.area.hdr!;
   return route.map(([x, z]): [number, number] => [hdr.x + x, hdr.z + z]);
 }
@@ -105,9 +115,14 @@ akind("npc", {
     if (P.pose! === "lie") c.yaw0 = o.ry;
     if (talk)
       c.talkFn = async () => {
-        for (const [w, line] of talk) await say(w === "reply" ? "you" : c, line);
+        for (const [w, line] of talk)
+          await say(w === "reply" ? "you" : c, line);
       };
-    if (P.mode! === "patrol" && P.route! && P.route!.length >= NPC_PATROL_MIN_POINTS)
+    if (
+      P.mode! === "patrol" &&
+      P.route! &&
+      P.route!.length >= NPC_PATROL_MIN_POINTS
+    )
       startPatrol(c, patrolRoute(h, P.route!));
     else if (P.mode! === "wander") c.wander = P.roam!;
     h.group!.add(c.root);

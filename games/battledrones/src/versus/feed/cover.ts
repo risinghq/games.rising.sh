@@ -1,7 +1,16 @@
 import { CAPTURE_OK_MS, RIG_ADVICE, type Rig } from "../../link/rig";
 
 /** What the feed reads of the audio rig (src/link/rig/rig.ts Rig; tests pass a stand-in). */
-export type DuelRig = Pick<Rig, "state" | "failures" | "lastError" | "micMode" | "onLost" | "reconnect" | "captureOkMs">;
+export type DuelRig = Pick<
+  Rig,
+  | "state"
+  | "failures"
+  | "lastError"
+  | "micMode"
+  | "onLost"
+  | "reconnect"
+  | "captureOkMs"
+>;
 
 export type LinkPhase = "ok" | "lost" | "trying" | "failed" | "settling";
 
@@ -30,13 +39,20 @@ export class ReconnectCover {
     const rig = this.rig;
     if (!rig) return;
     if (this.phase === "ok" && rig.state === "lost") this.phase = "lost";
-    if (this.phase === "settling" && rig.captureOkMs() >= CAPTURE_OK_MS) this.phase = "ok";
+    if (this.phase === "settling" && rig.captureOkMs() >= CAPTURE_OK_MS)
+      this.phase = "ok";
   }
 
   /** The cover's tap, or the report's: inside the gesture (rig.reconnect() resumes the audio). `done` runs when the rebuild answers and the page is still open. */
   tap(open: () => boolean, done: () => void): void {
     const rig = this.rig;
-    if (!rig || this.phase === "ok" || this.phase === "trying" || this.phase === "settling") return;
+    if (
+      !rig ||
+      this.phase === "ok" ||
+      this.phase === "trying" ||
+      this.phase === "settling"
+    )
+      return;
     this.phase = "trying";
     void rig.reconnect().then((ok) => {
       if (!open() || this.phase !== "trying") return;

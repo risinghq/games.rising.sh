@@ -5,9 +5,14 @@ import type { BuildingKind, UnitKind } from "../types";
 import type { OpDef } from "./types";
 
 const ALL_UNITS = Object.keys(UNITS) as UnitKind[];
-const ALL_BUILDINGS = (Object.keys(BUILDINGS) as BuildingKind[]).filter((k) => k !== "hq");
+const ALL_BUILDINGS = (Object.keys(BUILDINGS) as BuildingKind[]).filter(
+  (k) => k !== "hq",
+);
 /** An enemy commander that defends but never raids or assaults. */
-const DEFENSIVE: Partial<Strategy> = { assaultValue: Infinity, harassGroup: Infinity };
+const DEFENSIVE: Partial<Strategy> = {
+  assaultValue: Infinity,
+  harassGroup: Infinity,
+};
 
 export const OPS: OpDef[] = [
   {
@@ -21,7 +26,11 @@ export const OPS: OpDef[] = [
     map: "riverlands",
     // bigger waves than a stock Rush: it masses ~1,200 scrap of tanks before each push
     // (and the four harvesters this op was tuned against: skirmish Rush now keeps five)
-    ai: { strategy: "rush", difficulty: "hard", tweak: { assaultValue: 2200, harvesters: 4 } },
+    ai: {
+      strategy: "rush",
+      difficulty: "hard",
+      tweak: { assaultValue: 2200, harvesters: 4 },
+    },
     focus: { x: 21, y: 34 },
     setup(w, o) {
       o.building("blue", "depot", 20, 31);
@@ -37,12 +46,24 @@ export const OPS: OpDef[] = [
     },
     goals: [
       { type: "survive", secs: 240 },
-      { type: "protect", tag: "bridge", min: 1, label: "Keep a bridge turret standing", short: "Turrets" }
+      {
+        type: "protect",
+        tag: "bridge",
+        min: 1,
+        label: "Keep a bridge turret standing",
+        short: "Turrets",
+      },
     ],
     stars: [
       { type: "maxLosses", n: 6 },
-      { type: "protect", tag: "bridge", min: 2, label: "Both bridge turrets standing", short: "Turrets" }
-    ]
+      {
+        type: "protect",
+        tag: "bridge",
+        min: 2,
+        label: "Both bridge turrets standing",
+        short: "Turrets",
+      },
+    ],
   },
   {
     id: "harvest-moon",
@@ -61,12 +82,12 @@ export const OPS: OpDef[] = [
     },
     goals: [
       { type: "deliver", scrap: 10000 },
-      { type: "within", secs: 300 }
+      { type: "within", secs: 300 },
     ],
     stars: [
       { type: "maxLosses", n: 1, kind: "harvester" },
-      { type: "within", secs: 240 }
-    ]
+      { type: "within", secs: 240 },
+    ],
   },
   {
     id: "decapitation",
@@ -80,7 +101,11 @@ export const OPS: OpDef[] = [
     ai: { strategy: "balanced", difficulty: "easy", tweak: DEFENSIVE },
     focus: { x: 10, y: 39 },
     // (no calldowns: a Drop Pod or Barrage would make the fixed strike group moot, and Red's pods would reinforce it)
-    rules: { playerBans: { units: ALL_UNITS, buildings: ALL_BUILDINGS }, playerIncome: 0, calldowns: false },
+    rules: {
+      playerBans: { units: ALL_UNITS, buildings: ALL_BUILDINGS },
+      playerIncome: 0,
+      calldowns: false,
+    },
     scrap: 0,
     setup(w, o) {
       o.removeUnits("blue", "harvester");
@@ -103,8 +128,8 @@ export const OPS: OpDef[] = [
     goals: [{ type: "destroyHq" }, { type: "within", secs: 180 }],
     stars: [
       { type: "maxLosses", n: 4 },
-      { type: "within", secs: 120 }
-    ]
+      { type: "within", secs: 120 },
+    ],
   },
   {
     id: "frozen-assets",
@@ -117,7 +142,11 @@ export const OPS: OpDef[] = [
     map: "frostbite",
     ai: { strategy: "boom", difficulty: "normal" },
     // (no calldowns: free Drop Pod crews would break the fixed budget)
-    rules: { playerBans: { units: ["harvester"] }, playerIncome: 0, calldowns: false },
+    rules: {
+      playerBans: { units: ["harvester"] },
+      playerIncome: 0,
+      calldowns: false,
+    },
     scrap: 3000,
     setup(_w, o) {
       o.removeUnits("blue", "harvester");
@@ -128,8 +157,8 @@ export const OPS: OpDef[] = [
     goals: [{ type: "destroyHq" }, { type: "within", secs: 360 }],
     stars: [
       { type: "destroy", kind: "harvester", count: 4 },
-      { type: "within", secs: 240 }
-    ]
+      { type: "within", secs: 240 },
+    ],
   },
   {
     id: "sky-pirates",
@@ -144,7 +173,13 @@ export const OPS: OpDef[] = [
     ai: { strategy: "balanced", difficulty: "easy", tweak: DEFENSIVE },
     // (ground units are banned too, so a Drop Pod lands Wasps and a Raptor: it stays an air raid;
     // the starting Trooper Squad stays home — no Condor to fly it — and no more infantry can be raised)
-    rules: { playerBans: { units: NO_GROUND_COMBAT, buildings: ["fab-plant", "assembly-bay"] }, enemyIncome: 0.5 },
+    rules: {
+      playerBans: {
+        units: NO_GROUND_COMBAT,
+        buildings: ["fab-plant", "assembly-bay"],
+      },
+      enemyIncome: 0.5,
+    },
     scrap: 800,
     setup(_w, o) {
       o.building("blue", "airpad", 9, 54);
@@ -157,8 +192,8 @@ export const OPS: OpDef[] = [
     goals: [{ type: "destroyHq" }, { type: "within", secs: 420 }],
     stars: [
       { type: "maxLosses", n: 12 },
-      { type: "within", secs: 270 }
-    ]
+      { type: "within", secs: 270 },
+    ],
   },
   {
     id: "glass-jaw",
@@ -175,8 +210,8 @@ export const OPS: OpDef[] = [
     goals: [{ type: "destroyHq" }, { type: "within", secs: 360 }],
     stars: [
       { type: "maxLosses", n: 0, buildings: true },
-      { type: "within", secs: 240 }
-    ]
+      { type: "within", secs: 240 },
+    ],
   },
   {
     id: "iron-tide",
@@ -196,8 +231,8 @@ export const OPS: OpDef[] = [
     goals: [{ type: "survive", secs: 360 }],
     stars: [
       { type: "destroy", kind: "mastodon", count: 2 },
-      { type: "maxLosses", n: 1, buildings: true }
-    ]
+      { type: "maxLosses", n: 1, buildings: true },
+    ],
   },
   {
     id: "last-light",
@@ -221,15 +256,19 @@ export const OPS: OpDef[] = [
     goals: [{ type: "waves", count: 10 }],
     stars: [
       { type: "maxLosses", n: 2, buildings: true },
-      { type: "within", secs: 420 }
-    ]
-  }
+      { type: "within", secs: 420 },
+    ],
+  },
 ];
 
-export const opById = (id: string): OpDef | null => OPS.find((o) => o.id === id) ?? null;
-export const opIndex = (id: string): number => OPS.findIndex((o) => o.id === id);
+export const opById = (id: string): OpDef | null =>
+  OPS.find((o) => o.id === id) ?? null;
+export const opIndex = (id: string): number =>
+  OPS.findIndex((o) => o.id === id);
 /** The op after this one (null at the end of the campaign). */
-export const nextOp = (id: string): OpDef | null => OPS[opIndex(id) + 1] ?? null;
+export const nextOp = (id: string): OpDef | null =>
+  OPS[opIndex(id) + 1] ?? null;
 /** How many ops are open: the first three, plus one more per op completed. */
 export const OPS_OPEN_AT_START = 3;
-export const opsUnlocked = (completed: number): number => Math.min(OPS.length, OPS_OPEN_AT_START + completed);
+export const opsUnlocked = (completed: number): number =>
+  Math.min(OPS.length, OPS_OPEN_AT_START + completed);

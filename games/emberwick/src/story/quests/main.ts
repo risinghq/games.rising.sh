@@ -1,10 +1,23 @@
 // ---- the main quest: The Long Night ---------------------------------------------------------------
 // A stage is { short, text, log (what the journal remembers once you move on), at() -> point }.
-import { LAMPS, SITES } from '../../reg_b/region-types-paths.js';
-import { G, SPARK_TOTAL } from '../../state.js';
-import { StoryQuest } from '../types-and-helpers.js';
-import { atC, atF, atPellTower, locateBarrowExit, locateBarrowTomb, locateEmptyCradle, locateForge, locateGloamwoodPath, locateHollowBrazier, locateKindlingStones, locateLongField, locateLongFieldBonfire, locateNearestWisp } from './locators.js';
-
+import { LAMPS, SITES } from "../../reg_b/region-types-paths.js";
+import { G, SPARK_TOTAL } from "../../state.js";
+import { StoryQuest } from "../types-and-helpers.js";
+import {
+  atC,
+  atF,
+  atPellTower,
+  locateBarrowExit,
+  locateBarrowTomb,
+  locateEmptyCradle,
+  locateForge,
+  locateGloamwoodPath,
+  locateHollowBrazier,
+  locateKindlingStones,
+  locateLongField,
+  locateLongFieldBonfire,
+  locateNearestWisp,
+} from "./locators.js";
 
 // From this stage on, the village has gathered on the Long Field.
 export const MAIN_STAGE_BEFORE_MIDNIGHT = 14;

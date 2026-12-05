@@ -26,7 +26,13 @@ export class CandidateQueue {
   private count = 0;
 
   constructor(size: number) {
-    for (let i = 0; i < size; i++) this.items.push({ corr: null as unknown as CorrBand, t: 0, mode: "robust", rho: 0 });
+    for (let i = 0; i < size; i++)
+      this.items.push({
+        corr: null as unknown as CorrBand,
+        t: 0,
+        mode: "robust",
+        rho: 0,
+      });
   }
 
   push(corr: CorrBand, t: number, mode: ModemMode, rho: number): void {

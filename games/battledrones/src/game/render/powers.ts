@@ -1,7 +1,13 @@
 import * as THREE from "three";
 import { BUILDINGS, POWERS } from "../../sim/balance";
 import { POWER_NAMES } from "../../sim/powers";
-import type { Calldown, Faction, FxEvent, PowerKind, World } from "../../sim/types";
+import type {
+  Calldown,
+  Faction,
+  FxEvent,
+  PowerKind,
+  World,
+} from "../../sim/types";
 import { announce } from "../../core/announce";
 import { calldownThreatens } from "../../core/awareness";
 import { sfx, type SfxName } from "../../core/audio";
@@ -47,7 +53,12 @@ export interface TargetPreview {
 }
 
 const ENEMY = 0xff3b30;
-const OWN: Record<PowerKind, number> = { barrage: 0xffc93c, emp: 0x7fe3ff, droppod: 0x6eb0ff, hammer: 0xffd86e };
+const OWN: Record<PowerKind, number> = {
+  barrage: 0xffc93c,
+  emp: 0x7fe3ff,
+  droppod: 0x6eb0ff,
+  hammer: 0xffd86e,
+};
 const EMP_BLUE = 0xbfeaff;
 /** Barrage shells appear this many sim ticks before they land, falling from this offset (tiles, height). */
 const SHELL_LEAD = 3.2;
@@ -57,20 +68,53 @@ const POD_FALL = 7;
 const POD_FROM = { dx: 3.2, dy: -2, h: 12 };
 
 const SPARKS: EmitCfg = {
-  tex: TEX.spark, additive: true, life: [120, 380], speed: [0.5, 2.4], up: [0.2, 1.5], size: [0.2, 0.28], grow: [0.1, 0.2],
-  alpha: [1, 0], tints: [0xbfeaff, 0x7fd4ff, 0xffffff], end: 0x4aa8ff, gravity: -3
+  tex: TEX.spark,
+  additive: true,
+  life: [120, 380],
+  speed: [0.5, 2.4],
+  up: [0.2, 1.5],
+  size: [0.2, 0.28],
+  grow: [0.1, 0.2],
+  alpha: [1, 0],
+  tints: [0xbfeaff, 0x7fd4ff, 0xffffff],
+  end: 0x4aa8ff,
+  gravity: -3,
 };
 /** Re-entry flame streaming off a falling pod or shell: hot yellow cooling to red. */
 const TRAIL: EmitCfg = {
-  tex: TEX.fire, additive: true, life: [220, 420], speed: [0, 0.3], up: [0, 0.2], size: [0.42, 0.6], grow: [0.55, 0.85],
-  alpha: [0.85, 0], tints: [0xffc257, 0xff9a2e, 0xffe39a], end: 0xc2380e, spin: 3
+  tex: TEX.fire,
+  additive: true,
+  life: [220, 420],
+  speed: [0, 0.3],
+  up: [0, 0.2],
+  size: [0.42, 0.6],
+  grow: [0.55, 0.85],
+  alpha: [0.85, 0],
+  tints: [0xffc257, 0xff9a2e, 0xffe39a],
+  end: 0xc2380e,
+  spin: 3,
 };
 const SMOKE: EmitCfg = {
-  tex: TEX.puff, tex2: TEX.puff2, life: [700, 1200], speed: [0, 0.1], up: [0.05, 0.2], size: [0.25, 0.35], grow: [2, 2.6],
-  alpha: [0.45, 0], tints: [0x8a847c, 0x77716a], end: 0xb8b2aa, rot: 0.4, fadeIn: 0.15, easeOut: true
+  tex: TEX.puff,
+  tex2: TEX.puff2,
+  life: [700, 1200],
+  speed: [0, 0.1],
+  up: [0.05, 0.2],
+  size: [0.25, 0.35],
+  grow: [2, 2.6],
+  alpha: [0.45, 0],
+  tints: [0x8a847c, 0x77716a],
+  end: 0xb8b2aa,
+  rot: 0.4,
+  fadeIn: 0.15,
+  easeOut: true,
 };
 /** The Sky Hammer column: a white-hot core in a soft cyan sheath (radius, opacity, colour). */
-const LANCE_LAYERS: [number, number, number][] = [[0.3, 1, 0xffffff], [0.72, 0.45, 0xcdeeff], [1.5, 0.16, 0x8fd2ff]];
+const LANCE_LAYERS: [number, number, number][] = [
+  [0.3, 1, 0xffffff],
+  [0.72, 0.45, 0xcdeeff],
+  [1.5, 0.16, 0x8fd2ff],
+];
 /** Falling pods leave a puff of flame every this many tiles (and smoke every other one)… */
 const STREAK_STEP = 0.3;
 /** …and Barrage shells, which leave no smoke, closer together, so the shrinking puffs still join up. */
@@ -79,17 +123,32 @@ const SHELL_STEP = 0.18;
 /** The EMP crackle's scratch arc (5 points), refilled per arc: no per-frame garbage. */
 const ARC = Array.from({ length: 5 }, () => ({ x: 0, y: 0 }));
 
-const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, 0.5, 0);
+const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 12, 1, true).translate(
+  0,
+  0.5,
+  0,
+);
 const streakGeo = new THREE.BoxGeometry(0.06, 0.06, 1);
 const tmpC = new THREE.Color();
 
 export class PowerRenderer {
   private pods = new Map<number, ModelInstance>();
   private landed: ModelInstance[] = [];
-  private lances = new Map<number, { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }>();
+  private lances = new Map<
+    number,
+    { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }
+  >();
   private incoming = new Set<string>();
   /** Barrage shells in the air, positioned from sim time (pauses and speeds with the game). */
-  private streaks: { mesh: THREE.Mesh; x: number; y: number; h: number; tick: number; lead: number; acc: number }[] = [];
+  private streaks: {
+    mesh: THREE.Mesh;
+    x: number;
+    y: number;
+    h: number;
+    tick: number;
+    lead: number;
+    acc: number;
+  }[] = [];
   /** Distance each falling pod has dropped since its last flame puff (tiles). */
   private podTrail = new Map<number, number>();
   private streakMat = glowMat(0xffe0a0, 1);
@@ -101,7 +160,7 @@ export class PowerRenderer {
     private v: View,
     private world: World,
     private fx: Fx,
-    private opts: PowerRendererOpts
+    private opts: PowerRendererOpts,
   ) {
     v.scene.add(this.group);
   }
@@ -124,7 +183,8 @@ export class PowerRenderer {
     if (this.friendly(b.faction)) return true;
     const n = BUILDINGS[b.kind].size;
     for (let dy = 0; dy < n; dy++)
-      for (let dx = 0; dx < n; dx++) if (this.opts.visibleAt(b.tx + dx + 0.5, b.ty + dy + 0.5)) return true;
+      for (let dx = 0; dx < n; dx++)
+        if (this.opts.visibleAt(b.tx + dx + 0.5, b.ty + dy + 0.5)) return true;
     return false;
   }
 
@@ -167,7 +227,10 @@ export class PowerRenderer {
         break;
       case "powerOnline":
         if (ev.power !== "hammer") break;
-        if (!this.hammerAnnounced && (this.friendly(ev.faction) || this.opts.spectator)) {
+        if (
+          !this.hammerAnnounced &&
+          (this.friendly(ev.faction) || this.opts.spectator)
+        ) {
           this.hammerAnnounced = true;
           announce({
             key: "sky-hammer-online",
@@ -178,7 +241,7 @@ export class PowerRenderer {
                 ? "The defender can call orbital strikes" // (the waves have no commander)
                 : "Both commanders can call orbital strikes",
             tone: "epic",
-            priority: 1
+            priority: 1,
           });
           sfx.play("ready");
         }
@@ -192,10 +255,21 @@ export class PowerRenderer {
     const ours = this.friendly(ev.faction) && !this.opts.spectator;
     // does it threaten anything of the player's? (then the siren carries off-screen too;
     // the same rule drops a fast game back to 1×, src/core/awareness)
-    const threatened = !ours && !this.opts.spectator && calldownThreatens(this.world, this.opts.player, ev.x, ev.y, ev.radius);
+    const threatened =
+      !ours &&
+      !this.opts.spectator &&
+      calldownThreatens(this.world, this.opts.player, ev.x, ev.y, ev.radius);
     if (ours) sfx.play("uplink", 0.8);
-    else this.sound("siren", x, y, 0.9, threatened || ev.power === "hammer" ? 0.5 : 0);
-    if (ev.power === "hammer") this.sound("charge", x, y, 0.8, this.opts.spectator ? 0 : 0.3);
+    else
+      this.sound(
+        "siren",
+        x,
+        y,
+        0.9,
+        threatened || ev.power === "hammer" ? 0.5 : 0,
+      );
+    if (ev.power === "hammer")
+      this.sound("charge", x, y, 0.8, this.opts.spectator ? 0 : 0.3);
     if (ev.power === "droppod") {
       const pod = instance(podDef(ev.faction));
       pod.root.visible = false;
@@ -206,7 +280,15 @@ export class PowerRenderer {
     if (this.friendly(ev.faction)) return;
     if (this.opts.spectator) {
       if (ev.power === "hammer")
-        announce({ key: "sky-hammer-inbound", text: "Sky Hammer inbound!", sub: `${SIDE_NAME[ev.faction]} calls an orbital strike`, tone: "info", priority: 1, x: ev.x, y: ev.y });
+        announce({
+          key: "sky-hammer-inbound",
+          text: "Sky Hammer inbound!",
+          sub: `${SIDE_NAME[ev.faction]} calls an orbital strike`,
+          tone: "info",
+          priority: 1,
+          x: ev.x,
+          y: ev.y,
+        });
       return;
     }
     // the enemy's: warn, loudly if it threatens anything of ours
@@ -218,32 +300,84 @@ export class PowerRenderer {
         tone: "bad",
         priority: 0,
         x: ev.x,
-        y: ev.y
+        y: ev.y,
       });
       this.opts.ping(ev.x, ev.y);
       return;
     }
     if (!threatened) return;
     this.opts.ping(ev.x, ev.y);
-    if (!this.onScreen(x, y, 0)) this.opts.alert(`Enemy ${name} inbound!`, ev.x, ev.y);
+    if (!this.onScreen(x, y, 0))
+      this.opts.alert(`Enemy ${name} inbound!`, ev.x, ev.y);
   }
 
   /** An expanding ring of light on the ground (`additive` false: a painted ring that keeps a saturated colour on bright ground). */
-  private ring(x: number, y: number, tint: number, r0: number, r1: number, ms: number, delay = 0, additive = true): void {
+  private ring(
+    x: number,
+    y: number,
+    tint: number,
+    r0: number,
+    r1: number,
+    ms: number,
+    delay = 0,
+    additive = true,
+  ): void {
     const go = () => {
       tmpC.setHex(tint);
       this.v.particles.spawn(
-        { x, y: this.ground(x, y) + 0.1, z: y, life: ms, tex: TEX.ring, flat: true, easeOut: true, size0: r0 * 2.3, size1: r1 * 2.3, alpha0: 1, alpha1: 0, r: tmpC.r, g: tmpC.g, b: tmpC.b },
-        additive
+        {
+          x,
+          y: this.ground(x, y) + 0.1,
+          z: y,
+          life: ms,
+          tex: TEX.ring,
+          flat: true,
+          easeOut: true,
+          size0: r0 * 2.3,
+          size1: r1 * 2.3,
+          alpha0: 1,
+          alpha1: 0,
+          r: tmpC.r,
+          g: tmpC.g,
+          b: tmpC.b,
+        },
+        additive,
       );
     };
     if (delay > 0) this.v.tweens.after(delay, go);
     else go();
   }
 
-  private glow(x: number, y: number, h: number, tint: number, s0: number, s1: number, ms: number, alpha = 1, flat = false): void {
+  private glow(
+    x: number,
+    y: number,
+    h: number,
+    tint: number,
+    s0: number,
+    s1: number,
+    ms: number,
+    alpha = 1,
+    flat = false,
+  ): void {
     tmpC.setHex(tint);
-    this.v.particles.spawn({ x, y: h, z: y, life: ms, tex: TEX.glow, size0: s0, size1: s1, alpha0: alpha, alpha1: 0, r: tmpC.r, g: tmpC.g, b: tmpC.b, flat }, true);
+    this.v.particles.spawn(
+      {
+        x,
+        y: h,
+        z: y,
+        life: ms,
+        tex: TEX.glow,
+        size0: s0,
+        size1: s1,
+        alpha0: alpha,
+        alpha1: 0,
+        r: tmpC.r,
+        g: tmpC.g,
+        b: tmpC.b,
+        flat,
+      },
+      true,
+    );
   }
 
   private landed_(ev: Extract<FxEvent, { type: "calldownImpact" }>): void {
@@ -251,7 +385,10 @@ export class PowerRenderer {
     const g = this.ground(x, y);
     switch (ev.power) {
       case "barrage": {
-        this.fx.explosion({ type: "explosion", x, y, size: 1.5, air: false, kind: "impact" }, { x, y, h: g + 0.1 });
+        this.fx.explosion(
+          { type: "explosion", x, y, size: 1.5, air: false, kind: "impact" },
+          { x, y, h: g + 0.1 },
+        );
         this.fx.pulse(x, y, 0xffb35a, 2.2);
         this.fx.sparks({ x, y, h: g + 0.2 }, 6);
         this.sound("shell", x, y, 0.9);
@@ -267,7 +404,13 @@ export class PowerRenderer {
         this.fx.shock(x, y, R * 0.8, 0x7fd4ff, 0.7, 380);
         this.glow(x, y, g + 0.4, EMP_BLUE, 3, 5, 380, 0.85);
         this.glow(x, y, g + 0.08, 0x4aa8ff, R * 1.2, R * 1.7, 520, 0.5, true);
-        this.v.particles.emit({ ...SPARKS, speed: [1, 4], spread: R * 0.6 }, x, y, g + 0.4, 24);
+        this.v.particles.emit(
+          { ...SPARKS, speed: [1, 4], spread: R * 0.6 },
+          x,
+          y,
+          g + 0.4,
+          24,
+        );
         this.sound("emp", x, y, 1, 0.15);
         this.shake(x, y, 120, 0.003);
         break;
@@ -283,9 +426,10 @@ export class PowerRenderer {
         this.group.add(open.root);
         this.landed.push(open);
         this.v.tweens.add({
-          dur: 3000, delay: 9000,
+          dur: 3000,
+          delay: 9000,
           update: (k) => (open.root.position.y = g - k * 0.3),
-          done: () => this.group.remove(open.root)
+          done: () => this.group.remove(open.root),
         });
         if (this.landed.length > 12) {
           const old = this.landed.shift();
@@ -304,7 +448,8 @@ export class PowerRenderer {
         this.v.particles.emit(SMOKE, x, y, g + 0.6, 3);
         for (const id of ev.unitIds) {
           const u = this.world.units.get(id);
-          if (u && this.friendly(u.faction)) this.fx.pulse(u.x, u.y, 0x7ec1ff, 0.8);
+          if (u && this.friendly(u.faction))
+            this.fx.pulse(u.x, u.y, 0x7ec1ff, 0.8);
         }
         this.sound("pod", x, y, 1);
         this.shake(x, y, 140, 0.003);
@@ -324,7 +469,8 @@ export class PowerRenderer {
           return { mesh, mat, r, o };
         });
         this.v.tweens.add({
-          dur: 650, ease: Ease.quadIn,
+          dur: 650,
+          ease: Ease.quadIn,
           update: (k) => {
             for (const l of layers) {
               l.mat.opacity = l.o * (1 - k);
@@ -336,12 +482,16 @@ export class PowerRenderer {
               this.group.remove(l.mesh);
               l.mat.dispose();
             }
-          }
+          },
         });
         this.glow(x, y, g + 0.6, 0xffffff, 6, 9, 480, 0.9);
         this.glow(x, y, g + 0.06, 0xffc070, R * 1.3, R * 1.8, 1100, 0.7, true);
         this.fx.shock(x, y, R * 0.9, 0xeaf8ff, 0.9, 520);
-        for (const [delay, k, tint] of [[0, 1.15, 0xffffff], [120, 0.85, 0xffd27a], [260, 1.4, 0xffa040]] as const)
+        for (const [delay, k, tint] of [
+          [0, 1.15, 0xffffff],
+          [120, 0.85, 0xffd27a],
+          [260, 1.4, 0xffa040],
+        ] as const)
           this.ring(x, y, tint, 0.3, R * k, 600, delay);
         this.v.tweens.after(350, () => this.fx.plume(x, y, g + 0.4, 1.7, 8));
         for (let i = 0; i < 6; i++) {
@@ -350,7 +500,17 @@ export class PowerRenderer {
           const px = x + Math.cos(a) * d;
           const py = y + Math.sin(a) * d;
           this.v.tweens.after(i * 70, () =>
-            this.fx.explosion({ type: "explosion", x, y, size: i === 0 ? 2.2 : 1, air: false, kind: "unit" }, { x: px, y: py, h: this.ground(px, py) + 0.1 })
+            this.fx.explosion(
+              {
+                type: "explosion",
+                x,
+                y,
+                size: i === 0 ? 2.2 : 1,
+                air: false,
+                kind: "unit",
+              },
+              { x: px, y: py, h: this.ground(px, py) + 0.1 },
+            ),
           );
         }
         this.sound("hammer", x, y, 1, 0.45);
@@ -396,18 +556,26 @@ export class PowerRenderer {
     // danger disc, brightening as it closes in
     g.fillStyle(col, 0.07 + 0.1 * k + 0.05 * blink).fillCircle(x, y, R);
     g.lineStyle(2.5, col, 0.95).strokeCircle(x, y, R);
-    if (k < 1 && R * (1 - k) > px(3)) g.lineStyle(2, col, 0.75 + 0.25 * blink).strokeCircle(x, y, R * (1 - k));
+    if (k < 1 && R * (1 - k) > px(3))
+      g.lineStyle(2, col, 0.75 + 0.25 * blink).strokeCircle(x, y, R * (1 - k));
     // four outward brackets
     const spin = c.power === "hammer" ? this.time * 0.0016 : 0;
     for (let i = 0; i < 4; i++) {
       const a = spin + (i * Math.PI) / 2;
       const r0 = R + px(4);
       const r1 = R + px(14);
-      g.lineStyle(3, col, 0.95).lineBetween(x + Math.sin(a) * r0, y - Math.cos(a) * r0, x + Math.sin(a) * r1, y - Math.cos(a) * r1);
+      g.lineStyle(3, col, 0.95).lineBetween(
+        x + Math.sin(a) * r0,
+        y - Math.cos(a) * r0,
+        x + Math.sin(a) * r1,
+        y - Math.cos(a) * r1,
+      );
     }
     // centre cross
     const cc = Math.min(R * 0.22, px(10));
-    g.lineStyle(1.5, col, 0.9).lineBetween(x - cc, y, x + cc, y).lineBetween(x, y - cc, x, y + cc);
+    g.lineStyle(1.5, col, 0.9)
+      .lineBetween(x - cc, y, x + cc, y)
+      .lineBetween(x, y - cc, x, y + cc);
 
     if (c.power === "hammer") {
       // a targeting lance from orbit, thickening as the strike charges
@@ -424,7 +592,11 @@ export class PowerRenderer {
       l.mesh.position.set(x, this.ground(x, y), y);
       l.mesh.scale.set(r, 40, r);
       l.mat.opacity = 0.25 + 0.55 * k;
-      g.fillStyle(0xffffff, 0.15 + 0.5 * k * blink).fillCircle(x, y, px(4 + 10 * k));
+      g.fillStyle(0xffffff, 0.15 + 0.5 * k * blink).fillCircle(
+        x,
+        y,
+        px(4 + 10 * k),
+      );
     } else if (c.power === "droppod") {
       this.drawPod(c, now, x, y);
     } else if (c.power === "barrage") {
@@ -445,7 +617,9 @@ export class PowerRenderer {
     const t = c.landTick - now;
     // the shadow tightens as the pod comes down
     const k = Math.min(1, Math.max(0, 1 - t / (c.landTick - c.startTick)));
-    this.v.over.fillStyle(0x000000, 0.12 + 0.3 * k).fillEllipse(x, y, 0.4 + 0.6 * (1 - k), 0.4 + 0.6 * (1 - k));
+    this.v.over
+      .fillStyle(0x000000, 0.12 + 0.3 * k)
+      .fillEllipse(x, y, 0.4 + 0.6 * (1 - k), 0.4 + 0.6 * (1 - k));
     if (t > POD_FALL || t < 0) {
       pod.root.visible = false;
       return;
@@ -474,7 +648,8 @@ export class PowerRenderer {
       const tx = px + POD_FROM.dx * (0.05 + d);
       const ty = py + POD_FROM.dy * (0.05 + d);
       this.v.particles.emit(TRAIL, tx, ty, ph + 0.8 + POD_FROM.h * d, 1);
-      if (i % 2 === 0) this.v.particles.emit(SMOKE, tx, ty, ph + 0.9 + POD_FROM.h * d, 1);
+      if (i % 2 === 0)
+        this.v.particles.emit(SMOKE, tx, ty, ph + 0.9 + POD_FROM.h * d, 1);
     }
   }
 
@@ -484,7 +659,15 @@ export class PowerRenderer {
     mesh.scale.set(1, 1, 0.9);
     mesh.renderOrder = 8;
     this.group.add(mesh);
-    this.streaks.push({ mesh, x, y, h: this.ground(x, y), tick, lead: SHELL_LEAD, acc: 0 });
+    this.streaks.push({
+      mesh,
+      x,
+      y,
+      h: this.ground(x, y),
+      tick,
+      lead: SHELL_LEAD,
+      acc: 0,
+    });
   }
 
   private flyStreaks(now: number): void {
@@ -501,19 +684,47 @@ export class PowerRenderer {
       const py = s.y + STREAK.dy * e;
       const ph = s.h + STREAK.h * e;
       const fresh = s.acc === 0 && s.mesh.position.lengthSq() === 0;
-      const moved = fresh ? 0 : Math.hypot(px - s.mesh.position.x, ph - s.mesh.position.y, py - s.mesh.position.z);
+      const moved = fresh
+        ? 0
+        : Math.hypot(
+            px - s.mesh.position.x,
+            ph - s.mesh.position.y,
+            py - s.mesh.position.z,
+          );
       s.mesh.position.set(px, ph, py);
       s.mesh.lookAt(s.x, s.h, s.y);
       // a hot head, and a flame trail laid along the path flown since last frame
       tmpC.setHex(0xfff0c8);
-      this.v.particles.spawn({ x: px, y: ph, z: py, life: 45, tex: TEX.glow, size0: 0.55, size1: 0.5, alpha0: 0.9, alpha1: 0.6, r: tmpC.r, g: tmpC.g, b: tmpC.b }, true);
+      this.v.particles.spawn(
+        {
+          x: px,
+          y: ph,
+          z: py,
+          life: 45,
+          tex: TEX.glow,
+          size0: 0.55,
+          size1: 0.5,
+          alpha0: 0.9,
+          alpha1: 0.6,
+          r: tmpC.r,
+          g: tmpC.g,
+          b: tmpC.b,
+        },
+        true,
+      );
       s.acc += moved;
       const n = Math.floor(s.acc / SHELL_STEP);
       s.acc -= n * SHELL_STEP;
       const len = Math.hypot(STREAK.dx, STREAK.dy, STREAK.h);
       for (let i = 0; i < n; i++) {
         const d = moved * ((i + 1) / (n + 1));
-        this.v.particles.emit(TRAIL, px + (STREAK.dx / len) * d, py + (STREAK.dy / len) * d, ph + (STREAK.h / len) * d, 1);
+        this.v.particles.emit(
+          TRAIL,
+          px + (STREAK.dx / len) * d,
+          py + (STREAK.dy / len) * d,
+          ph + (STREAK.h / len) * d,
+          1,
+        );
       }
       return true;
     });
@@ -535,8 +746,20 @@ export class PowerRenderer {
       const r = b ? 0.42 : giant ? 0.85 : 0.26;
       const h = p.h + (b ? 0.3 : giant ? 1.3 : 0.12);
       // a flickering blue haze says "frozen" at a glance
-      a.fillStyle(0x7fd4ff, 0.12 + 0.12 * Math.random()).fillCircle(p.x, p.y, r * 1.35, h);
-      if (Math.random() < dtMs / 90) this.v.particles.emit(SPARKS, p.x + (Math.random() - 0.5) * r, p.y + (Math.random() - 0.5) * r, h, 1);
+      a.fillStyle(0x7fd4ff, 0.12 + 0.12 * Math.random()).fillCircle(
+        p.x,
+        p.y,
+        r * 1.35,
+        h,
+      );
+      if (Math.random() < dtMs / 90)
+        this.v.particles.emit(
+          SPARKS,
+          p.x + (Math.random() - 0.5) * r,
+          p.y + (Math.random() - 0.5) * r,
+          h,
+          1,
+        );
       // a jagged arc or two, redrawn every frame: unhaloed, so they glow rather than read as outlined lines
       for (let n = 0; n < 2; n++) {
         if (Math.random() < 0.35) continue;
@@ -547,7 +770,12 @@ export class PowerRenderer {
           ARC[i]!.x = p.x + Math.cos(ang) * rr;
           ARC[i]!.y = p.y + Math.sin(ang) * rr;
         }
-        a.lineStyle(1.6, Math.random() < 0.5 ? 0xbfeaff : 0x7fd4ff, 0.9, 0).strokePoints(ARC, false, h + (Math.random() - 0.5) * 0.1);
+        a.lineStyle(
+          1.6,
+          Math.random() < 0.5 ? 0xbfeaff : 0x7fd4ff,
+          0.9,
+          0,
+        ).strokePoints(ARC, false, h + (Math.random() - 0.5) * 0.1);
       }
     }
   }
@@ -569,16 +797,25 @@ export class PowerRenderer {
       g.arc(x, y, R, a0, a1);
     }
     const cc = px(12);
-    g.lineStyle(2, col, 1).lineBetween(x - cc, y, x + cc, y).lineBetween(x, y - cc, x, y + cc);
+    g.lineStyle(2, col, 1)
+      .lineBetween(x - cc, y, x + cc, y)
+      .lineBetween(x, y - cc, x, y + cc);
     if (!p.ok) {
       const d = px(9);
-      g.lineStyle(3, 0xff5a4a, 1).lineBetween(x - d, y - d, x + d, y + d).lineBetween(x - d, y + d, x + d, y - d);
+      g.lineStyle(3, 0xff5a4a, 1)
+        .lineBetween(x - d, y - d, x + d, y + d)
+        .lineBetween(x - d, y + d, x + d, y - d);
     }
   }
 
   /** Reticles for the minimap: tiles, radius, and whose. */
   rings(): { x: number; y: number; r: number; enemy: boolean }[] {
-    return this.world.powers.active.map((c) => ({ x: c.x, y: c.y, r: c.radius, enemy: !this.friendly(c.faction) }));
+    return this.world.powers.active.map((c) => ({
+      x: c.x,
+      y: c.y,
+      r: c.radius,
+      enemy: !this.friendly(c.faction),
+    }));
   }
 
   destroy(): void {

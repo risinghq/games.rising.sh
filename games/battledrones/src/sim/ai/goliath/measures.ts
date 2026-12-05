@@ -1,17 +1,21 @@
 // Small measures shared by the parts.
-import { BUILDINGS, UNITS } from '../../balance';
-import { type KnownBuilding } from '../../fog';
-import { readyFirepower } from '../../goliath';
-import { type Unit, type World } from '../../types';
-import { canGetWithin } from '../../world';
-import { type P } from './memory';
+import { BUILDINGS, UNITS } from "../../balance";
+import { type KnownBuilding } from "../../fog";
+import { readyFirepower } from "../../goliath";
+import { type Unit, type World } from "../../types";
+import { canGetWithin } from "../../world";
+import { type P } from "./memory";
 
 /** Can Goliath `g` walk to within reach of `p` (not across the water)? */
-export const walkable = (w: World, g: Unit, p: P): boolean => canGetWithin(w, "ground", g.x, g.y, p.x, p.y, 2.5);
+export const walkable = (w: World, g: Unit, p: P): boolean =>
+  canGetWithin(w, "ground", g.x, g.y, p.x, p.y, 2.5);
 
 export const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;
 export const hpShare = (u: Unit) => u.hp / UNITS[u.kind].hp;
-export const kbCentre = (kb: KnownBuilding): P => ({ x: kb.tx + BUILDINGS[kb.kind].size / 2, y: kb.ty + BUILDINGS[kb.kind].size / 2 });
+export const kbCentre = (kb: KnownBuilding): P => ({
+  x: kb.tx + BUILDINGS[kb.kind].size / 2,
+  y: kb.ty + BUILDINGS[kb.kind].size / 2,
+});
 
 /**
  * What an enemy unit is worth as a threat right now: its price, except a

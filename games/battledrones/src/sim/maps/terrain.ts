@@ -10,7 +10,8 @@ export function paintTerrain(w: World, def: MapDef): void {
   if (def.id === "proving-grounds") createClassicTerrain(w);
   else if (def.random) {
     const g = def.random.terrain;
-    for (let i = 0; i < g.length; i++) setTerrain(w, i % def.size, Math.floor(i / def.size), g[i] as Terrain);
+    for (let i = 0; i < g.length; i++)
+      setTerrain(w, i % def.size, Math.floor(i / def.size), g[i] as Terrain);
   } else {
     def.paint(new Painter(w, def.seed, def.players === 4));
     clearBase(w, def);
@@ -37,21 +38,25 @@ function createClassicTerrain(w: World): void {
   // Rock clusters shielding each base's flank.
   for (const [cx, cy] of [
     [14, 30],
-    [30, 42]
+    [30, 42],
   ] as const)
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++)
-        if (Math.abs(dx) + Math.abs(dy) < 2) both(cx + dx, cy + dy, Terrain.Rock);
+        if (Math.abs(dx) + Math.abs(dy) < 2)
+          both(cx + dx, cy + dy, Terrain.Rock);
   // Home scrap field near the blue base (mirrored for red).
-  for (let ty = 36; ty <= 38; ty++) for (let tx = 12; tx <= 14; tx++) both(tx, ty, Terrain.Scrap);
+  for (let ty = 36; ty <= 38; ty++)
+    for (let tx = 12; tx <= 14; tx++) both(tx, ty, Terrain.Scrap);
   // Contested central field (self-mirroring around the centre).
   for (let ty = 22; ty <= 25; ty++)
     for (let tx = 22; tx <= 25; tx++)
-      if (w.terrain[ty * S + tx] === Terrain.Ground) setTerrain(w, tx, ty, Terrain.Scrap);
+      if (w.terrain[ty * S + tx] === Terrain.Ground)
+        setTerrain(w, tx, ty, Terrain.Scrap);
   // Side fields on the open western flank (mirrored: red's on the east):
   // the second field each side expands to once the home field runs dry,
   // out on the lane that skirts the ridge, so holding it takes an army.
-  for (let ty = 27; ty <= 29; ty++) for (let tx = 3; tx <= 5; tx++) both(tx, ty, Terrain.Scrap);
+  for (let ty = 27; ty <= 29; ty++)
+    for (let tx = 3; tx <= 5; tx++) both(tx, ty, Terrain.Scrap);
 }
 
 /** Guarantee open, buildable ground around each HQ. */
@@ -64,12 +69,13 @@ export function clearBase(w: World, def: MapDef): void {
     for (let tx = 0; tx < w.width; tx++) {
       const d = hypot(tx + 0.5 - cx, ty + 0.5 - cy);
       if (d > 5.2) continue;
-      const copies: Pt[] = def.players === 4
-        ? [0, 1, 2, 3].map((q) => turnTile(q, w.width, w.height, tx, ty))
-        : [
-            [tx, ty],
-            [w.width - 1 - tx, w.height - 1 - ty]
-          ];
+      const copies: Pt[] =
+        def.players === 4
+          ? [0, 1, 2, 3].map((q) => turnTile(q, w.width, w.height, tx, ty))
+          : [
+              [tx, ty],
+              [w.width - 1 - tx, w.height - 1 - ty],
+            ];
       for (const [x, y] of copies)
         if (!keep.has(terrainAt(w, x, y))) setTerrain(w, x, y, Terrain.Ground);
     }

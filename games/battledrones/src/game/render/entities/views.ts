@@ -96,7 +96,10 @@ export interface BuildingView {
 export type View3 = UnitView | BuildingView;
 
 /** Switch a view to a material variant, once per change. */
-export function applyVariant(v: UnitView | BuildingView, variant: Variant): void {
+export function applyVariant(
+  v: UnitView | BuildingView,
+  variant: Variant,
+): void {
   if (v.variant === variant) return;
   v.variant = variant;
   setVariant(v.m.root, variant);

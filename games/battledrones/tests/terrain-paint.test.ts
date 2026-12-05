@@ -13,14 +13,17 @@ function testGrid(S = 24): Uint8Array {
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
       const d = x - y;
-      if (Math.abs(d) <= 2) set(x, y, Math.abs(d) <= 1 ? Terrain.Water : Terrain.Rough);
+      if (Math.abs(d) <= 2)
+        set(x, y, Math.abs(d) <= 1 ? Terrain.Water : Terrain.Rough);
     }
   for (let x = 0; x < 3; x++) set(x, 0, Terrain.Deep);
   set(11, 11, Terrain.Bridge);
   set(12, 11, Terrain.Bridge);
   set(5, 5, Terrain.Shallows);
-  for (let x = 2; x < 5; x++) for (let y = 14; y < 17; y++) set(x, y, Terrain.Rock);
-  for (let x = 14; x < 18; x++) for (let y = 2; y < 6; y++) set(x, y, Terrain.Forest);
+  for (let x = 2; x < 5; x++)
+    for (let y = 14; y < 17; y++) set(x, y, Terrain.Rock);
+  for (let x = 14; x < 18; x++)
+    for (let y = 2; y < 6; y++) set(x, y, Terrain.Forest);
   set(8, 18, Terrain.Scrap);
   set(9, 18, Terrain.Crystal);
   for (let x = 6; x < 20; x++) set(x, 22, Terrain.Road);
@@ -29,9 +32,16 @@ function testGrid(S = 24): Uint8Array {
 
 const S = 24;
 const PX = 8;
-const at = (px: Uint8ClampedArray, w: number, x: number, y: number) => [...px.subarray((y * w + x) * 4, (y * w + x) * 4 + 4)];
+const at = (px: Uint8ClampedArray, w: number, x: number, y: number) => [
+  ...px.subarray((y * w + x) * 4, (y * w + x) * 4 + 4),
+];
 /** The mean colour over a tile's middle half. */
-function tileMean(px: Uint8ClampedArray, w: number, tx: number, ty: number): number[] {
+function tileMean(
+  px: Uint8ClampedArray,
+  w: number,
+  tx: number,
+  ty: number,
+): number[] {
   const m = [0, 0, 0];
   let n = 0;
   for (let y = ty * PX + PX / 4; y < (ty + 1) * PX - PX / 4; y++)
@@ -42,8 +52,10 @@ function tileMean(px: Uint8ClampedArray, w: number, tx: number, ty: number): num
     }
   return m.map((v) => v / n);
 }
-const same = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.length === b.length && a.every((v, i) => v === b[i]);
-const dist = (a: number[], b: number[]) => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+const same = (a: Uint8ClampedArray, b: Uint8ClampedArray) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+const dist = (a: number[], b: number[]) =>
+  Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 
 describe("runtime terrain painter", () => {
   const grid = testGrid(S);
@@ -65,10 +77,16 @@ describe("runtime terrain painter", () => {
 
   it("paints chunk rects consistently with the whole", () => {
     const whole = paintTerrainPixels(grid, S, "volcanic", 9, PX, 0, 0, W, W);
-    for (const [x0, y0, w, h] of [[0, 0, 64, 64], [37, 91, 50, 33], [W - 21, W - 13, 21, 13], [100, 3, 1, 1]] as const) {
+    for (const [x0, y0, w, h] of [
+      [0, 0, 64, 64],
+      [37, 91, 50, 33],
+      [W - 21, W - 13, 21, 13],
+      [100, 3, 1, 1],
+    ] as const) {
       const part = paintTerrainPixels(grid, S, "volcanic", 9, PX, x0, y0, w, h);
       for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++) expect(at(part, w, x, y)).toEqual(at(whole, W, x0 + x, y0 + y));
+        for (let x = 0; x < w; x++)
+          expect(at(part, w, x, y)).toEqual(at(whole, W, x0 + x, y0 + y));
     }
   });
 
@@ -80,12 +98,21 @@ describe("runtime terrain painter", () => {
       const water = tileMean(px, W, 8, 8);
       const rock = tileMean(px, W, 3, 15);
       const forest = tileMean(px, W, 15, 3);
-      expect(dist(ground, water), `${biome} ground vs water`).toBeGreaterThan(20);
+      expect(dist(ground, water), `${biome} ground vs water`).toBeGreaterThan(
+        20,
+      );
       expect(dist(ground, rock), `${biome} ground vs rock`).toBeGreaterThan(25);
-      expect(dist(ground, forest), `${biome} ground vs forest`).toBeGreaterThan(20);
+      expect(dist(ground, forest), `${biome} ground vs forest`).toBeGreaterThan(
+        20,
+      );
       means[biome] = ground;
     }
-    for (const a of BIOMES) for (const b of BIOMES) if (a < b) expect(dist(means[a]!, means[b]!), `${a} vs ${b}`).toBeGreaterThan(30);
+    for (const a of BIOMES)
+      for (const b of BIOMES)
+        if (a < b)
+          expect(dist(means[a]!, means[b]!), `${a} vs ${b}`).toBeGreaterThan(
+            30,
+          );
   });
 
   it("lights lava from within: volcanic water glows warmer than its banks' ash", () => {

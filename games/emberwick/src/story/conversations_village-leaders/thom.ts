@@ -1,23 +1,35 @@
 // ---- village leaders: Elder Thom ------------------------------------------------------------------
-import { G, q } from '../../state.js';
-import { choose, say } from '../../dialog/dialogue.js';
-import { BR, StoryCharacter, StoryConversation } from '../types-and-helpers.js';
-import { MAIN_STAGE_BEFORE_MIDNIGHT } from '../quests/main.js';
-import { oneOf } from '../conversation-primitives.js';
-import { MAIN_STAGE_ELOWEN, MAIN_STAGE_GLOAMWOOD, MAIN_STAGE_HARVEST_EVE, MAIN_STAGE_LONG_FIELD, MAIN_STAGE_WHAT_ORRIN_DID } from './stages.js';
-import { sceneAlarm } from '../../scenes/act_one/arrival.js';
-import { sceneReport } from '../../scenes/act_one/report.js';
-import { askField } from '../../finale/midnight-field/ask_field.js';
-import { ENDLINES } from '../../finale/epilogue.js';
+import { G, q } from "../../state.js";
+import { choose, say } from "../../dialog/dialogue.js";
+import { BR, StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import { MAIN_STAGE_BEFORE_MIDNIGHT } from "../quests/main.js";
+import { oneOf } from "../conversation-primitives.js";
+import {
+  MAIN_STAGE_ELOWEN,
+  MAIN_STAGE_GLOAMWOOD,
+  MAIN_STAGE_HARVEST_EVE,
+  MAIN_STAGE_LONG_FIELD,
+  MAIN_STAGE_WHAT_ORRIN_DID,
+} from "./stages.js";
+import { sceneAlarm } from "../../scenes/act_one/arrival.js";
+import { sceneReport } from "../../scenes/act_one/report.js";
+import { askField } from "../../finale/midnight-field/ask_field.js";
+import { ENDLINES } from "../../finale/epilogue.js";
 
-async function thomFearsForTheStone(c: StoryCharacter, m: number): Promise<void> {
+async function thomFearsForTheStone(
+  c: StoryCharacter,
+  m: number,
+): Promise<void> {
   await say(
     c,
     m >= MAIN_STAGE_GLOAMWOOD
       ? `The Long Field at midnight. I'll be there, stone or no stone.`
       : `Any word of Orrin? Of the stone?`,
   );
-  const answer: number = await choose(["Ada told us what the Kindling costs.", "Not yet."]);
+  const answer: number = await choose([
+    "Ada told us what the Kindling costs.",
+    "Not yet.",
+  ]);
   if (answer !== 0) {
     await say(c, `Then hurry. Please.`);
     return;
@@ -28,8 +40,14 @@ async function thomFearsForTheStone(c: StoryCharacter, m: number): Promise<void>
     c,
     `...Then you know why it has to be me. I'm seventy-one. I've buried a wife and a brother. Better me than someone with a life still in front of them.`,
   );
-  await say(BR(), `That's not how it works. You don't get to be cold so they can be warm.`);
-  await say(c, `That is exactly how it works, Master Dwarf. That's what an Elder is for.`);
+  await say(
+    BR(),
+    `That's not how it works. You don't get to be cold so they can be warm.`,
+  );
+  await say(
+    c,
+    `That is exactly how it works, Master Dwarf. That's what an Elder is for.`,
+  );
   c.act = "warm";
 }
 
@@ -60,7 +78,8 @@ export function talkThom(c: StoryCharacter): StoryConversation | null {
   if (m === MAIN_STAGE_BEFORE_MIDNIGHT) return () => askField();
   if (m >= MAIN_STAGE_LONG_FIELD) return null;
   return async () => {
-    if (m >= MAIN_STAGE_ELOWEN && !G.flags.thomPrice) return thomFearsForTheStone(c, m);
+    if (m >= MAIN_STAGE_ELOWEN && !G.flags.thomPrice)
+      return thomFearsForTheStone(c, m);
     await oneOf(c, thomIdleLines(m));
   };
 }

@@ -2,15 +2,31 @@ import { COMBAT, UNITS } from "../../balance";
 import { atan2 } from "../../fmath";
 import { worldRandom } from "../../rand";
 import type { World } from "../../types";
-import { buildingCenter, hqOf, inBounds, moveClassOf, passable, spawnUnit, type MoveClass } from "../../world";
+import {
+  buildingCenter,
+  hqOf,
+  inBounds,
+  moveClassOf,
+  passable,
+  spawnUnit,
+  type MoveClass,
+} from "../../world";
 import { marching } from "./march";
 import { objective, orderWaveUnit } from "./objectives";
 import { attacker } from "./side";
 import { waveTheme } from "./themes";
-import type { PendingSpawn, SpawnSite, SurvivalState } from "../../survival-types";
+import type {
+  PendingSpawn,
+  SpawnSite,
+  SurvivalState,
+} from "../../survival-types";
 
 /** Small reachable formation area around a site (BFS, radius 3) for one movement class. */
-function formationSlots(w: World, site: SpawnSite, mc: MoveClass): { x: number; y: number }[] {
+function formationSlots(
+  w: World,
+  site: SpawnSite,
+  mc: MoveClass,
+): { x: number; y: number }[] {
   const sx = Math.floor(site.x);
   const sy = Math.floor(site.y);
   const out: { x: number; y: number }[] = [];
@@ -19,10 +35,20 @@ function formationSlots(w: World, site: SpawnSite, mc: MoveClass): { x: number; 
   for (let head = 0; head < queue.length && out.length < 12; head++) {
     const [cx, cy] = queue[head]!;
     out.push({ x: cx + 0.5, y: cy + 0.5 });
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ] as const) {
       const nx = cx + dx;
       const ny = cy + dy;
-      if (!inBounds(w, nx, ny) || Math.abs(nx - sx) > 3 || Math.abs(ny - sy) > 3) continue;
+      if (
+        !inBounds(w, nx, ny) ||
+        Math.abs(nx - sx) > 3 ||
+        Math.abs(ny - sy) > 3
+      )
+        continue;
       if (nx < 1 || ny < 1 || nx > w.width - 2 || ny > w.height - 2) continue;
       if (seen.has(ny * w.width + nx) || !passable(w, nx, ny, mc)) continue;
       seen.add(ny * w.width + nx);
@@ -32,7 +58,11 @@ function formationSlots(w: World, site: SpawnSite, mc: MoveClass): { x: number; 
   return out;
 }
 
-export function spawnWaveUnit(w: World, s: SurvivalState, p: PendingSpawn): void {
+export function spawnWaveUnit(
+  w: World,
+  s: SurvivalState,
+  p: PendingSpawn,
+): void {
   const site = s.sites[p.site] ?? s.sites[0];
   if (!site) return;
   const jx = worldRandom(w, "spawn-jx", s.spawned) - 0.5;
@@ -70,4 +100,3 @@ export function spawnWaveUnit(w: World, s: SurvivalState, p: PendingSpawn): void
   }
   orderWaveUnit(u, objective(w, s, waveTheme(w, p.wave), x, y));
 }
-

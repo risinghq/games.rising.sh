@@ -2,8 +2,24 @@ import { GOLIATH, TERRAIN, TICK_RATE, UNITS } from "./balance";
 import { blocksObjective } from "./objectives";
 import { isStunned } from "./stun";
 import { applySpawnRank, goliathBase, rulesOf } from "./rules";
-import type { Command, Faction, GoliathMode, GoliathWeapon, Unit, UnitKind, World } from "./types";
-import { buildingCenter, hqOf, inBounds, removeBuilding, sideFrame, spawnUnit, terrainAt } from "./world";
+import type {
+  Command,
+  Faction,
+  GoliathMode,
+  GoliathWeapon,
+  Unit,
+  UnitKind,
+  World,
+} from "./types";
+import {
+  buildingCenter,
+  hqOf,
+  inBounds,
+  removeBuilding,
+  sideFrame,
+  spawnUnit,
+  terrainAt,
+} from "./world";
 import { hypot } from "./fmath";
 import { FACTIONS, sidesOf } from "./sides";
 
@@ -29,26 +45,39 @@ import { FACTIONS, sidesOf } from "./sides";
  */
 
 /** Every weapon system, in firing order (the heaviest last: it turns the torso). */
-export const GOLIATH_WEAPONS: readonly GoliathWeapon[] = ["mg", "mortars", "laser", "cannons"];
+export const GOLIATH_WEAPONS: readonly GoliathWeapon[] = [
+  "mg",
+  "mortars",
+  "laser",
+  "cannons",
+];
 
 /** The systems damage can take offline, in the order it takes them. */
-const LOSABLE_WEAPONS: readonly GoliathWeapon[] = ["mortars", "laser", "cannons"];
+const LOSABLE_WEAPONS: readonly GoliathWeapon[] = [
+  "mortars",
+  "laser",
+  "cannons",
+];
 
 // ------------------------------------------------------------ queries ---
 
 /** Settled in walking mode, on the ground and free to move (not digging in, packing up or on a lift). */
-export const canWalk = (u: Unit): boolean => !u.goliath || (u.goliath.mode === "walking" && !u.goliath.lift);
+export const canWalk = (u: Unit): boolean =>
+  !u.goliath || (u.goliath.mode === "walking" && !u.goliath.lift);
 
 /** Fully anchored: a drop-off, a build ring, a barracks. */
-export const isAnchored = (u: Unit): boolean => u.goliath?.mode === "anchored" && !u.goliath.lift;
+export const isAnchored = (u: Unit): boolean =>
+  u.goliath?.mode === "anchored" && !u.goliath.lift;
 
 /** Off the ground under two Condors (lift.ts): an air target, only its machine guns fire. */
-export const isLifted = (u: Unit): boolean => u.goliath?.lift?.phase === "carrying";
+export const isLifted = (u: Unit): boolean =>
+  u.goliath?.lift?.phase === "carrying";
 
 /** Goliaths `faction` has on the field (lifted ones included). */
 export function goliathsOf(w: World, faction: Faction): Unit[] {
   const out: Unit[] = [];
-  for (const u of w.units.values()) if (u.goliath && u.faction === faction) out.push(u);
+  for (const u of w.units.values())
+    if (u.goliath && u.faction === faction) out.push(u);
   return out;
 }
 
@@ -59,7 +88,8 @@ export function anchoredGoliaths(w: World, faction: Faction): Unit[] {
 
 /** Does `faction` have a Goliath left (on the field, or in the air)? */
 export function hasGoliath(w: World, faction: Faction): boolean {
-  for (const u of w.units.values()) if (u.goliath && u.faction === faction && u.hp > 0) return true;
+  for (const u of w.units.values())
+    if (u.goliath && u.faction === faction && u.hp > 0) return true;
   return false;
 }
 
@@ -70,9 +100,11 @@ export function hasGoliath(w: World, faction: Faction): boolean {
  */
 export function goliathCost(w: World, faction: Faction): number {
   let have = 0;
-  for (const u of w.units.values()) if (u.goliath && u.faction === faction && u.hp > 0) have++;
+  for (const u of w.units.values())
+    if (u.goliath && u.faction === faction && u.hp > 0) have++;
   for (const b of w.buildings.values())
-    if (b.faction === faction) for (const q of b.queue) if (q.kind === "goliath") have++;
+    if (b.faction === faction)
+      for (const q of b.queue) if (q.kind === "goliath") have++;
   return Math.round(UNITS.goliath.cost * (1 + GOLIATH.costStep * have));
 }
 
@@ -91,7 +123,8 @@ export function weaponReady(u: Unit, k: GoliathWeapon): boolean {
 /** The reach (tiles) of Goliath `u`'s longest-ranged weapon that is up (for threat rings and AI). */
 export function goliathReach(u: Unit): number {
   let r = 0;
-  for (const k of GOLIATH_WEAPONS) if (weaponReady(u, k)) r = Math.max(r, GOLIATH.weapons[k].range);
+  for (const k of GOLIATH_WEAPONS)
+    if (weaponReady(u, k)) r = Math.max(r, GOLIATH.weapons[k].range);
   return r;
 }
 
@@ -104,7 +137,8 @@ export function goliathReachAt(u: Unit, domain: "ground" | "air"): number {
   let r = 0;
   for (const k of GOLIATH_WEAPONS) {
     const t = GOLIATH.weapons[k].targets;
-    if (weaponReady(u, k) && (t === "both" || t === domain)) r = Math.max(r, GOLIATH.weapons[k].range);
+    if (weaponReady(u, k) && (t === "both" || t === domain))
+      r = Math.max(r, GOLIATH.weapons[k].range);
   }
   return r;
 }
@@ -141,12 +175,21 @@ export function repairUrgency(u: Unit): number {
 // ---------------------------------------------------------- anchoring ---
 
 /** The footprint (top-left tile and edge) of ground a Goliath standing at (x, y) needs to anchor, in its side's frame. */
-function anchorFootprint(w: World, faction: Faction, x: number, y: number): { tx: number; ty: number; size: number } {
+function anchorFootprint(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+): { tx: number; ty: number; size: number } {
   const size = GOLIATH.footprint;
   const fr = sideFrame(w, faction);
   const p = fr.toFrame({ x, y });
   // the size² block of tiles whose middle is nearest the Goliath (in the side's own frame: mirror-fair rounding)
-  const [tx, ty] = fr.tile(Math.round(p.x - size / 2), Math.round(p.y - size / 2), size);
+  const [tx, ty] = fr.tile(
+    Math.round(p.x - size / 2),
+    Math.round(p.y - size / 2),
+    size,
+  );
   return { tx, ty, size };
 }
 
@@ -160,7 +203,8 @@ export function anchorBlocker(w: World, u: Unit): string | null {
   const g = u.goliath;
   if (!g) return "Not a Goliath";
   if (g.lift) return "On a lift";
-  if (g.mode === "anchored" || g.mode === "anchoring") return "Already anchored";
+  if (g.mode === "anchored" || g.mode === "anchoring")
+    return "Already anchored";
   if (g.mode === "packing") return "Packing up";
   const { tx, ty, size } = anchorFootprint(w, u.faction, u.x, u.y);
   for (let dy = 0; dy < size; dy++)
@@ -177,8 +221,10 @@ export function anchorBlocker(w: World, u: Unit): string | null {
       o.id !== u.id &&
       UNITS[o.kind].domain === "ground" &&
       !isLifted(o) &&
-      o.x >= tx && o.x < tx + size &&
-      o.y >= ty && o.y < ty + size
+      o.x >= tx &&
+      o.x < tx + size &&
+      o.y >= ty &&
+      o.y < ty + size
     )
       return "Unit in the way";
   return null;
@@ -191,7 +237,10 @@ export function anchorBlocker(w: World, u: Unit): string | null {
 export function modeProgress(u: Unit): number {
   const g = u.goliath;
   if (!g || (g.mode !== "anchoring" && g.mode !== "packing")) return 1;
-  const total = Math.round((g.mode === "anchoring" ? GOLIATH.anchorTime : GOLIATH.packTime) * TICK_RATE);
+  const total = Math.round(
+    (g.mode === "anchoring" ? GOLIATH.anchorTime : GOLIATH.packTime) *
+      TICK_RATE,
+  );
   return Math.max(0, Math.min(1, 1 - g.modeTicks / total));
 }
 
@@ -208,7 +257,14 @@ function setMode(w: World, u: Unit, mode: GoliathMode, ticks: number): void {
   const g = u.goliath!;
   g.mode = mode;
   g.modeTicks = ticks;
-  w.fx.push({ type: "goliathMode", faction: u.faction, id: u.id, mode, x: u.x, y: u.y });
+  w.fx.push({
+    type: "goliathMode",
+    faction: u.faction,
+    id: u.id,
+    mode,
+    x: u.x,
+    y: u.y,
+  });
 }
 
 /** Dig in where it stands (anchorBlocker permitting): it settles onto the middle of its footprint and stops. */
@@ -235,9 +291,18 @@ function plant(w: World, u: Unit): void {
   u.goliath!.foot = { tx, ty };
   for (let dy = 0; dy < size; dy++)
     for (let dx = 0; dx < size; dx++)
-      if (inBounds(w, tx + dx, ty + dy) && w.occupancy[(ty + dy) * w.width + tx + dx] === 0) w.occupancy[(ty + dy) * w.width + tx + dx] = u.id;
-  const near = (p: { x: number; y: number }) => p.x >= tx - 1 && p.x < tx + size + 1 && p.y >= ty - 1 && p.y < ty + size + 1;
-  for (const o of w.units.values()) if (o.path && o.path.some(near)) o.path = null;
+      if (
+        inBounds(w, tx + dx, ty + dy) &&
+        w.occupancy[(ty + dy) * w.width + tx + dx] === 0
+      )
+        w.occupancy[(ty + dy) * w.width + tx + dx] = u.id;
+  const near = (p: { x: number; y: number }) =>
+    p.x >= tx - 1 &&
+    p.x < tx + size + 1 &&
+    p.y >= ty - 1 &&
+    p.y < ty + size + 1;
+  for (const o of w.units.values())
+    if (o.path && o.path.some(near)) o.path = null;
 }
 
 /** Clear a dug-in Goliath's footprint from World.occupancy (it walks again, or it fell). */
@@ -248,7 +313,8 @@ export function unplant(w: World, u: Unit): void {
   for (let dy = 0; dy < size; dy++)
     for (let dx = 0; dx < size; dx++) {
       const i = (foot.ty + dy) * w.width + foot.tx + dx;
-      if (inBounds(w, foot.tx + dx, foot.ty + dy) && w.occupancy[i] === u.id) w.occupancy[i] = 0;
+      if (inBounds(w, foot.tx + dx, foot.ty + dy) && w.occupancy[i] === u.id)
+        w.occupancy[i] = 0;
     }
   u.goliath!.foot = null;
 }
@@ -261,7 +327,10 @@ function packUp(w: World, u: Unit): boolean {
 }
 
 /** Apply an `anchor` or `packUp` command (own Goliaths only). */
-export function applyGoliathCommand(w: World, c: Extract<Command, { type: "anchor" | "packUp" }>): void {
+export function applyGoliathCommand(
+  w: World,
+  c: Extract<Command, { type: "anchor" | "packUp" }>,
+): void {
   for (const id of c.unitIds) {
     const u = w.units.get(id);
     if (!u || u.faction !== c.faction || !u.goliath) continue;
@@ -283,7 +352,13 @@ export function orderedToMove(w: World, u: Unit): void {
 // -------------------------------------------------------- build ring ---
 
 /** Distance from (x, y) to the nearest point of a footprint (0 inside). */
-export function distToFootprint(tx: number, ty: number, size: number, x: number, y: number): number {
+export function distToFootprint(
+  tx: number,
+  ty: number,
+  size: number,
+  x: number,
+  y: number,
+): number {
   const dx = Math.max(tx - x, 0, x - (tx + size));
   const dy = Math.max(ty - y, 0, y - (ty + size));
   return hypot(dx, dy);
@@ -294,32 +369,59 @@ export function distToFootprint(tx: number, ty: number, size: number, x: number,
  * `faction`'s anchored Goliaths (its footprint within GOLIATH.buildRing of
  * the Goliath's centre)?
  */
-export function inGoliathRing(w: World, faction: Faction, tx: number, ty: number, size: number): boolean {
+export function inGoliathRing(
+  w: World,
+  faction: Faction,
+  tx: number,
+  ty: number,
+  size: number,
+): boolean {
   for (const u of w.units.values())
-    if (u.faction === faction && isAnchored(u) && distToFootprint(tx, ty, size, u.x, u.y) <= GOLIATH.buildRing) return true;
+    if (
+      u.faction === faction &&
+      isAnchored(u) &&
+      distToFootprint(tx, ty, size, u.x, u.y) <= GOLIATH.buildRing
+    )
+      return true;
   return false;
 }
 
 /** Does a `size`² footprint at (tx, ty) overlap the body of a Goliath on the ground (any side)? */
-export function overlapsGoliath(w: World, tx: number, ty: number, size: number): boolean {
+export function overlapsGoliath(
+  w: World,
+  tx: number,
+  ty: number,
+  size: number,
+): boolean {
   for (const u of w.units.values())
-    if (u.goliath && !isLifted(u) && distToFootprint(tx, ty, size, u.x, u.y) < UNITS.goliath.radius) return true;
+    if (
+      u.goliath &&
+      !isLifted(u) &&
+      distToFootprint(tx, ty, size, u.x, u.y) < UNITS.goliath.radius
+    )
+      return true;
   return false;
 }
 
 // ----------------------------------------------------------- training ---
 
 /** An anchored Goliath of `faction` with this id that can train (null: none). */
-export function goliathTrainer(w: World, id: number, faction: Faction): Unit | null {
+export function goliathTrainer(
+  w: World,
+  id: number,
+  faction: Faction,
+): Unit | null {
   const u = w.units.get(id);
   return u && u.faction === faction && u.goliath ? u : null;
 }
 
 /** Can an anchored Goliath train this kind? (Robot infantry: what an Assembly Bay builds.) */
-const trainable = (kind: UnitKind): boolean => UNITS[kind].builtAt === "assembly-bay";
+const trainable = (kind: UnitKind): boolean =>
+  UNITS[kind].builtAt === "assembly-bay";
 
 /** Can an anchored Goliath build this kind in this match? Robot infantry, and under Nomads or Goliath Armada Harvesters too (no HQ to build them). */
-export const trainableAt = (w: World, kind: UnitKind): boolean => trainable(kind) || (kind === "harvester" && goliathBase(w));
+export const trainableAt = (w: World, kind: UnitKind): boolean =>
+  trainable(kind) || (kind === "harvester" && goliathBase(w));
 
 // ------------------------------------------------------------ mutators ---
 
@@ -356,7 +458,12 @@ export function tickLove(w: World): void {
   for (const a of w.units.values()) {
     if (!a.goliath || a.hp <= 0) continue;
     for (const b of w.units.values()) {
-      if (!b.goliath || b.hp <= 0 || FACTIONS.indexOf(b.faction) <= FACTIONS.indexOf(a.faction)) continue;
+      if (
+        !b.goliath ||
+        b.hp <= 0 ||
+        FACTIONS.indexOf(b.faction) <= FACTIONS.indexOf(a.faction)
+      )
+        continue;
       const d = hypot(a.x - b.x, a.y - b.y);
       if (d <= GOLIATH.love.range && (!best || d < best.d)) best = { a, b, d };
     }
@@ -383,7 +490,11 @@ export function tickGoliaths(w: World): void {
   for (const u of w.units.values()) {
     const g = u.goliath;
     if (!g || u.hp <= 0) continue;
-    if ((g.mode === "anchoring" || g.mode === "packing") && !isStunned(w, u.id) && --g.modeTicks <= 0) {
+    if (
+      (g.mode === "anchoring" || g.mode === "packing") &&
+      !isStunned(w, u.id) &&
+      --g.modeTicks <= 0
+    ) {
       if (g.mode === "packing") unplant(w, u); // free to walk: its ground is open again
       setMode(w, u, g.mode === "anchoring" ? "anchored" : "walking", 0);
     }
@@ -392,7 +503,15 @@ export function tickGoliaths(w: World): void {
       const ws = g.weapons[k];
       const line = GOLIATH.weapons[k].lostBelow;
       const ev = (state: "offline" | "rebooting" | "online") =>
-        w.fx.push({ type: "goliathWeapon", faction: u.faction, id: u.id, weapon: k, state, x: u.x, y: u.y });
+        w.fx.push({
+          type: "goliathWeapon",
+          faction: u.faction,
+          id: u.id,
+          weapon: k,
+          state,
+          x: u.x,
+          y: u.y,
+        });
       if (ws.online) {
         if (share >= line) continue;
         ws.online = false;
@@ -426,7 +545,13 @@ export function tickGoliaths(w: World): void {
  * it could: anchorBlocker's ground checks for a spot it hasn't walked to yet
  * (the AI vets a site before the trip). `selfId` is never in its own way.
  */
-export function anchorBlockedAt(w: World, faction: Faction, x: number, y: number, selfId = -1): string | null {
+export function anchorBlockedAt(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+  selfId = -1,
+): string | null {
   const { tx, ty, size } = anchorFootprint(w, faction, x, y);
   for (let dy = 0; dy < size; dy++)
     for (let dx = 0; dx < size; dx++) {
@@ -438,7 +563,15 @@ export function anchorBlockedAt(w: World, faction: Faction, x: number, y: number
     }
   if (blocksObjective(w, tx, ty, size)) return "Blocked";
   for (const o of w.units.values())
-    if (o.id !== selfId && UNITS[o.kind].domain === "ground" && !isLifted(o) && o.x >= tx && o.x < tx + size && o.y >= ty && o.y < ty + size)
+    if (
+      o.id !== selfId &&
+      UNITS[o.kind].domain === "ground" &&
+      !isLifted(o) &&
+      o.x >= tx &&
+      o.x < tx + size &&
+      o.y >= ty &&
+      o.y < ty + size
+    )
       return "Unit in the way";
   return null;
 }

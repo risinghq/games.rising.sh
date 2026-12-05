@@ -21,7 +21,7 @@ export class MicSession {
   constructor(
     private readonly env: RigEnv,
     private readonly devices: DeviceWatch,
-    private readonly onTrackEvent: () => void
+    private readonly onTrackEvent: () => void,
   ) {}
 
   get stream(): MediaStream | null {
@@ -37,15 +37,17 @@ export class MicSession {
     const md = this.env.navigator.mediaDevices;
     if (!md?.getUserMedia) return Promise.reject(new RigError("no-mic"));
     try {
-      return md.getUserMedia({ audio: micConstraints(mode), video: false }).then(
-        (s) => {
-          this.devices.micGranted();
-          return s;
-        },
-        (e: unknown) => {
-          throw micError(e);
-        }
-      );
+      return md
+        .getUserMedia({ audio: micConstraints(mode), video: false })
+        .then(
+          (s) => {
+            this.devices.micGranted();
+            return s;
+          },
+          (e: unknown) => {
+            throw micError(e);
+          },
+        );
     } catch (e) {
       return Promise.reject(micError(e));
     }
@@ -60,7 +62,8 @@ export class MicSession {
     // a new stream is on the route as it is now
     if (s !== old) this.devices.clear();
     this.track_ = s.getAudioTracks()[0] ?? null;
-    for (const type of TRACK_EVENTS) this.track_?.addEventListener(type, this.onTrackEvent);
+    for (const type of TRACK_EVENTS)
+      this.track_?.addEventListener(type, this.onTrackEvent);
     this.source = ctx.createMediaStreamSource(s);
     if (old && old !== s) stopStream(old);
   }
@@ -92,7 +95,8 @@ export class MicSession {
   }
 
   private unwatchTrack(): void {
-    for (const type of TRACK_EVENTS) this.track_?.removeEventListener(type, this.onTrackEvent);
+    for (const type of TRACK_EVENTS)
+      this.track_?.removeEventListener(type, this.onTrackEvent);
   }
 }
 

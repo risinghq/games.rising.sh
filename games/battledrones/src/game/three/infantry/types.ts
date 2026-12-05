@@ -73,4 +73,3 @@ export interface Footprint {
   hl: number;
   hw: number;
 }
-

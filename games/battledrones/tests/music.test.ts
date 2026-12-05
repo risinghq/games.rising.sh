@@ -21,7 +21,7 @@ import {
   voiceLead,
   type MixState,
   type MoodHooks,
-  type NoteEvent
+  type NoteEvent,
 } from "../src/core/score";
 import type { FxEvent } from "../src/sim/types";
 
@@ -32,16 +32,36 @@ const names = (pcs: number[]) => pcs.map((p) => NAMES[p]).join(" ");
 describe("harmony", () => {
   it("builds each biome's chords in its mode", () => {
     const t = FLAVOURS.temperate;
-    expect(t.progression.map((d) => names(chordPcs(t, d)))).toEqual(["D F A C", "F A C E", "C E G B", "G B D F"]);
+    expect(t.progression.map((d) => names(chordPcs(t, d)))).toEqual([
+      "D F A C",
+      "F A C E",
+      "C E G B",
+      "G B D F",
+    ]);
     const d = FLAVOURS.desert;
-    expect(d.progression.map((x) => names(chordPcs(d, x)))).toEqual(["E Ab B", "F A C", "A C E", "D F A"]);
+    expect(d.progression.map((x) => names(chordPcs(d, x)))).toEqual([
+      "E Ab B",
+      "F A C",
+      "A C E",
+      "D F A",
+    ]);
     const a = FLAVOURS.arctic;
     expect(names(chordPcs(a, 0))).toBe("F A C E"); // Fmaj7: lydian shimmer
     expect(names(chordPcs(a, 1))).toBe("G B D F"); // the lydian II
     const v = FLAVOURS.volcanic;
-    expect(v.progression.map((x) => names(chordPcs(v, x)))).toEqual(["C Eb G", "Ab C Eb", "Eb G Bb", "Bb D F"]);
+    expect(v.progression.map((x) => names(chordPcs(v, x)))).toEqual([
+      "C Eb G",
+      "Ab C Eb",
+      "Eb G Bb",
+      "Bb D F",
+    ]);
     const tr = FLAVOURS.tropical; // the island vamp: I – IV – bVII – IV
-    expect(tr.progression.map((x) => names(chordPcs(tr, x)))).toEqual(["G B D", "C E G", "F A C", "C E G"]);
+    expect(tr.progression.map((x) => names(chordPcs(tr, x)))).toEqual([
+      "G B D",
+      "C E G",
+      "F A C",
+      "C E G",
+    ]);
   });
 
   it("voice-leads every progression smoothly, in range, with no clashes", () => {
@@ -100,9 +120,15 @@ describe("melody", () => {
           if (n.step % 8 === 0) expect(pcs).toContain(mod12(n.midi));
         }
         // no leaps wider than an octave between neighbours
-        for (let k = 1; k < notes.length; k++) expect(Math.abs(notes[k]!.midi - notes[k - 1]!.midi)).toBeLessThanOrEqual(12);
+        for (let k = 1; k < notes.length; k++)
+          expect(
+            Math.abs(notes[k]!.midi - notes[k - 1]!.midi),
+          ).toBeLessThanOrEqual(12);
         // answers resolve to the chord's root or fifth
-        if (i % 2 === 1) expect([pcs[0], pcs[2]]).toContain(mod12(notes[notes.length - 1]!.midi));
+        if (i % 2 === 1)
+          expect([pcs[0], pcs[2]]).toContain(
+            mod12(notes[notes.length - 1]!.midi),
+          );
         prev = notes[notes.length - 1]!.midi;
       }
     }
@@ -110,8 +136,19 @@ describe("melody", () => {
 
   it("is reproducible from a seed and rests every other pair of phrases", () => {
     const f = FLAVOURS.temperate;
-    expect(phrase(f, 0, 0, null, rng(3))).toEqual(phrase(f, 0, 0, null, rng(3)));
-    expect([0, 1, 2, 3, 4, 5, 6, 7].map(melodyPlays)).toEqual([true, true, false, false, true, true, false, false]);
+    expect(phrase(f, 0, 0, null, rng(3))).toEqual(
+      phrase(f, 0, 0, null, rng(3)),
+    );
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map(melodyPlays)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
   });
 });
 
@@ -119,12 +156,21 @@ describe("patterns", () => {
   it("gives every biome a full bar of drums, with fills and half-time where it should", () => {
     for (const f of Object.values(FLAVOURS))
       for (const level of [1, 2] as const)
-        for (const bar of [0, 3]) for (const steps of Object.values(drumBar(f, level, bar))) expect(steps).toHaveLength(16);
-    const hits = (a: number[] | undefined) => (a ?? []).filter((v) => v > 0).length;
+        for (const bar of [0, 3])
+          for (const steps of Object.values(drumBar(f, level, bar)))
+            expect(steps).toHaveLength(16);
+    const hits = (a: number[] | undefined) =>
+      (a ?? []).filter((v) => v > 0).length;
     const t = FLAVOURS.temperate;
-    expect(hits(drumBar(t, 2, 3).snare)).toBeGreaterThan(hits(drumBar(t, 2, 0).snare)); // fill
-    expect(hits(drumBar(t, 2, 0).hat)).toBeGreaterThan(hits(drumBar(t, 1, 0).hat)); // 16th hats when it's big
-    expect(hits(drumBar(FLAVOURS.arctic, 1, 0).snare)).toBeLessThan(hits(drumBar(t, 1, 0).snare)); // half-time
+    expect(hits(drumBar(t, 2, 3).snare)).toBeGreaterThan(
+      hits(drumBar(t, 2, 0).snare),
+    ); // fill
+    expect(hits(drumBar(t, 2, 0).hat)).toBeGreaterThan(
+      hits(drumBar(t, 1, 0).hat),
+    ); // 16th hats when it's big
+    expect(hits(drumBar(FLAVOURS.arctic, 1, 0).snare)).toBeLessThan(
+      hits(drumBar(t, 1, 0).snare),
+    ); // half-time
     expect(hits(drumBar(FLAVOURS.desert, 1, 0).tak)).toBeGreaterThan(0); // tabla
     expect(hits(drumBar(FLAVOURS.volcanic, 2, 3).tom)).toBeGreaterThan(0); // tom fill
   });
@@ -177,7 +223,11 @@ describe("layers", () => {
     expect(at(1)).toMatchObject({ bass: 1, drums: 1, arp: 1, bell: 0 });
     expect(layerTargets("battle", 0.1, true).arp).toBeGreaterThan(0.5);
     expect(layerTargets("menu", 1, true)).toMatchObject({ bass: 0, drums: 0 });
-    expect(layerTargets("end", 1, true)).toMatchObject({ bass: 0, drums: 0, arp: 0 });
+    expect(layerTargets("end", 1, true)).toMatchObject({
+      bass: 0,
+      drums: 0,
+      arp: 0,
+    });
   });
 });
 
@@ -190,29 +240,62 @@ describe("composer", () => {
 
   it("opens layers only on bar lines, and drums arrive with a crash", () => {
     const c = new Composer(FLAVOURS.temperate, 1);
-    const log = run(c, 96, (s) => ({ mode: "battle", intensity: s < 21 ? 0 : 0.9, alarm: false }));
-    const gates = log.flatMap(({ step, ev }) => ev.filter((e) => e.kind === "gate").map((e) => ({ step, e })));
+    const log = run(c, 96, (s) => ({
+      mode: "battle",
+      intensity: s < 21 ? 0 : 0.9,
+      alarm: false,
+    }));
+    const gates = log.flatMap(({ step, ev }) =>
+      ev.filter((e) => e.kind === "gate").map((e) => ({ step, e })),
+    );
     expect(gates.length).toBeGreaterThan(0);
     for (const g of gates) expect(g.step % 16).toBe(0);
-    const drumsOn = gates.find((g) => g.e.kind === "gate" && g.e.layer === "drums" && g.e.on)!;
+    const drumsOn = gates.find(
+      (g) => g.e.kind === "gate" && g.e.layer === "drums" && g.e.on,
+    )!;
     expect(drumsOn.step).toBe(32); // intensity rose mid-bar 2: the drums wait for bar 3
-    expect(log[32]!.ev).toContainEqual({ kind: "drum", voice: "crash", vel: 0.8 });
+    expect(log[32]!.ev).toContainEqual({
+      kind: "drum",
+      voice: "crash",
+      vel: 0.8,
+    });
     // nothing from a closed layer
     for (const { step, ev } of log)
-      if (step < 32) expect(ev.some((e) => e.kind === "drum" || e.kind === "bass" || e.kind === "arp")).toBe(false);
-    expect(log.slice(32).some(({ ev }) => ev.some((e) => e.kind === "arp"))).toBe(true);
+      if (step < 32)
+        expect(
+          ev.some(
+            (e) => e.kind === "drum" || e.kind === "bass" || e.kind === "arp",
+          ),
+        ).toBe(false);
+    expect(
+      log.slice(32).some(({ ev }) => ev.some((e) => e.kind === "arp")),
+    ).toBe(true);
   });
 
   it("changes chord every two bars and plays the calm melody only while calm", () => {
     const c = new Composer(FLAVOURS.desert, 2);
-    const log = run(c, 32 * 8, () => ({ mode: "battle", intensity: 0, alarm: false }));
-    const chords = log.filter(({ ev }) => ev.some((e) => e.kind === "chord")).map((x) => x.step);
+    const log = run(c, 32 * 8, () => ({
+      mode: "battle",
+      intensity: 0,
+      alarm: false,
+    }));
+    const chords = log
+      .filter(({ ev }) => ev.some((e) => e.kind === "chord"))
+      .map((x) => x.step);
     expect(chords).toEqual([0, 32, 64, 96, 128, 160, 192, 224]);
-    const bells = log.filter(({ ev }) => ev.some((e) => e.kind === "bell")).map((x) => Math.floor(x.step / 32));
+    const bells = log
+      .filter(({ ev }) => ev.some((e) => e.kind === "bell"))
+      .map((x) => Math.floor(x.step / 32));
     expect(new Set(bells)).toEqual(new Set([0, 1, 4, 5]));
     const c2 = new Composer(FLAVOURS.desert, 2);
-    const loud = run(c2, 32 * 4, () => ({ mode: "battle", intensity: 1, alarm: false }));
-    expect(loud.some(({ ev }) => ev.some((e) => e.kind === "bell"))).toBe(false);
+    const loud = run(c2, 32 * 4, () => ({
+      mode: "battle",
+      intensity: 1,
+      alarm: false,
+    }));
+    expect(loud.some(({ ev }) => ev.some((e) => e.kind === "bell"))).toBe(
+      false,
+    );
   });
 
   it("switches biome and tempo on a bar line", () => {
@@ -226,7 +309,10 @@ describe("composer", () => {
     expect(c.flavour.biome).toBe("arctic");
     expect(c.bpm).toBe(MUSIC.battleBpm);
     expect(c.stepSeconds).toBeCloseTo(60 / 96 / 4);
-    expect(ev.find((e) => e.kind === "chord")).toMatchObject({ kind: "chord", root: 5 }); // F
+    expect(ev.find((e) => e.kind === "chord")).toMatchObject({
+      kind: "chord",
+      root: 5,
+    }); // F
   });
 
   it("closes the band and holds the tonic for the finale", () => {
@@ -234,13 +320,25 @@ describe("composer", () => {
     run(c, 48, () => ({ mode: "battle", intensity: 1, alarm: false }));
     expect(c.gates.drums).toBe(true);
     const closed = c.closeGates();
-    expect(closed.map((e) => e.kind === "gate" && e.layer).sort()).toEqual(["arp", "bass", "drums"]);
+    expect(closed.map((e) => e.kind === "gate" && e.layer).sort()).toEqual([
+      "arp",
+      "bass",
+      "drums",
+    ]);
     for (const l of LAYERS) expect(c.gates[l]).toBe(l === "pad");
     const hold = c.holdTonic(false, 64);
-    expect(hold.notes.map(mod12).sort()).toEqual([0, 0, 3, 7].sort((a, b) => a - b)); // C minor
+    expect(hold.notes.map(mod12).sort()).toEqual(
+      [0, 0, 3, 7].sort((a, b) => a - b),
+    ); // C minor
     const log = run(c, 60, () => ({ mode: "end", intensity: 1, alarm: false }));
-    expect(log.some(({ ev }) => ev.some((e) => e.kind === "chord"))).toBe(false);
-    expect(log.some(({ ev }) => ev.some((e) => e.kind === "drum" || e.kind === "bass"))).toBe(false);
+    expect(log.some(({ ev }) => ev.some((e) => e.kind === "chord"))).toBe(
+      false,
+    );
+    expect(
+      log.some(({ ev }) =>
+        ev.some((e) => e.kind === "drum" || e.kind === "bass"),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -248,12 +346,17 @@ describe("stingers", () => {
   it("resolves victory on the tonic major and descends to the tonic for defeat", () => {
     for (const f of Object.values(FLAVOURS)) {
       const v = stinger("victory", f, 0);
-      const last = v.filter((n) => n.voice === "brass").sort((a, b) => b.beat - a.beat)[0]!;
+      const last = v
+        .filter((n) => n.voice === "brass")
+        .sort((a, b) => b.beat - a.beat)[0]!;
       const pcs = new Set(last.midi.map(mod12));
       const t = mod12(f.tonic);
       expect(pcs).toEqual(new Set([t, mod12(t + 4), mod12(t + 7)]));
-      const lament = stinger("defeat", f, 0).filter((n) => n.voice === "lead").map((n) => n.midi[0]!);
-      for (let i = 1; i < lament.length; i++) expect(lament[i]!).toBeLessThan(lament[i - 1]!);
+      const lament = stinger("defeat", f, 0)
+        .filter((n) => n.voice === "lead")
+        .map((n) => n.midi[0]!);
+      for (let i = 1; i < lament.length; i++)
+        expect(lament[i]!).toBeLessThan(lament[i - 1]!);
       expect(mod12(lament[lament.length - 1]!)).toBe(t);
       for (const k of ["epic", "bad", "good", "first-blood"] as const)
         for (const n of stinger(k, f, chordPcs(f, 2)[0]!)) {
@@ -276,7 +379,8 @@ describe("coin tuning", () => {
       }
       expect(k.steps[0]).toBe(0);
       expect(k.steps[k.steps.length - 1]).toBe(12);
-      for (let i = 1; i < k.steps.length; i++) expect(k.steps[i]!).toBeGreaterThan(k.steps[i - 1]!);
+      for (let i = 1; i < k.steps.length; i++)
+        expect(k.steps[i]!).toBeGreaterThan(k.steps[i - 1]!);
       expect(coinPitchIn(f.biome, 99)).toBeCloseTo(2 * coinPitchIn(f.biome, 0)); // capped at the octave
     }
   });
@@ -291,25 +395,53 @@ function hooks(over: Partial<MoodHooks> = {}): MoodHooks {
     earshot: () => 1,
     sees: () => true,
     factionOf: (id) => (id < 100 ? "blue" : "red"),
-    ...over
+    ...over,
   };
 }
 const shot = (sourceId: number, x = 10, y = 10): FxEvent => ({
-  type: "shot", fx: "cannon", x, y, tx: x + 1, ty: y, fromAir: false, air: false, sourceId
+  type: "shot",
+  fx: "cannon",
+  x,
+  y,
+  tx: x + 1,
+  ty: y,
+  fromAir: false,
+  air: false,
+  sourceId,
 });
 const hit = (faction: "blue" | "red", building: boolean): FxEvent => ({
-  type: "hit", faction, id: 5, x: 3, y: 3, building, attackerId: 200
+  type: "hit",
+  faction,
+  id: 5,
+  x: 3,
+  y: 3,
+  building,
+  attackerId: 200,
 });
 const death = (faction: "blue" | "red"): FxEvent => ({
-  type: "death", id: 6, faction, unitKind: "stinger", buildingKind: null, x: 4, y: 4, air: false,
-  value: 75, killerId: null, killerKind: null, rank: 0, kills: 0
+  type: "death",
+  id: 6,
+  faction,
+  unitKind: "stinger",
+  buildingKind: null,
+  x: 4,
+  y: 4,
+  air: false,
+  value: 75,
+  killerId: null,
+  killerKind: null,
+  rank: 0,
+  kills: 0,
 });
 
 describe("battle mood", () => {
   it("is silent without combat and full with a big on-screen fight", () => {
     const m = new BattleMood(hooks());
     expect(m.raw(0)).toBe(0);
-    m.events(Array.from({ length: MUSIC.shotsForFull }, () => shot(200)), 1);
+    m.events(
+      Array.from({ length: MUSIC.shotsForFull }, () => shot(200)),
+      1,
+    );
     expect(m.raw(1)).toBe(1);
     // the shots age out of the 4 s window
     expect(m.raw(1 + MUSIC.shotWindowS + 0.1)).toBe(0);
@@ -317,13 +449,22 @@ describe("battle mood", () => {
 
   it("only counts shots the player can hear and see", () => {
     const far = new BattleMood(hooks({ earshot: () => 0 }));
-    far.events(Array.from({ length: 30 }, () => shot(200)), 1);
+    far.events(
+      Array.from({ length: 30 }, () => shot(200)),
+      1,
+    );
     expect(far.raw(1)).toBe(0);
     const fogged = new BattleMood(hooks({ sees: () => false }));
-    fogged.events(Array.from({ length: 30 }, () => shot(200)), 1);
+    fogged.events(
+      Array.from({ length: 30 }, () => shot(200)),
+      1,
+    );
     expect(fogged.raw(1)).toBe(0);
     const half = new BattleMood(hooks({ earshot: () => 0.5 }));
-    half.events(Array.from({ length: MUSIC.shotsForFull / 2 }, () => shot(200)), 1);
+    half.events(
+      Array.from({ length: MUSIC.shotsForFull / 2 }, () => shot(200)),
+      1,
+    );
     expect(half.raw(1)).toBeCloseTo(0.25);
   });
 
@@ -343,7 +484,8 @@ describe("battle mood", () => {
     expect(m.alarm(30)).toBe(true);
     expect(m.alarm(26 + MUSIC.buildingHitS + 0.1)).toBe(false);
     // a long siege: the motif is a warning, so it stops after alarmMaxS (the intensity stays up)
-    for (let t = 40; t <= 70; t += 2) m.events([hit("blue", true), hit("blue", true), hit("blue", true)], t);
+    for (let t = 40; t <= 70; t += 2)
+      m.events([hit("blue", true), hit("blue", true), hit("blue", true)], t);
     expect(m.alarm(41)).toBe(true);
     expect(m.alarm(40 + MUSIC.alarmMaxS + 1)).toBe(false);
     expect(m.raw(70)).toBeGreaterThanOrEqual(MUSIC.buildingHitBoost);
@@ -366,7 +508,10 @@ describe("battle mood", () => {
 
   it("swells fast and settles slowly", () => {
     const m = new BattleMood(hooks());
-    m.events(Array.from({ length: MUSIC.shotsForFull }, () => shot(200)), 0);
+    m.events(
+      Array.from({ length: MUSIC.shotsForFull }, () => shot(200)),
+      0,
+    );
     for (let i = 0; i < 10; i++) m.update(0.1, 0); // 1 s of a full-on fight
     expect(m.level).toBeGreaterThan(0.8);
     for (let i = 0; i < 30; i++) m.update(0.1, 10); // 3 s after it ended
@@ -376,7 +521,9 @@ describe("battle mood", () => {
   });
 
   it("gives spectators the on-screen battle with no alarm or contact floor", () => {
-    const m = new BattleMood(hooks({ spectator: true, earshot: (x) => (x > 50 ? 0 : 1) }));
+    const m = new BattleMood(
+      hooks({ spectator: true, earshot: (x) => (x > 50 ? 0 : 1) }),
+    );
     m.events([shot(7, 80, 80)], 1); // a blue shot far off-screen
     expect(m.raw(1)).toBe(0);
     m.events([hit("blue", true), hit("red", true), hit("blue", true)], 2); // an on-screen siege
@@ -389,17 +536,41 @@ describe("battle mood", () => {
 
 describe("audio settings", () => {
   it("defaults to everything on and migrates the old mute flag", () => {
-    expect(parseAudioSettings(null)).toEqual({ muted: false, music: true, sfx: true, voice: true, speech: true });
+    expect(parseAudioSettings(null)).toEqual({
+      muted: false,
+      music: true,
+      sfx: true,
+      voice: true,
+      speech: true,
+    });
     expect(parseAudioSettings(null, "1").muted).toBe(true);
-    expect(parseAudioSettings(JSON.stringify({ muted: false, music: false }), "1")).toEqual({
-      muted: false, music: false, sfx: true, voice: true, speech: true
+    expect(
+      parseAudioSettings(JSON.stringify({ muted: false, music: false }), "1"),
+    ).toEqual({
+      muted: false,
+      music: false,
+      sfx: true,
+      voice: true,
+      speech: true,
     });
   });
 
   it("tolerates junk", () => {
-    expect(parseAudioSettings("{nope")).toEqual({ muted: false, music: true, sfx: true, voice: true, speech: true });
-    expect(parseAudioSettings(JSON.stringify({ music: "off", voice: false }))).toEqual({
-      muted: false, music: true, sfx: true, voice: false, speech: true
+    expect(parseAudioSettings("{nope")).toEqual({
+      muted: false,
+      music: true,
+      sfx: true,
+      voice: true,
+      speech: true,
+    });
+    expect(
+      parseAudioSettings(JSON.stringify({ music: "off", voice: false })),
+    ).toEqual({
+      muted: false,
+      music: true,
+      sfx: true,
+      voice: false,
+      speech: true,
     });
     expect(parseAudioSettings("null").music).toBe(true);
   });

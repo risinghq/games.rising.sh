@@ -19,7 +19,9 @@ function terrainRevisions(): Record<string, string> {
   for (const map of readdirSync(dir, { withFileTypes: true })) {
     if (!map.isDirectory()) continue;
     const hash = createHash("sha256");
-    for (const f of readdirSync(join(dir, map.name)).filter((f) => /^t_\d+_\d+\.webp$/.test(f)).sort())
+    for (const f of readdirSync(join(dir, map.name))
+      .filter((f) => /^t_\d+_\d+\.webp$/.test(f))
+      .sort())
       hash.update(f).update(readFileSync(join(dir, map.name, f)));
     revs[map.name] = hash.digest("hex").slice(0, 12);
   }
@@ -39,8 +41,12 @@ function showcaseBattles(): Plugin {
     apply: "build",
     generateBundle() {
       for (const f of readdirSync(dir).filter((f) => f.endsWith(".json")))
-        this.emitFile({ type: "asset", fileName: `battles/showcase/${f}`, source: readFileSync(join(dir, f)) });
-    }
+        this.emitFile({
+          type: "asset",
+          fileName: `battles/showcase/${f}`,
+          source: readFileSync(join(dir, f)),
+        });
+    },
   };
 }
 
@@ -51,14 +57,20 @@ export default defineConfig({
   define: {
     __TERRAIN_REVS__: JSON.stringify(terrainRevisions()),
     // the sim this build plays: the battle viewer checks a record played by other code before it vouches for it
-    __SIM_HASH__: JSON.stringify(simHash(fileURLToPath(new URL(".", import.meta.url)))),
+    __SIM_HASH__: JSON.stringify(
+      simHash(fileURLToPath(new URL(".", import.meta.url))),
+    ),
     // a sound duel pairs only two phones running the same sim and duel code (SOUND-DUEL.md)
-    __DUEL_HASH__: JSON.stringify(duelHash(fileURLToPath(new URL(".", import.meta.url)))),
+    __DUEL_HASH__: JSON.stringify(
+      duelHash(fileURLToPath(new URL(".", import.meta.url))),
+    ),
     // a four-player online battle seats only pages running the same sim and battle code (FFA.md)
-    __FFA_HASH__: JSON.stringify(ffaHash(fileURLToPath(new URL(".", import.meta.url)))),
+    __FFA_HASH__: JSON.stringify(
+      ffaHash(fileURLToPath(new URL(".", import.meta.url))),
+    ),
     // the version tag this build is (v11), from the VERSION_TAG env; null for untagged builds.
     // A record pinned to it (BattleRecord.version) is known to replay exactly, with nothing to check
-    __VERSION_TAG__: JSON.stringify(process.env.VERSION_TAG || null)
+    __VERSION_TAG__: JSON.stringify(process.env.VERSION_TAG || null),
   },
   build: {
     target: "es2022",
@@ -72,10 +84,10 @@ export default defineConfig({
         vehicles: "vehicles.html",
         models: "models.html",
         records: "record-viewer.html",
-        probe: "radio-probe.html"
+        probe: "radio-probe.html",
       },
-      output: { manualChunks: { three: ["three"] } }
-    }
+      output: { manualChunks: { three: ["three"] } },
+    },
   },
   plugins: [
     showcaseBattles(),
@@ -84,7 +96,15 @@ export default defineConfig({
       // precache the shell, icons and menu art; painted map terrain
       // (a few MB per map) and each biome's rock material are cached on
       // first play instead
-      includeAssets: ["assets/icons/*", "assets/icons/red/*", "assets/icons/green/*", "assets/icons/purple/*", "assets/ui/*", "assets/maps/*/thumb.webp", "icons/*"],
+      includeAssets: [
+        "assets/icons/*",
+        "assets/icons/red/*",
+        "assets/icons/green/*",
+        "assets/icons/purple/*",
+        "assets/ui/*",
+        "assets/maps/*/thumb.webp",
+        "icons/*",
+      ],
       workbox: {
         // There are no client-side routes. Exact precached URLs still work
         // offline, but /v1/ etc. must reach their own game and service worker.
@@ -98,15 +118,21 @@ export default defineConfig({
           {
             urlPattern: MAP_ART,
             handler: "CacheFirst",
-            options: { cacheName: "battledrones-maps", expiration: { maxEntries: 120 } }
+            options: {
+              cacheName: "battledrones-maps",
+              expiration: { maxEntries: 120 },
+            },
           },
           {
             // (served from the cache, refreshed behind it: a re-tuned texture reaches players next game)
             urlPattern: /\/assets\/textures\/.*\.webp$/,
             handler: "StaleWhileRevalidate",
-            options: { cacheName: "battledrones-textures", expiration: { maxEntries: 16 } }
-          }
-        ]
+            options: {
+              cacheName: "battledrones-textures",
+              expiration: { maxEntries: 16 },
+            },
+          },
+        ],
       },
       manifest: {
         name: "Battle Drones",
@@ -119,17 +145,21 @@ export default defineConfig({
         theme_color: "#070a10",
         icons: [
           // recent iOS reads the Home Screen icon from here too: PNG only, opaque
-          { src: "icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+          {
+            src: "icons/apple-touch-icon.png",
+            sizes: "180x180",
+            type: "image/png",
+          },
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
           {
             src: "icons/icon-512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "maskable"
-          }
-        ]
-      }
-    })
-  ]
+            purpose: "maskable",
+          },
+        ],
+      },
+    }),
+  ],
 });

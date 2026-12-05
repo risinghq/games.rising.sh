@@ -29,14 +29,20 @@ export function generate(biome: Biome, seed: number): MapDef {
     starSecs: 720,
     paint() {
       /* random maps carry their finished grid (def.random.terrain) */
-    }
+    },
   };
   let g: Grown | null = null;
-  for (let attempt = 0; attempt < 12 && !g?.ok; attempt++) g = grow(def, layout, hash32(seed, attempt, saltOf("try")), false);
+  for (let attempt = 0; attempt < 12 && !g?.ok; attempt++)
+    g = grow(def, layout, hash32(seed, attempt, saltOf("try")), false);
   if (!g?.ok) g = grow(def, layout, hash32(seed, saltOf("last resort")), true);
   def.uplinks = g.uplinks;
   def.dropSites = g.dropSites;
   def.blurb = blurbOf(layout, fl, g.facts);
-  def.random = { seed, code: seedCode(seed), layout, terrain: g.w.terrain.slice() };
+  def.random = {
+    seed,
+    code: seedCode(seed),
+    layout,
+    terrain: g.w.terrain.slice(),
+  };
   return def;
 }

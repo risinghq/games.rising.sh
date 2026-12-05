@@ -47,7 +47,14 @@ export function rampLip(c: UnitView, out: THREE.Vector3): THREE.Vector3 {
  * in the bay — on their feet facing the ramp as it opens for a drop.
  */
 export function updateCondor(
-  host: CondorHost, u: Unit, v: UnitView, c: CondorView, gx: number, gy: number, dtMs: number, time: number
+  host: CondorHost,
+  u: Unit,
+  v: UnitView,
+  c: CondorView,
+  gx: number,
+  gy: number,
+  dtMs: number,
+  time: number,
 ): void {
   const k = dtMs / 1000;
   const o = u.order;
@@ -59,8 +66,10 @@ export function updateCondor(
     if (o.hover >= 0 || d < 0.7) open = 1;
   }
   if (host.traffic.boarders.has(u.id)) low = open = 1;
-  for (const d of host.traffic.dropped.values()) if (d.carrierId === u.id && !d.bailout) c.hold = 850;
-  for (const carrier of host.traffic.boarded.values()) if (carrier === u.id) c.hold = Math.max(c.hold, 500);
+  for (const d of host.traffic.dropped.values())
+    if (d.carrierId === u.id && !d.bailout) c.hold = 850;
+  for (const carrier of host.traffic.boarded.values())
+    if (carrier === u.id) c.hold = Math.max(c.hold, 500);
   if (c.hold > 0) {
     c.hold -= dtMs;
     low = open = 1;
@@ -74,7 +83,11 @@ export function updateCondor(
   if (c.pool.visible) {
     const lip = rampLip(v, tmp);
     const s = v.scale;
-    c.pool.position.set((lip.x - gx) / s, (host.v.terrain.surfaceAt(lip.x, lip.z) + 0.04 - v.bh) / s, (lip.z - gy) / s);
+    c.pool.position.set(
+      (lip.x - gx) / s,
+      (host.v.terrain.surfaceAt(lip.x, lip.z) + 0.04 - v.bh) / s,
+      (lip.z - gy) / s,
+    );
     c.pool.scale.setScalar(1.15 / s);
     c.poolMat.opacity = glow * (0.5 + 0.06 * Math.sin(time / 90));
   }
@@ -105,7 +118,12 @@ export function updateCondor(
         c.bay.remove(r.rig.root);
         r.rig.dispose();
       }
-      const rig = new SquadRig(p.kind as BotKind, p.faction, p.id, squadAlive(p));
+      const rig = new SquadRig(
+        p.kind as BotKind,
+        p.faction,
+        p.id,
+        squadAlive(p),
+      );
       rig.seat(baySeats(p.kind as BotKind, side, v.scale));
       if (host.traffic.boarded.has(p.id)) rig.popIn(300);
       c.bay.add(rig.root);
@@ -113,6 +131,13 @@ export function updateCondor(
       c.riders.set(p.id, r);
     }
     // (on their feet, facing the ramp, as it opens to drop them)
-    r.rig.update({ dt: dtMs, speed: 0, aim: 0, pitch: 0, alive: squadAlive(p), ready: o.type === "unload" ? c.ramp : 0 });
+    r.rig.update({
+      dt: dtMs,
+      speed: 0,
+      aim: 0,
+      pitch: 0,
+      alive: squadAlive(p),
+      ready: o.type === "unload" ? c.ramp : 0,
+    });
   });
 }

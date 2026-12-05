@@ -26,16 +26,30 @@ export interface SurvivalHud {
   /** The call-wave-early chip, when it's available. */
   chip(): SurvivalChip | null;
   drawMinimap(ctx: CanvasRenderingContext2D, k: number, now: number): void;
-  showEnd(endEl: HTMLElement, winner: Faction, secs: number, onAgain: () => void, onMenu: () => void): void;
+  showEnd(
+    endEl: HTMLElement,
+    winner: Faction,
+    secs: number,
+    onAgain: () => void,
+    onMenu: () => void,
+  ): void;
   pauseLine(): string;
 }
 
-const DIFF_LABEL: Record<string, string> = { easy: "Easy", normal: "Normal", hard: "Hard" };
+const DIFF_LABEL: Record<string, string> = {
+  easy: "Easy",
+  normal: "Normal",
+  hard: "Hard",
+};
 
 export function createSurvivalHud(
   pill: HTMLElement,
   w: World,
-  opts: { ctrl: Controller; spectator: boolean; centerCamera(x: number, y: number): void }
+  opts: {
+    ctrl: Controller;
+    spectator: boolean;
+    centerCamera(x: number, y: number): void;
+  },
 ): SurvivalHud {
   const s = w.survival!;
   const best = opts.spectator ? null : loadBest(w.mapId, s.difficulty);
@@ -60,8 +74,14 @@ export function createSurvivalHud(
     // during a wave: how many are left; otherwise what's coming next
     const active = st.left > 0 && !st.warned;
     const label = active ? `Wave ${st.wave}` : `Wave ${st.next}`;
-    const what = active ? `${st.left} left` : `${THEME_ICONS[st.nextTheme]} ${st.nextName}`;
-    const clock = st.warned ? `${Math.ceil(st.nextIn)}s` : active ? `next ${fmtSecs(st.nextIn)}` : fmtSecs(st.nextIn);
+    const what = active
+      ? `${st.left} left`
+      : `${THEME_ICONS[st.nextTheme]} ${st.nextName}`;
+    const clock = st.warned
+      ? `${Math.ceil(st.nextIn)}s`
+      : active
+        ? `next ${fmtSecs(st.nextIn)}`
+        : fmtSecs(st.nextIn);
     const cls = `wavepill${st.warned ? " hot" : active ? " active" : ""}${st.warned && st.nextTheme === "boss" ? " boss" : ""}`;
     const key = `${cls}|${label}|${what}|${clock}`;
     if (key === lastKey) return;
@@ -78,11 +98,15 @@ export function createSurvivalHud(
       id: "callwave",
       label: `⏩ Call wave ${status.next} +${status.callBonus}`,
       cls: "callwave",
-      on: () => opts.ctrl.enqueue({ type: "callWave", faction: PLAYER })
+      on: () => opts.ctrl.enqueue({ type: "callWave", faction: PLAYER }),
     };
   }
 
-  function drawMinimap(ctx: CanvasRenderingContext2D, k: number, now: number): void {
+  function drawMinimap(
+    ctx: CanvasRenderingContext2D,
+    k: number,
+    now: number,
+  ): void {
     const st = status;
     if (!st?.site) return;
     const boss = (st.warned ? st.nextTheme : s.theme) === "boss";
@@ -102,25 +126,47 @@ export function createSurvivalHud(
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(tipX, tipY);
-    ctx.lineTo(x + Math.cos(ang + 2.5) * 14 + Math.cos(ang) * 8, y + Math.sin(ang + 2.5) * 14 + Math.sin(ang) * 8);
+    ctx.lineTo(
+      x + Math.cos(ang + 2.5) * 14 + Math.cos(ang) * 8,
+      y + Math.sin(ang + 2.5) * 14 + Math.sin(ang) * 8,
+    );
     ctx.lineTo(x + Math.cos(ang) * 10, y + Math.sin(ang) * 10);
-    ctx.lineTo(x + Math.cos(ang - 2.5) * 14 + Math.cos(ang) * 8, y + Math.sin(ang - 2.5) * 14 + Math.sin(ang) * 8);
+    ctx.lineTo(
+      x + Math.cos(ang - 2.5) * 14 + Math.cos(ang) * 8,
+      y + Math.sin(ang - 2.5) * 14 + Math.sin(ang) * 8,
+    );
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(st.site.x * k, st.site.y * k, 10 + 14 * (1 - pulse), 0, Math.PI * 2);
+    ctx.arc(
+      st.site.x * k,
+      st.site.y * k,
+      10 + 14 * (1 - pulse),
+      0,
+      Math.PI * 2,
+    );
     ctx.stroke();
     ctx.restore();
   }
 
-  function showEnd(endEl: HTMLElement, _winner: Faction, secs: number, onAgain: () => void, onMenu: () => void): void {
+  function showEnd(
+    endEl: HTMLElement,
+    _winner: Faction,
+    secs: number,
+    onAgain: () => void,
+    onMenu: () => void,
+  ): void {
     const def = mapById(w.mapId); // (falls back to the first map for an unknown id: keep the id then)
     const mapName = def.id === w.mapId ? def.name : w.mapId;
     const diff = DIFF_LABEL[s.difficulty] ?? s.difficulty;
     const r = finishRun(w, w.mapId, s.difficulty, !opts.spectator);
     const st = w.factions[s.defender].stats;
-    const title = opts.spectator ? "OVERRUN" : r.isNew ? "NEW RECORD!" : "OVERRUN";
+    const title = opts.spectator
+      ? "OVERRUN"
+      : r.isNew
+        ? "NEW RECORD!"
+        : "OVERRUN";
     const bestLine = opts.spectator
       ? `<p class="ls-best">The AI held for ${r.waves} wave${r.waves === 1 ? "" : "s"}</p>`
       : r.isNew
@@ -128,10 +174,14 @@ export function createSurvivalHud(
         : `<p class="ls-best">Best ${r.best} · ${r.best - r.waves > 0 ? `${r.best - r.waves} short` : "tied your best"}</p>`;
     // the defender's hero of the run, fallen or standing
     const hero = chronicleOf(w).mvp()[s.defender];
-    const mvp = hero ? `<div class="aar-mvps">${mvpCard(w, hero, opts.spectator ? "AI's MVP" : "Your MVP", "main")}</div>` : "";
+    const mvp = hero
+      ? `<div class="aar-mvps">${mvpCard(w, hero, opts.spectator ? "AI's MVP" : "Your MVP", "main")}</div>`
+      : "";
     // career: XP for the waves held, Last Stand medals (ui/career.ts)
     const settled = opts.spectator ? null : settlementOf(w);
-    const career = settled ? `<div class="ls-career">${careerBlockHtml(settled, "")}</div>` : "";
+    const career = settled
+      ? `<div class="ls-career">${careerBlockHtml(settled, "")}</div>`
+      : "";
     endEl.hidden = false;
     endEl.innerHTML = `
       <div class="panel laststand-end${r.isNew ? " record" : ""}">

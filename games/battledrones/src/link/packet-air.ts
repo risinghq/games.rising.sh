@@ -33,7 +33,15 @@
  * as a failed CRC would.
  */
 import { hash32 } from "../sim/rand";
-import { nextFrameIndex, type BandPlan, type LinkPacket, type LinkStats, type LinkTransport, type ModemMode, type OutFrame } from "./transport";
+import {
+  nextFrameIndex,
+  type BandPlan,
+  type LinkPacket,
+  type LinkStats,
+  type LinkTransport,
+  type ModemMode,
+  type OutFrame,
+} from "./transport";
 
 /** Two-state burst loss: in the bad state most packets are lost. */
 export interface GilbertElliott {
@@ -104,7 +112,7 @@ class AirEnd implements LinkTransport {
     private readonly air: PacketAir,
     private readonly offset: number,
     mode: ModemMode,
-    firstSlot: number
+    firstSlot: number,
   ) {
     this.mode = this.nextMode = mode;
     this.nextSlot = firstSlot;
@@ -117,10 +125,15 @@ class AirEnd implements LinkTransport {
   send(frames: readonly OutFrame[]): void {
     if (!frames.length) throw new RangeError("send() needs at least one frame");
     this.payloads = frames.map(({ bits, nbits, key }, i) => {
-      if (nbits > this.air.cap || nbits < 0) throw new RangeError(`a ${nbits}-bit frame in a ${this.air.cap}-bit packet`);
-      if (i > 0 && key <= frames[i - 1]!.key) throw new RangeError("frame keys must ascend");
+      if (nbits > this.air.cap || nbits < 0)
+        throw new RangeError(
+          `a ${nbits}-bit frame in a ${this.air.cap}-bit packet`,
+        );
+      if (i > 0 && key <= frames[i - 1]!.key)
+        throw new RangeError("frame keys must ascend");
       const p = new Uint8Array((this.air.cap + 7) >> 3);
-      for (let j = 0; j < nbits; j++) if ((bits[j >> 3]! >> (7 - (j & 7))) & 1) p[j >> 3]! |= 0x80 >> (j & 7);
+      for (let j = 0; j < nbits; j++)
+        if ((bits[j >> 3]! >> (7 - (j & 7))) & 1) p[j >> 3]! |= 0x80 >> (j & 7);
       return { bits: p, key };
     });
   }
@@ -150,7 +163,8 @@ class AirEnd implements LinkTransport {
   }
 
   stats(): LinkStats {
-    const since = this.lastRxAt === null ? Infinity : this.air.now() - this.lastRxAt;
+    const since =
+      this.lastRxAt === null ? Infinity : this.air.now() - this.lastRxAt;
     return {
       locked: since < 2500,
       snrDb: this.lastSnr,
@@ -161,7 +175,7 @@ class AirEnd implements LinkTransport {
       sinceRx: since,
       ownSnrDb: this.closed ? null : this.air.ownSnrDb,
       loopbackMs: null,
-      plan: this.air.plan
+      plan: this.air.plan,
     };
   }
 
@@ -196,7 +210,10 @@ export class PacketAir {
   constructor(o: PacketAirOptions = {}) {
     this.cap = o.capacity ?? 188;
     this.latency = o.latencyMs ?? 250;
-    this.period = { fast: o.periodMs?.fast ?? 100, robust: o.periodMs?.robust ?? 200 };
+    this.period = {
+      fast: o.periodMs?.fast ?? 100,
+      robust: o.periodMs?.robust ?? 200,
+    };
     this.seed = (o.seed ?? 1) >>> 0;
     this.loss = o.loss ?? 0;
     this.burst = o.burst ?? null;
@@ -204,8 +221,13 @@ export class PacketAir {
     this.ownSnrDb = o.ownSnrDb ?? 40;
     this.plan = o.plan ?? "high";
     const mode = o.mode ?? "robust";
-    const phase = (i: number) => o.phaseMs?.[i] ?? Math.floor((hash32(this.seed, 0x9a5e, i) / 4294967296) * this.period[mode]);
-    const end = (i: 0 | 1) => new AirEnd(this, o.clockOffsetMs?.[i] ?? 0, mode, phase(i));
+    const phase = (i: number) =>
+      o.phaseMs?.[i] ??
+      Math.floor(
+        (hash32(this.seed, 0x9a5e, i) / 4294967296) * this.period[mode],
+      );
+    const end = (i: 0 | 1) =>
+      new AirEnd(this, o.clockOffsetMs?.[i] ?? 0, mode, phase(i));
     this.ends = [end(0), end(1)];
     [this.a, this.b] = this.ends;
   }
@@ -223,12 +245,22 @@ export class PacketAir {
 
   /** The SNR packets report from now on (on arrival), both ways or one way ("ab": what `a` sends, as `b` hears it). */
   setSnr(snrDb: number, direction: AirDirection = "both"): void {
-    for (const d of direction === "both" ? [0, 1] : direction === "ab" ? [0] : [1]) this.snr[d] = snrDb;
+    for (const d of direction === "both"
+      ? [0, 1]
+      : direction === "ab"
+        ? [0]
+        : [1])
+      this.snr[d] = snrDb;
   }
 
   /** Lose every packet that starts in the next `ms` (a hand over a microphone, a phone call). */
   outage(ms: number, direction: AirDirection = "both"): void {
-    for (const d of direction === "both" ? [0, 1] : direction === "ab" ? [0] : [1]) this.outages[d]!.push([this.t, this.t + ms]);
+    for (const d of direction === "both"
+      ? [0, 1]
+      : direction === "ab"
+        ? [0]
+        : [1])
+      this.outages[d]!.push([this.t, this.t + ms]);
   }
 
   /** Run the air `ms` forward: packets start, and arrive in the receivers' poll(). */
@@ -236,8 +268,10 @@ export class PacketAir {
     const target = this.t + ms;
     for (;;) {
       let next = Infinity;
-      for (const e of this.ends) if (!e.closed) next = Math.min(next, e.nextSlot);
-      for (const q of this.flight) if (q.length) next = Math.min(next, q[0]!.due);
+      for (const e of this.ends)
+        if (!e.closed) next = Math.min(next, e.nextSlot);
+      for (const q of this.flight)
+        if (q.length) next = Math.min(next, q[0]!.due);
       if (next > target) break;
       this.t = next;
       for (const d of [0, 1] as const) {
@@ -259,7 +293,13 @@ export class PacketAir {
     if (!e.payloads) return;
     const out = e.payloads[nextFrameIndex(e.payloads, e.lastKey)]!;
     e.lastKey = out.key;
-    const p: InFlight = { due: this.t + this.latency, bits: out.bits, mode: e.mode, game: out.bits[0]! >> 6 === 1, key: e.key };
+    const p: InFlight = {
+      due: this.t + this.latency,
+      bits: out.bits,
+      mode: e.mode,
+      game: out.bits[0]! >> 6 === 1,
+      key: e.key,
+    };
     if (this.lost(d)) {
       this.ends[1 - d]!.rxBad++;
       return;
@@ -274,8 +314,11 @@ export class PacketAir {
     if (out.some(([s, e]) => s <= t && t < e)) return true;
     if (this.burst) {
       const g = this.burst;
-      if (this.rand(d) < (this.bad[d] ? g.pBadToGood : g.pGoodToBad)) this.bad[d] = !this.bad[d];
-      return this.rand(d) < (this.bad[d] ? g.lossBad ?? 1 : g.lossGood ?? 0);
+      if (this.rand(d) < (this.bad[d] ? g.pBadToGood : g.pGoodToBad))
+        this.bad[d] = !this.bad[d];
+      return (
+        this.rand(d) < (this.bad[d] ? (g.lossBad ?? 1) : (g.lossGood ?? 0))
+      );
     }
     return this.loss > 0 && this.rand(d) < this.loss;
   }
@@ -292,7 +335,13 @@ export class PacketAir {
       to.rxBad++;
       return;
     }
-    to.inbox.push({ bits: p.bits.slice(), nbits: this.cap, snrDb: this.snr[d], at: to.clock(this.t), session: p.game && p.key !== null });
+    to.inbox.push({
+      bits: p.bits.slice(),
+      nbits: this.cap,
+      snrDb: this.snr[d],
+      at: to.clock(this.t),
+      session: p.game && p.key !== null,
+    });
     to.rxOk++;
     to.lastRxAt = this.t;
     to.lastSnr = this.snr[d];

@@ -18,16 +18,29 @@ function field(): World {
 }
 
 /** Dig a Goliath in where it stands (as the sim leaves it once anchoring is done). */
-const anchored = (g: Unit, mode: "anchoring" | "anchored" | "packing" = "anchored") => {
+const anchored = (
+  g: Unit,
+  mode: "anchoring" | "anchored" | "packing" = "anchored",
+) => {
   g.goliath!.mode = mode;
   g.goliath!.modeTicks = mode === "anchored" ? 0 : 20;
   return g;
 };
 
 /** Hook Condors a and b onto Goliath g (as the sim's lift command does), still hooking or already carrying. */
-const hook = (g: Unit, a: Unit, b: Unit, phase: "hooking" | "carrying" = "hooking") => {
+const hook = (
+  g: Unit,
+  a: Unit,
+  b: Unit,
+  phase: "hooking" | "carrying" = "hooking",
+) => {
   for (const c of [a, b]) c.order = { type: "lift", goliathId: g.id };
-  g.goliath!.lift = { carriers: [a.id, b.id], phase, dest: null, setDown: false };
+  g.goliath!.lift = {
+    carriers: [a.id, b.id],
+    phase,
+    dest: null,
+    setDown: false,
+  };
 };
 
 describe("Goliath orders from taps", () => {
@@ -37,14 +50,18 @@ describe("Goliath orders from taps", () => {
     const g = anchored(spawnUnit(w, "goliath", "blue", 12, 12));
     c.selectUnits([g.id]);
     c.tapWorld(20.5, 14.5, { kind: "ground" });
-    expect(c.drainCommands()).toEqual([{ type: "rally", faction: "blue", buildingId: g.id, x: 20.5, y: 14.5 }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "rally", faction: "blue", buildingId: g.id, x: 20.5, y: 14.5 },
+    ]);
     expect(c.lastFeedback?.kind).toBe("rally");
     expect(c.tip).toMatch(/Pack up first \(G\)/i);
     // one still digging in counts as dug in
     anchored(g, "anchoring");
     c.tip = null;
     c.tapWorld(21.5, 14.5, { kind: "ground" });
-    expect(c.drainCommands()).toEqual([{ type: "rally", faction: "blue", buildingId: g.id, x: 21.5, y: 14.5 }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "rally", faction: "blue", buildingId: g.id, x: 21.5, y: 14.5 },
+    ]);
     expect(c.tip).toBeNull(); // (the same lesson isn't repeated straight away)
   });
 
@@ -58,7 +75,13 @@ describe("Goliath orders from taps", () => {
     c.tapWorld(25.5, 20.5, { kind: "ground" });
     expect(c.drainCommands()).toEqual([
       { type: "move", faction: "blue", unitIds: [harv.id], x: 25.5, y: 20.5 },
-      { type: "attackMove", faction: "blue", unitIds: [tank.id], x: 25.5, y: 20.5 }
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [tank.id],
+        x: 25.5,
+        y: 20.5,
+      },
     ]);
     expect(c.lastFeedback?.kind).toBe("move");
     expect(c.tip).toMatch(/stays put/);
@@ -73,7 +96,15 @@ describe("Goliath orders from taps", () => {
     expect(isRooted(g)).toBe(false);
     c.selectUnits([g.id]);
     c.tapWorld(25.5, 20.5, { kind: "ground" });
-    expect(c.drainCommands()).toEqual([{ type: "attackMove", faction: "blue", unitIds: [g.id], x: 25.5, y: 20.5 }]);
+    expect(c.drainCommands()).toEqual([
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [g.id],
+        x: 25.5,
+        y: 20.5,
+      },
+    ]);
   });
 
   it("⚔ Select army leaves anchored Goliaths at their posts, and 💤 Idle never lists a busy one", () => {
@@ -81,7 +112,10 @@ describe("Goliath orders from taps", () => {
     const c = new Controller(w);
     const walker = spawnUnit(w, "goliath", "blue", 12, 12);
     const dug = anchored(spawnUnit(w, "goliath", "blue", 20, 12));
-    const packing = anchored(spawnUnit(w, "goliath", "blue", 28, 12), "packing");
+    const packing = anchored(
+      spawnUnit(w, "goliath", "blue", 28, 12),
+      "packing",
+    );
     const tank = spawnUnit(w, "stinger", "blue", 14, 14);
     c.selectArmy();
     expect([...c.selectedUnits]).toEqual([walker.id, packing.id, tank.id]);
@@ -95,7 +129,9 @@ describe("Goliath orders from taps", () => {
     const g = spawnUnit(w, "goliath", "blue", 15, 15);
     c.selectUnits([g.id]);
     expect(c.toggleAnchor()).toBe("anchor");
-    expect(c.drainCommands()).toEqual([{ type: "anchor", faction: "blue", unitIds: [g.id] }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "anchor", faction: "blue", unitIds: [g.id] },
+    ]);
     expect(c.lastFeedback?.kind).toBe("anchor");
     // a tank parked under its feet
     const tank = spawnUnit(w, "stinger", "blue", 15.2, 15.2);
@@ -105,12 +141,16 @@ describe("Goliath orders from taps", () => {
     w.units.delete(tank.id);
     anchored(g);
     expect(c.toggleAnchor()).toBe("packUp");
-    expect(c.drainCommands()).toEqual([{ type: "packUp", faction: "blue", unitIds: [g.id] }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "packUp", faction: "blue", unitIds: [g.id] },
+    ]);
     // a mixed pair: the walker anchors first, then both pack up
     const other = spawnUnit(w, "goliath", "blue", 25, 15);
     c.selectUnits([g.id, other.id]);
     expect(c.toggleAnchor()).toBe("anchor");
-    expect(c.drainCommands()).toEqual([{ type: "anchor", faction: "blue", unitIds: [other.id] }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "anchor", faction: "blue", unitIds: [other.id] },
+    ]);
     c.spectator = true;
     expect(c.toggleAnchor()).toBeNull();
   });
@@ -133,7 +173,14 @@ describe("the two-Condor lift from taps", () => {
     const { c, g, near, mid, far, tank } = pad();
     c.selectUnits([far.id, mid.id, near.id, tank.id]);
     c.tapWorld(20, 20, { kind: "ownUnit", id: g.id });
-    expect(c.drainCommands()).toEqual([{ type: "lift", faction: "blue", unitIds: [near.id, mid.id], goliathId: g.id }]);
+    expect(c.drainCommands()).toEqual([
+      {
+        type: "lift",
+        faction: "blue",
+        unitIds: [near.id, mid.id],
+        goliathId: g.id,
+      },
+    ]);
     expect([...c.selectedUnits]).toEqual([near.id, mid.id, g.id]);
     expect(c.lastFeedback).toEqual({ kind: "board", x: 20, y: 20 });
   });
@@ -170,7 +217,9 @@ describe("the two-Condor lift from taps", () => {
     expect(c.drainCommands()).toEqual([]); // still hooking on
     g.goliath!.lift!.phase = "carrying";
     c.prune();
-    expect(c.drainCommands()).toEqual([{ type: "move", faction: "blue", unitIds: [g.id], x: 10.5, y: 30.5 }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "move", faction: "blue", unitIds: [g.id], x: 10.5, y: 30.5 },
+    ]);
     c.prune();
     expect(c.drainCommands()).toEqual([]); // (once)
   });
@@ -183,23 +232,41 @@ describe("the two-Condor lift from taps", () => {
     c.tapWorld(10.5, 30.5, { kind: "ground" });
     expect(c.drainCommands()).toEqual([
       { type: "move", faction: "blue", unitIds: [g.id], x: 10.5, y: 30.5 },
-      { type: "attackMove", faction: "blue", unitIds: [tank.id], x: 10.5, y: 30.5 }
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [tank.id],
+        x: 10.5,
+        y: 30.5,
+      },
     ]);
     expect(c.dropAt(12.5, 28.5)).toBe(true);
     expect(c.drainCommands()).toEqual([
       { type: "unload", faction: "blue", unitIds: [g.id], x: 12.5, y: 28.5 },
-      { type: "attackMove", faction: "blue", unitIds: [tank.id], x: 12.5, y: 28.5 }
+      {
+        type: "attackMove",
+        faction: "blue",
+        unitIds: [tank.id],
+        x: 12.5,
+        y: 28.5,
+      },
     ]);
     expect(c.lastFeedback?.kind).toBe("drop");
     expect(c.unloadSelected()).toBe(true);
-    expect(c.drainCommands()).toEqual([{ type: "unload", faction: "blue", unitIds: [g.id] }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "unload", faction: "blue", unitIds: [g.id] },
+    ]);
     // the lifted Goliath on its own flies the lift the same way
     c.selectUnits([g.id]);
     c.tapWorld(8.5, 8.5, { kind: "ground" });
-    expect(c.drainCommands()).toEqual([{ type: "move", faction: "blue", unitIds: [g.id], x: 8.5, y: 8.5 }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "move", faction: "blue", unitIds: [g.id], x: 8.5, y: 8.5 },
+    ]);
     // Stop: the sim hovers it
     c.stopSelected();
-    expect(c.drainCommands()).toEqual([{ type: "stop", faction: "blue", unitIds: [g.id] }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "stop", faction: "blue", unitIds: [g.id] },
+    ]);
   });
 
   it("a long-press with a lift still hooking on sets it down once it's up", () => {
@@ -211,7 +278,9 @@ describe("the two-Condor lift from taps", () => {
     expect(c.drainCommands()).toEqual([]);
     g.goliath!.lift!.phase = "carrying";
     c.prune();
-    expect(c.drainCommands()).toEqual([{ type: "unload", faction: "blue", unitIds: [g.id], x: 30.5, y: 30.5 }]);
+    expect(c.drainCommands()).toEqual([
+      { type: "unload", faction: "blue", unitIds: [g.id], x: 30.5, y: 30.5 },
+    ]);
     // called off before take-off: the waiting order is dropped
     hook(g, near, mid);
     c.dropAt(5.5, 30.5);
@@ -235,9 +304,11 @@ describe("training from an anchored Goliath", () => {
     // a walking Goliath doesn't train
     expect(pickProducer(w, "trooper", new Set([walker.id]))?.id).toBe(g.id);
     // the selected one full: the others take it
-    while (g.goliath!.queue.length < 6) g.goliath!.queue.push({ kind: "trooper", remaining: 100 });
+    while (g.goliath!.queue.length < 6)
+      g.goliath!.queue.push({ kind: "trooper", remaining: 100 });
     expect(pickProducer(w, "trooper", new Set([g.id]))?.id).toBe(bay.id);
-    while (bay.queue.length < 6) bay.queue.push({ kind: "trooper", remaining: 100 });
+    while (bay.queue.length < 6)
+      bay.queue.push({ kind: "trooper", remaining: 100 });
     expect(pickProducer(w, "trooper", new Set([g.id]))).toBeNull();
     // no Bay at all: the Goliath is the barracks
     w.buildings.delete(bay.id);
@@ -248,7 +319,9 @@ describe("training from an anchored Goliath", () => {
   it("under Nomads, Harvesters queue on the anchored Goliath, and a ground tap gives it a rally point", () => {
     const w = createMapWorld("riverlands", { mutators: ["nomads"] });
     expect(hqOf(w, "blue")).toBeNull();
-    const g = [...w.units.values()].find((u) => u.goliath && u.faction === "blue")!;
+    const g = [...w.units.values()].find(
+      (u) => u.goliath && u.faction === "blue",
+    )!;
     expect(isRooted(g)).toBe(true);
     expect(unitBlocker(w, "blue", "harvester")).toBeNull();
     expect(pickProducer(w, "harvester", new Set())?.id).toBe(g.id);
@@ -256,7 +329,15 @@ describe("training from an anchored Goliath", () => {
     const c = new Controller(w);
     c.selectUnits([g.id]);
     c.tapWorld(g.x + 4.5, g.y, { kind: "ground" });
-    expect(c.drainCommands()).toEqual([{ type: "rally", faction: "blue", buildingId: g.id, x: g.x + 4.5, y: g.y }]);
+    expect(c.drainCommands()).toEqual([
+      {
+        type: "rally",
+        faction: "blue",
+        buildingId: g.id,
+        x: g.x + 4.5,
+        y: g.y,
+      },
+    ]);
     // the opening shot frames the Goliath, the base that walks
     const box = homeBox(w, "blue")!;
     expect((box.x0 + box.x1) / 2).toBeCloseTo(g.x);

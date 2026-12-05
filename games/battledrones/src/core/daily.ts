@@ -1,7 +1,13 @@
 import { STRATEGIES, type StrategyName } from "../sim/ai/commander";
 import { mapById } from "../sim/maps";
 import { hash32, saltOf } from "../sim/rand";
-import { MUTATOR_IDS, makeRules, mutatorsCompatible, strategyFits, type MutatorId } from "../sim/rules";
+import {
+  MUTATOR_IDS,
+  makeRules,
+  mutatorsCompatible,
+  strategyFits,
+  type MutatorId,
+} from "../sim/rules";
 
 /**
  * The Daily Op: one seeded skirmish per calendar day, identical for every
@@ -27,11 +33,26 @@ export interface DailyOp {
 const MS_DAY = 86_400_000;
 const EPOCH_DAY = Date.UTC(2026, 0, 1) / MS_DAY;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 /** The local calendar date as a day index (so "today" flips at local midnight). */
 export function dayIndexOf(d: Date): number {
-  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS_DAY);
+  return Math.floor(
+    Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS_DAY,
+  );
 }
 
 export const today = (): number => dayIndexOf(new Date());
@@ -47,7 +68,13 @@ export function dayLabel(day: number): string {
  * change which map any past or future day gets. Maps added later stay out
  * unless they suit any random mutator pair (Air War bans the Condor).
  */
-export const DAILY_MAPS = ["riverlands", "dune-sea", "frostbite", "ashlands", "proving-grounds"] as const;
+export const DAILY_MAPS = [
+  "riverlands",
+  "dune-sea",
+  "frostbite",
+  "ashlands",
+  "proving-grounds",
+] as const;
 
 /**
  * The mutators a Daily Op draws its pair from, frozen like DAILY_MAPS: the
@@ -56,16 +83,30 @@ export const DAILY_MAPS = ["riverlands", "dune-sea", "frostbite", "ashlands", "p
  * later, and stay out: they are menu picks.)
  */
 export const DAILY_MUTATORS: readonly MutatorId[] = [
-  "blitz", "goldrush", "glass", "rapidfab", "airwar", "infantrywar", "airborne", "veterans", "clearskies"
+  "blitz",
+  "goldrush",
+  "glass",
+  "rapidfab",
+  "airwar",
+  "infantrywar",
+  "airborne",
+  "veterans",
+  "clearskies",
 ];
 
 const STRATEGY_NAMES = Object.keys(STRATEGIES) as StrategyName[];
 const FALLBACK: MutatorId[] = ["blitz", "glass"];
 
 /** Is this op playable as designed? (Mutators work together and the AI plan survives them.) */
-export function dailyCompatible(strategy: StrategyName, mutators: readonly MutatorId[]): boolean {
+export function dailyCompatible(
+  strategy: StrategyName,
+  mutators: readonly MutatorId[],
+): boolean {
   if (mutators.length !== 2 || mutators[0] === mutators[1]) return false;
-  return mutatorsCompatible(mutators) && strategyFits(STRATEGIES[strategy], makeRules(mutators));
+  return (
+    mutatorsCompatible(mutators) &&
+    strategyFits(STRATEGIES[strategy], makeRules(mutators))
+  );
 }
 
 export function dailyOp(day: number): DailyOp {
@@ -92,6 +133,6 @@ export function dailyOp(day: number): DailyOp {
     strategy,
     difficulty,
     mutators,
-    seed: h("seed") & 0x7fffffff
+    seed: h("seed") & 0x7fffffff,
   };
 }

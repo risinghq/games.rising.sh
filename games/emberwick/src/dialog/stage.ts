@@ -1,6 +1,6 @@
-import { CHARS } from '../chars/models/parts.js';
-import { INPUT } from '../systems/input/state.js';
-import { PV } from '../systems/player.js';
+import { CHARS } from "../chars/models/parts.js";
+import { INPUT } from "../systems/input/state.js";
+import { PV } from "../systems/player.js";
 
 // Both conversations and cutscenes take the player's hands and quiet the talkers.
 export function stopPlayerMovement(): void {

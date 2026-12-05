@@ -1,14 +1,13 @@
 // ---- the hint line, the hover tooltip and the whole-panel refresh ------------------------------
-import { escH } from '../../core/shared.js';
-import { EditorHandle } from '../../areas/types.js';
-import { AK } from '../../areas/catalogue/kinds.js';
-import { EDIT, EditorOpts, EditorTool } from '../types_state.js';
-import { edRebuildOv } from '../overlay/rebuild.js';
-import { selectArea, syncBar } from './top_bar.js';
-import { edFab, edIsCoarsePointer } from './touch.js';
-import { edRenderInspector } from '../inspector/index.js';
-import { edCodeMarks, edSetTextarea } from '../text.js';
-
+import { escH } from "../../core/shared.js";
+import { EditorHandle } from "../../areas/types.js";
+import { AK } from "../../areas/catalogue/kinds.js";
+import { EDIT, EditorOpts, EditorTool } from "../types_state.js";
+import { edRebuildOv } from "../overlay/rebuild.js";
+import { selectArea, syncBar } from "./top_bar.js";
+import { edFab, edIsCoarsePointer } from "./touch.js";
+import { edRenderInspector } from "../inspector/index.js";
+import { edCodeMarks, edSetTextarea } from "../text.js";
 
 const TOOLTIP_RIGHT_MARGIN_PX = 220;
 const TOOLTIP_OFFSET_X_PX = 16;
@@ -18,7 +17,8 @@ export function refreshPanels(o: EditorOpts = {}) {
   const ui = EDIT.ui;
   if (!ui) return;
   const active = document.activeElement;
-  const typingInInspector = active && active.tagName === "INPUT" && ui.insp.contains(active);
+  const typingInInspector =
+    active && active.tagName === "INPUT" && ui.insp.contains(active);
   selectArea();
   syncBar();
   if (!typingInInspector) edRenderInspector();
@@ -30,7 +30,8 @@ export function refreshPanels(o: EditorOpts = {}) {
 
 const pointCount = (n: number) => `${n} point${n > 1 ? "s" : ""}`;
 const kindName = (tool: EditorTool) => AK[tool.kind].label.toLowerCase();
-const variantPrefix = (tool: EditorTool) => (tool.variant ? tool.variant + " " : "");
+const variantPrefix = (tool: EditorTool) =>
+  tool.variant ? tool.variant + " " : "";
 
 // No keys on a phone: say what the fingers do.
 function edTouchHint(): string {
@@ -40,7 +41,8 @@ function edTouchHint(): string {
       ? `${pointCount(tool.pts.length)} · tap for more, then Finish`
       : `Tap along the ground to lay out the ${kindName(tool)}`;
   }
-  if (tool) return `Tap the ground to place ${variantPrefix(tool)}${kindName(tool)}`;
+  if (tool)
+    return `Tap the ground to place ${variantPrefix(tool)}${kindName(tool)}`;
   if (!EDIT.area) return "Tap ＋ to pick something, then tap the ground";
   return EDIT.sel >= 0
     ? "Drag it to move it"
@@ -83,12 +85,18 @@ export function edHoverTip(handle: EditorHandle | null) {
   }
   const kind = AK[handle.obj.kind];
   const name = escH(handle.obj.name || kind.label);
-  const detail = escH(kind.variants ? handle.obj.variant : kind.label.toLowerCase());
-  const elsewhere = handle.area !== EDIT.area ? " · " + escH(handle.area.hdr!.name) : "";
+  const detail = escH(
+    kind.variants ? handle.obj.variant : kind.label.toLowerCase(),
+  );
+  const elsewhere =
+    handle.area !== EDIT.area ? " · " + escH(handle.area.hdr!.name) : "";
   const error = handle.err ? `<em>${escH(handle.err)}</em>` : "";
   tip.innerHTML = `<b>${name}</b><span>${detail}${elsewhere}</span>${error}`;
   tip.hidden = false;
   tip.style.left =
-    Math.min(innerWidth - TOOLTIP_RIGHT_MARGIN_PX, EDIT.mx + TOOLTIP_OFFSET_X_PX) + "px";
+    Math.min(
+      innerWidth - TOOLTIP_RIGHT_MARGIN_PX,
+      EDIT.mx + TOOLTIP_OFFSET_X_PX,
+    ) + "px";
   tip.style.top = EDIT.my + TOOLTIP_OFFSET_Y_PX + "px";
 }

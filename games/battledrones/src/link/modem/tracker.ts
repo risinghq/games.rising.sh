@@ -191,14 +191,23 @@ export class Tracker {
     for (let i = 0; i < this.len; i++) {
       let w = 1;
       if (i < t.beta) w = 0.5 - 0.5 * Math.cos((Math.PI * (i + 0.5)) / t.beta);
-      else if (i >= t.N) w = 0.5 + 0.5 * Math.cos((Math.PI * (i - t.N + 0.5)) / t.beta);
+      else if (i >= t.N)
+        w = 0.5 + 0.5 * Math.cos((Math.PI * (i - t.N + 0.5)) / t.beta);
       this.wts[i] = w;
     }
     this.chunk = new Float64Array(this.len);
   }
 
   /** Start at the symbol whose useful part starts at t0 (input frame): a sync, or symbol j0 of the superframe before one. */
-  begin(tb: BandTables, t0: number, eps: number, pilotsOnly: boolean, adapt: boolean, maxSymbols: number, j0 = 0): void {
+  begin(
+    tb: BandTables,
+    t0: number,
+    eps: number,
+    pilotsOnly: boolean,
+    adapt: boolean,
+    maxSymbols: number,
+    j0 = 0,
+  ): void {
     this.tb = tb;
     this.active = true;
     this.pilotsOnly = pilotsOnly;
@@ -221,7 +230,9 @@ export class Tracker {
     this.finalized = false;
     const b = tb.band;
     this.nt = 0;
-    if (pilotsOnly) for (let p = 0; p < b.pilots.length; p++) this.tones[this.nt++] = b.pilots[p]!;
+    if (pilotsOnly)
+      for (let p = 0; p < b.pilots.length; p++)
+        this.tones[this.nt++] = b.pilots[p]!;
     else for (let k = 0; k < b.k.length; k++) this.tones[this.nt++] = k;
     this.erased.fill(0);
     this.perr.fill(0);
@@ -274,7 +285,12 @@ export class Tracker {
 
   /** How many symbols, from the current window's on, have windows that start before `oldest` (at least 1). */
   private behind(oldest: number): number {
-    return Math.max(1, Math.floor((oldest - this.w0 - this.pendingShift) / (this.t.ts * (1 + this.eps))));
+    return Math.max(
+      1,
+      Math.floor(
+        (oldest - this.w0 - this.pendingShift) / (this.t.ts * (1 + this.eps)),
+      ),
+    );
   }
 
   /**
@@ -395,7 +411,8 @@ export class Tracker {
   private finalize(ring: InputRing): void {
     const t = this.t;
     const j = this.j;
-    const erased = this.winErased || ring.overlapsGap(this.w0, this.w0 + this.len);
+    const erased =
+      this.winErased || ring.overlapsGap(this.w0, this.w0 + this.len);
     this.winAt[j] = this.t0 - t.backoff;
     this.erased[j] = erased || (j > 0 && this.prevErased) ? 1 : 0;
     this.perr[j] = 0;
@@ -500,7 +517,10 @@ export class Tracker {
       // unwrap each pilot against a slope, then fit through the origin. The slope is the symbol's own mean, except
       // while measuring the clock: there it is the mean of the symbols before, so every symbol lands on the same turn
       // (see slopeSum)
-      const s0 = !this.adapt && this.nslopes > 0 ? this.slopeSum[1]! / this.nslopes : Math.atan2(zi, zr) / (fsum / wsum);
+      const s0 =
+        !this.adapt && this.nslopes > 0
+          ? this.slopeSum[1]! / this.nslopes
+          : Math.atan2(zi, zr) / (fsum / wsum);
       let num = 0;
       let den = 0;
       let sa = 0;
@@ -526,7 +546,9 @@ export class Tracker {
           const y = 2 * Math.PI * (n - 1);
           const a1 = num + y * fsum;
           this.slopeSum[n] = this.slopeSum[n]! + a1 / den;
-          this.fitErr[n] = this.fitErr[n]! + (saa + 2 * y * sa + y * y * wsum - (a1 * a1) / den);
+          this.fitErr[n] =
+            this.fitErr[n]! +
+            (saa + 2 * y * sa + y * y * wsum - (a1 * a1) / den);
         }
       }
     }
@@ -570,7 +592,8 @@ export class Tracker {
       const ei = yi - this.steadyIm[d]!;
       this.steadyRe[d] = this.steadyRe[d]! + g * er;
       this.steadyIm[d] = this.steadyIm[d]! + g * ei;
-      this.steadyVar[d] = this.steadyVar[d]! + g * (er * er + ei * ei - this.steadyVar[d]!);
+      this.steadyVar[d] =
+        this.steadyVar[d]! + g * (er * er + ei * ei - this.steadyVar[d]!);
     }
   }
 

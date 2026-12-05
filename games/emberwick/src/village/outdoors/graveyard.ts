@@ -1,8 +1,8 @@
 // Graveyard beside the chapel: a fenced yard with a grid of gravestones.
-import { rnd } from '../../core/shared.js';
-import { B } from '../../core/geometry/builder.js';
-import { fence, gravestone, jackOLantern } from '../../props/outdoor.js';
-import { OUT } from '../../world/scene.js';
+import { rnd } from "../../core/shared.js";
+import { B } from "../../core/geometry/builder.js";
+import { fence, gravestone, jackOLantern } from "../../props/outdoor.js";
+import { OUT } from "../../world/scene.js";
 
 const GRAVEYARD_FENCE: [number, number][] = [
   [31.6, -26.5],
@@ -23,7 +23,10 @@ const GRAVEYARD_JITTER = 0.3;
 export function buildGraveyard() {
   B.reset();
   B.to(OUT);
-  fence(GRAVEYARD_FENCE, { c: GRAVEYARD_FENCE_COLOR, h: GRAVEYARD_FENCE_HEIGHT });
+  fence(GRAVEYARD_FENCE, {
+    c: GRAVEYARD_FENCE_COLOR,
+    h: GRAVEYARD_FENCE_HEIGHT,
+  });
   for (let row = 0; row < GRAVEYARD_ROWS; row++) {
     for (let col = 0; col < GRAVEYARD_COLUMNS; col++) {
       const x =
@@ -31,7 +34,9 @@ export function buildGraveyard() {
         col * GRAVEYARD_COLUMN_SPACING +
         rnd(-GRAVEYARD_JITTER, GRAVEYARD_JITTER);
       const z =
-        GRAVEYARD_ORIGIN.z - row * GRAVEYARD_ROW_SPACING + rnd(-GRAVEYARD_JITTER, GRAVEYARD_JITTER);
+        GRAVEYARD_ORIGIN.z -
+        row * GRAVEYARD_ROW_SPACING +
+        rnd(-GRAVEYARD_JITTER, GRAVEYARD_JITTER);
       gravestone(x, z, 0, row * GRAVEYARD_COLUMNS + col);
     }
   }

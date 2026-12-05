@@ -1,15 +1,15 @@
 // ---- light pool: the few real lights go to the emitters nearest the focus -------------------------
-import * as THREE from 'three';
-import { dampf } from '../../core/shared.js';
-import { CoreEmitter, emitters } from '../../core/emitters.js';
-import { pool } from '../../world/sky.js';
-import { UG } from '../../under/state.js';
-import { V } from '../../village/state.js';
-import { player } from '../../chars/population/placement.js';
-import { CUT } from '../cutaway.js';
-import { CAM } from '../camera.js';
-import { DARK } from '../../finale/midnight-field/state.js';
-import { EDITOR } from '../../editor/api.js';
+import * as THREE from "three";
+import { dampf } from "../../core/shared.js";
+import { CoreEmitter, emitters } from "../../core/emitters.js";
+import { pool } from "../../world/sky.js";
+import { UG } from "../../under/state.js";
+import { V } from "../../village/state.js";
+import { player } from "../../chars/population/placement.js";
+import { CUT } from "../cutaway.js";
+import { CAM } from "../camera.js";
+import { DARK } from "../../finale/midnight-field/state.js";
+import { EDITOR } from "../../editor/api.js";
 
 const POOL_MAX_DISTANCE = 34,
   POOL_MIN_TIME_FACTOR = 0.03,
@@ -74,7 +74,9 @@ function focusPoint() {
 // The emitters that deserve a real light now, nearest first (priority pulls one nearer).
 function pickLitEmitters(view: LightView): CoreEmitter[] {
   const focus = focusPoint();
-  const heightWeight = view.underground ? POOL_HEIGHT_WEIGHT_UNDERGROUND : POOL_HEIGHT_WEIGHT;
+  const heightWeight = view.underground
+    ? POOL_HEIGHT_WEIGHT_UNDERGROUND
+    : POOL_HEIGHT_WEIGHT;
   const candidates: [number, CoreEmitter][] = [];
   for (const e of emitters) {
     if (e.int <= 0 || !e.on) continue;
@@ -94,7 +96,8 @@ function pickLitEmitters(view: LightView): CoreEmitter[] {
 
 // Lights keep their emitter when it still qualifies; the rest hand theirs over to newcomers.
 function assignPoolLights(wanted: Set<CoreEmitter>) {
-  for (const l of pool) if (l.userData.em && !wanted.has(l.userData.em)) l.userData.em = null;
+  for (const l of pool)
+    if (l.userData.em && !wanted.has(l.userData.em)) l.userData.em = null;
   for (const e of wanted) {
     if (pool.some((l: THREE.PointLight) => l.userData.em === e)) continue;
     const free = pool.find((l: THREE.PointLight) => !l.userData.em);
@@ -105,7 +108,12 @@ function assignPoolLights(wanted: Set<CoreEmitter>) {
   }
 }
 
-function driveLight(l: THREE.PointLight, view: LightView, dt: number, t: number) {
+function driveLight(
+  l: THREE.PointLight,
+  view: LightView,
+  dt: number,
+  t: number,
+) {
   const e = l.userData.em;
   if (!e) {
     l.intensity = dampf(l.intensity, 0, POOL_FADE_OUT_RATE, dt);

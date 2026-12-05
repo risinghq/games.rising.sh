@@ -1,17 +1,22 @@
 // ---- act one: memories the candles and the vault remember --------------------------------------
-import { UGP } from '../../under/state.js';
-import { V } from '../../village/state.js';
-import { ActorNpcSpec } from '../../chars/types.js';
-import { G, q, qSet } from '../../state.js';
-import { wait } from '../../dialog/waits.js';
-import { say } from '../../dialog/dialogue.js';
-import { walkTo } from '../../dialog/movers.js';
-import { camFocus } from '../../dialog/camera.js';
-import { makeEcho, removeEcho } from '../../magic/reveal-and-memories.js';
-import { BR, EL, StoryCharacter, StoryFire, StoryXYZ } from '../../story/types-and-helpers.js';
-import { face } from '../../world/shared-types-helpers.js';
-import { MEMORIES, echoLook, heartMesh } from '../shared.js';
-
+import { UGP } from "../../under/state.js";
+import { V } from "../../village/state.js";
+import { ActorNpcSpec } from "../../chars/types.js";
+import { G, q, qSet } from "../../state.js";
+import { wait } from "../../dialog/waits.js";
+import { say } from "../../dialog/dialogue.js";
+import { walkTo } from "../../dialog/movers.js";
+import { camFocus } from "../../dialog/camera.js";
+import { makeEcho, removeEcho } from "../../magic/reveal-and-memories.js";
+import {
+  BR,
+  EL,
+  StoryCharacter,
+  StoryFire,
+  StoryXYZ,
+} from "../../story/types-and-helpers.js";
+import { face } from "../../world/shared-types-helpers.js";
+import { MEMORIES, echoLook, heartMesh } from "../shared.js";
 
 type MemoryPerson = "thom" | "orrin";
 
@@ -38,8 +43,16 @@ const INN_MEMORY_CAMERA = { eyeHeight: 1.2, distance: 11 };
 MEMORIES.inn = {
   async play(fire: StoryFire): Promise<void> {
     const inn = V.inn;
-    const thomSpot: StoryXYZ = inn.localY(INN_THOM_SPOT.x, inn.levels[0], INN_THOM_SPOT.z);
-    const orrinSpot: StoryXYZ = inn.localY(INN_ORRIN_SPOT.x, inn.levels[0], INN_ORRIN_SPOT.z);
+    const thomSpot: StoryXYZ = inn.localY(
+      INN_THOM_SPOT.x,
+      inn.levels[0],
+      INN_THOM_SPOT.z,
+    );
+    const orrinSpot: StoryXYZ = inn.localY(
+      INN_ORRIN_SPOT.x,
+      inn.levels[0],
+      INN_ORRIN_SPOT.z,
+    );
     const thom = memoryEcho("thom", "Thom", { ...thomSpot, b: inn, f: 0 });
     const orrin = memoryEcho("orrin", "Orrin", { ...orrinSpot, b: inn, f: 0 });
     face(thom, fire);
@@ -53,8 +66,14 @@ MEMORIES.inn = {
     );
     await wait(0.6);
     await say(orrin, `Eleven Kindlings, Thom. Look at your hands.`);
-    await say(thom, `They're old hands, Orrin. Old hands are cold. That's all it is.`);
-    await say(orrin, `Maud did seven. Her father did four. Ada didn't finish one.`);
+    await say(
+      thom,
+      `They're old hands, Orrin. Old hands are cold. That's all it is.`,
+    );
+    await say(
+      orrin,
+      `Maud did seven. Her father did four. Ada didn't finish one.`,
+    );
     await say(thom, `Then I'm doing better than Ada. Pour me another.`);
     await say(orrin, `Let somebody else carry it this year. Let ME carry it.`);
     await say(thom, `You? You'd leave it in a hat.`);
@@ -64,7 +83,10 @@ MEMORIES.inn = {
     removeEcho(orrin);
   },
   async after(): Promise<void> {
-    await say(BR(), `Kindlings. Cold hands. I'm starting to think this festival has a catch.`);
+    await say(
+      BR(),
+      `Kindlings. Cold hands. I'm starting to think this festival has a catch.`,
+    );
   },
 };
 
@@ -88,13 +110,26 @@ MEMORIES.vault = {
       y,
       ug: true,
     });
-    camFocus(pedestal[0], y + VAULT_CAMERA.eyeHeight, pedestal[1], VAULT_CAMERA.distance);
+    camFocus(
+      pedestal[0],
+      y + VAULT_CAMERA.eyeHeight,
+      pedestal[1],
+      VAULT_CAMERA.distance,
+    );
     await wait(0.5);
-    await walkTo(orrin, pedestal[0] + VAULT_ORRIN_STOP.x, pedestal[1] + VAULT_ORRIN_STOP.z, {
-      speed: 1.1,
-    });
+    await walkTo(
+      orrin,
+      pedestal[0] + VAULT_ORRIN_STOP.x,
+      pedestal[1] + VAULT_ORRIN_STOP.z,
+      {
+        speed: 1.1,
+      },
+    );
     face(orrin, { x: pedestal[0], z: pedestal[1] });
-    await say(orrin, `There you are. Three hundred years in a box, and still warm.`);
+    await say(
+      orrin,
+      `There you are. Three hundred years in a box, and still warm.`,
+    );
     const heart = heartMesh();
     heart.position.set(HEART_IN_HAND.x, HEART_IN_HAND.y, HEART_IN_HAND.z);
     orrin.rig!.armR.add(heart);

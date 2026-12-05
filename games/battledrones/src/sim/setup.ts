@@ -34,7 +34,7 @@ export function setupWorld(r: MatchSetup): World {
     objectives: true,
     ...(r.mutators.length ? { mutators: r.mutators } : {}),
     ...(r.survival ? { survival: r.survival } : {}),
-    ...(r.op ? { op: r.op } : {})
+    ...(r.op ? { op: r.op } : {}),
   });
   for (const f of sidesOf(w)) {
     const o = r.openers[f];

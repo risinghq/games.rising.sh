@@ -1,6 +1,5 @@
 // Mischief state: pins, visits, pokes and what the player has met.
 
-
 export interface MischiefPin {
   id: string;
   x: number;
@@ -36,7 +35,10 @@ export interface MischiefMetSwarm {
 }
 
 /** A visitor id to how often (n) and when (y: the year) you last met it; first is the year of the first meeting. */
-export type MischiefMet = Record<string, MischiefMetBiscuitDig | MischiefMetSwarm>;
+export type MischiefMet = Record<
+  string,
+  MischiefMetBiscuitDig | MischiefMetSwarm
+>;
 
 export interface MischiefLook {
   id: string;

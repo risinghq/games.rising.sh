@@ -65,7 +65,7 @@ export class InputRing {
     const from = this.end;
     const fill = Math.min(n, RING_SIZE);
     this.touched += fill;
-    const p =(this.end + n - fill) % RING_SIZE;
+    const p = (this.end + n - fill) % RING_SIZE;
     const q = Math.min(p + fill, RING_SIZE);
     this.buf.fill(0, p, q);
     this.buf.fill(0, 0, fill - (q - p));
@@ -76,7 +76,11 @@ export class InputRing {
   /** Remember [from, to) as missing input (extends the newest gap when they touch). */
   markGap(from: number, to: number): void {
     const last = (this.gapHead + GAPS - 1) % GAPS;
-    if (this.gapTo[last]! >= from && this.gapFrom[last]! >= 0 && this.gapFrom[last]! <= from) {
+    if (
+      this.gapTo[last]! >= from &&
+      this.gapFrom[last]! >= 0 &&
+      this.gapFrom[last]! <= from
+    ) {
       this.gapTo[last] = Math.max(this.gapTo[last]!, to);
       return;
     }
@@ -96,7 +100,12 @@ export class InputRing {
   }
 
   /** Copy samples [from, to) into dst at dstOff (they must still be held). */
-  copy(from: number, to: number, dst: Float32Array | Float64Array, dstOff: number): void {
+  copy(
+    from: number,
+    to: number,
+    dst: Float32Array | Float64Array,
+    dstOff: number,
+  ): void {
     let p = from % RING_SIZE;
     for (let i = from, o = dstOff; i < to; i++, o++) {
       dst[o] = this.buf[p]!;

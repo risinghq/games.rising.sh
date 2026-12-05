@@ -39,46 +39,93 @@
 //   grades, scuff, crack }, weighoff/inspected { plot, pass }, weighoff/weighed { id }, weighoff/results { place, total }.
 // Cross-slice helpers: crierBoasts(s), heistInterest(s), current(s), entryOf(s, id), judgesFor(year), rivalField(s),
 //   rankOf(entries), places(s) (see each for its signature).
-export { RIVALS, STAGES } from './ctx.js';
-export type { Weighed } from './ctx.js';
-export { rivalField, crierBoasts, heistInterest } from './rivals.js';
-export { current, entryOf, heaviestId, judgesFor, rankOf, places, chartWords } from './lookups.js';
-import { dayOf } from '../calendar.js';
-import { runBeats } from '../story.js';
-import { has, blocker, CATALOGUE } from '../economy.js';
-import * as giant from '../giant.js';
-import type { SimModule } from '../types.js';
-import { ACTIONS, inWeighoff } from './actions.js';
-import { BEATS } from './beats.js';
-import { botBeats, botHits } from './bots.js';
-import { L, LF, RV, WO } from './ctx.js';
-import { start } from './day.js';
-import { EVENTS } from './events.js';
-import { forkliftCard } from './forklift.js';
-import { current } from './lookups.js';
-import { rollYear } from './rivals.js';
-import { finish } from './steps.js';
+export { RIVALS, STAGES } from "./ctx.js";
+export type { Weighed } from "./ctx.js";
+export { rivalField, crierBoasts, heistInterest } from "./rivals.js";
+export {
+  current,
+  entryOf,
+  heaviestId,
+  judgesFor,
+  rankOf,
+  places,
+  chartWords,
+} from "./lookups.js";
+import { dayOf } from "../calendar.js";
+import { runBeats } from "../story.js";
+import { has, blocker, CATALOGUE } from "../economy.js";
+import * as giant from "../giant.js";
+import type { SimModule } from "../types.js";
+import { ACTIONS, inWeighoff } from "./actions.js";
+import { BEATS } from "./beats.js";
+import { botBeats, botHits } from "./bots.js";
+import { L, LF, RV, WO } from "./ctx.js";
+import { start } from "./day.js";
+import { EVENTS } from "./events.js";
+import { forkliftCard } from "./forklift.js";
+import { current } from "./lookups.js";
+import { rollYear } from "./rivals.js";
+import { finish } from "./steps.js";
 
 export default {
-  id: 'weighoff',
+  id: "weighoff",
   init(s, ctx) {
     const { rivals, rolls } = rollYear(s, ctx, null);
-    s.weighoff = { year: s.clock.year, stage: null, i: -1, steps: [], entries: [], order: [], rivals, rolls, heist: false,
-      pretty: null, results: null, lines: {}, history: [], best: null, record: { ...RV.record }, vows: null, forklift: 0 };
+    s.weighoff = {
+      year: s.clock.year,
+      stage: null,
+      i: -1,
+      steps: [],
+      entries: [],
+      order: [],
+      rivals,
+      rolls,
+      heist: false,
+      pretty: null,
+      results: null,
+      lines: {},
+      history: [],
+      best: null,
+      record: { ...RV.record },
+      vows: null,
+      forklift: 0,
+    };
   },
   newYear(s, ctx) {
-    Object.assign(s.weighoff, { year: s.clock.year, stage: null, i: -1, steps: [], entries: [], order: [], heist: false, pretty: null, results: null },
-      rollYear(s, ctx, s.weighoff.vows));
+    Object.assign(
+      s.weighoff,
+      {
+        year: s.clock.year,
+        stage: null,
+        i: -1,
+        steps: [],
+        entries: [],
+        order: [],
+        heist: false,
+        pretty: null,
+        results: null,
+      },
+      rollYear(s, ctx, s.weighoff.vows),
+    );
   },
   phase(s, ctx, from, to) {
-    if (to === 'weighoff') { start(s, ctx); runBeats(s, ctx); }
-    if (from === 'weighoff' && s.weighoff.stage !== 'done') finish(s, ctx);
+    if (to === "weighoff") {
+      start(s, ctx);
+      runBeats(s, ctx);
+    }
+    if (from === "weighoff" && s.weighoff.stage !== "done") finish(s, ctx);
   },
   dayStart(s, ctx) {
     // September prep (Y2+): the forklift rental, once a year, if she is alive and there is no lifting ring
     const y = s.clock.year;
-    if (s.clock.phase === 'grow' && y >= LF.forkliftFrom && s.clock.day >= dayOf(WO.forkliftCard) && s.weighoff.forklift !== y
-      && giant.enterable(s).length && !has(s, 'ring')) {
+    if (
+      s.clock.phase === "grow" &&
+      y >= LF.forkliftFrom &&
+      s.clock.day >= dayOf(WO.forkliftCard) &&
+      s.weighoff.forklift !== y &&
+      giant.enterable(s).length &&
+      !has(s, "ring")
+    ) {
       s.weighoff.forklift = y;
       forkliftCard(s, ctx);
     }
@@ -86,13 +133,29 @@ export default {
   actions: ACTIONS,
   cards: {
     forklift(s, _card, choice, ctx) {
-      if (choice !== 'rent') return undefined;
-      const why = blocker(s, 'forklift');
-      if (why) { ctx.emit({ type: 'toast', text: why.charAt(0).toUpperCase() + why.slice(1), cls: 'bad' }); return undefined; }
+      if (choice !== "rent") return undefined;
+      const why = blocker(s, "forklift");
+      if (why) {
+        ctx.emit({
+          type: "toast",
+          text: why.charAt(0).toUpperCase() + why.slice(1),
+          cls: "bad",
+        });
+        return undefined;
+      }
       const it = CATALOGUE.forklift;
-      ctx.money(-it.price, 'rentals');
-      s.owned.forklift = { y: s.clock.year, d: s.clock.day, n: (s.owned.forklift?.n || 0) + 1 };
-      ctx.emit({ type: 'toast', text: L.forklift.rented, cls: 'good', icon: 'scale' });
+      ctx.money(-it.price, "rentals");
+      s.owned.forklift = {
+        y: s.clock.year,
+        d: s.clock.day,
+        n: (s.owned.forklift?.n || 0) + 1,
+      };
+      ctx.emit({
+        type: "toast",
+        text: L.forklift.rented,
+        cls: "good",
+        icon: "scale",
+      });
       return undefined;
     },
   },
@@ -102,12 +165,24 @@ export default {
     if (!inWeighoff(s)) return undefined;
     const st = current(s);
     if (!st) return undefined;
-    if (st.k === 'watch' && !st.done) return { type: 'weighoff/watch', hits: botHits(s, P, st) };
-    if (st.k === 'lift' && !st.done && !st.auto) return { type: 'weighoff/heave', plot: st.plot, beats: botBeats(s, P, st) };
-    return { type: 'weighoff/next' };
+    if (st.k === "watch" && !st.done)
+      return { type: "weighoff/watch", hits: botHits(s, P, st) };
+    if (st.k === "lift" && !st.done && !st.auto)
+      return {
+        type: "weighoff/heave",
+        plot: st.plot,
+        beats: botBeats(s, P, st),
+      };
+    return { type: "weighoff/next" };
   },
   summary(s) {
     const h = s.weighoff.history.at(-1);
-    return { place: h?.place ?? 0, prizes: h?.total ?? 0, won: h?.place === 1 ? 1 : 0, crown: h?.crown ? 1 : 0, record: h?.record ? 1 : 0 };
+    return {
+      place: h?.place ?? 0,
+      prizes: h?.total ?? 0,
+      won: h?.place === 1 ? 1 : 0,
+      crown: h?.crown ? 1 : 0,
+      record: h?.record ? 1 : 0,
+    };
   },
 } satisfies SimModule;

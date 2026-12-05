@@ -1,10 +1,14 @@
-import * as THREE from 'three';
-import { V3, clamp } from '../core/shared.js';
-import { terrainH } from '../core/terrain/height_cache.js';
-import { camera } from '../world/scene.js';
-import { ActorEntity } from '../chars/types.js';
-import { CAM } from '../systems/camera.js';
-import { RulesCameraOptions, RulesCameraPoint, RulesDialogueActor } from './types.js';
+import * as THREE from "three";
+import { V3, clamp } from "../core/shared.js";
+import { terrainH } from "../core/terrain/height_cache.js";
+import { camera } from "../world/scene.js";
+import { ActorEntity } from "../chars/types.js";
+import { CAM } from "../systems/camera.js";
+import {
+  RulesCameraOptions,
+  RulesCameraPoint,
+  RulesDialogueActor,
+} from "./types.js";
 
 const FRAME_ACTOR_HEAD_HEIGHT = 1.2;
 const FRAME_PROP_HEIGHT = 0.4;
@@ -40,7 +44,11 @@ function framePoint(p: RulesCameraPoint | ActorEntity): RulesCameraPoint {
   return { x: p.x, z: p.z, raw: true, y };
 }
 
-function centreOf(points: RulesCameraPoint[]): { x: number; y: number; z: number } {
+function centreOf(points: RulesCameraPoint[]): {
+  x: number;
+  y: number;
+  z: number;
+} {
   let x = 0,
     y = 0,
     z = 0;
@@ -81,7 +89,10 @@ function screenSpread(
 }
 
 // Frame several things at once: centre on them and stand back just far enough that they all fit above the dialogue box.
-export function camFrame(list: Array<RulesCameraPoint | ActorEntity>, o: RulesCameraOptions = {}): void {
+export function camFrame(
+  list: Array<RulesCameraPoint | ActorEntity>,
+  o: RulesCameraOptions = {},
+): void {
   const points = list.filter(Boolean).map(framePoint);
   if (!points.length) return;
   if (o.yaw !== undefined) CAM.yawT = o.yaw;
@@ -90,21 +101,32 @@ export function camFrame(list: Array<RulesCameraPoint | ActorEntity>, o: RulesCa
   const halfFovTan = Math.tan((camera.fov * Math.PI) / 360),
     halfWidthTan = halfFovTan * camera.aspect;
   const fit =
-    Math.max(width / (halfWidthTan * FRAME_FILL_WIDTH), height / (halfFovTan * FRAME_FILL_HEIGHT)) +
-    FRAME_MARGIN;
-  const dist = clamp(fit, o.min ?? FRAME_DEFAULT_MIN_DISTANCE, o.max ?? FRAME_DEFAULT_MAX_DISTANCE);
+    Math.max(
+      width / (halfWidthTan * FRAME_FILL_WIDTH),
+      height / (halfFovTan * FRAME_FILL_HEIGHT),
+    ) + FRAME_MARGIN;
+  const dist = clamp(
+    fit,
+    o.min ?? FRAME_DEFAULT_MIN_DISTANCE,
+    o.max ?? FRAME_DEFAULT_MAX_DISTANCE,
+  );
   CAM.focus = { ...centre, dist, rate: o.rate, pts: points };
 }
 
 const _keepProbe = new V3();
 const isInShot = (p: THREE.Vector3): boolean =>
-  p.z < 1 && Math.abs(p.x) < SHOT_LIMIT_X && p.y > SHOT_LIMIT_Y_BELOW && p.y < SHOT_LIMIT_Y_ABOVE;
+  p.z < 1 &&
+  Math.abs(p.x) < SHOT_LIMIT_X &&
+  p.y > SHOT_LIMIT_Y_BELOW &&
+  p.y < SHOT_LIMIT_Y_ABOVE;
 
 // In a cutscene, whoever speaks from outside the shot is brought into it, along with what the shot was already on.
 export function camKeep(c: RulesDialogueActor): void {
   const focus = CAM.focus;
   if (!focus || !c || !c.root || !c.root.visible) return;
-  _keepProbe.set(c.x, (c.smoothY ?? c.y) + KEEP_SPEAKER_CHEST_HEIGHT, c.z).project(camera);
+  _keepProbe
+    .set(c.x, (c.smoothY ?? c.y) + KEEP_SPEAKER_CHEST_HEIGHT, c.z)
+    .project(camera);
   if (isInShot(_keepProbe)) {
     _keepProbe.set(focus.x, focus.y, focus.z).project(camera);
     if (isInShot(_keepProbe)) return; // (the camera may still be on its way)

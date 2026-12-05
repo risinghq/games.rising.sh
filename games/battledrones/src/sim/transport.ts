@@ -36,7 +36,8 @@ export function findUnit(w: World, id: number): Unit | null {
 
 /** The Condor carrying unit `unitId`, or null when it is not aboard one. */
 export function carrierOf(w: World, unitId: number): Unit | null {
-  for (const c of w.units.values()) if (c.passengers?.some((p) => p.id === unitId)) return c;
+  for (const c of w.units.values())
+    if (c.passengers?.some((p) => p.id === unitId)) return c;
   return null;
 }
 
@@ -46,7 +47,14 @@ export function carrierOf(w: World, unitId: number): Unit | null {
  */
 export function stowAboard(w: World, c: Unit, squad: Unit): void {
   if (freeSeats(c) === 0) return;
-  w.fx.push({ type: "embark", faction: squad.faction, carrierId: c.id, unitId: squad.id, x: squad.x, y: squad.y });
+  w.fx.push({
+    type: "embark",
+    faction: squad.faction,
+    carrierId: c.id,
+    unitId: squad.id,
+    x: squad.x,
+    y: squad.y,
+  });
   w.units.delete(squad.id);
   squad.order = { type: "idle" };
   squad.path = null;
@@ -60,7 +68,10 @@ export function stowAboard(w: World, c: Unit, squad: Unit): void {
 /** Seats left aboard a transport (0 for anything that carries nothing, and for a Condor lifting a Goliath: lift.ts). */
 export function freeSeats(c: Unit): number {
   if (c.order.type === "lift") return 0;
-  return Math.max(0, (UNITS[c.kind].capacity ?? 0) - (c.passengers?.length ?? 0));
+  return Math.max(
+    0,
+    (UNITS[c.kind].capacity ?? 0) - (c.passengers?.length ?? 0),
+  );
 }
 
 /** Is this a transport with anyone aboard? */
@@ -69,7 +80,8 @@ export function isLoaded(c: Unit): boolean {
 }
 
 /** Can a squad stand on this tile? (Foot-passable ground, no building on it.) */
-const standable = (w: World, tx: number, ty: number): boolean => passable(w, tx, ty, "foot");
+const standable = (w: World, tx: number, ty: number): boolean =>
+  passable(w, tx, ty, "foot");
 
 /** Can a squad stand on tile (fx, fy) of a side's frame? (Off the map: no.) */
 type StandOk = (fx: number, fy: number) => boolean;
@@ -100,7 +112,12 @@ function isClear(ok: StandOk, x: number, y: number): boolean {
   return true;
 }
 
-const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const;
+const CORNERS = [
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1],
+] as const;
 
 /**
  * The clear point (isClear) of frame tile (fx, fy) nearest (px, py): kept
@@ -108,12 +125,24 @@ const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const;
  * a little off the others (never exactly on a tile edge). The tile's centre
  * when that fails; null when a squad can't stand on the tile at all.
  */
-function clearIn(ok: StandOk, fx: number, fy: number, px: number, py: number): { x: number; y: number } | null {
+function clearIn(
+  ok: StandOk,
+  fx: number,
+  fy: number,
+  px: number,
+  py: number,
+): { x: number; y: number } | null {
   if (!ok(fx, fy)) return null;
   const c = INFANTRY.dropClear;
   const m = (open: boolean) => (open ? 0.1 : c);
-  let x = Math.max(fx + m(ok(fx - 1, fy)), Math.min(fx + 1 - m(ok(fx + 1, fy)), px));
-  let y = Math.max(fy + m(ok(fx, fy - 1)), Math.min(fy + 1 - m(ok(fx, fy + 1)), py));
+  let x = Math.max(
+    fx + m(ok(fx - 1, fy)),
+    Math.min(fx + 1 - m(ok(fx + 1, fy)), px),
+  );
+  let y = Math.max(
+    fy + m(ok(fx, fy - 1)),
+    Math.min(fy + 1 - m(ok(fx, fy + 1)), py),
+  );
   for (const [dx, dy] of CORNERS) {
     if (ok(fx + dx, fy + dy)) continue;
     const cx = fx + (dx > 0 ? 1 : 0);
@@ -134,7 +163,12 @@ function clearIn(ok: StandOk, fx: number, fy: number, px: number, py: number): {
  * deterministic, mirror-fair ties (red's frame point is blue's give or take
  * the last bit).
  */
-function nearestClear(ok: StandOk, p: { x: number; y: number }, span: number, maxD: number): { x: number; y: number } | null {
+function nearestClear(
+  ok: StandOk,
+  p: { x: number; y: number },
+  span: number,
+  maxD: number,
+): { x: number; y: number } | null {
   if (isClear(ok, p.x, p.y)) return { x: p.x, y: p.y };
   const fx0 = Math.floor(p.x);
   const fy0 = Math.floor(p.y);
@@ -153,7 +187,8 @@ function nearestClear(ok: StandOk, p: { x: number; y: number }, span: number, ma
         const d = hypot(q.x - p.x, q.y - p.y);
         if (d > maxD + 1e-9) continue;
         const nearer = d < bestD - 1e-9;
-        const tie = !nearer && d < bestD + 1e-9 && (dy < bdy || (dy === bdy && dx < bdx));
+        const tie =
+          !nearer && d < bestD + 1e-9 && (dy < bdy || (dy === bdy && dx < bdx));
         if (!nearer && !tie) continue;
         bestD = d;
         best = q;
@@ -171,13 +206,20 @@ function nearestClear(ok: StandOk, p: { x: number; y: number }, span: number, ma
  * Water, Rock or a building. Scanned in the side's own frame, so red's choice
  * is always the mirror image of blue's. Null only when nowhere on the map will do.
  */
-export function dropPoint(w: World, faction: Faction, x: number, y: number): { x: number; y: number } | null {
+export function dropPoint(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+): { x: number; y: number } | null {
   const fr = sideFrame(w, faction);
   const ok = standOk(w, fr);
   const p = fr.toFrame({ x, y });
   if (isClear(ok, p.x, p.y)) return { x, y };
   const R = INFANTRY.dropSearch;
-  const at = nearestClear(ok, p, Math.ceil(R), R) ?? nearestClear(ok, p, Math.max(w.width, w.height), Infinity);
+  const at =
+    nearestClear(ok, p, Math.ceil(R), R) ??
+    nearestClear(ok, p, Math.max(w.width, w.height), Infinity);
   return at ? fr.toWorld(at) : null;
 }
 
@@ -194,7 +236,13 @@ const SEAT_RINGS = [0.45, 0.9, 1.35];
  * so separation never shoves one toward the water; failing that, the point
  * itself.
  */
-function seatSpots(w: World, faction: Faction, x: number, y: number, ps: readonly Unit[]): { x: number; y: number }[] {
+function seatSpots(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+  ps: readonly Unit[],
+): { x: number; y: number }[] {
   if (ps.length <= 1) return ps.map(() => ({ x, y }));
   const fr = sideFrame(w, faction);
   const ok = standOk(w, fr);
@@ -202,12 +250,22 @@ function seatSpots(w: World, faction: Faction, x: number, y: number, ps: readonl
   const out: { x: number; y: number }[] = [];
   ps.forEach((u, i) => {
     const a0 = (i / ps.length) * Math.PI * 2 + 0.4;
-    const at = (a: number, r: number) => ({ x: p.x + sin(a) * r, y: p.y - cos(a) * r });
+    const at = (a: number, r: number) => ({
+      x: p.x + sin(a) * r,
+      y: p.y - cos(a) * r,
+    });
     // (movement.ts separate: squads part to max(0.7, the two radii))
     const apart = (q: { x: number; y: number }) =>
-      out.every((o, j) => hypot(q.x - o.x, q.y - o.y) >= Math.max(0.7, UNITS[u.kind].radius + UNITS[ps[j]!.kind].radius) - 1e-9);
+      out.every(
+        (o, j) =>
+          hypot(q.x - o.x, q.y - o.y) >=
+          Math.max(0.7, UNITS[u.kind].radius + UNITS[ps[j]!.kind].radius) -
+            1e-9,
+      );
     let s: { x: number; y: number } | null = null;
-    for (const a of SEAT_RINGS.flatMap((r) => SEAT_STEPS.map((k) => at(a0 + (k * Math.PI) / 4, r)))) {
+    for (const a of SEAT_RINGS.flatMap((r) =>
+      SEAT_STEPS.map((k) => at(a0 + (k * Math.PI) / 4, r)),
+    )) {
       const q = nearestClear(ok, a, 1, 0.4); // (a spot by the water's edge: just off it)
       if (q && apart(q)) {
         s = q;
@@ -220,7 +278,13 @@ function seatSpots(w: World, faction: Faction, x: number, y: number, ps: readonl
 }
 
 /** Put a Condor's passengers back on the field around (x, y); returns their ids. */
-function disembarkAll(w: World, c: Unit, x: number, y: number, bailout: boolean): number[] {
+function disembarkAll(
+  w: World,
+  c: Unit,
+  x: number,
+  y: number,
+  bailout: boolean,
+): number[] {
   const ps = c.passengers ?? [];
   const ids: number[] = [];
   const seats = seatSpots(w, c.faction, x, y, ps);
@@ -238,7 +302,16 @@ function disembarkAll(w: World, c: Unit, x: number, y: number, bailout: boolean)
     ids.push(p.id);
   });
   c.passengers = [];
-  if (ids.length > 0) w.fx.push({ type: "disembark", faction: c.faction, carrierId: c.id, unitIds: ids, x, y, bailout });
+  if (ids.length > 0)
+    w.fx.push({
+      type: "disembark",
+      faction: c.faction,
+      carrierId: c.id,
+      unitIds: ids,
+      x,
+      y,
+      bailout,
+    });
   return ids;
 }
 
@@ -267,10 +340,14 @@ export function bailOut(w: World, c: Unit): number[] {
 // ----------------------------------------------------------- commands ---
 
 /** Apply a `board` or `unload` command (validated: own units of the right kinds only). */
-export function applyTransportCommand(w: World, c: Extract<Command, { type: "board" | "unload" }>): void {
+export function applyTransportCommand(
+  w: World,
+  c: Extract<Command, { type: "board" | "unload" }>,
+): void {
   if (c.type === "board") {
     const carrier = w.units.get(c.carrierId);
-    if (!carrier || carrier.faction !== c.faction || !isTransport(carrier.kind)) return;
+    if (!carrier || carrier.faction !== c.faction || !isTransport(carrier.kind))
+      return;
     for (const id of c.unitIds) {
       // (a squad already aboard is not on the field: w.units misses it and it is ignored)
       const u = w.units.get(id);
@@ -285,7 +362,12 @@ export function applyTransportCommand(w: World, c: Extract<Command, { type: "boa
     const u = w.units.get(id);
     if (!u || u.faction !== c.faction || !isLoaded(u)) continue;
     const hasPoint = Number.isFinite(c.x) && Number.isFinite(c.y);
-    const at = dropPoint(w, u.faction, hasPoint ? c.x! : u.x, hasPoint ? c.y! : u.y);
+    const at = dropPoint(
+      w,
+      u.faction,
+      hasPoint ? c.x! : u.x,
+      hasPoint ? c.y! : u.y,
+    );
     if (!at) continue; // nowhere within reach a squad could stand
     u.order = { type: "unload", x: at.x, y: at.y, hover: -1 };
     u.path = null;
@@ -305,7 +387,7 @@ function backOff(w: World, c: Unit): UnitOrder {
   return {
     type: "move",
     x: Math.min(w.width - 0.5, Math.max(0.5, c.x - sin(c.facing) * d)),
-    y: Math.min(w.height - 0.5, Math.max(0.5, c.y + cos(c.facing) * d))
+    y: Math.min(w.height - 0.5, Math.max(0.5, c.y + cos(c.facing) * d)),
   };
 }
 
@@ -355,7 +437,14 @@ export function tickTransport(w: World): void {
     climbing.add(c.id);
     if (++o.ticks < boardTicks) continue;
     // climb aboard (from where it stands): off the field, into the hold
-    w.fx.push({ type: "embark", faction: u.faction, carrierId: c.id, unitId: u.id, x: u.x, y: u.y });
+    w.fx.push({
+      type: "embark",
+      faction: u.faction,
+      carrierId: c.id,
+      unitId: u.id,
+      x: u.x,
+      y: u.y,
+    });
     w.units.delete(u.id);
     u.order = { type: "idle" };
     u.pathGoal = null;
@@ -380,7 +469,12 @@ export function tickTransport(w: World): void {
         if (at) disembarkAll(w, c, at.x, at.y, false);
         c.order = at ? backOff(w, c) : { type: "idle" };
       }
-    } else if (c.order.type === "idle" && !stunned && freeSeats(c) > 0 && !climbing.has(c.id)) {
+    } else if (
+      c.order.type === "idle" &&
+      !stunned &&
+      freeSeats(c) > 0 &&
+      !climbing.has(c.id)
+    ) {
       // an idle Condor comes to meet the nearest squad boarding it (not drifting off one that is climbing in)
       let near: Unit | null = null;
       let nearD = Infinity;
@@ -391,7 +485,8 @@ export function tickTransport(w: World): void {
           near = s;
         }
       }
-      if (near && nearD > INFANTRY.boardRange * 0.6) moveUnitToward(w, c, near.x, near.y);
+      if (near && nearD > INFANTRY.boardRange * 0.6)
+        moveUnitToward(w, c, near.x, near.y);
     }
     for (const p of c.passengers ?? []) {
       p.x = c.x;

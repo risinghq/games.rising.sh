@@ -6,7 +6,15 @@ import { flysGivenCondor } from "../condor";
 import { airliftActive } from "../airlift";
 import { distToFootprint, goliathsOf, isAnchored } from "../../goliath";
 import type { Building, BuildingKind, Faction, World } from "../../types";
-import { buildingCenter, dist, hqOf, isResource, nearestDropOff, sideFrame, tileIndex } from "../../world";
+import {
+  buildingCenter,
+  dist,
+  hqOf,
+  isResource,
+  nearestDropOff,
+  sideFrame,
+  tileIndex,
+} from "../../world";
 import type { AiState } from "./strategy";
 
 /**
@@ -21,21 +29,31 @@ export function nextBuilding(
   myBuildings: Building[],
   s: AiState,
   gantry = false,
-  fits?: (kind: BuildingKind) => boolean
+  fits?: (kind: BuildingKind) => boolean,
 ): BuildingKind | null {
   const have = new Map<BuildingKind, number>();
   // (with no HQ every building is an outpost: then they're the base)
   const hasHq = !!hqOf(w, faction);
-  for (const b of myBuildings) if (!b.outpost || !hasHq) have.set(b.kind, (have.get(b.kind) ?? 0) + 1);
+  for (const b of myBuildings)
+    if (!b.outpost || !hasHq) have.set(b.kind, (have.get(b.kind) ?? 0) + 1);
   // Infantry War: an Assembly Bay wherever the plan says Fab Plant
   const infantryWar = infantryArmy(w, faction);
-  const order = s.strategy.buildOrder.map((k): BuildingKind => (infantryWar && k === "fab-plant" ? "assembly-bay" : k));
+  const order = s.strategy.buildOrder.map((k): BuildingKind =>
+    infantryWar && k === "fab-plant" ? "assembly-bay" : k,
+  );
   // Last Stand: static defences earn their keep against endless waves
-  if (w.survival) order.push("turret", "sam-site", "turret", "turret", "sam-site", "turret");
-  for (let i = 0; i < s.extraSams; i++) order.splice(Math.min(order.length, 2 + i), 0, "sam-site");
-  for (let i = 0; i < s.extraTurrets; i++) order.splice(Math.min(order.length, 2 + i), 0, "turret");
+  if (w.survival)
+    order.push("turret", "sam-site", "turret", "turret", "sam-site", "turret");
+  for (let i = 0; i < s.extraSams; i++)
+    order.splice(Math.min(order.length, 2 + i), 0, "sam-site");
+  for (let i = 0; i < s.extraTurrets; i++)
+    order.splice(Math.min(order.length, 2 + i), 0, "turret");
   // Mastodons (or Hornets) seen, or a Condor to fill (Airborne): an Assembly Bay, early in the queue
-  if (((s.strategy.bayVsArmour && s.seenHeavy >= 2) || flysGivenCondor(w, faction, s)) && !order.includes("assembly-bay"))
+  if (
+    ((s.strategy.bayVsArmour && s.seenHeavy >= 2) ||
+      flysGivenCondor(w, faction, s)) &&
+    !order.includes("assembly-bay")
+  )
     order.splice(Math.min(order.length, 3), 0, "assembly-bay");
   // island relays (ai/airlift/): squads hold them, so the Assembly Bay comes
   // second; and an Airpad by third, for more Condors and the air that clears
@@ -47,18 +65,23 @@ export function nextBuilding(
       if (i > 0) order.splice(i, 1);
       order.splice(Math.min(order.length, slot + 1), 0, k);
     });
-    if (order.filter((k) => k === "airpad").length < 2) order.splice(Math.min(order.length, 5), 0, "airpad");
+    if (order.filter((k) => k === "airpad").length < 2)
+      order.splice(Math.min(order.length, 5), 0, "airpad");
   }
   // the Gantry (and the prerequisites it lacks, all four needed) once the order is through
   if (gantry) {
-    for (const k of BUILDINGS.gantry.requiresAll ?? []) if (!order.includes(k)) order.push(k);
+    for (const k of BUILDINGS.gantry.requiresAll ?? [])
+      if (!order.includes(k)) order.push(k);
     order.push("gantry");
   }
   const fabs = order.filter((k) => k === "fab-plant").length;
   const pads = order.filter((k) => k === "airpad").length;
   const noFab = bannedBy(w, "fab-plant", faction) !== null; // Air War mutator (or an op)
   for (let i = 0; i < s.extraProduction; i++) {
-    const air = s.strategy.airOnly || noFab || (!s.strategy.heavy && pads + (i % 2) <= fabs);
+    const air =
+      s.strategy.airOnly ||
+      noFab ||
+      (!s.strategy.heavy && pads + (i % 2) <= fabs);
     order.push(infantryWar ? "assembly-bay" : air ? "airpad" : "fab-plant");
   }
   const wanted = new Map<BuildingKind, number>();
@@ -85,7 +108,7 @@ export function nextBuilding(
 export function depotSite(
   w: World,
   faction: Faction,
-  hqC: { x: number; y: number }
+  hqC: { x: number; y: number },
 ): { spot: { tx: number; ty: number } } | null {
   const fr = sideFrame(w, faction); // scanned in the side's own frame (mirror-fair ties)
   let best: { x: number; y: number; d: number } | null = null;
@@ -105,7 +128,8 @@ export function depotSite(
   if (!spot || dist(spot.tx + 1, spot.ty + 1, best.x, best.y) > 5) return null;
   // reachable by ground from just behind the HQ (in the side's own frame)
   const [bx, by] = fr.vec(0, 2.5);
-  if (!findPath(w, hqC.x + bx, hqC.y + by, best.x, best.y, "ground", faction)) return null;
+  if (!findPath(w, hqC.x + bx, hqC.y + by, best.x, best.y, "ground", faction))
+    return null;
   return { spot };
 }
 
@@ -114,7 +138,7 @@ export function findPlacementSpot(
   w: World,
   faction: Faction,
   kind: BuildingKind,
-  anchor: { x: number; y: number }
+  anchor: { x: number; y: number },
 ): { tx: number; ty: number } | null {
   const size = BUILDINGS[kind].size;
   // candidates are generated and compared in the side's own frame, so ties
@@ -126,11 +150,18 @@ export function findPlacementSpot(
   // round every building of the base (outposts never give build range) and every dug-in Goliath's ring
   const centres: { c: { x: number; y: number }; r: number }[] = [];
   for (const b of w.buildings.values())
-    if (b.faction === faction && !b.outpost) centres.push({ c: buildingCenter(b), r: ECONOMY.buildRadius + 2 });
+    if (b.faction === faction && !b.outpost)
+      centres.push({ c: buildingCenter(b), r: ECONOMY.buildRadius + 2 });
   const dugIn = goliathsOf(w, faction).filter(isAnchored);
-  if (kind !== "hq") for (const g of dugIn) centres.push({ c: g, r: Math.ceil(GOLIATH.buildRing + size) });
+  if (kind !== "hq")
+    for (const g of dugIn)
+      centres.push({ c: g, r: Math.ceil(GOLIATH.buildRing + size) });
   /** A tile's lane round a dug-in Goliath's feet stays open (it walks out again once packed up). */
-  const atFeet = (tx: number, ty: number) => dugIn.some((g) => distToFootprint(tx, ty, size, g.x, g.y) < GOLIATH.footprint / 2 + 1);
+  const atFeet = (tx: number, ty: number) =>
+    dugIn.some(
+      (g) =>
+        distToFootprint(tx, ty, size, g.x, g.y) < GOLIATH.footprint / 2 + 1,
+    );
   for (const { c: at, r } of centres) {
     const c = fr.toFrame(at);
     for (let dy = -r; dy <= r; dy++)
@@ -159,11 +190,10 @@ function tooCramped(w: World, tx: number, ty: number, size: number): boolean {
       [tx + i, ty - 1],
       [tx + i, ty + size],
       [tx - 1, ty + i],
-      [tx + size, ty + i]
+      [tx + size, ty + i],
     ] as [number, number][]) {
       if (x < 0 || y < 0 || x >= w.width || y >= w.height) continue;
       if (w.occupancy[y * w.width + x] === 0) free++;
     }
   return free < (size + 2) * 2;
 }
-

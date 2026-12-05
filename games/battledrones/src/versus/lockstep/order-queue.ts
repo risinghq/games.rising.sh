@@ -1,7 +1,13 @@
 import type { Command } from "../../sim/types";
 
 type CommandType = Command["type"];
-const MOVE_REPLACES: ReadonlySet<CommandType> = new Set(["move", "attackMove", "attack", "harvest", "stop"]);
+const MOVE_REPLACES: ReadonlySet<CommandType> = new Set([
+  "move",
+  "attackMove",
+  "attack",
+  "harvest",
+  "stop",
+]);
 /**
  * The queued orders a newer one of each type replaces outright, unit by unit
  * (sim.ts applyCommand). A move or attackMove resets everything those set:
@@ -15,7 +21,7 @@ const REPLACES: Partial<Record<CommandType, ReadonlySet<CommandType>>> = {
   move: MOVE_REPLACES,
   attackMove: MOVE_REPLACES,
   attack: new Set(["attack"]),
-  stop: new Set(["stop"])
+  stop: new Set(["stop"]),
 };
 
 /** Every unit a command names: its unit list, and a Condor boarded or a Goliath lifted. */
@@ -89,9 +95,16 @@ export class OrderQueue {
       const q = this.items[i]!;
       const ids = namedUnits(q.command);
       if (!ids.some((id) => named.has(id))) continue;
-      if (replaces.has(q.command.type) && ids.every((id) => named.has(id) && !blocked.has(id))) {
+      if (
+        replaces.has(q.command.type) &&
+        ids.every((id) => named.has(id) && !blocked.has(id))
+      ) {
         this.items.splice(i, 1);
-        for (const id of ids) waiting.set(id, Math.min(waiting.get(id) ?? at, q.since?.get(id) ?? q.at));
+        for (const id of ids)
+          waiting.set(
+            id,
+            Math.min(waiting.get(id) ?? at, q.since?.get(id) ?? q.at),
+          );
       } else for (const id of ids) blocked.add(id);
     }
     // the units that have waited longest go first: in id order the last pieces would lose every time to the
@@ -102,7 +115,11 @@ export class OrderQueue {
         const t = waiting.get(id);
         if (t !== undefined) since.set(id, t);
       }
-      return { command, at: Math.min(at, ...since.values()), since: since.size ? since : undefined };
+      return {
+        command,
+        at: Math.min(at, ...since.values()),
+        since: since.size ? since : undefined,
+      };
     });
     queued.sort((p, q) => p.at - q.at); // (stable: equal waits keep their order)
     this.items.push(...queued);

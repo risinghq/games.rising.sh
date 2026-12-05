@@ -32,20 +32,32 @@ export function gatherRecruits(
   ctx: AirliftContext,
   islands: readonly Island[],
   home: Point,
-  targets: Targets
+  targets: Targets,
 ): Recruits {
   const fr = sideFrame(w, faction);
   // squads free to fly, nearest home first (Sniper Teams only when nobody else is free;
   // Rocket Squads first once the enemy flies drones: a garrison is its own anti-air)
-  const rank = (u: Unit) => (u.kind === "sniper" ? 2 : u.kind === "rocket-squad" && s.seenAir >= 2 ? 0 : 1);
+  const rank = (u: Unit) =>
+    u.kind === "sniper"
+      ? 2
+      : u.kind === "rocket-squad" && s.seenAir >= 2
+        ? 0
+        : 1;
   const pool = ctx.army
     .filter(
       (u) =>
-        isInfantry(u.kind) && !ctx.used.has(u.id) && (u.order.type === "idle" || u.order.type === "attackMove") &&
-        u.autoTargetId === null && u.hp >= UNITS[u.kind].hp * AIRLIFT.minHp &&
-        dist(u.x, u.y, home.x, home.y) <= AIRLIFT.reach
+        isInfantry(u.kind) &&
+        !ctx.used.has(u.id) &&
+        (u.order.type === "idle" || u.order.type === "attackMove") &&
+        u.autoTargetId === null &&
+        u.hp >= UNITS[u.kind].hp * AIRLIFT.minHp &&
+        dist(u.x, u.y, home.x, home.y) <= AIRLIFT.reach,
     )
-    .sort((a, b) => rank(a) - rank(b) || dist(a.x, a.y, home.x, home.y) - dist(b.x, b.y, home.x, home.y));
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        dist(a.x, a.y, home.x, home.y) - dist(b.x, b.y, home.x, home.y),
+    );
 
   const free = () => pool.filter((u) => !ctx.used.has(u.id));
 
@@ -61,13 +73,27 @@ export function gatherRecruits(
   };
 
   const surplus = (): { it: Island; squads: Unit[] } | null => {
-    const inFrame = [...islands].sort((a, b) => fr.toFrame(a.l).y - fr.toFrame(b.l).y || fr.toFrame(a.l).x - fr.toFrame(b.l).x);
+    const inFrame = [...islands].sort(
+      (a, b) =>
+        fr.toFrame(a.l).y - fr.toFrame(b.l).y ||
+        fr.toFrame(a.l).x - fr.toFrame(b.l).x,
+    );
     for (const it of inFrame) {
       const extra = it.ours.length - targets.crewOf(it.l);
-      if (it.l.owner !== faction || !it.l.crewed || extra <= 0 || it.guard > 0) continue;
+      if (it.l.owner !== faction || !it.l.crewed || extra <= 0 || it.guard > 0)
+        continue;
       const squads = it.ours
-        .filter((u) => u.order.type === "idle" && u.autoTargetId === null && u.hp >= UNITS[u.kind].hp * AIRLIFT.minHp)
-        .sort((a, b) => (a.kind === "rocket-squad" ? 1 : 0) - (b.kind === "rocket-squad" ? 1 : 0) || a.id - b.id)
+        .filter(
+          (u) =>
+            u.order.type === "idle" &&
+            u.autoTargetId === null &&
+            u.hp >= UNITS[u.kind].hp * AIRLIFT.minHp,
+        )
+        .sort(
+          (a, b) =>
+            (a.kind === "rocket-squad" ? 1 : 0) -
+              (b.kind === "rocket-squad" ? 1 : 0) || a.id - b.id,
+        )
         .slice(0, Math.min(extra, CONDOR_SEATS));
       if (squads.length > 0) return { it, squads };
     }

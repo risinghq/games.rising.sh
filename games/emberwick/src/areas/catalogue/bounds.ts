@@ -1,7 +1,6 @@
 // ---- axis-aligned bounds on the ground plane -----------------------------------------------------
-import { EditorBounds, EditorPoint } from '../types.js';
-import { FAR_AWAY } from './ground.js';
-
+import { EditorBounds, EditorPoint } from "../types.js";
+import { FAR_AWAY } from "./ground.js";
 
 export function boundsAround(x: number, z: number, r: number): EditorBounds {
   return { x0: x - r, x1: x + r, z0: z - r, z1: z + r };
@@ -21,7 +20,10 @@ export function boundsPts(pts: EditorPoint[], pad: number): EditorBounds {
   return { x0: x0 - pad, x1: x1 + pad, z0: z0 - pad, z1: z1 + pad };
 }
 
-export function bUnion(a: EditorBounds | null, b: EditorBounds | null): EditorBounds | null {
+export function bUnion(
+  a: EditorBounds | null,
+  b: EditorBounds | null,
+): EditorBounds | null {
   if (!a) return b ? { ...b } : null;
   if (!b) return a;
   return {

@@ -1,12 +1,11 @@
 // ---- Southfields: the east road's bridge over the river ------------------------------------------------
-import { PI, lerp, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { box, cyl } from '../../core/geometry/primitives.js';
-import { addColW, walkRamp, walkRect } from '../../core/physics.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { WOOD } from '../../props/context.js';
-import { startSouthfieldsBatch } from './road.js';
-
+import { PI, lerp, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { box, cyl } from "../../core/geometry/primitives.js";
+import { addColW, walkRamp, walkRect } from "../../core/physics.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { WOOD } from "../../props/context.js";
+import { startSouthfieldsBatch } from "./road.js";
 
 const BRIDGE = {
   z: 135.6,
@@ -24,10 +23,18 @@ const BRIDGE = {
 // Deck height along the bridge: ramps up from each bank, level in the middle.
 function bridgeDeckY(x: number, westY: number, eastY: number): number {
   if (x < BRIDGE.levelFrom) {
-    return lerp(westY, BRIDGE.deckY, (x - BRIDGE.westBank) / (BRIDGE.levelFrom - BRIDGE.westBank));
+    return lerp(
+      westY,
+      BRIDGE.deckY,
+      (x - BRIDGE.westBank) / (BRIDGE.levelFrom - BRIDGE.westBank),
+    );
   }
   if (x > BRIDGE.levelTo) {
-    return lerp(BRIDGE.deckY, eastY, (x - BRIDGE.levelTo) / (BRIDGE.eastBank - BRIDGE.levelTo));
+    return lerp(
+      BRIDGE.deckY,
+      eastY,
+      (x - BRIDGE.levelTo) / (BRIDGE.eastBank - BRIDGE.levelTo),
+    );
   }
   return BRIDGE.deckY;
 }
@@ -40,11 +47,31 @@ export function buildEastBridge() {
   const deckAt = (x: number) => bridgeDeckY(x, westY, eastY);
   for (let x = westBank; x < eastBank; x += BRIDGE.plankLength) {
     const y = deckAt(x + 0.16);
-    box(x + 0.16, y - 0.12, z, 0.3, 0.12, 2.8, vary(WOOD.mid, 0.08), PAT.PLANK, { uv: 0 });
+    box(
+      x + 0.16,
+      y - 0.12,
+      z,
+      0.3,
+      0.12,
+      2.8,
+      vary(WOOD.mid, 0.08),
+      PAT.PLANK,
+      { uv: 0 },
+    );
   }
   for (let x = westBank + 1; x < eastBank; x += BRIDGE.postSpacing) {
     for (const side of [-1, 1]) {
-      cyl(x, -1.8, z + side * halfWidth, 0.11, 0.12, deckAt(x) + 2.8, 6, WOOD.dark, PAT.BARK);
+      cyl(
+        x,
+        -1.8,
+        z + side * halfWidth,
+        0.11,
+        0.12,
+        deckAt(x) + 2.8,
+        6,
+        WOOD.dark,
+        PAT.BARK,
+      );
     }
   }
   for (const side of [-1, 1]) {
@@ -65,9 +92,31 @@ export function buildEastBridge() {
       );
     }
   }
-  walkRamp((westBank + levelFrom) / 2, z, 2.6, levelFrom - westBank, westY, BRIDGE.deckY, PI / 2);
-  walkRect((levelFrom + levelTo) / 2, z, levelTo - levelFrom, 2.6, BRIDGE.deckY);
-  walkRamp((levelTo + eastBank) / 2, z, 2.6, eastBank - levelTo, eastY, BRIDGE.deckY, -PI / 2);
+  walkRamp(
+    (westBank + levelFrom) / 2,
+    z,
+    2.6,
+    levelFrom - westBank,
+    westY,
+    BRIDGE.deckY,
+    PI / 2,
+  );
+  walkRect(
+    (levelFrom + levelTo) / 2,
+    z,
+    levelTo - levelFrom,
+    2.6,
+    BRIDGE.deckY,
+  );
+  walkRamp(
+    (levelTo + eastBank) / 2,
+    z,
+    2.6,
+    eastBank - levelTo,
+    eastY,
+    BRIDGE.deckY,
+    -PI / 2,
+  );
   for (const side of [-1, 1]) {
     addColW(
       (westBank + eastBank) / 2,

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { TICK_RATE, UNITS } from "../src/sim/balance";
 import { isVisible, tickFog } from "../src/sim/fog";
-import { Terrain, type Faction, type FxEvent, type World } from "../src/sim/types";
+import {
+  Terrain,
+  type Faction,
+  type FxEvent,
+  type World,
+} from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
 import {
@@ -22,18 +27,45 @@ import {
   planTicks,
   raidAdvice,
   tallyView,
-  type Rect
+  type Rect,
 } from "../src/core/awareness";
 import { BattleCallouts, type RadioLine } from "../src/core/callouts";
 import { CameraRig } from "../src/game/three/camera";
 
 const TICK_MS = 1000 / TICK_RATE;
 
-const hit = (faction: Faction, id: number, building: boolean, x: number, y: number, attackerId = 0): FxEvent => ({
-  type: "hit", faction, id, x, y, building, attackerId
+const hit = (
+  faction: Faction,
+  id: number,
+  building: boolean,
+  x: number,
+  y: number,
+  attackerId = 0,
+): FxEvent => ({
+  type: "hit",
+  faction,
+  id,
+  x,
+  y,
+  building,
+  attackerId,
 });
-const shot = (sourceId: number, x: number, y: number, tx = x + 3, ty = y): FxEvent => ({
-  type: "shot", fx: "cannon", x, y, tx, ty, fromAir: false, air: false, sourceId
+const shot = (
+  sourceId: number,
+  x: number,
+  y: number,
+  tx = x + 3,
+  ty = y,
+): FxEvent => ({
+  type: "shot",
+  fx: "cannon",
+  x,
+  y,
+  tx,
+  ty,
+  fromAir: false,
+  air: false,
+  sourceId,
 });
 
 describe("game speed", () => {
@@ -77,7 +109,9 @@ describe("game speed", () => {
     expect(s.value).toBe(3);
     s.held = false;
     const w = new GameSpeed(true);
-    expect([w.cycle(), w.cycle(), w.cycle(), w.cycle()]).toEqual([1.5, 2, 4, 1]);
+    expect([w.cycle(), w.cycle(), w.cycle(), w.cycle()]).toEqual([
+      1.5, 2, 4, 1,
+    ]);
     w.cycle();
     w.cycle();
     w.cycle();
@@ -98,7 +132,10 @@ describe("game speed", () => {
     expect(new GameSpeed(true, w.serialize()).base).toBe(4);
     expect(new GameSpeed(false, w.serialize()).base).toBe(1.5);
     expect(parseSpeed("{bad json")).toEqual({ play: 1, watch: 1 });
-    expect(parseSpeed(JSON.stringify({ play: 4, watch: 7 }))).toEqual({ play: 1, watch: 1 }); // 4× is spectator-only
+    expect(parseSpeed(JSON.stringify({ play: 4, watch: 7 }))).toEqual({
+      play: 1,
+      watch: 1,
+    }); // 4× is spectator-only
     expect(parseSpeed(null)).toEqual({ play: 1, watch: 1 });
   });
 });
@@ -136,7 +173,11 @@ describe("hotspots", () => {
     const fab = spawnBuilding(r.w, "fab-plant", "blue", 30, 4);
     const tank = spawnUnit(r.w, "stinger", "blue", 50, 50);
     for (let i = 0; i < 4; i++)
-      r.tick(hit("blue", tank.id, false, 50, 50), hit("blue", fab.id, true, 31, 5), hit("blue", hq.id, true, 5.5, 5.5));
+      r.tick(
+        hit("blue", tank.id, false, 50, 50),
+        hit("blue", fab.id, true, 31, 5),
+        hit("blue", hq.id, true, 5.5, 5.5),
+      );
     // a tank hit next to the HQ doesn't rename it
     r.tick(hit("blue", tank.id, false, 6, 6));
     const spots = r.heat.hotspots();
@@ -148,16 +189,28 @@ describe("hotspots", () => {
     const r = rig();
     const me = spawnUnit(r.w, "stinger", "blue", 20, 20);
     const foe = spawnUnit(r.w, "stinger", "red", 22, 20);
-    for (let i = 0; i < 3; i++) r.tick(shot(me.id, 20, 20), hit("red", foe.id, false, 22, 20), shot(foe.id, 22, 20, 20, 20));
+    for (let i = 0; i < 3; i++)
+      r.tick(
+        shot(me.id, 20, 20),
+        hit("red", foe.id, false, 22, 20),
+        shot(foe.id, 22, 20, 20, 20),
+      );
     expect(r.heat.hotspots()).toEqual([]);
     for (let i = 0; i < 3; i++) r.tick(shot(me.id, 20, 20));
-    expect(r.heat.hotspots()).toMatchObject([{ kind: "attack", label: "Attack" }]);
+    expect(r.heat.hotspots()).toMatchObject([
+      { kind: "attack", label: "Attack" },
+    ]);
   });
 
   it("merges nearby cells into one hotspot", () => {
     const r = rig();
     const a = spawnUnit(r.w, "stinger", "blue", 11, 11);
-    for (let i = 0; i < 3; i++) r.tick(hit("blue", a.id, false, 11, 11), hit("blue", a.id, false, 13, 13), hit("blue", a.id, false, 17, 11));
+    for (let i = 0; i < 3; i++)
+      r.tick(
+        hit("blue", a.id, false, 11, 11),
+        hit("blue", a.id, false, 13, 13),
+        hit("blue", a.id, false, 17, 11),
+      );
     expect(r.heat.hotspots()).toHaveLength(1);
   });
 
@@ -165,17 +218,38 @@ describe("hotspots", () => {
     const r = rig(true);
     const a = spawnUnit(r.w, "stinger", "red", 30, 30);
     for (let i = 0; i < 3; i++) r.tick(hit("red", a.id, false, 30, 30));
-    expect(r.heat.hotspots()).toMatchObject([{ kind: "fight", label: "Fight" }]);
+    expect(r.heat.hotspots()).toMatchObject([
+      { kind: "fight", label: "Fight" },
+    ]);
     const hq = spawnBuilding(r.w, "hq", "red", 4, 50);
     for (let i = 0; i < 3; i++) r.tick(hit("red", hq.id, true, 5.5, 51.5));
     expect(r.heat.hotspots().map((s) => s.label)).toContain("Red HQ");
   });
 
   it("an inbound raid already being fought shows as the fight, not twice", () => {
-    const fight = { key: "c1", kind: "defend" as const, x: 10, y: 10, heat: 3, label: "Base", priority: 53 };
-    const raid = { key: "i1", kind: "inbound" as const, x: 12, y: 12, heat: 1, label: "Raid", priority: 40 };
+    const fight = {
+      key: "c1",
+      kind: "defend" as const,
+      x: 10,
+      y: 10,
+      heat: 3,
+      label: "Base",
+      priority: 53,
+    };
+    const raid = {
+      key: "i1",
+      kind: "inbound" as const,
+      x: 12,
+      y: 12,
+      heat: 1,
+      label: "Raid",
+      priority: 40,
+    };
     const far = { ...raid, key: "i2", x: 40, y: 40 };
-    expect(mergeHotspots([fight], [raid, far]).map((s) => s.key)).toEqual(["c1", "i2"]);
+    expect(mergeHotspots([fight], [raid, far]).map((s) => s.key)).toEqual([
+      "c1",
+      "i2",
+    ]);
   });
 });
 
@@ -202,7 +276,10 @@ describe("inbound warning", () => {
   it("warns once when a visible armed group comes near, with counter advice by domain", () => {
     const r = rig();
     // in the fog, far away: nothing
-    const wasps = [spawnUnit(r.w, "wasp", "red", 50, 50), spawnUnit(r.w, "wasp", "red", 51, 50)];
+    const wasps = [
+      spawnUnit(r.w, "wasp", "red", 50, 50),
+      spawnUnit(r.w, "wasp", "red", 51, 50),
+    ];
     expect(r.tick(5)).toEqual([]);
     // visible near the harvester (its sight is 4 tiles)
     for (const [i, u] of wasps.entries()) {
@@ -210,7 +287,14 @@ describe("inbound warning", () => {
       u.y = 7;
     }
     const [wn] = r.tick();
-    expect(wn).toMatchObject({ domain: "air", text: "Enemy drones inbound", short: "Drones inbound", first: true, loud: true, count: 2 });
+    expect(wn).toMatchObject({
+      domain: "air",
+      text: "Enemy drones inbound",
+      short: "Drones inbound",
+      first: true,
+      loud: true,
+      count: 2,
+    });
     expect(wn!.advice).toMatch(/Flak/);
     expect(wn!.ids.sort()).toEqual(wasps.map((u) => u.id).sort());
     // the same group hanging around: no repeat
@@ -239,13 +323,23 @@ describe("inbound warning", () => {
     spawnUnit(r.w, "mastodon", "red", 6, 12);
     spawnUnit(r.w, "stinger", "red", 7, 12);
     const [a] = r.tick();
-    expect(a).toMatchObject({ domain: "ground", text: "Enemy Mastodons inbound", first: true, loud: true });
+    expect(a).toMatchObject({
+      domain: "ground",
+      text: "Enemy Mastodons inbound",
+      first: true,
+      loud: true,
+    });
     expect(a!.advice).toMatch(/Lancers/);
     // a second, separate group a moment later: tracked (arrow), but not shouted
     spawnUnit(r.w, "wasp", "red", 21, 8);
     const [b] = r.tick(5);
     expect(b).toMatchObject({ domain: "air", loud: false, first: false });
-    expect(r.watch.hotspots(r.now()).map((h) => h.label).sort()).toEqual(["Air raid", "Raid"]);
+    expect(
+      r.watch
+        .hotspots(r.now())
+        .map((h) => h.label)
+        .sort(),
+    ).toEqual(["Air raid", "Raid"]);
     // the arrows expire
     r.tick(10 * (INBOUND.arrowS + 1));
     expect(r.watch.hotspots(r.now())).toEqual([]);
@@ -273,7 +367,10 @@ describe("inbound warning", () => {
     expect(raidAdvice("ground", "mastodon").advice).toMatch(/Rocket Squads/);
     expect(raidAdvice("ground", "mortar").advice).toMatch(/Stingers/);
     expect(raidAdvice("mixed", "wasp").what).toBe("strike force");
-    expect(raidAdvice("ground", "trooper")).toEqual({ what: "troops", advice: "Mortars, Turrets or Snipers" });
+    expect(raidAdvice("ground", "trooper")).toEqual({
+      what: "troops",
+      advice: "Mortars, Turrets or Snipers",
+    });
     expect(raidAdvice("air", "condor").what).toBe("dropships");
   });
 
@@ -288,14 +385,22 @@ describe("inbound warning", () => {
     // what a Condor carries is hidden: an empty one warns just as a loaded one would
     const c = spawnUnit(r.w, "condor", "red", 21, 9);
     const [wn] = r.tick();
-    expect(wn).toMatchObject({ domain: "air", text: "Enemy dropships inbound", ids: [c.id] });
+    expect(wn).toMatchObject({
+      domain: "air",
+      text: "Enemy dropships inbound",
+      ids: [c.id],
+    });
     r.w.units.delete(c.id);
     const loaded = spawnUnit(r.w, "condor", "red", 21, 9);
     const t = spawnUnit(r.w, "trooper", "red", 21, 9);
     r.w.units.delete(t.id);
     loaded.passengers!.push(t);
     const [wl] = r.tick(40);
-    expect(wl).toMatchObject({ domain: "air", text: "Enemy dropships inbound", ids: [loaded.id] });
+    expect(wl).toMatchObject({
+      domain: "air",
+      text: "Enemy dropships inbound",
+      ids: [loaded.id],
+    });
     // the sniper gives itself away by firing: now it counts
     sn.firedTick = r.w.tick;
     const [ws] = r.tick();
@@ -305,7 +410,14 @@ describe("inbound warning", () => {
   it("an air raid warning stands in for 'Enemy aircraft detected'", () => {
     const w = createWorld(48, 48);
     const radio: RadioLine[] = [];
-    const c = new BattleCallouts({ world: w, player: "blue", spectator: false, onScreen: () => false, radio: (l) => radio.push(l), announce: () => {} });
+    const c = new BattleCallouts({
+      world: w,
+      player: "blue",
+      spectator: false,
+      onScreen: () => false,
+      radio: (l) => radio.push(l),
+      announce: () => {},
+    });
     spawnUnit(w, "stinger", "blue", 10, 10);
     c.inbound("air", 1);
     spawnUnit(w, "wasp", "red", 11, 10);
@@ -323,26 +435,53 @@ describe("tempo safety (drop to 1× when the player must react)", () => {
     spawnBuilding(w, "hq", "red", 56, 56);
     return { w, hq, tank, guard: new TempoGuard({ world: w, player: "blue" }) };
   };
-  const calldown = (faction: Faction, x: number, y: number, power: "barrage" | "hammer" = "barrage", radius = 2): FxEvent => ({
-    type: "calldown", id: 1, faction, power, x, y, radius, landTick: 999
+  const calldown = (
+    faction: Faction,
+    x: number,
+    y: number,
+    power: "barrage" | "hammer" = "barrage",
+    radius = 2,
+  ): FxEvent => ({
+    type: "calldown",
+    id: 1,
+    faction,
+    power,
+    x,
+    y,
+    radius,
+    landTick: 999,
   });
 
   it("an enemy calldown aimed at our units or buildings drops a fast game to 1×", () => {
     const r = rig();
-    expect(r.guard.check([calldown("red", 31, 30)], 10, [], true)).toMatchObject({ cause: "calldown", note: "enemy Barrage inbound", x: 31, y: 30 });
-    expect(r.guard.check([calldown("red", 6, 8, "hammer", 2.5)], 11, [], true)).toMatchObject({ cause: "calldown", note: "enemy Sky Hammer inbound" });
+    expect(
+      r.guard.check([calldown("red", 31, 30)], 10, [], true),
+    ).toMatchObject({
+      cause: "calldown",
+      note: "enemy Barrage inbound",
+      x: 31,
+      y: 30,
+    });
+    expect(
+      r.guard.check([calldown("red", 6, 8, "hammer", 2.5)], 11, [], true),
+    ).toMatchObject({ cause: "calldown", note: "enemy Sky Hammer inbound" });
     // far from anything of ours, or our own: no
     expect(r.guard.check([calldown("red", 45, 10)], 12, [], true)).toBeNull();
     expect(r.guard.check([calldown("blue", 31, 30)], 13, [], true)).toBeNull();
     // already at 1×: nothing to do
     expect(r.guard.check([calldown("red", 31, 30)], 14, [], false)).toBeNull();
-    expect(calldownThreatens(r.w, "blue", 30, 30 + 2 + TEMPO.reach + 0.1, 2)).toBe(false);
-    expect(calldownThreatens(r.w, "blue", 30, 30 + 2 + TEMPO.reach - 0.1, 2)).toBe(true);
+    expect(
+      calldownThreatens(r.w, "blue", 30, 30 + 2 + TEMPO.reach + 0.1, 2),
+    ).toBe(false);
+    expect(
+      calldownThreatens(r.w, "blue", 30, 30 + 2 + TEMPO.reach - 0.1, 2),
+    ).toBe(true);
   });
 
   it("the HQ coming under a new attack drops to 1×, but not every hit of the same siege", () => {
     const r = rig();
-    const hqHit = (t: number, fast = true) => r.guard.check([hit("blue", r.hq.id, true, 5.5, 5.5, 99)], t, [], fast);
+    const hqHit = (t: number, fast = true) =>
+      r.guard.check([hit("blue", r.hq.id, true, 5.5, 5.5, 99)], t, [], fast);
     expect(hqHit(20)).toMatchObject({ cause: "hq", note: "HQ under attack" });
     // the siege goes on: the player chose to speed up again, so leave it
     expect(hqHit(25)).toBeNull();
@@ -351,27 +490,54 @@ describe("tempo safety (drop to 1× when the player must react)", () => {
     expect(hqHit(25 + 2 * TEMPO.hqQuietS + 1)).toMatchObject({ cause: "hq" });
     // a siege that started at 1× doesn't snap the speed back when the player speeds up mid-siege
     const s = rig();
-    expect(s.guard.check([hit("blue", s.hq.id, true, 5.5, 5.5, 99)], 50, [], false)).toBeNull();
-    expect(s.guard.check([hit("blue", s.hq.id, true, 5.5, 5.5, 99)], 52, [], true)).toBeNull();
+    expect(
+      s.guard.check([hit("blue", s.hq.id, true, 5.5, 5.5, 99)], 50, [], false),
+    ).toBeNull();
+    expect(
+      s.guard.check([hit("blue", s.hq.id, true, 5.5, 5.5, 99)], 52, [], true),
+    ).toBeNull();
     // other buildings and units don't count
-    expect(s.guard.check([hit("blue", s.tank.id, false, 30, 30, 99)], 200, [], true)).toBeNull();
+    expect(
+      s.guard.check([hit("blue", s.tank.id, false, 30, 30, 99)], 200, [], true),
+    ).toBeNull();
   });
 
   it("a spoken inbound warning drops to 1×; the most urgent cause wins", () => {
     const r = rig();
     const wn = {
-      id: 1, domain: "air" as const, lead: "wasp" as const, count: 3, ids: [], x: 20, y: 6,
-      text: "Enemy drones inbound", short: "Drones inbound", advice: "Flak", first: false, loud: true, t: 5
+      id: 1,
+      domain: "air" as const,
+      lead: "wasp" as const,
+      count: 3,
+      ids: [],
+      x: 20,
+      y: 6,
+      text: "Enemy drones inbound",
+      short: "Drones inbound",
+      advice: "Flak",
+      first: false,
+      loud: true,
+      t: 5,
     };
-    expect(r.guard.check([], 5, [wn], true)).toMatchObject({ cause: "inbound", note: "enemy drones inbound" });
+    expect(r.guard.check([], 5, [wn], true)).toMatchObject({
+      cause: "inbound",
+      note: "enemy drones inbound",
+    });
     expect(r.guard.check([], 5, [{ ...wn, loud: false }], true)).toBeNull();
-    expect(r.guard.check([calldown("red", 31, 30)], 6, [wn], true)?.cause).toBe("calldown");
+    expect(r.guard.check([calldown("red", 31, 30)], 6, [wn], true)?.cause).toBe(
+      "calldown",
+    );
   });
 });
 
 describe("battle meter", () => {
-  const army = (w: World, f: Faction, n: number, x: number, kind: "stinger" | "mastodon" = "stinger") =>
-    Array.from({ length: n }, (_, i) => spawnUnit(w, kind, f, x, 10 + i));
+  const army = (
+    w: World,
+    f: Faction,
+    n: number,
+    x: number,
+    kind: "stinger" | "mastodon" = "stinger",
+  ) => Array.from({ length: n }, (_, i) => spawnUnit(w, kind, f, x, 10 + i));
 
   it("tallies cost × HP of armed units in view, enemies only if visible", () => {
     const w = createWorld(64, 64);
@@ -389,29 +555,44 @@ describe("battle meter", () => {
     const fogged = tallyView(w, "blue", inView, (x) => x < 11);
     expect(fogged.enemy.n).toBe(0);
     // a unit the player can't see though its tile is in sight (a hidden Sniper Team) doesn't count
-    const hidden = tallyView(w, "blue", inView, () => true, (u) => u.y !== 10);
+    const hidden = tallyView(
+      w,
+      "blue",
+      inView,
+      () => true,
+      (u) => u.y !== 10,
+    );
     expect(hidden.enemy.n).toBe(2);
   });
 
   it("shows only for a real fight in view, eases toward the live share, and lingers briefly", () => {
     const m = new BattleMeter();
-    const tally = (own: number, enemy: number, n = 2) => ({ own: { n, value: own }, enemy: { n, value: enemy } });
+    const tally = (own: number, enemy: number, n = 2) => ({
+      own: { n, value: own },
+      enemy: { n, value: enemy },
+    });
     expect(m.update(tally(300, 300, 1), 0, 0.1, 16).shown).toBe(false); // one unit a side
     expect(m.update(tally(300, 300), -10, 0.2, 16).shown).toBe(false); // no shots lately
     const a = m.update(tally(600, 200), 0.2, 0.3, 16);
     expect(a.shown).toBe(true);
     expect(a.share).toBeCloseTo(0.75); // appears at the live share
     let v = a;
-    for (let i = 0; i < 60; i++) v = m.update(tally(200, 600), 0.3 + i * 0.1, 0.4 + i * 0.1, 16);
+    for (let i = 0; i < 60; i++)
+      v = m.update(tally(200, 600), 0.3 + i * 0.1, 0.4 + i * 0.1, 16);
     expect(v.share).toBeLessThan(0.3);
     // the fight leaves the view: lingers, then hides
     const t0 = 6.4;
     expect(m.update(tally(0, 0, 0), 0, t0 + 1, 16).shown).toBe(true);
-    expect(m.update(tally(0, 0, 0), 0, t0 + METER.lingerS + 0.5, 16).shown).toBe(false);
+    expect(
+      m.update(tally(0, 0, 0), 0, t0 + METER.lingerS + 0.5, 16).shown,
+    ).toBe(false);
   });
 
   it("flashes a turning point on a big swing, not on a pan", () => {
-    const tally = (own: number, enemy: number) => ({ own: { n: 3, value: own }, enemy: { n: 3, value: enemy } });
+    const tally = (own: number, enemy: number) => ({
+      own: { n: 3, value: own },
+      enemy: { n: 3, value: enemy },
+    });
     const run = (jump: boolean) => {
       const m = new BattleMeter();
       const turns: string[] = [];

@@ -6,13 +6,23 @@ import { describe, expect, it } from "vitest";
 import { PORTRAIT_BUILDINGS, PORTRAIT_UNITS } from "../src/game/assets";
 
 const OBJECTIVES = ["uplink", "supply-crate"];
-const blue = Object.keys(import.meta.glob("../public/assets/icons/*.webp")).map((p) => p.slice(p.lastIndexOf("/") + 1, -5));
-const red = Object.keys(import.meta.glob("../public/assets/icons/red/*.webp")).map((p) => p.slice(p.lastIndexOf("/") + 1, -5));
+const blue = Object.keys(import.meta.glob("../public/assets/icons/*.webp")).map(
+  (p) => p.slice(p.lastIndexOf("/") + 1, -5),
+);
+const red = Object.keys(
+  import.meta.glob("../public/assets/icons/red/*.webp"),
+).map((p) => p.slice(p.lastIndexOf("/") + 1, -5));
 const script = Object.values(
-  import.meta.glob("../tools/model-portraits.mjs", { query: "?raw", import: "default", eager: true }) as Record<string, string>
+  import.meta.glob("../tools/model-portraits.mjs", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }) as Record<string, string>,
 )[0]!;
 // (no Node types in this project: fs is read untyped, for the files' bytes)
-const fs: { readFileSync(path: string): Uint8Array } = await import(/* @vite-ignore */ ["node", "fs"].join(":"));
+const fs: { readFileSync(path: string): Uint8Array } = await import(
+  /* @vite-ignore */ ["node", "fs"].join(":")
+);
 
 /** A WebP's canvas size, from its header (lossy with alpha is VP8X; plain lossy VP8; lossless VP8L). */
 function webpSize(file: string): [number, number] {
@@ -22,7 +32,8 @@ function webpSize(file: string): [number, number] {
   expect(tag(0) + tag(8)).toBe("RIFFWEBP");
   const u24 = (at: number) => b[at]! | (b[at + 1]! << 8) | (b[at + 2]! << 16);
   if (tag(12) === "VP8X") return [1 + u24(24), 1 + u24(27)];
-  if (tag(12) === "VP8 ") return [v.getUint16(26, true) & 0x3fff, v.getUint16(28, true) & 0x3fff];
+  if (tag(12) === "VP8 ")
+    return [v.getUint16(26, true) & 0x3fff, v.getUint16(28, true) & 0x3fff];
   const bits = v.getUint32(21, true);
   return [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)];
 }
@@ -42,12 +53,20 @@ describe("HUD portraits", () => {
   });
 
   it("exist for every unit, building and objective, 256 px square", () => {
-    expect(blue.sort()).toEqual([...PORTRAIT_UNITS, ...PORTRAIT_BUILDINGS, ...OBJECTIVES].sort());
-    for (const k of blue) expect(webpSize(`public/assets/icons/${k}.webp`), k).toEqual([256, 256]);
+    expect(blue.sort()).toEqual(
+      [...PORTRAIT_UNITS, ...PORTRAIT_BUILDINGS, ...OBJECTIVES].sort(),
+    );
+    for (const k of blue)
+      expect(webpSize(`public/assets/icons/${k}.webp`), k).toEqual([256, 256]);
   });
 
   it("exist in red for every unit and building (the objectives belong to no side)", () => {
-    expect(red.sort()).toEqual([...PORTRAIT_UNITS, ...PORTRAIT_BUILDINGS].sort());
-    for (const k of red) expect(webpSize(`public/assets/icons/red/${k}.webp`), k).toEqual([256, 256]);
+    expect(red.sort()).toEqual(
+      [...PORTRAIT_UNITS, ...PORTRAIT_BUILDINGS].sort(),
+    );
+    for (const k of red)
+      expect(webpSize(`public/assets/icons/red/${k}.webp`), k).toEqual([
+        256, 256,
+      ]);
   });
 });

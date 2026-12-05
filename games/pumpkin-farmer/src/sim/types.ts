@@ -1,21 +1,38 @@
 // The contracts between game.ts and the sim modules: the context every hook receives, the module shape, actions and
 // out-events. State itself is in state.ts.
-import type { T } from './tuning.js';
-import type cal from './calendar.js';
-import type * as layout from './layout.js';
-import type { NS } from './modules.js';
-import type { EventsActive, FeedId, Glide, ItemId, MischiefPin, Rng, SlotKey, State, StoryGoal } from './state.js';
-import type { ShopPlan } from './economy.js';
-import type { Card, CardIn, CardKind, CardOf } from './cards.js';
-import type { RoadMeta } from './road-lines.js';
+import type { T } from "./tuning.js";
+import type cal from "./calendar.js";
+import type * as layout from "./layout.js";
+import type { NS } from "./modules.js";
+import type {
+  EventsActive,
+  FeedId,
+  Glide,
+  ItemId,
+  MischiefPin,
+  Rng,
+  SlotKey,
+  State,
+  StoryGoal,
+} from "./state.js";
+import type { ShopPlan } from "./economy.js";
+import type { Card, CardIn, CardKind, CardOf } from "./cards.js";
+import type { RoadMeta } from "./road-lines.js";
 
-export type { Card, CardData, CardIn, CardKind, CardOf } from './cards.js';
+export type { Card, CardData, CardIn, CardKind, CardOf } from "./cards.js";
 
-export type { State } from './state.js';
-export type { Action, ActionOf, ActionType, Actions } from './action.js';
-export type { OutEvent, OutEventOf, OutEventType, AlertOpts, Shot, Pace } from './out-event.js';
-import type { Action, ActionOf, ActionType } from './action.js';
-import type { OutEvent, AlertOpts } from './out-event.js';
+export type { State } from "./state.js";
+export type { Action, ActionOf, ActionType, Actions } from "./action.js";
+export type {
+  OutEvent,
+  OutEventOf,
+  OutEventType,
+  AlertOpts,
+  Shot,
+  Pace,
+} from "./out-event.js";
+import type { Action, ActionOf, ActionType } from "./action.js";
+import type { OutEvent, AlertOpts } from "./out-event.js";
 
 export type Tuning = typeof T;
 export type Vars = Record<string, string | number | boolean | null | undefined>;
@@ -47,17 +64,21 @@ export interface GoalOpts {
 }
 
 /** One entry for ctx.fresh: plain text, or text gated on state and weighted. */
-export type FreshEntry = string | { t: string; when?: (s: State) => boolean; w?: number };
+export type FreshEntry =
+  | string
+  | { t: string; when?: (s: State) => boolean; w?: number };
 
 /** A speaker and a line or lines. */
 export type Said = [speaker: string, lines: string | string[]];
-export type MomentToast = string | { text: string; cls?: string; icon?: string };
+export type MomentToast =
+  | string
+  | { text: string; cls?: string; icon?: string };
 
 /** Why the Giant's receipt is said: how the dawn went, how a heat wave went, how the cull held up. */
 export type GiantReceipt =
-  | { which: 'dawn'; how: 'bees' | 'paws'; fog: boolean; late: boolean }
-  | { which: 'heat'; scalds: number }
-  | { which: 'cull'; creaked: boolean };
+  | { which: "dawn"; how: "bees" | "paws"; fog: boolean; late: boolean }
+  | { which: "heat"; scalds: number }
+  | { which: "cull"; creaked: boolean };
 
 /** What a moment carries to its registered handler, by handler name. null: the handler needs nothing. */
 export interface MomentData {
@@ -67,12 +88,19 @@ export interface MomentData {
   honeyLesson: null;
   sowing: { row: number; v: string; ts: number[]; seed: number };
   first: { first: string; mine: boolean; vars: Vars };
-  delight: { id: string; slot: SlotKey | null; fallback: boolean; cause: string | null };
+  delight: {
+    id: string;
+    slot: SlotKey | null;
+    fallback: boolean;
+    cause: string | null;
+  };
   note: { n: number; via: string; mine: boolean };
   giantReceipt: GiantReceipt & { receipt?: string };
 }
 export type MomentHandlerId = keyof MomentData;
-type DataFor<H extends MomentHandlerId> = MomentData[H] extends null ? { data?: null } : { data: MomentData[H] };
+type DataFor<H extends MomentHandlerId> = MomentData[H] extends null
+  ? { data?: null }
+  : { data: MomentData[H] };
 /** The handler a moment runs and its data; a moment with no handler only says its say and toasts its toast. */
 export type MomentCall =
   | { [H in MomentHandlerId]: { handler: H } & DataFor<H> }[MomentHandlerId]
@@ -106,14 +134,30 @@ interface MomentBase {
   seq: number;
   with: MomentItem[];
 }
-export type MomentOf<H extends MomentHandlerId> = MomentBase & { handler: H } & DataFor<H>;
+export type MomentOf<H extends MomentHandlerId> = MomentBase & {
+  handler: H;
+} & DataFor<H>;
 export type MomentItem = MomentBase & MomentCall;
 /** A queued moment that names a handler; H stays correlated with its data. */
-export type MomentRun<H extends MomentHandlerId = MomentHandlerId> = { [P in H]: MomentOf<P> }[H];
+export type MomentRun<H extends MomentHandlerId = MomentHandlerId> = {
+  [P in H]: MomentOf<P>;
+}[H];
 
-export type ReceiptKind = { [H in MomentHandlerId]: 'receipt' extends keyof MomentData[H] ? H : never }[MomentHandlerId];
-type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-export type ReceiptIn = { [K in ReceiptKind]: { id: string; kind: K; due?: number; data: OmitEach<MomentData[K], 'receipt'>; say?: Said | null } }[ReceiptKind];
+export type ReceiptKind = {
+  [H in MomentHandlerId]: "receipt" extends keyof MomentData[H] ? H : never;
+}[MomentHandlerId];
+type OmitEach<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+export type ReceiptIn = {
+  [K in ReceiptKind]: {
+    id: string;
+    kind: K;
+    due?: number;
+    data: OmitEach<MomentData[K], "receipt">;
+    say?: Said | null;
+  };
+}[ReceiptKind];
 export type Receipt = ReceiptIn & { due: number; say: Said | null };
 
 export interface Ctx {
@@ -126,7 +170,12 @@ export interface Ctx {
   emit(ev: OutEvent): void;
   say(speaker: string, lines: string | string[], opts?: SayOpts): string;
   card(c: CardIn): string;
-  goal(id: string | null, text?: string | null, target?: Target | null, opts?: GoalOpts): void;
+  goal(
+    id: string | null,
+    text?: string | null,
+    target?: Target | null,
+    opts?: GoalOpts,
+  ): void;
   goalDone(id: string): boolean;
   goalLapse(id: string, line?: Lapse): boolean;
   story(id: string, score?: number, vars?: Vars): void;
@@ -140,7 +189,11 @@ export interface Ctx {
   moment(m: MomentIn): MomentItem | null;
   receipt(r: ReceiptIn): boolean;
   stamp(id: string): boolean;
-  fresh(key: string, list: readonly FreshEntry[], rng?: string | Rng): string | null;
+  fresh(
+    key: string,
+    list: readonly FreshEntry[],
+    rng?: string | Rng,
+  ): string | null;
 }
 
 export interface ActionResult {
@@ -149,10 +202,19 @@ export interface ActionResult {
   [k: string]: unknown;
 }
 // A handler that returns nothing succeeded.
-export type ActionHandler<K extends ActionType = ActionType> = (s: State, a: ActionOf<K>, ctx: Ctx) => ActionResult | undefined;
+export type ActionHandler<K extends ActionType = ActionType> = (
+  s: State,
+  a: ActionOf<K>,
+  ctx: Ctx,
+) => ActionResult | undefined;
 export type ActionHandlers = { [K in ActionType]?: ActionHandler<K> };
 /** Runs after an action of its type succeeded, in module order. */
-export type AfterHook<K extends ActionType> = (s: State, a: ActionOf<K>, r: ActionResult, ctx: Ctx) => void;
+export type AfterHook<K extends ActionType> = (
+  s: State,
+  a: ActionOf<K>,
+  r: ActionResult,
+  ctx: Ctx,
+) => void;
 export type AfterHooks = { [K in ActionType]?: AfterHook<K> };
 export type Hook = (s: State, ctx: Ctx) => void;
 
@@ -182,7 +244,13 @@ export interface MomentHandler<H extends MomentHandlerId> {
   drop?(s: State, ctx: Ctx, m: MomentOf<H>): void;
 }
 export type MomentHandlers = { [H in MomentHandlerId]?: MomentHandler<H> };
-export type CardHandler<K extends CardKind> = (s: State, card: CardOf<K>, choice: string, ctx: Ctx, a: ActionOf<'card/answer'>) => ActionResult | undefined;
+export type CardHandler<K extends CardKind> = (
+  s: State,
+  card: CardOf<K>,
+  choice: string,
+  ctx: Ctx,
+  a: ActionOf<"card/answer">,
+) => ActionResult | undefined;
 export type CardHandlers = { [K in CardKind]?: CardHandler<K> };
 
 export interface SimModule {
@@ -195,7 +263,11 @@ export interface SimModule {
   phase?: (s: State, ctx: Ctx, from: string, to: string) => void;
   actions?: ActionHandlers;
   after?: AfterHooks;
-  bot?: (s: State, ctx: Ctx, policy: Policy) => Action | Action[] | null | undefined | false;
+  bot?: (
+    s: State,
+    ctx: Ctx,
+    policy: Policy,
+  ) => Action | Action[] | null | undefined | false;
   beats?: Beat[];
   moments?: MomentHandlers;
   cards?: CardHandlers;
@@ -206,9 +278,9 @@ export interface SimModule {
 
 /** How a bot grows the giant; see giant.ts bot. */
 export interface GiantPolicy {
-  regime: 'light' | 'normal' | 'heavy';
+  regime: "light" | "normal" | "heavy";
   feed: FeedId;
-  shade: boolean | 'forecast' | 'always' | 'never';
+  shade: boolean | "forecast" | "always" | "never";
   stepUp?: boolean;
   ease?: boolean;
   treat?: boolean;
@@ -222,9 +294,9 @@ export interface GiantPolicy {
 /** A bot policy's knobs; see bots.ts. */
 /** A bot's breeding preferences: which seed to plant, what to buy at the Grange, how many seeds to sell. */
 export interface Breed {
-  pick: 'plump' | 'first';
-  buy?: 'seed' | 'pollen' | null;
-  prefer?: 'pretty';
+  pick: "plump" | "first";
+  buy?: "seed" | "pollen" | null;
+  prefer?: "pretty";
   /** sell up to this many of your own weighed seeds a winter */
   sell?: number;
   /** own seeds kept back from the sale */
@@ -246,15 +318,15 @@ export interface Policy {
   waterBelow?: number;
   squish?: number;
   /** 'spray' sprays every bug cluster instead of squishing */
-  bugs?: 'spray';
+  bugs?: "spray";
   serve?: number;
   bubbles?: number;
   /** false: never touch the traffic levers */
   levers?: boolean;
   lift?: number;
   giant?: GiantPolicy;
-  pollinate?: 'open';
-  plan?: 'gran' | 'gransUsual' | [number, string, string][];
+  pollinate?: "open";
+  plan?: "gran" | "gransUsual" | [number, string, string][];
   /** a fixed `plan` repeats every year, not only in year 1 */
   everyYear?: boolean;
   /** the variety for each row from year 2 (default: botMix) */
@@ -264,20 +336,20 @@ export interface Policy {
   /** ignore the watering ring until the crates first slip */
   waterAfterSlip?: boolean;
   hands?: { skill: number; diligence: number };
-  season?: 'attentive' | 'realistic' | 'lazy';
+  season?: "attentive" | "realistic" | "lazy";
   watch?: number;
-  table?: 'random' | 'chips' | 'careless';
+  table?: "random" | "chips" | "careless";
   delegate?: boolean;
   marketing?: boolean;
   breed?: Breed;
   /** a card answer; undefined falls through to the next answerer */
   answer?: (this: Policy, c: Card, s: State) => string | undefined;
   mischief?: { taps: number };
-  pamela?: 'smart' | 'whistle' | 'graze';
-  possum?: 'smart' | 'rest' | 'ask';
-  moving?: 'now' | 'best' | 'worst';
-  dawn?: 'bees' | 'read' | 'paws' | 'clear';
-  crawlGuess?: 'mid' | 'knock' | 'blind';
+  pamela?: "smart" | "whistle" | "graze";
+  possum?: "smart" | "rest" | "ask";
+  moving?: "now" | "best" | "worst";
+  dawn?: "bees" | "read" | "paws" | "clear";
+  crawlGuess?: "mid" | "knock" | "blind";
 }
 
 /** What a caller hands a director event's fire(): the fields its entry reads. */
@@ -297,16 +369,24 @@ export interface FireData {
   cause?: string | null;
 }
 /** Where a delight put itself, for its ✦ pin. pin: false puts up none; taskPin: it has its own task pin instead. */
-export interface DelightShown { at?: { x: number; y?: number; z: number } | null; label?: string; pin?: boolean; taskPin?: boolean }
+export interface DelightShown {
+  at?: { x: number; y?: number; z: number } | null;
+  label?: string;
+  pin?: boolean;
+  taskPin?: boolean;
+}
 /** What a ✦ tap shows: a caption, or a dialog id to open. */
-export interface DelightLook { caption?: string; dialog?: string }
+export interface DelightLook {
+  caption?: string;
+  dialog?: string;
+}
 type When = (s: State, ctx: Ctx) => boolean;
 
 /** A director catalogue entry; the contract is at the top of events.ts. */
 export interface DirectorEvent {
   id: string;
-  cls: 'notable' | 'minor' | 'story' | 'chain' | 'delight';
-  per?: 'day' | 'tick';
+  cls: "notable" | "minor" | "story" | "chain" | "delight";
+  per?: "day" | "tick";
   when?: When;
   /** a delight slot's fallback: what it still needs without its weather */
   base?: When;
@@ -326,7 +406,12 @@ export interface DirectorEvent {
   own?: boolean;
   text?: (s: State) => string | null;
   fire?: (s: State, ctx: Ctx, data: FireData) => DelightShown | void;
-  tap?: (s: State, ctx: Ctx, active: EventsActive, a: ActionOf<'events/tap'>) => void;
+  tap?: (
+    s: State,
+    ctx: Ctx,
+    active: EventsActive,
+    a: ActionOf<"events/tap">,
+  ) => void;
   look?: (s: State, ctx: Ctx, pin: MischiefPin) => DelightLook;
   leftAlone?: (s: State, ctx: Ctx, pin: MischiefPin) => void;
 }

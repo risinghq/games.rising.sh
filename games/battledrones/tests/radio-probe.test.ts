@@ -27,11 +27,21 @@ function lowpass(x: Float64Array, sr: number, fc: number) {
   const alpha = Math.sin(w) / (2 * Math.SQRT1_2);
   const c = Math.cos(w);
   const a0 = 1 + alpha;
-  const b0 = (1 - c) / 2 / a0, b1 = (1 - c) / a0, b2 = b0, a1 = (-2 * c) / a0, a2 = (1 - alpha) / a0;
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  const b0 = (1 - c) / 2 / a0,
+    b1 = (1 - c) / a0,
+    b2 = b0,
+    a1 = (-2 * c) / a0,
+    a2 = (1 - alpha) / a0;
+  let x1 = 0,
+    x2 = 0,
+    y1 = 0,
+    y2 = 0;
   for (let i = 0; i < x.length; i++) {
     const y = b0 * x[i]! + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-    x2 = x1; x1 = x[i]!; y2 = y1; y1 = y;
+    x2 = x1;
+    x1 = x[i]!;
+    y2 = y1;
+    y1 = y;
     x[i] = y;
   }
 }
@@ -59,11 +69,12 @@ interface Room {
 function channel(tx: Float32Array, srTx: number, room: Room): Float32Array {
   const r = rng(room.seed ?? 7);
   const src = Float64Array.from(tx, (v) => v + (room.h2 ?? 0) * v * v);
-  const durOut = room.delay + (tx.length / srTx) * (1 + room.ppm * 1e-6) + (room.tail ?? 1);
+  const durOut =
+    room.delay + (tx.length / srTx) * (1 + room.ppm * 1e-6) + (room.tail ?? 1);
   const n = Math.ceil(durOut * room.srOut);
   const y = new Float64Array(n);
   // windowed-sinc resampling onto the listener's clock
-  const fc = 0.47 * Math.min(srTx, room.srOut) / srTx; // cutoff, cycles per input sample
+  const fc = (0.47 * Math.min(srTx, room.srOut)) / srTx; // cutoff, cycles per input sample
   const H = 24;
   for (let i = 0; i < n; i++) {
     const tau = (i / room.srOut - room.delay) / (1 + room.ppm * 1e-6);
@@ -74,8 +85,12 @@ function channel(tx: Float32Array, srTx: number, room: Room): Float32Array {
     for (let k = k0 - H + 1; k <= k0 + H; k++) {
       if (k < 0 || k >= src.length) continue;
       const d = pos - k;
-      const s = d === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * d) / (Math.PI * d);
-      const w = 0.42 + 0.5 * Math.cos((Math.PI * d) / H) + 0.08 * Math.cos((2 * Math.PI * d) / H);
+      const s =
+        d === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * d) / (Math.PI * d);
+      const w =
+        0.42 +
+        0.5 * Math.cos((Math.PI * d) / H) +
+        0.08 * Math.cos((2 * Math.PI * d) / H);
       acc += src[k]! * s * w;
     }
     y[i] = acc * room.gain;
@@ -98,7 +113,9 @@ function channel(tx: Float32Array, srTx: number, room: Room): Float32Array {
       energy += g * g;
     }
     const scale = Math.sqrt(Math.pow(10, (room.reverbDb ?? -6) / 10) / energy);
-    for (const [d, g] of taps) for (let i = 0; i + d < n; i++) out[i + d] = out[i + d]! + y[i]! * g * scale;
+    for (const [d, g] of taps)
+      for (let i = 0; i + d < n; i++)
+        out[i + d] = out[i + d]! + y[i]! * g * scale;
   }
   return Float32Array.from(out, (v) => v + room.noise * gauss(r));
 }
@@ -131,7 +148,16 @@ describe("radio probe sequence", () => {
 });
 
 describe("radio probe listening through a room", () => {
-  const room: Room = { srOut: 44100, ppm: 85, delay: 0.7, gain: 0.05, noise: 0.0008, rt60: 0.3, reverbDb: -8, lowpassHz: 12000 };
+  const room: Room = {
+    srOut: 44100,
+    ppm: 85,
+    delay: 0.7,
+    gain: 0.05,
+    noise: 0.0008,
+    rt60: 0.3,
+    reverbDb: -8,
+    lowpassHz: 12000,
+  };
   const rec = channel(probe, SR, room);
   const t0 = performance.now();
   const res = P.analyze(rec, room.srOut);
@@ -173,17 +199,31 @@ describe("radio probe listening through a room", () => {
 
 describe("radio probe signal-to-noise calibration", () => {
   it("matches the SNR expected from the tone amplitude and the noise", () => {
-    const room: Room = { srOut: SR, ppm: -40, delay: 0.4, gain: 0.02, noise: 0.002 };
+    const room: Room = {
+      srOut: SR,
+      ppm: -40,
+      delay: 0.4,
+      gain: 0.02,
+      noise: 0.002,
+    };
     const res = P.analyze(channel(probe, SR, room), SR);
     expect(res.found).toBe(true);
     const tone = P.render(SR).toneAmp * room.gain;
     const M = Math.round(P.TU * SR);
-    const expected = 10 * Math.log10((tone * tone) / ((4 * room.noise * room.noise) / M));
-    for (const b of res.bands.slice(0, 18)) expect(Math.abs(b.snr - expected)).toBeLessThan(1.5);
+    const expected =
+      10 * Math.log10((tone * tone) / ((4 * room.noise * room.noise) / M));
+    for (const b of res.bands.slice(0, 18))
+      expect(Math.abs(b.snr - expected)).toBeLessThan(1.5);
   });
 
   it("counts errors once the noise is high", () => {
-    const room: Room = { srOut: SR, ppm: 20, delay: 0.4, gain: 0.004, noise: 0.004 };
+    const room: Room = {
+      srOut: SR,
+      ppm: 20,
+      delay: 0.4,
+      gain: 0.004,
+      noise: 0.004,
+    };
     const res = P.analyze(channel(probe, SR, room), SR);
     expect(res.found).toBe(true);
     const mid = res.bands[4];
@@ -204,7 +244,16 @@ describe("radio probe on the sending phone", () => {
   // by the loopback latency. Recording sample 0 is at AudioContext time 10 s.
   const tStart = 10.3;
   const latency = 0.1234;
-  const own: Room = { srOut: SR, ppm: 0, delay: tStart - 10 + latency, gain: 0.3, noise: 0.0002, h2: 0.4, rt60: 0.2, reverbDb: -12 };
+  const own: Room = {
+    srOut: SR,
+    ppm: 0,
+    delay: tStart - 10 + latency,
+    gain: 0.3,
+    noise: 0.0002,
+    h2: 0.4,
+    rt60: 0.2,
+    reverbDb: -12,
+  };
   const rec = channel(probe, SR, own);
   const timeAt = (i: number) => 10 + i / SR;
   const send = P.analyze(rec, SR, { role: "send", timeAt, tStart });
@@ -225,7 +274,13 @@ describe("radio probe on the sending phone", () => {
   });
 
   it("feeds the full-duplex check", () => {
-    const room: Room = { srOut: SR, ppm: 30, delay: 0.5, gain: 0.03, noise: 0.0005 };
+    const room: Room = {
+      srOut: SR,
+      ppm: 30,
+      delay: 0.5,
+      gain: 0.03,
+      noise: 0.0005,
+    };
     const listen = P.analyze(channel(probe, SR, room), SR);
     const d = P.duplex(listen, send);
     expect(d.sinr[1][3]).toBeLessThan(d.sinr[3][1] - 10);
@@ -239,8 +294,21 @@ describe("radio probe latency test", () => {
     const clicks = P.renderClicks(SR) as Float32Array;
     const tStart = 5.5;
     const latency = 0.0876;
-    const rec = channel(clicks, SR, { srOut: SR, ppm: 0, delay: tStart - 5 + latency, gain: 0.2, noise: 0.0005, rt60: 0.2 });
-    const res = P.analyzeLatency(rec, SR, (i: number) => 5 + i / SR, (t: number) => (t - 5) * SR, tStart);
+    const rec = channel(clicks, SR, {
+      srOut: SR,
+      ppm: 0,
+      delay: tStart - 5 + latency,
+      gain: 0.2,
+      noise: 0.0005,
+      rt60: 0.2,
+    });
+    const res = P.analyzeLatency(
+      rec,
+      SR,
+      (i: number) => 5 + i / SR,
+      (t: number) => (t - 5) * SR,
+      tStart,
+    );
     expect(res.heard).toBe(P.CLICKS);
     expect(res.mean).toBeCloseTo(latency * 1000, 0);
     expect(res.sd).toBeLessThan(0.1);

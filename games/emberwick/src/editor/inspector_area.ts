@@ -1,16 +1,20 @@
 // The inspector for an area header: its name, subtitle, radius and centre.
 // Every edit rewrites the area's `area ...` line in the source text and commits it.
-import { entriesOf, escH } from '../core/shared.js';
-import { EditorArea, EditorHeader } from '../areas/types.js';
-import { aheader } from '../areas/text/write.js';
-import { EDIT } from './types_state.js';
-import { edIcon } from './ui_assets.js';
-import { edFly } from './camera_pick.js';
-import { edCommit, edLines } from './objects.js';
-import { edField, edInput, edNum, edSlider } from './inspector_controls/basic.js';
-import { edCount } from './inspector_views.js';
-import { edConfirmDelete } from './dialogs/import.js';
-
+import { entriesOf, escH } from "../core/shared.js";
+import { EditorArea, EditorHeader } from "../areas/types.js";
+import { aheader } from "../areas/text/write.js";
+import { EDIT } from "./types_state.js";
+import { edIcon } from "./ui_assets.js";
+import { edFly } from "./camera_pick.js";
+import { edCommit, edLines } from "./objects.js";
+import {
+  edField,
+  edInput,
+  edNum,
+  edSlider,
+} from "./inspector_controls/basic.js";
+import { edCount } from "./inspector_views.js";
+import { edConfirmDelete } from "./dialogs/import.js";
 
 const AREA_SLIDER_COMMIT_DELAY_MS = 250;
 const AREA_COORDINATE_COMMIT_DELAY_MS = 500;
@@ -41,7 +45,10 @@ export function edAreaInspector(box: HTMLElement, area: EditorArea): void {
   box.appendChild(edAreaActions(area, header));
 }
 
-type EditHeader = (change: (draft: EditorHeader) => void, delayMs: number) => void;
+type EditHeader = (
+  change: (draft: EditorHeader) => void,
+  delayMs: number,
+) => void;
 
 function edAreaHead(area: EditorArea, header: EditorHeader): HTMLElement {
   const head = document.createElement("div");
@@ -77,7 +84,10 @@ function edHeaderUpdater(area: EditorArea): EditHeader {
       change(draft);
       const lines = edLines(area);
       const headerLine = area.hdr!.line;
-      if (headerLine !== undefined && /^\s*area\b/i.test(lines[headerLine] || "")) {
+      if (
+        headerLine !== undefined &&
+        /^\s*area\b/i.test(lines[headerLine] || "")
+      ) {
         lines[headerLine] = aheader(draft);
       } else {
         lines.unshift(aheader(draft));
@@ -90,7 +100,10 @@ function edHeaderUpdater(area: EditorArea): EditHeader {
   };
 }
 
-function edAreaNameField(header: EditorHeader, updateHeader: EditHeader): HTMLElement {
+function edAreaNameField(
+  header: EditorHeader,
+  updateHeader: EditHeader,
+): HTMLElement {
   return edField(
     "area name",
     edInput("text", header.name, (name) =>
@@ -101,7 +114,10 @@ function edAreaNameField(header: EditorHeader, updateHeader: EditHeader): HTMLEl
   );
 }
 
-function edAreaSubtitleField(header: EditorHeader, updateHeader: EditHeader): HTMLElement {
+function edAreaSubtitleField(
+  header: EditorHeader,
+  updateHeader: EditHeader,
+): HTMLElement {
   return edField(
     "subtitle",
     edInput(
@@ -116,18 +132,27 @@ function edAreaSubtitleField(header: EditorHeader, updateHeader: EditHeader): HT
   );
 }
 
-function edAreaRadiusField(header: EditorHeader, updateHeader: EditHeader): HTMLElement {
+function edAreaRadiusField(
+  header: EditorHeader,
+  updateHeader: EditHeader,
+): HTMLElement {
   return edField(
     "radius",
-    edSlider(header.r, { min: 4, max: 120, step: 1, t: "num", unit: " m" }, (radius) =>
-      updateHeader((draft) => {
-        draft.r = radius;
-      }, AREA_SLIDER_COMMIT_DELAY_MS),
+    edSlider(
+      header.r,
+      { min: 4, max: 120, step: 1, t: "num", unit: " m" },
+      (radius) =>
+        updateHeader((draft) => {
+          draft.r = radius;
+        }, AREA_SLIDER_COMMIT_DELAY_MS),
     ),
   );
 }
 
-function edAreaCentreField(header: EditorHeader, updateHeader: EditHeader): HTMLElement {
+function edAreaCentreField(
+  header: EditorHeader,
+  updateHeader: EditHeader,
+): HTMLElement {
   const row = document.createElement("div");
   row.className = "ed-row2";
   const coordinateInput = (
@@ -140,7 +165,11 @@ function edAreaCentreField(header: EditorHeader, updateHeader: EditHeader): HTML
       -AREA_COORDINATE_LIMIT,
       AREA_COORDINATE_LIMIT,
       1,
-      (next) => updateHeader((draft) => set(draft, next), AREA_COORDINATE_COMMIT_DELAY_MS),
+      (next) =>
+        updateHeader(
+          (draft) => set(draft, next),
+          AREA_COORDINATE_COMMIT_DELAY_MS,
+        ),
       label,
     );
   row.appendChild(
@@ -161,7 +190,8 @@ function edAreaActions(area: EditorArea, header: EditorHeader): HTMLElement {
   actions.className = "ed-btns ed-foot";
   actions.innerHTML = `<button class="btn" data-a="go">Look at the middle</button><button class="btn danger" data-a="del">Delete this area…</button>`;
   actions.addEventListener("click", (event) => {
-    const button = event.target instanceof Element ? event.target.closest("button") : null;
+    const button =
+      event.target instanceof Element ? event.target.closest("button") : null;
     if (!button) return;
     if (button.dataset.a === "go") {
       edFly(header.x, header.z, Math.max(30, header.r * 1.6));

@@ -4,7 +4,11 @@ import { fowUniforms } from "../game/three/materials";
 
 export let renderer: THREE.WebGLRenderer | null = null;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance",
+  });
 } catch {
   renderer = null;
 }

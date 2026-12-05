@@ -25,7 +25,12 @@ export interface PeerPath {
  * sparse taps carry its share before the tail's first returns (34 ms), the
  * tail the rest.
  */
-export function peerPath(sr: number, distanceCm: number, rt60: number, r: () => number): PeerPath {
+export function peerPath(
+  sr: number,
+  distanceCm: number,
+  rt60: number,
+  r: () => number,
+): PeerPath {
   const direct = DIRECT_10CM * (10 / distanceCm);
   const list: [number, number][] = [[0, direct]];
   const ref = DIRECT_10CM * DIRECT_10CM;
@@ -65,6 +70,10 @@ export function peerPath(sr: number, distanceCm: number, rt60: number, r: () => 
 /** The own path: the speaker a few centimetres from its microphone, the phone's body and the table (the room's tail is added on its own). */
 export function ownPath(sr: number, gain: number, r: () => number): Taps {
   const list: [number, number][] = [[0, gain]];
-  for (let i = 0; i < 3; i++) list.push([Math.round((0.0004 + 0.0025 * r()) * sr), gain * 0.2 * gauss(r)]);
+  for (let i = 0; i < 3; i++)
+    list.push([
+      Math.round((0.0004 + 0.0025 * r()) * sr),
+      gain * 0.2 * gauss(r),
+    ]);
   return taps(list);
 }

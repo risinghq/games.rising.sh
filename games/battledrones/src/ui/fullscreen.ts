@@ -17,7 +17,9 @@ const KEY = "battledrones.fullscreen";
 
 export interface FullscreenEnv {
   doc: {
-    documentElement: { requestFullscreen?: (opts?: FullscreenOptions) => Promise<void> };
+    documentElement: {
+      requestFullscreen?: (opts?: FullscreenOptions) => Promise<void>;
+    };
     fullscreenElement?: Element | null;
   };
   win: Pick<Window, "addEventListener" | "removeEventListener">;
@@ -35,7 +37,10 @@ export interface AudioSessionLike {
 
 function browserAudioSession(): AudioSessionLike | null {
   try {
-    return (navigator as Navigator & { audioSession?: AudioSessionLike }).audioSession ?? null;
+    return (
+      (navigator as Navigator & { audioSession?: AudioSessionLike })
+        .audioSession ?? null
+    );
   } catch {
     return null; // (no navigator)
   }
@@ -51,7 +56,9 @@ function browserAudioSession(): AudioSessionLike | null {
  * contexts may take the low rate rig.ts "The rate" describes; only a write
  * clears it. Writing "auto" where nothing else was set changes nothing.
  */
-export function resetAudioSession(session: AudioSessionLike | null = browserAudioSession()): void {
+export function resetAudioSession(
+  session: AudioSessionLike | null = browserAudioSession(),
+): void {
   try {
     if (session) session.type = "auto";
   } catch {
@@ -73,11 +80,26 @@ function browserEnv(): FullscreenEnv {
       return null;
     }
   };
-  return { doc: document, win: window, storage, audioSession: browserAudioSession(), reload: () => reloadWithoutLink(window.location, rematch()) };
+  return {
+    doc: document,
+    win: window,
+    storage,
+    audioSession: browserAudioSession(),
+    reload: () => reloadWithoutLink(window.location, rematch()),
+  };
 }
 
 /** What a replay's link (boot/match.ts watchLinked) and a practice duel's (?duel=loop|relay, SOUND-DUEL.md "Dev and test modes") put in the URL. */
-const LINK_PARAMS = ["replay", "follow", "duel", "seat", "delay", "loss", "latency", "side"];
+const LINK_PARAMS = [
+  "replay",
+  "follow",
+  "duel",
+  "seat",
+  "delay",
+  "loss",
+  "latency",
+  "side",
+];
 
 /**
  * Reload, leaving a replay's `?replay=` link and a practice duel's `?duel=`
@@ -87,10 +109,14 @@ const LINK_PARAMS = ["replay", "follow", "duel", "seat", "delay", "loss", "laten
  * stored, is "duel") keeps the duel's parameters, so a practice rematch is
  * one again.
  */
-export function reloadWithoutLink(loc: Pick<Location, "href" | "reload" | "assign">, rematch: string | null = null): void {
+export function reloadWithoutLink(
+  loc: Pick<Location, "href" | "reload" | "assign">,
+  rematch: string | null = null,
+): void {
   const url = new URL(loc.href);
   const q = url.searchParams;
-  if (!q.has("replay") && (!q.has("duel") || rematch === "duel")) return loc.reload();
+  if (!q.has("replay") && (!q.has("duel") || rematch === "duel"))
+    return loc.reload();
   for (const k of LINK_PARAMS) q.delete(k);
   loc.assign(url.href);
 }
@@ -122,7 +148,8 @@ export class Fullscreen {
   reload(): void {
     const env = this.env();
     try {
-      if (env.doc.fullscreenElement || this.pending) env.storage?.setItem(KEY, "1");
+      if (env.doc.fullscreenElement || this.pending)
+        env.storage?.setItem(KEY, "1");
       else env.storage?.removeItem(KEY);
     } catch {
       /* ignore */
@@ -159,7 +186,8 @@ export class Fullscreen {
     const disarm = () => {
       if (!armed) return;
       armed = false;
-      for (const type of GESTURES) env.win.removeEventListener(type, onGesture, true);
+      for (const type of GESTURES)
+        env.win.removeEventListener(type, onGesture, true);
       this.pending = false;
     };
     const onGesture = (e: Event) => {
@@ -168,7 +196,8 @@ export class Fullscreen {
       void this.enter();
     };
     // capture: runs before anything the gesture triggers (even a reload)
-    for (const type of GESTURES) env.win.addEventListener(type, onGesture, true);
+    for (const type of GESTURES)
+      env.win.addEventListener(type, onGesture, true);
     return disarm;
   }
 }

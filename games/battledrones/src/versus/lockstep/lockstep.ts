@@ -212,7 +212,12 @@ import { OrderStats } from "./order-stats";
 import { Outcome } from "./outcome";
 import { Pacing, ROBUST_PERIOD } from "./pacing";
 import { HashTrail } from "./trail";
-import type { Decision, DesyncReason, LockstepOptions, LockstepStatus } from "./types";
+import type {
+  Decision,
+  DesyncReason,
+  LockstepOptions,
+  LockstepStatus,
+} from "./types";
 import { AHEAD_MAX, readGameFrame, type GameFrame } from "./wire";
 
 export class Lockstep {
@@ -237,7 +242,8 @@ export class Lockstep {
   private tick = 0;
   private paused = false;
   private rxq = 0;
-  private peerFrame: { paused: boolean; rxq: number; slack: number } | null = null;
+  private peerFrame: { paused: boolean; rxq: number; slack: number } | null =
+    null;
   /** The peer's newest frame said it was stalled on this phone's turn peerAck + 1 (its slack below 0, and not paused). */
   private peerStalled = false;
   /** When peerAck last moved, on the link's clock. */
@@ -256,7 +262,10 @@ export class Lockstep {
 
   private dirty = true;
   private version = 0;
-  private current: { frames: OutFrame[]; version: number } = { frames: [], version: 0 };
+  private current: { frames: OutFrame[]; version: number } = {
+    frames: [],
+    version: 0,
+  };
 
   constructor(o: LockstepOptions) {
     const limits = limitsOf(o);
@@ -273,7 +282,12 @@ export class Lockstep {
     this.stats = new OrderStats(o.now);
     this.outbox = new Outbox(limits, this.stats);
     this.inbox = new Inbox(limits.delay, o.now());
-    this.writer = new FrameWriter(limits, this.outbox, this.outcome, this.hashTrail);
+    this.writer = new FrameWriter(
+      limits,
+      this.outbox,
+      this.outcome,
+      this.hashTrail,
+    );
     this.peerAckAt = o.now();
   }
 
@@ -287,14 +301,17 @@ export class Lockstep {
    * returns null.
    */
   commandsFor(tick: number, drain: () => readonly Command[]): Command[] | null {
-    if (tick !== this.tick) throw new Error(`lockstep is at tick ${this.tick}, not ${tick}`);
+    if (tick !== this.tick)
+      throw new Error(`lockstep is at tick ${this.tick}, not ${tick}`);
     if (this.over() || this.paused) {
       this.endStall();
       return null;
     }
     const sealing = tick + this.delay;
     if (this.outbox.newestSealed < sealing) {
-      this.outbox.seal(sealing, drain(), this.tick, (k) => this.pacing.affordable(k));
+      this.outbox.seal(sealing, drain(), this.tick, (k) =>
+        this.pacing.affordable(k),
+      );
       this.dirty = true;
     }
     if (this.inbox.ackThrough < tick) {
@@ -308,24 +325,40 @@ export class Lockstep {
     }
     this.endStall();
     // blue's, then red's: the sim applies them in array order, and ids come from one shared counter
-    return composeTick(this.local, this.outbox.turn(tick)?.cmds ?? [], this.inbox.turn(tick));
+    return composeTick(
+      this.local,
+      this.outbox.turn(tick)?.cmds ?? [],
+      this.inbox.turn(tick),
+    );
   }
 
   /** After stepping `tick` with commandsFor's commands: fold the world hash into the trail; `decided` if the world now has a winner. */
   afterStep(tick: number, worldHash32: number, decided: Decision | null): void {
-    if (tick !== this.tick) throw new Error(`lockstep is at tick ${this.tick}, not ${tick}`);
+    if (tick !== this.tick)
+      throw new Error(`lockstep is at tick ${this.tick}, not ${tick}`);
     const step = this.hashTrail.step(tick, worldHash32);
     const sealed = this.outbox.turn(tick);
     if (sealed?.drainedAt) this.stats.stepped(sealed.drainedAt);
     const mine = sealed?.cmds ?? [];
     const theirs = this.inbox.turn(tick);
-    for (const [side, cmds] of this.local === "blue" ? ([["blue", mine], ["red", theirs]] as const) : ([["blue", theirs], ["red", mine]] as const))
+    for (const [side, cmds] of this.local === "blue"
+      ? ([
+          ["blue", mine],
+          ["red", theirs],
+        ] as const)
+      : ([
+          ["blue", theirs],
+          ["red", mine],
+        ] as const))
       if (cmds.length) this.stepped.push([tick, side, cmds]);
     this.inbox.release(tick);
     this.tick = tick + 1;
     if (step.checkpoint) this.dirty = true;
     if (step.mismatch) this.markDesync("checkpoint");
-    if (decided && this.outcome.decide(decided, tick, this.hashTrail.current())) {
+    if (
+      decided &&
+      this.outcome.decide(decided, tick, this.hashTrail.current())
+    ) {
       this.endStall();
       this.dirty = true;
     }
@@ -370,11 +403,23 @@ export class Lockstep {
     if (this.dirty) {
       this.dirty = false;
       const { ackThrough } = this.inbox;
-      const inputs = { tick: this.tick, ackThrough, paused: this.paused, rxq: this.rxq, focused: this.focused };
-      this.current = { frames: this.writer.build(inputs), version: ++this.version };
+      const inputs = {
+        tick: this.tick,
+        ackThrough,
+        paused: this.paused,
+        rxq: this.rxq,
+        focused: this.focused,
+      };
+      this.current = {
+        frames: this.writer.build(inputs),
+        version: ++this.version,
+      };
       // (every segment's frame says the same slack: tickLag and ack of its `to` add up to ackThrough − tick)
       const to = this.outbox.newestSealed;
-      this.pacing.handedOut(this.now(), lagOf(this.limits, to, this.tick) + ackOf(this.limits, to, ackThrough));
+      this.pacing.handedOut(
+        this.now(),
+        lagOf(this.limits, to, this.tick) + ackOf(this.limits, to, ackThrough),
+      );
     }
     return this.current;
   }
@@ -402,7 +447,11 @@ export class Lockstep {
   private starving(): boolean {
     const open = this.peerStalled ? this.outbox.openSegments() : 1;
     if (open < 2) return false;
-    return this.now() - this.peerAckAt >= (open + 1) * (this.pacing.period() ?? ROBUST_PERIOD) + 2 * this.delay * 100;
+    return (
+      this.now() - this.peerAckAt >=
+      (open + 1) * (this.pacing.period() ?? ROBUST_PERIOD) +
+        2 * this.delay * 100
+    );
   }
 
   // ------------------------------------------------------------- receive ---
@@ -412,7 +461,11 @@ export class Lockstep {
    * "lobby" for a lobby frame (the peer is still loading), "invalid" otherwise
    * (malformed frames are counted in framesBad; all-zero packets are nothing).
    */
-  receive(bits: Uint8Array, nbits: number, at: number): "game" | "lobby" | "invalid" {
+  receive(
+    bits: Uint8Array,
+    nbits: number,
+    at: number,
+  ): "game" | "lobby" | "invalid" {
     const type = nbits >= 2 && bits.length ? bits[0]! >> 6 : 0;
     if (type === 2) {
       this.peerInLobby = true;
@@ -422,7 +475,13 @@ export class Lockstep {
     let f: GameFrame;
     try {
       // (expected near ackThrough: only turns taken move it, so neither a stale frame nor a garbage one can)
-      f = readGameFrame(bits, nbits, this.limits.map, this.peer, this.inbox.ackThrough);
+      f = readGameFrame(
+        bits,
+        nbits,
+        this.limits.map,
+        this.peer,
+        this.inbox.ackThrough,
+      );
     } catch (e) {
       if (!(e instanceof CodecError)) throw e;
       this.framesBad++;
@@ -439,9 +498,23 @@ export class Lockstep {
     }
     // (while this phone is paused the peer stalls for that, which must not end rotation)
     this.peerStalled = !f.paused && f.ack + f.tickLag < 0;
-    this.pacing.watchRotation(this.outbox.openSegments() > 1, this.peerStalled && !this.paused, at, this.delay);
-    if (f.to > this.inbox.ackThrough && f.from <= this.inbox.ackThrough + AHEAD_MAX && this.inbox.take(f, at)) this.dirty = true;
-    if (f.checkpoint && this.hashTrail.hear(f.checkpoint.idx, f.checkpoint.trail16, this.tick)) this.markDesync("checkpoint");
+    this.pacing.watchRotation(
+      this.outbox.openSegments() > 1,
+      this.peerStalled && !this.paused,
+      at,
+      this.delay,
+    );
+    if (
+      f.to > this.inbox.ackThrough &&
+      f.from <= this.inbox.ackThrough + AHEAD_MAX &&
+      this.inbox.take(f, at)
+    )
+      this.dirty = true;
+    if (
+      f.checkpoint &&
+      this.hashTrail.hear(f.checkpoint.idx, f.checkpoint.trail16, this.tick)
+    )
+      this.markDesync("checkpoint");
     if (f.end === "left" || f.end === "desync") {
       this.outcome.peerEnded(f.end);
       if (f.end === "desync") this.markDesync("peer");
@@ -508,7 +581,10 @@ export class Lockstep {
    */
   speed(): number {
     if (!this.peerFrame) return 1;
-    return this.pacing.speed(this.inbox.ackThrough - this.tick, this.peerFrame.slack);
+    return this.pacing.speed(
+      this.inbox.ackThrough - this.tick,
+      this.peerFrame.slack,
+    );
   }
 
   /** The match is over here: this phone's world is decided, it left or desynced, or the peer left or desynced. */
@@ -545,13 +621,17 @@ export class Lockstep {
       desync: outcome.state === "desync",
       desyncReason: outcome.desyncReason,
       endCheck: outcome.check,
-      decided: outcome.decision && { winner: outcome.decision.winner, resigned: outcome.decision.resigned, tick: outcome.decision.tick },
+      decided: outcome.decision && {
+        winner: outcome.decision.winner,
+        resigned: outcome.decision.resigned,
+        tick: outcome.decision.tick,
+      },
       peerRxq: this.peerFrame?.rxq ?? null,
       framesIn: this.framesIn,
       framesBad: this.framesBad,
       orderDelay: this.stats.meanDelay(),
       orderWait: this.stats.wait(),
-      segments: this.outbox.openSegments()
+      segments: this.outbox.openSegments(),
     };
   }
 
@@ -566,7 +646,14 @@ export class Lockstep {
   }
 
   /** For "Copy debug info": both trails' checkpoints (the peer's are its trails' low 16 bits) and the end. */
-  debug(): { delay: number; tick: number; own: [number, number][]; peer: [number, number][]; end: { tick: number; trail: number } | null; peerEnd: { tick: number; trail16: number } | null } {
+  debug(): {
+    delay: number;
+    tick: number;
+    own: [number, number][];
+    peer: [number, number][];
+    end: { tick: number; trail: number } | null;
+    peerEnd: { tick: number; trail16: number } | null;
+  } {
     const { decision, peerReport } = this.outcome;
     const { own, peer } = this.hashTrail.history();
     return {
@@ -575,7 +662,7 @@ export class Lockstep {
       own,
       peer,
       end: decision && { tick: decision.tick, trail: decision.trail },
-      peerEnd: peerReport
+      peerEnd: peerReport,
     };
   }
 }

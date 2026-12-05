@@ -101,11 +101,33 @@
  *  - a transport that replaces another (a rebuilt context) takes the old
  *    one's t0 (options.t0), so now() runs on across it.
  */
-import { detectPlan, payloadProblem, type ModemConfig, type ModemStats } from "./modem/core";
-import { PACKET_SYMBOLS, rateProblem, timing, type Timing } from "./modem/params";
-import { PAYLOAD_BITS, type BandPlan, type LinkPacket, type LinkStats, type LinkTransport, type ModemMode, type OutFrame } from "./transport";
+import {
+  detectPlan,
+  payloadProblem,
+  type ModemConfig,
+  type ModemStats,
+} from "./modem/core";
+import {
+  PACKET_SYMBOLS,
+  rateProblem,
+  timing,
+  type Timing,
+} from "./modem/params";
+import {
+  PAYLOAD_BITS,
+  type BandPlan,
+  type LinkPacket,
+  type LinkStats,
+  type LinkTransport,
+  type ModemMode,
+  type OutFrame,
+} from "./transport";
 import workletUrl from "./worklet.ts?worker&url";
-import { MODEM_PROCESSOR, type FromWorklet, type ToWorklet } from "./worklet-protocol";
+import {
+  MODEM_PROCESSOR,
+  type FromWorklet,
+  type ToWorklet,
+} from "./worklet-protocol";
 
 const loaded = new WeakMap<BaseAudioContext, Promise<void>>();
 
@@ -133,7 +155,11 @@ export interface WorkletTransportOptions {
   /** now()'s zero on that clock. Default: the clock's reading when the transport is made. */
   t0?: number;
   /** Makes the node (tests pass a fake). Default: new AudioWorkletNode(ctx, name, options). */
-  createNode?: (ctx: BaseAudioContext, name: string, options: AudioWorkletNodeOptions) => AudioWorkletNode;
+  createNode?: (
+    ctx: BaseAudioContext,
+    name: string,
+    options: AudioWorkletNodeOptions,
+  ) => AudioWorkletNode;
 }
 
 /** Entries a queue keeps when nobody pulls it. */
@@ -230,8 +256,15 @@ export class WorkletTransport implements LinkTransport {
   private closed = false;
 
   /** Call after loadWorklet(ctx) has resolved. */
-  constructor(ctx: BaseAudioContext, cfg: ModemConfig, opts: WorkletTransportOptions = {}) {
-    if (cfg.sampleRate !== ctx.sampleRate) throw new RangeError(`a modem config for ${cfg.sampleRate} Hz on a ${ctx.sampleRate} Hz context`);
+  constructor(
+    ctx: BaseAudioContext,
+    cfg: ModemConfig,
+    opts: WorkletTransportOptions = {},
+  ) {
+    if (cfg.sampleRate !== ctx.sampleRate)
+      throw new RangeError(
+        `a modem config for ${cfg.sampleRate} Hz on a ${ctx.sampleRate} Hz context`,
+      );
     const problem = rateProblem(ctx.sampleRate, cfg.plan);
     if (problem) throw new RangeError(problem);
     this.ctx = ctx;
@@ -242,7 +275,8 @@ export class WorkletTransport implements LinkTransport {
     this.cfg = { ...cfg };
     this.plan = detectPlan(cfg);
     this.searching = cfg.rx === "detect";
-    const make = opts.createNode ?? ((c, name, o) => new AudioWorkletNode(c, name, o));
+    const make =
+      opts.createNode ?? ((c, name, o) => new AudioWorkletNode(c, name, o));
     this.node = make(ctx, MODEM_PROCESSOR, {
       numberOfInputs: 1,
       numberOfOutputs: 1,
@@ -250,10 +284,11 @@ export class WorkletTransport implements LinkTransport {
       channelCount: 2,
       channelCountMode: "explicit",
       channelInterpretation: "discrete",
-      processorOptions: { ...cfg }
+      processorOptions: { ...cfg },
     });
     this.port = this.node.port;
-    this.port.onmessage = (e: MessageEvent<FromWorklet>) => this.receive(e.data);
+    this.port.onmessage = (e: MessageEvent<FromWorklet>) =>
+      this.receive(e.data);
     this.node.onprocessorerror = () => {
       this.dead = true;
       this.onError?.("the sound link's audio processor failed");
@@ -272,10 +307,14 @@ export class WorkletTransport implements LinkTransport {
     if (this.closed) return;
     const problem = payloadProblem(frames, this.capacity());
     if (problem) throw new RangeError(problem);
-    const copies = frames.map((f) => ({ bits: f.bits.slice(0, (f.nbits + 7) >> 3), nbits: f.nbits, key: f.key }));
+    const copies = frames.map((f) => ({
+      bits: f.bits.slice(0, (f.nbits + 7) >> 3),
+      nbits: f.nbits,
+      key: f.key,
+    }));
     this.post(
       { t: "payload", frames: copies },
-      copies.map((f) => f.bits.buffer)
+      copies.map((f) => f.bits.buffer),
     );
   }
 
@@ -311,10 +350,13 @@ export class WorkletTransport implements LinkTransport {
       // (the modem starts robust)
       txMode: s?.txMode ?? "robust",
       rxMode: live?.rxMode ?? null,
-      sinceRx: this.lastRxAt === null ? Infinity : Math.max(0, this.now() - this.lastRxAt),
+      sinceRx:
+        this.lastRxAt === null
+          ? Infinity
+          : Math.max(0, this.now() - this.lastRxAt),
       ownSnrDb: live?.ownSnrDb ?? null,
       loopbackMs: s?.loopbackMs ?? null,
-      plan: s?.plan ?? this.plan
+      plan: s?.plan ?? this.plan,
     };
   }
 
@@ -332,7 +374,8 @@ export class WorkletTransport implements LinkTransport {
 
   /** Change plan, roles or gain (ModemCore.reconfigure: the transmitter at its next symbol, the receiver at its next block). */
   reconfigure(cfg: Partial<ModemConfig>): void {
-    if (cfg.sampleRate !== undefined && cfg.sampleRate !== this.sr) throw new RangeError("a modem's sample rate is its context's");
+    if (cfg.sampleRate !== undefined && cfg.sampleRate !== this.sr)
+      throw new RangeError("a modem's sample rate is its context's");
     if (cfg.plan) {
       const problem = rateProblem(this.sr, cfg.plan);
       if (problem) throw new RangeError(problem);
@@ -344,9 +387,16 @@ export class WorkletTransport implements LinkTransport {
     c.rx = cfg.rx ?? c.rx;
     this.plan = detectPlan(c);
     const searching = c.rx === "detect";
-    if (searching && !this.searching) this.oldLock = this.report?.locked ?? false;
+    if (searching && !this.searching)
+      this.oldLock = this.report?.locked ?? false;
     this.searching = searching;
-    this.post({ t: "config", plan: cfg.plan, tx: cfg.tx, rx: cfg.rx, gain: cfg.gain });
+    this.post({
+      t: "config",
+      plan: cfg.plan,
+      tx: cfg.tx,
+      rx: cfg.rx,
+      gain: cfg.gain,
+    });
   }
 
   /** The transmit level (the modem clamps it to 0 … 1.5 and keeps the last good one for NaN; the lobby offers up to 1.1). */
@@ -377,7 +427,9 @@ export class WorkletTransport implements LinkTransport {
    * again: frames sized to the plan found must fit the new one at once.
    */
   detectedPlan(): BandPlan | null {
-    return this.cfg.rx === "detect" && !this.searching ? (this.report?.plan ?? null) : null;
+    return this.cfg.rx === "detect" && !this.searching
+      ? (this.report?.plan ?? null)
+      : null;
   }
 
   /** Capture gaps since the last call: `at` when each began on this link's clock, `ms` 0 when it starts and its length when capture resumes. */
@@ -392,12 +444,17 @@ export class WorkletTransport implements LinkTransport {
 
   /** The newest report, while it still speaks for the modem. */
   private live(): ModemStats | null {
-    return this.report && !this.dead && this.now() - this.reportAt < STALE_MS ? this.report : null;
+    return this.report && !this.dead && this.now() - this.reportAt < STALE_MS
+      ? this.report
+      : null;
   }
 
   /** When frame `sample` was, on this link's clock. */
   private stamp(sample: number): number {
-    return this.now() - Math.max(0, ((this.ctx.currentTime * this.sr - sample) / this.sr) * 1000);
+    return (
+      this.now() -
+      Math.max(0, ((this.ctx.currentTime * this.sr - sample) / this.sr) * 1000)
+    );
   }
 
   /** A reading of how far the context's clock lies behind this link's, at a message from the worklet: posts a skip for a step that stays (see above). */
@@ -444,9 +501,13 @@ export class WorkletTransport implements LinkTransport {
     // the lowest reading of the settled step against the lowest before it (readings run late, never early, and the
     // few since the step sit no nearer the truth than the many before it, so this errs long, if anything), and the lead
     const step = Math.min(older, newer);
-    this.post({ t: "skip", frames: Math.round(((step - lag + SKIP_LEAD_MS) * this.sr) / 1000) });
+    this.post({
+      t: "skip",
+      frames: Math.round(((step - lag + SKIP_LEAD_MS) * this.sr) / 1000),
+    });
     // the clocks stand apart by the step from now on: the baseline's readings move up by it, keeping their spread
-    for (let i = 0; i < this.lagCount; i++) this.lags[i] = this.lags[i]! + (step - lag);
+    for (let i = 0; i < this.lagCount; i++)
+      this.lags[i] = this.lags[i]! + (step - lag);
     this.stepN = this.stepNext = 0;
   }
 
@@ -484,8 +545,19 @@ export class WorkletTransport implements LinkTransport {
       case "rx": {
         // (the packet's last sample: its first DFT window, the back-off, P − 1 whole symbols and a useful part)
         const t = this.t;
-        const at = this.stamp(msg.sample + t.backoff + (PACKET_SYMBOLS[msg.plan][msg.mode] - 1) * t.ts + t.N);
-        push(this.inbox, { bits: msg.bits, nbits: msg.nbits, snrDb: msg.snrDb, at, session: msg.session });
+        const at = this.stamp(
+          msg.sample +
+            t.backoff +
+            (PACKET_SYMBOLS[msg.plan][msg.mode] - 1) * t.ts +
+            t.N,
+        );
+        push(this.inbox, {
+          bits: msg.bits,
+          nbits: msg.nbits,
+          snrDb: msg.snrDb,
+          at,
+          session: msg.session,
+        });
         this.lastRxAt = at;
         break;
       }
@@ -508,7 +580,7 @@ export class WorkletTransport implements LinkTransport {
           ownSnrDb: msg.ownSnrDb,
           loopbackMs: msg.loopbackMs,
           clips: msg.clips,
-          inputPeak: msg.inputPeak
+          inputPeak: msg.inputPeak,
         };
         this.reportAt = this.now();
         if (this.searching) {
@@ -518,7 +590,10 @@ export class WorkletTransport implements LinkTransport {
         }
         break;
       case "gap":
-        push(this.gaps, { at: this.stamp(msg.sample), ms: (msg.frames / this.sr) * 1000 });
+        push(this.gaps, {
+          at: this.stamp(msg.sample),
+          ms: (msg.frames / this.sr) * 1000,
+        });
         break;
       case "error":
         if (msg.fatal) this.dead = true;

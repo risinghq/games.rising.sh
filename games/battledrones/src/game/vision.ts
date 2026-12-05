@@ -16,13 +16,18 @@ export interface VisionSource {
 export class Vision {
   constructor(
     private readonly world: World,
-    private readonly source: VisionSource
+    private readonly source: VisionSource,
   ) {}
 
   /** Is the tile at (x, y) in sight? */
   tileVisible(x: number, y: number): boolean {
     if (!this.source.fogOn()) return true;
-    return isVisible(this.world, this.source.side(), Math.floor(x), Math.floor(y));
+    return isVisible(
+      this.world,
+      this.source.side(),
+      Math.floor(x),
+      Math.floor(y),
+    );
   }
 
   /** Is `faction` the side whose eyes the view looks through (or the fog off)? */
@@ -61,14 +66,24 @@ export class Vision {
     if (!this.source.fogOn() || this.world.winner) return true;
     // (the death event right after the explosion says whose it was; a Gantry is always in sight)
     for (const e of this.world.fx)
-      if (e.type === "death" && e.buildingKind !== null && e.x === x && e.y === y) {
-        if (e.faction === this.source.side() || BUILDINGS[e.buildingKind].alwaysVisible) return true;
+      if (
+        e.type === "death" &&
+        e.buildingKind !== null &&
+        e.x === x &&
+        e.y === y
+      ) {
+        if (
+          e.faction === this.source.side() ||
+          BUILDINGS[e.buildingKind].alwaysVisible
+        )
+          return true;
         break;
       }
     const x0 = x - size / 2;
     const y0 = y - size / 2;
     for (let dy = 0; dy < size; dy++)
-      for (let dx = 0; dx < size; dx++) if (this.tileVisible(x0 + dx + 0.5, y0 + dy + 0.5)) return true;
+      for (let dx = 0; dx < size; dx++)
+        if (this.tileVisible(x0 + dx + 0.5, y0 + dy + 0.5)) return true;
     return false;
   }
 }

@@ -1,11 +1,17 @@
 // ---- village leaders: Marta and Sir Basil, at the inn ---------------------------------------------
 // Marta asks you to light the grate in Sir Basil's room, then rewards you with a spark.
-import { G, giveSpark, q, qSet } from '../../state.js';
-import { say } from '../../dialog/dialogue.js';
-import { StoryCharacter, StoryConversation } from '../types-and-helpers.js';
-import { oneOf } from '../conversation-primitives.js';
-import { MAIN_STAGE_HARVEST_EVE, MAIN_STAGE_WARM_LANTERN, SIDE_ASKED, SIDE_LIT, SIDE_REWARDED } from './stages.js';
-import { ENDLINES } from '../../finale/epilogue.js';
+import { G, giveSpark, q, qSet } from "../../state.js";
+import { say } from "../../dialog/dialogue.js";
+import { StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import { oneOf } from "../conversation-primitives.js";
+import {
+  MAIN_STAGE_HARVEST_EVE,
+  MAIN_STAGE_WARM_LANTERN,
+  SIDE_ASKED,
+  SIDE_LIT,
+  SIDE_REWARDED,
+} from "./stages.js";
+import { ENDLINES } from "../../finale/epilogue.js";
 
 async function martaAsksForBasilsGrate(c: StoryCharacter): Promise<void> {
   await say(
@@ -47,7 +53,8 @@ export function talkMarta(c: StoryCharacter): StoryConversation | null {
     const basil = q("basil"),
       m = q("main");
     if (G.ending) return void (await oneOf(c, ENDLINES.marta()));
-    if (basil < 0 && m >= MAIN_STAGE_WARM_LANTERN) return martaAsksForBasilsGrate(c);
+    if (basil < 0 && m >= MAIN_STAGE_WARM_LANTERN)
+      return martaAsksForBasilsGrate(c);
     if (basil === SIDE_LIT) return martaThanksYou(c);
     await oneOf(c, martaIdleLines(m));
   };

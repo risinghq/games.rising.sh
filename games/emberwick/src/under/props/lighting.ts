@@ -1,10 +1,9 @@
 // ---- underground props: torches and lanterns --------------------------------------------
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl } from '../../core/geometry/primitives.js';
-import { GeomColor, MET, WOOD, fire, gy } from '../../props/context.js';
-import { lanternHang } from '../../props/lights_plants.js';
-
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl } from "../../core/geometry/primitives.js";
+import { GeomColor, MET, WOOD, fire, gy } from "../../props/context.js";
+import { lanternHang } from "../../props/lights_plants.js";
 
 const SCONCE_FIRE = { int: 4.5, range: 7.5, color: 0xff8a3a };
 const POST_LANTERN_HEIGHT = 2.3;
@@ -17,7 +16,13 @@ interface RegionTorchOpts {
 }
 
 // A wall bracket holding a tilted torch, lit at its tip.
-export function torchSconce(x: number, y: number, z: number, ry: number, o: RegionTorchOpts = {}) {
+export function torchSconce(
+  x: number,
+  y: number,
+  z: number,
+  ry: number,
+  o: RegionTorchOpts = {},
+) {
   const TORCH_TILT = 0.45;
   B.push(x, y, z, ry);
   box(0, -0.25, 0.04, 0.1, 0.5, 0.08, MET.iron, PAT.METAL);
@@ -34,7 +39,12 @@ export function torchSconce(x: number, y: number, z: number, ry: number, o: Regi
 }
 
 // A post with an arm, and a lantern hanging from a chain at the arm's end.
-export function postLantern(x: number, z: number, ry: number, h = POST_LANTERN_HEIGHT) {
+export function postLantern(
+  x: number,
+  z: number,
+  ry: number,
+  h = POST_LANTERN_HEIGHT,
+) {
   const armY = h - 0.12;
   const lanternY = h - 0.62;
   B.push(x, gy(x, z), z, ry);

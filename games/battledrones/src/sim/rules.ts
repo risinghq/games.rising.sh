@@ -48,7 +48,9 @@ export interface Rules {
   /** The mutators these rules came from, in canonical order (display, career). */
   mutators: MutatorId[];
   /** Ops: bans for one side only (e.g. "air only" for the player), on top of the shared ones. */
-  sideBans?: Partial<Record<Faction, { units?: UnitKind[]; buildings?: BuildingKind[] }>>;
+  sideBans?: Partial<
+    Record<Faction, { units?: UnitKind[]; buildings?: BuildingKind[] }>
+  >;
   /** Ops: per-side income multiplier on top of `incomeMult` (0 = a frozen economy). */
   sideIncome?: Partial<Record<Faction, number>>;
   /** What a ban no mutator explains says ("Disabled in this op"); default "Disabled: match rules". */
@@ -100,7 +102,7 @@ export const DEFAULT_RULES: Readonly<Rules> = Object.freeze({
   fogOff: false,
   startRank: 0,
   startUnits: [],
-  mutators: []
+  mutators: [],
 });
 
 export interface MutatorDef {
@@ -117,7 +119,17 @@ export interface MutatorDef {
 }
 
 /** Ground combat units: the tanks, the robot infantry squads and the Goliath. */
-export const GROUND_COMBAT: UnitKind[] = ["stinger", "flak-crawler", "mortar", "mastodon", "lancer", "trooper", "rocket-squad", "sniper", "goliath"];
+export const GROUND_COMBAT: UnitKind[] = [
+  "stinger",
+  "flak-crawler",
+  "mortar",
+  "mastodon",
+  "lancer",
+  "trooper",
+  "rocket-squad",
+  "sniper",
+  "goliath",
+];
 
 /**
  * What "no ground combat" bans (Air War, Sky Pirates): GROUND_COMBAT, and the
@@ -137,7 +149,7 @@ const NO_VEHICLES: UnitKind[] = [
   ...GROUND_COMBAT.filter((k) => !INFANTRY_SQUADS.includes(k)),
   "wasp",
   "raptor",
-  "hornet"
+  "hornet",
 ];
 
 export const MUTATORS: Record<MutatorId, MutatorDef> = {
@@ -146,28 +158,28 @@ export const MUTATORS: Record<MutatorId, MutatorDef> = {
     name: "Blitz",
     icon: "⚡",
     desc: "Both sides start with 3,000 scrap",
-    apply: (r) => (r.startScrap = 3000)
+    apply: (r) => (r.startScrap = 3000),
   },
   goldrush: {
     id: "goldrush",
     name: "Gold Rush",
     icon: "💰",
     desc: "Harvesting and HQ income ×1.5",
-    apply: (r) => (r.incomeMult *= 1.5)
+    apply: (r) => (r.incomeMult *= 1.5),
   },
   glass: {
     id: "glass",
     name: "Glass Cannons",
     icon: "💥",
     desc: "Every weapon deals double damage",
-    apply: (r) => (r.dmgMult *= 2)
+    apply: (r) => (r.dmgMult *= 2),
   },
   rapidfab: {
     id: "rapidfab",
     name: "Rapid Fab",
     icon: "🔧",
     desc: "Units and buildings build in half the time",
-    apply: (r) => (r.buildSpeed *= 2)
+    apply: (r) => (r.buildSpeed *= 2),
   },
   airwar: {
     id: "airwar",
@@ -185,7 +197,7 @@ export const MUTATORS: Record<MutatorId, MutatorDef> = {
     apply: (r) => {
       r.bannedUnits.push(...NO_GROUND_COMBAT);
       r.bannedBuildings.push("fab-plant", "assembly-bay", "sam-site");
-    }
+    },
   },
   infantrywar: {
     id: "infantrywar",
@@ -200,7 +212,7 @@ export const MUTATORS: Record<MutatorId, MutatorDef> = {
     apply: (r) => {
       r.bannedUnits.push(...NO_VEHICLES);
       r.bannedBuildings.push("fab-plant");
-    }
+    },
   },
   airborne: {
     id: "airborne",
@@ -211,22 +223,23 @@ export const MUTATORS: Record<MutatorId, MutatorDef> = {
     // (Goliath Armada starts with nothing but its Goliaths and their Condors)
     conflicts: ["airwar", "armada"],
     apply: (r) => {
-      for (const k of ["condor", "rocket-squad", "sniper"] as const) if (!r.startUnits.includes(k)) r.startUnits.push(k);
-    }
+      for (const k of ["condor", "rocket-squad", "sniper"] as const)
+        if (!r.startUnits.includes(k)) r.startUnits.push(k);
+    },
   },
   veterans: {
     id: "veterans",
     name: "Veterans",
     icon: "🎖️",
     desc: "Combat units roll out at rank 1 (+15% damage)",
-    apply: (r) => (r.startRank = Math.max(r.startRank, 1))
+    apply: (r) => (r.startRank = Math.max(r.startRank, 1)),
   },
   clearskies: {
     id: "clearskies",
     name: "Clear Skies",
     icon: "☀️",
     desc: "No fog of war: both sides see everything",
-    apply: (r) => (r.fogOff = true)
+    apply: (r) => (r.fogOff = true),
   },
   nomads: {
     id: "nomads",
@@ -235,7 +248,7 @@ export const MUTATORS: Record<MutatorId, MutatorDef> = {
     // the base walks: anchored, it takes scrap, builds Harvesters and squads, and buildings go up round it
     desc: "Each side starts with a Goliath instead of a base",
     conflicts: ["airwar", "infantrywar", "armada"],
-    apply: (r) => (r.nomads = true)
+    apply: (r) => (r.nomads = true),
   },
   robotlove: {
     id: "robotlove",
@@ -243,7 +256,7 @@ export const MUTATORS: Record<MutatorId, MutatorDef> = {
     icon: "💘",
     desc: "Two enemy Goliaths that meet fall in love, and the battle ends in a draw",
     conflicts: ["airwar", "infantrywar"],
-    apply: (r) => (r.robotLove = true)
+    apply: (r) => (r.robotLove = true),
   },
   armada: {
     id: "armada",
@@ -253,18 +266,21 @@ export const MUTATORS: Record<MutatorId, MutatorDef> = {
     desc: "Each side starts with four Goliaths in the air, two Condors carrying each, and nothing else",
     // (Air War and Infantry War ban the Goliath; Nomads and Airborne start a side some other way)
     conflicts: ["airwar", "infantrywar", "airborne", "nomads"],
-    apply: (r) => (r.armada = true)
-  }
+    apply: (r) => (r.armada = true),
+  },
 };
 
 /** Canonical display order. */
 export const MUTATOR_IDS = Object.keys(MUTATORS) as MutatorId[];
 
-export const isMutatorId = (s: unknown): s is MutatorId => typeof s === "string" && s in MUTATORS;
+export const isMutatorId = (s: unknown): s is MutatorId =>
+  typeof s === "string" && s in MUTATORS;
 
 /** Do these mutators all work together? */
 export function mutatorsCompatible(ids: readonly MutatorId[]): boolean {
-  for (const a of ids) for (const b of ids) if (a !== b && MUTATORS[a].conflicts?.includes(b)) return false;
+  for (const a of ids)
+    for (const b of ids)
+      if (a !== b && MUTATORS[a].conflicts?.includes(b)) return false;
   return true;
 }
 
@@ -272,8 +288,13 @@ export function mutatorsCompatible(ids: readonly MutatorId[]): boolean {
  * The picker's toggle: `id` off if it is on, else on — switching off any
  * mutator it can't run with (Air War and the infantry ones). Canonical order.
  */
-export function toggleMutator(on: readonly MutatorId[], id: MutatorId): MutatorId[] {
-  const keep = on.includes(id) ? on.filter((m) => m !== id) : [...on.filter((m) => mutatorsCompatible([id, m])), id];
+export function toggleMutator(
+  on: readonly MutatorId[],
+  id: MutatorId,
+): MutatorId[] {
+  const keep = on.includes(id)
+    ? on.filter((m) => m !== id)
+    : [...on.filter((m) => mutatorsCompatible([id, m])), id];
   return MUTATOR_IDS.filter((m) => keep.includes(m));
 }
 
@@ -282,9 +303,18 @@ export function toggleMutator(on: readonly MutatorId[], id: MutatorId): MutatorI
  * conflict, the first in canonical order wins and the other is left out).
  */
 export function makeRules(ids: readonly MutatorId[]): Rules {
-  const r: Rules = { ...DEFAULT_RULES, bannedUnits: [], bannedBuildings: [], startUnits: [], mutators: [] };
+  const r: Rules = {
+    ...DEFAULT_RULES,
+    bannedUnits: [],
+    bannedBuildings: [],
+    startUnits: [],
+    mutators: [],
+  };
   for (const id of MUTATOR_IDS)
-    if (ids.includes(id) && !r.mutators.some((m) => MUTATORS[m].conflicts?.includes(id))) {
+    if (
+      ids.includes(id) &&
+      !r.mutators.some((m) => MUTATORS[m].conflicts?.includes(id))
+    ) {
       MUTATORS[id].apply(r);
       r.mutators.push(id);
     }
@@ -302,7 +332,8 @@ export function applyMutators(w: World, ids: readonly MutatorId[]): void {
 export const rulesOf = (w: World): Readonly<Rules> => w.rules ?? DEFAULT_RULES;
 
 /** Nomads and Goliath Armada: no HQ is ever built, and a side's Goliaths are its base. */
-export const goliathBase = (w: World): boolean => !!(rulesOf(w).nomads || rulesOf(w).armada);
+export const goliathBase = (w: World): boolean =>
+  !!(rulesOf(w).nomads || rulesOf(w).armada);
 
 /** True when any mutator is active (career: no map stars). */
 export const isMutated = (w: World): boolean => rulesOf(w).mutators.length > 0;
@@ -317,15 +348,32 @@ export const incomeOf = (w: World, f: Faction): number => {
  * Why a kind is disabled by this match's rules (null = allowed): a mutator
  * for both sides, or (with `faction`) an op's ban on that side alone.
  */
-export function bannedBy(w: World, kind: UnitKind | BuildingKind, faction?: Faction): string | null {
+export function bannedBy(
+  w: World,
+  kind: UnitKind | BuildingKind,
+  faction?: Faction,
+): string | null {
   const r = rulesOf(w);
   const isUnit = kind in UNITS;
-  const inList = (units?: readonly UnitKind[], buildings?: readonly BuildingKind[]) =>
-    isUnit ? !!units?.includes(kind as UnitKind) : !!buildings?.includes(kind as BuildingKind);
+  const inList = (
+    units?: readonly UnitKind[],
+    buildings?: readonly BuildingKind[],
+  ) =>
+    isUnit
+      ? !!units?.includes(kind as UnitKind)
+      : !!buildings?.includes(kind as BuildingKind);
   const side = faction ? r.sideBans?.[faction] : undefined;
-  if (!inList(r.bannedUnits, r.bannedBuildings) && !inList(side?.units, side?.buildings)) return null;
-  const by = r.mutators.find((id) => inList(MUTATORS[id].bansUnits, MUTATORS[id].bansBuildings));
-  return by ? `Disabled: ${MUTATORS[by].name}` : r.banLabel ?? "Disabled: match rules";
+  if (
+    !inList(r.bannedUnits, r.bannedBuildings) &&
+    !inList(side?.units, side?.buildings)
+  )
+    return null;
+  const by = r.mutators.find((id) =>
+    inList(MUTATORS[id].bansUnits, MUTATORS[id].bansBuildings),
+  );
+  return by
+    ? `Disabled: ${MUTATORS[by].name}`
+    : (r.banLabel ?? "Disabled: match rules");
 }
 
 /** Veterans mutator: a freshly built combat unit starts ranked (with the XP to match). */
@@ -342,7 +390,11 @@ export function applySpawnRank(w: World, u: Unit): void {
  * the AI then builds Bays where its plan says Fab Plant (ai/commander.ts).
  */
 export function infantryArmy(w: World, f: Faction): boolean {
-  return bannedBy(w, "fab-plant", f) !== null && bannedBy(w, "wasp", f) !== null && bannedBy(w, "assembly-bay", f) === null;
+  return (
+    bannedBy(w, "fab-plant", f) !== null &&
+    bannedBy(w, "wasp", f) !== null &&
+    bannedBy(w, "assembly-bay", f) === null
+  );
 }
 
 /**
@@ -353,8 +405,17 @@ export function infantryArmy(w: World, f: Faction): boolean {
  * Infantry War from Bays, won 20% of 100 AI-vs-AI games; Rush 40%.)
  */
 export function strategyFits(s: Strategy, r: Readonly<Rules>): boolean {
-  if (s.airOnly && (r.bannedBuildings.includes("airpad") || r.bannedUnits.includes("wasp"))) return false;
+  if (
+    s.airOnly &&
+    (r.bannedBuildings.includes("airpad") || r.bannedUnits.includes("wasp"))
+  )
+    return false;
   if (s.heavy && r.bannedBuildings.includes("fab-plant")) return false;
-  if (s.groundRaids && r.bannedBuildings.includes("fab-plant") && r.bannedBuildings.includes("assembly-bay")) return false;
+  if (
+    s.groundRaids &&
+    r.bannedBuildings.includes("fab-plant") &&
+    r.bannedBuildings.includes("assembly-bay")
+  )
+    return false;
   return true;
 }

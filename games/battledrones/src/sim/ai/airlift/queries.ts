@@ -7,9 +7,17 @@ import { peekMemo } from "./memo";
 import { AIRLIFT } from "./tuning";
 
 /** Does this commander fly the airlift? On island-relay maps, every personality and difficulty does. */
-export function airliftActive(w: World, faction: Faction, _s?: AiState): boolean {
-  if (w.survival || !w.objectives.uplinks.some((l) => l.infantryOnly)) return false;
-  return bannedBy(w, "condor", faction) === null && bannedBy(w, "trooper", faction) === null;
+export function airliftActive(
+  w: World,
+  faction: Faction,
+  _s?: AiState,
+): boolean {
+  if (w.survival || !w.objectives.uplinks.some((l) => l.infantryOnly))
+    return false;
+  return (
+    bannedBy(w, "condor", faction) === null &&
+    bannedBy(w, "trooper", faction) === null
+  );
 }
 
 /**
@@ -28,7 +36,8 @@ export function airliftHolds(w: World, s: AiState): number[] {
   if (!m) return [];
   const out: number[] = [];
   for (const lift of m.lifts.values())
-    if (lift.phase === "boarding") for (const id of lift.squads) if (w.units.has(id)) out.push(id);
+    if (lift.phase === "boarding")
+      for (const id of lift.squads) if (w.units.has(id)) out.push(id);
   return out;
 }
 
@@ -43,12 +52,20 @@ export function airliftSquadsWanted(s: AiState): number {
  * free replacement is on its way), more once the plan has relays waiting
  * that its Condors can't serve.
  */
-export function airliftWantsCondor(w: World, faction: Faction, s: AiState, have: number): boolean {
+export function airliftWantsCondor(
+  w: World,
+  faction: Faction,
+  s: AiState,
+  have: number,
+): boolean {
   if (!airliftActive(w, faction, s)) return false;
   if (have >= AIRLIFT.condors[s.difficulty]) return false;
-  if (have === 0) return !rulesOf(w).lifeline || w.factions[faction].scrap >= 450;
+  if (have === 0)
+    return !rulesOf(w).lifeline || w.factions[faction].scrap >= 450;
   const m = peekMemo(s);
-  return !!m && w.tick >= AIRLIFT.secondFrom * TICK_RATE && m.openTargets > have;
+  return (
+    !!m && w.tick >= AIRLIFT.secondFrom * TICK_RATE && m.openTargets > have
+  );
 }
 
 /** Is Condor `id` out on an airlift trip (boarding, outbound, coming back) or loaded? Not one to lend a Goliath's lift. */

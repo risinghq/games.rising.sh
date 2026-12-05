@@ -144,9 +144,30 @@ import type { MutatorId } from "../sim/rules";
 import type { Faction } from "../sim/types";
 import { fullscreen } from "../ui/fullscreen";
 import { VersusFeed } from "./feed";
-import { LobbyMachine, type LobbyEnd, type LobbyEnv, type OnlineRoom } from "./lobby-machine";
-import { cryptoRandom, duelBuild, loadPrefs, parseDuelParams, readDuelRematch, savePrefs, type DuelRematch } from "./lobby-settings";
-import { NOISE_WARNING, bodyHtml, copyInvite, fillMeter, keepScreenOn, layoutKey, shareInvite } from "./lobby-sheet";
+import {
+  LobbyMachine,
+  type LobbyEnd,
+  type LobbyEnv,
+  type OnlineRoom,
+} from "./lobby-machine";
+import {
+  cryptoRandom,
+  duelBuild,
+  loadPrefs,
+  parseDuelParams,
+  readDuelRematch,
+  savePrefs,
+  type DuelRematch,
+} from "./lobby-settings";
+import {
+  NOISE_WARNING,
+  bodyHtml,
+  copyInvite,
+  fillMeter,
+  keepScreenOn,
+  layoutKey,
+  shareInvite,
+} from "./lobby-sheet";
 import { LoopLink } from "./loop-peer";
 import { NetTransport, inviteUrl, roomCode } from "./net-transport";
 import { RelayTransport } from "./relay-transport";
@@ -182,7 +203,10 @@ export interface LobbyOptions {
  * microphone and the context would go with the page anyway; the session
  * type would not). Returns the listener's removal.
  */
-export function closeRigOnPageGone(win: Pick<Window, "addEventListener" | "removeEventListener">, rig: Pick<Rig, "close">): () => void {
+export function closeRigOnPageGone(
+  win: Pick<Window, "addEventListener" | "removeEventListener">,
+  rig: Pick<Rig, "close">,
+): () => void {
   const gone = (e: Event) => {
     if (!(e as PageTransitionEvent).persisted) rig.close();
   };
@@ -210,7 +234,14 @@ export interface DuelProbe {
   /** The hash trail after every tick stepped from `from` on: [tick, trail] (VersusFeed.trails). */
   trails(from: number): [number, number][];
   hash(): string | null;
-  readonly result: { end: string; winner: Faction | "draw" | null; resigned: Faction | null; tick: number | null; endCheck: string; desync: boolean } | null;
+  readonly result: {
+    end: string;
+    winner: Faction | "draw" | null;
+    resigned: Faction | null;
+    tick: number | null;
+    endCheck: string;
+    desync: boolean;
+  } | null;
 }
 
 declare global {
@@ -228,13 +259,20 @@ class RelayError extends Error {
   }
 }
 
-
 /** The sheet: the machine, its env in the browser, the frame loop, the taps. */
 function run(o: LobbyOptions, rematch: DuelRematch | null): void {
   const params = parseDuelParams(location.search);
   // an online duel: a new one (its seat from the tap, the host's code made now), or its rematch (the stored room)
-  const code = rematch ? rematch.room ?? null : o.online ? (o.online.seat === "guest" ? o.online.code : roomCode()) : null;
-  const online: OnlineRoom | null = code ? { code, invite: inviteUrl(location, code) } : null;
+  const code = rematch
+    ? (rematch.room ?? null)
+    : o.online
+      ? o.online.seat === "guest"
+        ? o.online.code
+        : roomCode()
+      : null;
+  const online: OnlineRoom | null = code
+    ? { code, invite: inviteUrl(location, code) }
+    : null;
   const practice = online || params.mode === "sound" ? null : params.mode;
   const build = duelBuild();
   let loop: LoopLink | null = null;
@@ -264,7 +302,9 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
       <div class="sh-actions duel-actions"></div>
     </div>`;
   o.host.appendChild(wrap);
-  const offPageGone = o.rig ? closeRigOnPageGone(window, o.rig) : () => undefined;
+  const offPageGone = o.rig
+    ? closeRigOnPageGone(window, o.rig)
+    : () => undefined;
   const body = wrap.querySelector<HTMLElement>(".duel-body")!;
   const actions = wrap.querySelector<HTMLElement>(".duel-actions")!;
 
@@ -295,16 +335,40 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
     rig: o.rig,
     practice,
     rematch,
-    seat: online ? (o.online?.seat ?? null) : practice === "relay" ? params.seat : null,
+    seat: online
+      ? (o.online?.seat ?? null)
+      : practice === "relay"
+        ? params.seat
+        : null,
     online,
     prefs,
     savePrefs,
-    offer: { map: o.shownMap, mutators: o.mutators, hostSide: practice ? params.side : "blue" },
+    offer: {
+      map: o.shownMap,
+      mutators: o.mutators,
+      hostSide: practice ? params.side : "blue",
+    },
     link: async (cfg, offer) => {
       if (practice === "loop") {
         dropPractice();
-        const friendOffer = rematch ? offer : { ...offer, hostSide: cfg.tx === "host" ? params.side : params.side === "blue" ? "red" : "blue" };
-        loop = new LoopLink({ params: params.loop, role: cfg.tx, offer: friendOffer, build, seed: (cryptoRandom() * 4294967296) >>> 0 });
+        const friendOffer = rematch
+          ? offer
+          : {
+              ...offer,
+              hostSide:
+                cfg.tx === "host"
+                  ? params.side
+                  : params.side === "blue"
+                    ? "red"
+                    : "blue",
+            };
+        loop = new LoopLink({
+          params: params.loop,
+          role: cfg.tx,
+          offer: friendOffer,
+          build,
+          seed: (cryptoRandom() * 4294967296) >>> 0,
+        });
         return loop.page;
       }
       if (online) {
@@ -335,7 +399,13 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
       }
     },
     begin: (session) => {
-      const onFrame = loop ? () => loop?.pump() : relay ? () => relay?.tick() : net ? () => net?.tick() : undefined;
+      const onFrame = loop
+        ? () => loop?.pump()
+        : relay
+          ? () => relay?.tick()
+          : net
+            ? () => net?.tick()
+            : undefined;
       let exited = false;
       const f = new VersusFeed({
         session,
@@ -350,13 +420,16 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
           o.rig?.close();
           if (!practice && !online) sfx.setLinkGuard(null);
         },
-        ...(onFrame ? { onFrame } : {})
+        ...(onFrame ? { onFrame } : {}),
       });
       feed = f;
       offPageGone();
       closeSheet();
       o.start(f);
-      if (f.world.mapId !== gameMode.mapId) console.error(`sound duel: the feed's map ${f.world.mapId} isn't the game's ${gameMode.mapId}`);
+      if (f.world.mapId !== gameMode.mapId)
+        console.error(
+          `sound duel: the feed's map ${f.world.mapId} isn't the game's ${gameMode.mapId}`,
+        );
     },
     released: (why) => {
       offPageGone();
@@ -364,11 +437,15 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
       offWake();
       disarmFullscreen?.();
       o.onClose(why);
-    }
+    },
   };
 
   // (online too: tools/online-smoke.mjs reads it)
-  if (practice || online) exposeProbe(() => machine, () => feed);
+  if (practice || online)
+    exposeProbe(
+      () => machine,
+      () => feed,
+    );
   const m = (machine = new LobbyMachine(env));
 
   let key = "";
@@ -382,12 +459,19 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
       const html = bodyHtml(v, advOpen);
       body.innerHTML = html.body;
       actions.innerHTML = html.actions;
-      body.querySelector<HTMLDetailsElement>(".duel-adv")?.addEventListener("toggle", (e) => (advOpen = (e.target as HTMLDetailsElement).open));
+      body
+        .querySelector<HTMLDetailsElement>(".duel-adv")
+        ?.addEventListener(
+          "toggle",
+          (e) => (advOpen = (e.target as HTMLDetailsElement).open),
+        );
     }
     fillMeter(body, v);
     const left = body.querySelector<HTMLElement>(`[data-m="pickleft"]`);
     const ms = v.pairing?.pickLeftMs;
-    if (left) left.textContent = ms === null || ms === undefined ? "" : `${Math.ceil(ms / 1000)} s`;
+    if (left)
+      left.textContent =
+        ms === null || ms === undefined ? "" : `${Math.ceil(ms / 1000)} s`;
   };
   const frame = () => {
     if (stopped) return;
@@ -404,7 +488,12 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
     // (cancelled: the sheet is gone, and the link says the end until the session may close)
     if (v.step === "closed") return void wrap.remove();
     // (online, the tap asked for no full screen, for the share sheet's sake: the opener's tap does, once paired)
-    if (online && !disarmFullscreen && (v.step === "picking" || v.step === "waiting")) disarmFullscreen = fullscreen.enterOnGesture();
+    if (
+      online &&
+      !disarmFullscreen &&
+      (v.step === "picking" || v.step === "waiting")
+    )
+      disarmFullscreen = fullscreen.enterOnGesture();
     render();
   };
   const loopFrame = () => {
@@ -440,7 +529,8 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
         m.setMicMode(el.dataset.v === "ec" ? "ec" : "raw");
         return render();
       case "pick":
-        if (el.dataset.id && m.pick(el.dataset.id as OpenerId)) sfx.play("click", 0.5);
+        if (el.dataset.id && m.pick(el.dataset.id as OpenerId))
+          sfx.play("click", 0.5);
         return;
       case "reload":
         return fullscreen.reload();
@@ -461,11 +551,14 @@ function run(o: LobbyOptions, rematch: DuelRematch | null): void {
 }
 
 /** window.__duel for the relay and loop harnesses. */
-function exposeProbe(machine: () => LobbyMachine | null, feed: () => VersusFeed | null): void {
+function exposeProbe(
+  machine: () => LobbyMachine | null,
+  feed: () => VersusFeed | null,
+): void {
   const probe: DuelProbe = {
     get state() {
       const f = feed();
-      return f ? f.session.phase : machine()?.state().step ?? "opening";
+      return f ? f.session.phase : (machine()?.state().step ?? "opening");
     },
     get tick() {
       return feed()?.world.tick ?? -1;
@@ -489,9 +582,9 @@ function exposeProbe(machine: () => LobbyMachine | null, feed: () => VersusFeed 
         resigned: st.decided?.resigned ?? null,
         tick: st.decided?.tick ?? null,
         endCheck: st.endCheck,
-        desync: st.desync
+        desync: st.desync,
       };
-    }
+    },
   };
   window.__duel = probe;
 }

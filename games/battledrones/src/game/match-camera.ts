@@ -38,7 +38,7 @@ export class MatchCamera {
   constructor(
     private readonly rig: CameraRig,
     private readonly world: World,
-    private readonly host: CameraHost
+    private readonly host: CameraHost,
   ) {}
 
   /** AI vs AI: the director takes the camera (on unless switched off before), with a 🎥 button in `hudRoot`. */
@@ -85,7 +85,10 @@ export class MatchCamera {
   zoomBy(factor: number, anchorX?: number, anchorY?: number): void {
     this.take();
     this.targetZoom = this.clampedZoom(this.targetZoom * factor);
-    this.zoomAnchor = anchorX !== undefined && anchorY !== undefined ? { x: anchorX, y: anchorY } : null;
+    this.zoomAnchor =
+      anchorX !== undefined && anchorY !== undefined
+        ? { x: anchorX, y: anchorY }
+        : null;
   }
 
   /** A pinch is immediate: the target follows. */
@@ -104,7 +107,8 @@ export class MatchCamera {
 
   /** A pan that ends moving keeps gliding. */
   endPan(): void {
-    if (Math.hypot(this.lastPan.x, this.lastPan.y) > 3) this.glide = { ...this.lastPan };
+    if (Math.hypot(this.lastPan.x, this.lastPan.y) > 3)
+      this.glide = { ...this.lastPan };
     this.lastPan = { x: 0, y: 0 };
   }
 
@@ -141,10 +145,15 @@ export class MatchCamera {
     } catch {
       /* ignore */
     }
-    if (this.directorOn) this.director.reset({ ...this.host.viewCentre(), zoom: this.rig.zoom });
+    if (this.directorOn)
+      this.director.reset({ ...this.host.viewCentre(), zoom: this.rig.zoom });
     this.toggle?.set(this.directorOn, false);
     sfx.play("click", 0.5);
-    this.host.notify(this.directorOn ? "🎥 Cinematic camera on" : "🎥 Cinematic camera off — the camera is yours");
+    this.host.notify(
+      this.directorOn
+        ? "🎥 Cinematic camera on"
+        : "🎥 Cinematic camera off — the camera is yours",
+    );
   }
 
   /** Advance the camera by `delta` real ms. */
@@ -161,7 +170,10 @@ export class MatchCamera {
    * in (most of) the whole map.
    */
   private clampedZoom(z: number): number {
-    const fit = Math.min(this.rig.width / (this.world.width + 8), this.rig.height / (this.world.height * 0.8 + 8));
+    const fit = Math.min(
+      this.rig.width / (this.world.width + 8),
+      this.rig.height / (this.world.height * 0.8 + 8),
+    );
     return Math.min(MAX_ZOOM, Math.max(Math.max(fit, MIN_ZOOM), z));
   }
 
@@ -176,7 +188,10 @@ export class MatchCamera {
     this.toggle?.set(this.directorOn, director.held);
     if (!this.directorOn || this.host.cinematic()) return false;
     const rig = this.rig;
-    const shot = director.update(delta / 1000, { ...this.host.viewCentre(), zoom: rig.zoom });
+    const shot = director.update(delta / 1000, {
+      ...this.host.viewCentre(),
+      zoom: rig.zoom,
+    });
     this.toggle?.set(true, !shot);
     if (!shot) return false;
     this.setZoom(shot.zoom);

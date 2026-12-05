@@ -10,7 +10,10 @@ export interface MelodyNote {
   vel: number;
 }
 
-export const bellRange = (f: Flavour): [number, number] => [f.tonic + 24, f.tonic + 43];
+export const bellRange = (f: Flavour): [number, number] => [
+  f.tonic + 24,
+  f.tonic + 43,
+];
 
 function scaleNotes(f: Flavour, lo: number, hi: number): number[] {
   const pcs = new Set(f.mode.map((o) => wrapPitchClass(f.tonic + o)));
@@ -24,7 +27,9 @@ function nearest(list: readonly number[], m: number, bias = 0): number {
   let bd = Infinity;
   for (const n of list) {
     // a small bias breaks ties toward the direction of travel
-    const d = Math.abs(n - m) - (bias !== 0 && Math.sign(n - m) === Math.sign(bias) ? 0.25 : 0);
+    const d =
+      Math.abs(n - m) -
+      (bias !== 0 && Math.sign(n - m) === Math.sign(bias) ? 0.25 : 0);
     if (d < bd) {
       bd = d;
       best = n;
@@ -38,12 +43,20 @@ function nearest(list: readonly number[], m: number, bias = 0): number {
  * walked through the scale, strong beats landing on chord tones. Odd
  * phrases answer the even ones and resolve to the chord's root or fifth.
  */
-export function phrase(f: Flavour, d: number, index: number, prev: number | null, rand: () => number): MelodyNote[] {
+export function phrase(
+  f: Flavour,
+  d: number,
+  index: number,
+  prev: number | null,
+  rand: () => number,
+): MelodyNote[] {
   const [lo, hi] = bellRange(f);
   const scale = scaleNotes(f, lo, hi);
   const pcs = chordPcs(f, d);
   const chordTones = scale.filter((m) => pcs.includes(wrapPitchClass(m)));
-  const cadence = chordTones.filter((m) => wrapPitchClass(m) === pcs[0] || wrapPitchClass(m) === pcs[2]);
+  const cadence = chordTones.filter(
+    (m) => wrapPitchClass(m) === pcs[0] || wrapPitchClass(m) === pcs[2],
+  );
   let cur = nearest(chordTones, prev ?? (lo + hi) / 2);
   const out: MelodyNote[] = [];
   f.motif.forEach(([step, len, move], i) => {
@@ -62,10 +75,14 @@ export function phrase(f: Flavour, d: number, index: number, prev: number | null
       cur = scale[Math.max(0, Math.min(scale.length - 1, idx + mv))]!;
       const strong = step % 8 === 0;
       const last = i === f.motif.length - 1;
-      const target = last && index % 2 === 1 ? cadence : strong ? chordTones : null;
+      const target =
+        last && index % 2 === 1 ? cadence : strong ? chordTones : null;
       if (target) {
         // land on a chord tone, still moving the way the motif goes
-        const ahead = mv === 0 ? target : target.filter((m) => Math.sign(m - prevNote) === Math.sign(mv));
+        const ahead =
+          mv === 0
+            ? target
+            : target.filter((m) => Math.sign(m - prevNote) === Math.sign(mv));
         cur = nearest(ahead.length ? ahead : target, cur, mv);
       }
     }
@@ -75,4 +92,5 @@ export function phrase(f: Flavour, d: number, index: number, prev: number | null
 }
 
 /** The calm melody plays two phrases (call and answer), then rests for two. */
-export const melodyPlays = (phraseIndex: number): boolean => phraseIndex % 4 < 2;
+export const melodyPlays = (phraseIndex: number): boolean =>
+  phraseIndex % 4 < 2;

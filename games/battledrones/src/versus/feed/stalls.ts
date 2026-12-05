@@ -20,15 +20,34 @@ export class Stalls {
   private last: { kind: StallKind; ms: number } | null = null;
 
   /** The stall to show now (null: none), given the session's status. */
-  observe(st: SessionStatus, over: boolean, userPaused: boolean): OverlayState["stall"] {
+  observe(
+    st: SessionStatus,
+    over: boolean,
+    userPaused: boolean,
+  ): OverlayState["stall"] {
     const ls = st.lockstep;
     const wt = st.waiting;
     if (wt && !over) {
       // (the friend's frames arrive but it has no turn of its own yet: it hasn't stepped tick 0, its art is loading)
-      const loading = wt.why === "load" || (!!ls && ls.ackThrough < ls.delay && st.link.sinceRx <= PEER_HEARD_MS);
-      const kind: StallKind = wt.why === "paused" ? "paused" : loading ? "load" : wt.ms >= SIGNAL_LOST_MS ? "lost" : "wait";
+      const loading =
+        wt.why === "load" ||
+        (!!ls && ls.ackThrough < ls.delay && st.link.sinceRx <= PEER_HEARD_MS);
+      const kind: StallKind =
+        wt.why === "paused"
+          ? "paused"
+          : loading
+            ? "load"
+            : wt.ms >= SIGNAL_LOST_MS
+              ? "lost"
+              : "wait";
       this.last = { kind, ms: wt.ms };
-      if (wt.ms >= WAIT_SHOW_MS) return { kind, leave: (kind === "lost" && wt.ms >= LEAVE_LOST_MS) || wt.ms >= LEAVE_ANY_MS };
+      if (wt.ms >= WAIT_SHOW_MS)
+        return {
+          kind,
+          leave:
+            (kind === "lost" && wt.ms >= LEAVE_LOST_MS) ||
+            wt.ms >= LEAVE_ANY_MS,
+        };
     } else if (!userPaused && !ls?.paused) this.last = null;
     return null;
   }
@@ -39,11 +58,16 @@ export class Stalls {
    * showed, a stall reached LEAVE_ANY_MS, or nothing has been heard for
    * SIGNAL_LOST_MS.
    */
-  exits(link: SessionStatus["link"]): { resignAndLeave: boolean; leave: boolean } {
+  exits(link: SessionStatus["link"]): {
+    resignAndLeave: boolean;
+    leave: boolean;
+  } {
     const s = this.last;
     return {
       resignAndLeave: link.sinceRx <= PEER_HEARD_MS,
-      leave: (s !== null && (s.kind === "lost" || s.ms >= LEAVE_ANY_MS)) || link.sinceRx > SIGNAL_LOST_MS
+      leave:
+        (s !== null && (s.kind === "lost" || s.ms >= LEAVE_ANY_MS)) ||
+        link.sinceRx > SIGNAL_LOST_MS,
     };
   }
 }

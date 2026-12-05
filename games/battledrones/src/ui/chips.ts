@@ -4,7 +4,13 @@ import { sfx } from "../core/audio";
 import { goliathMode } from "./goliath-state";
 import type { HudApi } from "./hud";
 
-export type Chip = { id: string; label: string; cls?: string; on: () => void; active?: boolean };
+export type Chip = {
+  id: string;
+  label: string;
+  cls?: string;
+  on: () => void;
+  active?: boolean;
+};
 
 export interface ChipRow {
   /** Show these chips, rebuilding the buttons only when their shape changes. */
@@ -13,17 +19,24 @@ export interface ChipRow {
 }
 
 /** The row of context chips above the dock (select army, sell, anchor, ...). */
-export function createChips(chipsEl: HTMLElement, api: HudApi, w: World): ChipRow {
+export function createChips(
+  chipsEl: HTMLElement,
+  api: HudApi,
+  w: World,
+): ChipRow {
   let lastChipKey = "";
   let lastChipShape = "";
   /** The class each chip was last given (so a refused tap's "nope" shake survives a label tick). */
   let chipCls: string[] = [];
-  const chipClass = (c: Chip) => `chip ${c.cls ?? ""} ${c.active ? "active" : ""}`;
+  const chipClass = (c: Chip) =>
+    `chip ${c.cls ?? ""} ${c.active ? "active" : ""}`;
   /** The chips as last rendered: a tap runs the current chip's action (one updated in place may now do something else). */
   let chipList: Chip[] = [];
   function renderChips(list: Chip[]): void {
     chipList = list;
-    const key = list.map((c) => c.id + (c.active ? "*" : "") + (c.cls ?? "") + c.label).join("|");
+    const key = list
+      .map((c) => c.id + (c.active ? "*" : "") + (c.cls ?? "") + c.label)
+      .join("|");
     if (key === lastChipKey) return;
     lastChipKey = key;
     // same chips, only a label or style ticked (the call-wave bonus, ✓ Place
@@ -78,17 +91,41 @@ export function createChips(chipsEl: HTMLElement, api: HudApi, w: World): ChipRo
     const walking = gs.filter((g) => g.goliath!.mode === "walking");
     if (walking.length > 0) {
       // (any one that can dig in makes it ⚓ Anchor: those that can, do)
-      const why = walking.every((g) => anchorBlocker(w, g)) ? anchorBlocker(w, walking[0]!) : null;
+      const why = walking.every((g) => anchorBlocker(w, g))
+        ? anchorBlocker(w, walking[0]!)
+        : null;
       if (why)
-        return { id: "anchor", label: `⚠ ${why}`, cls: "anchor bad", on: () => (ctrl.toggleAnchor(), nope("anchor")) };
-      return { id: "anchor", label: "⚓ Anchor", cls: "anchor go", on: () => ctrl.toggleAnchor() };
+        return {
+          id: "anchor",
+          label: `⚠ ${why}`,
+          cls: "anchor bad",
+          on: () => (ctrl.toggleAnchor(), nope("anchor")),
+        };
+      return {
+        id: "anchor",
+        label: "⚓ Anchor",
+        cls: "anchor go",
+        on: () => ctrl.toggleAnchor(),
+      };
     }
     if (gs.some((g) => g.goliath!.mode === "anchored"))
-      return { id: "anchor", label: "⇡ Pack up", cls: "anchor", on: () => ctrl.toggleAnchor() };
+      return {
+        id: "anchor",
+        label: "⇡ Pack up",
+        cls: "anchor",
+        on: () => ctrl.toggleAnchor(),
+      };
     // digging in or packing up: progress only (the one furthest from done)
-    const slow = gs.reduce((a, b) => (modeProgress(b) < modeProgress(a) ? b : a));
+    const slow = gs.reduce((a, b) =>
+      modeProgress(b) < modeProgress(a) ? b : a,
+    );
     const short = `${slow.goliath!.mode === "packing" ? "⇡" : "⚓"} ${Math.floor(modeProgress(slow) * 20) * 5}%`;
-    return { id: "anchor", label: narrow ? short : goliathMode(slow), cls: "info", on: () => {} };
+    return {
+      id: "anchor",
+      label: narrow ? short : goliathMode(slow),
+      cls: "info",
+      on: () => {},
+    };
   }
 
   return { render: renderChips, goliathChip };

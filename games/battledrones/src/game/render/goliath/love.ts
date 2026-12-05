@@ -44,7 +44,7 @@ export class LoveScript {
     mx: number,
     my: number,
     px: number,
-    py: number
+    py: number,
   ) {
     const d = Math.hypot(px - x0, py - y0) || 1;
     const dx = (px - x0) / d;
@@ -60,22 +60,34 @@ export class LoveScript {
   advance(dtMs: number): void {
     this.t += dtMs;
     const t = this.t;
-    this.face = this.f0 + angleDelta(this.f0, this.f1) * Ease.sineInOut(clamp01(t / TURN_MS));
+    this.face =
+      this.f0 +
+      angleDelta(this.f0, this.f1) * Ease.sineInOut(clamp01(t / TURN_MS));
     const walk = Ease.sineInOut(clamp01((t - TURN_MS) / WALK_MS));
     this.x = lerp(this.x0, this.x1, walk);
     this.y = lerp(this.y0, this.y1, walk);
     this.shy = clamp01((t - TURN_MS - WALK_MS) / SHY_MS);
-    this.reach = Ease.sineInOut(clamp01((t - TURN_MS - WALK_MS - SHY_MS) / REACH_MS));
+    this.reach = Ease.sineInOut(
+      clamp01((t - TURN_MS - WALK_MS - SHY_MS) / REACH_MS),
+    );
   }
 
   /** The pink eye glows; hearts bubble up out of it, faster as its arms reach out. */
   emit(dtMs: number, fx: Fx, rig: GoliathRig): void {
     if (dtMs <= 0 || this.shy <= 0) return;
-    if (this.shy > 0.15 && Math.random() < dtMs / 120) fx.flash(p3(rig.muzzle("eye", tmp)), 0.55, 0xff5fa2, 0.7);
+    if (this.shy > 0.15 && Math.random() < dtMs / 120)
+      fx.flash(p3(rig.muzzle("eye", tmp)), 0.55, 0xff5fa2, 0.7);
     this.heartT -= dtMs;
     if (this.heartT > 0) return;
     this.heartT = (110 + Math.random() * 90) * (1 - this.reach * 0.5);
-    fx.hearts(p3(rig.point("head", [(Math.random() - 0.5) * 0.3, 0.38, 0], tmp)), 1 + (Math.random() < 0.4 ? 1 : 0));
-    if (Math.random() < 0.5) fx.hearts(p3(rig.point("torso", [(Math.random() - 0.5) * 0.9, 0.8, 0.1], tmp)), 1);
+    fx.hearts(
+      p3(rig.point("head", [(Math.random() - 0.5) * 0.3, 0.38, 0], tmp)),
+      1 + (Math.random() < 0.4 ? 1 : 0),
+    );
+    if (Math.random() < 0.5)
+      fx.hearts(
+        p3(rig.point("torso", [(Math.random() - 0.5) * 0.9, 0.8, 0.1], tmp)),
+        1,
+      );
   }
 }

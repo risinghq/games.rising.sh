@@ -5,7 +5,10 @@ import { GANTRY_STAGES, type GoliathPart } from "./skeleton";
 
 /** The Goliath standing at rest, baked (or only some of its parts: a Gantry stage), cached per side. */
 const statics = new Map<string, THREE.BufferGeometry>();
-export function goliathStatic(f: Faction, parts?: readonly GoliathPart[]): THREE.BufferGeometry {
+export function goliathStatic(
+  f: Faction,
+  parts?: readonly GoliathPart[],
+): THREE.BufferGeometry {
   const key = `${f}/${parts ? parts.join(",") : "all"}`;
   let g = statics.get(key);
   if (!g) statics.set(key, (g = new GoliathRig(f, false).bake(parts)));

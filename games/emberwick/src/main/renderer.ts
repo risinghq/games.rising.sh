@@ -1,10 +1,10 @@
 // ============================================================================
 //  Boot & main loop
 // ============================================================================
-import { DEG, IS_TOUCH } from '../core/shared.js';
-import { camera, renderer } from '../world/scene.js';
-import { PUni } from '../systems/particles.js';
-import { READY } from './ready.js';
+import { DEG, IS_TOUCH } from "../core/shared.js";
+import { camera, renderer } from "../world/scene.js";
+import { PUni } from "../systems/particles.js";
+import { READY } from "./ready.js";
 
 interface EditorFps {
   ms: number;
@@ -33,7 +33,10 @@ export interface EditorRunResult {
   log: unknown;
 }
 
-export const MAX_DPR: number = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.75 : 2);
+export const MAX_DPR: number = Math.min(
+  window.devicePixelRatio || 1,
+  IS_TOUCH ? 1.75 : 2,
+);
 export const BOOT_PIXEL_RATIO_CAP = IS_TOUCH ? 1.5 : 1.75;
 const NARROW_ASPECT = 0.8;
 const NARROW_FOV = 46;
@@ -49,7 +52,8 @@ export function resize(): void {
   camera.aspect = w / h;
   camera.fov = w / h < NARROW_ASPECT ? NARROW_FOV : WIDE_FOV;
   camera.updateProjectionMatrix();
-  PUni.uScale.value = renderer.domElement.height / (2 * Math.tan((camera.fov * DEG) / 2));
+  PUni.uScale.value =
+    renderer.domElement.height / (2 * Math.tan((camera.fov * DEG) / 2));
 }
 
 // ---- adaptive resolution: lower the pixel ratio when frames run slow, raise it when there is headroom ----
@@ -71,7 +75,9 @@ export function adaptResolution(dt: number): void {
   FPS.win = 0;
   const pixelRatio = renderer.getPixelRatio();
   if (FPS.ms > SLOW_FRAME_MS && pixelRatio > MIN_PIXEL_RATIO) {
-    renderer.setPixelRatio(Math.max(MIN_PIXEL_RATIO, pixelRatio - PIXEL_RATIO_STEP));
+    renderer.setPixelRatio(
+      Math.max(MIN_PIXEL_RATIO, pixelRatio - PIXEL_RATIO_STEP),
+    );
     resize();
     FPS.cool = COOLDOWN_AFTER_DROP;
   } else if (FPS.ms < FAST_FRAME_MS && pixelRatio < MAX_DPR) {

@@ -6,7 +6,12 @@ import type { Bot, Footprint } from "./types";
  * (squad space, `bot.px/pz`) and shuffles back when the way clears. A fallen
  * robot stays put.
  */
-export function sidestep(bot: Bot, squad: THREE.Object3D, avoid: Footprint[], dt: number): void {
+export function sidestep(
+  bot: Bot,
+  squad: THREE.Object3D,
+  avoid: Footprint[],
+  dt: number,
+): void {
   const cy = Math.cos(squad.rotation.y);
   const sy = Math.sin(squad.rotation.y);
   let tx = 0;
@@ -31,7 +36,12 @@ export function sidestep(bot: Bot, squad: THREE.Object3D, avoid: Footprint[], dt
 }
 
 /** How far (tiles, clamped) the ground under squad-space (lx, lz) is above the squad's own height. */
-export function groundLift(squad: THREE.Object3D, lx: number, lz: number, ground: (x: number, z: number) => number): number {
+export function groundLift(
+  squad: THREE.Object3D,
+  lx: number,
+  lz: number,
+  ground: (x: number, z: number) => number,
+): number {
   const cy = Math.cos(squad.rotation.y);
   const sy = Math.sin(squad.rotation.y);
   const wx = squad.position.x + lx * cy + lz * sy;

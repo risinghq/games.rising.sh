@@ -1,9 +1,8 @@
 // Scrap fields: clusters, what is left, the nearest tile.
-import { ECONOMY, TICK_RATE } from '../../balance';
-import { Terrain, type Faction, type World } from '../../types';
-import { dist, isResource, sideFrame, tileIndex } from '../../world';
-import { type Memo, type P } from './memory';
-
+import { ECONOMY, TICK_RATE } from "../../balance";
+import { Terrain, type Faction, type World } from "../../types";
+import { dist, isResource, sideFrame, tileIndex } from "../../world";
+import { type Memo, type P } from "./memory";
 
 export interface Cluster {
   /** Tile indices, in the side's frame order. */
@@ -21,7 +20,8 @@ export interface Cluster {
  * image to the last bit.
  */
 export function fieldClusters(w: World, faction: Faction, m: Memo): Cluster[] {
-  if (m.clusters && w.tick - m.clusters.tick < 5 * TICK_RATE) return m.clusters.list;
+  if (m.clusters && w.tick - m.clusters.tick < 5 * TICK_RATE)
+    return m.clusters.list;
   const fr = sideFrame(w, faction);
   const W = w.width;
   const H = w.height;
@@ -45,7 +45,9 @@ export function fieldClusters(w: World, faction: Faction, m: Memo): Cluster[] {
         const [cx, cy] = queue[q]!;
         const i = idx(cx, cy);
         tiles.push(i);
-        const left = w.scrap[i]! * (w.terrain[i] === Terrain.Crystal ? ECONOMY.crystalValue : 1);
+        const left =
+          w.scrap[i]! *
+          (w.terrain[i] === Terrain.Crystal ? ECONOMY.crystalValue : 1);
         v += left;
         sx += (cx + 0.5) * left;
         sy += (cy + 0.5) * left;
@@ -79,13 +81,20 @@ export function fieldLeft(w: World, p: P, r: number): number {
     for (let tx = x0; tx <= x1; tx++) {
       const i = ty * w.width + tx;
       if (isResource(w, i) && dist(tx + 0.5, ty + 0.5, p.x, p.y) <= r)
-        v += w.scrap[i]! * (w.terrain[i] === Terrain.Crystal ? ECONOMY.crystalValue : 1);
+        v +=
+          w.scrap[i]! *
+          (w.terrain[i] === Terrain.Crystal ? ECONOMY.crystalValue : 1);
     }
   return v;
 }
 
 /** The field tile nearest a point (a harvest order's target), or null. */
-export function nearestFieldTile(w: World, faction: Faction, p: P, r: number): P | null {
+export function nearestFieldTile(
+  w: World,
+  faction: Faction,
+  p: P,
+  r: number,
+): P | null {
   const fr = sideFrame(w, faction);
   const q = fr.toFrame(p);
   let best: P | null = null;

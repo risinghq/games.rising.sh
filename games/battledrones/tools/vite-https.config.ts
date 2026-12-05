@@ -23,18 +23,37 @@ import { fileURLToPath } from "node:url";
 import { mergeConfig } from "vite";
 import base from "../vite.config";
 
-const dir = fileURLToPath(new URL("../node_modules/.cache/battledrones-https", import.meta.url));
+const dir = fileURLToPath(
+  new URL("../node_modules/.cache/battledrones-https", import.meta.url),
+);
 const key = join(dir, "key.pem");
 const cert = join(dir, "cert.pem");
 if (!existsSync(key) || !existsSync(cert)) {
   mkdirSync(dir, { recursive: true });
   execFileSync(
     "openssl",
-    ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "825", "-subj", "/CN=battledrones-dev", "-keyout", key, "-out", cert],
-    { stdio: "ignore" }
+    [
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-days",
+      "825",
+      "-subj",
+      "/CN=battledrones-dev",
+      "-keyout",
+      key,
+      "-out",
+      cert,
+    ],
+    { stdio: "ignore" },
   );
 }
 const https = { key: readFileSync(key), cert: readFileSync(cert) };
 
 // (host: every address, so the phones can reach it; preview takes server.https too, but say so)
-export default mergeConfig(base, { server: { https, host: true }, preview: { https, host: true } });
+export default mergeConfig(base, {
+  server: { https, host: true },
+  preview: { https, host: true },
+});

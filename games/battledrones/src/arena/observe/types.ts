@@ -46,14 +46,44 @@ export interface Observation {
   tick: number;
   scrap: number;
   meter: number;
-  pending: { kind: BuildingKind; pct: number; secs: number; ready: boolean } | null;
+  pending: {
+    kind: BuildingKind;
+    pct: number;
+    secs: number;
+    ready: boolean;
+  } | null;
   buildings: OwnBuilding[];
   units: OwnUnit[];
   enemies: SeenEnemy[];
   enemyBuildings: KnownEnemyBuilding[];
-  uplinks: { id: number; x: number; y: number; owner: "ours" | "theirs" | null; bar: number; contested: boolean; taking: "us" | "enemy" | null; infantryOnly: boolean; crewed: boolean }[];
-  crates: { id: number; x: number; y: number; reward: string; landsIn: number; expiresIn: number }[];
-  strikes: { id: number; ours: boolean; power: string; x: number; y: number; radius: number; landsIn: number }[];
+  uplinks: {
+    id: number;
+    x: number;
+    y: number;
+    owner: "ours" | "theirs" | null;
+    bar: number;
+    contested: boolean;
+    taking: "us" | "enemy" | null;
+    infantryOnly: boolean;
+    crewed: boolean;
+  }[];
+  crates: {
+    id: number;
+    x: number;
+    y: number;
+    reward: string;
+    landsIn: number;
+    expiresIn: number;
+  }[];
+  strikes: {
+    id: number;
+    ours: boolean;
+    power: string;
+    x: number;
+    y: number;
+    radius: number;
+    landsIn: number;
+  }[];
   powers: { name: string; cost: number; status: string }[];
   wrecks: { x: number; y: number; value: number; hot: boolean }[];
   winner: Faction | "draw" | null;

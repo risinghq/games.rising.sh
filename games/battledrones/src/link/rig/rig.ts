@@ -149,8 +149,20 @@ import { MIN_RATE, rateProblem } from "../modem/params";
 import type { BandPlan } from "../transport";
 import { higherRate, makeContext, settleResume, wakeUp } from "./audio-context";
 import { DeviceWatch } from "./device-watch";
-import { browserEnvLazy, type RigEnv, type RigOptions, type RigTransport } from "./env";
-import { RIG_MESSAGES, RigError, asRigError, type LostReason, type MicMode, type RigStatus } from "./errors";
+import {
+  browserEnvLazy,
+  type RigEnv,
+  type RigOptions,
+  type RigTransport,
+} from "./env";
+import {
+  RIG_MESSAGES,
+  RigError,
+  asRigError,
+  type LostReason,
+  type MicMode,
+  type RigStatus,
+} from "./errors";
 import { Capture } from "./capture";
 import { LossWatch } from "./loss-watch";
 import { closeContext, micRate, micRateProblem } from "./mic";
@@ -199,8 +211,15 @@ export class Rig {
     const env = { ...browserEnvLazy(opts.env), ...opts.env } as RigEnv;
     this.env = env;
     this.mode = opts.micMode;
-    this.wake = new WakeLock(env, () => this.st !== "closed" && this.st !== "failed");
-    this.devices = new DeviceWatch(env, () => this.shut(), () => this.check());
+    this.wake = new WakeLock(
+      env,
+      () => this.st !== "closed" && this.st !== "failed",
+    );
+    this.devices = new DeviceWatch(
+      env,
+      () => this.shut(),
+      () => this.check(),
+    );
     this.mics = new MicSession(env, this.devices, this.onTrackEvent);
     // the gesture's part, in the gesture: context, session, resume, a silent sample, wake lock, microphone
     // (the context before the session: see "The rate" above)
@@ -245,7 +264,7 @@ export class Rig {
         const err = asRigError(e);
         this.fail(err);
         throw err;
-      }
+      },
     );
     // nobody may be listening yet: the rejections reach whoever awaits these
     this.micOpen.catch(() => undefined);
@@ -293,7 +312,9 @@ export class Rig {
 
   /** The modem's sentence when this context's rate can't carry `plan`, else null. */
   rateProblem(plan: BandPlan): string | null {
-    return this.context ? rateProblem(this.context.sampleRate, plan) : RIG_MESSAGES["no-audio"];
+    return this.context
+      ? rateProblem(this.context.sampleRate, plan)
+      : RIG_MESSAGES["no-audio"];
   }
 
   /**
@@ -306,7 +327,9 @@ export class Rig {
     if (this.shut()) throw new RigError("no-audio", "The rig was closed");
     const ctx = this.ctx;
     const full: ModemConfig = { ...cfg, sampleRate: ctx.sampleRate };
-    const problem = rateProblem(ctx.sampleRate, full.plan) ?? micRateProblem(full.plan, this.mics.stream);
+    const problem =
+      rateProblem(ctx.sampleRate, full.plan) ??
+      micRateProblem(full.plan, this.mics.stream);
     if (problem) throw new RigError("rate", problem);
     if (!ctx.audioWorklet) throw new RigError("no-worklet");
     try {
@@ -363,7 +386,12 @@ export class Rig {
 
   /** Milliseconds of gap-free capture into the live link so far (0: none). */
   captureOkMs(): number {
-    return this.capture.okMs(this.env.now(), this.link, this.context, this.mics.track);
+    return this.capture.okMs(
+      this.env.now(),
+      this.link,
+      this.context,
+      this.mics.track,
+    );
   }
 
   /** Call `fn` when the link's audio is lost (once per loss). Returns the unsubscribe. */
@@ -381,13 +409,15 @@ export class Rig {
    * for the microphone's, the rate's or the worklet's).
    */
   reconnect(): Promise<boolean> {
-    if (this.st === "closed" || this.st === "failed" || this.st === "opening") return Promise.resolve(false);
+    if (this.st === "closed" || this.st === "failed" || this.st === "opening")
+      return Promise.resolve(false);
     if (this.reconnecting) return this.reconnecting;
     // the gesture's part, synchronously
     let ctx = this.ctx;
     // (one that has moved on since a resume didn't take, running again by itself or suspended, is resumed and kept;
     // a stopped modem comes back only on a new node, so with a new context, as for a broken one)
-    const rebuild = ctx.state === "closed" || ctx.state === this.stuckIn || this.modemStopped;
+    const rebuild =
+      ctx.state === "closed" || ctx.state === this.stuckIn || this.modemStopped;
     let fresh: AudioContext | null = null;
     if (rebuild) {
       fresh = makeContext(this.env);
@@ -398,7 +428,11 @@ export class Rig {
     // (a kept microphone the live link can't use is asked for again: the route may have moved back)
     const track = this.mics.track;
     const needMic =
-      !track || track.readyState !== "live" || track.muted || this.devices.changed || this.linkMicProblem(this.mics.stream) !== null;
+      !track ||
+      track.readyState !== "live" ||
+      track.muted ||
+      this.devices.changed ||
+      this.linkMicProblem(this.mics.stream) !== null;
     const req = needMic ? this.mics.request(this.mode) : null;
     this.wake.renew();
     const run = async (): Promise<boolean> => {
@@ -411,7 +445,9 @@ export class Rig {
         if (micProblem) throw new RigError("rate", micProblem);
         if (fresh) {
           // settleRate's second try: made in the tap, the context may hold the session's stale rate
-          const better = rateProblem(fresh.sampleRate, this.linkPlan()) ? higherRate(this.env, fresh) : null;
+          const better = rateProblem(fresh.sampleRate, this.linkPlan())
+            ? higherRate(this.env, fresh)
+            : null;
           if (better) {
             closeContext(fresh);
             fresh = this.rebuilding = better;
@@ -419,7 +455,11 @@ export class Rig {
           await this.swapContext(fresh, asked);
           if (this.shut()) return false;
         } else if (asked) this.useStream(asked);
-        const running = await settleResume(this.env, this.ctx, RECONNECT_WAIT_MS);
+        const running = await settleResume(
+          this.env,
+          this.ctx,
+          RECONNECT_WAIT_MS,
+        );
         if (this.shut()) return false;
         // (a modem still stopped: no context could be made for a new one, or the new one stopped already)
         if (!running || this.modemStopped) {
@@ -513,7 +553,11 @@ export class Rig {
    * microphone the watch reports the track ended once the switch is over.
    */
   private async switchMic(mode: MicMode): Promise<void> {
-    if (this.shut() || (mode === this.mode && this.mics.track?.readyState === "live")) return;
+    if (
+      this.shut() ||
+      (mode === this.mode && this.mics.track?.readyState === "live")
+    )
+      return;
     this.switchedAt = this.env.now();
     try {
       stopStream(this.mics.stream);
@@ -521,7 +565,9 @@ export class Rig {
       try {
         s = await this.requestUsableMic(mode);
       } catch (e) {
-        const back = this.shut() ? null : await this.requestUsableMic(this.mode).catch(() => null);
+        const back = this.shut()
+          ? null
+          : await this.requestUsableMic(this.mode).catch(() => null);
         if (back && !this.shut()) this.useStream(back);
         else stopStream(back);
         throw e;
@@ -561,7 +607,8 @@ export class Rig {
   private connectSource(): void {
     const link = this.link;
     if (!link || link.isClosed) return;
-    if (this.mics.connect(link.node)) this.capture.connected(link, this.env.now());
+    if (this.mics.connect(link.node))
+      this.capture.connected(link, this.env.now());
   }
 
   /**
@@ -571,7 +618,10 @@ export class Rig {
    * context can't carry the link; returns without touching anything when the
    * rig closed while the worklet loaded (the caller lets `fresh` go).
    */
-  private async swapContext(fresh: AudioContext, asked: MediaStream | null): Promise<void> {
+  private async swapContext(
+    fresh: AudioContext,
+    asked: MediaStream | null,
+  ): Promise<void> {
     const link = this.link;
     let t: RigTransport | null = null;
     if (link && !link.isClosed) {
@@ -584,7 +634,12 @@ export class Rig {
       }
       if (this.shut()) return;
       // (a link closed meanwhile needs no transport: the context still moves)
-      if (!link.isClosed) t = this.env.createTransport(fresh, { ...link.config, sampleRate: fresh.sampleRate }, { clock: this.env.now, t0: link.t0 });
+      if (!link.isClosed)
+        t = this.env.createTransport(
+          fresh,
+          { ...link.config, sampleRate: fresh.sampleRate },
+          { clock: this.env.now, t0: link.t0 },
+        );
     }
     const old = this.context;
     this.mics.dropSource();
@@ -630,7 +685,8 @@ export class Rig {
       this.setRunning(true);
     }
     // (a mic mode switch has let the old track go: its request gets a while before the track counts as ended)
-    const switching = this.switchedAt !== null && now - this.switchedAt < SWITCH_WAIT_MS;
+    const switching =
+      this.switchedAt !== null && now - this.switchedAt < SWITCH_WAIT_MS;
     if (this.st !== "running" || this.reconnecting || switching) return;
     this.capture.pull(this.link);
     const reason = this.loss.verdict({
@@ -638,7 +694,7 @@ export class Rig {
       modemStopped: this.modemStopped,
       track: this.mics.track,
       contextRunning: running,
-      devicesChanged: this.devices.changed
+      devicesChanged: this.devices.changed,
     });
     if (reason) this.lose(reason);
   }
@@ -650,10 +706,17 @@ export class Rig {
   }
 
   private visibility(): void {
-    if (this.env.document?.visibilityState !== "visible" || this.st === "closed") return;
+    if (
+      this.env.document?.visibilityState !== "visible" ||
+      this.st === "closed"
+    )
+      return;
     this.wake.renew();
     if (this.st !== "running") return;
-    const reason = this.loss.verdictOnVisible(this.mics.track,this.context?.state === "running");
+    const reason = this.loss.verdictOnVisible(
+      this.mics.track,
+      this.context?.state === "running",
+    );
     if (reason) this.lose(reason);
   }
 

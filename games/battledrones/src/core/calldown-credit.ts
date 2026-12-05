@@ -37,7 +37,11 @@ export const powerName = (p: PowerKind): string => POWER_NAMES[p];
 
 /** "a Barrage", "an EMP", "the Sky Hammer" (in running text). */
 export function powerPhrase(p: PowerKind): string {
-  return p === "hammer" ? "the Sky Hammer" : p === "emp" ? "an EMP" : `a ${POWER_NAMES[p]}`;
+  return p === "hammer"
+    ? "the Sky Hammer"
+    : p === "emp"
+      ? "an EMP"
+      : `a ${POWER_NAMES[p]}`;
 }
 
 /**
@@ -52,14 +56,15 @@ export function calldownKillOf(
   impacts: readonly Impact[],
   hqId: (f: Faction) => number | null,
   hqStanding: (f: Faction) => boolean = (f) => hqId(f) !== null,
-  rivals: readonly Faction[] = [otherSide(death.faction)]
+  rivals: readonly Faction[] = [otherSide(death.faction)],
 ): CalldownKill | null {
   if (death.killerKind !== null) return null;
   const slack = death.buildingKind ? SLACK.building : SLACK.unit;
   let best: Impact | null = null;
   let bestD = Infinity;
   for (const by of rivals) {
-    if (death.killerId === null ? hqStanding(by) : death.killerId !== hqId(by)) continue;
+    if (death.killerId === null ? hqStanding(by) : death.killerId !== hqId(by))
+      continue;
     for (const im of impacts) {
       if (im.faction !== by) continue;
       const d = Math.hypot(death.x - im.x, death.y - im.y);
@@ -69,7 +74,9 @@ export function calldownKillOf(
       }
     }
   }
-  return best ? { power: best.power, faction: best.faction, calldownId: best.id } : null;
+  return best
+    ? { power: best.power, faction: best.faction, calldownId: best.id }
+    : null;
 }
 
 /**
@@ -105,7 +112,13 @@ export class CalldownCredit {
       return null;
     }
     if (ev.type !== "death" || this.impacts.length === 0) return null;
-    return calldownKillOf(ev, this.impacts, (f) => this.hqId(f), (f) => hqOf(this.w, f) !== null, rivalsOf(this.w, ev.faction));
+    return calldownKillOf(
+      ev,
+      this.impacts,
+      (f) => this.hqId(f),
+      (f) => hqOf(this.w, f) !== null,
+      rivalsOf(this.w, ev.faction),
+    );
   }
 
   /** One tick's events at once: death id → credit (empty when no calldown landed). */

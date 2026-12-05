@@ -62,12 +62,28 @@ export class Fliers {
     m.scale.set(w, w, Math.max(0.32 * scale, TRACER_MIN_L * wpp));
     m.renderOrder = 7;
     this.v.scene.add(m);
-    this.flying.push({ obj: m, a: from, b: to, c: null, t: 0, dur: Math.min(180, Math.max(50, d * 22)), trail: false, acc: 0, onHit });
+    this.flying.push({
+      obj: m,
+      a: from,
+      b: to,
+      c: null,
+      t: 0,
+      dur: Math.min(180, Math.max(50, d * 22)),
+      trail: false,
+      acc: 0,
+      onHit,
+    });
     place(m, from, to);
   }
 
   /** A rocket flies straight and low; a missile (`curve`) arcs to one side and high. */
-  missile(from: P3, to: P3, dur: number, curve: boolean, onHit?: () => void): void {
+  missile(
+    from: P3,
+    to: P3,
+    dur: number,
+    curve: boolean,
+    onHit?: () => void,
+  ): void {
     const m = new THREE.Mesh(missileGeometry(), modelMat("normal"));
     m.userData.model = true;
     this.v.scene.add(m);
@@ -77,10 +93,25 @@ export class Fliers {
       c = {
         x: (from.x + to.x) / 2 - (to.y - from.y) * k,
         y: (from.y + to.y) / 2 + (to.x - from.x) * k,
-        h: Math.max(from.h, to.h) + 0.6
+        h: Math.max(from.h, to.h) + 0.6,
       };
-    } else c = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2, h: Math.max(from.h, to.h) + 0.25 };
-    this.flying.push({ obj: m, a: from, b: to, c, t: 0, dur, trail: true, acc: 0, onHit });
+    } else
+      c = {
+        x: (from.x + to.x) / 2,
+        y: (from.y + to.y) / 2,
+        h: Math.max(from.h, to.h) + 0.25,
+      };
+    this.flying.push({
+      obj: m,
+      a: from,
+      b: to,
+      c,
+      t: 0,
+      dur,
+      trail: true,
+      acc: 0,
+      onHit,
+    });
     place(m, from, to);
   }
 
@@ -109,7 +140,12 @@ export class Fliers {
       }
       pos.set(x, h, y);
       const moved = pos.distanceTo(f.obj.position);
-      if (moved > 1e-4) f.obj.lookAt(pos.x + (pos.x - f.obj.position.x), pos.y + (pos.y - f.obj.position.y), pos.z + (pos.z - f.obj.position.z));
+      if (moved > 1e-4)
+        f.obj.lookAt(
+          pos.x + (pos.x - f.obj.position.x),
+          pos.y + (pos.y - f.obj.position.y),
+          pos.z + (pos.z - f.obj.position.z),
+        );
       if (f.trail && dtMs > 0) {
         // a puff per stretch flown, laid back along the path, so the trail is as dense at 30 fps as at 60
         const ox = f.obj.position.x;
@@ -119,7 +155,13 @@ export class Fliers {
         while (f.acc >= step) {
           f.acc -= step;
           const s = moved > 0 ? 1 - f.acc / moved : 1;
-          pt.emit(TRAIL, ox + (pos.x - ox) * s, oz + (pos.z - oz) * s, oy + (pos.y - oy) * s, 1);
+          pt.emit(
+            TRAIL,
+            ox + (pos.x - ox) * s,
+            oz + (pos.z - oz) * s,
+            oy + (pos.y - oy) * s,
+            1,
+          );
         }
         pt.emit(EXHAUST_PUFF, x, y, h, 1);
       }
@@ -131,5 +173,4 @@ export class Fliers {
     }
     this.flying.length = kept;
   }
-
 }

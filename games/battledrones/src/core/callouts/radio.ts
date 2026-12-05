@@ -45,7 +45,7 @@ export const RADIO = {
    * Chatter budget: routine lines (priority ≥ 2) are dropped once this many
    * lines went out inside the window; warnings (0–1) always get through.
    */
-  budget: { windowS: 30, max: 3 }
+  budget: { windowS: 30, max: 3 },
 } as const;
 
 /**
@@ -76,7 +76,11 @@ export class RadioQueue {
       for (let i = 1; i < this.items.length; i++) {
         const a = this.items[i]!;
         const b = this.items[worst]!;
-        if (a.line.priority > b.line.priority || (a.line.priority === b.line.priority && a.at < b.at)) worst = i;
+        if (
+          a.line.priority > b.line.priority ||
+          (a.line.priority === b.line.priority && a.at < b.at)
+        )
+          worst = i;
       }
       this.items.splice(worst, 1);
     }
@@ -85,17 +89,31 @@ export class RadioQueue {
   /** The line to deliver now, if any: none while `busy` or inside the gap (unless `ignoreGap`). */
   next(now: number, busy = false, ignoreGap = false): RadioLine | null {
     this.items = this.items.filter(
-      (i) => now - i.at <= (i.line.staleS ?? (i.line.priority === 0 ? RADIO.staleCriticalS : RADIO.staleS))
+      (i) =>
+        now - i.at <=
+        (i.line.staleS ??
+          (i.line.priority === 0 ? RADIO.staleCriticalS : RADIO.staleS)),
     );
-    if (busy || this.items.length === 0 || (!ignoreGap && now - this.lastStart < RADIO.gapS)) return null;
-    while (this.starts.length && now - this.starts[0]! > RADIO.budget.windowS) this.starts.shift();
+    if (
+      busy ||
+      this.items.length === 0 ||
+      (!ignoreGap && now - this.lastStart < RADIO.gapS)
+    )
+      return null;
+    while (this.starts.length && now - this.starts[0]! > RADIO.budget.windowS)
+      this.starts.shift();
     const spent = this.starts.length >= RADIO.budget.max;
     if (spent) this.items = this.items.filter((i) => i.line.priority < 2);
     let best = -1;
     for (let i = 0; i < this.items.length; i++) {
       const a = this.items[i]!;
       const b = best >= 0 ? this.items[best]! : null;
-      if (!b || a.line.priority < b.line.priority || (a.line.priority === b.line.priority && a.at < b.at)) best = i;
+      if (
+        !b ||
+        a.line.priority < b.line.priority ||
+        (a.line.priority === b.line.priority && a.at < b.at)
+      )
+        best = i;
     }
     if (best < 0) return null;
     this.lastStart = now;
@@ -110,7 +128,8 @@ export class RadioQueue {
 }
 
 /** The match's last word (victory, defeat, or a draw): the announcer clears the queue for it and then falls silent. */
-export const isEndLine = (line: Pick<RadioLine, "key">): boolean => line.key === "victory" || line.key === "defeat" || line.key === "draw";
+export const isEndLine = (line: Pick<RadioLine, "key">): boolean =>
+  line.key === "victory" || line.key === "defeat" || line.key === "draw";
 
 /**
  * Make banner text speakable: drop emoji and symbols, turn SHOUTED banner

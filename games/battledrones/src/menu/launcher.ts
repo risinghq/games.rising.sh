@@ -25,11 +25,16 @@ export class Launcher {
    * One match per page: a second tap while the full-screen request is
    * pending (Android takes a moment) must not boot a second game.
    */
-  begin = async (spectator: boolean, setup?: () => void, feed?: MatchFeed): Promise<void> => {
+  begin = async (
+    spectator: boolean,
+    setup?: () => void,
+    feed?: MatchFeed,
+  ): Promise<void> => {
     if (this.starting) return;
     this.starting = true;
     // a Last Stand on a map it isn't offered on plays the shown one (not saved: the pick stays)
-    if (!setup && !this.host.offered(gameMode.mapId)) gameMode.mapId = this.host.shownMap();
+    if (!setup && !this.host.offered(gameMode.mapId))
+      gameMode.mapId = this.host.shownMap();
     setup?.(); // (the Daily Op / an op points the match at its map and rules)
     gameMode.spectator = spectator;
     sfx.unlock();

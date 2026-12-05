@@ -65,29 +65,57 @@ export class PlacementView {
   private kind: BuildingKind | null = null;
   private lastType: GesturePointer["pointerType"] = "touch";
   private drag: {
-    id: number; sx: number; sy: number; x: number; y: number; tx0: number; ty0: number; moved: boolean;
+    id: number;
+    sx: number;
+    sy: number;
+    x: number;
+    y: number;
+    tx0: number;
+    ty0: number;
+    moved: boolean;
   } | null = null;
   /** Other fingers that landed during a ghost drag (ignored until lifted). */
   private swallow = new Set<number>();
   private shake = Infinity;
   private pulse = 0;
-  private zone: { key: string; runs: number[]; ring: number[]; loops: Pt[][] } | null = null;
+  private zone: {
+    key: string;
+    runs: number[];
+    ring: number[];
+    loops: Pt[][];
+  } | null = null;
   /** Scratch points for a footprint corner bracket. */
-  private bracket: Pt[] = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+  private bracket: Pt[] = [
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+  ];
   private rails: ScreenRect[] = [];
   private railsAt = -Infinity;
 
   constructor(private h: PlacementHooks) {
     this.label = h.view.screen.label({
-      x: 0, y: 0, text: "", size: 14, color: "#ffc2b6", bg: "rgba(12, 15, 22, 0.92)", border: "rgba(255, 106, 88, 0.7)",
-      tail: true, pin: 10, visible: false
+      x: 0,
+      y: 0,
+      text: "",
+      size: 14,
+      color: "#ffc2b6",
+      bg: "rgba(12, 15, 22, 0.92)",
+      border: "rgba(255, 106, 88, 0.7)",
+      tail: true,
+      pin: 10,
+      visible: false,
     });
   }
 
   /** Placing, the building is ready, and the ghost has a spot. */
   private get active(): boolean {
     const c = this.h.ctrl;
-    return !!c.placing && !!c.placeAt && !!this.h.world.factions[PLAYER].pending?.ready;
+    return (
+      !!c.placing &&
+      !!c.placeAt &&
+      !!this.h.world.factions[PLAYER].pending?.ready
+    );
   }
 
   private worldAt(sx: number, sy: number): { x: number; y: number } {
@@ -106,19 +134,34 @@ export class PlacementView {
     if (!at || !this.h.ctrl.placing) return false;
     const size = BUILDINGS[this.h.ctrl.placing].size;
     const p = this.worldAt(sx, sy);
-    const slop = Math.max(0.3, GHOST_SLOP_PX * this.h.view.rig.worldPerPx(p.x, p.y));
-    return p.x >= at.tx - slop && p.x <= at.tx + size + slop && p.y >= at.ty - slop && p.y <= at.ty + size + slop;
+    const slop = Math.max(
+      0.3,
+      GHOST_SLOP_PX * this.h.view.rig.worldPerPx(p.x, p.y),
+    );
+    return (
+      p.x >= at.tx - slop &&
+      p.x <= at.tx + size + slop &&
+      p.y >= at.ty - slop &&
+      p.y <= at.ty + size + slop
+    );
   }
 
   private enter(kind: BuildingKind): void {
     const c = this.h.viewCentre();
     const size = BUILDINGS[kind].size;
     const s = suggestPlacement(this.h.world, PLAYER, kind, c);
-    this.h.ctrl.placeAt = s ?? { tx: Math.round(c.x - size / 2), ty: Math.round(c.y - size / 2) };
-    if (s && !this.h.inView(s.tx + size / 2, s.ty + size / 2)) this.h.glideTo(s.tx + size / 2, s.ty + size / 2);
+    this.h.ctrl.placeAt = s ?? {
+      tx: Math.round(c.x - size / 2),
+      ty: Math.round(c.y - size / 2),
+    };
+    if (s && !this.h.inView(s.tx + size / 2, s.ty + size / 2))
+      this.h.glideTo(s.tx + size / 2, s.ty + size / 2);
     this.pulse = 0;
     if (this.lastType !== "mouse")
-      this.h.hint("place", "Tap the map (or drag) to move the ghost, then tap it or ✓ Place to build.");
+      this.h.hint(
+        "place",
+        "Tap the map (or drag) to move the ghost, then tap it or ✓ Place to build.",
+      );
   }
 
   /** Every frame, before drawing. */
@@ -145,7 +188,9 @@ export class PlacementView {
     sfx.play("deny", 0.7);
     if (navigator.vibrate) navigator.vibrate([18, 40, 18]);
     radioCue("cant-build");
-    const chip = document.querySelector<HTMLElement>('#chips .chip[data-id="place"]');
+    const chip = document.querySelector<HTMLElement>(
+      '#chips .chip[data-id="place"]',
+    );
     if (chip) {
       chip.classList.remove("nope");
       void chip.offsetWidth;
@@ -169,27 +214,42 @@ export class PlacementView {
       this.h.handoff({ id: d.id, x: d.x, y: d.y, pointerType: "touch" });
       return false;
     }
-    if (!this.active || p.pointerType === "mouse" || !this.onGhost(p.x, p.y)) return false;
+    if (!this.active || p.pointerType === "mouse" || !this.onGhost(p.x, p.y))
+      return false;
     const at = this.h.ctrl.placeAt!;
-    this.drag = { id: p.id, sx: p.x, sy: p.y, x: p.x, y: p.y, tx0: at.tx, ty0: at.ty, moved: false };
+    this.drag = {
+      id: p.id,
+      sx: p.x,
+      sy: p.y,
+      x: p.x,
+      y: p.y,
+      tx0: at.tx,
+      ty0: at.ty,
+      moved: false,
+    };
     return true;
   }
 
   move(p: GesturePointer): boolean {
     if (!this.drag) {
       // a mouse carries the ghost under the cursor
-      if (p.pointerType === "mouse" && this.active) this.h.ctrl.placeAt = this.tileUnder(this.worldAt(p.x, p.y));
+      if (p.pointerType === "mouse" && this.active)
+        this.h.ctrl.placeAt = this.tileUnder(this.worldAt(p.x, p.y));
       return this.swallow.has(p.id);
     }
     if (p.id !== this.drag.id) return true;
     const d = this.drag;
     d.x = p.x;
     d.y = p.y;
-    if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) > TAP_SLOP_PX) d.moved = true;
+    if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) > TAP_SLOP_PX)
+      d.moved = true;
     if (d.moved && this.active) {
       const a = this.worldAt(d.sx, d.sy);
       const b = this.worldAt(p.x, p.y);
-      this.h.ctrl.placeAt = { tx: d.tx0 + Math.round(b.x - a.x), ty: d.ty0 + Math.round(b.y - a.y) };
+      this.h.ctrl.placeAt = {
+        tx: d.tx0 + Math.round(b.x - a.x),
+        ty: d.ty0 + Math.round(b.y - a.y),
+      };
     }
     return true;
   }
@@ -244,9 +304,11 @@ export class PlacementView {
     const g = v.over;
     const z = this.buildZone(w, kind);
     g.fillStyle(ZONE, 0.08);
-    for (let i = 0; i < z.runs.length; i += 3) g.fillRect(z.runs[i]!, z.runs[i + 1]!, z.runs[i + 2]!, 1);
+    for (let i = 0; i < z.runs.length; i += 3)
+      g.fillRect(z.runs[i]!, z.runs[i + 1]!, z.runs[i + 2]!, 1);
     g.fillStyle(RING, 0.14);
-    for (let i = 0; i < z.ring.length; i += 3) g.fillRect(z.ring[i]!, z.ring[i + 1]!, z.ring[i + 2]!, 1);
+    for (let i = 0; i < z.ring.length; i += 3)
+      g.fillRect(z.ring[i]!, z.ring[i + 1]!, z.ring[i + 2]!, 1);
     g.lineStyle(7, ZONE, 0.12, 0);
     for (const loop of z.loops) g.strokePoints(loop, true);
     g.lineStyle(2, ZONE, 0.8);
@@ -257,7 +319,13 @@ export class PlacementView {
     const k = this.shake < SHAKE_MS ? 1 - this.shake / SHAKE_MS : 0;
     const cx = at.tx + size / 2;
     const cy = at.ty + size / 2;
-    const off = k > 0 ? Math.sin((this.shake / SHAKE_MS) * Math.PI * 6) * SHAKE_PX * v.rig.worldPerPx(cx, cy) * k : 0;
+    const off =
+      k > 0
+        ? Math.sin((this.shake / SHAKE_MS) * Math.PI * 6) *
+          SHAKE_PX *
+          v.rig.worldPerPx(cx, cy) *
+          k
+        : 0;
     const x = at.tx + off;
     const y = at.ty;
     if (!this.ghost || this.ghostKind !== kind) {
@@ -273,7 +341,10 @@ export class PlacementView {
       this.ghostOk = ok;
       setVariant(this.ghost.root, ok ? "ghostOk" : "ghostBad");
     }
-    const ground = Math.max(v.terrain.heightAt(cx, cy), v.terrain.surfaceAt(cx, cy));
+    const ground = Math.max(
+      v.terrain.heightAt(cx, cy),
+      v.terrain.surfaceAt(cx, cy),
+    );
     this.ghost.root.visible = true;
     this.ghost.root.position.set(x + size / 2, ground, y + size / 2);
     // a valid ghost breathes, inviting the tap that builds it
@@ -284,7 +355,13 @@ export class PlacementView {
     const col = ok ? GOOD : BAD;
     t.fillStyle(col, ok ? 0.2 : 0.26).fillRect(x, y, size, size);
     t.lineStyle(1, col, 0.4, 0);
-    for (let i = 1; i < size; i++) t.lineBetween(x + i, y, x + i, y + size).lineBetween(x, y + i, x + size, y + i);
+    for (let i = 1; i < size; i++)
+      t.lineBetween(x + i, y, x + i, y + size).lineBetween(
+        x,
+        y + i,
+        x + size,
+        y + i,
+      );
     t.lineStyle(2, col, 0.55 + 0.4 * breathe).strokeRect(x, y, size, size);
     const px = v.rig.worldPerPx(cx, cy);
     const gap = px * (ok ? 3 + 3 * breathe : 3);
@@ -323,7 +400,8 @@ export class PlacementView {
     this.rails.length = 0;
     document.querySelectorAll(RAILS).forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) this.rails.push({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom });
+      if (r.width > 0 && r.height > 0)
+        this.rails.push({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom });
     });
     return this.rails;
   }
@@ -334,18 +412,26 @@ export class PlacementView {
    * loops with their tile-step corners rounded off. Recomputed only when
    * the buildings or the anchored Goliaths (which stand still) change.
    */
-  private buildZone(w: World, kind: BuildingKind): { runs: number[]; ring: number[]; loops: Pt[][] } {
+  private buildZone(
+    w: World,
+    kind: BuildingKind,
+  ): { runs: number[]; ring: number[]; loops: Pt[][] } {
     const goliaths = kind === "hq" ? [] : anchoredGoliaths(w, PLAYER);
     let key = "";
-    for (const b of w.buildings.values()) if (b.faction === PLAYER) key += `${b.id}${b.outpost ? "o" : ""},`;
-    for (const g of goliaths) key += `g${g.id}:${g.goliath!.mode}@${g.x},${g.y},`;
+    for (const b of w.buildings.values())
+      if (b.faction === PLAYER) key += `${b.id}${b.outpost ? "o" : ""},`;
+    for (const g of goliaths)
+      key += `g${g.id}:${g.goliath!.mode}@${g.x},${g.y},`;
     if (this.zone?.key === key) return this.zone;
     const W = w.width;
     const inZone = new Uint8Array(W * w.height);
     // (with no Goliath anchored there is no ring to test: base range alone)
     const test: BuildingKind = goliaths.length > 0 ? kind : "hq";
-    for (let ty = 0; ty < w.height; ty++) for (let tx = 0; tx < W; tx++) inZone[ty * W + tx] = zoneAt(w, PLAYER, test, tx, ty);
-    const at = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < w.height && inZone[y * W + x]! > 0;
+    for (let ty = 0; ty < w.height; ty++)
+      for (let tx = 0; tx < W; tx++)
+        inZone[ty * W + tx] = zoneAt(w, PLAYER, test, tx, ty);
+    const at = (x: number, y: number) =>
+      x >= 0 && y >= 0 && x < W && y < w.height && inZone[y * W + x]! > 0;
     const runs: number[] = [];
     const ring: number[] = [];
     // (ring-only tiles in runs of their own, for the team tint)
@@ -436,7 +522,13 @@ export class PlacementView {
  * only in the build ring of an anchored Goliath (inGoliathRing; anything but
  * an HQ goes up there, as an outpost), else 0.
  */
-export function zoneAt(w: World, faction: Faction, kind: BuildingKind, tx: number, ty: number): 0 | 1 | 2 {
+export function zoneAt(
+  w: World,
+  faction: Faction,
+  kind: BuildingKind,
+  tx: number,
+  ty: number,
+): 0 | 1 | 2 {
   if (inBuildRange(w, faction, tx + 0.5, ty + 0.5)) return 1;
   return kind !== "hq" && inGoliathRing(w, faction, tx, ty, 1) ? 2 : 0;
 }
@@ -451,7 +543,10 @@ function smoothLoop(pts: Pt[], cap: number): Pt[] {
     const len = Math.hypot(b.x - a.x, b.y - a.y);
     if (len < 1e-6) continue;
     const k = Math.min(0.25, cap / len);
-    out.push({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }, { x: b.x - (b.x - a.x) * k, y: b.y - (b.y - a.y) * k });
+    out.push(
+      { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k },
+      { x: b.x - (b.x - a.x) * k, y: b.y - (b.y - a.y) * k },
+    );
   }
   return out;
 }

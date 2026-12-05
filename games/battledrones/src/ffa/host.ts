@@ -13,16 +13,38 @@
  * on and they catch up by playing faster. Engine-free: the sockets and the
  * clock come in through options (tests drive it with fakes).
  */
-import { pickAiOpener, allowedOpener, OPENER_IDS, type OpenerId } from "../sim/openers";
+import {
+  pickAiOpener,
+  allowedOpener,
+  OPENER_IDS,
+  type OpenerId,
+} from "../sim/openers";
 import { setupWorld } from "../sim/setup";
 import type { Difficulty, StrategyName } from "../sim/ai/commander";
 import type { MutatorId } from "../sim/rules";
 import type { Command, Faction } from "../sim/types";
-import { RelaySocket, type NetTimers, type SocketLike } from "../net/relay-socket";
+import {
+  RelaySocket,
+  type NetTimers,
+  type SocketLike,
+} from "../net/relay-socket";
 import { FfaMatch } from "./match";
 import {
-  FFA_PROTO, LONELY_RETRIES, SEATS, SEAT_SIDE, chunk, readGuestMsg, sanitizeCommand, seatRoom, splitOrder,
-  type FfaSetup, type GuestMsg, type HostMsg, type LogEvent, type SeatPlan, type SeatView
+  FFA_PROTO,
+  LONELY_RETRIES,
+  SEATS,
+  SEAT_SIDE,
+  chunk,
+  readGuestMsg,
+  sanitizeCommand,
+  seatRoom,
+  splitOrder,
+  type FfaSetup,
+  type GuestMsg,
+  type HostMsg,
+  type LogEvent,
+  type SeatPlan,
+  type SeatView,
 } from "./protocol";
 
 /** The host's own orders land this many ticks after they're given: about a friend's round trip through the relay. */
@@ -131,12 +153,28 @@ export class FfaHost {
         ...(o.url !== undefined ? { url: o.url } : {}),
         ...(o.socket ? { socket: o.socket } : {}),
         ...(o.now ? { now: o.now } : {}),
-        ...(o.timers ? { timers: o.timers } : {})
+        ...(o.timers ? { timers: o.timers } : {}),
       });
       const f: FriendSeat = {
-        seat, side: SEAT_SIDE[seat]!, socket, joined: false, name: `Player ${seat + 1}`, pick: null, heard: -Infinity,
-        have: 0, sent: 0, haveAt: this.clock(), tick: 0, seq: 0, queue: [], standIn: false, left: false, lagSince: null, lagWaived: false,
-        budget: SEND_BURST, budgetAt: this.clock()
+        seat,
+        side: SEAT_SIDE[seat]!,
+        socket,
+        joined: false,
+        name: `Player ${seat + 1}`,
+        pick: null,
+        heard: -Infinity,
+        have: 0,
+        sent: 0,
+        haveAt: this.clock(),
+        tick: 0,
+        seq: 0,
+        queue: [],
+        standIn: false,
+        left: false,
+        lagSince: null,
+        lagWaived: false,
+        budget: SEND_BURST,
+        budgetAt: this.clock(),
       };
       // (a new connection: what the old one carried may be lost: send the log again from what they last said they hold)
       socket.onOpen = () => {
@@ -150,15 +188,36 @@ export class FfaHost {
 
   /** The lobby's seats as every page shows them. */
   views(): SeatView[] {
-    const out: SeatView[] = [{ seat: 0, side: SEAT_SIDE[0]!, kind: "host", name: this.name, pick: this.pick, online: true }];
+    const out: SeatView[] = [
+      {
+        seat: 0,
+        side: SEAT_SIDE[0]!,
+        kind: "host",
+        name: this.name,
+        pick: this.pick,
+        online: true,
+      },
+    ];
     for (const f of this.seats)
-      out.push({ seat: f.seat, side: f.side, kind: f.joined ? "friend" : "open", name: f.name, pick: f.pick, online: this.online(f) });
+      out.push({
+        seat: f.seat,
+        side: f.side,
+        kind: f.joined ? "friend" : "open",
+        name: f.name,
+        pick: f.pick,
+        online: this.online(f),
+      });
     return out;
   }
 
   /** Is the friend there now (an open socket we've heard from lately)? */
   online(f: FriendSeat): boolean {
-    return f.joined && !f.left && f.socket.state === "open" && this.clock() - f.heard < 4000;
+    return (
+      f.joined &&
+      !f.left &&
+      f.socket.state === "open" &&
+      this.clock() - f.heard < 4000
+    );
   }
 
   setPick(id: OpenerId): void {
@@ -182,22 +241,48 @@ export class FfaHost {
     const o = this.o;
     const rnd = () => (o.random() * 0x7fffffff) | 0;
     // (the rules may ban an opener, Air War's Fab Plants: every pick is checked against a world set up without any)
-    const bare = setupWorld({ map: o.map, seed: 0, mutators: o.mutators, openers: {} });
-    const seats: SeatPlan[] = [{ side: SEAT_SIDE[0]!, kind: "human", name: this.name }];
+    const bare = setupWorld({
+      map: o.map,
+      seed: 0,
+      mutators: o.mutators,
+      openers: {},
+    });
+    const seats: SeatPlan[] = [
+      { side: SEAT_SIDE[0]!, kind: "human", name: this.name },
+    ];
     for (const f of this.seats)
-      seats.push(f.joined && !f.left ? { side: f.side, kind: "human", name: f.name } : { side: f.side, kind: "ai", strategy: o.strategy(), difficulty: o.difficulty, seed: rnd() });
+      seats.push(
+        f.joined && !f.left
+          ? { side: f.side, kind: "human", name: f.name }
+          : {
+              side: f.side,
+              kind: "ai",
+              strategy: o.strategy(),
+              difficulty: o.difficulty,
+              seed: rnd(),
+            },
+      );
     const seed = rnd();
     const openers: Partial<Record<Faction, OpenerId>> = {};
     seats.forEach((p, i) => {
-      const want = p.kind === "ai" ? pickAiOpener(p.strategy, seed, p.side) : i === 0 ? this.pick : this.seats[i - 1]!.pick ?? OPENER_IDS[0]!;
+      const want =
+        p.kind === "ai"
+          ? pickAiOpener(p.strategy, seed, p.side)
+          : i === 0
+            ? this.pick
+            : (this.seats[i - 1]!.pick ?? OPENER_IDS[0]!);
       const ok = allowedOpener(bare, p.side, want);
       if (ok) openers[p.side] = ok;
     });
     const setup: FfaSetup = {
       id: `${this.code}-${rnd().toString(36)}`,
-      map: o.map, seed, mutators: o.mutators.slice(), openers, seats,
+      map: o.map,
+      seed,
+      mutators: o.mutators.slice(),
+      openers,
+      seats,
       // (a stand-in plays for a person: Normal, with no income handicap either way)
-      standIn: { strategy: o.strategy(), difficulty: "normal", seed: rnd() }
+      standIn: { strategy: o.strategy(), difficulty: "normal", seed: rnd() },
     };
     this.match = new FfaMatch(setup);
     this.phase = "playing";
@@ -214,7 +299,9 @@ export class FfaHost {
 
   /** The host's own orders, given this tick: they land HOST_DELAY ticks on. */
   orders(cmds: readonly Command[], tick: number): void {
-    for (const c of cmds) for (const part of splitOrder(c)) this.own.push({ due: tick + HOST_DELAY, c: part });
+    for (const c of cmds)
+      for (const part of splitOrder(c))
+        this.own.push({ due: tick + HOST_DELAY, c: part });
   }
 
   /**
@@ -234,7 +321,8 @@ export class FfaHost {
       if (!m.aiPlays(f.side)) ev.push(...f.queue);
       f.queue.length = 0;
     }
-    while (this.own.length && this.own[0]!.due <= tick) ev.push(this.own.shift()!.c);
+    while (this.own.length && this.own[0]!.due <= tick)
+      ev.push(this.own.shift()!.c);
     ev.push(tick);
     m.append(ev);
     return true;
@@ -281,7 +369,11 @@ export class FfaHost {
     for (const f of this.seats) {
       if (f.joined) this.send(f, { t: "end", why });
       // (a moment for the end to go out before the socket goes)
-      (this.o.timers ?? { setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms) }).setTimeout(() => f.socket.close(), 300);
+      (
+        this.o.timers ?? {
+          setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
+        }
+      ).setTimeout(() => f.socket.close(), 300);
     }
   }
 
@@ -318,7 +410,13 @@ export class FfaHost {
         f.standIn = true;
         this.controls.push({ ai: f.side, on: true });
         this.onChange?.();
-      } else if (!gone && f.standIn && !f.left && this.online(f) && tick - f.tick <= RETURN_TICKS) {
+      } else if (
+        !gone &&
+        f.standIn &&
+        !f.left &&
+        this.online(f) &&
+        tick - f.tick <= RETURN_TICKS
+      ) {
         f.standIn = false;
         this.controls.push({ ai: f.side, on: false });
         this.onChange?.();
@@ -335,14 +433,25 @@ export class FfaHost {
   /** The messages the seat's socket may send now (SEND_RATE a second, up to SEND_BURST). */
   private refill(f: FriendSeat): number {
     const now = this.clock();
-    f.budget = Math.min(SEND_BURST, f.budget + ((now - f.budgetAt) / 1000) * SEND_RATE);
+    f.budget = Math.min(
+      SEND_BURST,
+      f.budget + ((now - f.budgetAt) / 1000) * SEND_RATE,
+    );
     f.budgetAt = now;
     return f.budget;
   }
 
   private sendLobby(f: FriendSeat): void {
     const o = this.o;
-    this.send(f, { t: "lobby", proto: FFA_PROTO, seat: f.seat, seats: this.views(), map: o.map, mutators: o.mutators.slice(), difficulty: o.difficulty });
+    this.send(f, {
+      t: "lobby",
+      proto: FFA_PROTO,
+      seat: f.seat,
+      seats: this.views(),
+      map: o.map,
+      mutators: o.mutators.slice(),
+      difficulty: o.difficulty,
+    });
   }
 
   private broadcastLobby(): void {

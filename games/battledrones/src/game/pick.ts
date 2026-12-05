@@ -25,21 +25,32 @@ export function pickAt(scene: PickScene, sx: number, sy: number): TapHit {
   return pickBuilding(scene, sx, sy) ?? { kind: "ground" };
 }
 
-function pickUnit(scene: PickScene, sx: number, sy: number): { hit: TapHit } | null {
+function pickUnit(
+  scene: PickScene,
+  sx: number,
+  sy: number,
+): { hit: TapHit } | null {
   const { rig, world, entities } = scene;
   let best: TapHit | null = null;
   let bestD = Infinity;
   for (const u of world.units.values()) {
     // (a concealed Sniper Team can't be tapped, even before the renderer hides it)
-    if (u.faction !== PLAYER && (!scene.seen(u.id) || !scene.unitVisible(u))) continue;
+    if (u.faction !== PLAYER && (!scene.seen(u.id) || !scene.unitVisible(u)))
+      continue;
     const p = entities.pos(u.id);
     if (!p) continue;
     const s = rig.project(p.x, p.y, (p.h + p.top) / 2);
-    const r = Math.max(24, (UNITS[u.kind].radius * 1.15) / rig.worldPerPx(p.x, p.y));
+    const r = Math.max(
+      24,
+      (UNITS[u.kind].radius * 1.15) / rig.worldPerPx(p.x, p.y),
+    );
     const d = Math.hypot(s.x - sx, s.y - sy);
     if (d < r && d < bestD) {
       bestD = d;
-      best = u.faction === PLAYER ? { kind: "ownUnit", id: u.id } : { kind: "enemy", id: u.id, targetsAir: domainOf(u) === "air" };
+      best =
+        u.faction === PLAYER
+          ? { kind: "ownUnit", id: u.id }
+          : { kind: "enemy", id: u.id, targetsAir: domainOf(u) === "air" };
     }
   }
   return best && { hit: best };
@@ -60,17 +71,30 @@ function pickBuilding(scene: PickScene, sx: number, sy: number): TapHit | null {
     const d = Math.hypot(s.x - sx, s.y - sy);
     if (d < bestD) {
       bestD = d;
-      best = b.faction === PLAYER ? { kind: "ownBuilding", id: b.id } : { kind: "enemy", id: b.id, targetsAir: false };
+      best =
+        b.faction === PLAYER
+          ? { kind: "ownBuilding", id: b.id }
+          : { kind: "enemy", id: b.id, targetsAir: false };
     }
   }
   return best;
 }
 
 /** The screen box around a building's footprint, from its base up to a little over half its size. */
-function screenBulk(rig: CameraRig, b: Building, base: number, top: number): { x0: number; y0: number; x1: number; y1: number } {
+function screenBulk(
+  rig: CameraRig,
+  b: Building,
+  base: number,
+  top: number,
+): { x0: number; y0: number; x1: number; y1: number } {
   const size = BUILDINGS[b.kind].size;
   const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  for (const [dx, dy] of [[0, 0], [size, 0], [0, size], [size, size]] as [number, number][])
+  for (const [dx, dy] of [
+    [0, 0],
+    [size, 0],
+    [0, size],
+    [size, size],
+  ] as [number, number][])
     for (const h of [base, base + Math.min(top - base, size * 0.55)]) {
       const s = rig.project(b.tx + dx, b.ty + dy, h);
       box.x0 = Math.min(box.x0, s.x);

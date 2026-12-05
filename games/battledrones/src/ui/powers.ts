@@ -1,5 +1,10 @@
 import { POWERS, TICK_RATE, UNITS } from "../sim/balance";
-import { POWER_KINDS, POWER_NAMES, podCrew, targetBlocker } from "../sim/powers";
+import {
+  POWER_KINDS,
+  POWER_NAMES,
+  podCrew,
+  targetBlocker,
+} from "../sim/powers";
 import { rulesOf } from "../sim/rules";
 import type { PowerKind, UnitKind, World } from "../sim/types";
 import { sfx } from "../core/audio";
@@ -51,14 +56,14 @@ const COLOR: Record<PowerKind, string> = {
   barrage: "#ffc93c",
   emp: "#7fe3ff",
   droppod: "#6eb0ff",
-  hammer: "#ff8a3c"
+  hammer: "#ff8a3c",
 };
 
 const ABOUT: Record<PowerKind, string> = {
   barrage: `Barrage: 3 shells land in the circle ${POWERS.barrage.telegraph} s after you call it. Hits ground units and buildings. ${POWERS.barrage.cost} charge, ${POWERS.barrage.cooldown} s cooldown.`,
   emp: `EMP: enemy units and buildings in the circle freeze for ${POWERS.emp.stun} s (no moving, shooting or production). ${POWERS.emp.cost} charge, ${POWERS.emp.cooldown} s cooldown.`,
   droppod: `Drop Pod: 2 Stingers + a Flak Crawler land where you can see (2 Lancers + Flak with a Tech Lab). ${POWERS.droppod.cost} charge, ${POWERS.droppod.cooldown} s cooldown.`,
-  hammer: `Sky Hammer: an orbital strike after a ${POWERS.hammer.telegraph} s warning. Wrecks units; buildings lose ${POWERS.hammer.buildingDamage} HP. Online at ${POWERS.hammer.unlock / 60}:00, then every ${POWERS.hammer.cooldown / 60} min.`
+  hammer: `Sky Hammer: an orbital strike after a ${POWERS.hammer.telegraph} s warning. Wrecks units; buildings lose ${POWERS.hammer.buildingDamage} HP. Online at ${POWERS.hammer.unlock / 60}:00, then every ${POWERS.hammer.cooldown / 60} min.`,
 };
 
 /** Inline icons (24×24, currentColor): crisp at any DPR, no emoji fonts needed. */
@@ -66,7 +71,7 @@ const ICON: Record<PowerKind, string> = {
   barrage: `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="15" r="6.5"/><path d="M12 11.5v7M8.5 15h7"/></g><g fill="currentColor"><path d="M5.2 1.5l2.6 0.3-1 5.2-1.4-0.2z"/><path d="M11 0.5h2.4l-0.4 5.6h-1.6z"/><path d="M16.6 1.8l2.6-0.3-0.3 5.3-1.5 0.2z"/></g></svg>`,
   emp: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"/><path fill="currentColor" d="M13.6 2.8 6.4 13.2h4.4l-1.6 8 7.4-10.6h-4.5z"/></svg>`,
   droppod: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.5c-3 0-4.6-2.6-4.6-6.2L8 4.5h8l.6 6.8c0 3.6-1.6 6.2-4.6 6.2z"/><path fill="currentColor" d="M7.4 3h9.2v2H7.4z" opacity=".7"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M3 21.5h18M5 18.5l-1.5 2M19 18.5l1.5 2"/></svg>`,
-  hammer: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.3 0h3.4l-.6 13.5h-2.2z" opacity=".85"/><path fill="currentColor" d="M12 12.2l1.7 3.4 3.8-1.2-2.2 3.3 3.3 2.1-4-.1-.6 3.9-2-3.4-2 3.4-.6-3.9-4 .1 3.3-2.1-2.2-3.3 3.8 1.2z"/></svg>`
+  hammer: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.3 0h3.4l-.6 13.5h-2.2z" opacity=".85"/><path fill="currentColor" d="M12 12.2l1.7 3.4 3.8-1.2-2.2 3.3 3.3 2.1-4-.1-.6 3.9-2-3.4-2 3.4-.6-3.9-4 .1 3.3-2.1-2.2-3.3 3.8 1.2z"/></svg>`,
 };
 
 /** "2 Wasps + a Raptor" */
@@ -74,13 +79,17 @@ function crewLabel(crew: UnitKind[]): string {
   const n = new Map<UnitKind, number>();
   for (const k of crew) n.set(k, (n.get(k) ?? 0) + 1);
   return [...n]
-    .map(([k, c]) => (c === 1 ? `a ${UNITS[k].name}` : `${c} ${UNITS[k].name}s`))
+    .map(([k, c]) =>
+      c === 1 ? `a ${UNITS[k].name}` : `${c} ${UNITS[k].name}s`,
+    )
     .join(" + ");
 }
 
 const clock = (ticks: number) => {
   const s = Math.ceil(ticks / TICK_RATE);
-  return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`;
+  return s >= 60
+    ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+    : `${s}s`;
 };
 
 export function createPowerPanel(api: PowerPanelApi): PowerPanel {
@@ -91,9 +100,11 @@ export function createPowerPanel(api: PowerPanelApi): PowerPanel {
     <div class="pw-meter" title="Command meter: fills over time, and from your losses (and kills)"><i>⚡</i><b>0</b></div>
     <div class="pw-grid">
       ${POWER_KINDS.map(
-        (p) => `<button class="pw" data-p="${p}" aria-label="${POWER_NAMES[p]}" title="${POWER_NAMES[p]}" style="--c:${COLOR[p]}">
+        (
+          p,
+        ) => `<button class="pw" data-p="${p}" aria-label="${POWER_NAMES[p]}" title="${POWER_NAMES[p]}" style="--c:${COLOR[p]}">
           <span class="pw-ring"></span><span class="pw-face">${ICON[p]}</span><span class="pw-tag"></span>
-        </button>`
+        </button>`,
       ).join("")}
     </div>`;
   // edge arrows slide past the stack (src/ui/awareness.ts)
@@ -103,7 +114,10 @@ export function createPowerPanel(api: PowerPanelApi): PowerPanel {
 
   const w = api.world;
   const meterEl = el.querySelector<HTMLElement>(".pw-meter b")!;
-  const btns = new Map<PowerKind, { b: HTMLButtonElement; tag: HTMLElement; key: string }>();
+  const btns = new Map<
+    PowerKind,
+    { b: HTMLButtonElement; tag: HTMLElement; key: string }
+  >();
   let targeting: PowerKind | null = null;
   let aimAt: { x: number; y: number } | null = null;
   let hinted = true;
@@ -117,7 +131,11 @@ export function createPowerPanel(api: PowerPanelApi): PowerPanel {
   const about = (p: PowerKind): string => {
     if (p !== "droppod") return ABOUT[p];
     const crew = podCrew(w, PLAYER);
-    if (crew.join() === POWERS.droppod.units.join() || crew.join() === POWERS.droppod.techUnits.join()) return ABOUT[p];
+    if (
+      crew.join() === POWERS.droppod.units.join() ||
+      crew.join() === POWERS.droppod.techUnits.join()
+    )
+      return ABOUT[p];
     return `Drop Pod: ${crewLabel(crew)} land where you can see. ${POWERS.droppod.cost} charge, ${POWERS.droppod.cooldown} s cooldown.`;
   };
 
@@ -133,7 +151,11 @@ export function createPowerPanel(api: PowerPanelApi): PowerPanel {
 
   for (const btn of el.querySelectorAll<HTMLButtonElement>(".pw")) {
     const p = btn.dataset.p as PowerKind;
-    btns.set(p, { b: btn, tag: btn.querySelector<HTMLElement>(".pw-tag")!, key: "" });
+    btns.set(p, {
+      b: btn,
+      tag: btn.querySelector<HTMLElement>(".pw-tag")!,
+      key: "",
+    });
     let timer = 0;
     let long = false;
     btn.addEventListener("pointerdown", (e) => {
@@ -207,10 +229,17 @@ export function createPowerPanel(api: PowerPanelApi): PowerPanel {
       v.key = key;
       v.b.style.setProperty("--k", k.toFixed(3));
       v.tag.textContent = tag;
-      for (const s of ["locked", "cool", "ready", "charging"]) v.b.classList.toggle(s, s === state);
+      for (const s of ["locked", "cool", "ready", "charging"])
+        v.b.classList.toggle(s, s === state);
     }
     // a power is ready: point at the buttons (once per device, when the hint queue gets to it)
-    const anyReady = () => POWER_KINDS.some((p) => p !== "hammer" && !btns.get(p)!.b.hidden && api.ctrl.powerStatus(p).ready);
+    const anyReady = () =>
+      POWER_KINDS.some(
+        (p) =>
+          p !== "hammer" &&
+          !btns.get(p)!.b.hidden &&
+          api.ctrl.powerStatus(p).ready,
+      );
     if (!hinted && anyReady())
       api.offerHint?.({
         id: "calldowns",
@@ -224,7 +253,7 @@ export function createPowerPanel(api: PowerPanelApi): PowerPanel {
           } catch {
             /* ignore */
           }
-        }
+        },
       });
     // an armed power that stopped being usable disarms itself
     if (targeting && api.ctrl.powerBlocker(targeting)) arm(null);
@@ -258,17 +287,27 @@ export function createPowerPanel(api: PowerPanelApi): PowerPanel {
     preview() {
       if (!targeting) return null;
       const at = aimAt ?? api.viewCentre();
-      return { power: targeting, x: at.x, y: at.y, ok: targetBlocker(w, PLAYER, targeting, at.x, at.y) === null };
+      return {
+        power: targeting,
+        x: at.x,
+        y: at.y,
+        ok: targetBlocker(w, PLAYER, targeting, at.x, at.y) === null,
+      };
     },
     cancel() {
       if (targeting) arm(null);
     },
     chip() {
-      return targeting ? { label: `Tap map: ${POWER_NAMES[targeting]}`, cancel: () => arm(null) } : null;
+      return targeting
+        ? {
+            label: `Tap map: ${POWER_NAMES[targeting]}`,
+            cancel: () => arm(null),
+          }
+        : null;
     },
     update,
     destroy() {
       el.remove();
-    }
+    },
   };
 }

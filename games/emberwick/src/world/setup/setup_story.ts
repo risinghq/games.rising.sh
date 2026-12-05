@@ -1,19 +1,32 @@
 // ---- setup: runs once at boot, after everything is built and everyone is spawned --------------------------------------------------
 // The order matters: characters are remembered before the hats and meshes that refer to them.
-import { worldMat } from '../../core/materials/world_material.js';
-import { WISPSPOTS } from '../../reg_b/region-types-paths.js';
-import { V } from '../../village/state.js';
-import { ANIMALS, CHARS } from '../../chars/models/parts.js';
-import { STORY, remember, storyMat } from '../shared-types-helpers.js';
-import { placeOrrinInCocoon, spawnAdaEcho, spawnMotherHesk } from './characters.js';
-import { placeTrollHat, placeWorldHats } from './hats.js';
-import { buildBarrowSlab, buildOrrinCocoon, placeIsleCat, placeIsleToad } from './story_props.js';
-import { addStoryReveals, lightSquareWayfire, lockFires } from './locks_and_reveals.js';
-import { registerQuests } from '../../story/quests/catalogue.js';
-import { addWisp } from '../fen-wisps.js';
-import { buildHart } from '../hart.js';
-import { setupSpots } from '../interactive-spots.js';
-import { setupZones } from '../combat-zones.js';
+import { worldMat } from "../../core/materials/world_material.js";
+import { WISPSPOTS } from "../../reg_b/region-types-paths.js";
+import { V } from "../../village/state.js";
+import { ANIMALS, CHARS } from "../../chars/models/parts.js";
+import { STORY, remember, storyMat } from "../shared-types-helpers.js";
+import {
+  placeOrrinInCocoon,
+  spawnAdaEcho,
+  spawnMotherHesk,
+} from "./characters.js";
+import { placeTrollHat, placeWorldHats } from "./hats.js";
+import {
+  buildBarrowSlab,
+  buildOrrinCocoon,
+  placeIsleCat,
+  placeIsleToad,
+} from "./story_props.js";
+import {
+  addStoryReveals,
+  lightSquareWayfire,
+  lockFires,
+} from "./locks_and_reveals.js";
+import { registerQuests } from "../../story/quests/catalogue.js";
+import { addWisp } from "../fen-wisps.js";
+import { buildHart } from "../hart.js";
+import { setupSpots } from "../interactive-spots.js";
+import { setupZones } from "../combat-zones.js";
 
 export function setupStory(): void {
   registerQuests();

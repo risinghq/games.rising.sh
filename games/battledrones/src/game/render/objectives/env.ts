@@ -35,7 +35,7 @@ export class ObjectiveEnv {
     readonly v: View,
     readonly world: World,
     readonly fx: Fx,
-    readonly opts: ObjectiveRendererOpts
+    readonly opts: ObjectiveRendererOpts,
   ) {
     v.scene.add(this.group);
   }
@@ -60,6 +60,8 @@ export class ObjectiveEnv {
   /** The player's HQ (or the map centre): which of a drop's two crates is "ours". */
   home(): { x: number; y: number } {
     const hq = hqOf(this.world, this.opts.player);
-    return hq ? buildingCenter(hq) : { x: this.world.width / 2, y: this.world.height / 2 };
+    return hq
+      ? buildingCenter(hq)
+      : { x: this.world.width / 2, y: this.world.height / 2 };
   }
 }

@@ -57,13 +57,16 @@ export const STRAND_PX = 64;
  */
 export function strandedPointers(
   pointers: ReadonlyMap<number, { x: number; y: number }>,
-  touches: ArrayLike<{ clientX: number; clientY: number }>
+  touches: ArrayLike<{ clientX: number; clientY: number }>,
 ): number[] {
   if (pointers.size === 0) return [];
   const pairs: { id: number; t: number; d: number }[] = [];
   for (const [id, p] of pointers)
     for (let t = 0; t < touches.length; t++) {
-      const d = Math.hypot(touches[t]!.clientX - p.x, touches[t]!.clientY - p.y);
+      const d = Math.hypot(
+        touches[t]!.clientX - p.x,
+        touches[t]!.clientY - p.y,
+      );
       if (d <= STRAND_PX) pairs.push({ id, t, d });
     }
   pairs.sort((a, b) => a.d - b.d);
@@ -84,7 +87,12 @@ export function strandedPointers(
  * meaning — loaded Condors drop their squads there (GameScene) — but only
  * when onBoxEnd says it was `released`.
  */
-export function isHoldRelease(x0: number, y0: number, x1: number, y1: number): boolean {
+export function isHoldRelease(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): boolean {
   return Math.hypot(x1 - x0, y1 - y0) <= TAP_SLOP_PX;
 }
 
@@ -150,7 +158,8 @@ export class GestureRecognizer {
 
     switch (this.mode) {
       case "pending": {
-        const moved = Math.hypot(p.x - this.downX, p.y - this.downY) > TAP_SLOP_PX;
+        const moved =
+          Math.hypot(p.x - this.downX, p.y - this.downY) > TAP_SLOP_PX;
         if (!moved) break;
         if (now - this.downTime >= HOLD_DELAY_MS || this.downType === "mouse") {
           // mouse drags box-select immediately; touch only after the hold
@@ -183,7 +192,10 @@ export class GestureRecognizer {
         const cy = (a.y + b.y) / 2;
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
         this.cb.onPan(cx - this.lastX, cy - this.lastY);
-        if (!this.pinchActive && Math.abs(dist - this.pinchStartDist) > PINCH_ACTIVATE_PX)
+        if (
+          !this.pinchActive &&
+          Math.abs(dist - this.pinchStartDist) > PINCH_ACTIVATE_PX
+        )
           this.pinchActive = true;
         if (this.pinchActive && this.pinchDist > 0 && dist > 0)
           this.cb.onPinch(dist / this.pinchDist, cx, cy);
@@ -209,7 +221,8 @@ export class GestureRecognizer {
           this.cb.onBoxEnd(p.x, p.y, true);
         } else if (
           now - this.lastTapTime <= DOUBLE_TAP_MS &&
-          Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) <= DOUBLE_TAP_SLOP_PX
+          Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) <=
+            DOUBLE_TAP_SLOP_PX
         ) {
           this.lastTapTime = -Infinity;
           this.cb.onDoubleTap(p.x, p.y);
@@ -264,7 +277,8 @@ export class GestureRecognizer {
     const rest = [...this.pointers.values()];
     this.pointers.clear();
     this.mode = "idle";
-    for (const t of rest) this.down({ id: t.id, x: t.x, y: t.y, pointerType: t.type }, now);
+    for (const t of rest)
+      this.down({ id: t.id, x: t.x, y: t.y, pointerType: t.type }, now);
   }
 
   /**
@@ -286,7 +300,11 @@ export class GestureRecognizer {
 
   /** Call every frame: fires the long-press box start while holding still. */
   tick(now: number): void {
-    if (this.mode === "pending" && this.downType !== "mouse" && now - this.downTime >= HOLD_DELAY_MS) {
+    if (
+      this.mode === "pending" &&
+      this.downType !== "mouse" &&
+      now - this.downTime >= HOLD_DELAY_MS
+    ) {
       this.mode = "box";
       this.cb.onBoxStart(this.downX, this.downY);
       if (navigator.vibrate) navigator.vibrate(10);

@@ -6,7 +6,12 @@ import { HASH_EVERY } from "../../sim/checksum";
 import { battleRecord, duelEnd } from "../records";
 
 /** A duel's two sides. */
-export const OTHER: Record<Faction, Faction> = { blue: "red", red: "blue", green: "purple", purple: "green" };
+export const OTHER: Record<Faction, Faction> = {
+  blue: "red",
+  red: "blue",
+  green: "purple",
+  purple: "green",
+};
 
 /**
  * What the match did, for Save battle and the desync debug info: the turns as
@@ -25,13 +30,18 @@ export class MatchLog {
   constructor(
     private readonly result: PairingResult,
     private readonly created: string,
-    keepTrail: boolean
+    keepTrail: boolean,
   ) {
     this.trailLog = keepTrail ? [] : null;
   }
 
   /** Tick `t` was stepped with `cmds`, the world hashing to `hash`; `trail` is the lockstep's. */
-  stepped(t: number, cmds: readonly Command[], hash: string, trail: number | undefined): void {
+  stepped(
+    t: number,
+    cmds: readonly Command[],
+    hash: string,
+    trail: number | undefined,
+  ): void {
     for (const side of ["blue", "red"] as const) {
       const theirs = cmds.filter((c) => c.faction === side);
       if (theirs.length > 0) this.turns.push([t, side, theirs]);
@@ -45,7 +55,8 @@ export class MatchLog {
   trails(from: number): [number, number][] {
     const out: [number, number][] = [];
     const log = this.trailLog ?? [];
-    for (let t = Math.max(0, from); t < log.length; t++) if (log[t] !== undefined) out.push([t, log[t]!]);
+    for (let t = Math.max(0, from); t < log.length; t++)
+      if (log[t] !== undefined) out.push([t, log[t]!]);
     return out;
   }
 
@@ -53,9 +64,21 @@ export class MatchLog {
   record(w: World): BattleRecord {
     const r = this.result;
     const other = r.role === "host" ? "guest" : "host";
-    const seats = { [r.local]: r.role, [OTHER[r.local]]: other } as Record<Faction, "host" | "guest">;
+    const seats = { [r.local]: r.role, [OTHER[r.local]]: other } as Record<
+      Faction,
+      "host" | "guest"
+    >;
     // (the world's own resigned: null when both sides resigned, unset otherwise)
     const end = duelEnd(w.tick, w.winner ?? null, w.resigned);
-    return battleRecord({ setup: r.setup, seats, turns: this.turns, hashes: this.hashes, tick: w.tick, end, sim: BUILD_SIM, created: this.created });
+    return battleRecord({
+      setup: r.setup,
+      seats,
+      turns: this.turns,
+      hashes: this.hashes,
+      tick: w.tick,
+      end,
+      sim: BUILD_SIM,
+      created: this.created,
+    });
   }
 }

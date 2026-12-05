@@ -13,7 +13,7 @@ const COMPASS = [
   { dir: "south-east", ax: 1, ay: 1 },
   { dir: "south", ax: 0.5, ay: 1 },
   { dir: "south-west", ax: 0, ay: 1 },
-  { dir: "west", ax: 0, ay: 0.5 }
+  { dir: "west", ax: 0, ay: 0.5 },
 ];
 
 /** Ground tiles reachable from around a building (8-way, no corner cutting). */
@@ -40,7 +40,12 @@ function groundReach(w: World, from: Building): Uint8Array {
         const nx = cx + dx;
         const ny = cy + dy;
         if (!passable(w, nx, ny, "ground")) continue;
-        if (dx !== 0 && dy !== 0 && (!passable(w, cx + dx, cy, "ground") || !passable(w, cx, cy + dy, "ground")))
+        if (
+          dx !== 0 &&
+          dy !== 0 &&
+          (!passable(w, cx + dx, cy, "ground") ||
+            !passable(w, cx, cy + dy, "ground"))
+        )
           continue;
         const ni = ny * W + nx;
         if (seen[ni]) continue;
@@ -59,7 +64,11 @@ export function computeSites(w: World, hq: Building): SpawnSite[] {
   for (const k of COMPASS) {
     const ax = k.ax * w.width;
     const ay = k.ay * w.height;
-    if (dist(ax, ay, c.x, c.y) < SURVIVAL.siteMinDist * Math.max(w.width, w.height)) continue;
+    if (
+      dist(ax, ay, c.x, c.y) <
+      SURVIVAL.siteMinDist * Math.max(w.width, w.height)
+    )
+      continue;
     let best: { x: number; y: number } | null = null;
     let bestD = Infinity;
     for (let ty = 1; ty < w.height - 1; ty++)
@@ -77,7 +86,7 @@ export function computeSites(w: World, hq: Building): SpawnSite[] {
       y: best.y,
       ax: Math.min(w.width - 1.5, Math.max(1.5, ax)),
       ay: Math.min(w.height - 1.5, Math.max(1.5, ay)),
-      dir: k.dir
+      dir: k.dir,
     });
   }
   return out;
@@ -91,9 +100,9 @@ export function waveSite(w: World, n: number): number {
   let site = 0;
   for (let k = 1; k <= n; k++) {
     site = worldPick(w, m, "wave-site", k);
-    if (site === prev) site = (site + 1 + worldPick(w, m - 1, "wave-site-alt", k)) % m;
+    if (site === prev)
+      site = (site + 1 + worldPick(w, m - 1, "wave-site-alt", k)) % m;
     prev = site;
   }
   return site;
 }
-

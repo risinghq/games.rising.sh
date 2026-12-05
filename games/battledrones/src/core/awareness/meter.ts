@@ -15,7 +15,7 @@ export const METER = {
   /** …at most this often. */
   swingCooldownS: 8,
   /** The meter lingers this long (sim s) after the fight condition lapses. */
-  lingerS: 1.5
+  lingerS: 1.5,
 } as const;
 
 export interface SideTally {
@@ -37,7 +37,7 @@ export function tallyView(
   player: Faction,
   inView: (x: number, y: number) => boolean,
   visible: (x: number, y: number) => boolean,
-  seen: (u: Unit) => boolean = () => true
+  seen: (u: Unit) => boolean = () => true,
 ): { own: SideTally; enemy: SideTally } {
   const own: SideTally = { n: 0, value: 0 };
   const enemy: SideTally = { n: 0, value: 0 };
@@ -45,10 +45,11 @@ export function tallyView(
     const st = UNITS[u.kind];
     if (st.targets === "none" || !inView(u.x, u.y)) continue;
     const mine = u.faction === player;
-    if (!mine && !st.alwaysVisible && (!visible(u.x, u.y) || !seen(u))) continue;
+    if (!mine && !st.alwaysVisible && (!visible(u.x, u.y) || !seen(u)))
+      continue;
     const side = mine ? own : enemy;
     side.n++;
-    side.value += st.cost * Math.max(0, u.hp) / st.hp;
+    side.value += (st.cost * Math.max(0, u.hp)) / st.hp;
   }
   for (const b of w.buildings.values()) {
     if (b.kind !== "turret" && b.kind !== "sam-site") continue;
@@ -57,7 +58,7 @@ export function tallyView(
     if (!inView(b.tx + s, b.ty + s)) continue;
     const mine = b.faction === player;
     if (!mine && !visible(b.tx + s, b.ty + s)) continue;
-    (mine ? own : enemy).value += st.cost * Math.max(0, b.hp) / st.hp;
+    (mine ? own : enemy).value += (st.cost * Math.max(0, b.hp)) / st.hp;
   }
   return { own, enemy };
 }
@@ -95,12 +96,17 @@ export class BattleMeter {
     lastShotT: number,
     t: number,
     dtMs: number,
-    viewJumped = false
+    viewJumped = false,
   ): MeterView {
     const M = METER;
     const fight =
-      tally.own.n >= M.minUnits && tally.enemy.n >= M.minUnits && t - lastShotT <= M.shotWindowS;
-    const live = tally.own.value + tally.enemy.value > 0 ? tally.own.value / (tally.own.value + tally.enemy.value) : 0.5;
+      tally.own.n >= M.minUnits &&
+      tally.enemy.n >= M.minUnits &&
+      t - lastShotT <= M.shotWindowS;
+    const live =
+      tally.own.value + tally.enemy.value > 0
+        ? tally.own.value / (tally.own.value + tally.enemy.value)
+        : 0.5;
     if (fight) this.lastOk = t;
     const wasShown = this.shown;
     this.shown = t - this.lastOk <= M.lingerS;
@@ -113,15 +119,22 @@ export class BattleMeter {
       this.share = live;
       this.shownAt = t;
       this.history = [];
-    } else if (fight) this.share += (live - this.share) * (1 - Math.exp(-Math.max(0, dtMs) / M.lerpMs));
+    } else if (fight)
+      this.share +=
+        (live - this.share) * (1 - Math.exp(-Math.max(0, dtMs) / M.lerpMs));
     if (viewJumped) this.history = [];
     let turning: MeterView["turning"] = null;
     if (fight) {
       this.history.push({ t, s: live });
-      while (this.history.length && t - this.history[0]!.t > M.swingWindowS) this.history.shift();
+      while (this.history.length && t - this.history[0]!.t > M.swingWindowS)
+        this.history.shift();
       const oldest = this.history[0]!;
       const d = live - oldest.s;
-      if (Math.abs(d) > M.swing && t - this.lastTurn >= M.swingCooldownS && t - this.shownAt >= 1) {
+      if (
+        Math.abs(d) > M.swing &&
+        t - this.lastTurn >= M.swingCooldownS &&
+        t - this.shownAt >= 1
+      ) {
         this.lastTurn = t;
         turning = d > 0 ? "up" : "down";
         this.history = [{ t, s: live }];

@@ -51,7 +51,10 @@ export class LossWatch {
   }
 
   /** Back from the background: a dead track or a context that isn't running needs the overlay now. */
-  verdictOnVisible(track: MediaStreamTrack | null, contextRunning: boolean): LostReason | null {
+  verdictOnVisible(
+    track: MediaStreamTrack | null,
+    contextRunning: boolean,
+  ): LostReason | null {
     if (!track || track.readyState === "ended") return "track-ended";
     return contextRunning ? null : "context";
   }
@@ -63,7 +66,10 @@ export class LossWatch {
    */
   lose(reason: LostReason, now: number): number | null {
     const recovered = this.recovered;
-    const failsAfter = recovered && now - recovered.at < RECOVERED_MS ? recovered.fails + 1 : null;
+    const failsAfter =
+      recovered && now - recovered.at < RECOVERED_MS
+        ? recovered.fails + 1
+        : null;
     this.recovered = null;
     this.current = reason;
     for (const fn of [...this.fns]) fn(reason);

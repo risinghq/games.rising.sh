@@ -1,6 +1,5 @@
 // ---- reading the text: one line into tokens ---------------------------------------------------------
-import { EditorLineTokens, EditorToken } from '../../types.js';
-
+import { EditorLineTokens, EditorToken } from "../../types.js";
 
 const OPENING_QUOTES = '"“”„';
 const CLOSING_QUOTES = '"“”';
@@ -11,7 +10,9 @@ const NUMBER_WORD = /^[-+]?(\d+\.?\d*|\.\d+)$/;
 const UNCLOSED_QUOTE_MESSAGE = "This text needs a closing quote mark.";
 
 function expandShortHex(digits: string): string {
-  return digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits;
+  return digits.length === 3
+    ? [...digits].map((digit) => digit + digit).join("")
+    : digits;
 }
 
 function scanHexColor(line: string, start: number): EditorToken | null {
@@ -22,7 +23,10 @@ function scanHexColor(line: string, start: number): EditorToken | null {
 }
 
 // A backslash quotes the next character. An unclosed quote runs to the end of the line.
-function scanQuoted(line: string, start: number): { token: EditorToken; closed: boolean } {
+function scanQuoted(
+  line: string,
+  start: number,
+): { token: EditorToken; closed: boolean } {
   let text = "";
   let end = start + 1;
   while (end < line.length && !CLOSING_QUOTES.includes(line[end])) {
@@ -34,7 +38,10 @@ function scanQuoted(line: string, start: number): { token: EditorToken; closed: 
     }
   }
   const closed = end < line.length;
-  return { token: { t: "str", v: text, c0: start, c1: closed ? end + 1 : line.length }, closed };
+  return {
+    token: { t: "str", v: text, c0: start, c1: closed ? end + 1 : line.length },
+    closed,
+  };
 }
 
 function scanWord(line: string, start: number): EditorToken {
@@ -47,7 +54,8 @@ function scanWord(line: string, start: number): EditorToken {
     end++;
   }
   const text = line.slice(start, end);
-  if (NUMBER_WORD.test(text)) return { t: "num", v: parseFloat(text), c0: start, c1: end };
+  if (NUMBER_WORD.test(text))
+    return { t: "num", v: parseFloat(text), c0: start, c1: end };
   return { t: "word", v: text.toLowerCase(), raw: text, c0: start, c1: end };
 }
 

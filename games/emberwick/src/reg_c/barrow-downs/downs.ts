@@ -1,12 +1,12 @@
 // ---- the Barrow Downs --------------------------------------------------------------------------------------------
-import { B } from '../../core/geometry/builder.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { wayfirePillar } from '../../reg_b/region-setpieces.js';
-import { buildKindlingCircle } from './kindling_circle.js';
-import { buildFoundersBarrow } from './founders_barrow.js';
-import { buildLesserBarrows } from './lesser_barrows.js';
-import { buildOrrinCamp } from './orrin_camp.js';
-import { scatterDownsFlora } from './downs_flora.js';
+import { B } from "../../core/geometry/builder.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { wayfirePillar } from "../../reg_b/region-setpieces.js";
+import { buildKindlingCircle } from "./kindling_circle.js";
+import { buildFoundersBarrow } from "./founders_barrow.js";
+import { buildLesserBarrows } from "./lesser_barrows.js";
+import { buildOrrinCamp } from "./orrin_camp.js";
+import { scatterDownsFlora } from "./downs_flora.js";
 
 export function buildDowns() {
   B.ground = 0;

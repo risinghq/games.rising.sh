@@ -1,4 +1,11 @@
-import { ECONOMY, GOLIATH, OBJECTIVES, POWERS, TICK_RATE, UNITS } from "../../sim/balance";
+import {
+  ECONOMY,
+  GOLIATH,
+  OBJECTIVES,
+  POWERS,
+  TICK_RATE,
+  UNITS,
+} from "../../sim/balance";
 import { mapById } from "../../sim/maps";
 import { OPENERS, OPENER_IDS, allowedOpener } from "../../sim/openers";
 import { GOLIATH_WEAPONS } from "../../sim/goliath";
@@ -15,13 +22,21 @@ import type { BriefingOptions } from "./types";
  * of a model's prompt): the side, the rules in brief, the order reference,
  * the opener cards, the unit/building/damage tables and the map.
  */
-export function briefing(w: World, side: Faction, opts: BriefingOptions): string {
+export function briefing(
+  w: World,
+  side: Faction,
+  opts: BriefingOptions,
+): string {
   const fr = frameOf(w, side);
   const def = mapById(w.mapId);
   const hq = hqOf(w, side);
   const enemyHq = hqOf(w, enemyOf(side));
-  const hqPosition = hq ? `Your HQ is in the lower left at ${fr.topLeft("hq", hq.tx, hq.ty).join(",")} (its top-left tile; the HQ is 3x3).` : "You have no HQ; your units' current positions are in the observation.";
-  const enemyHqPosition = enemyHq ? `The enemy HQ is in the upper right at ${fr.topLeft("hq", enemyHq.tx, enemyHq.ty).join(",")}.` : "The enemy has no HQ.";
+  const hqPosition = hq
+    ? `Your HQ is in the lower left at ${fr.topLeft("hq", hq.tx, hq.ty).join(",")} (its top-left tile; the HQ is 3x3).`
+    : "You have no HQ; your units' current positions are in the observation.";
+  const enemyHqPosition = enemyHq
+    ? `The enemy HQ is in the upper right at ${fr.topLeft("hq", enemyHq.tx, enemyHq.ty).join(",")}.`
+    : "The enemy has no HQ.";
   const map = asciiMap(w, side);
   const rules = rulesOf(w);
   const noOpeners = allowedOpener(w, side, "industry") === null;
@@ -32,7 +47,9 @@ export function briefing(w: World, side: Faction, opts: BriefingOptions): string
     ``,
     `You command one side of a 1v1 real-time strategy battle on ${def.name} (${w.width}x${w.height} tiles, ${w.biome}).`,
     `Win by destroying the enemy HQ and all of its Goliaths. A side without an HQ loses when its last Goliath is destroyed. If neither side wins by ${clock(opts.maxTicks)} of game time (round ${lastRound}) the battle is a draw.`,
-    rules.mutators.length ? `Mutators in play: ${rules.mutators.join(", ")}.` : "",
+    rules.mutators.length
+      ? `Mutators in play: ${rules.mutators.join(", ")}.`
+      : "",
     ``,
     `COORDINATES. Everything you see and every order you give uses your own coordinates: x runs west to east (0 to ${w.width - 1}), y runs north to south (0 to ${w.height - 1}), one unit per tile. ${hqPosition} ${enemyHqPosition} The map is point-symmetric, so the enemy's start is yours turned 180 degrees about the centre. A building's position is its top-left tile; units are at the tile they stand on.`,
     ``,
@@ -80,12 +97,20 @@ export function briefing(w: World, side: Faction, opts: BriefingOptions): string
     `  {"lift": ["#103", "#104"], "goliath": "#97"} two empty Condors lift a walking Goliath`,
     `Selector strings: "army" (every combat unit), "all", "stinger" (all stingers), "idle army", "idle stinger", "army near 30,25" (within 6 tiles); they can be mixed with ids: ["#97", "wasp"]. A "to" may also be "enemy-hq" or an id like "#23" (that unit or building's position). Ids of units that have died stop working: use the ids in this round's observation.`,
     ``,
-    noOpeners ? `OPENERS. Disabled by this match's mutators. In round 0 call end_round with your plan; unit orders begin in round 1.` : `OPENERS. Before the first round each side picks one opener card (both picks are revealed together). Choose with orders([{"opener": "blitz"}]) then end_round.`,
-    ...(noOpeners ? [] : OPENER_IDS.map((id) => {
-      const o = OPENERS[id];
-      return `  ${id}: ${o.name}. ${o.tagline} A ${o.building}${o.units.length ? ` and ${o.units.length} ${o.units[0]}s` : ""}, ${o.harvesters} harvesters in all, ${o.scrap >= 0 ? "+" : ""}${o.scrap} scrap.`;
-    })),
-    rules.armada ? `GOLIATH ARMADA. Each side starts with four airborne Goliaths carried by eight Condors, ${ECONOMY.startingScrap} scrap, no HQ, no harvesters, and no infantry. Land and anchor Goliaths to train harvesters and infantry and construct outposts. Regular openers are disabled.` : goliathBase(w) ? `Your anchored Goliath replaces your HQ and can also train harvesters. Starting units and scrap are shown in the observation.` : `Everyone also starts with an HQ, ${ECONOMY.startingScrap} scrap and a Trooper Squad${def.startUnits?.length ? `, plus ${def.startUnits.join(", ")}` : ""}.`,
+    noOpeners
+      ? `OPENERS. Disabled by this match's mutators. In round 0 call end_round with your plan; unit orders begin in round 1.`
+      : `OPENERS. Before the first round each side picks one opener card (both picks are revealed together). Choose with orders([{"opener": "blitz"}]) then end_round.`,
+    ...(noOpeners
+      ? []
+      : OPENER_IDS.map((id) => {
+          const o = OPENERS[id];
+          return `  ${id}: ${o.name}. ${o.tagline} A ${o.building}${o.units.length ? ` and ${o.units.length} ${o.units[0]}s` : ""}, ${o.harvesters} harvesters in all, ${o.scrap >= 0 ? "+" : ""}${o.scrap} scrap.`;
+        })),
+    rules.armada
+      ? `GOLIATH ARMADA. Each side starts with four airborne Goliaths carried by eight Condors, ${ECONOMY.startingScrap} scrap, no HQ, no harvesters, and no infantry. Land and anchor Goliaths to train harvesters and infantry and construct outposts. Regular openers are disabled.`
+      : goliathBase(w)
+        ? `Your anchored Goliath replaces your HQ and can also train harvesters. Starting units and scrap are shown in the observation.`
+        : `Everyone also starts with an HQ, ${ECONOMY.startingScrap} scrap and a Trooper Squad${def.startUnits?.length ? `, plus ${def.startUnits.join(", ")}` : ""}.`,
     ``,
     `UNITS`,
     unitTable(),
@@ -94,7 +119,16 @@ export function briefing(w: World, side: Faction, opts: BriefingOptions): string
     `weapon | range | min range | dps | hits | damage | multiplier vs air | disabled below HP`,
     ...GOLIATH_WEAPONS.map((k) => {
       const s = GOLIATH.weapons[k];
-      return [s.name, s.range, s.minRange ?? 0, s.dps, s.targets, s.dmgType, s.targets === "ground" ? "-" : s.airMult ?? 1, s.lostBelow ? `${s.lostBelow * 100}%` : "never"].join(" | ");
+      return [
+        s.name,
+        s.range,
+        s.minRange ?? 0,
+        s.dps,
+        s.targets,
+        s.dmgType,
+        s.targets === "ground" ? "-" : (s.airMult ?? 1),
+        s.lostBelow ? `${s.lostBelow * 100}%` : "never",
+      ].join(" | ");
     }),
     ``,
     `BUILDINGS`,
@@ -105,7 +139,7 @@ export function briefing(w: World, side: Faction, opts: BriefingOptions): string
     `MAP at the start, in your coordinates${map.scale > 1 ? ` (half size: each character is 2x2 tiles; the rulers give tile coordinates)` : ""}. @ your HQ, & enemy HQ, U uplink.`,
     TERRAIN_LEGEND,
     "Ground units can't cross rock, water or open sea; hover units (Lancer) cross water; aircraft fly anywhere.",
-    map.text
+    map.text,
   ];
   return L.filter((l, i) => l !== "" || L[i - 1] !== "").join("\n");
 }

@@ -1,10 +1,9 @@
 // ---- input state: held keys, pointer gestures, and the screen-to-ground ray ----
-import * as THREE from 'three';
-import { PI, V3, clamp } from '../../core/shared.js';
-import { camera, renderer, scene } from '../../world/scene.js';
-import { ActorInput } from '../particles.js';
-import { CAM } from '../camera.js';
-
+import * as THREE from "three";
+import { PI, V3, clamp } from "../../core/shared.js";
+import { camera, renderer, scene } from "../../world/scene.js";
+import { ActorInput } from "../particles.js";
+import { CAM } from "../camera.js";
 
 // Tuning shared by the keyboard, wheel and pointer handlers.
 const CAMERA_DISTANCE_MIN = 10;
@@ -49,7 +48,10 @@ const _ndc = new THREE.Vector2();
 // runs parallel to it or points away.
 export function screenToGround(cx: number, cy: number, y: number) {
   const r = renderer.domElement.getBoundingClientRect();
-  _ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  _ndc.set(
+    ((cx - r.left) / r.width) * 2 - 1,
+    -((cy - r.top) / r.height) * 2 + 1,
+  );
   _ray.setFromCamera(_ndc, camera);
   const o = _ray.ray.origin;
   const d = _ray.ray.direction;
@@ -60,5 +62,9 @@ export function screenToGround(cx: number, cy: number, y: number) {
 }
 
 export function zoomCamera(factor: number) {
-  CAM.distT = clamp(CAM.distT * factor, CAMERA_DISTANCE_MIN, CAMERA_DISTANCE_MAX);
+  CAM.distT = clamp(
+    CAM.distT * factor,
+    CAMERA_DISTANCE_MIN,
+    CAMERA_DISTANCE_MAX,
+  );
 }

@@ -1,6 +1,12 @@
 import { INFANTRY, TICK_RATE, UNITS } from "./balance";
 import { isVisible } from "./fog";
-import { Terrain, type Faction, type Unit, type UnitKind, type World } from "./types";
+import {
+  Terrain,
+  type Faction,
+  type Unit,
+  type UnitKind,
+  type World,
+} from "./types";
 import { distToBuilding, terrainAt } from "./world";
 
 /**
@@ -10,7 +16,8 @@ import { distToBuilding, terrainAt } from "./world";
  */
 
 /** Is this kind a robot infantry squad (Trooper, Rocket, Sniper)? */
-export const isInfantry = (kind: UnitKind): boolean => (UNITS[kind].squad ?? 0) > 0;
+export const isInfantry = (kind: UnitKind): boolean =>
+  (UNITS[kind].squad ?? 0) > 0;
 
 /** Can this kind crush infantry by driving over it? (The Mastodon.) */
 export const crushes = (kind: UnitKind): boolean => kind === "mastodon";
@@ -25,7 +32,10 @@ export const squadSize = (kind: UnitKind): number => UNITS[kind].squad ?? 1;
 export function squadAlive(u: Pick<Unit, "kind" | "hp">): number {
   const n = squadSize(u.kind);
   if (u.hp <= 0) return 0;
-  return Math.max(1, Math.min(n, Math.ceil((n * u.hp) / UNITS[u.kind].hp - 1e-9)));
+  return Math.max(
+    1,
+    Math.min(n, Math.ceil((n * u.hp) / UNITS[u.kind].hp - 1e-9)),
+  );
 }
 
 /** Firepower multiplier from losses: alive / N (1 for non-infantry). */
@@ -35,7 +45,8 @@ export function squadFirepower(u: Pick<Unit, "kind" | "hp">): number {
 }
 
 /** Is this a transport (the Condor)? */
-export const isTransport = (kind: UnitKind): boolean => (UNITS[kind].capacity ?? 0) > 0;
+export const isTransport = (kind: UnitKind): boolean =>
+  (UNITS[kind].capacity ?? 0) > 0;
 
 /**
  * Can `faction` see enemy unit `u` right now? Its tile must be in sight, and
@@ -63,8 +74,10 @@ const conceals = (kind: UnitKind): boolean => kind === "sniper";
  */
 export function concealedFrom(w: World, faction: Faction, u: Unit): boolean {
   if (u.faction === faction || !conceals(u.kind)) return false;
-  if (terrainAt(w, Math.floor(u.x), Math.floor(u.y)) !== Terrain.Forest) return false;
-  if (w.tick - u.firedTick <= INFANTRY.concealAfterShot * TICK_RATE) return false; // the muzzle flash gives it away
+  if (terrainAt(w, Math.floor(u.x), Math.floor(u.y)) !== Terrain.Forest)
+    return false;
+  if (w.tick - u.firedTick <= INFANTRY.concealAfterShot * TICK_RATE)
+    return false; // the muzzle flash gives it away
   const r = INFANTRY.concealRadius;
   for (const o of w.units.values()) {
     if (o.faction !== faction) continue;
@@ -72,6 +85,7 @@ export function concealedFrom(w: World, faction: Faction, u: Unit): boolean {
     const dy = o.y - u.y;
     if (dx * dx + dy * dy <= r * r) return false;
   }
-  for (const b of w.buildings.values()) if (b.faction === faction && distToBuilding(b, u.x, u.y) <= r) return false;
+  for (const b of w.buildings.values())
+    if (b.faction === faction && distToBuilding(b, u.x, u.y) <= r) return false;
   return true;
 }

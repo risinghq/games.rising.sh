@@ -68,9 +68,16 @@ export class SyncSearch {
     this.W = Math.round((0.045 * t.sr) / DECIM);
     this.F = Math.round((0.015 * t.sr) / DECIM);
     this.R = Math.round((0.005 * t.sr) / DECIM);
-    if (!Number.isInteger(nD)) throw new Error("the useful symbol must be a multiple of the decimation");
+    if (!Number.isInteger(nD))
+      throw new Error("the useful symbol must be a multiple of the decimation");
     for (const [key, tb] of tables) {
-      const h = bandpassFir(t.sr, tb.band.loHz - 500, tb.band.hiHz + 500, L, 60);
+      const h = bandpassFir(
+        t.sr,
+        tb.band.loHz - 500,
+        tb.band.hiHz + 500,
+        L,
+        60,
+      );
       this.corr.set(key, new CorrBand(t, tb, M, this.Md, h));
     }
     this.correlator = new BlockCorrelator(M, this.Md, this.hopD, nD);
@@ -91,8 +98,10 @@ export class SyncSearch {
 
   /** Search these bands (and compute the monitor's band where asked) from input frame `at` on. */
   setBands(main: CorrBand[], mon: CorrBand | null, at: number): void {
-    for (const c of main) if (!this.main.includes(c)) c.reset(Math.ceil(at / DECIM));
-    if (mon && mon !== this.mon && !main.includes(mon)) mon.reset(Math.ceil(at / DECIM));
+    for (const c of main)
+      if (!this.main.includes(c)) c.reset(Math.ceil(at / DECIM));
+    if (mon && mon !== this.mon && !main.includes(mon))
+      mon.reset(Math.ceil(at / DECIM));
     this.main = main;
     this.mon = mon;
     this.candidates.clear();
@@ -114,7 +123,8 @@ export class SyncSearch {
   /** Ask for the monitor band's ρ over input frames [from, to). */
   wantMonitor(from: number, to: number): void {
     let slot = 0;
-    for (let i = 0; i < MONITOR_SLOTS; i++) if (this.monTo[i]! < this.monTo[slot]!) slot = i;
+    for (let i = 0; i < MONITOR_SLOTS; i++)
+      if (this.monTo[i]! < this.monTo[slot]!) slot = i;
     this.monFrom[slot] = Math.floor(from / DECIM);
     this.monTo[slot] = Math.ceil(to / DECIM) + 1;
   }
@@ -142,7 +152,8 @@ export class SyncSearch {
     const per = 3 * splits;
     const sub = this.stage % per;
     const band = this.blockBands[Math.floor(this.stage / per)]!;
-    if (this.correlator.bandJob(band, Math.floor(sub / splits), sub % splits)) this.finishBand(band, false);
+    if (this.correlator.bandJob(band, Math.floor(sub / splits), sub % splits))
+      this.finishBand(band, false);
     this.stage++;
     if (this.stage >= per * this.blockCount) {
       this.stage = -1;
@@ -159,9 +170,18 @@ export class SyncSearch {
   }
 
   /** The maximum of one pattern's ρ over input frames [from, to), for the self-monitor. */
-  findIn(c: CorrBand, mode: ModemMode, from: number, to: number, out: Recorr): boolean {
+  findIn(
+    c: CorrBand,
+    mode: ModemMode,
+    from: number,
+    to: number,
+    out: Recorr,
+  ): boolean {
     if (!findIn(c, mode, from, to, this.F, out)) return false;
-    this.lookups += Math.max(0, Math.floor(to / DECIM) - Math.ceil(from / DECIM));
+    this.lookups += Math.max(
+      0,
+      Math.floor(to / DECIM) - Math.ceil(from / DECIM),
+    );
     return true;
   }
 
@@ -181,10 +201,17 @@ export class SyncSearch {
       return false;
     }
     this.blockCount = 0;
-    for (let i = 0; i < this.main.length; i++) this.blockBands[this.blockCount++] = this.main[i]!;
-    if (this.mon && !this.main.includes(this.mon) && this.monWanted(this.n0, this.n0 + this.hopD)) this.blockBands[this.blockCount++] = this.mon;
+    for (let i = 0; i < this.main.length; i++)
+      this.blockBands[this.blockCount++] = this.main[i]!;
+    if (
+      this.mon &&
+      !this.main.includes(this.mon) &&
+      this.monWanted(this.n0, this.n0 + this.hopD)
+    )
+      this.blockBands[this.blockCount++] = this.mon;
     if (ring.silent(b, b + this.M)) {
-      for (let i = 0; i < this.blockCount; i++) this.finishBand(this.blockBands[i]!, true);
+      for (let i = 0; i < this.blockCount; i++)
+        this.finishBand(this.blockBands[i]!, true);
       this.n0 += this.hopD;
       return false;
     }
@@ -215,6 +242,7 @@ export class SyncSearch {
     if (c.done < n0 || c.from > n0) c.reset(n0);
     c.done = n1;
     if (c.done - c.from > RHO_SIZE - 1) c.from = c.done - (RHO_SIZE - 1);
-    if (this.main.includes(c)) c.detect(n0, n1, this.W, this.F, this.candidates);
+    if (this.main.includes(c))
+      c.detect(n0, n1, this.W, this.F, this.candidates);
   }
 }

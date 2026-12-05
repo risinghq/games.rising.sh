@@ -17,16 +17,31 @@ export function areaBlast(
   damage: number,
   dmgType: keyof typeof DAMAGE_VS,
   targets: TargetDomain,
-  attackerId: number
+  attackerId: number,
 ): number {
   const incidents: Incident[] = [];
-  splash(w, faction, x, y, radius, damage, dmgType, targets, attackerId, incidents);
+  splash(
+    w,
+    faction,
+    x,
+    y,
+    radius,
+    damage,
+    dmgType,
+    targets,
+    attackerId,
+    incidents,
+  );
   retaliate(w, incidents);
   return incidents.length;
 }
 
 /** Raw damage to listed entities (the Sky Hammer), with the usual hit events and kill credit. */
-export function strikeDamage(w: World, hits: { id: number; damage: number }[], attackerId: number): void {
+export function strikeDamage(
+  w: World,
+  hits: { id: number; damage: number }[],
+  attackerId: number,
+): void {
   const incidents: Incident[] = [];
   for (const h of hits) applyDamage(w, h.id, h.damage, attackerId, incidents);
   retaliate(w, incidents);

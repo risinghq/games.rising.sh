@@ -48,7 +48,7 @@ export class Canopy {
   constructor(
     private readonly W: number,
     private readonly H: number,
-    meshes: { mesh: THREE.InstancedMesh; spots: TreeSpot[] }[]
+    meshes: { mesh: THREE.InstancedMesh; spots: TreeSpot[] }[],
   ) {
     const n = meshes.reduce((k, m) => k + m.spots.length, 0);
     this.x = new Float32Array(n);
@@ -63,7 +63,10 @@ export class Canopy {
     const count = new Int32Array(W * H + 1);
     let i = 0;
     meshes.forEach(({ mesh, spots }, m) => {
-      const attr = new THREE.InstancedBufferAttribute(new Float32Array(spots.length), 1);
+      const attr = new THREE.InstancedBufferAttribute(
+        new Float32Array(spots.length),
+        1,
+      );
       attr.setUsage(THREE.DynamicDrawUsage);
       mesh.geometry.setAttribute("canopy", attr);
       this.attrs.push(attr);
@@ -74,7 +77,9 @@ export class Canopy {
         this.s[i] = p.s;
         this.mesh[i] = m;
         this.slot[i] = k;
-        const t = Math.min(H - 1, Math.max(0, Math.floor(p.y))) * W + Math.min(W - 1, Math.max(0, Math.floor(p.x)));
+        const t =
+          Math.min(H - 1, Math.max(0, Math.floor(p.y))) * W +
+          Math.min(W - 1, Math.max(0, Math.floor(p.x)));
         tileOf[i] = t;
         count[t + 1]!++;
         i++;

@@ -1,13 +1,16 @@
-import { CAM } from '../systems/camera.js';
-import { UI } from '../ui/compose.js';
-import { RulesConversation, RulesDialogueActor } from './types.js';
-import { DLG, dlgAdvance, say } from './dialogue.js';
-import { SCENE } from './scene.js';
-import { quietTalkers, stopPlayerMovement } from './stage.js';
-import { StoryCharacter } from '../story/types-and-helpers.js';
-import { TALK } from '../story/conversation-registry.js';
+import { CAM } from "../systems/camera.js";
+import { UI } from "../ui/compose.js";
+import { RulesConversation, RulesDialogueActor } from "./types.js";
+import { DLG, dlgAdvance, say } from "./dialogue.js";
+import { SCENE } from "./scene.js";
+import { quietTalkers, stopPlayerMovement } from "./stage.js";
+import { StoryCharacter } from "../story/types-and-helpers.js";
+import { TALK } from "../story/conversation-registry.js";
 
-export async function converse(c: RulesDialogueActor | null, fn: RulesConversation): Promise<boolean> {
+export async function converse(
+  c: RulesDialogueActor | null,
+  fn: RulesConversation,
+): Promise<boolean> {
   if (DLG.active || !fn) return false;
   DLG.active = true;
   DLG.c = c;

@@ -13,11 +13,34 @@ export const TERRAIN_PX = 48;
 export const TERRAIN_CHUNK = 1024;
 
 export const PORTRAIT_UNITS: UnitKind[] = [
-  "harvester", "scout", "stinger", "flak-crawler", "mortar", "mastodon", "lancer",
-  "wasp", "raptor", "hornet", "mender", "trooper", "rocket-squad", "sniper", "condor", "goliath"
+  "harvester",
+  "scout",
+  "stinger",
+  "flak-crawler",
+  "mortar",
+  "mastodon",
+  "lancer",
+  "wasp",
+  "raptor",
+  "hornet",
+  "mender",
+  "trooper",
+  "rocket-squad",
+  "sniper",
+  "condor",
+  "goliath",
 ];
 export const PORTRAIT_BUILDINGS: BuildingKind[] = [
-  "hq", "fab-plant", "airpad", "tech-lab", "depot", "turret", "sam-site", "radar", "assembly-bay", "gantry"
+  "hq",
+  "fab-plant",
+  "airpad",
+  "tech-lab",
+  "depot",
+  "turret",
+  "sam-site",
+  "radar",
+  "assembly-bay",
+  "gantry",
 ];
 
 /** Terrain chunk grid for a map (chunks per side). */
@@ -31,7 +54,10 @@ function rockTextureUrl(biome: Biome): string {
 }
 
 /** A biome's rock material, or null (the rocks go untextured) if it fails. */
-const loadRock = (loader: THREE.TextureLoader, biome: Biome): Promise<THREE.Texture | null> =>
+const loadRock = (
+  loader: THREE.TextureLoader,
+  biome: Biome,
+): Promise<THREE.Texture | null> =>
   loader.loadAsync(rockTextureUrl(biome)).catch(() => {
     console.warn("rock texture failed:", biome);
     return null;
@@ -48,11 +74,14 @@ export async function loadTerrainArt(
   mapId: string,
   mapSize: number,
   biome: Biome,
-  progress?: (k: number) => void
+  progress?: (k: number) => void,
 ): Promise<TerrainArt> {
   const loader = new THREE.TextureLoader();
   if (isRandomMapId(mapId)) {
-    const [art, rock] = await Promise.all([paintTerrainArt(mapById(mapId), progress), loadRock(loader, biome)]);
+    const [art, rock] = await Promise.all([
+      paintTerrainArt(mapById(mapId), progress),
+      loadRock(loader, biome),
+    ]);
     return { ...art, rock };
   }
   const n = terrainChunks(mapSize);
@@ -64,7 +93,7 @@ export async function loadTerrainArt(
     loadRock(loader, biome).then((tex) => {
       rock = tex;
       progress?.(++done / total);
-    })
+    }),
   ];
   for (let r = 0; r < n; r++) {
     const row: (THREE.Texture | null)[] = [];
@@ -78,7 +107,7 @@ export async function loadTerrainArt(
             row[c] = tex;
           })
           .catch(() => console.warn("terrain chunk failed:", mapId, c, r))
-          .finally(() => progress?.(++done / total))
+          .finally(() => progress?.(++done / total)),
       );
     }
   }
@@ -109,7 +138,13 @@ export function mapThumbUrl(mapId: string): string {
     const n = def.size * THUMB_PX;
     const src = document.createElement("canvas");
     src.width = src.height = n;
-    src.getContext("2d")!.putImageData(new ImageData(data as Uint8ClampedArray<ArrayBuffer>, n, n), 0, 0);
+    src
+      .getContext("2d")!
+      .putImageData(
+        new ImageData(data as Uint8ClampedArray<ArrayBuffer>, n, n),
+        0,
+        0,
+      );
     const cv = document.createElement("canvas");
     cv.width = cv.height = THUMB;
     const ctx = cv.getContext("2d")!;

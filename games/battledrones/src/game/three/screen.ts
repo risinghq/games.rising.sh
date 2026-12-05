@@ -8,7 +8,8 @@ import type { CameraRig } from "./camera";
  * snapped to whole device pixels so text stays sharp at any pixel ratio.
  */
 
-const LABEL_FONT = '"Rajdhani", "Segoe UI", system-ui, -apple-system, sans-serif';
+const LABEL_FONT =
+  '"Rajdhani", "Segoe UI", system-ui, -apple-system, sans-serif';
 
 export interface Label {
   /** Anchor (tiles) and height above the ground (world units). */
@@ -64,7 +65,10 @@ export class ScreenLayer {
   /** Font strings by half-pixel size (labels tween their scale every frame). */
   private fonts = new Map<number, string>();
 
-  constructor(parent: HTMLElement, private rig: CameraRig) {
+  constructor(
+    parent: HTMLElement,
+    private rig: CameraRig,
+  ) {
     this.canvas = document.createElement("canvas");
     this.canvas.className = "overlay2d";
     this.canvas.style.pointerEvents = "none";
@@ -92,8 +96,15 @@ export class ScreenLayer {
   /** Create a label (drawn until removed). */
   label(spec: Partial<Label> & { x: number; y: number; text: string }): Label {
     const l: Label = {
-      h: 0, size: 18, color: "#ffffff", dx: 0, dy: 0, scale: 1, alpha: 1, visible: true,
-      ...spec
+      h: 0,
+      size: 18,
+      color: "#ffffff",
+      dx: 0,
+      dy: 0,
+      scale: 1,
+      alpha: 1,
+      visible: true,
+      ...spec,
     };
     this.labels.add(l);
     return l;
@@ -149,12 +160,21 @@ export class ScreenLayer {
         const m = l.pin ?? 0;
         if (l.pin !== undefined) {
           x = Math.min(this.w - m - w / 2, Math.max(m + w / 2, x));
-          y = Math.min(this.h - m - tail - (hh - above), Math.max(m + above, y));
+          y = Math.min(
+            this.h - m - tail - (hh - above),
+            Math.max(m + above, y),
+          );
         }
         if (l.avoid)
           for (const r of l.avoid) {
             // under a HUD widget: slide to whichever side of it is nearer and still on screen
-            if (x + w / 2 <= r.x0 || x - w / 2 >= r.x1 || y - above + hh + tail <= r.y0 || y - above >= r.y1) continue;
+            if (
+              x + w / 2 <= r.x0 ||
+              x - w / 2 >= r.x1 ||
+              y - above + hh + tail <= r.y0 ||
+              y - above >= r.y1
+            )
+              continue;
             const toL = r.x0 - 4 - w / 2;
             const toR = r.x1 + 4 + w / 2;
             const okL = toL >= m + w / 2;
@@ -172,7 +192,20 @@ export class ScreenLayer {
         ctx.shadowColor = "rgba(0,0,0,0.45)";
         ctx.shadowBlur = 8;
         ctx.shadowOffsetY = 2;
-        plate(ctx, left, top, w, hh, PLATE_R, l.tail ? Math.min(left + w - PLATE_R - TAIL, Math.max(left + PLATE_R + TAIL, ax)) : null);
+        plate(
+          ctx,
+          left,
+          top,
+          w,
+          hh,
+          PLATE_R,
+          l.tail
+            ? Math.min(
+                left + w - PLATE_R - TAIL,
+                Math.max(left + PLATE_R + TAIL, ax),
+              )
+            : null,
+        );
         ctx.fillStyle = l.bg;
         ctx.fill();
         ctx.shadowColor = "transparent";
@@ -180,7 +213,8 @@ export class ScreenLayer {
         ctx.strokeStyle = l.border ?? "rgba(255,255,255,0.14)";
         ctx.stroke();
       } else {
-        if (l.pin !== undefined) x = Math.min(this.w - l.pin, Math.max(l.pin, x));
+        if (l.pin !== undefined)
+          x = Math.min(this.w - l.pin, Math.max(l.pin, x));
         x = this.snap(x);
         y = this.snap(y);
       }
@@ -201,10 +235,16 @@ export class ScreenLayer {
       ctx.restore();
     }
   }
-
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -215,7 +255,15 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 /** A rounded plate path; with `tailX`, a small tail under it points down at that x. */
-function plate(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, tailX: number | null): void {
+function plate(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  tailX: number | null,
+): void {
   if (tailX === null) {
     roundRect(ctx, x, y, w, h, r);
     return;

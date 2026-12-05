@@ -1,5 +1,13 @@
 import { createAiState, tickAi, type AiState } from "../sim/ai/commander";
-import { OPENERS, OPENER_IDS, allowedOpener, applyOpener, openerBlocked, pickAiOpener, type OpenerId } from "../sim/openers";
+import {
+  OPENERS,
+  OPENER_IDS,
+  allowedOpener,
+  applyOpener,
+  openerBlocked,
+  pickAiOpener,
+  type OpenerId,
+} from "../sim/openers";
 import { isMulti, sidesOf } from "../sim/sides";
 import type { Command, Faction, PerSide, World } from "../sim/types";
 import { ENEMY, PLAYER, type Controller } from "../core/controller";
@@ -10,9 +18,13 @@ import { gameMode } from "../core/mode";
 import { MatchRecorder } from "./recorder";
 
 /** "Rush", "Rush and Boom", "Rush, Boom and Skyforce". */
-const listNames = (xs: readonly string[]): string => (xs.length <= 1 ? xs[0] ?? "" : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+const listNames = (xs: readonly string[]): string =>
+  xs.length <= 1
+    ? (xs[0] ?? "")
+    : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 
-const commanderName = (s: AiState): string => `ai:${s.strategy.name}:${s.difficulty}`;
+const commanderName = (s: AiState): string =>
+  `ai:${s.strategy.name}:${s.difficulty}`;
 
 /** What the commanders need to know about how the match is fed. */
 export interface CommandersSetup {
@@ -59,10 +71,17 @@ export class Commanders {
       // a four-player map: a commander for every side the player doesn't play (all four, watching)
       if (!fed)
         sidesOf(world).forEach((f, i) => {
-          if (f !== PLAYER || gameMode.spectator) this.sides.set(f, createAiState(aiStrategy(diff), diff, aiSeed(1 + i)));
+          if (f !== PLAYER || gameMode.spectator)
+            this.sides.set(
+              f,
+              createAiState(aiStrategy(diff), diff, aiSeed(1 + i)),
+            );
         });
     } else {
-      this.enemy = world.survival || fed ? null : opEnemyAi() ?? createAiState(aiStrategy(diff), diff, aiSeed(1));
+      this.enemy =
+        world.survival || fed
+          ? null
+          : (opEnemyAi() ?? createAiState(aiStrategy(diff), diff, aiSeed(1)));
       if (this.enemy) this.sides.set(ENEMY, this.enemy);
       if (gameMode.spectator && !fed) {
         this.blue = createAiState(aiStrategy("normal"), "normal", aiSeed(2));
@@ -86,15 +105,24 @@ export class Commanders {
 
   /** The strategy names of the player's rivals, for the HUD ("Rush, Boom and Skyforce"). */
   get enemyLabel(): string {
-    if (this.multi) return listNames([...this.sides.values()].map((a) => a.strategy.label));
+    if (this.multi)
+      return listNames([...this.sides.values()].map((a) => a.strategy.label));
     return this.enemy?.strategy.label ?? "Last Stand";
   }
 
   /** The spectator HUD's line for each side: the commanders' strategies with their openers (null: the player plays). */
   strategyLabels(): PerSide<string> | null {
-    const named = (f: Faction, ai: AiState) => `${ai.strategy.label}${this.openers[f] ? ` · ${OPENERS[this.openers[f]!].name}` : ""}`;
-    if (this.multi && gameMode.spectator) return Object.fromEntries([...this.sides].map(([f, ai]) => [f, named(f, ai)])) as PerSide<string>;
-    if (this.blue) return { blue: named("blue", this.blue), red: this.enemy ? named("red", this.enemy) : "the waves" } as PerSide<string>;
+    const named = (f: Faction, ai: AiState) =>
+      `${ai.strategy.label}${this.openers[f] ? ` · ${OPENERS[this.openers[f]!].name}` : ""}`;
+    if (this.multi && gameMode.spectator)
+      return Object.fromEntries(
+        [...this.sides].map(([f, ai]) => [f, named(f, ai)]),
+      ) as PerSide<string>;
+    if (this.blue)
+      return {
+        blue: named("blue", this.blue),
+        red: this.enemy ? named("red", this.enemy) : "the waves",
+      } as PerSide<string>;
     return null;
   }
 
@@ -104,8 +132,13 @@ export class Commanders {
   }
 
   /** The player picked an opener: every commander takes its own, and the clock starts. Returns what was dealt to the player. */
-  dealPick(id: OpenerId): NonNullable<ReturnType<typeof applyOpenersCanonical>[Faction]> {
-    const picks: Partial<Record<Faction, OpenerId>> = { [PLAYER]: id, ...this.commanderOpeners() };
+  dealPick(
+    id: OpenerId,
+  ): NonNullable<ReturnType<typeof applyOpenersCanonical>[Faction]> {
+    const picks: Partial<Record<Faction, OpenerId>> = {
+      [PLAYER]: id,
+      ...this.commanderOpeners(),
+    };
     // (the rules alone decide what's allowed, so the AI's pick is the same before or after ours lands)
     const dealt = applyOpenersCanonical(this.setup.world, picks)[PLAYER]!;
     this.recorder?.setOpeners(picks);
@@ -119,12 +152,27 @@ export class Commanders {
       return new MatchRecorder(
         world.mapId,
         opts,
-        Object.fromEntries(sidesOf(world).map((f) => [f, { player: this.sides.has(f) ? commanderName(this.sides.get(f)!) : "player" }]))
+        Object.fromEntries(
+          sidesOf(world).map((f) => [
+            f,
+            {
+              player: this.sides.has(f)
+                ? commanderName(this.sides.get(f)!)
+                : "player",
+            },
+          ]),
+        ),
       );
-    const enemy = this.enemy ? commanderName(this.enemy) : world.survival ? `waves:${world.survival.difficulty}` : opts.op ? `op:${opts.op}` : "none";
+    const enemy = this.enemy
+      ? commanderName(this.enemy)
+      : world.survival
+        ? `waves:${world.survival.difficulty}`
+        : opts.op
+          ? `op:${opts.op}`
+          : "none";
     return new MatchRecorder(world.mapId, opts, {
       [PLAYER]: { player: this.blue ? commanderName(this.blue) : "player" },
-      [ENEMY]: { player: enemy }
+      [ENEMY]: { player: enemy },
     });
   }
 
@@ -149,7 +197,8 @@ export class Commanders {
         if (o) applyOpener(world, f, o);
       }
       this.recorder?.setOpeners(this.openers);
-    } else this.waiting = OPENER_IDS.some((id) => !openerBlocked(world, PLAYER, id));
+    } else
+      this.waiting = OPENER_IDS.some((id) => !openerBlocked(world, PLAYER, id));
   }
 
   /** What each commander's personality picks, where the match rules allow it. */
@@ -157,7 +206,11 @@ export class Commanders {
     const { world } = this.setup;
     const picks: Partial<Record<Faction, OpenerId>> = {};
     for (const [f, ai] of this.sides) {
-      const pick = allowedOpener(world, f, pickAiOpener(ai.strategy.name, world.seed, f));
+      const pick = allowedOpener(
+        world,
+        f,
+        pickAiOpener(ai.strategy.name, world.seed, f),
+      );
       if (pick) picks[f] = pick;
     }
     return picks;
@@ -166,7 +219,11 @@ export class Commanders {
   /** A duel's (or Last Stand's, or an op's) tick: the player's orders and the enemy commander's, blue's first. */
   private duelTick(): Command[] {
     const { world, ctrl, interactive } = this.setup;
-    const mine = this.blue ? tickAi(world, "blue", this.blue) : interactive ? [] : ctrl.drainCommands();
+    const mine = this.blue
+      ? tickAi(world, "blue", this.blue)
+      : interactive
+        ? []
+        : ctrl.drainCommands();
     const theirs = this.enemy ? tickAi(world, ENEMY, this.enemy) : []; // (Last Stand: the waves have no commander)
     return composeTick(PLAYER, mine, theirs);
   }

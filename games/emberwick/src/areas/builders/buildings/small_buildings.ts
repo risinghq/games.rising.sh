@@ -1,19 +1,18 @@
 // ---- market stall, well and tent ---------------------------------------------------------------
-import * as THREE from 'three';
-import { CoreVec3, shade } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../../core/geometry/builder.js';
-import { box, cyl, tris } from '../../../core/geometry/primitives.js';
-import { colBox } from '../../../core/physics.js';
-import { WOOD } from '../../../props/context.js';
-import { marketStall, well } from '../../../props/outdoor.js';
-import { EditorHandle, EditorResolved } from '../../types.js';
-import { AP } from '../../catalogue/prop_specs.js';
-import { akind } from '../../catalogue/kind.js';
-import { hexc } from '../../catalogue/colors.js';
-import { inF } from '../../catalogue/ground.js';
-import { rectWorld } from '../props.js';
-
+import * as THREE from "three";
+import { CoreVec3, shade } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../../core/geometry/builder.js";
+import { box, cyl, tris } from "../../../core/geometry/primitives.js";
+import { colBox } from "../../../core/physics.js";
+import { WOOD } from "../../../props/context.js";
+import { marketStall, well } from "../../../props/outdoor.js";
+import { EditorHandle, EditorResolved } from "../../types.js";
+import { AP } from "../../catalogue/prop_specs.js";
+import { akind } from "../../catalogue/kind.js";
+import { hexc } from "../../catalogue/colors.js";
+import { inF } from "../../catalogue/ground.js";
+import { rectWorld } from "../props.js";
 
 const STALL_WIDTH = 2.8;
 const STALL_DEPTH = 1.6;
@@ -32,7 +31,9 @@ akind("stall", {
   },
   build(handle: EditorHandle, placed: EditorResolved) {
     const goods = placed.P.goods! === "none" ? "empty" : placed.P.goods!;
-    inF(placed, () => marketStall(0, 0, 0, { cloth: hexc(placed.P.cloth!), goods }));
+    inF(placed, () =>
+      marketStall(0, 0, 0, { cloth: hexc(placed.P.cloth!), goods }),
+    );
     handle.fp = rectWorld(placed, STALL_WIDTH, STALL_DEPTH);
   },
 });
@@ -110,13 +111,36 @@ function buildTent(color: number): void {
       PAT.NOISE,
     );
   }
-  for (const poleZ of [-depth / 2 - TENT_POLE_OVERHANG, depth / 2 + TENT_POLE_OVERHANG]) {
-    cyl(0, 0, poleZ, 0.035, 0.04, ridge + TENT_POLE_EXTRA_HEIGHT, 5, WOOD.dark, PAT.BARK);
+  for (const poleZ of [
+    -depth / 2 - TENT_POLE_OVERHANG,
+    depth / 2 + TENT_POLE_OVERHANG,
+  ]) {
+    cyl(
+      0,
+      0,
+      poleZ,
+      0.035,
+      0.04,
+      ridge + TENT_POLE_EXTRA_HEIGHT,
+      5,
+      WOOD.dark,
+      PAT.BARK,
+    );
   }
-  box(0, 0.0, 0, width - TENT_FLOOR_INSET, 0.02, depth - TENT_FLOOR_INSET, 0x6a5a3a, PAT.RUG, {
-    uv: 2,
-    occ: 0,
-  });
+  box(
+    0,
+    0.0,
+    0,
+    width - TENT_FLOOR_INSET,
+    0.02,
+    depth - TENT_FLOOR_INSET,
+    0x6a5a3a,
+    PAT.RUG,
+    {
+      uv: 2,
+      occ: 0,
+    },
+  );
   colBox(0, 0, width, depth, 0, ridge);
 }
 

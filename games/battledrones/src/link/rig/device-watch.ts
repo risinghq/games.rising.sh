@@ -19,15 +19,21 @@ export class DeviceWatch {
   constructor(
     private readonly env: RigEnv,
     private readonly isClosed: () => boolean,
-    private readonly onChange: () => void
+    private readonly onChange: () => void,
   ) {}
 
   listen(): void {
-    this.env.navigator.mediaDevices?.addEventListener("devicechange", this.onEvent);
+    this.env.navigator.mediaDevices?.addEventListener(
+      "devicechange",
+      this.onEvent,
+    );
   }
 
   stop(): void {
-    this.env.navigator.mediaDevices?.removeEventListener("devicechange", this.onEvent);
+    this.env.navigator.mediaDevices?.removeEventListener(
+      "devicechange",
+      this.onEvent,
+    );
   }
 
   get changed(): boolean {

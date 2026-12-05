@@ -1,20 +1,19 @@
 // ---- Southfields: the Long Field -----------------------------------------------------------------------
 // Stubble in rows, stooks, a dry-stone wall, the Kindling bonfire and the last sheaf standing alone.
-import { PI, R, TAU, V3, col, rnd, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, sph, torus } from '../../core/geometry/primitives.js';
-import { addCircW } from '../../core/physics.js';
-import { REG } from '../../core/terrain/layout.js';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { SPARKLES, WOOD } from '../../props/context.js';
-import { scarecrow } from '../../props/outdoor.js';
-import { NO_GRASS } from '../../world/scene.js';
-import { plant } from '../../reg_a/instancing.js';
-import { SITES, kfire } from '../region-types-paths.js';
-import { stoneWall, stook } from '../region-setpieces.js';
-import { startSouthfieldsBatch } from './road.js';
-
+import { PI, R, TAU, V3, col, rnd, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, sph, torus } from "../../core/geometry/primitives.js";
+import { addCircW } from "../../core/physics.js";
+import { REG } from "../../core/terrain/layout.js";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { SPARKLES, WOOD } from "../../props/context.js";
+import { scarecrow } from "../../props/outdoor.js";
+import { NO_GRASS } from "../../world/scene.js";
+import { plant } from "../../reg_a/instancing.js";
+import { SITES, kfire } from "../region-types-paths.js";
+import { stoneWall, stook } from "../region-setpieces.js";
+import { startSouthfieldsBatch } from "./road.js";
 
 const LONG_FIELD_HALF_WIDTH = 15;
 const LONG_FIELD_HALF_DEPTH = 12;
@@ -79,12 +78,22 @@ function plantStubble(field: LongFieldPlan) {
   const { centre, west, east, north, south, bonfire } = field;
   for (let z = north + 1.2; z < south - 0.8; z += STUBBLE_ROW_SPACING) {
     for (let x = west + 1.0; x < east - 0.8; x += STUBBLE_COLUMN_SPACING) {
-      if (Math.hypot(x - centre.x, z - centre.z) < STUBBLE_BARE_RADIUS_SHEAF) continue;
-      if (Math.hypot(x - bonfire.x, z - bonfire.z) < STUBBLE_BARE_RADIUS_BONFIRE) continue;
-      plant("stubble", x + rnd(-0.12, 0.12), z + rnd(-0.08, 0.08), rnd(0.9, 1.15), {
-        col: false,
-        dy: 0,
-      });
+      if (Math.hypot(x - centre.x, z - centre.z) < STUBBLE_BARE_RADIUS_SHEAF)
+        continue;
+      if (
+        Math.hypot(x - bonfire.x, z - bonfire.z) < STUBBLE_BARE_RADIUS_BONFIRE
+      )
+        continue;
+      plant(
+        "stubble",
+        x + rnd(-0.12, 0.12),
+        z + rnd(-0.08, 0.08),
+        rnd(0.9, 1.15),
+        {
+          col: false,
+          dy: 0,
+        },
+      );
     }
   }
 }
@@ -94,7 +103,8 @@ function standStooks(field: LongFieldPlan) {
   startSouthfieldsBatch(1);
   for (let z = north + 3; z < south - 2; z += STOOK_ROW_SPACING) {
     for (let x = west + 2.5; x < east - 2; x += STOOK_COLUMN_SPACING) {
-      if (Math.hypot(x - centre.x, z - centre.z) < STOOK_BARE_RADIUS_SHEAF) continue;
+      if (Math.hypot(x - centre.x, z - centre.z) < STOOK_BARE_RADIUS_SHEAF)
+        continue;
       if (R() < STOOK_MISSING_CHANCE) continue;
       stook(x + rnd(-0.6, 0.6), z + rnd(-0.5, 0.5), rnd(0.9, 1.1));
     }
@@ -109,7 +119,9 @@ function buildBonfire(field: LongFieldPlan) {
   for (let i = 0; i < BONFIRE_LOG_COUNT; i++) {
     const angle = (i / BONFIRE_LOG_COUNT) * TAU;
     B.push(Math.cos(angle) * 0.9, 0, Math.sin(angle) * 0.9, -angle);
-    cyl(0, 0, 0, 0.09, 0.12, 2.7, 6, vary(WOOD.dark, 0.12), PAT.BARK, { rz: 0.42 });
+    cyl(0, 0, 0, 0.09, 0.12, 2.7, 6, vary(WOOD.dark, 0.12), PAT.BARK, {
+      rz: 0.42,
+    });
     B.pop();
   }
   for (let i = 0; i < BONFIRE_KINDLING_COUNT; i++) {
@@ -130,10 +142,18 @@ function buildBonfire(field: LongFieldPlan) {
   }
   for (let i = 0; i < BONFIRE_STONE_COUNT; i++) {
     const angle = (i / BONFIRE_STONE_COUNT) * TAU;
-    sph(Math.cos(angle) * 1.9, 0.04, Math.sin(angle) * 1.9, 0.22, vary(0x8a857c, 0.1), PAT.STONE, {
-      det: 0,
-      sy: 0.6,
-    });
+    sph(
+      Math.cos(angle) * 1.9,
+      0.04,
+      Math.sin(angle) * 1.9,
+      0.22,
+      vary(0x8a857c, 0.1),
+      PAT.STONE,
+      {
+        det: 0,
+        sy: 0.6,
+      },
+    );
   }
   B.pop();
   addCircW(x, z, 1.25, y - 0.5, y + 2.4);
@@ -157,7 +177,10 @@ function buildLastSheaf(field: LongFieldPlan) {
   for (let i = 0; i < SHEAF_STALK_COUNT; i++) {
     const angle = rnd(0, TAU);
     const radius = rnd(0, 0.16);
-    const lean = { x: Math.sin(angle) * radius * 0.5, z: -Math.cos(angle) * radius * 0.5 };
+    const lean = {
+      x: Math.sin(angle) * radius * 0.5,
+      z: -Math.cos(angle) * radius * 0.5,
+    };
     cyl(
       Math.cos(angle) * radius,
       0,
@@ -202,14 +225,27 @@ function buildLastSheaf(field: LongFieldPlan) {
   box(-0.06, 0.45, 0.13, 0.05, 0.28, 0.01, SHEAF_RIBBON_RED, 0, { rz: -0.25 });
   for (let i = 0; i < SHEAF_STONE_COUNT; i++) {
     const angle = (i / SHEAF_STONE_COUNT) * TAU;
-    sph(Math.cos(angle) * 1.3, 0.04, Math.sin(angle) * 1.3, 0.16, vary(0x9a948a, 0.1), PAT.STONE, {
-      det: 0,
-      sy: 0.6,
-    });
+    sph(
+      Math.cos(angle) * 1.3,
+      0.04,
+      Math.sin(angle) * 1.3,
+      0.16,
+      vary(0x9a948a, 0.1),
+      PAT.STONE,
+      {
+        det: 0,
+        sy: 0.6,
+      },
+    );
   }
   B.pop();
   addCircW(x, z, 0.3, y - 0.5, y + 1.5);
-  SPARKLES.push({ p: new V3(x, y + 1.1, z), r: 0.5, c: col(0xffe08a), rate: 1.2 });
+  SPARKLES.push({
+    p: new V3(x, y + 1.1, z),
+    r: 0.5,
+    c: col(0xffe08a),
+    rate: 1.2,
+  });
   NO_GRASS.push({ x, z, r: 1.8 });
 }
 

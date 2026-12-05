@@ -49,7 +49,7 @@ export class LiftCables {
 
   constructor(
     private readonly host: GoliathHost,
-    private readonly rig: GoliathRig
+    private readonly rig: GoliathRig,
   ) {}
 
   hide(): void {
@@ -57,14 +57,27 @@ export class LiftCables {
   }
 
   /** `lift` is the sim's carriers while a lift is on; `hangH` how high the Goliath hangs. */
-  update(lift: [number, number] | undefined, carrying: boolean, hangH: number, at: CableAnchor): void {
+  update(
+    lift: [number, number] | undefined,
+    carrying: boolean,
+    hangH: number,
+    at: CableAnchor,
+  ): void {
     if (lift) this.carriers = lift;
     else if (hangH <= 0.05) this.carriers = null;
-    this.stretch(lift ?? this.carriers, carrying || (!!this.carriers && hangH > 0.05), at);
+    this.stretch(
+      lift ?? this.carriers,
+      carrying || (!!this.carriers && hangH > 0.05),
+      at,
+    );
   }
 
   /** The cables from each carrier Condor's belly to its pauldron, two a side (hidden when there's no lift). */
-  private stretch(carriers: [number, number] | null, show: boolean, at: CableAnchor): void {
+  private stretch(
+    carriers: [number, number] | null,
+    show: boolean,
+    at: CableAnchor,
+  ): void {
     if (!show || !carriers || !at.visible) {
       this.hide();
       return;
@@ -82,9 +95,17 @@ export class LiftCables {
           c.visible = false;
           continue;
         }
-        this.rig.point(side ? "shoulderR" : "shoulderL", [side ? 0.1 : -0.1, 0.24, n ? 0.16 : -0.16], tmp);
+        this.rig.point(
+          side ? "shoulderR" : "shoulderL",
+          [side ? 0.1 : -0.1, 0.24, n ? 0.16 : -0.16],
+          tmp,
+        );
         // (a Condor out of sight has no height on show: where it would fly, above the Goliath)
-        tmp2.set(cp.gx, (cp.visible ? cp.bh : at.bh + at.top + CARRY_CLEAR) - 0.08, cp.gy);
+        tmp2.set(
+          cp.gx,
+          (cp.visible ? cp.bh : at.bh + at.top + CARRY_CLEAR) - 0.08,
+          cp.gy,
+        );
         const len = tmp.distanceTo(tmp2);
         c.visible = len > 0.05;
         c.position.copy(tmp);

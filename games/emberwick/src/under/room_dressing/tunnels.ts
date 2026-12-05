@@ -1,25 +1,24 @@
 // The smugglers' den and the tunnels that reach it. The seeded RNG calls keep their order.
-import * as THREE from 'three';
-import { PI, lerp, pick, rnd, vary } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { Batch } from '../../core/geometry/batches.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, sph } from '../../core/geometry/primitives.js';
-import { addColW } from '../../core/physics.js';
-import { MET, WOOD, candle } from '../../props/context.js';
-import { stool, table } from '../../props/furniture.js';
-import { bottle, mug } from '../../props/tableware.js';
-import { barrel, crate, rug, sack } from '../../props/interior_fixtures.js';
-import { wallLantern } from '../../props/lights_plants.js';
-import { withLocal } from '../../build/building_state.js';
-import { scene } from '../../world/scene.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { UGM, UGMAT, UGP, UGR, ugBatch } from '../state.js';
-import { ugIn } from '../props/scope.js';
-import { postLantern } from '../props/lighting.js';
-import { boulder, cobweb, rubble } from '../props/cave.js';
-import { BREAKABLES } from '../../magic/magic-types-config.js';
-
+import * as THREE from "three";
+import { PI, lerp, pick, rnd, vary } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { Batch } from "../../core/geometry/batches.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, sph } from "../../core/geometry/primitives.js";
+import { addColW } from "../../core/physics.js";
+import { MET, WOOD, candle } from "../../props/context.js";
+import { stool, table } from "../../props/furniture.js";
+import { bottle, mug } from "../../props/tableware.js";
+import { barrel, crate, rug, sack } from "../../props/interior_fixtures.js";
+import { wallLantern } from "../../props/lights_plants.js";
+import { withLocal } from "../../build/building_state.js";
+import { scene } from "../../world/scene.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { UGM, UGMAT, UGP, UGR, ugBatch } from "../state.js";
+import { ugIn } from "../props/scope.js";
+import { postLantern } from "../props/lighting.js";
+import { boulder, cobweb, rubble } from "../props/cave.js";
+import { BREAKABLES } from "../../magic/magic-types-config.js";
 
 const TUNNEL_LANTERN_MIN_LENGTH = 3.5;
 
@@ -82,7 +81,11 @@ function addDenCardTable(denX: number, denZ: number): void {
       PAT.METAL,
     );
   }
-  candle(tableX + 0.45, 0.79, tableZ - 0.25, { light: true, int: 2.6, range: 5 });
+  candle(tableX + 0.45, 0.79, tableZ - 0.25, {
+    light: true,
+    int: 2.6,
+    range: 5,
+  });
   bottle(tableX - 0.45, 0.79, tableZ + 0.25, 0x3a1a10);
   mug(tableX + 0.3, 0.79, tableZ + 0.3);
 }
@@ -173,15 +176,25 @@ function addTunnelLanterns(): void {
     const wallOffset = seg.w / 2 - 0.05;
     const x = lerp(seg.a[0], seg.b[0], 0.5) + leftX * wallOffset;
     const z = lerp(seg.a[1], seg.b[1], 0.5) + leftZ * wallOffset;
-    wallLantern(x, lerp(seg.ya, seg.yb, 0.5) + 1.85, z, Math.atan2(-leftX, -leftZ), {
-      night: 0,
-      int: 4,
-      range: 8,
-    });
+    wallLantern(
+      x,
+      lerp(seg.ya, seg.yb, 0.5) + 1.85,
+      z,
+      Math.atan2(-leftX, -leftZ),
+      {
+        night: 0,
+        int: 4,
+        range: 8,
+      },
+    );
   }
 }
 
-function addTunnelCargo(cornerA: RegionPoint, cornerB: RegionPoint, cornerC: RegionPoint): void {
+function addTunnelCargo(
+  cornerA: RegionPoint,
+  cornerB: RegionPoint,
+  cornerC: RegionPoint,
+): void {
   const [crateX, crateZ] = pointBesideSegment(cornerA, cornerB, 0.25, 1, 0.75);
   B.push(0, tunnelFloorY(0.25, "AB"), 0, 0);
   crate(crateX, crateZ, 0.3, 0.6);

@@ -1,18 +1,27 @@
 // ---- layout breakpoints and the buttons a finger needs where a keyboard would do ---------------
-import { $ } from '../../ui/shared.js';
-import { AK } from '../../areas/catalogue/kinds.js';
-import { EDIT, EditorUi } from '../types_state.js';
-import { edDeleteSel, edDuplicate, edFinishLine, edRotateSel, edSetTool, edUndoToolPoint } from '../objects.js';
-
+import { $ } from "../../ui/shared.js";
+import { AK } from "../../areas/catalogue/kinds.js";
+import { EDIT, EditorUi } from "../types_state.js";
+import {
+  edDeleteSel,
+  edDuplicate,
+  edFinishLine,
+  edRotateSel,
+  edSetTool,
+  edUndoToolPoint,
+} from "../objects.js";
 
 const COMPACT_LAYOUT_MAX_WIDTH_PX = 900;
 const PHONE_LAYOUT_MAX_WIDTH_PX = 560;
 const TURN_STEP_DEGREES = 45;
 
 export const edIsCoarsePointer = () => matchMedia("(pointer: coarse)").matches;
-export const edIsCompactLayout = () => matchMedia(`(max-width: ${COMPACT_LAYOUT_MAX_WIDTH_PX}px)`).matches;
-const edIsPhoneWidth = () => matchMedia(`(max-width: ${PHONE_LAYOUT_MAX_WIDTH_PX}px)`).matches;
-const edTouchUI = () => edIsCoarsePointer() || innerWidth <= COMPACT_LAYOUT_MAX_WIDTH_PX;
+export const edIsCompactLayout = () =>
+  matchMedia(`(max-width: ${COMPACT_LAYOUT_MAX_WIDTH_PX}px)`).matches;
+const edIsPhoneWidth = () =>
+  matchMedia(`(max-width: ${PHONE_LAYOUT_MAX_WIDTH_PX}px)`).matches;
+const edTouchUI = () =>
+  edIsCoarsePointer() || innerWidth <= COMPACT_LAYOUT_MAX_WIDTH_PX;
 
 // On a phone the list and the side panel each take most of the screen, so only one is out at a time.
 export function edWireTouchControls(ui: EditorUi) {
@@ -25,7 +34,8 @@ export function edWireTouchControls(ui: EditorUi) {
   });
   $("edPalToggle").addEventListener("click", () => {
     editor.classList.toggle("pal-on");
-    if (editor.classList.contains("pal-on") && edIsPhoneWidth()) editor.classList.add("side-off");
+    if (editor.classList.contains("pal-on") && edIsPhoneWidth())
+      editor.classList.add("side-off");
   });
   ui.fab.addEventListener("click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
@@ -78,7 +88,10 @@ function edFabHtml(): string {
   if (EDIT.area && EDIT.sel >= 0) {
     const canTurn = AK[EDIT.area.objs[EDIT.sel].kind].rot;
     return (
-      (canTurn ? FAB_BUTTON.turn : "") + FAB_BUTTON.copy + FAB_BUTTON.remove + FAB_BUTTON.details
+      (canTurn ? FAB_BUTTON.turn : "") +
+      FAB_BUTTON.copy +
+      FAB_BUTTON.remove +
+      FAB_BUTTON.details
     );
   }
   return "";

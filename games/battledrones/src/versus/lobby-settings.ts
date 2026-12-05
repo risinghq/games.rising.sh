@@ -8,7 +8,10 @@ import { DUEL_KEY, parseRematch, type RematchPlan } from "./records";
 declare const __DUEL_HASH__: string | undefined;
 
 /** The duel build hash's first 16 bits (SOUND-DUEL.md "Build check"); 0 where the build defines none (tests). */
-export const duelBuild = (): number => (typeof __DUEL_HASH__ === "string" ? parseInt(__DUEL_HASH__.slice(0, 4), 16) || 0 : 0);
+export const duelBuild = (): number =>
+  typeof __DUEL_HASH__ === "string"
+    ? parseInt(__DUEL_HASH__.slice(0, 4), 16) || 0
+    : 0;
 
 /** ?duel=loop and ?duel=relay: a practice link, no sound. */
 export type PracticeMode = "loop" | "relay";
@@ -24,7 +27,8 @@ export interface DuelParams {
   side: Faction;
 }
 
-const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+const clamp = (v: number, lo: number, hi: number): number =>
+  Math.max(lo, Math.min(hi, v));
 
 /** The dev modes' URL parameters, clamped (SOUND-DUEL.md "Dev and test modes"). */
 export function parseDuelParams(search: string): DuelParams {
@@ -43,13 +47,14 @@ export function parseDuelParams(search: string): DuelParams {
   const seat = q.get("seat");
   return {
     mode,
-    seat: mode === "relay" && (seat === "host" || seat === "guest") ? seat : null,
+    seat:
+      mode === "relay" && (seat === "host" || seat === "guest") ? seat : null,
     loop: {
       delay: delay === null ? null : clamp(Math.round(delay), 3, 8),
       loss: loss === null ? 0 : clamp(loss, 0, 0.9),
-      latencyMs: latency === null ? 250 : clamp(latency, 0, 2000)
+      latencyMs: latency === null ? 250 : clamp(latency, 0, 2000),
     },
-    side: q.get("side") === "red" ? "red" : "blue"
+    side: q.get("side") === "red" ? "red" : "blue",
   };
 }
 
@@ -65,7 +70,9 @@ const PREFS_KEY = "battledrones.duelprefs";
 export function parsePrefs(raw: string | null): LobbyPrefs {
   const p: LobbyPrefs = { plan: "high", micMode: "raw" };
   try {
-    const o = raw ? (JSON.parse(raw) as Partial<Record<keyof LobbyPrefs, unknown>> | null) : null;
+    const o = raw
+      ? (JSON.parse(raw) as Partial<Record<keyof LobbyPrefs, unknown>> | null)
+      : null;
     if (o?.plan === "low") p.plan = "low";
     if (o?.micMode === "ec") p.micMode = "ec";
   } catch {
@@ -127,8 +134,13 @@ export function tapPlan(rematch = false): DuelTap {
   const p = parseDuelParams(location.search);
   const stored = rematch ? readDuelRematch(false) : null;
   const micMode = stored?.micMode ?? loadPrefs().micMode;
-  return { micMode, practice: p.mode === "sound" ? null : p.mode, online: !!stored?.room };
+  return {
+    micMode,
+    practice: p.mode === "sound" ? null : p.mode,
+    online: !!stored?.room,
+  };
 }
 
 /** Uniform in [0, 1) from the platform's CSPRNG: the pairing's nonces. */
-export const cryptoRandom = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! / 4294967296;
+export const cryptoRandom = (): number =>
+  crypto.getRandomValues(new Uint32Array(1))[0]! / 4294967296;

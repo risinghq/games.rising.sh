@@ -11,15 +11,26 @@ const up = new THREE.Vector3(0, 1, 0);
  * additive, so a blue or red laser keeps its team colour over bright sand
  * and snow instead of washing out to white.
  */
-export function fireBeam(v: View, from: P3, to: P3, tint: number, width: number, dur: number): void {
+export function fireBeam(
+  v: View,
+  from: P3,
+  to: P3,
+  tint: number,
+  width: number,
+  dur: number,
+): void {
   const a = new THREE.Vector3(from.x, from.h, from.y);
   const b = new THREE.Vector3(to.x, to.h, to.y);
   const len = a.distanceTo(b);
   if (len < 0.01) return;
   const dir = b.clone().sub(a).normalize();
   const q = new THREE.Quaternion().setFromUnitVectors(up, dir);
-  const parts: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; o: number }[] = [];
-  for (const [r, o, col] of [[width * 0.017, 0.62, tint], [width * 0.007, 1, 0xffffff]] as const) {
+  const parts: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; o: number }[] =
+    [];
+  for (const [r, o, col] of [
+    [width * 0.017, 0.62, tint],
+    [width * 0.007, 1, 0xffffff],
+  ] as const) {
     const mat = glowMat(col, o);
     if (col !== 0xffffff) mat.blending = THREE.NormalBlending;
     const m = new THREE.Mesh(beamGeo, mat);
@@ -43,6 +54,6 @@ export function fireBeam(v: View, from: P3, to: P3, tint: number, width: number,
         v.scene.remove(p.m);
         p.mat.dispose();
       }
-    }
+    },
   });
 }

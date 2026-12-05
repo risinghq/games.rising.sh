@@ -6,7 +6,10 @@ import type { Biome } from "../../sim/types";
  * Eb major pentatonic where the mode allows it; the phrygian-dominant
  * desert gets its own steps, chosen so both coin tones stay in the scale.
  */
-export function coinKey(biome: Biome): { shift: number; steps: readonly number[] } {
+export function coinKey(biome: Biome): {
+  shift: number;
+  steps: readonly number[];
+} {
   switch (biome) {
     case "temperate": // D dorian = the C major collection
     case "arctic": // F lydian, likewise

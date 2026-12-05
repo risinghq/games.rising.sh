@@ -1,17 +1,17 @@
 // ---- frame: the debug stats panel ------------------------------------------------------------------------------------------------
-import * as THREE from 'three';
-import { emitters } from '../../core/emitters.js';
-import { renderer } from '../../world/scene.js';
-import { pool } from '../../world/sky.js';
-import { UG } from '../../under/state.js';
-import { player } from '../../chars/population/placement.js';
-import { PS } from '../../systems/particles.js';
-import { CUT } from '../../systems/cutaway.js';
-import { $ } from '../shared.js';
-import { UI } from '../compose.js';
-import { q } from '../../state.js';
-import { COMBAT } from '../../combat/enemy-core/state_stats.js';
-import { FPS } from '../../main/renderer.js';
+import * as THREE from "three";
+import { emitters } from "../../core/emitters.js";
+import { renderer } from "../../world/scene.js";
+import { pool } from "../../world/sky.js";
+import { UG } from "../../under/state.js";
+import { player } from "../../chars/population/placement.js";
+import { PS } from "../../systems/particles.js";
+import { CUT } from "../../systems/cutaway.js";
+import { $ } from "../shared.js";
+import { UI } from "../compose.js";
+import { q } from "../../state.js";
+import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { FPS } from "../../main/renderer.js";
 
 const FRAME_STATS_REFRESH_SECONDS = 0.25,
   FRAME_LIT_LIGHT_INTENSITY = 0.05;
@@ -26,7 +26,9 @@ function frameStatsRows(): [string, string | number][] {
     litLights = pool.filter(
       (l: THREE.PointLight) => l.intensity > FRAME_LIT_LIGHT_INTENSITY,
     ).length,
-    liveEnemies = COMBAT.enemies.filter((e: { alive: boolean }) => e.alive).length;
+    liveEnemies = COMBAT.enemies.filter(
+      (e: { alive: boolean }) => e.alive,
+    ).length;
   return [
     ["frame", `${FPS.ms.toFixed(1)} ms · ${Math.round(1000 / FPS.ms)} fps`],
     ["resolution", `${renderer.getPixelRatio().toFixed(2)}× dpr`],

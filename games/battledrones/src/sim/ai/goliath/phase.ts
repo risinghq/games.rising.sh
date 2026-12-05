@@ -15,5 +15,9 @@ export function setPhase(w: World, plan: Plan, p: Phase): void {
 export function avoidSite(w: World, m: Memo, site: Site | null): void {
   if (!site) return;
   const p = site.field ?? site.at;
-  m.avoid.push({ x: p.x, y: p.y, until: w.tick + GOLIATH_AI.avoid * TICK_RATE });
+  m.avoid.push({
+    x: p.x,
+    y: p.y,
+    until: w.tick + GOLIATH_AI.avoid * TICK_RATE,
+  });
 }

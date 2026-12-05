@@ -1,5 +1,12 @@
 import { UNITS } from "./balance";
-import type { BuildingKind, Faction, FactionStats, PerSide, PowerKind, UnitKind } from "./types";
+import type {
+  BuildingKind,
+  Faction,
+  FactionStats,
+  PerSide,
+  PowerKind,
+  UnitKind,
+} from "./types";
 
 /**
  * Medals: pure functions of an end-of-match recap (stats, the army-strength
@@ -68,32 +75,132 @@ export const AWARDS = {
   steadyDodges: 3,
   dodgeExposed: 2,
   holdoutWaves: 10,
-  unbreakableWaves: 20
+  unbreakableWaves: 20,
 } as const;
 
 /** 1500 → "1,500" */
 const n = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 export const MEDALS: Record<MedalId, MedalDef> = {
-  lightning: { id: "lightning", name: "Lightning War", icon: "⚡", desc: "Win in under 5:00", mode: "skirmish" },
-  untouchable: { id: "untouchable", name: "Untouchable", icon: "🛡️", desc: "Win without losing a building", mode: "skirmish" },
-  comeback: { id: "comeback", name: "Comeback", icon: "🔄", desc: "Win after your army fell to half of theirs", mode: "skirmish" },
-  flawless: { id: "flawless", name: "Flawless", icon: "💎", desc: "Win losing 5 units or fewer", mode: "skirmish" },
-  tycoon: { id: "tycoon", name: "Tycoon", icon: "💰", desc: "Win having harvested twice the enemy's scrap", mode: "skirmish" },
-  ace: { id: "ace", name: "Ace", icon: "🎖️", desc: "One unit scores 9 kills", mode: "skirmish" },
-  "giant-slayer": { id: "giant-slayer", name: "Giant Slayer", icon: "🗿", desc: "Destroy 3 enemy Mastodons", mode: "skirmish" },
-  "goliath-slayer": { id: "goliath-slayer", name: "Goliath Slayer", icon: "🪨", desc: "Bring down an enemy Goliath", mode: "skirmish" },
-  "air-superiority": { id: "air-superiority", name: "Air Superiority", icon: "✈️", desc: "Shoot down 30 enemy aircraft", mode: "skirmish" },
-  "iron-wall": { id: "iron-wall", name: "Iron Wall", icon: "🧱", desc: "Your defences destroy 30 enemy units", mode: "skirmish" },
-  exterminator: { id: "exterminator", name: "Exterminator", icon: "☠️", desc: "Destroy 60 enemy units", mode: "skirmish" },
-  "wrecking-crew": { id: "wrecking-crew", name: "Wrecking Crew", icon: "🏚", desc: "Destroy 12 enemy buildings", mode: "skirmish" },
-  orbital: { id: "orbital", name: "Orbital", icon: "🛰️", desc: `Destroy ${n(AWARDS.orbitalValue)} scrap with one Sky Hammer`, mode: "skirmish" },
-  scavenger: { id: "scavenger", name: "Scavenger", icon: "♻️", desc: `Salvage ${n(AWARDS.scavengerScrap)} scrap from wrecks`, mode: "skirmish" },
-  "steady-hands": {
-    id: "steady-hands", name: "Steady Hands", icon: "💨", desc: `Dodge ${AWARDS.steadyDodges} enemy Barrages or Sky Hammers`, mode: "skirmish"
+  lightning: {
+    id: "lightning",
+    name: "Lightning War",
+    icon: "⚡",
+    desc: "Win in under 5:00",
+    mode: "skirmish",
   },
-  holdout: { id: "holdout", name: "Holdout", icon: "🏰", desc: "Last Stand: survive 10 waves", mode: "survival" },
-  unbreakable: { id: "unbreakable", name: "Unbreakable", icon: "🗼", desc: "Last Stand: survive 20 waves", mode: "survival" }
+  untouchable: {
+    id: "untouchable",
+    name: "Untouchable",
+    icon: "🛡️",
+    desc: "Win without losing a building",
+    mode: "skirmish",
+  },
+  comeback: {
+    id: "comeback",
+    name: "Comeback",
+    icon: "🔄",
+    desc: "Win after your army fell to half of theirs",
+    mode: "skirmish",
+  },
+  flawless: {
+    id: "flawless",
+    name: "Flawless",
+    icon: "💎",
+    desc: "Win losing 5 units or fewer",
+    mode: "skirmish",
+  },
+  tycoon: {
+    id: "tycoon",
+    name: "Tycoon",
+    icon: "💰",
+    desc: "Win having harvested twice the enemy's scrap",
+    mode: "skirmish",
+  },
+  ace: {
+    id: "ace",
+    name: "Ace",
+    icon: "🎖️",
+    desc: "One unit scores 9 kills",
+    mode: "skirmish",
+  },
+  "giant-slayer": {
+    id: "giant-slayer",
+    name: "Giant Slayer",
+    icon: "🗿",
+    desc: "Destroy 3 enemy Mastodons",
+    mode: "skirmish",
+  },
+  "goliath-slayer": {
+    id: "goliath-slayer",
+    name: "Goliath Slayer",
+    icon: "🪨",
+    desc: "Bring down an enemy Goliath",
+    mode: "skirmish",
+  },
+  "air-superiority": {
+    id: "air-superiority",
+    name: "Air Superiority",
+    icon: "✈️",
+    desc: "Shoot down 30 enemy aircraft",
+    mode: "skirmish",
+  },
+  "iron-wall": {
+    id: "iron-wall",
+    name: "Iron Wall",
+    icon: "🧱",
+    desc: "Your defences destroy 30 enemy units",
+    mode: "skirmish",
+  },
+  exterminator: {
+    id: "exterminator",
+    name: "Exterminator",
+    icon: "☠️",
+    desc: "Destroy 60 enemy units",
+    mode: "skirmish",
+  },
+  "wrecking-crew": {
+    id: "wrecking-crew",
+    name: "Wrecking Crew",
+    icon: "🏚",
+    desc: "Destroy 12 enemy buildings",
+    mode: "skirmish",
+  },
+  orbital: {
+    id: "orbital",
+    name: "Orbital",
+    icon: "🛰️",
+    desc: `Destroy ${n(AWARDS.orbitalValue)} scrap with one Sky Hammer`,
+    mode: "skirmish",
+  },
+  scavenger: {
+    id: "scavenger",
+    name: "Scavenger",
+    icon: "♻️",
+    desc: `Salvage ${n(AWARDS.scavengerScrap)} scrap from wrecks`,
+    mode: "skirmish",
+  },
+  "steady-hands": {
+    id: "steady-hands",
+    name: "Steady Hands",
+    icon: "💨",
+    desc: `Dodge ${AWARDS.steadyDodges} enemy Barrages or Sky Hammers`,
+    mode: "skirmish",
+  },
+  holdout: {
+    id: "holdout",
+    name: "Holdout",
+    icon: "🏰",
+    desc: "Last Stand: survive 10 waves",
+    mode: "survival",
+  },
+  unbreakable: {
+    id: "unbreakable",
+    name: "Unbreakable",
+    icon: "🗼",
+    desc: "Last Stand: survive 20 waves",
+    mode: "survival",
+  },
 };
 
 export const MEDAL_IDS = Object.keys(MEDALS) as MedalId[];
@@ -160,7 +267,11 @@ export function wasBehind(r: MatchRecap): boolean {
   return r.samples.some((s) => {
     const theirs = Math.max(...rivals.map((f) => s.army[f] ?? 0));
     const mine = s.army[r.pov] ?? 0;
-    return s.t >= AWARDS.comebackAfterSecs && theirs - mine >= AWARDS.comebackMinGap && mine <= theirs * AWARDS.comebackRatio;
+    return (
+      s.t >= AWARDS.comebackAfterSecs &&
+      theirs - mine >= AWARDS.comebackMinGap &&
+      mine <= theirs * AWARDS.comebackRatio
+    );
   });
 }
 
@@ -172,7 +283,11 @@ export function wasBehind(r: MatchRecap): boolean {
 export function strikesDodged(r: MatchRecap): number {
   const rivals = rivalsIn(r);
   return (r.strikes ?? []).filter(
-    (s) => rivals.includes(s.faction) && (s.power === "barrage" || s.power === "hammer") && s.exposed >= AWARDS.dodgeExposed && s.hits === 0
+    (s) =>
+      rivals.includes(s.faction) &&
+      (s.power === "barrage" || s.power === "hammer") &&
+      s.exposed >= AWARDS.dodgeExposed &&
+      s.hits === 0,
   ).length;
 }
 
@@ -181,7 +296,8 @@ function killsWhere(r: MatchRecap, pred: (d: RecapDeath) => boolean): number {
   const rivals = rivalsIn(r);
   const ours = (d: RecapDeath) => !multi(r) || d.by === r.pov;
   let n = 0;
-  for (const d of r.deaths) if (rivals.includes(d.faction) && ours(d) && d.unitKind && pred(d)) n++;
+  for (const d of r.deaths)
+    if (rivals.includes(d.faction) && ours(d) && d.unitKind && pred(d)) n++;
   return n;
 }
 
@@ -209,18 +325,37 @@ export function computeMedals(r: MatchRecap): MedalId[] {
   if (r.won && me.buildingsLost === 0) out.push("untouchable");
   if (r.won && wasBehind(r)) out.push("comeback");
   if (r.won && me.unitsLost <= AWARDS.flawlessMaxLost) out.push("flawless");
-  if (r.won && me.scrapHarvested >= AWARDS.tycoonMin && me.scrapHarvested >= them.scrapHarvested * AWARDS.tycoonRatio)
+  if (
+    r.won &&
+    me.scrapHarvested >= AWARDS.tycoonMin &&
+    me.scrapHarvested >= them.scrapHarvested * AWARDS.tycoonRatio
+  )
     out.push("tycoon");
   // feats of arms count in defeat too: a consolation worth chasing
   if (r.bestUnitKills >= AWARDS.aceKills) out.push("ace");
-  if (killsWhere(r, (d) => d.unitKind === "mastodon") >= AWARDS.giantMastodons) out.push("giant-slayer");
-  if (killsWhere(r, (d) => d.unitKind === "goliath") >= AWARDS.goliathKills) out.push("goliath-slayer");
-  if (killsWhere(r, (d) => UNITS[d.unitKind!].domain === "air") >= AWARDS.airKills) out.push("air-superiority");
-  if (killsWhere(r, (d) => d.byBuilding) >= AWARDS.wallKills) out.push("iron-wall");
+  if (killsWhere(r, (d) => d.unitKind === "mastodon") >= AWARDS.giantMastodons)
+    out.push("giant-slayer");
+  if (killsWhere(r, (d) => d.unitKind === "goliath") >= AWARDS.goliathKills)
+    out.push("goliath-slayer");
+  if (
+    killsWhere(r, (d) => UNITS[d.unitKind!].domain === "air") >= AWARDS.airKills
+  )
+    out.push("air-superiority");
+  if (killsWhere(r, (d) => d.byBuilding) >= AWARDS.wallKills)
+    out.push("iron-wall");
   if (me.unitsKilled >= AWARDS.exterminatorKills) out.push("exterminator");
-  if ((me.buildingsKilled ?? 0) >= AWARDS.wreckingBuildings) out.push("wrecking-crew");
+  if ((me.buildingsKilled ?? 0) >= AWARDS.wreckingBuildings)
+    out.push("wrecking-crew");
   // the battlefield's own feats: calldowns and salvage
-  if ((r.strikes ?? []).some((s) => s.faction === r.pov && s.power === "hammer" && s.value >= AWARDS.orbitalValue)) out.push("orbital");
+  if (
+    (r.strikes ?? []).some(
+      (s) =>
+        s.faction === r.pov &&
+        s.power === "hammer" &&
+        s.value >= AWARDS.orbitalValue,
+    )
+  )
+    out.push("orbital");
   if ((me.scrapSalvaged ?? 0) >= AWARDS.scavengerScrap) out.push("scavenger");
   if (strikesDodged(r) >= AWARDS.steadyDodges) out.push("steady-hands");
   return out;

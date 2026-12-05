@@ -1,9 +1,13 @@
-import { clamp } from '../../core/shared.js';
-import { EditorPoint } from '../../areas/types.js';
-import { fnum } from '../../areas/text/write.js';
-import { EditorOpts } from '../types_state.js';
+import { clamp } from "../../core/shared.js";
+import { EditorPoint } from "../../areas/types.js";
+import { fnum } from "../../areas/text/write.js";
+import { EditorOpts } from "../types_state.js";
 
-export function edField(label: string, control: Node, isWide = false): HTMLDivElement {
+export function edField(
+  label: string,
+  control: Node,
+  isWide = false,
+): HTMLDivElement {
   const field = document.createElement("div");
   field.className = "ed-field" + (isWide ? " wide" : "");
 

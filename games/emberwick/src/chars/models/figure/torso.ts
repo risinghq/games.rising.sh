@@ -1,11 +1,10 @@
 // ---- humanoid torso and skirt ------------------------------------------------------------------
 // Face and hair offsets elsewhere in this folder are fractions of the head radius, so they follow the build.
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { box, lathe } from '../../../core/geometry/primitives.js';
-import { MET } from '../../../props/context.js';
-import { ActorLookFull } from '../../types.js';
-import { HumanoidProportions } from '../proportions.js';
-
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { box, lathe } from "../../../core/geometry/primitives.js";
+import { MET } from "../../../props/context.js";
+import { ActorLookFull } from "../../types.js";
+import { HumanoidProportions } from "../proportions.js";
 
 export const EYE_COLOR = 0x1e1612;
 export const MOUTH_COLOR = 0x8a4a3a;
@@ -73,7 +72,16 @@ export function drawTorso(look: ActorLookFull, p: HumanoidProportions): void {
     look.belt,
     0,
   );
-  box(0, torsoH * TORSO.buckleY, torsoD * TORSO.buckleZ, 0.06, 0.05, 0.02, MET.brass, PAT.METAL);
+  box(
+    0,
+    torsoH * TORSO.buckleY,
+    torsoD * TORSO.buckleZ,
+    0.06,
+    0.05,
+    0.02,
+    MET.brass,
+    PAT.METAL,
+  );
   if (look.apron) {
     box(
       0,

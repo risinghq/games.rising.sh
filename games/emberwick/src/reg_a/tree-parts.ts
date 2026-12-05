@@ -1,9 +1,8 @@
 // Shared parts for the tree kinds. Each helper draws into the current variant batch.
-import * as THREE from 'three';
-import { TAU, pick, rnd, vary } from '../core/shared.js';
-import { PAT } from '../core/materials/pattern_ids_uniforms.js';
-import { cyl, sph } from '../core/geometry/primitives.js';
-
+import * as THREE from "three";
+import { TAU, pick, rnd, vary } from "../core/shared.js";
+import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { cyl, sph } from "../core/geometry/primitives.js";
 
 export function addTrunk(
   height: number,
@@ -23,10 +22,21 @@ export function addBranches(
   for (let i = 0; i < count; i++) {
     const heading = rnd(0, TAU);
     const length = rnd(0.7, 1.1) * scale;
-    cyl(0, trunkHeight * rnd(0.55, 0.8), 0, 0.05 * scale, 0.1 * scale, length, 5, color, PAT.BARK, {
-      ry: heading,
-      rz: 0.9,
-    });
+    cyl(
+      0,
+      trunkHeight * rnd(0.55, 0.8),
+      0,
+      0.05 * scale,
+      0.1 * scale,
+      length,
+      5,
+      color,
+      PAT.BARK,
+      {
+        ry: heading,
+        rz: 0.9,
+      },
+    );
   }
 }
 

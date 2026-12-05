@@ -3,7 +3,13 @@ import { saltOf } from "../rand";
 
 export const RANDOM_MAP_SIZE = 108;
 export const RANDOM_PREFIX = "random-";
-export const BIOMES: readonly Biome[] = ["temperate", "desert", "arctic", "volcanic", "tropical"];
+export const BIOMES: readonly Biome[] = [
+  "temperate",
+  "desert",
+  "arctic",
+  "volcanic",
+  "tropical",
+];
 
 /** The seed as players share it: lowercase base 36. */
 export const seedCode = (seed: number): string => (seed >>> 0).toString(36);
@@ -20,11 +26,15 @@ export function seedFromText(text: string): number {
   return v <= 0xffffffff && seedCode(v) === t ? v >>> 0 : saltOf(t) >>> 0;
 }
 
-export const randomMapId = (biome: Biome, seed: number): string => `${RANDOM_PREFIX}${biome}-${seedCode(seed)}`;
+export const randomMapId = (biome: Biome, seed: number): string =>
+  `${RANDOM_PREFIX}${biome}-${seedCode(seed)}`;
 
-const ID_RE = /^random-(temperate|desert|arctic|volcanic|tropical)-([0-9a-z]{1,7})$/;
+const ID_RE =
+  /^random-(temperate|desert|arctic|volcanic|tropical)-([0-9a-z]{1,7})$/;
 
-export function parseRandomMapId(id: string): { biome: Biome; seed: number } | null {
+export function parseRandomMapId(
+  id: string,
+): { biome: Biome; seed: number } | null {
   const m = ID_RE.exec(id);
   if (!m) return null;
   const v = parseInt(m[2]!, 36);
@@ -33,10 +43,14 @@ export function parseRandomMapId(id: string): { biome: Biome; seed: number } | n
   return { biome: m[1] as Biome, seed: v >>> 0 };
 }
 
-export const isRandomMapId = (id: string): boolean => id.startsWith(RANDOM_PREFIX);
+export const isRandomMapId = (id: string): boolean =>
+  id.startsWith(RANDOM_PREFIX);
 
 /** A fresh random map id (menu side: Math.random is fine there); biome omitted → any biome. */
-export function rollRandomMapId(biome?: Biome, rnd: () => number = Math.random): string {
+export function rollRandomMapId(
+  biome?: Biome,
+  rnd: () => number = Math.random,
+): string {
   const b = biome ?? BIOMES[Math.floor(rnd() * BIOMES.length) % BIOMES.length]!;
   return randomMapId(b, Math.floor(rnd() * 4294967296) >>> 0);
 }

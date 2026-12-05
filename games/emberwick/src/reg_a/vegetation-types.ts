@@ -4,10 +4,9 @@
 //
 // Each vegetation kind is a handful of variant meshes built once. Every planted copy is an
 // instance, grouped per 64 m tile so the far woods still frustum-cull.
-import * as THREE from 'three';
-import { CoreEmitRecord } from '../core/geometry/builder.js';
-import { CoreCollider } from '../core/physics.js';
-
+import * as THREE from "three";
+import { CoreEmitRecord } from "../core/geometry/builder.js";
+import { CoreCollider } from "../core/physics.js";
 
 export type RegionPoint = [number, number];
 
@@ -46,7 +45,10 @@ export interface RegionVegInstance {
   i?: number;
 }
 
-export type RegionVegBuiltInstance = RegionVegInstance & { mesh: THREE.InstancedMesh; i: number };
+export type RegionVegBuiltInstance = RegionVegInstance & {
+  mesh: THREE.InstancedMesh;
+  i: number;
+};
 
 interface RegionVegGroup {
   kind: string;

@@ -1,17 +1,24 @@
 // ---- quest locators: where the journal arrow points for a stage -----------------------------------
 // A stage's `at()` returns the spot to mark, or null for no arrow.
-import { MOUTH, REG } from '../../core/terrain/layout.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { LAMPS, SITES } from '../../reg_b/region-types-paths.js';
-import { UG, UGP } from '../../under/state.js';
-import { V } from '../../village/state.js';
-import { player } from '../../chars/population/placement.js';
-import { CUT } from '../../systems/cutaway.js';
-import { G } from '../../state.js';
-import { fireById } from '../../magic/fires.js';
-import { N, StoryFire, StoryID, StoryPoint, StoryQuestAt, fireLit, near } from '../types-and-helpers.js';
-import { nearestWispFire } from '../../world/fen-wisps.js';
-
+import { MOUTH, REG } from "../../core/terrain/layout.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { LAMPS, SITES } from "../../reg_b/region-types-paths.js";
+import { UG, UGP } from "../../under/state.js";
+import { V } from "../../village/state.js";
+import { player } from "../../chars/population/placement.js";
+import { CUT } from "../../systems/cutaway.js";
+import { G } from "../../state.js";
+import { fireById } from "../../magic/fires.js";
+import {
+  N,
+  StoryFire,
+  StoryID,
+  StoryPoint,
+  StoryQuestAt,
+  fireLit,
+  near,
+} from "../types-and-helpers.js";
+import { nearestWispFire } from "../../world/fen-wisps.js";
 
 const at = (x: number, z: number, ug = false): StoryPoint => ({ x, z, ug });
 
@@ -54,7 +61,10 @@ const atCaveMouth = () => at(MOUTH.x, MOUTH.z + CAVE_MOUTH_APPROACH);
 export function locateEmptyCradle(): StoryPoint | null {
   if (UG.zone === "vault") return atF("vault")();
   if (CUT.b !== V.tower) return atPellTower();
-  const [x, z] = V.tower.local(UNDERCROFT_CANDLES_LOCAL[0], UNDERCROFT_CANDLES_LOCAL[1]);
+  const [x, z] = V.tower.local(
+    UNDERCROFT_CANDLES_LOCAL[0],
+    UNDERCROFT_CANDLES_LOCAL[1],
+  );
   return at(x, z);
 }
 
@@ -67,7 +77,8 @@ export function locateKindlingStones(): StoryPoint {
 }
 
 export function locateBarrowTomb(): StoryPoint {
-  if (UG.zone === "crypt" && UGP.adaTomb) return at(UGP.adaTomb.x, UGP.adaTomb.z, true);
+  if (UG.zone === "crypt" && UGP.adaTomb)
+    return at(UGP.adaTomb.x, UGP.adaTomb.z, true);
   return at(SITES.barrowDoor.x + BARROW_DOOR_STEP_OUT, SITES.barrowDoor.z);
 }
 
@@ -83,8 +94,12 @@ export function locateNearestWisp(): StoryPoint | null {
 // Far from the Hollow, point at the first unlit lamp on the path; close, point at the Hollow itself.
 export function locateGloamwoodPath(): StoryPoint {
   const unlit = LAMPS.find((lamp) => !lamp.lit);
-  const hollowDistance = Math.hypot(player.x - SITES.hollow.x, player.z - SITES.hollow.z);
-  if (unlit && hollowDistance > GLOAMWOOD_NEAR_RANGE) return at(unlit.x, unlit.z);
+  const hollowDistance = Math.hypot(
+    player.x - SITES.hollow.x,
+    player.z - SITES.hollow.z,
+  );
+  if (unlit && hollowDistance > GLOAMWOOD_NEAR_RANGE)
+    return at(unlit.x, unlit.z);
   return at(SITES.hollow.x, SITES.hollow.z);
 }
 
@@ -96,9 +111,15 @@ export function locateHollowBrazier(): StoryPoint {
 export function locateLongFieldBonfire(): StoryPoint {
   const { sheaf, bonfire } = SITES;
   if (near(sheaf.x, sheaf.z, LONG_FIELD_NEAR_RANGE)) {
-    return at(bonfire.x + BONFIRE_WAITING_SPOT.dx, bonfire.z + BONFIRE_WAITING_SPOT.dz);
+    return at(
+      bonfire.x + BONFIRE_WAITING_SPOT.dx,
+      bonfire.z + BONFIRE_WAITING_SPOT.dz,
+    );
   }
-  return at(sheaf.x + LONG_FIELD_ROAD_SPOT.dx, sheaf.z + LONG_FIELD_ROAD_SPOT.dz);
+  return at(
+    sheaf.x + LONG_FIELD_ROAD_SPOT.dx,
+    sheaf.z + LONG_FIELD_ROAD_SPOT.dz,
+  );
 }
 
 export function locateLongField(): StoryPoint {

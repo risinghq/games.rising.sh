@@ -28,8 +28,18 @@ export function tickSurvival(w: World): void {
     const bonus = SURVIVAL.clearBonus * s.wave;
     w.factions[s.defender].scrap += bonus;
     s.bonusEarned += bonus;
-    if (!s.warned) s.nextWaveTick = Math.min(s.nextWaveTick, w.tick + SURVIVAL.afterClear * TICK_RATE);
-    w.fx.push({ type: "waveCleared", wave: s.wave, bonus, next: waveName(w, s.wave + 1), nextTheme: waveTheme(w, s.wave + 1) });
+    if (!s.warned)
+      s.nextWaveTick = Math.min(
+        s.nextWaveTick,
+        w.tick + SURVIVAL.afterClear * TICK_RATE,
+      );
+    w.fx.push({
+      type: "waveCleared",
+      wave: s.wave,
+      bonus,
+      next: waveName(w, s.wave + 1),
+      nextTheme: waveTheme(w, s.wave + 1),
+    });
   }
 
   // public warning ahead of the next wave
@@ -39,8 +49,15 @@ export function tickSurvival(w: World): void {
     const site = s.sites[waveSite(w, n)];
     if (site)
       w.fx.push({
-        type: "waveIncoming", wave: n, theme: waveTheme(w, n), name: waveName(w, n),
-        x: site.x, y: site.y, dir: site.dir, eta: Math.max(0, s.nextWaveTick - w.tick), early: s.earlyBonus
+        type: "waveIncoming",
+        wave: n,
+        theme: waveTheme(w, n),
+        name: waveName(w, n),
+        x: site.x,
+        y: site.y,
+        dir: site.dir,
+        eta: Math.max(0, s.nextWaveTick - w.tick),
+        early: s.earlyBonus,
       });
     s.earlyBonus = 0;
   }
@@ -53,17 +70,41 @@ export function tickSurvival(w: World): void {
     s.site = plan.site;
     s.warned = false;
     const every = s.interval ?? SURVIVAL.interval;
-    s.nextWaveTick = w.tick + (plan.theme === "boss" ? every + SURVIVAL.bossInterval - SURVIVAL.interval : every) * TICK_RATE;
+    s.nextWaveTick =
+      w.tick +
+      (plan.theme === "boss"
+        ? every + SURVIVAL.bossInterval - SURVIVAL.interval
+        : every) *
+        TICK_RATE;
     for (const kind of plan.units)
       if (s.pending.length < SURVIVAL.maxPending)
-        s.pending.push({ kind, rank: plan.rank, wave: plan.wave, site: plan.site });
+        s.pending.push({
+          kind,
+          rank: plan.rank,
+          wave: plan.wave,
+          site: plan.site,
+        });
     const site = s.sites[plan.site];
     if (site) {
       const obj = objective(w, s, plan.theme, site.x, site.y);
-      if (obj) s.marches.push({ wave: plan.wave, theme: plan.theme, id: obj.id, x: obj.x, y: obj.y, site: plan.site, started: w.tick });
+      if (obj)
+        s.marches.push({
+          wave: plan.wave,
+          theme: plan.theme,
+          id: obj.id,
+          x: obj.x,
+          y: obj.y,
+          site: plan.site,
+          started: w.tick,
+        });
       w.fx.push({
-        type: "waveSpawned", wave: plan.wave, theme: plan.theme, name: plan.name,
-        x: site.x, y: site.y, count: plan.units.length
+        type: "waveSpawned",
+        wave: plan.wave,
+        theme: plan.theme,
+        name: plan.name,
+        x: site.x,
+        y: site.y,
+        count: plan.units.length,
       });
     }
   }
@@ -82,4 +123,3 @@ export function tickSurvival(w: World): void {
   if (w.tick % TICK_RATE === 0) tickMarches(w, s);
   if (w.tick % SURVIVAL.retaskTicks === 0) retask(w, s);
 }
-

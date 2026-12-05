@@ -1,10 +1,24 @@
 import { BUILDINGS, ECONOMY, TICK_RATE, UNITS } from "../../sim/balance";
-import { paidFor, producerCap, producersOf, type Producer } from "../../sim/economy";
+import {
+  paidFor,
+  producerCap,
+  producersOf,
+  type Producer,
+} from "../../sim/economy";
 import { unitCost } from "../../sim/goliath";
-import type { BuildingKind, Command, Faction, PendingBuilding, UnitKind, World } from "../../sim/types";
+import type {
+  BuildingKind,
+  Command,
+  Faction,
+  PendingBuilding,
+  UnitKind,
+  World,
+} from "../../sim/types";
 import { PLAYER } from "./side";
 
-const PRODUCERS: ReadonlySet<BuildingKind> = new Set(Object.values(UNITS).map((u) => u.builtAt));
+const PRODUCERS: ReadonlySet<BuildingKind> = new Set(
+  Object.values(UNITS).map((u) => u.builtAt),
+);
 /** Does this building turn out units (so a tap with it selected sets its rally point)? HQ, Fab Plant, Airpad, Assembly Bay, Gantry. */
 export const isProducer = (kind: BuildingKind): boolean => PRODUCERS.has(kind);
 
@@ -15,13 +29,21 @@ export const isProducer = (kind: BuildingKind): boolean => PRODUCERS.has(kind);
  * Goliaths, as sim/economy.ts producersOf lists them). Null when every queue
  * is full.
  */
-export function pickProducer(w: World, kind: UnitKind, selected: ReadonlySet<number>, view?: BuildView): Producer | null {
+export function pickProducer(
+  w: World,
+  kind: UnitKind,
+  selected: ReadonlySet<number>,
+  view?: BuildView,
+): Producer | null {
   // (a sound duel: orders on their way count as queued already, and a producer sold or packing up is gone, BuildView)
   const len = (p: Producer) => p.queue.length + (view?.extra(p.id) ?? 0);
-  const open = producersOf(w, PLAYER, kind).filter((p) => len(p) < producerCap(kind) && !view?.closed(p.id));
+  const open = producersOf(w, PLAYER, kind).filter(
+    (p) => len(p) < producerCap(kind) && !view?.closed(p.id),
+  );
   const picked = open.filter((p) => p.goliath && selected.has(p.id));
   let best: Producer | null = null;
-  for (const p of picked.length > 0 ? picked : open) if (!best || len(p) < len(best)) best = p;
+  for (const p of picked.length > 0 ? picked : open)
+    if (!best || len(p) < len(best)) best = p;
   return best;
 }
 
@@ -45,9 +67,19 @@ export interface BuildView {
 }
 
 /** buildView's rules: each order as the sim would take it now (economy.ts), in the order they were given. */
-export function buildView(w: World, side: Faction, orders: readonly Command[] | null): BuildView {
+export function buildView(
+  w: World,
+  side: Faction,
+  orders: readonly Command[] | null,
+): BuildView {
   const f = w.factions[side];
-  if (!orders?.length) return { scrap: f.scrap, pending: f.pending, extra: () => 0, closed: () => false };
+  if (!orders?.length)
+    return {
+      scrap: f.scrap,
+      pending: f.pending,
+      extra: () => 0,
+      closed: () => false,
+    };
   let scrap = f.scrap;
   let pending: PendingBuilding | null = f.pending;
   const queued: { id: number; kind: UnitKind; n: number; paid: number }[] = [];
@@ -57,7 +89,11 @@ export function buildView(w: World, side: Faction, orders: readonly Command[] | 
       case "startBuilding":
         if (!pending && scrap >= BUILDINGS[c.building].cost) {
           scrap -= BUILDINGS[c.building].cost;
-          pending = { kind: c.building, remaining: BUILDINGS[c.building].buildTime * TICK_RATE, ready: false };
+          pending = {
+            kind: c.building,
+            remaining: BUILDINGS[c.building].buildTime * TICK_RATE,
+            ready: false,
+          };
         }
         break;
       case "cancelBuilding":
@@ -79,7 +115,11 @@ export function buildView(w: World, side: Faction, orders: readonly Command[] | 
         // (one of ours still on its way goes first; else one the world holds, refunded)
         let i = -1;
         for (let k = queued.length - 1; k >= 0; k--)
-          if (queued[k]!.id === c.buildingId && queued[k]!.kind === c.unit && queued[k]!.n > 0) {
+          if (
+            queued[k]!.id === c.buildingId &&
+            queued[k]!.kind === c.unit &&
+            queued[k]!.n > 0
+          ) {
             i = k;
             break;
           }
@@ -96,28 +136,42 @@ export function buildView(w: World, side: Faction, orders: readonly Command[] | 
         // (economy.ts sellBuilding: its health's share of the price, and what its queue paid: ours on the way
         // in, the cancels on the way, refunded already, out)
         const b = w.buildings.get(c.buildingId);
-        if (!b || b.faction !== side || b.kind === "hq" || closed.has(b.id)) break;
+        if (!b || b.faction !== side || b.kind === "hq" || closed.has(b.id))
+          break;
         let paid = b.queue.reduce((s, q) => s + paidFor(q), 0);
         for (let k = queued.length - 1; k >= 0; k--)
           if (queued[k]!.id === b.id) {
-            paid += queued[k]!.n > 0 ? queued[k]!.paid : -UNITS[queued[k]!.kind].cost;
+            paid +=
+              queued[k]!.n > 0 ? queued[k]!.paid : -UNITS[queued[k]!.kind].cost;
             queued.splice(k, 1);
           }
-        scrap += Math.floor(BUILDINGS[b.kind].cost * ECONOMY.sellRefund * (b.hp / BUILDINGS[b.kind].hp) + paid);
+        scrap += Math.floor(
+          BUILDINGS[b.kind].cost *
+            ECONOMY.sellRefund *
+            (b.hp / BUILDINGS[b.kind].hp) +
+            paid,
+        );
         closed.add(b.id);
         break;
       }
       case "packUp":
         for (const id of c.unitIds) {
           const g = w.units.get(id)?.goliath;
-          if (g && (g.mode === "anchored" || g.mode === "anchoring")) closed.add(id);
+          if (g && (g.mode === "anchored" || g.mode === "anchoring"))
+            closed.add(id);
         }
         break;
     }
   return {
     scrap,
     pending,
-    extra: (id, kind) => queued.reduce((n, q) => n + (q.id === id && (kind === undefined || q.kind === kind) ? q.n : 0), 0),
-    closed: (id) => closed.has(id)
+    extra: (id, kind) =>
+      queued.reduce(
+        (n, q) =>
+          n +
+          (q.id === id && (kind === undefined || q.kind === kind) ? q.n : 0),
+        0,
+      ),
+    closed: (id) => closed.has(id),
   };
 }

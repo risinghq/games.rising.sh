@@ -13,10 +13,20 @@
 import type { Faction, FxEvent, Unit, UnitKind, World } from "../sim/types";
 import { sfx, type AudioEngine } from "./audio";
 
-export type VoiceLine = "select" | "move" | "attack" | "ready" | "rank" | "death";
+export type VoiceLine =
+  | "select"
+  | "move"
+  | "attack"
+  | "ready"
+  | "rank"
+  | "death";
 
 /** Lines the player asked for (they answer at once); the rest are unprompted. */
-const USER_LINES: ReadonlySet<VoiceLine> = new Set<VoiceLine>(["select", "move", "attack"]);
+const USER_LINES: ReadonlySet<VoiceLine> = new Set<VoiceLine>([
+  "select",
+  "move",
+  "attack",
+]);
 
 export const CHIRP = {
   /** Every line (echo included) is over by then. */
@@ -24,7 +34,9 @@ export const CHIRP = {
   /** Strict minimum between the starts of any two lines. */
   minGapMs: 250,
   /** Unprompted lines are rarer still: per-line spacing… */
-  autoGapMs: { ready: 2000, rank: 1500, death: 2500 } as Partial<Record<VoiceLine, number>>,
+  autoGapMs: { ready: 2000, rank: 1500, death: 2500 } as Partial<
+    Record<VoiceLine, number>
+  >,
   /** …and they keep out of the way of the player's own chirps. */
   afterUserMs: 600,
   /** Pitch jitter by unit id (± fraction), so a group sounds like a chorus. */
@@ -35,7 +47,7 @@ export const CHIRP = {
   /** Output level into the voice bus (lines land near −30 dBFS RMS, under an intense score). */
   level: 0.22,
   /** At most this many chirps sounding at once. */
-  maxLive: 3
+  maxLive: 3,
 } as const;
 
 export interface VoiceSpec {
@@ -62,25 +74,163 @@ export interface VoiceSpec {
 
 /** One voice per unit class: heavy hulls growl low, drones buzz, the Mender rings, troopers chatter. */
 export const VOICES: Record<UnitKind, VoiceSpec> = {
-  harvester: { f0: 260, wave: "triangle", formants: [620, 1400], q: 5, syl: 110, dry: 0.7, gain: 0.82 },
-  scout: { f0: 560, wave: "triangle", formants: [1500, 3000], q: 6, syl: 55, dry: 0.55, gain: 1.0 },
-  stinger: { f0: 320, wave: "square", formants: [800, 1800], q: 7, syl: 70, dry: 0.15, gain: 1.0 },
-  "flak-crawler": { f0: 230, wave: "square", formants: [700, 1500], q: 6, syl: 80, dry: 0.12, fm: { hz: 31, depth: 0.05 }, gain: 0.6 },
-  mortar: { f0: 150, wave: "sawtooth", formants: [560, 1100], q: 7, syl: 115, dry: 0.12, gain: 1.2 },
-  mastodon: { f0: 80, wave: "sawtooth", formants: [500, 900], q: 6, syl: 140, dry: 0.1, gain: 1.2 },
-  lancer: { f0: 440, wave: "sine", formants: [1000, 2400], q: 5, syl: 90, dry: 0.8, partial: 2.01, gain: 0.58 },
-  wasp: { f0: 220, wave: "sawtooth", formants: [1200, 2600], q: 8, syl: 50, dry: 0.1, fm: { hz: 60, depth: 0.25 }, gain: 1.33 },
-  raptor: { f0: 360, wave: "sawtooth", formants: [1100, 2500], q: 7, syl: 60, dry: 0.15, gain: 0.93 },
-  hornet: { f0: 110, wave: "sawtooth", formants: [600, 1150], q: 6, syl: 125, dry: 0.1, fm: { hz: 38, depth: 0.12 }, gain: 1.18 },
-  mender: { f0: 660, wave: "sine", formants: [1300, 2600], q: 4, syl: 120, dry: 0.9, partial: 2.76, bell: true, gain: 0.95 },
+  harvester: {
+    f0: 260,
+    wave: "triangle",
+    formants: [620, 1400],
+    q: 5,
+    syl: 110,
+    dry: 0.7,
+    gain: 0.82,
+  },
+  scout: {
+    f0: 560,
+    wave: "triangle",
+    formants: [1500, 3000],
+    q: 6,
+    syl: 55,
+    dry: 0.55,
+    gain: 1.0,
+  },
+  stinger: {
+    f0: 320,
+    wave: "square",
+    formants: [800, 1800],
+    q: 7,
+    syl: 70,
+    dry: 0.15,
+    gain: 1.0,
+  },
+  "flak-crawler": {
+    f0: 230,
+    wave: "square",
+    formants: [700, 1500],
+    q: 6,
+    syl: 80,
+    dry: 0.12,
+    fm: { hz: 31, depth: 0.05 },
+    gain: 0.6,
+  },
+  mortar: {
+    f0: 150,
+    wave: "sawtooth",
+    formants: [560, 1100],
+    q: 7,
+    syl: 115,
+    dry: 0.12,
+    gain: 1.2,
+  },
+  mastodon: {
+    f0: 80,
+    wave: "sawtooth",
+    formants: [500, 900],
+    q: 6,
+    syl: 140,
+    dry: 0.1,
+    gain: 1.2,
+  },
+  lancer: {
+    f0: 440,
+    wave: "sine",
+    formants: [1000, 2400],
+    q: 5,
+    syl: 90,
+    dry: 0.8,
+    partial: 2.01,
+    gain: 0.58,
+  },
+  wasp: {
+    f0: 220,
+    wave: "sawtooth",
+    formants: [1200, 2600],
+    q: 8,
+    syl: 50,
+    dry: 0.1,
+    fm: { hz: 60, depth: 0.25 },
+    gain: 1.33,
+  },
+  raptor: {
+    f0: 360,
+    wave: "sawtooth",
+    formants: [1100, 2500],
+    q: 7,
+    syl: 60,
+    dry: 0.15,
+    gain: 0.93,
+  },
+  hornet: {
+    f0: 110,
+    wave: "sawtooth",
+    formants: [600, 1150],
+    q: 6,
+    syl: 125,
+    dry: 0.1,
+    fm: { hz: 38, depth: 0.12 },
+    gain: 1.18,
+  },
+  mender: {
+    f0: 660,
+    wave: "sine",
+    formants: [1300, 2600],
+    q: 4,
+    syl: 120,
+    dry: 0.9,
+    partial: 2.76,
+    bell: true,
+    gain: 0.95,
+  },
   // robot infantry: troopers chirp high in a chorus (a partial a hair sharp beats against the pitch), rocket
   // crews bark gruff and buzzy, sniper pairs murmur low and calm; the Condor drones like an engine under rotors
-  trooper: { f0: 430, wave: "square", formants: [950, 2200], q: 6, syl: 55, dry: 0.3, partial: 1.012, gain: 0.85 },
-  "rocket-squad": { f0: 175, wave: "sawtooth", formants: [620, 1250], q: 6, syl: 85, dry: 0.12, fm: { hz: 27, depth: 0.05 }, gain: 1.15 },
-  sniper: { f0: 135, wave: "triangle", formants: [520, 1050], q: 4, syl: 135, dry: 0.65, gain: 1.15 },
-  condor: { f0: 92, wave: "sawtooth", formants: [430, 900], q: 5, syl: 120, dry: 0.12, fm: { hz: 44, depth: 0.16 }, gain: 1.15 },
+  trooper: {
+    f0: 430,
+    wave: "square",
+    formants: [950, 2200],
+    q: 6,
+    syl: 55,
+    dry: 0.3,
+    partial: 1.012,
+    gain: 0.85,
+  },
+  "rocket-squad": {
+    f0: 175,
+    wave: "sawtooth",
+    formants: [620, 1250],
+    q: 6,
+    syl: 85,
+    dry: 0.12,
+    fm: { hz: 27, depth: 0.05 },
+    gain: 1.15,
+  },
+  sniper: {
+    f0: 135,
+    wave: "triangle",
+    formants: [520, 1050],
+    q: 4,
+    syl: 135,
+    dry: 0.65,
+    gain: 1.15,
+  },
+  condor: {
+    f0: 92,
+    wave: "sawtooth",
+    formants: [430, 900],
+    q: 5,
+    syl: 120,
+    dry: 0.12,
+    fm: { hz: 44, depth: 0.16 },
+    gain: 1.15,
+  },
   // the Goliath: the deepest, slowest voice on the field, with a slow mechanical shudder
-  goliath: { f0: 58, wave: "sawtooth", formants: [380, 780], q: 6, syl: 165, dry: 0.08, fm: { hz: 22, depth: 0.06 }, gain: 1.3 }
+  goliath: {
+    f0: 58,
+    wave: "sawtooth",
+    formants: [380, 780],
+    q: 6,
+    syl: 165,
+    dry: 0.08,
+    fm: { hz: 22, depth: 0.06 },
+    gain: 1.3,
+  },
 };
 
 /** A syllable: a pitch glide `from` → `to` Hz with formants scaled by `vowel`. */
@@ -108,19 +258,57 @@ export interface ChirpPlan {
 }
 
 /** [from ratio, to ratio, length × syl] per syllable, plus the gap between them (× syl). */
-const SHAPES: Record<VoiceLine, { syl: [number, number, number][]; gap: number }> = {
+const SHAPES: Record<
+  VoiceLine,
+  { syl: [number, number, number][]; gap: number }
+> = {
   // two rising syllables: "bee-boo?"
-  select: { syl: [[1, 1.12, 1], [1.18, 1.34, 1]], gap: 0.3 },
+  select: {
+    syl: [
+      [1, 1.12, 1],
+      [1.18, 1.34, 1],
+    ],
+    gap: 0.3,
+  },
   // two short syllables then a fall: "da-da-dum"
-  move: { syl: [[1.1, 1.12, 0.6], [1.16, 1.18, 0.6], [1.12, 0.8, 1.1]], gap: 0.2 },
+  move: {
+    syl: [
+      [1.1, 1.12, 0.6],
+      [1.16, 1.18, 0.6],
+      [1.12, 0.8, 1.1],
+    ],
+    gap: 0.2,
+  },
   // three fast high syllables after a bark
-  attack: { syl: [[1.25, 1.3, 0.55], [1.32, 1.36, 0.55], [1.42, 1.55, 0.7]], gap: 0.15 },
+  attack: {
+    syl: [
+      [1.25, 1.3, 0.55],
+      [1.32, 1.36, 0.55],
+      [1.42, 1.55, 0.7],
+    ],
+    gap: 0.15,
+  },
   // three rising: "ready!"
-  ready: { syl: [[1, 1.04, 0.8], [1.12, 1.17, 0.8], [1.26, 1.36, 0.9]], gap: 0.2 },
+  ready: {
+    syl: [
+      [1, 1.04, 0.8],
+      [1.12, 1.17, 0.8],
+      [1.26, 1.36, 0.9],
+    ],
+    gap: 0.2,
+  },
   // four ascending, then sparkle
-  rank: { syl: [[1, 1.02, 0.6], [1.12, 1.14, 0.6], [1.26, 1.28, 0.6], [1.5, 1.6, 0.8]], gap: 0.15 },
+  rank: {
+    syl: [
+      [1, 1.02, 0.6],
+      [1.12, 1.14, 0.6],
+      [1.26, 1.28, 0.6],
+      [1.5, 1.6, 0.8],
+    ],
+    gap: 0.15,
+  },
   // a falling wail
-  death: { syl: [[1.3, 0.42, 2.4]], gap: 0 }
+  death: { syl: [[1.3, 0.42, 2.4]], gap: 0 },
 };
 
 /** Deterministic pitch jitter for a unit id, within ±CHIRP.jitter. */
@@ -133,7 +321,11 @@ export function voicePitch(id: number): number {
 }
 
 /** Build one line for a unit (times in ms from the line start). Always ≤ CHIRP.maxMs. */
-export function chirpPlan(kind: UnitKind, line: VoiceLine, id: number): ChirpPlan {
+export function chirpPlan(
+  kind: UnitKind,
+  line: VoiceLine,
+  id: number,
+): ChirpPlan {
   const v = VOICES[kind];
   const shape = SHAPES[line];
   const pitch = voicePitch(id);
@@ -147,7 +339,13 @@ export function chirpPlan(kind: UnitKind, line: VoiceLine, id: number): ChirpPla
   }
   shape.syl.forEach(([a, b, len], i) => {
     const dur = v.syl * len;
-    syllables.push({ at: t, dur, from: f0 * a, to: f0 * b, vowel: i % 2 === 0 ? 1 : 1.18 });
+    syllables.push({
+      at: t,
+      dur,
+      from: f0 * a,
+      to: f0 * b,
+      vowel: i % 2 === 0 ? 1 : 1.18,
+    });
     t += dur + (i < shape.syl.length - 1 ? shape.gap * v.syl : 0);
   });
   if (line === "rank") {
@@ -155,7 +353,7 @@ export function chirpPlan(kind: UnitKind, line: VoiceLine, id: number): ChirpPla
     const s0 = last.at + last.dur * 0.4;
     plan.sparkle = [
       { at: s0, dur: 90, freq: 2349 },
-      { at: s0 + 45, dur: 90, freq: 3136 }
+      { at: s0 + 45, dur: 90, freq: 3136 },
     ];
     t = Math.max(t, s0 + 135);
   }
@@ -201,7 +399,11 @@ export class ChirpGate {
     const user = USER_LINES.has(line);
     if (!user) {
       if (now - this.lastUser < CHIRP.afterUserMs) return false;
-      if (now - (this.lastByLine.get(line) ?? -Infinity) < (CHIRP.autoGapMs[line] ?? 0)) return false;
+      if (
+        now - (this.lastByLine.get(line) ?? -Infinity) <
+        (CHIRP.autoGapMs[line] ?? 0)
+      )
+        return false;
     }
     this.lastAny = now;
     if (user) this.lastUser = now;
@@ -222,7 +424,9 @@ export function groupVoices(units: readonly Pick<Unit, "id" | "kind">[]): {
   if (units.length === 0) return null;
   const count = new Map<UnitKind, number>();
   for (const u of units) count.set(u.kind, (count.get(u.kind) ?? 0) + 1);
-  const ranked = [...count.entries()].sort((a, b) => b[1] - a[1] || VOICES[a[0]].f0 - VOICES[b[0]].f0);
+  const ranked = [...count.entries()].sort(
+    (a, b) => b[1] - a[1] || VOICES[a[0]].f0 - VOICES[b[0]].f0,
+  );
   const leadKind = ranked[0]![0];
   const leadUnit = units.find((u) => u.kind === leadKind)!;
   let echo: { kind: UnitKind; id: number } | null = null;
@@ -251,7 +455,14 @@ export class UnitVoices {
   private live = 0;
   private lastSel: ReadonlySet<number> | null = null;
   /** Lines actually played, by kind of line (debug/measurement). */
-  readonly stats: Record<VoiceLine, number> = { select: 0, move: 0, attack: 0, ready: 0, rank: 0, death: 0 };
+  readonly stats: Record<VoiceLine, number> = {
+    select: 0,
+    move: 0,
+    attack: 0,
+    ready: 0,
+    rank: 0,
+    death: 0,
+  };
 
   constructor() {
     sfx.onReady((e) => (this.e = e));
@@ -271,16 +482,25 @@ export class UnitVoices {
   }
 
   /** A unit says a line. Returns whether the voice layer owns the cue (even if rate-limited). */
-  say(kind: UnitKind, line: VoiceLine, id: number, echo?: { kind: UnitKind; id: number } | null): boolean {
+  say(
+    kind: UnitKind,
+    line: VoiceLine,
+    id: number,
+    echo?: { kind: UnitKind; id: number } | null,
+  ): boolean {
     if (!this.active) return false;
-    if (this.live >= CHIRP.maxLive || !this.gate.allow(line, performance.now())) return true;
+    if (this.live >= CHIRP.maxLive || !this.gate.allow(line, performance.now()))
+      return true;
     this.stats[line]++;
     const at = this.e!.ctx.currentTime + 0.01;
     this.render(chirpPlan(kind, line, id), at, 1);
     if (echo) {
       // the echo comes in a beat later, squeezed so the pair stays inside the budget
       const delay = CHIRP.echoDelayMs;
-      const plan = scalePlan(chirpPlan(echo.kind, line, echo.id), CHIRP.maxMs - delay);
+      const plan = scalePlan(
+        chirpPlan(echo.kind, line, echo.id),
+        CHIRP.maxMs - delay,
+      );
       this.render(plan, at + delay / 1000, Math.pow(10, CHIRP.echoDb / 20));
     }
     return true;
@@ -309,9 +529,17 @@ export class UnitVoices {
 
   /** The player's order went out: the selected units acknowledge (boarding and drops answer like a move). */
   order(
-    kind: "move" | "attack" | "harvest" | "rally" | "place" | "board" | "drop" | "anchor",
+    kind:
+      | "move"
+      | "attack"
+      | "harvest"
+      | "rally"
+      | "place"
+      | "board"
+      | "drop"
+      | "anchor",
     selected: ReadonlySet<number>,
-    world: World
+    world: World,
   ): void {
     if (kind === "rally" || kind === "place") return;
     const units: Unit[] = [];
@@ -334,16 +562,31 @@ export class UnitVoices {
         const u = h.world.units.get(ev.id);
         if (u && u.faction === h.player) this.say(u.kind, "ready", u.id);
       } else if (ev.type === "goliathMode") {
-        if (ev.mode === "anchored" && ev.faction === h.player && h.inView(ev.x, ev.y)) this.say("goliath", "ready", ev.id);
+        if (
+          ev.mode === "anchored" &&
+          ev.faction === h.player &&
+          h.inView(ev.x, ev.y)
+        )
+          this.say("goliath", "ready", ev.id);
       } else if (ev.type === "rankUp") {
         const u = h.world.units.get(ev.id);
-        if (u && u.faction === h.player && h.inView(u.x, u.y)) this.say(u.kind, "rank", u.id);
+        if (u && u.faction === h.player && h.inView(u.x, u.y))
+          this.say(u.kind, "rank", u.id);
       } else if (ev.type === "death") {
-        if (ev.faction === h.player && ev.unitKind && h.inView(ev.x, ev.y)) this.say(ev.unitKind, "death", ev.id);
-      } else if (ev.type === "calldownImpact" && ev.power === "droppod" && ev.faction === h.player) {
+        if (ev.faction === h.player && ev.unitKind && h.inView(ev.x, ev.y))
+          this.say(ev.unitKind, "death", ev.id);
+      } else if (
+        ev.type === "calldownImpact" &&
+        ev.power === "droppod" &&
+        ev.faction === h.player
+      ) {
         // our Drop Pod's crew steps out and reports in, like a fresh unit off the line
         this.reportIn(ev.unitIds, h.world);
-      } else if (ev.type === "disembark" && !ev.bailout && ev.faction === h.player) {
+      } else if (
+        ev.type === "disembark" &&
+        !ev.bailout &&
+        ev.faction === h.player
+      ) {
         // so do squads a Condor just put down
         this.reportIn(ev.unitIds, h.world);
       }
@@ -415,7 +658,10 @@ export class UnitVoices {
       car.frequency.exponentialRampToValueAtTime(Math.max(20, s.to), t1);
       if (part) {
         part.frequency.setValueAtTime(s.from * v.partial!, t0);
-        part.frequency.exponentialRampToValueAtTime(Math.max(20, s.to * v.partial!), t1);
+        part.frequency.exponentialRampToValueAtTime(
+          Math.max(20, s.to * v.partial!),
+          t1,
+        );
       }
       if (modGain) modGain.gain.setValueAtTime(s.from * v.fm!.depth, t0);
       f1.frequency.setValueAtTime(v.formants[0] * s.vowel, t0);
@@ -433,7 +679,14 @@ export class UnitVoices {
       o.stop(end + 0.03);
     }
 
-    const burst = (t: number, dur: number, type: BiquadFilterType, freq: number, gain: number, choppy: boolean) => {
+    const burst = (
+      t: number,
+      dur: number,
+      type: BiquadFilterType,
+      freq: number,
+      gain: number,
+      choppy: boolean,
+    ) => {
       const src = ctx.createBufferSource();
       src.buffer = noise;
       const f = ctx.createBiquadFilter();
@@ -444,7 +697,11 @@ export class UnitVoices {
       if (choppy) {
         // radio-style crackle: random on/off steps
         const steps = Math.max(3, Math.round(dur / 0.018));
-        for (let i = 0; i < steps; i++) g.gain.setValueAtTime(Math.random() < 0.55 ? gain * (1 - i / steps) : 0, t + (i * dur) / steps);
+        for (let i = 0; i < steps; i++)
+          g.gain.setValueAtTime(
+            Math.random() < 0.55 ? gain * (1 - i / steps) : 0,
+            t + (i * dur) / steps,
+          );
       } else {
         g.gain.linearRampToValueAtTime(gain, t + 0.006);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
@@ -453,8 +710,24 @@ export class UnitVoices {
       src.connect(f).connect(g).connect(out);
       src.start(t, Math.random() * 1.5, dur + 0.02);
     };
-    if (plan.bark) burst(at + plan.bark.at / 1000, plan.bark.dur / 1000, "bandpass", v.formants[0] * 1.4, 0.9, false);
-    if (plan.crackle) burst(at + plan.crackle.at / 1000, plan.crackle.dur / 1000, "highpass", 2400, 0.35, true);
+    if (plan.bark)
+      burst(
+        at + plan.bark.at / 1000,
+        plan.bark.dur / 1000,
+        "bandpass",
+        v.formants[0] * 1.4,
+        0.9,
+        false,
+      );
+    if (plan.crackle)
+      burst(
+        at + plan.crackle.at / 1000,
+        plan.crackle.dur / 1000,
+        "highpass",
+        2400,
+        0.35,
+        true,
+      );
     for (const sp of plan.sparkle ?? []) {
       const t = at + sp.at / 1000;
       const o = ctx.createOscillator();

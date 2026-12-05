@@ -4,7 +4,6 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-
 import { createMapWorld } from "../src/sim/maps";
 import { OPS } from "../src/sim/ops";
 import { TICK_RATE } from "../src/sim/balance";
@@ -17,47 +16,99 @@ import { GestureRecognizer } from "../src/game/gestures";
 import { gameMode, rematchToken } from "../src/core/mode";
 import { UnitVoices } from "../src/core/voices";
 import { dailyOp, today } from "../src/core/daily";
-import { Fullscreen, reloadWithoutLink, type FullscreenEnv } from "../src/ui/fullscreen";
+import {
+  Fullscreen,
+  reloadWithoutLink,
+  type FullscreenEnv,
+} from "../src/ui/fullscreen";
 
 describe("a watched Last Stand ends on a lament", () => {
   it("resolves the score: fanfare for a win, a record or a watched skirmish; lament for a watched Last Stand", () => {
-    const o = { won: false, newRecord: false, spectator: false, survival: false };
+    const o = {
+      won: false,
+      newRecord: false,
+      spectator: false,
+      survival: false,
+    };
     expect(finaleOutcome({ ...o, won: true })).toBe("victory");
     expect(finaleOutcome(o)).toBe("defeat");
-    expect(finaleOutcome({ ...o, survival: true, newRecord: true })).toBe("victory");
+    expect(finaleOutcome({ ...o, survival: true, newRecord: true })).toBe(
+      "victory",
+    );
     expect(finaleOutcome({ ...o, survival: true })).toBe("defeat");
     expect(finaleOutcome({ ...o, spectator: true })).toBe("victory"); // AI vs AI: whoever won
-    expect(finaleOutcome({ ...o, spectator: true, survival: true })).toBe("defeat"); // "Watch AI defend": overrun
+    expect(finaleOutcome({ ...o, spectator: true, survival: true })).toBe(
+      "defeat",
+    ); // "Watch AI defend": overrun
   });
 
   it("the radio says the base was overrun, matching the banner", () => {
-    const w = createMapWorld("riverlands", { seed: 7, survival: { difficulty: "normal" } });
+    const w = createMapWorld("riverlands", {
+      seed: 7,
+      survival: { difficulty: "normal" },
+    });
     const radio: RadioLine[] = [];
     const c = new BattleCallouts({
-      world: w, player: "blue", spectator: true, onScreen: () => false,
-      radio: (l) => radio.push(l), announce: (_a: Announcement) => {}
+      world: w,
+      player: "blue",
+      spectator: true,
+      onScreen: () => false,
+      radio: (l) => radio.push(l),
+      announce: (_a: Announcement) => {},
     });
     w.winner = "red";
     c.events([], 300);
-    expect(radio.at(-1)).toMatchObject({ key: "defeat", tone: "bad", text: "Base overrun. The HQ has fallen." });
+    expect(radio.at(-1)).toMatchObject({
+      key: "defeat",
+      tone: "bad",
+      text: "Base overrun. The HQ has fallen.",
+    });
   });
 });
 
 describe("Last Stand wave warnings", () => {
   it("say what beats the wave, wave 1 included (no 'cleared' banner names it before)", () => {
-    const w = createMapWorld("riverlands", { seed: 7, survival: { difficulty: "normal" } });
-    const p = new SurvivalPresenter(w, { mapId: "riverlands", difficulty: "normal", spectator: true, ping: () => {} });
+    const w = createMapWorld("riverlands", {
+      seed: 7,
+      survival: { difficulty: "normal" },
+    });
+    const p = new SurvivalPresenter(w, {
+      mapId: "riverlands",
+      difficulty: "normal",
+      spectator: true,
+      ping: () => {},
+    });
     const seen: Announcement[] = [];
     const off = onAnnounce((a) => seen.push(a));
     try {
-      p.handleFx({ type: "waveIncoming", wave: 1, theme: "swarm", name: "Bot Swarm", x: 50, y: 10, dir: "north-east", eta: 15 * TICK_RATE, early: 0 });
-      p.handleFx({ type: "waveIncoming", wave: 3, theme: "air", name: "Air Raid", x: 50, y: 10, dir: "north", eta: 15 * TICK_RATE, early: 40 });
+      p.handleFx({
+        type: "waveIncoming",
+        wave: 1,
+        theme: "swarm",
+        name: "Bot Swarm",
+        x: 50,
+        y: 10,
+        dir: "north-east",
+        eta: 15 * TICK_RATE,
+        early: 0,
+      });
+      p.handleFx({
+        type: "waveIncoming",
+        wave: 3,
+        theme: "air",
+        name: "Air Raid",
+        x: 50,
+        y: 10,
+        dir: "north",
+        eta: 15 * TICK_RATE,
+        early: 40,
+      });
     } finally {
       off();
     }
     expect(seen.map((a) => a.sub)).toEqual([
       `🤖 Wave 1 from the north-east in 15 s — ${THEME_COUNTERS.swarm}`,
-      `✈ Wave 3 from the north in 15 s · +40 scrap — ${THEME_COUNTERS.air}`
+      `✈ Wave 3 from the north in 15 s · +40 scrap — ${THEME_COUNTERS.air}`,
     ]);
   });
 });
@@ -78,13 +129,22 @@ describe("rematch replays the same kind of match", () => {
   afterEach(() => Object.assign(gameMode, saved));
 
   it("an AI-vs-AI match rematches as another one; a watched Last Stand hands over", () => {
-    Object.assign(gameMode, { spectator: false, mode: "skirmish", op: null, daily: null });
+    Object.assign(gameMode, {
+      spectator: false,
+      mode: "skirmish",
+      op: null,
+      daily: null,
+    });
     expect(rematchToken()).toBe("1");
     gameMode.spectator = true;
     expect(rematchToken()).toBe("spectate");
     gameMode.mode = "survival"; // "Watch AI defend" → "▶ Your turn"
     expect(rematchToken()).toBe("1");
-    Object.assign(gameMode, { spectator: false, mode: "skirmish", daily: dailyOp(today()) });
+    Object.assign(gameMode, {
+      spectator: false,
+      mode: "skirmish",
+      daily: dailyOp(today()),
+    });
     expect(rematchToken()).toBe("daily");
     Object.assign(gameMode, { daily: null, op: OPS[0]! });
     expect(rematchToken()).toBe(`op:${OPS[0]!.id}`);
@@ -97,7 +157,7 @@ function fakeEnv(opts: { api?: boolean; full?: boolean } = {}) {
   const listeners = new Map<string, Set<(e: Event) => void>>();
   const doc: FullscreenEnv["doc"] = {
     documentElement: {},
-    fullscreenElement: opts.full ? ({} as Element) : null
+    fullscreenElement: opts.full ? ({} as Element) : null,
   };
   const requests: FullscreenOptions[] = [];
   if (opts.api !== false)
@@ -110,22 +170,28 @@ function fakeEnv(opts: { api?: boolean; full?: boolean } = {}) {
   const env: FullscreenEnv = {
     doc,
     win: {
-      addEventListener: (type: string, fn: EventListenerOrEventListenerObject) => {
+      addEventListener: (
+        type: string,
+        fn: EventListenerOrEventListenerObject,
+      ) => {
         if (!listeners.has(type)) listeners.set(type, new Set());
         listeners.get(type)!.add(fn as (e: Event) => void);
       },
-      removeEventListener: (type: string, fn: EventListenerOrEventListenerObject) =>
-        void listeners.get(type)?.delete(fn as (e: Event) => void)
+      removeEventListener: (
+        type: string,
+        fn: EventListenerOrEventListenerObject,
+      ) => void listeners.get(type)?.delete(fn as (e: Event) => void),
     } as FullscreenEnv["win"],
     storage: {
       getItem: (k) => store.get(k) ?? null,
       setItem: (k, v) => void store.set(k, v),
-      removeItem: (k) => void store.delete(k)
+      removeItem: (k) => void store.delete(k),
     },
-    reload: () => void reloads++
+    reload: () => void reloads++,
   };
   const fire = (type: string, extra: Record<string, unknown> = {}) => {
-    for (const fn of [...(listeners.get(type) ?? [])]) fn({ type, ...extra } as unknown as Event);
+    for (const fn of [...(listeners.get(type) ?? [])])
+      fn({ type, ...extra } as unknown as Event);
   };
   const count = () => [...listeners.values()].reduce((n, s) => n + s.size, 0);
   return { env, doc, store, requests, fire, count, reloads: () => reloads };
@@ -213,11 +279,24 @@ describe("the Duel tap's full screen waits for the microphone prompt (iPadOS hid
 describe("the finale takes the camera from a gesture in progress", () => {
   it("reset() lets go of a pan or pinch without firing anything", () => {
     const cb = {
-      onTap: vi.fn(), onDoubleTap: vi.fn(), onBoxStart: vi.fn(), onBoxMove: vi.fn(), onBoxEnd: vi.fn(),
-      onPan: vi.fn(), onPanEnd: vi.fn(), onPinch: vi.fn(), onRightClick: vi.fn(), onWheel: vi.fn()
+      onTap: vi.fn(),
+      onDoubleTap: vi.fn(),
+      onBoxStart: vi.fn(),
+      onBoxMove: vi.fn(),
+      onBoxEnd: vi.fn(),
+      onPan: vi.fn(),
+      onPanEnd: vi.fn(),
+      onPinch: vi.fn(),
+      onRightClick: vi.fn(),
+      onWheel: vi.fn(),
     };
     const g = new GestureRecognizer(cb);
-    const touch = (id: number, x: number, y: number) => ({ id, x, y, pointerType: "touch" as const });
+    const touch = (id: number, x: number, y: number) => ({
+      id,
+      x,
+      y,
+      pointerType: "touch" as const,
+    });
     g.down(touch(1, 100, 100), 0);
     g.move(touch(1, 140, 100), 50);
     expect(cb.onPan).toHaveBeenCalledTimes(1);
@@ -250,10 +329,17 @@ describe("the finale takes the camera from a gesture in progress", () => {
 describe("a replay opened by its link", () => {
   const page = (href: string) => {
     const went: string[] = [];
-    return { href, went, reload: () => void went.push("reload"), assign: (u: string | URL) => void went.push(String(u)) };
+    return {
+      href,
+      went,
+      reload: () => void went.push("reload"),
+      assign: (u: string | URL) => void went.push(String(u)),
+    };
   };
   it("Menu and Rematch leave the ?replay= link behind instead of watching it again", () => {
-    const linked = page("https://example.com/battledrones/?replay=battles/showcase/a.json&follow&debug#x");
+    const linked = page(
+      "https://example.com/battledrones/?replay=battles/showcase/a.json&follow&debug#x",
+    );
     reloadWithoutLink(linked);
     expect(linked.went).toEqual(["https://example.com/battledrones/?debug=#x"]);
     const plain = page("https://example.com/battledrones/?debug");

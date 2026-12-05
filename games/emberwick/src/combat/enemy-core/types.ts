@@ -2,7 +2,7 @@
 //  THE GLOAM — cold shadows that drift out of the wild places after dark and
 //  go for your lantern. Warmth is your health; fire is your weapon.
 // ============================================================================
-import * as THREE from 'three';
+import * as THREE from "three";
 
 export interface RulesEnemyStats {
   hp: number;

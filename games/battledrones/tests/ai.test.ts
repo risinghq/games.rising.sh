@@ -10,7 +10,13 @@ import { nearestScrapTile } from "../src/sim/economy";
 import { tickFog } from "../src/sim/fog";
 import { createMapWorld } from "../src/sim/maps";
 import { step } from "../src/sim/sim";
-import { buildingCenter, hqOf, setTerrain, spawnBuilding, spawnUnit } from "../src/sim/world";
+import {
+  buildingCenter,
+  hqOf,
+  setTerrain,
+  spawnBuilding,
+  spawnUnit,
+} from "../src/sim/world";
 import { Terrain, type FxEvent, type World } from "../src/sim/types";
 
 function runWithAi(w: World, seconds: number, state = createAiState()) {
@@ -26,8 +32,12 @@ describe("AI commander", () => {
     const w = createSkirmishWorld();
     runWithAi(w, 120, createAiState("balanced"));
     const red = [...w.units.values()].filter((u) => u.faction === "red");
-    const redBuildings = [...w.buildings.values()].filter((b) => b.faction === "red");
-    expect(red.filter((u) => u.kind === "harvester").length).toBeGreaterThanOrEqual(2);
+    const redBuildings = [...w.buildings.values()].filter(
+      (b) => b.faction === "red",
+    );
+    expect(
+      red.filter((u) => u.kind === "harvester").length,
+    ).toBeGreaterThanOrEqual(2);
     expect(redBuildings.some((b) => b.kind === "fab-plant")).toBe(true);
     expect(redBuildings.some((b) => b.kind === "airpad")).toBe(true);
   });
@@ -51,14 +61,15 @@ describe("AI commander", () => {
     // park blue wasps mid-map with a red scout beside them: red plainly
     // sees enemy air, and wasps (ground-only weapons) can't kill the scout
     // — nothing dies, no HQ gets razed, the match keeps running
-    for (let i = 0; i < 4; i++) spawnUnit(w, "wasp", "blue", 18.5 + i * 0.4, 18.5);
+    for (let i = 0; i < 4; i++)
+      spawnUnit(w, "wasp", "blue", 18.5 + i * 0.4, 18.5);
     spawnUnit(w, "scout", "red", 19.5, 19.5);
     let sawFlak = false;
     for (let i = 0; i < 90 * TICK_RATE; i++) {
       step(w, tickAi(w, "red", state));
       if (
         [...w.units.values()].some(
-          (u) => u.faction === "red" && u.kind === "flak-crawler"
+          (u) => u.faction === "red" && u.kind === "flak-crawler",
         )
       )
         sawFlak = true;
@@ -100,16 +111,22 @@ describe("AI commander", () => {
     for (let i = 0; i < 6 * 60 * TICK_RATE && !w.winner; i++) {
       step(w, tickAi(w, "red", state));
       const red = [...w.units.values()].filter((u) => u.faction === "red");
-      maxStingers = Math.max(maxStingers, red.filter((u) => u.kind === "stinger").length);
-      for (const u of red) expect(["mastodon", "mortar", "lancer"]).not.toContain(u.kind);
+      maxStingers = Math.max(
+        maxStingers,
+        red.filter((u) => u.kind === "stinger").length,
+      );
+      for (const u of red)
+        expect(["mastodon", "mortar", "lancer"]).not.toContain(u.kind);
     }
     expect(maxStingers).toBeLessThanOrEqual(4);
-    const redBuildings = [...w.buildings.values()].filter((b) => b.faction === "red");
+    const redBuildings = [...w.buildings.values()].filter(
+      (b) => b.faction === "red",
+    );
     expect(redBuildings.some((b) => b.kind === "airpad")).toBe(true);
     expect(redBuildings.some((b) => b.kind === "turret")).toBe(true);
     // it actually fields an air force
     const air = [...w.units.values()].filter(
-      (u) => u.faction === "red" && (u.kind === "wasp" || u.kind === "raptor")
+      (u) => u.faction === "red" && (u.kind === "wasp" || u.kind === "raptor"),
     );
     expect(air.length).toBeGreaterThan(0);
   }, 60000);
@@ -143,12 +160,12 @@ describe("AI commander", () => {
     const state = createAiState("skyforce"); // three turrets in its build order
     runWithAi(w, 240, state);
     const turrets = [...w.buildings.values()].filter(
-      (b) => b.faction === "red" && b.kind === "turret"
+      (b) => b.faction === "red" && b.kind === "turret",
     );
     expect(turrets.length).toBeGreaterThanOrEqual(1);
     // red home field centres around (34, 10); turrets should lean that way
     const nearField = turrets.some(
-      (t) => Math.hypot(t.tx + 0.5 - 34, t.ty + 0.5 - 10) < 8
+      (t) => Math.hypot(t.tx + 0.5 - 34, t.ty + 0.5 - 10) < 8,
     );
     expect(nearField).toBe(true);
   }, 30000);
@@ -165,7 +182,9 @@ describe("AI commander", () => {
 
 describe("AI and robot infantry", () => {
   const units = (w: World, f: "blue" | "red", kind?: string) =>
-    [...w.units.values()].filter((u) => u.faction === f && (!kind || u.kind === kind));
+    [...w.units.values()].filter(
+      (u) => u.faction === f && (!kind || u.kind === kind),
+    );
 
   it("weighs anti-air by what it does to aircraft: a lone rifle squad is not flak", () => {
     expect(aaWeight(UNITS["flak-crawler"])).toBe(1);
@@ -180,7 +199,9 @@ describe("AI and robot infantry", () => {
     const w = createMapWorld("proving-grounds");
     const ai = createAiState("balanced", "normal", 1);
     const hq = buildingCenter(hqOf(w, "red")!);
-    const squads = [0, 1, 2].map((i) => spawnUnit(w, "trooper", "blue", hq.x - 5 + i * 0.8, hq.y + 4));
+    const squads = [0, 1, 2].map((i) =>
+      spawnUnit(w, "trooper", "blue", hq.x - 5 + i * 0.8, hq.y + 4),
+    );
     // in sight of the HQ, more than INFANTRY.concealRadius from anything of red's
     const tx = Math.floor(hq.x) + 1;
     const ty = Math.floor(hq.y) + 6;
@@ -199,7 +220,10 @@ describe("AI and robot infantry", () => {
     expect(ai.seenInfantry).toBe(4);
   });
 
-  for (const [diff, snipers] of [["normal", true], ["easy", false]] as const)
+  for (const [diff, snipers] of [
+    ["normal", true],
+    ["easy", false],
+  ] as const)
     it(`answers Mastodons with Rocket Squads and enemy squads with ${snipers ? "Sniper Teams" : "no Snipers (Easy)"}`, () => {
       const w = createMapWorld("proving-grounds");
       const ai = createAiState("ironclad", diff, 1);
@@ -209,8 +233,18 @@ describe("AI and robot infantry", () => {
       spawnBuilding(w, "tech-lab", "red", hq.tx + 1, hq.ty + 4);
       w.factions.red.scrap = 6000;
       const foes = [
-        ...[0, 1].map((i) => spawnUnit(w, "mastodon", "blue", c.x - 6 + i, c.y + 5)),
-        ...[0, 1, 2, 3, 4, 5].map((i) => spawnUnit(w, "trooper", "blue", c.x - 6 + (i % 3) * 0.8, c.y + 6.5 + Math.floor(i / 3) * 0.8))
+        ...[0, 1].map((i) =>
+          spawnUnit(w, "mastodon", "blue", c.x - 6 + i, c.y + 5),
+        ),
+        ...[0, 1, 2, 3, 4, 5].map((i) =>
+          spawnUnit(
+            w,
+            "trooper",
+            "blue",
+            c.x - 6 + (i % 3) * 0.8,
+            c.y + 6.5 + Math.floor(i / 3) * 0.8,
+          ),
+        ),
       ];
       for (const u of foes) w.powers.stunned.set(u.id, 1e9);
       const built = new Set<string>();
@@ -235,7 +269,9 @@ describe("AI and robot infantry", () => {
     w.powers.stunned.set(intruder.id, 1e9);
     step(w, []);
     const cmds = tickAi(w, "red", ai);
-    const answer = cmds.find((cmd) => cmd.type === "attack" && cmd.targetId === intruder.id);
+    const answer = cmds.find(
+      (cmd) => cmd.type === "attack" && cmd.targetId === intruder.id,
+    );
     expect(answer).toBeDefined();
     expect((answer as { unitIds: number[] }).unitIds).toContain(tank.id);
     expect((answer as { unitIds: number[] }).unitIds).not.toContain(sniper.id);
@@ -247,7 +283,14 @@ describe("AI and robot infantry", () => {
     w2.powers.stunned.set(squad.id, 1e9);
     step(w2, []);
     const cmds2 = tickAi(w2, "red", ai2);
-    expect(cmds2.some((cmd) => cmd.type === "attack" && cmd.targetId === squad.id && cmd.unitIds.includes(sniper2.id))).toBe(true);
+    expect(
+      cmds2.some(
+        (cmd) =>
+          cmd.type === "attack" &&
+          cmd.targetId === squad.id &&
+          cmd.unitIds.includes(sniper2.id),
+      ),
+    ).toBe(true);
   });
 
   it("launches a wave with the robot infantry still marching up to the staging point", () => {
@@ -256,25 +299,50 @@ describe("AI and robot infantry", () => {
     const hq = buildingCenter(hqOf(w, "red")!);
     const far = { x: w.width - hq.x, y: w.height - hq.y }; // the enemy HQ, as red guesses it
     const len = Math.hypot(far.x - hq.x, far.y - hq.y);
-    const stage = { x: hq.x + ((far.x - hq.x) / len) * 9, y: hq.y + ((far.y - hq.y) / len) * 9 };
+    const stage = {
+      x: hq.x + ((far.x - hq.x) / len) * 9,
+      y: hq.y + ((far.y - hq.y) / len) * 9,
+    };
     // a wave's worth gathered at the staging point…
-    for (let i = 0; i < 12; i++) spawnUnit(w, "stinger", "red", stage.x - 1 + (i % 4) * 0.7, stage.y - 1 + Math.floor(i / 4) * 0.7);
+    for (let i = 0; i < 12; i++)
+      spawnUnit(
+        w,
+        "stinger",
+        "red",
+        stage.x - 1 + (i % 4) * 0.7,
+        stage.y - 1 + Math.floor(i / 4) * 0.7,
+      );
     // …and a Trooper Squad still on its way there (slow: 1.8 tiles/s)
-    const late = spawnUnit(w, "trooper", "red", hq.x + ((far.x - hq.x) / len) * 2, hq.y + ((far.y - hq.y) / len) * 2);
+    const late = spawnUnit(
+      w,
+      "trooper",
+      "red",
+      hq.x + ((far.x - hq.x) / len) * 2,
+      hq.y + ((far.y - hq.y) / len) * 2,
+    );
     late.order = { type: "attackMove", x: stage.x, y: stage.y };
     step(w, []);
     const cmds = tickAi(w, "red", ai);
     expect(ai.mode).toBe("assault");
-    const wave = cmds.filter((c) => (c.type === "attack" || c.type === "attackMove") && c.unitIds.includes(late.id));
+    const wave = cmds.filter(
+      (c) =>
+        (c.type === "attack" || c.type === "attackMove") &&
+        c.unitIds.includes(late.id),
+    );
     expect(wave).toHaveLength(1);
-    expect(wave[0]!.type === "attackMove" && Math.hypot(wave[0]!.x - stage.x, wave[0]!.y - stage.y) < 1).toBe(false);
+    expect(
+      wave[0]!.type === "attackMove" &&
+        Math.hypot(wave[0]!.x - stage.x, wave[0]!.y - stage.y) < 1,
+    ).toBe(false);
   });
 
   it("Rush opens with an Assembly Bay and fields Troopers alongside its Stingers", () => {
     const w = createSkirmishWorld();
     const ai = createAiState("rush", "normal", 1);
     runWithAi(w, 180, ai);
-    const red = [...w.buildings.values()].filter((b) => b.faction === "red").map((b) => b.kind);
+    const red = [...w.buildings.values()]
+      .filter((b) => b.faction === "red")
+      .map((b) => b.kind);
     expect(red).toContain("assembly-bay");
     expect(units(w, "red", "trooper").length).toBeGreaterThanOrEqual(3); // the starting squad and more
     expect(units(w, "red", "stinger").length).toBeGreaterThanOrEqual(1);
@@ -286,12 +354,15 @@ describe("AI and robot infantry", () => {
     const hq = hqOf(w, "red")!;
     const c = buildingCenter(hq);
     spawnBuilding(w, "assembly-bay", "red", hq.tx - 3, hq.ty + 4);
-    for (let i = 0; i < 3; i++) spawnUnit(w, "mastodon", "red", c.x - 3 + i * 1.2, c.y + 8);
+    for (let i = 0; i < 3; i++)
+      spawnUnit(w, "mastodon", "red", c.x - 3 + i * 1.2, c.y + 8);
     w.factions.red.scrap = 3000;
     const rockets: number[] = [];
     for (let i = 0; i < 60 * TICK_RATE; i++) {
       const cmds = tickAi(w, "red", ai);
-      for (const cmd of cmds) if (cmd.type === "produce" && cmd.unit === "rocket-squad") rockets.push(w.tick);
+      for (const cmd of cmds)
+        if (cmd.type === "produce" && cmd.unit === "rocket-squad")
+          rockets.push(w.tick);
       step(w, cmds);
     }
     // nothing of the enemy's seen: the Rockets are for its own Mastodons
@@ -300,7 +371,10 @@ describe("AI and robot infantry", () => {
   });
 
   /** Red, mid-game: an Airpad, an Assembly Bay, a Condor and a few squads at home. */
-  function dropSetup(diff: "normal" | "easy", strategy: "balanced" | "rush" | "boom" = "balanced") {
+  function dropSetup(
+    diff: "normal" | "easy",
+    strategy: "balanced" | "rush" | "boom" = "balanced",
+  ) {
     const w = createMapWorld("proving-grounds");
     const ai = createAiState(strategy, diff, 1);
     const hq = hqOf(w, "red")!;
@@ -308,8 +382,10 @@ describe("AI and robot infantry", () => {
     spawnBuilding(w, "airpad", "red", hq.tx - 3, hq.ty + 4);
     spawnBuilding(w, "assembly-bay", "red", hq.tx + 1, hq.ty + 4);
     spawnUnit(w, "condor", "red", c.x + 0.5, c.y + 3);
-    for (let i = 0; i < 2; i++) spawnUnit(w, "trooper", "red", c.x - 2 + i, c.y + 7);
-    for (let i = 0; i < 3; i++) spawnUnit(w, "stinger", "red", c.x - 2 + i, c.y + 8.5);
+    for (let i = 0; i < 2; i++)
+      spawnUnit(w, "trooper", "red", c.x - 2 + i, c.y + 7);
+    for (let i = 0; i < 3; i++)
+      spawnUnit(w, "stinger", "red", c.x - 2 + i, c.y + 8.5);
     w.tick = CONDOR_AI.from * TICK_RATE;
     return { w, ai };
   }
@@ -324,7 +400,8 @@ describe("AI and robot infantry", () => {
     for (let i = 0; i < 90 * TICK_RATE && !w.winner; i++) {
       step(w, tickAi(w, "red", ai));
       fx.push(...w.fx.filter((e) => "faction" in e && e.faction === "red"));
-      if (dropTick < 0 && fx.some((e) => e.type === "disembark")) dropTick = w.tick;
+      if (dropTick < 0 && fx.some((e) => e.type === "disembark"))
+        dropTick = w.tick;
       // …and the empty Condor flies home (~40 tiles at 3.6 tiles/s)
       if (dropTick >= 0 && w.tick === dropTick + 20 * TICK_RATE) {
         const condor = units(w, "red", "condor")[0]!;
@@ -334,7 +411,9 @@ describe("AI and robot infantry", () => {
     const drop = fx.find((e) => e.type === "disembark");
     expect(drop).toBeDefined();
     if (drop?.type !== "disembark") return;
-    expect(fx.slice(0, fx.indexOf(drop)).filter((e) => e.type === "embark")).toHaveLength(2);
+    expect(
+      fx.slice(0, fx.indexOf(drop)).filter((e) => e.type === "embark"),
+    ).toHaveLength(2);
     expect(drop.bailout).toBe(false);
     expect(drop.unitIds).toHaveLength(2);
     // in the enemy's half, by its mining line
@@ -343,11 +422,16 @@ describe("AI and robot infantry", () => {
   }, 30000);
 
   it("never flies a drop on Easy, or as a personality that doesn't", () => {
-    for (const [diff, strategy] of [["easy", "balanced"], ["normal", "boom"]] as const) {
+    for (const [diff, strategy] of [
+      ["easy", "balanced"],
+      ["normal", "boom"],
+    ] as const) {
       const { w, ai } = dropSetup(diff, strategy);
       for (let i = 0; i < 60 * TICK_RATE && !w.winner; i++) {
         const cmds = tickAi(w, "red", ai);
-        expect(cmds.some((c) => c.type === "board" || c.type === "unload")).toBe(false);
+        expect(
+          cmds.some((c) => c.type === "board" || c.type === "unload"),
+        ).toBe(false);
         step(w, cmds);
       }
     }
@@ -359,7 +443,13 @@ describe("AI and robot infantry", () => {
     const blueHq = buildingCenter(hqOf(w, "blue")!);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const f = spawnUnit(w, "flak-crawler", "blue", blueHq.x + Math.cos(a) * 5, blueHq.y + Math.sin(a) * 5);
+      const f = spawnUnit(
+        w,
+        "flak-crawler",
+        "blue",
+        blueHq.x + Math.cos(a) * 5,
+        blueHq.y + Math.sin(a) * 5,
+      );
       w.powers.stunned.set(f.id, 1e9);
     }
     // a scout parked over the blue base (frozen, and sturdier than any scout): red sees it all
@@ -369,8 +459,16 @@ describe("AI and robot infantry", () => {
     const reached: number[] = [];
     for (let i = 0; i < 60 * TICK_RATE && !w.winner; i++) {
       step(w, tickAi(w, "red", ai));
-      for (const c of units(w, "red", "condor")) reached.push(Math.hypot(c.x - blueHq.x, c.y - blueHq.y));
-      if (w.fx.some((e) => e.type === "disembark" && e.faction === "red" && Math.hypot(e.x - blueHq.x, e.y - blueHq.y) < 14))
+      for (const c of units(w, "red", "condor"))
+        reached.push(Math.hypot(c.x - blueHq.x, c.y - blueHq.y));
+      if (
+        w.fx.some(
+          (e) =>
+            e.type === "disembark" &&
+            e.faction === "red" &&
+            Math.hypot(e.x - blueHq.x, e.y - blueHq.y) < 14,
+        )
+      )
         throw new Error("dropped into the flak");
     }
     expect(Math.min(...reached)).toBeGreaterThan(10);
@@ -381,7 +479,13 @@ describe("AI and robot infantry", () => {
     const blueHq = buildingCenter(hqOf(w, "blue")!);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const f = spawnUnit(w, "flak-crawler", "blue", blueHq.x + Math.cos(a) * 5, blueHq.y + Math.sin(a) * 5);
+      const f = spawnUnit(
+        w,
+        "flak-crawler",
+        "blue",
+        blueHq.x + Math.cos(a) * 5,
+        blueHq.y + Math.sin(a) * 5,
+      );
       w.powers.stunned.set(f.id, 1e9);
     }
     const scout = spawnUnit(w, "scout", "red", blueHq.x, blueHq.y);
@@ -398,8 +502,14 @@ describe("AI and robot infantry", () => {
   /** dropSetup, plus SAM sites by blue's home field that red hasn't seen when it plans its drop. */
   function samSetup(n: number) {
     const s = dropSetup("normal");
-    const field = nearestScrapTile(s.w, buildingCenter(hqOf(s.w, "blue")!).x, buildingCenter(hqOf(s.w, "blue")!).y, "blue")!;
-    for (let i = 0; i < n; i++) spawnBuilding(s.w, "sam-site", "blue", field.x + 2 + i * 2, field.y - 2);
+    const field = nearestScrapTile(
+      s.w,
+      buildingCenter(hqOf(s.w, "blue")!).x,
+      buildingCenter(hqOf(s.w, "blue")!).y,
+      "blue",
+    )!;
+    for (let i = 0; i < n; i++)
+      spawnBuilding(s.w, "sam-site", "blue", field.x + 2 + i * 2, field.y - 2);
     return s;
   }
 
@@ -408,12 +518,15 @@ describe("AI and robot infantry", () => {
     const blueHq = buildingCenter(hqOf(w, "blue")!);
     const redHq = buildingCenter(hqOf(w, "red")!);
     const condor = units(w, "red", "condor")[0]!;
-    const near = (x: number, y: number) => Math.hypot(x - blueHq.x, y - blueHq.y) < 14;
+    const near = (x: number, y: number) =>
+      Math.hypot(x - blueHq.x, y - blueHq.y) < 14;
     let trips = 0;
     let homeDrop = false;
     for (let i = 0; i < 120 * TICK_RATE && !w.winner; i++) {
       const cmds = tickAi(w, "red", ai);
-      for (const c of cmds) if (c.type === "unload" && c.x !== undefined && near(c.x, c.y!)) trips++;
+      for (const c of cmds)
+        if (c.type === "unload" && c.x !== undefined && near(c.x, c.y!))
+          trips++;
       step(w, cmds);
       for (const e of w.fx)
         if (e.type === "disembark" && e.faction === "red") {
@@ -422,7 +535,9 @@ describe("AI and robot infantry", () => {
         }
     }
     expect(w.units.has(condor.id)).toBe(true);
-    expect(condor.hp).toBeGreaterThan(UNITS.condor.hp * (1 - CONDOR_AI.abortLoss));
+    expect(condor.hp).toBeGreaterThan(
+      UNITS.condor.hp * (1 - CONDOR_AI.abortLoss),
+    );
     expect(homeDrop).toBe(true); // set down at home: they walk
     expect(trips).toBe(1); // …and no second trip into the SAMs it saw
   }, 30000);
@@ -435,14 +550,23 @@ describe("AI and robot infantry", () => {
     for (let i = 0; i < 60 * TICK_RATE && !w.winner; i++) {
       step(w, tickAi(w, "red", ai));
       // flying straight in to drop: hit hard (as by fighters it can't see coming)
-      if (!hit && condor.order.type === "unload" && condor.order.hover < 0 && condor.order.x !== undefined &&
-          Math.hypot(condor.order.x - blueHq.x, condor.order.y - blueHq.y) < 14 && Math.hypot(condor.x - blueHq.x, condor.y - blueHq.y) > 25) {
+      if (
+        !hit &&
+        condor.order.type === "unload" &&
+        condor.order.hover < 0 &&
+        condor.order.x !== undefined &&
+        Math.hypot(condor.order.x - blueHq.x, condor.order.y - blueHq.y) < 14 &&
+        Math.hypot(condor.x - blueHq.x, condor.y - blueHq.y) > 25
+      ) {
         condor.hp -= UNITS.condor.hp * (CONDOR_AI.abortLoss + 0.05);
         hit = true;
       }
       for (const e of w.fx)
         if (e.type === "disembark" && e.faction === "red")
-          expect(Math.hypot(e.x - blueHq.x, e.y - blueHq.y), "dropped after taking fire").toBeGreaterThan(14);
+          expect(
+            Math.hypot(e.x - blueHq.x, e.y - blueHq.y),
+            "dropped after taking fire",
+          ).toBeGreaterThan(14);
     }
     expect(hit).toBe(true);
   }, 30000);
@@ -454,7 +578,11 @@ describe("AI and robot infantry", () => {
     const boards: number[][] = [];
     let landed: number[] = [];
     let recalled = false;
-    for (let i = 0; i < 120 * TICK_RATE && !w.winner && landed.length === 0; i++) {
+    for (
+      let i = 0;
+      i < 120 * TICK_RATE && !w.winner && landed.length === 0;
+      i++
+    ) {
       const cmds = tickAi(w, "red", ai);
       for (const c of cmds) if (c.type === "board") boards.push(c.unitIds);
       step(w, cmds);
@@ -465,7 +593,9 @@ describe("AI and robot infantry", () => {
         fresh.order = { type: "attackMove", x: c.x - 8, y: c.y + 8 };
         recalled = true;
       }
-      for (const e of w.fx) if (e.type === "disembark" && e.faction === "red" && !e.bailout) landed = e.unitIds;
+      for (const e of w.fx)
+        if (e.type === "disembark" && e.faction === "red" && !e.bailout)
+          landed = e.unitIds;
     }
     expect(boards[0]).toEqual([first!.id]);
     expect(boards).toHaveLength(2);
@@ -478,16 +608,31 @@ describe("AI and robot infantry", () => {
     const redHq = buildingCenter(hqOf(w, "red")!);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const f = spawnUnit(w, "flak-crawler", "blue", blueHq.x + Math.cos(a) * 5, blueHq.y + Math.sin(a) * 5);
+      const f = spawnUnit(
+        w,
+        "flak-crawler",
+        "blue",
+        blueHq.x + Math.cos(a) * 5,
+        blueHq.y + Math.sin(a) * 5,
+      );
       w.powers.stunned.set(f.id, 1e9);
     }
     const scout = spawnUnit(w, "scout", "red", blueHq.x, blueHq.y);
     scout.hp = 1e9;
     w.powers.stunned.set(scout.id, 1e9);
     // a wave pushing out (held where it is), halfway to the enemy
-    const lead = { x: redHq.x + (blueHq.x - redHq.x) * 0.5, y: redHq.y + (blueHq.y - redHq.y) * 0.5 };
+    const lead = {
+      x: redHq.x + (blueHq.x - redHq.x) * 0.5,
+      y: redHq.y + (blueHq.y - redHq.y) * 0.5,
+    };
     for (let i = 0; i < 6; i++) {
-      const u = spawnUnit(w, "stinger", "red", lead.x + (i % 3) * 0.8, lead.y + Math.floor(i / 3) * 0.8);
+      const u = spawnUnit(
+        w,
+        "stinger",
+        "red",
+        lead.x + (i % 3) * 0.8,
+        lead.y + Math.floor(i / 3) * 0.8,
+      );
       u.order = { type: "attackMove", x: blueHq.x, y: blueHq.y };
       w.powers.stunned.set(u.id, 1e9);
     }
@@ -496,13 +641,22 @@ describe("AI and robot infantry", () => {
     let drop: Extract<FxEvent, { type: "disembark" }> | null = null;
     for (let i = 0; i < 60 * TICK_RATE && !w.winner && !drop; i++) {
       step(w, tickAi(w, "red", ai));
-      for (const e of w.fx) if (e.type === "disembark" && e.faction === "red" && !e.bailout) drop = e;
+      for (const e of w.fx)
+        if (e.type === "disembark" && e.faction === "red" && !e.bailout)
+          drop = e;
     }
     expect(drop).not.toBeNull();
-    expect(Math.hypot(drop!.x - lead.x, drop!.y - lead.y)).toBeLessThan(CONDOR_AI.frontBack + 3);
+    expect(Math.hypot(drop!.x - lead.x, drop!.y - lead.y)).toBeLessThan(
+      CONDOR_AI.frontBack + 3,
+    );
     // …and on the next decision pass they follow the wave in, rather than walking back to the staging point
     for (let i = 0; i < 3 * TICK_RATE; i++) step(w, tickAi(w, "red", ai));
-    for (const id of drop!.unitIds) expect(w.units.get(id)!.order).toMatchObject({ type: "attackMove", x: blueHq.x, y: blueHq.y });
+    for (const id of drop!.unitIds)
+      expect(w.units.get(id)!.order).toMatchObject({
+        type: "attackMove",
+        x: blueHq.x,
+        y: blueHq.y,
+      });
   }, 30000);
 
   it("rebuilds a lost Condor no sooner than CONDOR_AI.rebuild seconds later", () => {
@@ -517,7 +671,8 @@ describe("AI and robot infantry", () => {
     for (let i = 0; i < 120 * TICK_RATE && queued < 0; i++) {
       w.factions.red.scrap = Math.max(w.factions.red.scrap, 1000); // (the airpad always has the scrap and a free slot)
       const cmds = tickAi(w, "red", ai);
-      if (cmds.some((c) => c.type === "produce" && c.unit === "condor")) queued = w.tick;
+      if (cmds.some((c) => c.type === "produce" && c.unit === "condor"))
+        queued = w.tick;
       step(w, cmds);
     }
     expect(queued).toBeGreaterThanOrEqual(lost + CONDOR_AI.rebuild * TICK_RATE);
@@ -526,7 +681,9 @@ describe("AI and robot infantry", () => {
 
 describe("AI Menders", () => {
   /** Proving Grounds: red's home, blue's HQ, and a red Mender at `at`. */
-  function scene(at: (blueHq: { x: number; y: number }) => { x: number; y: number }) {
+  function scene(
+    at: (blueHq: { x: number; y: number }) => { x: number; y: number },
+  ) {
     const w = createMapWorld("proving-grounds");
     const home = buildingCenter(hqOf(w, "red")!);
     const blueHq = buildingCenter(hqOf(w, "blue")!);
@@ -534,26 +691,51 @@ describe("AI Menders", () => {
     const mender = spawnUnit(w, "mender", "red", p.x, p.y);
     return { w, home, blueHq, mender };
   }
-  const army = (w: World) => [...w.units.values()].filter((u) => u.faction === "red" && u.kind !== "harvester");
+  const army = (w: World) =>
+    [...w.units.values()].filter(
+      (u) => u.faction === "red" && u.kind !== "harvester",
+    );
 
   it("a Mender left on its own in enemy ground flies home instead of hanging around", () => {
-    const { w, home, blueHq, mender } = scene((b) => ({ x: b.x + 6, y: b.y - 6 }));
+    const { w, home, blueHq, mender } = scene((b) => ({
+      x: b.x + 6,
+      y: b.y - 6,
+    }));
     // a lone raider in there isn't worth following
     const raider = spawnUnit(w, "stinger", "red", blueHq.x + 4, blueHq.y - 4);
     raider.order = { type: "attackMove", x: blueHq.x, y: blueHq.y };
     const cmds = planMenders("red", army(w), [], new Set(), home, blueHq);
-    expect(cmds).toEqual([{ type: "move", faction: "red", unitIds: [mender.id], x: home.x, y: home.y }]);
+    expect(cmds).toEqual([
+      {
+        type: "move",
+        faction: "red",
+        unitIds: [mender.id],
+        x: home.x,
+        y: home.y,
+      },
+    ]);
     // the whole AI does the same with an idle one, and keeps it out of its waves
     const ai = createAiState("balanced", "normal", 1);
     ai.mode = "assault";
-    const issued = tickAi(w, "red", ai).filter((c) => "unitIds" in c && c.unitIds.includes(mender.id));
+    const issued = tickAi(w, "red", ai).filter(
+      (c) => "unitIds" in c && c.unitIds.includes(mender.id),
+    );
     expect(issued).toEqual(cmds);
   });
 
   it("follows a wave into enemy ground", () => {
-    const { w, home, blueHq, mender } = scene((b) => ({ x: b.x + 12, y: b.y - 12 }));
+    const { w, home, blueHq, mender } = scene((b) => ({
+      x: b.x + 12,
+      y: b.y - 12,
+    }));
     const wave = [0, 1, 2, 3].map((i) => {
-      const u = spawnUnit(w, "stinger", "red", blueHq.x + 6 + i * 0.7, blueHq.y - 6);
+      const u = spawnUnit(
+        w,
+        "stinger",
+        "red",
+        blueHq.x + 6 + i * 0.7,
+        blueHq.y - 6,
+      );
       u.order = { type: "attackMove", x: blueHq.x, y: blueHq.y };
       return u;
     });
@@ -571,13 +753,28 @@ describe("AI Menders", () => {
     const hurt = spawnUnit(w, "stinger", "red", 24.5, 30.5);
     hurt.hp = UNITS.stinger.hp * 0.4;
     let cmds = planMenders("red", army(w), [], new Set(), home, blueHq);
-    expect(cmds).toEqual([{ type: "attackMove", faction: "red", unitIds: [mender.id], x: hurt.x, y: hurt.y }]);
+    expect(cmds).toEqual([
+      {
+        type: "attackMove",
+        faction: "red",
+        unitIds: [mender.id],
+        x: hurt.x,
+        y: hurt.y,
+      },
+    ]);
     w.units.delete(busy.id);
     w.units.delete(hurt.id);
     const hq = hqOf(w, "red")!;
     hq.hp = BUILDINGS.hq.hp * 0.5;
     cmds = planMenders("red", army(w), [hq], new Set(), home, blueHq);
-    expect(cmds).toEqual([{ type: "move", faction: "red", unitIds: [mender.id], ...buildingCenter(hq) }]);
+    expect(cmds).toEqual([
+      {
+        type: "move",
+        faction: "red",
+        unitIds: [mender.id],
+        ...buildingCenter(hq),
+      },
+    ]);
   });
 
   it("the commander sends anti-air after an enemy Mender working near its base", () => {
@@ -589,6 +786,8 @@ describe("AI Menders", () => {
     tickFog(w);
     const ai = createAiState("balanced", "normal", 1);
     const cmds = tickAi(w, "red", ai);
-    expect(cmds.some((c) => c.type === "attack" && c.targetId === mender.id)).toBe(true);
+    expect(
+      cmds.some((c) => c.type === "attack" && c.targetId === mender.id),
+    ).toBe(true);
   });
 });

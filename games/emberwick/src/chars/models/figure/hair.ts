@@ -1,7 +1,7 @@
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { ball, box } from '../../../core/geometry/primitives.js';
-import { ActorLookFull } from '../../types.js';
-import { HumanoidProportions } from '../proportions.js';
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { ball, box } from "../../../core/geometry/primitives.js";
+import { ActorLookFull } from "../../types.js";
+import { HumanoidProportions } from "../proportions.js";
 
 const HAIR = {
   capLift: 0.12,
@@ -80,7 +80,14 @@ export function drawHair(look: ActorLookFull, p: HumanoidProportions): void {
     );
   }
   if (style === "bun") {
-    ball(0, headY + headR * HAIR.bunY, headR * HAIR.bunZ, headR * HAIR.bunRadius, color, PAT.NOISE);
+    ball(
+      0,
+      headY + headR * HAIR.bunY,
+      headR * HAIR.bunZ,
+      headR * HAIR.bunRadius,
+      color,
+      PAT.NOISE,
+    );
   }
   if (style === "pony") {
     ball(

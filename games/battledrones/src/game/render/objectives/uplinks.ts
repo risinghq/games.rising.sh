@@ -30,7 +30,11 @@ export interface UplinkView {
 export class UplinkViews {
   readonly views: UplinkView[];
   /** Scratch points for a drop chevron. */
-  private chev = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+  private chev = [
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+  ];
 
   constructor(private env: ObjectiveEnv) {
     this.views = env.world.objectives.uplinks.map((l) => this.make(l));
@@ -47,7 +51,17 @@ export class UplinkViews {
     glow.scale.setScalar(3.2);
     glow.renderOrder = 3;
     this.env.group.add(m.root, glow);
-    return { l, m, glow, glowMat, h, spin: (l.id * 1.7) % (Math.PI * 2), flash: 0, lastAlert: -1e9, crewed: false };
+    return {
+      l,
+      m,
+      glow,
+      glowMat,
+      h,
+      spin: (l.id * 1.7) % (Math.PI * 2),
+      flash: 0,
+      lastAlert: -1e9,
+      crewed: false,
+    };
   }
 
   /** The world was replaced: follow its new Uplink objects. */
@@ -71,7 +85,12 @@ export class UplinkViews {
   /** The enemy started pushing one of ours back: warn (once per push, throttled). */
   contested(ev: Extract<FxEvent, { type: "uplinkContest" }>): void {
     const { opts, time } = this.env;
-    if (opts.spectator || ev.owner !== opts.player || ev.faction === opts.player) return;
+    if (
+      opts.spectator ||
+      ev.owner !== opts.player ||
+      ev.faction === opts.player
+    )
+      return;
     const v = this.views.find((u) => u.l.id === ev.id);
     if (!v || time - v.lastAlert < ALERT_GAP) return;
     v.lastAlert = time;
@@ -96,7 +115,9 @@ export class UplinkViews {
     const seen = opts.visibleAt(x, y);
     // an island relay with no troops on it is held but silent: dimmed, its dish barely turning
     // (the enemy's only while we can see it)
-    const idle = !!(l.infantryOnly && l.owner && !l.crewed) && (opts.spectator || l.owner === opts.player || seen);
+    const idle =
+      !!(l.infantryOnly && l.owner && !l.crewed) &&
+      (opts.spectator || l.owner === opts.player || seen);
     this.watchCrew(v);
     const breathe = 0.5 + 0.5 * Math.sin(time * 0.003 + l.id);
     this.animateDish(v, dt, idle, breathe);
@@ -104,20 +125,32 @@ export class UplinkViews {
     const col = l.owner ? OWNER_COLOUR[l.owner] : NEUTRAL;
     this.drawZone(l, col, k, idle, seen && !!l.owner, breathe);
     this.drawCaptureBar(v, k);
-    if (v.flash > 0) this.env.v.over.lineStyle(5, 0xffffff, v.flash * 0.8, 0.5).strokeCircle(x, y, OBJECTIVES.uplink.radius * (1.15 - 0.15 * v.flash));
+    if (v.flash > 0)
+      this.env.v.over
+        .lineStyle(5, 0xffffff, v.flash * 0.8, 0.5)
+        .strokeCircle(x, y, OBJECTIVES.uplink.radius * (1.15 - 0.15 * v.flash));
   }
 
   /** The dish idles on a slow scan, turns for its owner and spins up while being captured; the glow breathes. */
-  private animateDish(v: UplinkView, dt: number, idle: boolean, breathe: number): void {
+  private animateDish(
+    v: UplinkView,
+    dt: number,
+    idle: boolean,
+    breathe: number,
+  ): void {
     const { time } = this.env;
     const l = v.l;
     const owner = l.owner;
     const rate = l.pushing ? 2.6 : owner ? (idle ? 0.15 : 0.7) : 0;
-    v.spin = rate > 0 ? v.spin + rate * dt : Math.sin(time * 0.0004 + l.id) * 0.9;
+    v.spin =
+      rate > 0 ? v.spin + rate * dt : Math.sin(time * 0.0004 + l.id) * 0.9;
     if (v.m.turret) v.m.turret.rotation.y = -v.spin;
     v.flash = Math.max(0, v.flash - dt * 1.2);
     v.glowMat.color.setHex(owner ? OWNER_COLOUR[owner] : NEUTRAL);
-    v.glowMat.opacity = owner && !idle ? 0.28 + 0.14 * breathe + 0.5 * v.flash : 0.08 + 0.4 * v.flash;
+    v.glowMat.opacity =
+      owner && !idle
+        ? 0.28 + 0.14 * breathe + 0.5 * v.flash
+        : 0.08 + 0.4 * v.flash;
     v.glow.scale.setScalar(3.2 + v.flash * 2);
   }
 
@@ -126,13 +159,24 @@ export class UplinkViews {
    * contested (an island relay, infantry only: long dashes with a dotted
    * inner ring), tinted inside while held and in sight.
    */
-  private drawZone(l: Uplink, col: number, k: number, idle: boolean, held: boolean, breathe: number): void {
+  private drawZone(
+    l: Uplink,
+    col: number,
+    k: number,
+    idle: boolean,
+    held: boolean,
+    breathe: number,
+  ): void {
     const { x, y, owner } = l;
     const g = this.env.v.over;
     const R = OBJECTIVES.uplink.radius;
     const dashes = l.infantryOnly ? 12 : 28;
     const turn = l.pushing || l.contested ? this.env.time * 0.0009 : 0;
-    g.lineStyle(owner ? 2.2 : 1.6, col, (owner ? (idle ? 0.45 : 0.75) : 0.55) * k);
+    g.lineStyle(
+      owner ? 2.2 : 1.6,
+      col,
+      (owner ? (idle ? 0.45 : 0.75) : 0.55) * k,
+    );
     for (let i = 0; i < dashes; i += 2) {
       const a0 = (i / dashes) * Math.PI * 2 + turn;
       g.arc(x, y, R, a0, a0 + (Math.PI * 2) / dashes);
@@ -142,12 +186,22 @@ export class UplinkViews {
       const dot = this.env.px(x, y, 1.6);
       for (let i = 0; i < 24; i++) {
         const a = (i / 24) * Math.PI * 2 - turn;
-        g.fillCircle(x + Math.cos(a) * (R - 0.3), y + Math.sin(a) * (R - 0.3), dot);
+        g.fillCircle(
+          x + Math.cos(a) * (R - 0.3),
+          y + Math.sin(a) * (R - 0.3),
+          dot,
+        );
       }
     }
-    if (held && !idle) g.fillStyle(col, 0.05 + 0.03 * breathe).fillCircle(x, y, R);
+    if (held && !idle)
+      g.fillStyle(col, 0.05 + 0.03 * breathe).fillCircle(x, y, R);
     // a loaded Condor selected: gold chevrons close in on every island relay its troops could take
-    if (l.infantryOnly && !(owner === this.env.opts.player && l.crewed) && this.env.opts.dropReady?.()) this.dropMarks(x, y, R);
+    if (
+      l.infantryOnly &&
+      !(owner === this.env.opts.player && l.crewed) &&
+      this.env.opts.dropReady?.()
+    )
+      this.dropMarks(x, y, R);
   }
 
   /**
@@ -168,23 +222,47 @@ export class UplinkViews {
     g.lineStyle(8, RING_DARK, 0.62 * k, 0).strokeCircle(x, y, ar, bh);
     const a0 = -Math.PI / 2;
     const a1 = a0 + Math.PI * 2 * p;
-    if (bar.side && p > 0.001) g.lineStyle(5, OWNER_COLOUR[bar.side], 0.95 * k, 0).arc(x, y, ar, a0, a1, bh + 0.005);
+    if (bar.side && p > 0.001)
+      g.lineStyle(5, OWNER_COLOUR[bar.side], 0.95 * k, 0).arc(
+        x,
+        y,
+        ar,
+        a0,
+        a1,
+        bh + 0.005,
+      );
     const notch = this.env.px(x, y, 4.5);
     g.lineStyle(1.5, RING_DARK, 0.8 * k, 0);
     for (let i = 0; i < 4; i++) {
       const a = a0 + (i * Math.PI) / 2;
       const cx = Math.cos(a);
       const cy = Math.sin(a);
-      g.lineBetween(x + cx * (ar - notch), y + cy * (ar - notch), x + cx * (ar + notch), y + cy * (ar + notch), bh + 0.01);
+      g.lineBetween(
+        x + cx * (ar - notch),
+        y + cy * (ar - notch),
+        x + cx * (ar + notch),
+        y + cy * (ar + notch),
+        bh + 0.01,
+      );
     }
     if (bar.side && p > 0.001 && p < 0.999) {
       // a bright tip on the leading edge, pulsing while it moves
       const tip = l.pushing ? 4.5 + 1.5 * Math.sin(time * 0.02) : 3.5;
-      g.fillStyle(0xffffff, (l.pushing ? 0.95 : 0.7) * k).fillCircle(x + Math.cos(a1) * ar, y + Math.sin(a1) * ar, this.env.px(x, y, tip), bh + 0.015);
+      g.fillStyle(0xffffff, (l.pushing ? 0.95 : 0.7) * k).fillCircle(
+        x + Math.cos(a1) * ar,
+        y + Math.sin(a1) * ar,
+        this.env.px(x, y, tip),
+        bh + 0.015,
+      );
     }
     if (l.contested) {
       const pulse = 0.5 + 0.5 * Math.sin(time * 0.012);
-      g.lineStyle(3, 0xffa040, (0.4 + 0.5 * pulse) * k).strokeCircle(x, y, ar + this.env.px(x, y, 8), bh);
+      g.lineStyle(3, 0xffa040, (0.4 + 0.5 * pulse) * k).strokeCircle(
+        x,
+        y,
+        ar + this.env.px(x, y, 8),
+        bh,
+      );
     }
   }
 
@@ -218,10 +296,20 @@ export class UplinkViews {
     const l = v.l;
     if (!l.infantryOnly) return;
     const crewed = !!l.crewed && l.owner === opts.player;
-    if (v.crewed && !crewed && l.owner === opts.player && !opts.spectator && time - v.lastAlert > ALERT_GAP) {
+    if (
+      v.crewed &&
+      !crewed &&
+      l.owner === opts.player &&
+      !opts.spectator &&
+      time - v.lastAlert > ALERT_GAP
+    ) {
       v.lastAlert = time;
       opts.ping(l.x, l.y);
-      opts.alert("📡 Uplink unmanned: it pays nothing until troops land", l.x, l.y);
+      opts.alert(
+        "📡 Uplink unmanned: it pays nothing until troops land",
+        l.x,
+        l.y,
+      );
     }
     v.crewed = crewed;
   }

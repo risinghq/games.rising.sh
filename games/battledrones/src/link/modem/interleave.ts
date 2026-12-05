@@ -11,7 +11,9 @@
 import type { Shape } from "./params";
 
 /** slotOf[j]: the slot that coded bit j occupies. A bijection on 0…P·T·b − 1. */
-export function interleaver(sh: Pick<Shape, "P" | "T" | "b" | "ilA" | "ilB">): Int32Array {
+export function interleaver(
+  sh: Pick<Shape, "P" | "T" | "b" | "ilA" | "ilB">,
+): Int32Array {
   const { P, T, b, ilA, ilB } = sh;
   const n = P * T * b;
   const slotOf = new Int32Array(n);

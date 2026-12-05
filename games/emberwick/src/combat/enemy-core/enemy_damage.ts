@@ -1,8 +1,8 @@
 // ---- damage: hits on enemies and what happens when one runs out of health ------------------------------------------------
-import { COMBAT } from './state_stats.js';
-import { RulesEnemy } from './types.js';
-import { killEnemy } from './enemy_lifecycle.js';
-import { bossDefeated } from '../boss-fight.js';
+import { COMBAT } from "./state_stats.js";
+import { RulesEnemy } from "./types.js";
+import { killEnemy } from "./enemy_lifecycle.js";
+import { bossDefeated } from "../boss-fight.js";
 
 const ENEMY_STAGGER_SECONDS = 0.6;
 const ENEMY_AREA_HIT_FLASH = 0.25;
@@ -17,7 +17,13 @@ function finishIfDead(e: RulesEnemy): void {
   else killEnemy(e);
 }
 
-export function hurtEnemiesAround(x: number, z: number, r: number, dmg: number, kb: number): number {
+export function hurtEnemiesAround(
+  x: number,
+  z: number,
+  r: number,
+  dmg: number,
+  kb: number,
+): number {
   let hitCount = 0;
   for (const e of COMBAT.enemies) {
     const untouchable = !e.alive || (e.boss && !e.vulnerable);

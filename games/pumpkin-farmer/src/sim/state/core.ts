@@ -1,5 +1,5 @@
 // Run-wide state: meta, rng, the clock, reputation and preferences.
-import type { T } from '../tuning.js';
+import type { T } from "../tuning.js";
 
 /** A feed plan: none, kelp, fish or both. */
 export type FeedId = keyof typeof T.giant.feed;

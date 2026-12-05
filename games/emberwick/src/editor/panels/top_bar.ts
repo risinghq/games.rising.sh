@@ -1,19 +1,18 @@
 // ---- the top bar: area picker, undo, snap, time, view and exit ---------------------------------
-import { escH, qsaAll } from '../../core/shared.js';
-import { TIME } from '../../systems/lighting/time_keys.js';
-import { $ } from '../../ui/shared.js';
-import { G } from '../../state.js';
-import { AREAS } from '../../areas/runtime/area-registry/registry.js';
-import { EDIT, EditorUi } from '../types_state.js';
-import { editClose } from '../session.js';
-import { edNewArea, edSetArea } from '../objects.js';
-import { edHist } from '../history.js';
-import { edUndo } from '../undo.js';
-import { edCloseModal } from '../dialogs/modal.js';
-import { edExport } from '../dialogs/export.js';
-import { edImport } from '../dialogs/import.js';
-import { edHelp } from '../dialogs/help.js';
-
+import { escH, qsaAll } from "../../core/shared.js";
+import { TIME } from "../../systems/lighting/time_keys.js";
+import { $ } from "../../ui/shared.js";
+import { G } from "../../state.js";
+import { AREAS } from "../../areas/runtime/area-registry/registry.js";
+import { EDIT, EditorUi } from "../types_state.js";
+import { editClose } from "../session.js";
+import { edNewArea, edSetArea } from "../objects.js";
+import { edHist } from "../history.js";
+import { edUndo } from "../undo.js";
+import { edCloseModal } from "../dialogs/modal.js";
+import { edExport } from "../dialogs/export.js";
+import { edImport } from "../dialogs/import.js";
+import { edHelp } from "../dialogs/help.js";
 
 const NEW_AREA_OPTION = "+new";
 const EXAMPLE_AREA_OPTION = "+example";
@@ -48,7 +47,8 @@ export function edWireTopBar(ui: EditorUi) {
   $("edDone").addEventListener("click", () => editClose());
   $("edModal").addEventListener("click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
-    if (target && (target.id === "edModal" || target.closest("[data-edclose]"))) edCloseModal();
+    if (target && (target.id === "edModal" || target.closest("[data-edclose]")))
+      edCloseModal();
   });
 }
 
@@ -74,7 +74,10 @@ function edAreaOptions(): string {
       : '<option value="">Go to a place…</option>'
     : '<option value="">No places yet</option>';
   const areas = AREAS.list
-    .map((a) => `<option value="${a.id}">${escH(a.hdr ? a.hdr.name : a.id)}</option>`)
+    .map(
+      (a) =>
+        `<option value="${a.id}">${escH(a.hdr ? a.hdr.name : a.id)}</option>`,
+    )
     .join("");
   return (
     placeholder +
@@ -95,9 +98,12 @@ export function syncBar() {
   const area = EDIT.area;
   const history = area && edHist(area);
   ($("edUndo") as HTMLButtonElement).disabled = !history || history.i <= 0;
-  ($("edRedo") as HTMLButtonElement).disabled = !history || history.i >= history.stack.length - 1;
+  ($("edRedo") as HTMLButtonElement).disabled =
+    !history || history.i >= history.stack.length - 1;
   for (const button of qsaAll("[data-edtime]")) {
-    const near = Math.abs(TIME.h - Number(button.dataset.edtime)) < TIME_BUTTON_TOLERANCE_HOURS;
+    const near =
+      Math.abs(TIME.h - Number(button.dataset.edtime)) <
+      TIME_BUTTON_TOLERANCE_HOURS;
     button.setAttribute("aria-pressed", String(near));
   }
   $("edView").setAttribute("aria-pressed", String(EDIT.view === "top"));

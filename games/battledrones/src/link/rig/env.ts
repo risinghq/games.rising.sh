@@ -1,12 +1,32 @@
 import type { ModemConfig } from "../modem/core";
-import { loadWorklet, WorkletTransport, type WorkletTransportOptions } from "../worklet-transport";
+import {
+  loadWorklet,
+  WorkletTransport,
+  type WorkletTransportOptions,
+} from "../worklet-transport";
 import type { MicMode } from "./errors";
 
 /** The transport members the rig and RigLink use: WorkletTransport's. */
 export type RigTransport = Pick<
   WorkletTransport,
-  | "node" | "t0" | "onError" | "capacity" | "send" | "poll" | "slots" | "now" | "setMode" | "setSessionKey"
-  | "stats" | "close" | "reconfigure" | "setGain" | "modemStats" | "takeGaps" | "detectedPlan" | "stopped"
+  | "node"
+  | "t0"
+  | "onError"
+  | "capacity"
+  | "send"
+  | "poll"
+  | "slots"
+  | "now"
+  | "setMode"
+  | "setSessionKey"
+  | "stats"
+  | "close"
+  | "reconfigure"
+  | "setGain"
+  | "modemStats"
+  | "takeGaps"
+  | "detectedPlan"
+  | "stopped"
 >;
 
 export interface WakeLockLike {
@@ -40,7 +60,11 @@ export interface RigEnv {
   setInterval(fn: () => void, ms: number): unknown;
   clearInterval(h: unknown): void;
   loadWorklet(ctx: AudioContext): Promise<void>;
-  createTransport(ctx: AudioContext, cfg: ModemConfig, opts: WorkletTransportOptions): RigTransport;
+  createTransport(
+    ctx: AudioContext,
+    cfg: ModemConfig,
+    opts: WorkletTransportOptions,
+  ): RigTransport;
 }
 
 /**
@@ -54,20 +78,35 @@ export interface RigEnv {
  * comes from the engine, not the user agent (an iPad's names no iOS
  * version): Iterator helpers shipped in the same release.
  */
-function wakeLockIsDud(nav: { standalone?: unknown; maxTouchPoints?: number }, engine: object = globalThis): boolean {
+function wakeLockIsDud(
+  nav: { standalone?: unknown; maxTouchPoints?: number },
+  engine: object = globalThis,
+): boolean {
   if (nav.standalone !== true || !nav.maxTouchPoints) return false;
-  const it = (engine as { Iterator?: { prototype?: { map?: unknown } } }).Iterator;
+  const it = (engine as { Iterator?: { prototype?: { map?: unknown } } })
+    .Iterator;
   return typeof it?.prototype?.map !== "function";
 }
 
 /** The browser's RigEnv. */
 function browserEnv(): RigEnv {
-  const nav = navigator as Navigator & { audioSession?: { type: string }; standalone?: boolean };
+  const nav = navigator as Navigator & {
+    audioSession?: { type: string };
+    standalone?: boolean;
+  };
   return {
-    navigator: { mediaDevices: nav.mediaDevices, wakeLock: "wakeLock" in nav && !wakeLockIsDud(nav) ? nav.wakeLock : undefined, audioSession: nav.audioSession },
+    navigator: {
+      mediaDevices: nav.mediaDevices,
+      wakeLock:
+        "wakeLock" in nav && !wakeLockIsDud(nav) ? nav.wakeLock : undefined,
+      audioSession: nav.audioSession,
+    },
     document,
     createContext: () => {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      const AC =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
       return AC ? new AC({ latencyHint: "interactive" }) : null;
     },
     now: () => performance.now(),
@@ -76,7 +115,7 @@ function browserEnv(): RigEnv {
     setInterval: (fn, ms) => window.setInterval(fn, ms),
     clearInterval: (h) => window.clearInterval(h as number),
     loadWorklet,
-    createTransport: (ctx, cfg, opts) => new WorkletTransport(ctx, cfg, opts)
+    createTransport: (ctx, cfg, opts) => new WorkletTransport(ctx, cfg, opts),
   };
 }
 
@@ -87,8 +126,21 @@ export interface RigOptions {
 }
 
 /** The browser env, but only for the pieces the caller didn't stub (so tests never touch window). */
-export function browserEnvLazy(stub: Partial<RigEnv> | undefined): Partial<RigEnv> {
-  const all: (keyof RigEnv)[] = ["navigator", "document", "createContext", "now", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "loadWorklet", "createTransport"];
+export function browserEnvLazy(
+  stub: Partial<RigEnv> | undefined,
+): Partial<RigEnv> {
+  const all: (keyof RigEnv)[] = [
+    "navigator",
+    "document",
+    "createContext",
+    "now",
+    "setTimeout",
+    "clearTimeout",
+    "setInterval",
+    "clearInterval",
+    "loadWorklet",
+    "createTransport",
+  ];
   if (stub && all.every((k) => k in stub)) return {};
   return browserEnv();
 }

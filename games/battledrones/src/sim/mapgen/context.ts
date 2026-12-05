@@ -49,7 +49,8 @@ export function newContext(def: MapDef, sub: number): GrowContext {
     r: (a, b) => a + rnd() * (b - a),
     sub,
     bc,
-    fromBase: (x, y) => Math.min(hypot(x - bc[0], y - bc[1]), hypot(x - rc[0], y - rc[1])),
-    facts: { bridges: 0, fords: 0, crystals: "", extra: "" }
+    fromBase: (x, y) =>
+      Math.min(hypot(x - bc[0], y - bc[1]), hypot(x - rc[0], y - rc[1])),
+    facts: { bridges: 0, fords: 0, crystals: "", extra: "" },
   };
 }

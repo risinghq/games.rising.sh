@@ -1,8 +1,7 @@
 // ---- houses: styles and dimensions ------------------------------------------------------------
-import { clamp } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { EditorHouseStyle, EditorPoint, EditorProps } from '../../types.js';
-
+import { clamp } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { EditorHouseStyle, EditorPoint, EditorProps } from "../../types.js";
 
 export const HOUSE: Record<string, EditorHouseStyle> = {
   cottage: {
@@ -101,8 +100,10 @@ export function houseDims(props: EditorProps, variant: string) {
   const size = props.size as EditorPoint;
   const width = clamp(size[0], HOUSE_MIN_WIDTH, HOUSE_MAX_WIDTH);
   const depth = clamp(size[1], HOUSE_MIN_DEPTH, HOUSE_MAX_DEPTH);
-  const roomForTwoFloors = depth >= TWO_FLOOR_MIN_SIDE && width >= TWO_FLOOR_MIN_SIDE;
-  const floors = props.floors! >= 2 && roomForTwoFloors && !isBarn(variant) ? 2 : 1;
+  const roomForTwoFloors =
+    depth >= TWO_FLOOR_MIN_SIDE && width >= TWO_FLOOR_MIN_SIDE;
+  const floors =
+    props.floors! >= 2 && roomForTwoFloors && !isBarn(variant) ? 2 : 1;
   return { W: width, D: depth, floors };
 }
 
@@ -113,11 +114,16 @@ const WINDOW_CLEARANCE = 1.45;
 
 // Evenly spaced window centres along a wall of `length`, centred on 0 and rounded to 0.1.
 export function windowPositions(length: number, avoid: number[]): number[] {
-  const count = Math.max(1, Math.floor((length - WINDOW_END_MARGIN) / WINDOW_SPACING));
+  const count = Math.max(
+    1,
+    Math.floor((length - WINDOW_END_MARGIN) / WINDOW_SPACING),
+  );
   const positions: number[] = [];
   for (let i = 0; i < count; i++) {
-    const x = Math.round((-length / 2 + ((i + 0.5) * length) / count) * 10) / 10;
-    if (!avoid.some((spot) => Math.abs(spot - x) < WINDOW_CLEARANCE)) positions.push(x);
+    const x =
+      Math.round((-length / 2 + ((i + 0.5) * length) / count) * 10) / 10;
+    if (!avoid.some((spot) => Math.abs(spot - x) < WINDOW_CLEARANCE))
+      positions.push(x);
   }
   return positions;
 }

@@ -96,7 +96,13 @@
  */
 import type { BandPlan, BandRole, ModemMode, OutFrame } from "../transport";
 import { crcKey } from "./crc";
-import { clampGain, MIN_RATE, rateProblem, timing, type Timing } from "./params";
+import {
+  clampGain,
+  MIN_RATE,
+  rateProblem,
+  timing,
+  type Timing,
+} from "./params";
 import { InputRing } from "./ring";
 import { Receiver } from "./rx";
 import { SelfMonitor } from "./monitor";
@@ -257,20 +263,39 @@ export class ModemCore {
     for (const b of tables.values()) cap = Math.min(cap, b.shape.fast.capacity);
     this.detectCapacity = cap;
     this.search = new SyncSearch(this.t, tables);
-    this.tx = new Transmitter(this.t, tables, this.cfg.plan, cfg.tx, this.cfg.gain, "robust");
+    this.tx = new Transmitter(
+      this.t,
+      tables,
+      this.cfg.plan,
+      cfg.tx,
+      this.cfg.gain,
+      "robust",
+    );
     this.rx = new Receiver(this.t, this.ring, this.search);
     this.rx.reacquireAfter = REACQUIRE_S * cfg.sampleRate;
     this.restartGuard = RESTART_GUARD_S * cfg.sampleRate;
     this.mon = new SelfMonitor(this.t);
     // every receive configuration's band list, made now so a switch never allocates
-    const c = (plan: BandPlan, role: BandRole) => this.search.corr.get(bandKey(plan, role)) ?? null;
-    this.corrs = { high: { host: c("high", "host"), guest: c("high", "guest") }, low: { host: c("low", "host"), guest: c("low", "guest") } };
+    const c = (plan: BandPlan, role: BandRole) =>
+      this.search.corr.get(bandKey(plan, role)) ?? null;
+    this.corrs = {
+      high: { host: c("high", "host"), guest: c("high", "guest") },
+      low: { host: c("low", "host"), guest: c("low", "guest") },
+    };
     const list = (x: CorrBand | null) => (x ? [x] : []);
     this.single = {
-      high: { host: list(this.corrs.high.host), guest: list(this.corrs.high.guest) },
-      low: { host: list(this.corrs.low.host), guest: list(this.corrs.low.guest) }
+      high: {
+        host: list(this.corrs.high.host),
+        guest: list(this.corrs.high.guest),
+      },
+      low: {
+        host: list(this.corrs.low.host),
+        guest: list(this.corrs.low.guest),
+      },
     };
-    this.detectSet = [this.corrs.high.host, this.corrs.low.host].filter((x): x is CorrBand => x !== null);
+    this.detectSet = [this.corrs.high.host, this.corrs.low.host].filter(
+      (x): x is CorrBand => x !== null,
+    );
     this.applyRx();
   }
 
@@ -300,10 +325,17 @@ export class ModemCore {
   process(input: Float32Array, output: Float32Array, frame?: number): void {
     const n = output.length;
     const f0 = frame ?? this.next;
-    for (let i = 0; i < n; i += PIECE) this.block(input, output, i, Math.min(PIECE, n - i), f0 + i);
+    for (let i = 0; i < n; i += PIECE)
+      this.block(input, output, i, Math.min(PIECE, n - i), f0 + i);
   }
 
-  private block(input: Float32Array, output: Float32Array, off: number, n: number, frame: number): void {
+  private block(
+    input: Float32Array,
+    output: Float32Array,
+    off: number,
+    n: number,
+    frame: number,
+  ): void {
     if (!this.started) {
       this.started = true;
       this.ring.reset(frame);
@@ -369,7 +401,10 @@ export class ModemCore {
       // a friend heard again after a long silence, whose stream started over, lost this phone too: a sync for it now,
       // unless this phone restarted since it last heard the friend (the friend is re-acquiring that already)
       this.rx.reacquired = false;
-      if (this.lastRestart < this.rx.heardBefore && frame - this.lastReacquire > this.restartGuard) {
+      if (
+        this.lastRestart < this.rx.heardBefore &&
+        frame - this.lastReacquire > this.restartGuard
+      ) {
         this.tx.restartSuperframe();
         this.lastRestart = this.lastReacquire = frame;
       }
@@ -435,7 +470,8 @@ export class ModemCore {
 
   /** Change plan, roles or gain. The transmitter switches at its next symbol boundary, the receiver at the next block. */
   reconfigure(cfg: Partial<ModemConfig>): void {
-    if (cfg.sampleRate !== undefined && cfg.sampleRate !== this.cfg.sampleRate) throw new RangeError("a ModemCore's sample rate is fixed");
+    if (cfg.sampleRate !== undefined && cfg.sampleRate !== this.cfg.sampleRate)
+      throw new RangeError("a ModemCore's sample rate is fixed");
     const plan = cfg.plan ?? this.cfg.plan;
     const problem = rateProblem(this.cfg.sampleRate, plan);
     if (problem) throw new RangeError(problem);
@@ -444,10 +480,13 @@ export class ModemCore {
       plan,
       tx: cfg.tx ?? this.cfg.tx,
       rx: cfg.rx ?? this.cfg.rx,
-      gain: clampGain(cfg.gain, this.cfg.gain)
+      gain: clampGain(cfg.gain, this.cfg.gain),
     };
     next.plan = detectPlan(next);
-    const rxChanged = next.plan !== this.cfg.plan || next.tx !== this.cfg.tx || next.rx !== this.cfg.rx;
+    const rxChanged =
+      next.plan !== this.cfg.plan ||
+      next.tx !== this.cfg.tx ||
+      next.rx !== this.cfg.rx;
     this.cfg = next;
     this.tx.reconfigure(next.plan, next.tx, next.gain);
     if (rxChanged) this.pendingRx = true;
@@ -468,7 +507,15 @@ export class ModemCore {
       const h = rx.held[rx.heldHead]!;
       rx.heldHead = (rx.heldHead + 1) % rx.held.length;
       rx.heldCount--;
-      out.push({ bits: h.bits.slice(0, (h.nbits + 7) >> 3), nbits: h.nbits, mode: h.mode, snrDb: h.snrDb, sample: h.sample, plan: h.plan, session: h.session });
+      out.push({
+        bits: h.bits.slice(0, (h.nbits + 7) >> 3),
+        nbits: h.nbits,
+        mode: h.mode,
+        snrDb: h.snrDb,
+        sample: h.sample,
+        plan: h.plan,
+        session: h.session,
+      });
     }
     return out;
   }
@@ -480,7 +527,11 @@ export class ModemCore {
     const out: SlotEvent[] = [];
     for (let i = 0; i < tx.slotCount; i++) {
       const key = tx.slotKey[i]!;
-      out.push({ sample: tx.slotFrames[i]!, index: tx.slotIndex[i]!, key: Number.isNaN(key) ? null : key });
+      out.push({
+        sample: tx.slotFrames[i]!,
+        index: tx.slotIndex[i]!,
+        key: Number.isNaN(key) ? null : key,
+      });
     }
     tx.slotCount = 0;
     return out;
@@ -490,7 +541,8 @@ export class ModemCore {
   takeGaps(): GapEvent[] {
     if (this.gapCount === 0) return NONE;
     const out: GapEvent[] = [];
-    for (let i = 0; i < this.gapCount; i++) out.push({ sample: this.gapSample[i]!, frames: this.gapFrames[i]! });
+    for (let i = 0; i < this.gapCount; i++)
+      out.push({ sample: this.gapSample[i]!, frames: this.gapFrames[i]! });
     this.gapCount = 0;
     return out;
   }
@@ -517,7 +569,7 @@ export class ModemCore {
       ffts: this.ffts,
       fftOps: this.search.fftOps,
       jobValues: this.search.jobValues,
-      candidates: this.rx.candidatesDone
+      candidates: this.rx.candidatesDone,
     };
   }
 
@@ -542,7 +594,7 @@ export class ModemCore {
       ownSnrDb: this.mon.ownSnrDb,
       loopbackMs: this.mon.loopbackMs,
       clips: this.tx.clips,
-      inputPeak: peak
+      inputPeak: peak,
     };
   }
 }
@@ -553,18 +605,27 @@ export class ModemCore {
  * them, keys finite and strictly ascending. (WorkletTransport checks a list
  * with it on the main thread, so a bad one throws where it was made.)
  */
-export function payloadProblem(frames: readonly OutFrame[], capacity: number): string | null {
-  if (frames.length < 1 || frames.length > MAX_PAYLOADS) return `a list of ${frames.length} payloads (1 to ${MAX_PAYLOADS})`;
+export function payloadProblem(
+  frames: readonly OutFrame[],
+  capacity: number,
+): string | null {
+  if (frames.length < 1 || frames.length > MAX_PAYLOADS)
+    return `a list of ${frames.length} payloads (1 to ${MAX_PAYLOADS})`;
   for (let i = 0; i < frames.length; i++) {
     const { bits, nbits, key } = frames[i]!;
-    if (!Number.isInteger(nbits) || nbits < 0 || nbits > capacity) return `a ${nbits}-bit payload in a ${capacity}-bit packet`;
-    if (bits.length * 8 < nbits) return `a ${nbits}-bit payload in ${bits.length} bytes`;
-    if (!Number.isFinite(key) || (i > 0 && !(key > frames[i - 1]!.key))) return "payload keys must be finite and strictly ascending";
+    if (!Number.isInteger(nbits) || nbits < 0 || nbits > capacity)
+      return `a ${nbits}-bit payload in a ${capacity}-bit packet`;
+    if (bits.length * 8 < nbits)
+      return `a ${nbits}-bit payload in ${bits.length} bytes`;
+    if (!Number.isFinite(key) || (i > 0 && !(key > frames[i - 1]!.key)))
+      return "payload keys must be finite and strictly ascending";
   }
   return null;
 }
 
 /** The plan a ModemCore starts on: a Join detecting the plan starts on the high one wherever the rate carries it (see above). */
 export function detectPlan(cfg: ModemConfig): BandPlan {
-  return cfg.rx === "detect" && cfg.sampleRate >= MIN_RATE.high ? "high" : cfg.plan;
+  return cfg.rx === "detect" && cfg.sampleRate >= MIN_RATE.high
+    ? "high"
+    : cfg.plan;
 }

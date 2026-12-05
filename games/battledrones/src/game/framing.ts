@@ -34,7 +34,8 @@ export function homeBox(w: World, faction: Faction): Box | null {
     return { x0: hq.tx, y0: hq.ty, x1: hq.tx + size, y1: hq.ty + size };
   }
   let g: { x: number; y: number; id: number } | null = null;
-  for (const u of w.units.values()) if (u.goliath && u.faction === faction && (!g || u.id < g.id)) g = u;
+  for (const u of w.units.values())
+    if (u.goliath && u.faction === faction && (!g || u.id < g.id)) g = u;
   return g ? { x0: g.x - 1, y0: g.y - 1, x1: g.x + 1, y1: g.y + 1 } : null;
 }
 
@@ -70,35 +71,60 @@ export function startBox(w: World, faction: Faction): Box | null {
   if (near && nearD < 16)
     for (let ty = near.y - 3; ty <= near.y + 3; ty++)
       for (let tx = near.x - 3; tx <= near.x + 3; tx++)
-        if (tx >= 0 && ty >= 0 && tx < w.width && ty < w.height && isResource(w, ty * w.width + tx))
+        if (
+          tx >= 0 &&
+          ty >= 0 &&
+          tx < w.width &&
+          ty < w.height &&
+          isResource(w, ty * w.width + tx)
+        )
           add(tx, ty, tx + 1, ty + 1);
   const site = predictOpenerSite(w, faction, "fab-plant");
   if (site) add(site.tx, site.ty, site.tx + 2, site.ty + 2);
   // (a squad's robots stand a little way round its centre)
   for (const u of w.units.values())
-    if (u.faction === faction && Math.hypot(u.x - c.x, u.y - c.y) <= START_UNIT_REACH)
+    if (
+      u.faction === faction &&
+      Math.hypot(u.x - c.x, u.y - c.y) <= START_UNIT_REACH
+    )
       add(u.x - 0.75, u.y - 0.75, u.x + 0.75, u.y + 0.75);
   // breathing room round the edges
   return { x0: box.x0 - 1, y0: box.y0 - 1, x1: box.x1 + 1, y1: box.y1 + 1 };
 }
 
 /** CSS-px zoom that fits `box` into the free part of a viewW×viewH screen. */
-export function fitZoom(box: Box, viewW: number, viewH: number, ins: Insets, tile: number): number {
+export function fitZoom(
+  box: Box,
+  viewW: number,
+  viewH: number,
+  ins: Insets,
+  tile: number,
+): number {
   const freeW = Math.max(80, viewW - ins.left - ins.right);
   const freeH = Math.max(80, viewH - ins.top - ins.bottom);
-  return Math.min(freeW / ((box.x1 - box.x0) * tile), freeH / ((box.y1 - box.y0) * tile));
+  return Math.min(
+    freeW / ((box.x1 - box.x0) * tile),
+    freeH / ((box.y1 - box.y0) * tile),
+  );
 }
 
 /**
  * World-px point the camera must centre on so `box` sits in the middle of
  * the free area (not of the whole screen) at CSS zoom `zoom`.
  */
-export function frameCentre(box: Box, zoom: number, viewW: number, viewH: number, ins: Insets, tile: number) {
+export function frameCentre(
+  box: Box,
+  zoom: number,
+  viewW: number,
+  viewH: number,
+  ins: Insets,
+  tile: number,
+) {
   const freeCx = ins.left + (viewW - ins.left - ins.right) / 2;
   const freeCy = ins.top + (viewH - ins.top - ins.bottom) / 2;
   return {
     x: ((box.x0 + box.x1) / 2) * tile - (freeCx - viewW / 2) / zoom,
-    y: ((box.y0 + box.y1) / 2) * tile - (freeCy - viewH / 2) / zoom
+    y: ((box.y0 + box.y1) / 2) * tile - (freeCy - viewH / 2) / zoom,
   };
 }
 
@@ -106,7 +132,8 @@ export function frameCentre(box: Box, zoom: number, viewW: number, viewH: number
 export function hudInsets(): Insets {
   const W = window.innerWidth;
   const H = window.innerHeight;
-  const rect = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
+  const rect = (sel: string) =>
+    document.querySelector(sel)?.getBoundingClientRect() ?? null;
   const ins: Insets = { top: 8, right: 8, bottom: 8, left: 8 };
   for (const sel of [".tl", ".topbar"]) {
     const r = rect(sel);
@@ -118,7 +145,9 @@ export function hudInsets(): Insets {
   const landscape = W > H;
   const bar = rect(".buildbar");
   const dock = rect(".dock");
-  if (landscape && bar && bar.width > 0) ins.right = Math.max(ins.right, W - bar.left + 6);
-  else if (dock && dock.height > 0) ins.bottom = Math.max(ins.bottom, H - dock.top + 6);
+  if (landscape && bar && bar.width > 0)
+    ins.right = Math.max(ins.right, W - bar.left + 6);
+  else if (dock && dock.height > 0)
+    ins.bottom = Math.max(ins.bottom, H - dock.top + 6);
   return ins;
 }

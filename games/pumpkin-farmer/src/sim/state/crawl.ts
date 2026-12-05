@@ -1,8 +1,7 @@
 // Crawl state: the rivals' picks and the tape.
 
-
-export type CrawlRival = 'vance' | 'tom';
-export type CrawlPick = 'under' | 'mid' | 'over';
+export type CrawlRival = "vance" | "tom";
+export type CrawlPick = "under" | "mid" | "over";
 
 export interface CrawlGuesse {
   who: CrawlRival;
@@ -19,7 +18,7 @@ export interface CrawlTape {
 
 export interface Crawl {
   year: number;
-  step: 'guess' | 'taped' | 'done' | null;
+  step: "guess" | "taped" | "done" | null;
   guesses: CrawlGuesse[];
   pick: CrawlPick | null;
   review: null;

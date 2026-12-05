@@ -1,6 +1,12 @@
 import { DAMAGE_VS, INFANTRY, TERRAIN, UNITS } from "../balance";
 import { isInfantry } from "../infantry";
-import { Terrain, type ArmorClass, type Faction, type TargetDomain, type World } from "../types";
+import {
+  Terrain,
+  type ArmorClass,
+  type Faction,
+  type TargetDomain,
+  type World,
+} from "../types";
 import { buildingCenter, distToBuilding, domainOf, terrainAt } from "../world";
 import { hypot } from "../fmath";
 import { canHit } from "./targets";
@@ -9,7 +15,11 @@ import { canHit } from "./targets";
  * Armor + cover multiplier for a hit of `dmgType` on entity `id`. Woods give
  * ground units cover; robot infantry use it best (INFANTRY.woodsCover).
  */
-export function damageMult(w: World, id: number, dmgType: keyof typeof DAMAGE_VS): number {
+export function damageMult(
+  w: World,
+  id: number,
+  dmgType: keyof typeof DAMAGE_VS,
+): number {
   const u = w.units.get(id);
   let armor: ArmorClass = "structure";
   let cover = 1;
@@ -17,7 +27,10 @@ export function damageMult(w: World, id: number, dmgType: keyof typeof DAMAGE_VS
     armor = UNITS[u.kind].armor;
     if (domainOf(u) === "ground") {
       const t = terrainAt(w, Math.floor(u.x), Math.floor(u.y));
-      cover = t === Terrain.Forest && isInfantry(u.kind) ? INFANTRY.woodsCover : TERRAIN[t].cover;
+      cover =
+        t === Terrain.Forest && isInfantry(u.kind)
+          ? INFANTRY.woodsCover
+          : TERRAIN[t].cover;
     }
   }
   return DAMAGE_VS[dmgType][armor] * cover;
@@ -34,7 +47,7 @@ export function applyDamage(
   id: number,
   damage: number,
   attackerId: number,
-  incidents: Incident[]
+  incidents: Incident[],
 ): void {
   const u = w.units.get(id);
   if (u) {
@@ -42,7 +55,15 @@ export function applyDamage(
     u.damagedTick = w.tick;
     u.lastAttackerId = attackerId;
     incidents.push({ victimId: id, attackerId });
-    w.fx.push({ type: "hit", faction: u.faction, id, x: u.x, y: u.y, building: false, attackerId });
+    w.fx.push({
+      type: "hit",
+      faction: u.faction,
+      id,
+      x: u.x,
+      y: u.y,
+      building: false,
+      attackerId,
+    });
     return;
   }
   const b = w.buildings.get(id);
@@ -52,7 +73,15 @@ export function applyDamage(
     b.lastAttackerId = attackerId;
     incidents.push({ victimId: id, attackerId });
     const c = buildingCenter(b);
-    w.fx.push({ type: "hit", faction: b.faction, id, x: c.x, y: c.y, building: true, attackerId });
+    w.fx.push({
+      type: "hit",
+      faction: b.faction,
+      id,
+      x: c.x,
+      y: c.y,
+      building: true,
+      attackerId,
+    });
   }
 }
 
@@ -67,19 +96,31 @@ export function splash(
   dmgType: keyof typeof DAMAGE_VS,
   targets: TargetDomain,
   attackerId: number,
-  incidents: Incident[]
+  incidents: Incident[],
 ): void {
   for (const u of w.units.values()) {
     if (u.faction === faction || !canHit(targets, domainOf(u))) continue;
     const d = hypot(u.x - x, u.y - y);
     if (d > radius) continue;
-    applyDamage(w, u.id, damage * (1 - 0.5 * (d / radius)) * damageMult(w, u.id, dmgType), attackerId, incidents);
+    applyDamage(
+      w,
+      u.id,
+      damage * (1 - 0.5 * (d / radius)) * damageMult(w, u.id, dmgType),
+      attackerId,
+      incidents,
+    );
   }
   if (canHit(targets, "ground"))
     for (const b of w.buildings.values()) {
       if (b.faction === faction) continue;
       const d = distToBuilding(b, x, y);
       if (d > radius) continue;
-      applyDamage(w, b.id, damage * (1 - 0.5 * (d / radius)) * damageMult(w, b.id, dmgType), attackerId, incidents);
+      applyDamage(
+        w,
+        b.id,
+        damage * (1 - 0.5 * (d / radius)) * damageMult(w, b.id, dmgType),
+        attackerId,
+        incidents,
+      );
     }
 }

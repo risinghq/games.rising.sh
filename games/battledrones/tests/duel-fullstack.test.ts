@@ -8,7 +8,12 @@ import { rateProblem } from "../src/link/modem/params";
 import type { LostReason, MicMode, RigStatus } from "../src/link/rig";
 import { RoomLink, type RoomLinkOptions } from "../src/link/room-transport";
 import type { RoomEndpoint } from "../src/link/sim/room";
-import type { BandPlan, BandRole, LinkTransport, ModemMode } from "../src/link/transport";
+import type {
+  BandPlan,
+  BandRole,
+  LinkTransport,
+  ModemMode,
+} from "../src/link/transport";
 import { createAiState, tickAi, type AiState } from "../src/sim/ai/commander";
 import { worldHash } from "../src/sim/checksum";
 import { randomMapId } from "../src/sim/mapgen";
@@ -18,7 +23,11 @@ import { step } from "../src/sim/sim";
 import type { Command, Faction, World } from "../src/sim/types";
 import { C_MAX, commandBits } from "../src/versus/codec";
 import { VersusFeed, type DuelRig, type FeedEnv } from "../src/versus/feed";
-import { LobbyMachine, type LobbyEnv, type LobbyRig } from "../src/versus/lobby-machine";
+import {
+  LobbyMachine,
+  type LobbyEnv,
+  type LobbyRig,
+} from "../src/versus/lobby-machine";
 import type { HostOffer } from "../src/versus/pairing";
 import { RECORD_KEY, readTally } from "../src/versus/records";
 import { Session } from "../src/versus/session";
@@ -79,7 +88,9 @@ const ATTACK_Y = 41.0001;
 const MOVE_ROW = Math.floor(MOVE_Y * 16);
 const ATTACK_ROW = Math.floor(ATTACK_Y * 16);
 /** A phone's modem before its tap: nothing rendered, nothing heard. */
-const SILENT: RoomEndpoint = { process: (_input, output) => void output.fill(0) };
+const SILENT: RoomEndpoint = {
+  process: (_input, output) => void output.fill(0),
+};
 
 const rng = (seed: number) => {
   let i = 0;
@@ -114,7 +125,7 @@ class QuietRig implements LobbyRig, DuelRig {
     private readonly now: () => number,
     private readonly sr: number,
     /** When the link started, on the phone's clock (null: not yet). */
-    private readonly since: () => number | null
+    private readonly since: () => number | null,
   ) {}
   captureOkMs(): number {
     const s = this.since();
@@ -218,25 +229,76 @@ function phone(role: BandRole, link: RoomLink, c: Case): Phone {
   const idx = role === "host" ? 0 : 1;
   const end = idx === 0 ? link.a : link.b;
   const p: Phone = {
-    role, idx, link: end, frameMs: FRAME_MS[idx], next: idx * 5, last: 0, acc: 0, session: null, lobby: null, rig: null, linkCfgs: [], guards: [],
-    tapAt: null, lockedAt: null, linkAt: null, released: [], cardsAt: null,
+    role,
+    idx,
+    link: end,
+    frameMs: FRAME_MS[idx],
+    next: idx * 5,
+    last: 0,
+    acc: 0,
+    session: null,
+    lobby: null,
+    rig: null,
+    linkCfgs: [],
+    guards: [],
+    tapAt: null,
+    lockedAt: null,
+    linkAt: null,
+    released: [],
+    cardsAt: null,
     // (the host its last card, the guest one by the seed)
-    pick: (offered) => (role === "host" ? offered[offered.length - 1]! : offered[c.seed % offered.length]!),
-    picked: null, feed: null, builtAt: 0, ctrl: null, ai: null, aiTick: -1, trails: [], stalled: new Set(), bursts: [], maxSegments: 0, maxQueued: 0,
-    maxQueuedTicks: 0, drainedAt: null, from: null, to: null, timers: new Map(), timerId: 0, local: new Mem(), store: new Mem(), aborts: [], exits: 0,
-    reloads: 0
+    pick: (offered) =>
+      role === "host"
+        ? offered[offered.length - 1]!
+        : offered[c.seed % offered.length]!,
+    picked: null,
+    feed: null,
+    builtAt: 0,
+    ctrl: null,
+    ai: null,
+    aiTick: -1,
+    trails: [],
+    stalled: new Set(),
+    bursts: [],
+    maxSegments: 0,
+    maxQueued: 0,
+    maxQueuedTicks: 0,
+    drainedAt: null,
+    from: null,
+    to: null,
+    timers: new Map(),
+    timerId: 0,
+    local: new Mem(),
+    store: new Mem(),
+    aborts: [],
+    exits: 0,
+    reloads: 0,
   };
   const random = rng(c.seed * 2 + idx);
-  const offer = { map: c.offer.map, mutators: c.offer.mutators, hostSide: c.offer.hostSide };
+  const offer = {
+    map: c.offer.map,
+    mutators: c.offer.mutators,
+    hostSide: c.offer.hostSide,
+  };
   if (!c.lobby) {
-    p.session = new Session({ transport: end, role, build: BUILD, random, ...(role === "host" ? { host: offer } : {}) });
+    p.session = new Session({
+      transport: end,
+      role,
+      build: BUILD,
+      random,
+      ...(role === "host" ? { host: offer } : {}),
+    });
     return p;
   }
   // the modem joins the room when the lobby asks for the link (the rig connects the worklet node then): it starts at
   // whatever frame the phone's clock has reached, as a fresh node does
   const modem = end as LinkTransport & RoomEndpoint;
   link.room.setEndpoint(idx, SILENT);
-  const rig = (p.rig = new QuietRig(() => end.now(), link.room.sampleRate(idx), () => p.linkAt));
+  const rig = (p.rig = new QuietRig(
+    () => end.now(),
+    link.room.sampleRate(idx),
+    () => p.linkAt,
+  ));
   const env: LobbyEnv = {
     now: () => end.now(),
     build: BUILD,
@@ -250,7 +312,11 @@ function phone(role: BandRole, link: RoomLink, c: Case): Phone {
       return Promise.resolve(end);
     },
     guard: (plan) => void p.guards.push(plan),
-    offer: { map: c.offer.map, mutators: c.offer.mutators.slice(), hostSide: c.offer.hostSide },
+    offer: {
+      map: c.offer.map,
+      mutators: c.offer.mutators.slice(),
+      hostSide: c.offer.hostSide,
+    },
     rematch: null,
     seat: null,
     prefs: { plan: c.room.plan ?? "high", micMode: "raw" },
@@ -259,7 +325,7 @@ function phone(role: BandRole, link: RoomLink, c: Case): Phone {
       p.session = s;
       build(p);
     },
-    released: (why) => void p.released.push(why)
+    released: (why) => void p.released.push(why),
   };
   p.lobby = new LobbyMachine(env);
   return p;
@@ -281,9 +347,15 @@ function build(p: Phone): void {
     local: p.local,
     session: p.store,
     reload: () => void p.reloads++,
-    date: () => CREATED
+    date: () => CREATED,
   };
-  p.feed = new VersusFeed({ session: p.session!, rig: p.rig, practice: false, onExit: () => void p.exits++, env });
+  p.feed = new VersusFeed({
+    session: p.session!,
+    rig: p.rig,
+    practice: false,
+    onExit: () => void p.exits++,
+    env,
+  });
   p.builtAt = p.link.now();
 }
 
@@ -292,8 +364,16 @@ function attach(p: Phone, seed: number): void {
   const feed = p.feed!;
   const ctrl = new Controller(feed.world);
   ctrl.trackInFlight();
-  feed.attach({ ctrl, abort: (reason) => void p.aborts.push(reason), skipFinale: () => undefined });
-  p.ai = createAiState(feed.local === "blue" ? "balanced" : "rush", "normal", hash32(seed, feed.local === "blue" ? 1 : 2));
+  feed.attach({
+    ctrl,
+    abort: (reason) => void p.aborts.push(reason),
+    skipFinale: () => undefined,
+  });
+  p.ai = createAiState(
+    feed.local === "blue" ? "balanced" : "rush",
+    "normal",
+    hash32(seed, feed.local === "blue" ? 1 : 2),
+  );
   p.ctrl = ctrl;
 }
 
@@ -369,12 +449,31 @@ function burst(p: Phone, w: World): void {
   const t = w.tick;
   if (t < BURST_FROM || t > BURST_LAST || t % BURST_EVERY) return;
   const side = p.feed!.local;
-  const mine = [...w.units.values()].filter((u) => u.faction === side).map((u) => u.id);
-  const ids = [...mine, ...Array.from({ length: 30 }, (_, i) => 5000 + 40 * t + 37 * i)].slice(0, 30).reverse();
+  const mine = [...w.units.values()]
+    .filter((u) => u.faction === side)
+    .map((u) => u.id);
+  const ids = [
+    ...mine,
+    ...Array.from({ length: 30 }, (_, i) => 5000 + 40 * t + 37 * i),
+  ]
+    .slice(0, 30)
+    .reverse();
   const n = p.bursts.length;
   p.bursts.push({ at: t, ids });
-  p.ctrl!.enqueue({ type: "attackMove", faction: side, unitIds: ids.slice(), x: n + 0.37, y: ATTACK_Y });
-  p.ctrl!.enqueue({ type: "move", faction: side, unitIds: ids.slice(), x: n + Math.PI / 10, y: MOVE_Y });
+  p.ctrl!.enqueue({
+    type: "attackMove",
+    faction: side,
+    unitIds: ids.slice(),
+    x: n + 0.37,
+    y: ATTACK_Y,
+  });
+  p.ctrl!.enqueue({
+    type: "move",
+    faction: side,
+    unitIds: ids.slice(),
+    x: n + Math.PI / 10,
+    y: MOVE_Y,
+  });
 }
 
 function lobbyFrame(p: Phone, d: Duel, now: number): void {
@@ -384,7 +483,8 @@ function lobbyFrame(p: Phone, d: Duel, now: number): void {
     const v = p.lobby.state();
     if (v.step === "picking" && v.pairing && !v.pairing.picked) {
       p.cardsAt ??= now;
-      if (now - p.cardsAt >= PICK_AFTER_MS[p.idx]) expect(p.lobby.pick((p.picked = p.pick(v.pairing.offered)))).toBe(true);
+      if (now - p.cardsAt >= PICK_AFTER_MS[p.idx])
+        expect(p.lobby.pick((p.picked = p.pick(v.pairing.offered)))).toBe(true);
     }
     return;
   }
@@ -393,7 +493,8 @@ function lobbyFrame(p: Phone, d: Duel, now: number): void {
   const st = s.pairing.state();
   if (st.phase === "picking" && !st.picked) {
     p.cardsAt ??= now;
-    if (now - p.cardsAt >= PICK_AFTER_MS[p.idx]) expect(s.pick((p.picked = p.pick(st.offered)))).toBe(true);
+    if (now - p.cardsAt >= PICK_AFTER_MS[p.idx])
+      expect(s.pick((p.picked = p.pick(st.offered)))).toBe(true);
   }
   // (the lobby builds the feed once the match is agreed and capture is steady: the room's never had a gap here)
   if (s.phase === "starting") build(p);
@@ -401,17 +502,21 @@ function lobbyFrame(p: Phone, d: Duel, now: number): void {
 
 const tickOf = (p: Phone): number => p.feed?.world.tick ?? -1;
 const ls = (p: Phone) => p.session!.lockstep!.status();
-const sideOf = (d: Duel, f: Faction): Phone => (d.host.feed!.local === f ? d.host : d.guest);
+const sideOf = (d: Duel, f: Faction): Phone =>
+  d.host.feed!.local === f ? d.host : d.guest;
 
 /** What has gone wrong on a phone that no waiting will mend, or null: an abort, a desync, a failed end check, a lobby or pairing error. */
 function broken(p: Phone): string | null {
-  if (p.aborts.length > 0) return `the scene was aborted (${p.aborts.join(", ")})`;
+  if (p.aborts.length > 0)
+    return `the scene was aborted (${p.aborts.join(", ")})`;
   if (p.feed?.abortReason) return `the feed aborted (${p.feed.abortReason})`;
   const l = p.session?.lockstep?.status();
   if (l?.desync) return `desync (${l.desyncReason})`;
-  if (l?.endCheck === "mismatch" || l?.endCheck === "unverified") return `end check ${l.endCheck}`;
+  if (l?.endCheck === "mismatch" || l?.endCheck === "unverified")
+    return `end check ${l.endCheck}`;
   const v = !p.feed ? p.lobby?.state() : undefined;
-  if (v?.step === "error" || v?.step === "closed") return `lobby ${v.step}${v.error ? `: ${v.error.message}` : ""}`;
+  if (v?.step === "error" || v?.step === "closed")
+    return `lobby ${v.step}${v.error ? `: ${v.error.message}` : ""}`;
   const pairing = !p.feed ? p.session?.pairing.state().phase : undefined;
   if (pairing === "failed" || pairing === "error") return `pairing ${pairing}`;
   return null;
@@ -433,14 +538,25 @@ function where(d: Duel): string {
 }
 
 /** Run the room until `done` holds; fail at once when a phone breaks, or after `limitMs` of true time. */
-function runUntil(d: Duel, done: () => boolean, limitMs: number, what: string): void {
+function runUntil(
+  d: Duel,
+  done: () => boolean,
+  limitMs: number,
+  what: string,
+): void {
   const end = d.link.now() + limitMs;
   while (!done()) {
     for (const p of [d.host, d.guest]) {
       const why = broken(p);
-      if (why) throw new Error(`${what}: the ${p.role}: ${why} at ${Math.round(d.link.now())} ms. ${where(d)}`);
+      if (why)
+        throw new Error(
+          `${what}: the ${p.role}: ${why} at ${Math.round(d.link.now())} ms. ${where(d)}`,
+        );
     }
-    if (d.link.now() >= end) throw new Error(`${what}: ran out of time at ${Math.round(d.link.now())} ms. ${where(d)}`);
+    if (d.link.now() >= end)
+      throw new Error(
+        `${what}: ran out of time at ${Math.round(d.link.now())} ms. ${where(d)}`,
+      );
     d.link.advance(STEP_MS);
     d.c.every?.(d);
     for (const p of [d.host, d.guest]) {
@@ -455,31 +571,52 @@ const flush = () => new Promise<void>((r) => setTimeout(r, 0));
 /** Pair (directly, or through the lobby's taps), play TICKS ticks, resign, and wait for the end check. */
 async function duel(c: Case): Promise<Duel> {
   const link = new RoomLink(c.room);
-  const d: Duel = { link, host: phone("host", link, c), guest: phone("guest", link, c), c, agreedAt: 0 };
+  const d: Duel = {
+    link,
+    host: phone("host", link, c),
+    guest: phone("guest", link, c),
+    c,
+    agreedAt: 0,
+  };
   c.prepare?.(d);
   if (c.lobby) {
     // the lobbies open (their rigs ready), then Host is tapped, and Join a little later; each phone's modem has run
     // nothing until its tap (stats().sample: the next frame it expects, 0 before its first block)
     await flush();
-    for (const p of [d.host, d.guest]) expect(p.lobby!.state().step).toBe("choose");
+    for (const p of [d.host, d.guest])
+      expect(p.lobby!.state().step).toBe("choose");
     for (const p of [d.host, d.guest]) {
       runUntil(d, () => link.now() >= TAP_MS[p.idx], 2000, "the lobbies");
-      expect(link.modems[p.idx].stats().sample, `${p.role}: its modem ran before the tap`).toBe(0);
+      expect(
+        link.modems[p.idx].stats().sample,
+        `${p.role}: its modem ran before the tap`,
+      ).toBe(0);
       p.tapAt = link.now();
       if (p.role === "host") p.lobby!.host();
       else p.lobby!.join();
       await flush();
       expect(p.linkAt, p.role).not.toBeNull();
     }
-    for (const p of [d.host, d.guest]) expect(p.lobby!.state().step).toBe("pairing");
+    for (const p of [d.host, d.guest])
+      expect(p.lobby!.state().step).toBe("pairing");
   }
   runUntil(d, () => !!d.host.feed && !!d.guest.feed, 60_000, "pairing");
   d.agreedAt = link.now();
-  runUntil(d, () => tickOf(d.host) >= TICKS && tickOf(d.guest) >= TICKS, TICKS * 100 * 1.4 + 10_000, "the match");
+  runUntil(
+    d,
+    () => tickOf(d.host) >= TICKS && tickOf(d.guest) >= TICKS,
+    TICKS * 100 * 1.4 + 10_000,
+    "the match",
+  );
   // blue resigns: both phones step it D ticks later, and the end check settles
   const blue = sideOf(d, "blue");
   blue.feed!.duel.resign(false);
-  runUntil(d, () => [d.host, d.guest].every((p) => ls(p).endCheck === "ok"), 20_000, "the end check");
+  runUntil(
+    d,
+    () => [d.host, d.guest].every((p) => ls(p).endCheck === "ok"),
+    20_000,
+    "the end check",
+  );
   const settle = link.now() + 1000;
   runUntil(d, () => link.now() >= settle, 2000, "after the end");
   return d;
@@ -523,7 +660,10 @@ interface PhoneReport {
   lockedAt: number | null;
 }
 
-function report(d: Duel, label: string): { D: number; rttMs: number | null; phones: PhoneReport[] } {
+function report(
+  d: Duel,
+  label: string,
+): { D: number; rttMs: number | null; phones: PhoneReport[] } {
   const res = d.host.session!.result()!;
   const phones = [d.host, d.guest].map((p): PhoneReport => {
     const st = p.session!.status();
@@ -537,35 +677,45 @@ function report(d: Duel, label: string): { D: number; rttMs: number | null; phon
       stallPct: Math.round((1000 * n) / (TICKS - SETTLED)) / 10,
       stalledTicks: n,
       stallTimeMs: Math.round(stallTimeMs),
-      stallTimePct: Math.round((1000 * stallTimeMs) / (p.to!.at - p.from!.at)) / 10,
+      stallTimePct:
+        Math.round((1000 * stallTimeMs) / (p.to!.at - p.from!.at)) / 10,
       stallMs: Math.round(l.stallMs),
       start: st.mode.start,
       switches: st.mode.switches,
-      last: st.mode.last ? `${st.mode.last.to} (${st.mode.last.why}) at ${Math.round(st.mode.last.at)} ms` : null,
+      last: st.mode.last
+        ? `${st.mode.last.to} (${st.mode.last.why}) at ${Math.round(st.mode.last.at)} ms`
+        : null,
       packets: st.packets,
       rxOk: st.link.rxOk,
       rxBad: st.link.rxBad,
-      snrDb: st.link.snrDb === null ? null : Math.round(st.link.snrDb * 10) / 10,
+      snrDb:
+        st.link.snrDb === null ? null : Math.round(st.link.snrDb * 10) / 10,
       rxq: st.rxq,
       peerRxq: st.peerRxq,
       framesIn: l.framesIn,
       framesBad: l.framesBad,
-      orderDelay: l.orderDelay === null ? null : Math.round(l.orderDelay * 10) / 10,
-      orderWait: l.orderWait && { meanMs: Math.round(l.orderWait.meanMs), worstMs: Math.round(l.orderWait.worstMs) },
+      orderDelay:
+        l.orderDelay === null ? null : Math.round(l.orderDelay * 10) / 10,
+      orderWait: l.orderWait && {
+        meanMs: Math.round(l.orderWait.meanMs),
+        worstMs: Math.round(l.orderWait.worstMs),
+      },
       maxSegments: p.maxSegments,
       maxQueued: p.maxQueued,
       maxQueuedTicks: p.maxQueuedTicks,
       bursts: p.bursts.length,
       drainedAt: p.drainedAt,
       tapAt: p.tapAt === null ? null : Math.round(p.tapAt),
-      lockedAt: p.lockedAt === null ? null : Math.round(p.lockedAt)
+      lockedAt: p.lockedAt === null ? null : Math.round(p.lockedAt),
     };
   });
   const out = { D: res.delay, rttMs: d.host.session!.status().rttMs, phones };
   console.log(
     `[duel-fullstack] ${label}: plan ${res.plan}, map ${res.mapId}, D ${res.delay}, rtt ${Math.round(out.rttMs ?? NaN)} ms, ` +
       `start ${res.fast ? "fast" : "robust"}, agreed at ${Math.round(d.agreedAt)} ms\n` +
-      phones.map((ph) => `  ${ph.role} (${ph.side}): ${JSON.stringify(ph)}`).join("\n")
+      phones
+        .map((ph) => `  ${ph.role} (${ph.side}): ${JSON.stringify(ph)}`)
+        .join("\n"),
   );
   return out;
 }
@@ -579,7 +729,13 @@ function expectGoodDuel(d: Duel, label: string): ReturnType<typeof report> {
   const out = report(d, label);
   const [h, g] = [d.host.session!.result()!, d.guest.session!.result()!];
   expect(g.setup).toEqual(h.setup);
-  expect([g.delay, g.fast, g.hostNonce, g.guestNonce, g.plan]).toEqual([h.delay, h.fast, h.hostNonce, h.guestNonce, h.plan]);
+  expect([g.delay, g.fast, g.hostNonce, g.guestNonce, g.plan]).toEqual([
+    h.delay,
+    h.fast,
+    h.hostNonce,
+    h.guestNonce,
+    h.plan,
+  ]);
   expect(g.local).not.toBe(h.local);
   expect(h.mapId).toBe(d.c.offer.map);
   expect(h.setup.mutators).toEqual(d.c.offer.mutators);
@@ -593,12 +749,23 @@ function expectGoodDuel(d: Duel, label: string): ReturnType<typeof report> {
   expect(tickOf(d.host)).toBe(tickOf(d.guest));
   expect(end).toBeGreaterThan(TICKS);
   let diff = -1;
-  for (let t = 0; t < end && diff < 0; t++) if (d.host.trails[t] === undefined || d.host.trails[t] !== d.guest.trails[t]) diff = t;
+  for (let t = 0; t < end && diff < 0; t++)
+    if (
+      d.host.trails[t] === undefined ||
+      d.host.trails[t] !== d.guest.trails[t]
+    )
+      diff = t;
   expect(diff, "the first tick whose trails differ").toBe(-1);
   expect(d.host.feed!.turnLog()).toEqual(d.guest.feed!.turnLog());
   for (const ph of out.phones) {
-    expect(1 - ph.stalledTicks / (TICKS - SETTLED), `${ph.role}: ticks without a stall`).toBeGreaterThanOrEqual(NEED_UNSTALLED);
-    expect(1 - ph.stallTimePct / 100, `${ph.role}: time without a stall`).toBeGreaterThanOrEqual(NEED_UNSTALLED);
+    expect(
+      1 - ph.stalledTicks / (TICKS - SETTLED),
+      `${ph.role}: ticks without a stall`,
+    ).toBeGreaterThanOrEqual(NEED_UNSTALLED);
+    expect(
+      1 - ph.stallTimePct / 100,
+      `${ph.role}: time without a stall`,
+    ).toBeGreaterThanOrEqual(NEED_UNSTALLED);
   }
   const blue = sideOf(d, "blue");
   const red = sideOf(d, "red");
@@ -606,17 +773,28 @@ function expectGoodDuel(d: Duel, label: string): ReturnType<typeof report> {
     const st = ls(p);
     expect(st.desync, p.role).toBe(false);
     expect(st.endCheck, p.role).toBe("ok");
-    expect(st.decided, p.role).toMatchObject({ winner: "red", resigned: "blue" });
+    expect(st.decided, p.role).toMatchObject({
+      winner: "red",
+      resigned: "blue",
+    });
     expect(p.feed!.world.winner).toBe("red");
     expect(p.aborts, p.role).toEqual([]);
     expect(p.local.writes(RECORD_KEY), p.role).toBe(1);
   }
   expect(blue.feed!.outcome).toBe("loss");
   expect(red.feed!.outcome).toBe("win");
-  expect(readTally(red.local)).toEqual({ w: 1, l: 0, d: 0, abandoned: 0, noContest: 0 });
+  expect(readTally(red.local)).toEqual({
+    w: 1,
+    l: 0,
+    d: 0,
+    abandoned: 0,
+    noContest: 0,
+  });
   // Save battle: the same record on both phones, and it replays to the same world with no divergence
   const rec = d.host.feed!.record();
-  expect(JSON.parse(JSON.stringify(d.guest.feed!.record()))).toEqual(JSON.parse(JSON.stringify(rec)));
+  expect(JSON.parse(JSON.stringify(d.guest.feed!.record()))).toEqual(
+    JSON.parse(JSON.stringify(rec)),
+  );
   expect(rec.end).toEqual({ tick: end, winner: "red", reason: "resign" });
   expect(rec.hashes.length).toBe(Math.floor(end / 100));
   const back = replay(parseRecord(JSON.stringify(rec)));
@@ -632,7 +810,10 @@ function expectGoodDuel(d: Duel, label: string): ReturnType<typeof report> {
   return out;
 }
 
-const cellOf = (c: Command) => ("x" in c && c.x !== undefined && c.y !== undefined ? { n: Math.floor(c.x), row: Math.floor(c.y * 16) } : null);
+const cellOf = (c: Command) =>
+  "x" in c && c.x !== undefined && c.y !== undefined
+    ? { n: Math.floor(c.x), row: Math.floor(c.y * 16) }
+    : null;
 
 /**
  * The bursts went over the modem as the lockstep cuts them: the rotation opened more than one segment on some
@@ -643,38 +824,80 @@ const cellOf = (c: Command) => ("x" in c && c.x !== undefined && c.y !== undefin
 function expectBurstsLanded(d: Duel): void {
   const w = d.host.feed!.world;
   const map = { width: w.width, height: w.height };
-  expect(Math.max(d.host.maxSegments, d.guest.maxSegments), "segments in the rotation at the most").toBeGreaterThan(1);
+  expect(
+    Math.max(d.host.maxSegments, d.guest.maxSegments),
+    "segments in the rotation at the most",
+  ).toBeGreaterThan(1);
   for (const p of [d.host, d.guest]) {
     const side = p.feed!.local;
     const friend = p === d.host ? d.guest : d.host;
-    expect(p.bursts.length, p.role).toBe((BURST_LAST - BURST_FROM) / BURST_EVERY + 1);
-    expect(p.drainedAt, `${p.role}: the queue emptied after the last burst`).not.toBeNull();
-    const stepped = friend.feed!.turnLog().filter(([, s]) => s === side).flatMap(([t, , cmds]) => cmds.map((c) => [t, c] as const));
+    expect(p.bursts.length, p.role).toBe(
+      (BURST_LAST - BURST_FROM) / BURST_EVERY + 1,
+    );
+    expect(
+      p.drainedAt,
+      `${p.role}: the queue emptied after the last burst`,
+    ).not.toBeNull();
+    const stepped = friend
+      .feed!.turnLog()
+      .filter(([, s]) => s === side)
+      .flatMap(([t, , cmds]) => cmds.map((c) => [t, c] as const));
     p.bursts.forEach(({ at, ids }, n) => {
       const what = `${p.role}'s burst ${n}`;
       const pieces = stepped
-        .filter(([, c]) => c.type === "move" && cellOf(c)?.n === n && cellOf(c)?.row === MOVE_ROW)
+        .filter(
+          ([, c]) =>
+            c.type === "move" &&
+            cellOf(c)?.n === n &&
+            cellOf(c)?.row === MOVE_ROW,
+        )
         .map(([, c]) => c as Extract<Command, { type: "move" }>);
       expect(pieces.length, `${what}: pieces`).toBeGreaterThan(1);
-      for (const c of pieces) expect(commandBits(c, map), what).toBeLessThanOrEqual(C_MAX);
-      expect(stepped.some(([, c]) => c.type === "attackMove" && cellOf(c)?.n === n && cellOf(c)?.row === ATTACK_ROW), `${what}: its attackMove`).toBe(false);
+      for (const c of pieces)
+        expect(commandBits(c, map), what).toBeLessThanOrEqual(C_MAX);
+      expect(
+        stepped.some(
+          ([, c]) =>
+            c.type === "attackMove" &&
+            cellOf(c)?.n === n &&
+            cellOf(c)?.row === ATTACK_ROW,
+        ),
+        `${what}: its attackMove`,
+      ).toBe(false);
       const got = new Set(pieces.flatMap((c) => c.unitIds));
       for (const id of ids) {
-        if (id >= 5000) expect(got.has(id), `${what}: padding id ${id}`).toBe(true);
+        if (id >= 5000)
+          expect(got.has(id), `${what}: padding id ${id}`).toBe(true);
         else if (!got.has(id))
-          expect(stepped.some(([t, c]) => t > at && (c.type === "move" || c.type === "attackMove") && c.unitIds.includes(id)), `${what}: unit ${id}`).toBe(true);
+          expect(
+            stepped.some(
+              ([t, c]) =>
+                t > at &&
+                (c.type === "move" || c.type === "attackMove") &&
+                c.unitIds.includes(id),
+            ),
+            `${what}: unit ${id}`,
+          ).toBe(true);
       }
     });
   }
 }
 
 describe("a sound duel through the room, lobby to report", () => {
-  it("high plan, 48/48 kHz, 20 cm: a built-in map", { timeout: 150_000 }, async () => {
-    const d = await duel({ seed: 101, room: { seed: 101, distanceCm: 20 }, offer: { map: "riverlands", mutators: [], hostSide: "blue" } });
-    const out = expectGoodDuel(d, "high 48/48 20 cm");
-    expect(d.host.session!.result()!.fast).toBe(true);
-    for (const ph of out.phones) expect(ph.switches).toBe(0);
-  });
+  it(
+    "high plan, 48/48 kHz, 20 cm: a built-in map",
+    { timeout: 150_000 },
+    async () => {
+      const d = await duel({
+        seed: 101,
+        room: { seed: 101, distanceCm: 20 },
+        offer: { map: "riverlands", mutators: [], hostSide: "blue" },
+      });
+      const out = expectGoodDuel(d, "high 48/48 20 cm");
+      expect(d.host.session!.result()!.fast).toBe(true);
+      for (const ph of out.phones) expect(ph.switches).toBe(0);
+    },
+  );
 
   it(
     "high plan, 48/44.1 kHz at ±300 ppm, 30 cm, game audio through the guard and the own path at +40 dB: a random map, bursts of 30-id orders",
@@ -683,118 +906,200 @@ describe("a sound duel through the room, lobby to report", () => {
       const hard = { ownDb: 40, jammerDb: -30 };
       const d = await duel({
         seed: 102,
-        room: { seed: 102, distanceCm: 30, a: { ...hard, ppm: 300 }, b: { ...hard, sampleRate: 44100, ppm: -300 } },
-        offer: { map: randomMapId("desert", 0x1a2b3c), mutators: ["veterans"], hostSide: "red" },
-        bursts: true
+        room: {
+          seed: 102,
+          distanceCm: 30,
+          a: { ...hard, ppm: 300 },
+          b: { ...hard, sampleRate: 44100, ppm: -300 },
+        },
+        offer: {
+          map: randomMapId("desert", 0x1a2b3c),
+          mutators: ["veterans"],
+          hostSide: "red",
+        },
+        bursts: true,
       });
-      expectGoodDuel(d, "high 48/44.1 ±300 ppm 30 cm, jammer, own +40 dB, bursts");
+      expectGoodDuel(
+        d,
+        "high 48/44.1 ±300 ppm 30 cm, jammer, own +40 dB, bursts",
+      );
       expectBurstsLanded(d);
-    }
+    },
   );
 
-  it("low plan, 48/48 kHz, 20 cm, bursts of 30-id orders", { timeout: 180_000 }, async () => {
-    const d = await duel({
-      seed: 103,
-      room: { seed: 103, distanceCm: 20, plan: "low" },
-      offer: { map: "dune-sea", mutators: ["goldrush"], hostSide: "blue" },
-      bursts: true
-    });
-    expectGoodDuel(d, "low 48/48 20 cm, bursts");
-    expect(d.host.session!.result()!.plan).toBe("low");
-    expectBurstsLanded(d);
-  });
+  it(
+    "low plan, 48/48 kHz, 20 cm, bursts of 30-id orders",
+    { timeout: 180_000 },
+    async () => {
+      const d = await duel({
+        seed: 103,
+        room: { seed: 103, distanceCm: 20, plan: "low" },
+        offer: { map: "dune-sea", mutators: ["goldrush"], hostSide: "blue" },
+        bursts: true,
+      });
+      expectGoodDuel(d, "low 48/48 20 cm, bursts");
+      expect(d.host.session!.result()!.plan).toBe("low");
+      expectBurstsLanded(d);
+    },
+  );
 
-  it("a 1 s capture gap on one phone mid-match, and a 700 ms suspension (a frame jump) on the other", { timeout: 180_000 }, async () => {
-    // 30 s in, the host's microphone gives 1 s of digital silence; 30 s later the guest's audio thread misses 700 ms
-    // (nothing rendered or captured: its frame counter jumps, as the worklet's skip makes it)
-    interface Trouble {
-      kind: "gap" | "jump";
-      idx: 0 | 1;
-      atTick: number;
-      ms: number;
-      /** When it struck (true time), and both phones' lockstep stall time then and 8 s later. */
-      at: number | null;
-      before: [number, number] | null;
-      after: [number, number] | null;
-    }
-    const trouble: Trouble[] = [
-      { kind: "gap", idx: 0, atTick: 300, ms: 1000, at: null, before: null, after: null },
-      { kind: "jump", idx: 1, atTick: 600, ms: 700, at: null, before: null, after: null }
-    ];
-    const stalls = (d: Duel): [number, number] => [ls(d.host).stallMs, ls(d.guest).stallMs];
-    // what each modem said of its input: gaps (a start, then the total once capture resumes) and jumps
-    const gaps: [{ sample: number; frames: number }[], { sample: number; frames: number }[]] = [[], []];
-    const d = await duel({
-      seed: 104,
-      room: { seed: 104, distanceCm: 20, b: { ppm: 120 } },
-      offer: { map: randomMapId("arctic", 77), mutators: [], hostSide: "blue" },
-      prepare: (d) => {
-        for (const i of [0, 1] as const) {
-          const m = d.link.modems[i];
-          const take = m.takeGaps.bind(m);
-          m.takeGaps = () => {
-            const g = take();
-            for (const e of g) gaps[i].push({ ...e });
-            return g;
-          };
-        }
-      },
-      every: (d) => {
-        for (const e of trouble) {
-          if (e.at === null && tickOf(e.idx ? d.guest : d.host) >= e.atTick) {
-            e.at = d.link.now();
-            e.before = stalls(d);
-            if (e.kind === "gap") d.link.room.captureGap(e.idx, e.ms);
-            else d.link.room.jump(e.idx, e.ms);
-          }
-          if (e.at !== null && !e.after && d.link.now() >= e.at + 8000) e.after = stalls(d);
-        }
+  it(
+    "a 1 s capture gap on one phone mid-match, and a 700 ms suspension (a frame jump) on the other",
+    { timeout: 180_000 },
+    async () => {
+      // 30 s in, the host's microphone gives 1 s of digital silence; 30 s later the guest's audio thread misses 700 ms
+      // (nothing rendered or captured: its frame counter jumps, as the worklet's skip makes it)
+      interface Trouble {
+        kind: "gap" | "jump";
+        idx: 0 | 1;
+        atTick: number;
+        ms: number;
+        /** When it struck (true time), and both phones' lockstep stall time then and 8 s later. */
+        at: number | null;
+        before: [number, number] | null;
+        after: [number, number] | null;
       }
-    });
-    expectGoodDuel(d, "1 s capture gap (host), 700 ms jump (guest)");
-    // the modems saw them: the host's input missing for 1 s, the guest's frame counter jumping 700 ms
-    expect(gaps[0]).toHaveLength(2);
-    expect(gaps[0][0]!.frames).toBe(0);
-    expect(Math.abs(gaps[0][1]!.frames - 48000)).toBeLessThanOrEqual(256);
-    expect(gaps[1]).toEqual([
-      { sample: gaps[1][0]!.sample, frames: 0 },
-      { sample: gaps[1][0]!.sample, frames: 33600 }
-    ]);
-    // each was felt, and each phone's stall from it stayed within the trouble and the 2.5 s the spec gives the link
-    // to deliver again after a gap on either phone
-    for (const e of trouble) {
-      const cost = [0, 1].map((i) => Math.round(e.after![i]! - e.before![i]!));
-      console.log(`[duel-fullstack]   ${e.ms} ms ${e.kind} on the ${e.idx ? "guest" : "host"} at tick ${e.atTick}: stalled host ${cost[0]} ms, guest ${cost[1]} ms`);
-      expect(Math.max(...cost), e.kind).toBeGreaterThan(0);
-      for (const c of cost) expect(c, e.kind).toBeLessThanOrEqual(e.ms + 2500);
-    }
-  });
+      const trouble: Trouble[] = [
+        {
+          kind: "gap",
+          idx: 0,
+          atTick: 300,
+          ms: 1000,
+          at: null,
+          before: null,
+          after: null,
+        },
+        {
+          kind: "jump",
+          idx: 1,
+          atTick: 600,
+          ms: 700,
+          at: null,
+          before: null,
+          after: null,
+        },
+      ];
+      const stalls = (d: Duel): [number, number] => [
+        ls(d.host).stallMs,
+        ls(d.guest).stallMs,
+      ];
+      // what each modem said of its input: gaps (a start, then the total once capture resumes) and jumps
+      const gaps: [
+        { sample: number; frames: number }[],
+        { sample: number; frames: number }[],
+      ] = [[], []];
+      const d = await duel({
+        seed: 104,
+        room: { seed: 104, distanceCm: 20, b: { ppm: 120 } },
+        offer: {
+          map: randomMapId("arctic", 77),
+          mutators: [],
+          hostSide: "blue",
+        },
+        prepare: (d) => {
+          for (const i of [0, 1] as const) {
+            const m = d.link.modems[i];
+            const take = m.takeGaps.bind(m);
+            m.takeGaps = () => {
+              const g = take();
+              for (const e of g) gaps[i].push({ ...e });
+              return g;
+            };
+          }
+        },
+        every: (d) => {
+          for (const e of trouble) {
+            if (e.at === null && tickOf(e.idx ? d.guest : d.host) >= e.atTick) {
+              e.at = d.link.now();
+              e.before = stalls(d);
+              if (e.kind === "gap") d.link.room.captureGap(e.idx, e.ms);
+              else d.link.room.jump(e.idx, e.ms);
+            }
+            if (e.at !== null && !e.after && d.link.now() >= e.at + 8000)
+              e.after = stalls(d);
+          }
+        },
+      });
+      expectGoodDuel(d, "1 s capture gap (host), 700 ms jump (guest)");
+      // the modems saw them: the host's input missing for 1 s, the guest's frame counter jumping 700 ms
+      expect(gaps[0]).toHaveLength(2);
+      expect(gaps[0][0]!.frames).toBe(0);
+      expect(Math.abs(gaps[0][1]!.frames - 48000)).toBeLessThanOrEqual(256);
+      expect(gaps[1]).toEqual([
+        { sample: gaps[1][0]!.sample, frames: 0 },
+        { sample: gaps[1][0]!.sample, frames: 33600 },
+      ]);
+      // each was felt, and each phone's stall from it stayed within the trouble and the 2.5 s the spec gives the link
+      // to deliver again after a gap on either phone
+      for (const e of trouble) {
+        const cost = [0, 1].map((i) =>
+          Math.round(e.after![i]! - e.before![i]!),
+        );
+        console.log(
+          `[duel-fullstack]   ${e.ms} ms ${e.kind} on the ${e.idx ? "guest" : "host"} at tick ${e.atTick}: stalled host ${cost[0]} ms, guest ${cost[1]} ms`,
+        );
+        expect(Math.max(...cost), e.kind).toBeGreaterThan(0);
+        for (const c of cost)
+          expect(c, e.kind).toBeLessThanOrEqual(e.ms + 2500);
+      }
+    },
+  );
 
   // Host and Join tapped in the lobby, as it runs them: the host on its band plan (Advanced), the Join listening for
   // either plan's host band from the high plan's guest band from its tap on (its Session already sending lobby
   // frames), and moving to the plan it locks on
-  const joins: [BandPlan, RoomLinkOptions["b"], string, Required<HostOffer>["mutators"]][] = [
-    ["high", { sampleRate: 44100, ppm: -120 }, "frostbite", ["rapidfab", "veterans"]],
-    ["low", { ppm: 150 }, "proving-grounds", []]
+  const joins: [
+    BandPlan,
+    RoomLinkOptions["b"],
+    string,
+    Required<HostOffer>["mutators"],
+  ][] = [
+    [
+      "high",
+      { sampleRate: 44100, ppm: -120 },
+      "frostbite",
+      ["rapidfab", "veterans"],
+    ],
+    ["low", { ppm: 150 }, "proving-grounds", []],
   ];
   for (const [plan, b, map, mutators] of joins) {
-    it(`Join detecting the plan, the host on ${plan}, both phones through the lobby`, { timeout: 180_000 }, async () => {
-      const seed = plan === "high" ? 105 : 106;
-      const d = await duel({ seed, lobby: true, room: { seed, distanceCm: 20, plan, guestRx: "detect", b }, offer: { map, mutators, hostSide: "blue" } });
-      expectGoodDuel(d, `Join detecting (host on ${plan}), through the lobby`);
-      expect(d.host.session!.result()!.plan).toBe(plan);
-      // the lobbies asked for the links a Host and a Join tap make
-      expect(d.host.linkCfgs).toEqual([{ plan, tx: "host", rx: "guest" }]);
-      expect(d.guest.linkCfgs).toEqual([{ plan: "high", tx: "guest", rx: "detect" }]);
-      expect(d.guest.link.stats().plan).toBe(plan);
-      // it detected after its Join tap, not before (the host's signal was in the room from the Host tap on)
-      expect(d.guest.lockedAt!, "the Join's first lock").toBeGreaterThan(d.guest.tapAt!);
-      // the Join's guard followed the plan it locked on; each phone heard its own signal (no route warning)
-      expect(d.guest.guards[d.guest.guards.length - 1]).toBe(plan);
-      for (const p of [d.host, d.guest]) {
-        expect(p.released, p.role).toEqual([]);
-        expect(p.lobby!.state(), p.role).toMatchObject({ step: "started", route: false, error: null });
-      }
-    });
+    it(
+      `Join detecting the plan, the host on ${plan}, both phones through the lobby`,
+      { timeout: 180_000 },
+      async () => {
+        const seed = plan === "high" ? 105 : 106;
+        const d = await duel({
+          seed,
+          lobby: true,
+          room: { seed, distanceCm: 20, plan, guestRx: "detect", b },
+          offer: { map, mutators, hostSide: "blue" },
+        });
+        expectGoodDuel(
+          d,
+          `Join detecting (host on ${plan}), through the lobby`,
+        );
+        expect(d.host.session!.result()!.plan).toBe(plan);
+        // the lobbies asked for the links a Host and a Join tap make
+        expect(d.host.linkCfgs).toEqual([{ plan, tx: "host", rx: "guest" }]);
+        expect(d.guest.linkCfgs).toEqual([
+          { plan: "high", tx: "guest", rx: "detect" },
+        ]);
+        expect(d.guest.link.stats().plan).toBe(plan);
+        // it detected after its Join tap, not before (the host's signal was in the room from the Host tap on)
+        expect(d.guest.lockedAt!, "the Join's first lock").toBeGreaterThan(
+          d.guest.tapAt!,
+        );
+        // the Join's guard followed the plan it locked on; each phone heard its own signal (no route warning)
+        expect(d.guest.guards[d.guest.guards.length - 1]).toBe(plan);
+        for (const p of [d.host, d.guest]) {
+          expect(p.released, p.role).toEqual([]);
+          expect(p.lobby!.state(), p.role).toMatchObject({
+            step: "started",
+            route: false,
+            error: null,
+          });
+        }
+      },
+    );
   }
 });

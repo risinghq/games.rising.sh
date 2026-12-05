@@ -5,7 +5,16 @@ import { isStunned } from "./stun";
 import { applySpawnRank } from "./rules";
 import { wreckRestingSpot } from "./salvage";
 import type { Command, Unit, World } from "./types";
-import { buildingCenter, hqOf, inBounds, passable, removeBuilding, sideFrame, spawnUnit, terrainAt } from "./world";
+import {
+  buildingCenter,
+  hqOf,
+  inBounds,
+  passable,
+  removeBuilding,
+  sideFrame,
+  spawnUnit,
+  terrainAt,
+} from "./world";
 import { sidesOf } from "./sides";
 import { atan2, cos, hypot, sin } from "./fmath";
 
@@ -37,7 +46,10 @@ export function liftedBy(w: World, c: Unit): Unit | null {
 
 /** Is Condor `c` free to hook onto a Goliath (own, empty, not on a lift already)? */
 export const canCarry = (c: Unit): boolean =>
-  isTransport(c.kind) && (c.passengers?.length ?? 0) === 0 && c.order.type !== "lift" && c.hp > 0;
+  isTransport(c.kind) &&
+  (c.passengers?.length ?? 0) === 0 &&
+  c.order.type !== "lift" &&
+  c.hp > 0;
 
 /**
  * Why `condors` can't lift Goliath `g` (null: they can). Two empty Condors
@@ -53,7 +65,12 @@ export function liftBlocker(condors: readonly Unit[], g: Unit): string | null {
 }
 
 /** Where carrier `i` (0: its left, 1: its right) hangs on a Goliath at (x, y) facing `facing`. */
-function hookPoint(x: number, y: number, facing: number, i: number): { x: number; y: number } {
+function hookPoint(
+  x: number,
+  y: number,
+  facing: number,
+  i: number,
+): { x: number; y: number } {
   const s = (i === 0 ? -1 : 1) * GOLIATH.lift.span;
   // the Goliath's right hand: (cos f, sin f) for a facing clockwise from North
   return { x: x + cos(facing) * s, y: y + sin(facing) * s };
@@ -97,7 +114,12 @@ function release(w: World, g: Unit): void {
  * tile within GOLIATH.lift.setDownSearch (scanned in the side's own frame,
  * so red's choice mirrors blue's). Null when there is none.
  */
-export function setDownPoint(w: World, g: Unit, x: number, y: number): { x: number; y: number } | null {
+export function setDownPoint(
+  w: World,
+  g: Unit,
+  x: number,
+  y: number,
+): { x: number; y: number } | null {
   const ok = (tx: number, ty: number) => passable(w, tx, ty, "ground");
   // (the tile under the point in the side's frame: on a tile edge, red's is blue's mirror)
   const fr = sideFrame(w, g.faction);
@@ -123,24 +145,32 @@ export function setDownPoint(w: World, g: Unit, x: number, y: number): { x: numb
 // ----------------------------------------------------------- commands ---
 
 /** Apply a `lift` command: the two nearest free Condors of those named fly in to hook onto the Goliath. */
-export function applyLiftCommand(w: World, c: Extract<Command, { type: "lift" }>): void {
+export function applyLiftCommand(
+  w: World,
+  c: Extract<Command, { type: "lift" }>,
+): void {
   const g = w.units.get(c.goliathId);
   if (!g || g.faction !== c.faction || !g.goliath) return;
   const condors: Unit[] = [];
   for (const id of c.unitIds) {
     const u = w.units.get(id);
-    if (u && u.faction === c.faction && canCarry(u) && !condors.includes(u)) condors.push(u);
+    if (u && u.faction === c.faction && canCarry(u) && !condors.includes(u))
+      condors.push(u);
   }
   if (liftBlocker(condors, g)) return;
   // the two nearest (ties: the earlier-built)
-  condors.sort((a, b) => hypot(a.x - g.x, a.y - g.y) - hypot(b.x - g.x, b.y - g.y) || a.id - b.id);
+  condors.sort(
+    (a, b) =>
+      hypot(a.x - g.x, a.y - g.y) - hypot(b.x - g.x, b.y - g.y) || a.id - b.id,
+  );
   const [a, b] = condors as [Unit, Unit];
   // each takes the side it is nearer (fewer crossings)
   const l = hookPoint(g.x, g.y, g.facing, 0);
   const r = hookPoint(g.x, g.y, g.facing, 1);
   const straight = hypot(a.x - l.x, a.y - l.y) + hypot(b.x - r.x, b.y - r.y);
   const crossed = hypot(a.x - r.x, a.y - r.y) + hypot(b.x - l.x, b.y - l.y);
-  const carriers: [number, number] = crossed < straight - 1e-9 ? [b.id, a.id] : [a.id, b.id];
+  const carriers: [number, number] =
+    crossed < straight - 1e-9 ? [b.id, a.id] : [a.id, b.id];
   for (const u of [a, b]) {
     u.order = { type: "lift", goliathId: g.id };
     u.path = null;
@@ -154,9 +184,16 @@ export function applyLiftCommand(w: World, c: Extract<Command, { type: "lift" }>
 }
 
 /** The orders a lift takes: they fly it, set it down or hover it, and call off one still hooking on. */
-export type LiftOrder = Extract<Command, { type: "move" | "attackMove" | "unload" | "stop" }>;
+export type LiftOrder = Extract<
+  Command,
+  { type: "move" | "attackMove" | "unload" | "stop" }
+>;
 
-const isLiftOrder = (c: Command): c is LiftOrder => c.type === "move" || c.type === "attackMove" || c.type === "unload" || c.type === "stop";
+const isLiftOrder = (c: Command): c is LiftOrder =>
+  c.type === "move" ||
+  c.type === "attackMove" ||
+  c.type === "unload" ||
+  c.type === "stop";
 
 /**
  * One tick's memory of the orders hooking Goliaths ignored (sim.ts step keeps
@@ -191,7 +228,11 @@ export interface HeldLiftOrders {
  * remembers it in `held.ignored`, and when a later command calls that lift
  * off, the order moves to `held.freed` for the caller to apply.
  */
-export function routeLiftCommand(w: World, c: Command, held?: HeldLiftOrders): Set<number> {
+export function routeLiftCommand(
+  w: World,
+  c: Command,
+  held?: HeldLiftOrders,
+): Set<number> {
   const handled = new Set<number>();
   if (!("unitIds" in c) || c.type === "lift") return handled;
   for (const id of c.unitIds) {
@@ -216,7 +257,10 @@ export function routeLiftCommand(w: World, c: Command, held?: HeldLiftOrders): S
       continue;
     }
     // (kept over the map: a lift never flies off its edge)
-    const onMap = (x: number, y: number) => ({ x: Math.min(w.width - 0.5, Math.max(0.5, x)), y: Math.min(w.height - 0.5, Math.max(0.5, y)) });
+    const onMap = (x: number, y: number) => ({
+      x: Math.min(w.width - 0.5, Math.max(0.5, x)),
+      y: Math.min(w.height - 0.5, Math.max(0.5, y)),
+    });
     if (c.type === "stop") {
       lift.dest = null;
       lift.setDown = false;
@@ -231,7 +275,9 @@ export function routeLiftCommand(w: World, c: Command, held?: HeldLiftOrders): S
   }
   // a named Goliath still on a hooking lift ignored this order (its Condors weren't named): it remembers it
   if (held && isLiftOrder(c))
-    for (const id of handled) if (w.units.get(id)?.goliath?.lift?.phase === "hooking") held.ignored.set(id, c);
+    for (const id of handled)
+      if (w.units.get(id)?.goliath?.lift?.phase === "hooking")
+        held.ignored.set(id, c);
   return handled;
 }
 
@@ -256,12 +302,21 @@ export function tickLift(w: World): void {
     const lift = g.goliath?.lift;
     if (!lift) continue;
     const cs = lift.carriers.map((id) => w.units.get(id));
-    if (cs.some((c) => !c || c.hp <= 0 || c.order.type !== "lift" || c.order.goliathId !== g.id)) {
+    if (
+      cs.some(
+        (c) =>
+          !c ||
+          c.hp <= 0 ||
+          c.order.type !== "lift" ||
+          c.order.goliathId !== g.id,
+      )
+    ) {
       if (lift.phase === "hooking") release(w, g); // (one dropped out before take-off: called off)
       continue; // (carrying: dropLifts deals with a lost Condor)
     }
     const carriers = cs as Unit[];
-    if (isStunned(w, g.id) || carriers.some((c) => isStunned(w, c.id))) continue;
+    if (isStunned(w, g.id) || carriers.some((c) => isStunned(w, c.id)))
+      continue;
     if (lift.phase === "hooking") {
       let on = 0;
       carriers.forEach((c, i) => {
@@ -275,7 +330,15 @@ export function tickLift(w: World): void {
       if (on < 2) continue;
       lift.phase = "carrying";
       for (const c of carriers) c.facing = g.facing;
-      w.fx.push({ type: "goliathLift", faction: g.faction, id: g.id, carrierIds: [...lift.carriers], state: "hooked", x: g.x, y: g.y });
+      w.fx.push({
+        type: "goliathLift",
+        faction: g.faction,
+        id: g.id,
+        carrierIds: [...lift.carriers],
+        state: "hooked",
+        x: g.x,
+        y: g.y,
+      });
     } else if (lift.dest) {
       const d = lift.dest;
       face(g, d.x, d.y);
@@ -308,7 +371,15 @@ function setDown(w: World, g: Unit): void {
   g.order = { type: "idle" };
   g.path = null;
   g.pathGoal = null;
-  w.fx.push({ type: "goliathLift", faction: g.faction, id: g.id, carrierIds: ids, state: "setDown", x: g.x, y: g.y });
+  w.fx.push({
+    type: "goliathLift",
+    faction: g.faction,
+    id: g.id,
+    carrierIds: ids,
+    state: "setDown",
+    x: g.x,
+    y: g.y,
+  });
 }
 
 /**
@@ -325,7 +396,8 @@ export function dropLifts(w: World): void {
     if (!lift) continue;
     const cs = lift.carriers.map((id) => w.units.get(id));
     const down = cs.find((c) => !c || c.hp <= 0);
-    if (down === undefined && cs.every((c) => c!.order.type === "lift")) continue;
+    if (down === undefined && cs.every((c) => c!.order.type === "lift"))
+      continue;
     const ids = [...lift.carriers];
     const phase = lift.phase;
     release(w, g);
@@ -350,7 +422,16 @@ export function dropLifts(w: World): void {
     g.order = { type: "idle" };
     g.path = null;
     g.pathGoal = null;
-    w.fx.push({ type: "goliathLift", faction: g.faction, id: g.id, carrierIds: ids, state: "dropped", x: g.x, y: g.y, destroyed: !lands || g.hp <= 0 });
+    w.fx.push({
+      type: "goliathLift",
+      faction: g.faction,
+      id: g.id,
+      carrierIds: ids,
+      state: "dropped",
+      x: g.x,
+      y: g.y,
+      destroyed: !lands || g.hp <= 0,
+    });
   }
 }
 
@@ -361,7 +442,7 @@ const ARMADA: readonly (readonly [number, number])[] = [
   [-1, -1],
   [1, -1],
   [-1, 1],
-  [1, 1]
+  [1, 1],
 ];
 
 /**
@@ -380,12 +461,20 @@ export function armadaStart(w: World): void {
     if (!hq) continue;
     const fr = sideFrame(w, f);
     const home = fr.toFrame(buildingCenter(hq));
-    for (const b of [...w.buildings.values()]) if (b.faction === f) removeBuilding(w, b);
-    for (const u of [...w.units.values()]) if (u.faction === f) w.units.delete(u.id);
+    for (const b of [...w.buildings.values()])
+      if (b.faction === f) removeBuilding(w, b);
+    for (const u of [...w.units.values()])
+      if (u.faction === f) w.units.delete(u.id);
     for (const [dx, dy] of ARMADA) {
       const at = fr.toWorld({
-        x: Math.min(w.width - edge, Math.max(edge, home.x + dx * GOLIATH.armada.gap)),
-        y: Math.min(w.height - edge, Math.max(edge, home.y + dy * GOLIATH.armada.gap))
+        x: Math.min(
+          w.width - edge,
+          Math.max(edge, home.x + dx * GOLIATH.armada.gap),
+        ),
+        y: Math.min(
+          w.height - edge,
+          Math.max(edge, home.y + dy * GOLIATH.armada.gap),
+        ),
       });
       const g = spawnUnit(w, "goliath", f, at.x, at.y);
       face(g, centre.x, centre.y);
@@ -397,7 +486,12 @@ export function armadaStart(w: World): void {
         c.order = { type: "lift", goliathId: g.id };
         return c.id;
       });
-      g.goliath!.lift = { carriers: carriers as [number, number], phase: "carrying", dest: null, setDown: false };
+      g.goliath!.lift = {
+        carriers: carriers as [number, number],
+        phase: "carrying",
+        dest: null,
+        setDown: false,
+      };
     }
   }
 }

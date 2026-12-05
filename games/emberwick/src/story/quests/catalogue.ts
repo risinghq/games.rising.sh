@@ -1,8 +1,17 @@
 // ---- the quest catalogue, keyed by quest id (the key order is the journal order) -------------------
-import { QUESTS } from './book.js';
-import { MAIN_QUEST } from './main.js';
-import { BASIL_QUEST, CAT_QUEST, OVEN_QUEST, PUMPKINS_QUEST, SHRINE_QUEST, TOAD_QUEST, TROLL_QUEST, TUNNEL_QUEST, WATCH_QUEST } from './side.js';
-
+import { QUESTS } from "./book.js";
+import { MAIN_QUEST } from "./main.js";
+import {
+  BASIL_QUEST,
+  CAT_QUEST,
+  OVEN_QUEST,
+  PUMPKINS_QUEST,
+  SHRINE_QUEST,
+  TOAD_QUEST,
+  TROLL_QUEST,
+  TUNNEL_QUEST,
+  WATCH_QUEST,
+} from "./side.js";
 
 export function registerQuests(): void {
   Object.assign(QUESTS, {

@@ -1,8 +1,21 @@
-import { BUILDINGS, DAMAGE_VS, GOLIATH, UNITS, type ArmedStats } from "../balance";
+import {
+  BUILDINGS,
+  DAMAGE_VS,
+  GOLIATH,
+  UNITS,
+  type ArmedStats,
+} from "../balance";
 import { knownBuildings } from "../fog";
 import { GOLIATH_WEAPONS, weaponReady } from "../goliath";
 import { unitSeenBy } from "../infantry";
-import type { ArmorClass, Domain, Faction, Unit, UnitKind, World } from "../types";
+import type {
+  ArmorClass,
+  Domain,
+  Faction,
+  Unit,
+  UnitKind,
+  World,
+} from "../types";
 import { hypot } from "../fmath";
 
 /**
@@ -15,7 +28,8 @@ import { hypot } from "../fmath";
 /** Enemy units `faction` can see right now (fog and Woods concealment applied). */
 export function seenEnemies(w: World, faction: Faction): Unit[] {
   const out: Unit[] = [];
-  for (const u of w.units.values()) if (u.faction !== faction && unitSeenBy(w, faction, u)) out.push(u);
+  for (const u of w.units.values())
+    if (u.faction !== faction && unitSeenBy(w, faction, u)) out.push(u);
   return out;
 }
 
@@ -27,7 +41,11 @@ export function seenEnemies(w: World, faction: Faction): Unit[] {
  */
 export function aaWeight(st: ArmedStats): number {
   if (st.targets !== "air" && st.targets !== "both") return 0;
-  return Math.min(1, Math.round((10 * st.dps * (st.airMult ?? 1)) / UNITS["flak-crawler"].dps) / 10);
+  return Math.min(
+    1,
+    Math.round((10 * st.dps * (st.airMult ?? 1)) / UNITS["flak-crawler"].dps) /
+      10,
+  );
 }
 
 /**
@@ -38,18 +56,32 @@ export function aaWeight(st: ArmedStats): number {
  * out, or carried on a lift — not its kind's summary numbers (an 8-tile
  * full Flak). One only remembered (no state to read) counts with all of them.
  */
-export function unitAntiAir(u: Sighting | Unit): { weight: number; range: number } {
-  if (u.kind !== "goliath") return { weight: aaWeight(UNITS[u.kind]), range: UNITS[u.kind].range };
+export function unitAntiAir(u: Sighting | Unit): {
+  weight: number;
+  range: number;
+} {
+  if (u.kind !== "goliath")
+    return { weight: aaWeight(UNITS[u.kind]), range: UNITS[u.kind].range };
   const live = "goliath" in u && u.goliath ? (u as Unit) : null;
   let dps = 0;
   let range = 0;
   for (const k of GOLIATH_WEAPONS) {
     const st = GOLIATH.weapons[k];
-    if ((st.targets !== "air" && st.targets !== "both") || (live && !weaponReady(live, k))) continue;
+    if (
+      (st.targets !== "air" && st.targets !== "both") ||
+      (live && !weaponReady(live, k))
+    )
+      continue;
     dps += st.dps * (st.airMult ?? 1);
     range = Math.max(range, st.range);
   }
-  return { weight: Math.min(1, Math.round((10 * dps) / UNITS["flak-crawler"].dps) / 10), range };
+  return {
+    weight: Math.min(
+      1,
+      Math.round((10 * dps) / UNITS["flak-crawler"].dps) / 10,
+    ),
+    range,
+  };
 }
 
 /** Anti-air (in Flak) covering a spot at least this much keeps drones and dropships away. */
@@ -73,7 +105,11 @@ export type Sighting = Pick<Unit, "id" | "kind" | "x" | "y">;
  * point-defence gun doesn't count (it swats lone drones, it doesn't close
  * the sky).
  */
-export function aaSources(w: World, faction: Faction, seen?: readonly Sighting[]): AaSource[] {
+export function aaSources(
+  w: World,
+  faction: Faction,
+  seen?: readonly Sighting[],
+): AaSource[] {
   const out: AaSource[] = [];
   for (const u of seen ?? seenEnemies(w, faction)) {
     const { weight, range } = unitAntiAir(u);
@@ -83,13 +119,23 @@ export function aaSources(w: World, faction: Faction, seen?: readonly Sighting[]
     if (kb.kind === "hq") continue;
     const st = BUILDINGS[kb.kind];
     const weight = aaWeight(st);
-    if (weight > 0) out.push({ x: kb.tx + st.size / 2, y: kb.ty + st.size / 2, reach: st.range + 2, weight });
+    if (weight > 0)
+      out.push({
+        x: kb.tx + st.size / 2,
+        y: kb.ty + st.size / 2,
+        reach: st.range + 2,
+        weight,
+      });
   }
   return out;
 }
 
 /** Anti-air (in Flak) covering (x, y): the sum over the sources in reach of it. */
-export function aaStrengthAt(sources: AaSource[], x: number, y: number): number {
+export function aaStrengthAt(
+  sources: AaSource[],
+  x: number,
+  y: number,
+): number {
   let v = 0;
   for (const a of sources) if (hypot(a.x - x, a.y - y) < a.reach) v += a.weight;
   return v;
@@ -101,10 +147,18 @@ export function aaStrengthAt(sources: AaSource[], x: number, y: number): number 
  * against aircraft; 0 when it can't shoot that domain at all. A Sniper Team
  * vs a tank is 0.4, vs a building 0.15, vs infantry 3.
  */
-export function effectivenessVs(attacker: UnitKind, armor: ArmorClass, domain: Domain): number {
+export function effectivenessVs(
+  attacker: UnitKind,
+  armor: ArmorClass,
+  domain: Domain,
+): number {
   const st = UNITS[attacker];
-  if (st.targets === "none" || (st.targets !== "both" && st.targets !== domain)) return 0;
-  return DAMAGE_VS[st.dmgType ?? "kinetic"][armor] * (domain === "air" ? st.airMult ?? 1 : 1);
+  if (st.targets === "none" || (st.targets !== "both" && st.targets !== domain))
+    return 0;
+  return (
+    DAMAGE_VS[st.dmgType ?? "kinetic"][armor] *
+    (domain === "air" ? (st.airMult ?? 1) : 1)
+  );
 }
 
 /** effectivenessVs against a unit kind. */

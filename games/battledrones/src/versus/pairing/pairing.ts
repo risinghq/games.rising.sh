@@ -157,15 +157,37 @@ import type { Faction } from "../../sim/types";
 import { CodecError } from "../codec";
 import { otherSide as other } from "../../sim/sides";
 import { Deal, hostOffer, type Agreed } from "./deal";
-import { LOBBY_PROTO, TYPE_LOBBY, checkField, readLobbyFrame, readLobbyHeader, writeLobbyFrame, type DuelConfig, type LobbyFrame, type LobbyHeader } from "./frame";
+import {
+  LOBBY_PROTO,
+  TYPE_LOBBY,
+  checkField,
+  readLobbyFrame,
+  readLobbyHeader,
+  writeLobbyFrame,
+  type DuelConfig,
+  type LobbyFrame,
+  type LobbyHeader,
+} from "./frame";
 import { LinkQuality } from "./link-quality";
 import { LinkTiming } from "./link-timing";
 import { MismatchWatch } from "./mismatch-watch";
 import { OpenerCache } from "./openers-offered";
 import { PeerSeat } from "./peer-seat";
-import { FAILED_MESSAGE, NOTHING_HEARD_MESSAGE, NOTHING_HEARD_MS, PICK_TIMEOUT_MS, VERSION_MESSAGE } from "./rules";
+import {
+  FAILED_MESSAGE,
+  NOTHING_HEARD_MESSAGE,
+  NOTHING_HEARD_MS,
+  PICK_TIMEOUT_MS,
+  VERSION_MESSAGE,
+} from "./rules";
 import { startResult } from "./start";
-import type { PairingError, PairingOptions, PairingPhase, PairingResult, PairingState } from "./types";
+import type {
+  PairingError,
+  PairingOptions,
+  PairingPhase,
+  PairingResult,
+  PairingState,
+} from "./types";
 
 export class Pairing {
   readonly role: BandRole;
@@ -224,7 +246,10 @@ export class Pairing {
     this.plan = o.plan ?? "high";
     this.now = o.now;
     this.random = o.random;
-    this.deal = new Deal(o.role, o.role === "host" ? hostOffer(o.host) : null, { plan: () => this.plan, nonces: () => this.nonces() });
+    this.deal = new Deal(o.role, o.role === "host" ? hostOffer(o.host) : null, {
+      plan: () => this.plan,
+      nonces: () => this.nonces(),
+    });
     this.nonce = this.draw();
     this.startAt = o.now();
   }
@@ -251,7 +276,8 @@ export class Pairing {
     const active = !this.failed;
     let config: DuelConfig | null = null;
     if (this.role === "host" && active) {
-      if (!this.deal.isFrozen) this.deal.offerNow(this.timing, this.quality, this.seat.paired);
+      if (!this.deal.isFrozen)
+        this.deal.offerNow(this.timing, this.quality, this.seat.paired);
       config = this.deal.offered?.config ?? null;
     }
     const f: LobbyFrame = {
@@ -268,7 +294,7 @@ export class Pairing {
       pick: this.picked ? this.myPick : null,
       picked: this.picked,
       go: this.go,
-      theirs: this.go ? this.theirs : null
+      theirs: this.go ? this.theirs : null,
     };
     this.built = { rxq: this.rxq, go: this.go, heard: this.heardAny };
     return writeLobbyFrame(f);
@@ -334,7 +360,14 @@ export class Pairing {
   pick(id: OpenerId): boolean {
     this.update();
     const a = this.agreed();
-    if (!a || this.picked || this.failed || this.versionError || !this.offeredFor(a.config, this.sideOf(a.config)).includes(id)) return false;
+    if (
+      !a ||
+      this.picked ||
+      this.failed ||
+      this.versionError ||
+      !this.offeredFor(a.config, this.sideOf(a.config)).includes(id)
+    )
+      return false;
     this.choose(id);
     return true;
   }
@@ -373,8 +406,15 @@ export class Pairing {
       nonce: this.nonce,
       heard: this.heardAny,
       sinceHeardMs: this.heardAny ? now - this.lastHeardAt : Infinity,
-      peer: head && { ...head, nonce: this.seat.nonce, hearsMe: this.seat.hearsMe },
-      rtt: { median: this.timing.rttMedian(), samples: this.timing.rttSamples() },
+      peer: head && {
+        ...head,
+        nonce: this.seat.nonce,
+        hearsMe: this.seat.hearsMe,
+      },
+      rtt: {
+        median: this.timing.rttMedian(),
+        samples: this.timing.rttSamples(),
+      },
       rxq: this.rxq,
       peerRxq: this.peerRxq,
       config: a ? { ...a.config, mutators: a.config.mutators.slice() } : null,
@@ -383,14 +423,21 @@ export class Pairing {
       pick: this.myPick,
       picked: this.picked,
       peerPicked: this.peerPick !== null,
-      pickLeftMs: this.agreedAt !== null && !this.picked ? Math.max(0, PICK_TIMEOUT_MS - (now - this.agreedAt)) : null,
+      pickLeftMs:
+        this.agreedAt !== null && !this.picked
+          ? Math.max(0, PICK_TIMEOUT_MS - (now - this.agreedAt))
+          : null,
       go: this.go,
       peerGo: this.peerGo || this.peerStarted,
       nonces: nonces && { host: nonces[0], guest: nonces[1] },
-      error: this.versionError ?? (this.failed ? { kind: "failed", message: FAILED_MESSAGE } : null),
+      error:
+        this.versionError ??
+        (this.failed ? { kind: "failed", message: FAILED_MESSAGE } : null),
       hint:
-        !this.heardAny && !this.done && now - this.startAt >= NOTHING_HEARD_MS ? { kind: "switch-role", message: NOTHING_HEARD_MESSAGE } : null,
-      restarts: this.restarts
+        !this.heardAny && !this.done && now - this.startAt >= NOTHING_HEARD_MS
+          ? { kind: "switch-role", message: NOTHING_HEARD_MESSAGE }
+          : null,
+      restarts: this.restarts,
     };
   }
 
@@ -398,7 +445,15 @@ export class Pairing {
   result(): PairingResult | null {
     if (!this.done) return null;
     const r = this.done;
-    return { ...r, setup: { ...r.setup, mutators: r.setup.mutators.slice(), openers: { ...r.setup.openers } }, config: { ...r.config, mutators: r.config.mutators.slice() } };
+    return {
+      ...r,
+      setup: {
+        ...r.setup,
+        mutators: r.setup.mutators.slice(),
+        openers: { ...r.setup.openers },
+      },
+      config: { ...r.config, mutators: r.config.mutators.slice() },
+    };
   }
 
   // ---------------------------------------------------------- the frames ---
@@ -457,7 +512,10 @@ export class Pairing {
       // where the peer stands now: a peer that started over under the same nonce says so here, and its next pick
       // replaces the one it made before (only its GO, or this phone's own, commits a pick for the match)
       this.peerPick = me && f.picked ? { pick: f.pick } : null;
-      this.peerReady = me && f.picked && f.confHash !== 0 && f.confHash === this.deal.ownHash() ? f.confHash : null;
+      this.peerReady =
+        me && f.picked && f.confHash !== 0 && f.confHash === this.deal.ownHash()
+          ? f.confHash
+          : null;
     }
     if (f.go && !this.peerGo) {
       // (it names this phone: other GOs lost theirs above)
@@ -479,7 +537,8 @@ export class Pairing {
    */
   private goHolds(f: LobbyFrame): boolean {
     const a = this.agreed();
-    if (!a || !this.picked || f.confHash !== a.hash || f.theirs !== this.myPick) return false;
+    if (!a || !this.picked || f.confHash !== a.hash || f.theirs !== this.myPick)
+      return false;
     const held = this.go ? this.theirs : (this.peerPick ?? f).pick;
     if (f.pick !== held) return false;
     const allowed = this.offeredFor(a.config, other(this.sideOf(a.config)));
@@ -489,9 +548,23 @@ export class Pairing {
   private mismatch(head: LobbyHeader): void {
     if (this.versionError) return;
     this.restart(false);
-    const older = head.proto === this.proto ? null : head.proto < this.proto ? "friend" : "this";
-    const which = older === "this" ? " (this phone's is older)" : older === "friend" ? " (your friend's is older)" : "";
-    this.versionError = { kind: "version", older, message: VERSION_MESSAGE + which };
+    const older =
+      head.proto === this.proto
+        ? null
+        : head.proto < this.proto
+          ? "friend"
+          : "this";
+    const which =
+      older === "this"
+        ? " (this phone's is older)"
+        : older === "friend"
+          ? " (your friend's is older)"
+          : "";
+    this.versionError = {
+      kind: "version",
+      older,
+      message: VERSION_MESSAGE + which,
+    };
   }
 
   /** "Pairing failed": forget the peer, and send nonce 0 naming the phone given up on (`on`) until the retry tap, so that phone starts over too. */
@@ -537,7 +610,9 @@ export class Pairing {
   /** [hostNonce, guestNonce] once both are known. */
   private nonces(): [number, number] | null {
     if (!this.seat.nonce || !this.nonce) return null;
-    return this.role === "host" ? [this.nonce, this.seat.nonce] : [this.seat.nonce, this.nonce];
+    return this.role === "host"
+      ? [this.nonce, this.seat.nonce]
+      : [this.seat.nonce, this.nonce];
   }
 
   private agreed(): Agreed | null {
@@ -562,7 +637,8 @@ export class Pairing {
   /** The config is agreed on this phone: the opener cards go up (none allowed: "none" is picked at once). */
   private agree(a: Agreed): void {
     this.agreedAt = this.now();
-    if (!this.offeredFor(a.config, this.sideOf(a.config)).length) this.choose(null);
+    if (!this.offeredFor(a.config, this.sideOf(a.config)).length)
+      this.choose(null);
   }
 
   private choose(id: OpenerId | null): void {
@@ -578,25 +654,45 @@ export class Pairing {
     if (!a) return;
     if (this.agreedAt === null) this.agree(a);
     if (this.picked || this.now() - this.agreedAt! < PICK_TIMEOUT_MS) return;
-    this.choose(allowedOpener(this.openersOf(a.config).world, this.sideOf(a.config), OPENER_IDS[0]!));
+    this.choose(
+      allowedOpener(
+        this.openersOf(a.config).world,
+        this.sideOf(a.config),
+        OPENER_IDS[0]!,
+      ),
+    );
   }
 
   /** GO once this phone has picked and holds a peer frame with its own hash and a final pick the config allows. */
   private tryGo(): void {
-    if (this.go || !this.picked || this.failed || this.versionError || !this.peerPick) return;
+    if (
+      this.go ||
+      !this.picked ||
+      this.failed ||
+      this.versionError ||
+      !this.peerPick
+    )
+      return;
     const a = this.agreed();
     if (!a || this.peerReady !== a.hash) return;
     const theirs = this.peerPick.pick;
     const allowed = this.offeredFor(a.config, other(this.sideOf(a.config)));
     // (two phones of one build offer the same openers: anything else is garbage, and GO waits)
-    if (theirs === null ? allowed.length > 0 : !allowed.includes(theirs)) return;
+    if (theirs === null ? allowed.length > 0 : !allowed.includes(theirs))
+      return;
     this.go = true;
     this.theirs = theirs;
     this.deal.lock(a);
   }
 
   private maybeStart(): void {
-    if (this.done || !this.go || !this.goSent || !(this.peerGo || this.peerStarted)) return;
+    if (
+      this.done ||
+      !this.go ||
+      !this.goSent ||
+      !(this.peerGo || this.peerStarted)
+    )
+      return;
     const a = this.agreed()!;
     const [hostNonce, guestNonce] = this.nonces()!;
     this.done = startResult({
@@ -607,7 +703,7 @@ export class Pairing {
       mine: this.myPick,
       theirs: this.theirs,
       hostNonce,
-      guestNonce
+      guestNonce,
     });
   }
 

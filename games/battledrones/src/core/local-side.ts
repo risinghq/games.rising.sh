@@ -13,7 +13,11 @@ import type { Command, Faction, World } from "../sim/types";
 import { sidesOf } from "../sim/sides";
 
 /** A tick's commands as the sim takes them: blue's, then red's, each side's in the order given. */
-export function composeTick(local: Faction, mine: readonly Command[], theirs: readonly Command[]): Command[] {
+export function composeTick(
+  local: Faction,
+  mine: readonly Command[],
+  theirs: readonly Command[],
+): Command[] {
   return local === "blue" ? [...mine, ...theirs] : [...theirs, ...mine];
 }
 
@@ -23,7 +27,10 @@ export function composeTick(local: Faction, mine: readonly Command[], theirs: re
  * map, for a world already on screen behind the opener cards. Returns what
  * each side got (for the roll-out flourish).
  */
-export function applyOpenersCanonical(w: World, picks: Partial<Record<Faction, OpenerId>>): Partial<Record<Faction, AppliedOpener>> {
+export function applyOpenersCanonical(
+  w: World,
+  picks: Partial<Record<Faction, OpenerId>>,
+): Partial<Record<Faction, AppliedOpener>> {
   const applied: Partial<Record<Faction, AppliedOpener>> = {};
   // (canonical side order: a four-player map's green and purple after blue and red)
   for (const f of sidesOf(w)) {

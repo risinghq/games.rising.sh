@@ -1,15 +1,25 @@
 // fallow-ignore-file unused-class-member
 import type { ModemStats } from "../link/modem/core";
-import { CAPTURE_OK_MS, RigError, type MicMode, type Rig, type RigErrorReason } from "../link/rig";
+import {
+  CAPTURE_OK_MS,
+  RigError,
+  type MicMode,
+  type Rig,
+  type RigErrorReason,
+} from "../link/rig";
 import type { BandPlan, BandRole, LinkTransport } from "../link/transport";
 import type { OpenerId } from "../sim/openers";
 import type { MutatorId } from "../sim/rules";
 import type { Faction } from "../sim/types";
-import { NOTHING_HEARD_MS, VERSION_MESSAGE, type HostOffer, type PairingState } from "./pairing";
+import {
+  NOTHING_HEARD_MS,
+  VERSION_MESSAGE,
+  type HostOffer,
+  type PairingState,
+} from "./pairing";
 import { NetError } from "./net-transport";
 import { PEER_HEARD_MS, RX_SILENT_MS, Session } from "./session";
 import type { DuelRematch, LobbyPrefs, PracticeMode } from "./lobby-settings";
-
 
 /** Where the lobby is. */
 export type LobbyStep =
@@ -41,7 +51,15 @@ export type LobbyStep =
 
 export interface LobbyError {
   /** "modem": the link's modem stopped (its words are the message). "online": the relay couldn't be reached, or ended the link. */
-  kind: "rig" | "version" | "failed" | "relay" | "left" | "modem" | "online" | "other";
+  kind:
+    | "rig"
+    | "version"
+    | "failed"
+    | "relay"
+    | "left"
+    | "modem"
+    | "online"
+    | "other";
   message: string;
   /** A rig error's reason. */
   reason?: RigErrorReason;
@@ -60,7 +78,17 @@ export interface LobbyLink extends LinkTransport {
 }
 
 /** What the lobby uses of the rig. */
-export type LobbyRig = Pick<Rig, "state" | "ready" | "wakeLockSupported" | "captureOkMs" | "reconnect" | "setMicMode" | "close" | "rateProblem">;
+export type LobbyRig = Pick<
+  Rig,
+  | "state"
+  | "ready"
+  | "wakeLockSupported"
+  | "captureOkMs"
+  | "reconnect"
+  | "setMicMode"
+  | "close"
+  | "rateProblem"
+>;
 
 /** Why the lobby let the duel's audio go without a match. */
 export type LobbyEnd = "cancel" | "error" | "fallback";
@@ -75,7 +103,10 @@ export interface LobbyEnv {
   rig: LobbyRig | null;
   practice: PracticeMode | null;
   /** A link in these bands; `offer` is the host's, whoever hosts (the loop's friend may). Rejects with a RigError, or an Error named "RelayError". */
-  link(cfg: { plan: BandPlan; tx: BandRole; rx: BandRole | "detect" }, offer: HostOffer): Promise<LobbyLink>;
+  link(
+    cfg: { plan: BandPlan; tx: BandRole; rx: BandRole | "detect" },
+    offer: HostOffer,
+  ): Promise<LobbyLink>;
   /** The game audio's band guard (null: off), at its full cut whatever the microphone mode (audio.ts GUARD_CUT_DB). Practice links have none. */
   guard(plan: BandPlan | null): void;
   /** The menu's shownMap() and activeMutators() at the tap, and the side the host plays. */
@@ -227,7 +258,7 @@ export class LobbyMachine {
         if (r === "running" || rig.state === "running") this.ready();
         else this.step = "tap-to-start";
       },
-      (e: unknown) => this.fail(e)
+      (e: unknown) => this.fail(e),
     );
   }
 
@@ -247,7 +278,8 @@ export class LobbyMachine {
   }
 
   startSelfTest(): void {
-    if (this.step === "choose" && !this.env.practice && !this.env.online) void this.begin("host", true);
+    if (this.step === "choose" && !this.env.practice && !this.env.online)
+      void this.begin("host", true);
   }
 
   /** The 8 s hint's one-tap switch: the other role, at once. */
@@ -293,7 +325,9 @@ export class LobbyMachine {
     this.env.prefs.micMode = mode;
     this.env.savePrefs(this.env.prefs);
     // (the rig asks for the old mode again if the new request fails)
-    this.env.rig?.setMicMode(mode).catch((e: unknown) => console.warn("microphone mode:", e));
+    this.env.rig
+      ?.setMicMode(mode)
+      .catch((e: unknown) => console.warn("microphone mode:", e));
   }
 
   /** Cancel, or Close on an error: say the end to a friend that may have started, then let the audio go. */
@@ -321,7 +355,8 @@ export class LobbyMachine {
     }
     if (this.step === "closed" || this.fatal) return;
     const rig = this.env.rig;
-    if (rig && this.step === "tap-to-start" && rig.state === "running") this.ready();
+    if (rig && this.step === "tap-to-start" && rig.state === "running")
+      this.ready();
     const s = this.session;
     if (!s) return;
     s.pump();
@@ -331,8 +366,20 @@ export class LobbyMachine {
     if (this.selfTest) return;
     if (st.phase === "pairing") {
       const p = st.pairing;
-      this.step = p.phase === "picking" ? "picking" : p.phase === "waiting" ? "waiting" : p.phase === "go" ? "go" : "pairing";
-      if (this.env.rematch && !p.heard && now - this.sessionAt >= REMATCH_FALLBACK_MS) this.close("fallback");
+      this.step =
+        p.phase === "picking"
+          ? "picking"
+          : p.phase === "waiting"
+            ? "waiting"
+            : p.phase === "go"
+              ? "go"
+              : "pairing";
+      if (
+        this.env.rematch &&
+        !p.heard &&
+        now - this.sessionAt >= REMATCH_FALLBACK_MS
+      )
+        this.close("fallback");
     } else if (st.phase === "starting") {
       this.step = "loading";
       if (st.peerEnded) return;
@@ -343,7 +390,10 @@ export class LobbyMachine {
       } catch (e) {
         console.error(e);
         this.step = "error";
-        this.fatal = { kind: "other", message: e instanceof Error ? e.message : String(e) };
+        this.fatal = {
+          kind: "other",
+          message: e instanceof Error ? e.message : String(e),
+        };
         this.close("error");
       }
     }
@@ -357,10 +407,17 @@ export class LobbyMachine {
     const fixedRole = env.rematch !== null || env.seat !== null;
     const live = st !== null && this.step !== "closed";
     const link = st?.link;
-    const error = this.fatal ?? (live ? this.pairingError(st.pairing, st.peerEnded) : null);
-    const before = this.step === "pairing" || this.step === "picking" || this.step === "waiting";
+    const error =
+      this.fatal ?? (live ? this.pairingError(st.pairing, st.peerEnded) : null);
+    const before =
+      this.step === "pairing" ||
+      this.step === "picking" ||
+      this.step === "waiting";
     // (the friend's numbers only while they are current: its frames, and packets at all)
-    const peerFresh = st !== null && (st.pairing.sinceHeardMs <= PEER_HEARD_MS || (st.phase === "starting" && st.link.sinceRx <= PEER_HEARD_MS));
+    const peerFresh =
+      st !== null &&
+      (st.pairing.sinceHeardMs <= PEER_HEARD_MS ||
+        (st.phase === "starting" && st.link.sinceRx <= PEER_HEARD_MS));
     return {
       step: error && this.step !== "closed" ? "error" : this.step,
       role: this.role,
@@ -373,8 +430,20 @@ export class LobbyMachine {
       lost: env.rig?.state === "lost",
       noWakeLock: env.rig !== null && !env.rig.wakeLockSupported,
       switchRole: live && !this.selfTest && !fixedRole && !!p?.hint && !p.heard,
-      tips: live && !this.selfTest && p !== null && !p.heard && now - this.sessionAt >= TIPS_MS,
-      quiet: live && !this.selfTest && !error && (before || this.step === "go") && p !== null && p.heard && p.sinceHeardMs >= QUIET_MS,
+      tips:
+        live &&
+        !this.selfTest &&
+        p !== null &&
+        !p.heard &&
+        now - this.sessionAt >= TIPS_MS,
+      quiet:
+        live &&
+        !this.selfTest &&
+        !error &&
+        (before || this.step === "go") &&
+        p !== null &&
+        p.heard &&
+        p.sinceHeardMs >= QUIET_MS,
       route: this.route,
       // (the route warning says the phone can't hear itself: a note that it hears itself loudly would contradict it)
       loud: this.gain < GAIN_START && !this.route,
@@ -385,24 +454,35 @@ export class LobbyMachine {
             bad: link.rxBad,
             rxq: st.rxq,
             peerRxq: this.selfTest || !peerFresh ? null : st.peerRxq,
-            rttMs: st.rttMs
+            rttMs: st.rttMs,
           }
         : null,
       pairing: p,
-      canBack: !fixedRole && !error && (this.step === "self-test" || (before && p !== null && !p.go))
+      canBack:
+        !fixedRole &&
+        !error &&
+        (this.step === "self-test" || (before && p !== null && !p.go)),
     };
   }
 
   // ------------------------------------------------------------- inside ---
 
-  private pairingError(p: PairingState, peerEnded: "left" | "desync" | null): LobbyError | null {
+  private pairingError(
+    p: PairingState,
+    peerEnded: "left" | "desync" | null,
+  ): LobbyError | null {
     if (p.error?.kind === "version") {
       const older = p.error.older;
       return { kind: "version", message: VERSION_MESSAGE, older };
     }
-    if (p.phase === "failed") return { kind: "failed", message: p.error?.message ?? "Pairing failed: tap to retry" };
+    if (p.phase === "failed")
+      return {
+        kind: "failed",
+        message: p.error?.message ?? "Pairing failed: tap to retry",
+      };
     // (from this phone's GO on: the friend may have started on it, and the session says it has gone)
-    if (peerEnded && (p.go || this.step === "loading")) return { kind: "left", message: "Your friend left" };
+    if (peerEnded && (p.go || this.step === "loading"))
+      return { kind: "left", message: "Your friend left" };
     return null;
   }
 
@@ -417,7 +497,11 @@ export class LobbyMachine {
   private offer(): HostOffer {
     const r = this.env.rematch;
     if (r) return { map: r.mapId, mutators: r.mutators, hostSide: r.hostSide };
-    return { map: this.env.offer.map, mutators: this.env.offer.mutators, hostSide: this.env.offer.hostSide };
+    return {
+      map: this.env.offer.map,
+      mutators: this.env.offer.mutators,
+      hostSide: this.env.offer.hostSide,
+    };
   }
 
   private async begin(role: BandRole, selfTest: boolean): Promise<void> {
@@ -431,10 +515,16 @@ export class LobbyMachine {
     const stored = env.rematch?.plan;
     let cfg: { plan: BandPlan; tx: BandRole; rx: BandRole | "detect" };
     if (selfTest) cfg = { plan: env.prefs.plan, tx: "host", rx: "host" };
-    else if (role === "host") cfg = { plan: stored ?? env.prefs.plan, tx: "host", rx: "guest" };
+    else if (role === "host")
+      cfg = { plan: stored ?? env.prefs.plan, tx: "host", rx: "guest" };
     else if (stored) cfg = { plan: stored, tx: "guest", rx: "host" };
     // (a Join detects the host's plan; it transmits in the high plan's guest band where the rate allows)
-    else cfg = { plan: env.rig?.rateProblem("high") ? "low" : "high", tx: "guest", rx: "detect" };
+    else
+      cfg = {
+        plan: env.rig?.rateProblem("high") ? "low" : "high",
+        tx: "guest",
+        rx: "detect",
+      };
     let link: LobbyLink;
     try {
       link = await env.link(cfg, this.offer());
@@ -456,19 +546,30 @@ export class LobbyMachine {
     this.loudSince = null;
     this.loudAt = -Infinity;
     this.peakSample = -1;
-    this.session = new Session({ transport: link, role, build: env.build, random: env.random, ...(role === "host" ? { host: this.offer() } : {}) });
+    this.session = new Session({
+      transport: link,
+      role,
+      build: env.build,
+      random: env.random,
+      ...(role === "host" ? { host: this.offer() } : {}),
+    });
     this.step = selfTest ? "self-test" : "pairing";
     // (a Join that detects keeps the guard it has until its link locks on a plan)
-    this.setGuard(cfg.rx === "detect" ? this.guardPlan ?? cfg.plan : cfg.plan, true);
+    this.setGuard(
+      cfg.rx === "detect" ? (this.guardPlan ?? cfg.plan) : cfg.plan,
+      true,
+    );
   }
 
   /** The route check, the loud-signal gain, and a Join's guard following the plan its link found. */
   private watchLink(link: LobbyLink, now: number): void {
     const stats = link.stats();
-    if (this.role === "guest" && stats.locked && !this.selfTest) this.setGuard(stats.plan);
+    if (this.role === "guest" && stats.locked && !this.selfTest)
+      this.setGuard(stats.plan);
     if (!this.env.rig) return;
     const own = stats.ownSnrDb;
-    const bad = own === null ? now - this.linkAt >= ROUTE_GRACE_MS : own < ROUTE_SNR_DB;
+    const bad =
+      own === null ? now - this.linkAt >= ROUTE_GRACE_MS : own < ROUTE_SNR_DB;
     if (bad) this.routeSince ??= now;
     else this.routeSince = null;
     this.route = this.routeSince !== null && now - this.routeSince >= ROUTE_MS;
@@ -482,8 +583,13 @@ export class LobbyMachine {
     } else this.loudSince = null;
     let gain = this.gain;
     if (this.loudSince !== null && now - this.loudSince >= LOUD_MS) {
-      if (now - this.gainAt >= GAIN_STEP_MS) gain = Math.max(GAIN_MIN, gain * GAIN_STEP);
-    } else if (gain < GAIN_START && now - this.loudAt >= GAIN_QUIET_MS && now - this.gainAt >= GAIN_RISE_MS) {
+      if (now - this.gainAt >= GAIN_STEP_MS)
+        gain = Math.max(GAIN_MIN, gain * GAIN_STEP);
+    } else if (
+      gain < GAIN_START &&
+      now - this.loudAt >= GAIN_QUIET_MS &&
+      now - this.gainAt >= GAIN_RISE_MS
+    ) {
       gain = Math.min(GAIN_START, gain * GAIN_RISE);
     }
     if (gain === this.gain) return;
@@ -494,7 +600,12 @@ export class LobbyMachine {
 
   /** The guard on `plan` (`force`: even if it should be on it already). */
   private setGuard(plan: BandPlan, force = false): void {
-    if (this.env.practice || this.env.online || (plan === this.guardPlan && !force)) return;
+    if (
+      this.env.practice ||
+      this.env.online ||
+      (plan === this.guardPlan && !force)
+    )
+      return;
     this.guardPlan = plan;
     this.env.guard(plan);
   }
@@ -507,20 +618,32 @@ export class LobbyMachine {
    * which WorkletTransport makes stale at once for a modem that stopped.
    */
   private linkError(link: LobbyLink, message: string): void {
-    const ours = link === this.link && !this.released && this.step !== "started";
+    const ours =
+      link === this.link && !this.released && this.step !== "started";
     const dead = link.stopped ?? !link.modemStats?.();
-    if (ours && dead) this.fail(this.env.online ? new NetError(message) : new ModemError(message));
+    if (ours && dead)
+      this.fail(
+        this.env.online ? new NetError(message) : new ModemError(message),
+      );
     else console.warn("sound link:", message);
   }
 
   private fail(e: unknown): void {
     if (this.released) return;
     console.warn("sound duel:", e);
-    if (e instanceof RigError) this.fatal = { kind: "rig", reason: e.reason, message: e.message };
-    else if (e instanceof Error && e.name === "RelayError") this.fatal = { kind: "relay", message: e.message };
-    else if (e instanceof NetError) this.fatal = { kind: "online", message: e.message };
-    else if (e instanceof ModemError) this.fatal = { kind: "modem", message: e.message };
-    else this.fatal = { kind: "other", message: e instanceof Error ? e.message : String(e) };
+    if (e instanceof RigError)
+      this.fatal = { kind: "rig", reason: e.reason, message: e.message };
+    else if (e instanceof Error && e.name === "RelayError")
+      this.fatal = { kind: "relay", message: e.message };
+    else if (e instanceof NetError)
+      this.fatal = { kind: "online", message: e.message };
+    else if (e instanceof ModemError)
+      this.fatal = { kind: "modem", message: e.message };
+    else
+      this.fatal = {
+        kind: "other",
+        message: e instanceof Error ? e.message : String(e),
+      };
     this.step = "error";
     this.dropSession();
     this.release("error");

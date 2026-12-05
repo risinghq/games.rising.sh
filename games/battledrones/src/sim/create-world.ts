@@ -8,8 +8,16 @@ import type { FactionState, World } from "./types";
 const newFaction = (): FactionState => ({
   scrap: ECONOMY.startingScrap,
   pending: null,
-  stats: { unitsBuilt: 0, unitsLost: 0, unitsKilled: 0, buildingsLost: 0, buildingsKilled: 0, scrapHarvested: 0, scrapSalvaged: 0 },
-  incomeMult: 1
+  stats: {
+    unitsBuilt: 0,
+    unitsLost: 0,
+    unitsKilled: 0,
+    buildingsLost: 0,
+    buildingsKilled: 0,
+    scrapHarvested: 0,
+    scrapSalvaged: 0,
+  },
+  incomeMult: 1,
 });
 
 export function createWorld(width: number, height: number): World {
@@ -33,6 +41,6 @@ export function createWorld(width: number, height: number): World {
     fog: createFog(width, height),
     mapId: "custom",
     biome: "temperate",
-    seed: 1
+    seed: 1,
   };
 }

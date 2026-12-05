@@ -1,6 +1,13 @@
 import { OBJECTIVES, UNITS } from "../../balance";
 import { isInfantry } from "../../infantry";
-import type { Building, Domain, Faction, Unit, UnitKind, World } from "../../types";
+import type {
+  Building,
+  Domain,
+  Faction,
+  Unit,
+  UnitKind,
+  World,
+} from "../../types";
 import { buildingCenter, dist, domainOf } from "../../world";
 import { GOLIATH_AI, threatValue } from "../goliath";
 import { unitAntiAir } from "../intel";
@@ -24,7 +31,7 @@ export function findThreats(
   faction: Faction,
   seen: Unit[],
   myBuildings: Building[],
-  harvesters: Unit[]
+  harvesters: Unit[],
 ): Threat[] {
   const out: Threat[] = [];
   for (const u of seen) {
@@ -35,10 +42,19 @@ export function findThreats(
     });
     const nearHarvester = harvesters.some((h) => dist(u.x, u.y, h.x, h.y) <= 6);
     const nearUplink = w.objectives.uplinks.some(
-      (l) => l.owner === faction && dist(u.x, u.y, l.x, l.y) <= OBJECTIVES.uplink.radius + 2
+      (l) =>
+        l.owner === faction &&
+        dist(u.x, u.y, l.x, l.y) <= OBJECTIVES.uplink.radius + 2,
     );
     if (nearBuilding || nearHarvester || nearUplink)
-      out.push({ id: u.id, x: u.x, y: u.y, kind: u.kind, domain: domainOf(u), value: threatValue(u) });
+      out.push({
+        id: u.id,
+        x: u.x,
+        y: u.y,
+        kind: u.kind,
+        domain: domainOf(u),
+        value: threatValue(u),
+      });
   }
   return out;
 }
@@ -60,7 +76,14 @@ export function observeEnemy(s: AiState, seen: Unit[], gantryBuilds = 0): void {
   for (const u of seen) {
     if (u.kind === "harvester") continue;
     if (domainOf(u) === "air")
-      air += u.kind === "hornet" ? 2 : u.kind === "scout" ? 0.3 : u.kind === "condor" ? 0.5 : 1;
+      air +=
+        u.kind === "hornet"
+          ? 2
+          : u.kind === "scout"
+            ? 0.3
+            : u.kind === "condor"
+              ? 0.5
+              : 1;
     else ground++;
     if (u.goliath) heavy += GOLIATH_AI.heavyWeight;
     else if (UNITS[u.kind].armor === "heavy") heavy++;

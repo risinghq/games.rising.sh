@@ -7,7 +7,13 @@ import { bridgeGeometry } from "./bridges";
 import { Shroud } from "./fog";
 import { buildGround } from "./ground";
 import { Heightfield } from "./heights";
-import { FOG_TARGET, LOOK, edgeUniforms, type BiomeLook, type TerrainArt } from "./look";
+import {
+  FOG_TARGET,
+  LOOK,
+  edgeUniforms,
+  type BiomeLook,
+  type TerrainArt,
+} from "./look";
 import { Piles } from "./piles";
 import { buildRocks, buildTrees } from "./scatter";
 import { stoneOf, type Stone } from "./stone";
@@ -15,7 +21,11 @@ import { PaintedColors } from "./tex";
 import { buildWater } from "./water";
 
 /** How strongly the drifting cloud shadows read per biome (the rest: 0.3). */
-const CLOUD_STRENGTH: Partial<Record<Biome, number>> = { volcanic: 0.4, arctic: 0.22, tropical: 0.32 };
+const CLOUD_STRENGTH: Partial<Record<Biome, number>> = {
+  volcanic: 0.4,
+  arctic: 0.22,
+  tropical: 0.32,
+};
 
 /**
  * The 3D battlefield. The map grid becomes a heightfield — rock outcrops
@@ -51,25 +61,63 @@ export class Terrain3D {
    * outright. Everything here (trees, crags, piles, bridges, water) is fogged by where it stands, and the
    * skirt past the edge by the map tile it mirrors (glsl.ts), so the shroud hides all of it.
    */
-  constructor(private world: World, player: Faction, art: TerrainArt | null, opts: { uncharted?: boolean } = {}) {
+  constructor(
+    private world: World,
+    player: Faction,
+    art: TerrainArt | null,
+    opts: { uncharted?: boolean } = {},
+  ) {
     this.look = LOOK[world.biome];
     this.field = new Heightfield(world);
-    const painted = art ? new PaintedColors(world.width, world.height, art.chunks, art.pxPerTile, art.chunk) : null;
-    const stone: Stone | null = art?.rock ? stoneOf(world, this.look.stone, art.rock, painted) : null;
-    buildGround(this.group, { world, field: this.field, look: this.look, edge: this.edge, stone, art, painted });
-    buildWater(this.group, world, this.field, this.look, this.edge, this.waterTime);
+    const painted = art
+      ? new PaintedColors(
+          world.width,
+          world.height,
+          art.chunks,
+          art.pxPerTile,
+          art.chunk,
+        )
+      : null;
+    const stone: Stone | null = art?.rock
+      ? stoneOf(world, this.look.stone, art.rock, painted)
+      : null;
+    buildGround(this.group, {
+      world,
+      field: this.field,
+      look: this.look,
+      edge: this.edge,
+      stone,
+      art,
+      painted,
+    });
+    buildWater(
+      this.group,
+      world,
+      this.field,
+      this.look,
+      this.edge,
+      this.waterTime,
+    );
     this.buildBridges();
     this.canopy = buildTrees(this.group, world, this.field);
     buildRocks(this.group, world, this.field, this.look, stone, painted);
     this.piles = new Piles(world, this.field, this.group);
-    this.shroud = new Shroud(world, player, opts.uncharted ? FOG_TARGET.uncharted : FOG_TARGET.unexplored);
+    this.shroud = new Shroud(
+      world,
+      player,
+      opts.uncharted ? FOG_TARGET.uncharted : FOG_TARGET.unexplored,
+    );
     fowUniforms.uCloudMap.value = cloudTexture();
     fowUniforms.uCloudK.value = CLOUD_STRENGTH[world.biome] ?? 0.3;
   }
 
   /** Every bridge, one merged model mesh (see bridges.ts). */
   private buildBridges(): void {
-    const { geo, spans } = bridgeGeometry(this.world, this.look.bridge, this.look.steel);
+    const { geo, spans } = bridgeGeometry(
+      this.world,
+      this.look.bridge,
+      this.look.steel,
+    );
     this.field.spans = spans;
     if (!geo) return;
     const m = new THREE.Mesh(geo, modelMat("normal"));
@@ -100,7 +148,12 @@ export class Terrain3D {
    * `cot` (see Canopy.thin). Call every frame, with no points to let the
    * woods grow back.
    */
-  thinCanopy(points: ArrayLike<number>, n: number, cot: number, dtMs: number): void {
+  thinCanopy(
+    points: ArrayLike<number>,
+    n: number,
+    cot: number,
+    dtMs: number,
+  ): void {
     this.canopy?.thin(points, n, cot, dtMs);
   }
 
@@ -114,7 +167,8 @@ export class Terrain3D {
     this.piles.update();
     // the skirt fades into whatever the sky is (in the final, sRGB-encoded colour)
     const bg = (this.group.parent as THREE.Scene | null)?.background;
-    if (bg instanceof THREE.Color) this.edge.uFarColor.value.copy(bg).convertLinearToSRGB();
+    if (bg instanceof THREE.Color)
+      this.edge.uFarColor.value.copy(bg).convertLinearToSRGB();
     this.waterTime.value = this.time / 1000;
     fowUniforms.uTime.value = this.time / 1000;
     this.cloud.x -= dtMs * 0.0000125;

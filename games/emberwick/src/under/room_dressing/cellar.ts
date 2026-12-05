@@ -1,23 +1,22 @@
 // The inn's cellar. Props use cellar-local coordinates; `ceilingHeight` is the cellar's height.
-import { CoreVec3, PI } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl } from '../../core/geometry/primitives.js';
-import { colBox } from '../../core/physics.js';
-import { MET, WOOD, candle } from '../../props/context.js';
-import { table } from '../../props/furniture.js';
-import { bottle, mug, wallShelf } from '../../props/tableware.js';
-import { barrel, crate, rug, sack } from '../../props/interior_fixtures.js';
-import { wallLantern } from '../../props/lights_plants.js';
-import { Building } from '../../build/building_state.js';
-import { stairs } from '../../build/stairs_fixtures.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-import { UGP, ugBatch } from '../state.js';
-import { ugIn } from '../props/scope.js';
-import { barrelRack, hangingMeat, wineRack } from '../props/storage.js';
-import { cobweb } from '../props/cave.js';
-import { shelfUnit } from '../../village/room_props.js';
-
+import { CoreVec3, PI } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl } from "../../core/geometry/primitives.js";
+import { colBox } from "../../core/physics.js";
+import { MET, WOOD, candle } from "../../props/context.js";
+import { table } from "../../props/furniture.js";
+import { bottle, mug, wallShelf } from "../../props/tableware.js";
+import { barrel, crate, rug, sack } from "../../props/interior_fixtures.js";
+import { wallLantern } from "../../props/lights_plants.js";
+import { Building } from "../../build/building_state.js";
+import { stairs } from "../../build/stairs_fixtures.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { UGP, ugBatch } from "../state.js";
+import { ugIn } from "../props/scope.js";
+import { barrelRack, hangingMeat, wineRack } from "../props/storage.js";
+import { cobweb } from "../props/cave.js";
+import { shelfUnit } from "../../village/room_props.js";
 
 function addCellarPillars(ceilingHeight: number): void {
   for (const [x, z] of [
@@ -25,7 +24,9 @@ function addCellarPillars(ceilingHeight: number): void {
     [2.3, 0.3],
   ]) {
     box(x, 0, z, 0.66, ceilingHeight, 0.66, 0x8a8070, PAT.STONE, { occ: 1 });
-    box(x, ceilingHeight - 0.3, z, 0.86, 0.3, 0.86, 0x7a7062, PAT.STONE, { occ: 1 });
+    box(x, ceilingHeight - 0.3, z, 0.86, 0.3, 0.86, 0x7a7062, PAT.STONE, {
+      occ: 1,
+    });
     box(x, 0, z, 0.86, 0.25, 0.86, 0x7a7062, PAT.STONE, { occ: 0 });
     colBox(x, z, 0.7, 0.7, 0, ceilingHeight);
     wallLantern(x, 1.75, z + 0.33, 0, { night: 0, int: 4.5, range: 8 });
@@ -62,7 +63,8 @@ function addCellarStorage(): void {
   barrel(5.85, 1.1, { h: 1.25, r: 0.52 });
   barrel(5.85, 2.55, { h: 1.25, r: 0.52 });
   barrel(4.65, 3.45, { h: 0.9, r: 0.36 });
-  for (const z of [1.1, 2.55]) box(5.3, 0.55, z, 0.12, 0.1, 0.1, MET.brass, PAT.METAL);
+  for (const z of [1.1, 2.55])
+    box(5.3, 0.55, z, 0.12, 0.1, 0.1, MET.brass, PAT.METAL);
   crate(4.55, -4.15, 0.2, 0.62);
   crate(5.35, -4.05, -0.25, 0.55);
   crate(5.0, -4.1, 0.5, 0.42, { y: 0.62, nocol: true });
@@ -112,7 +114,10 @@ export function dressCellar(I: Building, P: number, CY: number, CC: number) {
     I.frame();
     B.to(ugBatch("cellar"));
     B.occ = 0;
-    stairs(3.2, -4.02, PI / 2, 1.35, 4.4, cellarOffsetY, I.levels[0], { open: "L", c: WOOD.mid });
+    stairs(3.2, -4.02, PI / 2, 1.35, 4.4, cellarOffsetY, I.levels[0], {
+      open: "L",
+      c: WOOD.mid,
+    });
 
     I.frame();
     B.to(ugBatch("cellar"));

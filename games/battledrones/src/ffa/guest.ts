@@ -9,11 +9,24 @@
  */
 import type { OpenerId } from "../sim/openers";
 import type { Command } from "../sim/types";
-import { RelaySocket, type NetTimers, type SocketLike } from "../net/relay-socket";
+import {
+  RelaySocket,
+  type NetTimers,
+  type SocketLike,
+} from "../net/relay-socket";
 import { FfaMatch } from "./match";
 import {
-  FFA_PROTO, LONELY_RETRIES, SEAT_SIDE, chunk, readHostMsg, seatRoom, splitOrder,
-  type FfaSetup, type GuestMsg, type HostMsg, type SeatView
+  FFA_PROTO,
+  LONELY_RETRIES,
+  SEAT_SIDE,
+  chunk,
+  readHostMsg,
+  seatRoom,
+  splitOrder,
+  type FfaSetup,
+  type GuestMsg,
+  type HostMsg,
+  type SeatView,
 } from "./protocol";
 
 /** How often the guest says how far it is (and pings). */
@@ -44,7 +57,10 @@ export class FfaGuest {
   lobby: Extract<HostMsg, { t: "lobby" }> | null = null;
   match: FfaMatch | null = null;
   /** Why it ended (the host's end, or the relay's final close). */
-  ended: { why: "left" | "desync" | "version" | "started" | "error"; message?: string } | null = null;
+  ended: {
+    why: "left" | "desync" | "version" | "started" | "error";
+    message?: string;
+  } | null = null;
   /** The host's last battle is still on its screen: this page waits for its Rematch (the next lobby). */
   hostFinishing = false;
   /** Round trip to the host (ms), from pings. */
@@ -75,7 +91,7 @@ export class FfaGuest {
       setTimeout: (fn, ms) => setTimeout(fn, ms),
       clearTimeout: (h) => clearTimeout(h as number),
       setInterval: (fn, ms) => setInterval(fn, ms),
-      clearInterval: (h) => clearInterval(h as number)
+      clearInterval: (h) => clearInterval(h as number),
     };
     this.socket = new RelaySocket({
       code: seatRoom(o.code, o.seat),
@@ -85,7 +101,7 @@ export class FfaGuest {
       ...(o.url !== undefined ? { url: o.url } : {}),
       ...(o.socket ? { socket: o.socket } : {}),
       now: this.clock,
-      timers: this.timers
+      timers: this.timers,
     });
     this.socket.onOpen = () => this.hello();
     this.socket.onError = (message) => this.end({ why: "error", message });
@@ -143,7 +159,14 @@ export class FfaGuest {
 
   private hello(): void {
     const m = this.match;
-    this.post({ t: "hello", proto: FFA_PROTO, build: this.build, name: this.name, match: m?.setup.id ?? null, have: m ? m.log.length : -1 });
+    this.post({
+      t: "hello",
+      proto: FFA_PROTO,
+      build: this.build,
+      name: this.name,
+      match: m?.setup.id ?? null,
+      have: m ? m.log.length : -1,
+    });
     // (the host may have restarted its lobby: our pick again; and our orders again, from the oldest not acknowledged)
     if (this.pick && !m) this.post({ t: "pick", opener: this.pick });
     this.sentAt = -Infinity;
@@ -167,7 +190,8 @@ export class FfaGuest {
     const m = this.match;
     if (m) this.post({ t: "at", have: m.log.length, tick: m.world.tick });
     this.post({ t: "ping", at: this.clock() });
-    if (this.unacked.length && this.clock() - this.sentAt > RESEND_MS) this.sendOrders();
+    if (this.unacked.length && this.clock() - this.sentAt > RESEND_MS)
+      this.sendOrders();
   }
 
   private receive(text: string): void {
@@ -204,7 +228,8 @@ export class FfaGuest {
         const have = m.log.length;
         // (in order: skip what we hold already; past a gap, wait: our next "at" brings it again)
         if (msg.from > have) return;
-        if (!m.append(msg.e.slice(have - msg.from))) this.end({ why: "desync" });
+        if (!m.append(msg.e.slice(have - msg.from)))
+          this.end({ why: "desync" });
         return;
       }
       case "pong":

@@ -1,5 +1,5 @@
-import * as THREE from 'three';
-import { rnd } from '../../core/shared.js';
+import * as THREE from "three";
+import { rnd } from "../../core/shared.js";
 
 const GLOAM_CORE_COLOR = 0x07040c;
 const GLOAM_RIM_COLOR = 0x7a52d8;
@@ -17,7 +17,10 @@ void main(){ float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.
   #include <colorspace_fragment>
 }`;
 
-export function gloamMaterial(core = GLOAM_CORE_COLOR, rim = GLOAM_RIM_COLOR): THREE.ShaderMaterial {
+export function gloamMaterial(
+  core = GLOAM_CORE_COLOR,
+  rim = GLOAM_RIM_COLOR,
+): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uT: { value: 0 },

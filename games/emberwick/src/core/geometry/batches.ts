@@ -1,5 +1,5 @@
 // Geometry batches collect static vertices before they become render meshes.
-import * as THREE from 'three';
+import * as THREE from "three";
 
 export class Batch {
   declare P: number[];
@@ -25,12 +25,19 @@ export class Batch {
 
   toGeometry(): THREE.BufferGeometry {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(this.P, 3));
-    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(this.N, 3));
+    geometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(this.P, 3),
+    );
+    geometry.setAttribute(
+      "normal",
+      new THREE.Float32BufferAttribute(this.N, 3),
+    );
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(this.C, 3));
     geometry.setAttribute("uv", new THREE.Float32BufferAttribute(this.U, 2));
     geometry.setAttribute("pd", new THREE.Float32BufferAttribute(this.D, 4));
-    if (this.UD) geometry.setAttribute("ud", new THREE.Float32BufferAttribute(this.UD, 4));
+    if (this.UD)
+      geometry.setAttribute("ud", new THREE.Float32BufferAttribute(this.UD, 4));
     geometry.computeBoundingSphere();
     geometry.computeBoundingBox();
     return geometry;
@@ -57,7 +64,11 @@ export class Chunked {
     return batch;
   }
 
-  build(scene: THREE.Object3D, material: THREE.Material, castShadow = true): THREE.Mesh[] {
+  build(
+    scene: THREE.Object3D,
+    material: THREE.Material,
+    castShadow = true,
+  ): THREE.Mesh[] {
     const meshes: THREE.Mesh[] = [];
     for (const batch of this.map.values()) {
       if (!batch.count) continue;

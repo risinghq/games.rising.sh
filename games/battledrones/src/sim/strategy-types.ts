@@ -1,6 +1,12 @@
 import type { BuildingKind } from "./types";
 
-export type StrategyName = "balanced" | "rush" | "airswarm" | "boom" | "skyforce" | "ironclad";
+export type StrategyName =
+  | "balanced"
+  | "rush"
+  | "airswarm"
+  | "boom"
+  | "skyforce"
+  | "ironclad";
 
 /** A commander personality: opening, economy size, army mix, aggression. */
 export interface Strategy {

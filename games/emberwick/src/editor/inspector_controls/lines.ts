@@ -7,7 +7,9 @@ export function edLinesCtl(
 ): HTMLDivElement {
   const control = document.createElement("div");
   control.className = "ed-lines";
-  const lines = initialLines.map(([speaker, text]) => [speaker, text] as EditorLine);
+  const lines = initialLines.map(
+    ([speaker, text]) => [speaker, text] as EditorLine,
+  );
 
   const renderLines = () => {
     control.innerHTML = "";
@@ -51,7 +53,8 @@ export function edLinesCtl(
     addButton.textContent = "＋ Add a line";
     addButton.addEventListener("click", () => {
       const previousLine = lines[lines.length - 1];
-      const nextSpeaker = isScript && previousLine?.[0] === "say" ? "reply" : "say";
+      const nextSpeaker =
+        isScript && previousLine?.[0] === "say" ? "reply" : "say";
       lines.push([isScript ? nextSpeaker : null, ""]);
       renderLines();
       control.querySelectorAll("input")[lines.length - 1]?.focus();

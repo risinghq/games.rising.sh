@@ -3,7 +3,12 @@ import { endOf, replay, type BattleRecord } from "../src/arena/record";
 import { parseRecord } from "../src/game/replay";
 import { PacketAir, type PacketAirOptions } from "../src/link/packet-air";
 import { type LinkTransport, type ModemMode } from "../src/link/transport";
-import { createAiState, tickAi, type AiState, type StrategyName } from "../src/sim/ai/commander";
+import {
+  createAiState,
+  tickAi,
+  type AiState,
+  type StrategyName,
+} from "../src/sim/ai/commander";
 import { worldHash } from "../src/sim/checksum";
 import { allowedOpener, pickAiOpener, type OpenerId } from "../src/sim/openers";
 import { hash32 } from "../src/sim/rand";
@@ -85,35 +90,84 @@ export function duel(s: Scenario): Run {
   const mutators = s.mutators ?? [];
   const probe = setupWorld({ map: s.map, seed: s.seed, mutators, openers: {} });
   const openers: Partial<Record<Faction, OpenerId>> = {};
-  for (const [side, strat] of [["blue", bs], ["red", rs]] as const) {
-    const o = allowedOpener(probe, side, pickAiOpener(strat ?? "balanced", s.seed, side));
+  for (const [side, strat] of [
+    ["blue", bs],
+    ["red", rs],
+  ] as const) {
+    const o = allowedOpener(
+      probe,
+      side,
+      pickAiOpener(strat ?? "balanced", s.seed, side),
+    );
     if (o) openers[side] = o;
   }
   const setup: MatchSetup = { map: s.map, seed: s.seed, mutators, openers };
-  const air = new PacketAir({ seed: s.seed, mode: "fast", clockOffsetMs: [0, 987_654], ...s.air });
+  const air = new PacketAir({
+    seed: s.seed,
+    mode: "fast",
+    clockOffsetMs: [0, 987_654],
+    ...s.air,
+  });
   air.a.setSessionKey(4242, 777);
   air.b.setSessionKey(4242, 777);
   if (s.modes) {
     air.a.setMode(s.modes[0]);
     air.b.setMode(s.modes[1]);
   }
-  const phone = (side: Faction, link: LinkTransport, strat: StrategyName | null, frameMs: number, phase: number): Phone => {
+  const phone = (
+    side: Faction,
+    link: LinkTransport,
+    strat: StrategyName | null,
+    frameMs: number,
+    phase: number,
+  ): Phone => {
     const w = setupWorld(setup);
     s.prepare?.(w);
     return {
-      side, w, link, frameMs,
+      side,
+      w,
+      link,
+      frameMs,
       // (normal difficulty only: tickAi writes incomeMult, and normal's is the default both worlds have)
-      ai: strat && createAiState(strat, "normal", hash32(s.seed, side === "blue" ? 1 : 2)),
+      ai:
+        strat &&
+        createAiState(strat, "normal", hash32(s.seed, side === "blue" ? 1 : 2)),
       ls: new Lockstep({
-        local: side, delay: s.delay ?? 5, mapWidth: w.width, mapHeight: w.height, capacity: link.capacity(), setupHash: parseInt(worldHash(w), 16),
-        now: () => link.now(), segmentsMax: s.segmentsMax
+        local: side,
+        delay: s.delay ?? 5,
+        mapWidth: w.width,
+        mapHeight: w.height,
+        capacity: link.capacity(),
+        setupHash: parseInt(worldHash(w), 16),
+        now: () => link.now(),
+        segmentsMax: s.segmentsMax,
       }),
-      acc: 0, last: 0, next: phase, sent: 0, trails: [], hashes: [], extra: [], paused: false, sawPeerPaused: false, maxFrame: 0, desyncAt: null,
-      maxQueued: 0, maxQueuedTicks: 0, maxSegments: 0
+      acc: 0,
+      last: 0,
+      next: phase,
+      sent: 0,
+      trails: [],
+      hashes: [],
+      extra: [],
+      paused: false,
+      sawPeerPaused: false,
+      maxFrame: 0,
+      desyncAt: null,
+      maxQueued: 0,
+      maxQueuedTicks: 0,
+      maxSegments: 0,
     };
   };
-  const r: Run = { air, setup, blue: phone("blue", air.a, bs, 16, 3), red: phone("red", air.b, rs, 11, 0) };
-  const done = s.until ?? ((r: Run) => [r.blue, r.red].every((p) => p.w.tick >= s.ticks || p.ls.over()));
+  const r: Run = {
+    air,
+    setup,
+    blue: phone("blue", air.a, bs, 16, 3),
+    red: phone("red", air.b, rs, 11, 0),
+  };
+  const done =
+    s.until ??
+    ((r: Run) =>
+      [r.blue, r.red].every((p) => p.w.tick >= s.ticks || p.ls.over()));
   const limit = s.ticks * 100 * 3 + 60_000;
   while (!done(r) && air.now() < limit) {
     air.advance(2);
@@ -136,13 +190,20 @@ function update(p: Phone, r: Run, s: Scenario): void {
   if (!p.paused) p.acc += dt * p.ls.speed();
   for (let n = 0; p.acc >= 100 && n < 8 && p.w.tick < s.ticks; n++) {
     const t = p.w.tick;
-    const cmds = p.ls.commandsFor(t, () => [...(p.ai ? tickAi(p.w, p.side, p.ai) : []), ...p.extra.splice(0)]);
+    const cmds = p.ls.commandsFor(t, () => [
+      ...(p.ai ? tickAi(p.w, p.side, p.ai) : []),
+      ...p.extra.splice(0),
+    ]);
     if (!cmds) {
       p.acc = 99.9; // (GameScene: hold the pose, no catch-up burst)
       break;
     }
     step(p.w, cmds);
-    p.ls.afterStep(t, parseInt(worldHash(p.w), 16), p.w.winner ? { winner: p.w.winner, resigned: p.w.resigned } : null);
+    p.ls.afterStep(
+      t,
+      parseInt(worldHash(p.w), 16),
+      p.w.winner ? { winner: p.w.winner, resigned: p.w.resigned } : null,
+    );
     p.trails[t] = p.ls.trail();
     if (p.w.tick % 100 === 0) p.hashes.push([p.w.tick, worldHash(p.w)]);
     p.acc -= 100;
@@ -168,7 +229,9 @@ function update(p: Phone, r: Run, s: Scenario): void {
 
 /** The first tick below `n` whose trails differ (−1: none). */
 export function firstDiff(r: Run, n: number): number {
-  for (let t = 0; t < n; t++) if (r.blue.trails[t] === undefined || r.blue.trails[t] !== r.red.trails[t]) return t;
+  for (let t = 0; t < n; t++)
+    if (r.blue.trails[t] === undefined || r.blue.trails[t] !== r.red.trails[t])
+      return t;
   return -1;
 }
 
@@ -176,11 +239,28 @@ export function firstDiff(r: Run, n: number): number {
 export function recordOf(r: Run, p: Phone): BattleRecord {
   const w = p.w;
   return {
-    v: 1, commit: null, sim: null, created: "2026-10-19T00:00:00.000Z",
-    map: r.setup.map, mutators: r.setup.mutators, seed: r.setup.seed, round: 1, maxTicks: w.tick, openers: r.setup.openers,
-    seats: { blue: { player: "sound-duel:host" }, red: { player: "sound-duel:guest" } },
-    frames: "own", turns: p.ls.turns(), radio: [], hashes: p.hashes, log: [], tick: w.tick,
-    end: w.winner ? endOf(w.tick, w.winner, w.resigned) : null, usage: {}
+    v: 1,
+    commit: null,
+    sim: null,
+    created: "2026-10-19T00:00:00.000Z",
+    map: r.setup.map,
+    mutators: r.setup.mutators,
+    seed: r.setup.seed,
+    round: 1,
+    maxTicks: w.tick,
+    openers: r.setup.openers,
+    seats: {
+      blue: { player: "sound-duel:host" },
+      red: { player: "sound-duel:guest" },
+    },
+    frames: "own",
+    turns: p.ls.turns(),
+    radio: [],
+    hashes: p.hashes,
+    log: [],
+    tick: w.tick,
+    end: w.winner ? endOf(w.tick, w.winner, w.resigned) : null,
+    usage: {},
   };
 }
 
@@ -191,6 +271,5 @@ export function expectReplays(r: Run, p: Phone): void {
   expect(res.checked).toBe(p.hashes.length);
   expect(worldHash(res.world)).toBe(worldHash(p.w));
 }
-
 
 export const FIVE_MINUTES = 3000;

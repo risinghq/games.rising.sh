@@ -7,7 +7,7 @@ import { perSide, sidesOf } from "./sides";
 export const enum Vis {
   Unexplored = 0,
   Explored = 1,
-  Visible = 2
+  Visible = 2,
 }
 
 export interface KnownBuilding {
@@ -24,17 +24,33 @@ export interface FactionFog {
   known: Map<number, KnownBuilding>;
 }
 
-export function createFog(width: number, height: number): Record<Faction, FactionFog> {
-  return perSide(() => ({ vis: new Uint8Array(width * height), known: new Map() }));
+export function createFog(
+  width: number,
+  height: number,
+): Record<Faction, FactionFog> {
+  return perSide(() => ({
+    vis: new Uint8Array(width * height),
+    known: new Map(),
+  }));
 }
 
 const idx = (w: World, tx: number, ty: number) => ty * w.width + tx;
 
-export function isVisible(w: World, f: Faction, tx: number, ty: number): boolean {
+export function isVisible(
+  w: World,
+  f: Faction,
+  tx: number,
+  ty: number,
+): boolean {
   return inBounds(w, tx, ty) && w.fog[f].vis[idx(w, tx, ty)] === Vis.Visible;
 }
 
-export function isExplored(w: World, f: Faction, tx: number, ty: number): boolean {
+export function isExplored(
+  w: World,
+  f: Faction,
+  tx: number,
+  ty: number,
+): boolean {
   return inBounds(w, tx, ty) && w.fog[f].vis[idx(w, tx, ty)]! >= Vis.Explored;
 }
 
@@ -42,7 +58,13 @@ export function knownBuildings(w: World, f: Faction): KnownBuilding[] {
   return [...w.fog[f].known.values()];
 }
 
-function stamp(w: World, vis: Uint8Array, cx: number, cy: number, radius: number): void {
+function stamp(
+  w: World,
+  vis: Uint8Array,
+  cx: number,
+  cy: number,
+  radius: number,
+): void {
   const r2 = radius * radius;
   const x0 = Math.max(0, Math.floor(cx - radius));
   const x1 = Math.min(w.width - 1, Math.ceil(cx + radius));
@@ -57,7 +79,11 @@ function stamp(w: World, vis: Uint8Array, cx: number, cy: number, radius: number
     }
 }
 
-function footprintVisible(w: World, f: Faction, b: { kind: BuildingKind; tx: number; ty: number }): boolean {
+function footprintVisible(
+  w: World,
+  f: Faction,
+  b: { kind: BuildingKind; tx: number; ty: number },
+): boolean {
   const size = BUILDINGS[b.kind].size;
   for (let dy = 0; dy < size; dy++)
     for (let dx = 0; dx < size; dx++)
@@ -77,7 +103,13 @@ export function tickFog(w: World): void {
     for (const b of w.buildings.values())
       if (b.faction === f) {
         const size = BUILDINGS[b.kind].size;
-        stamp(w, fog.vis, b.tx + size / 2, b.ty + size / 2, BUILDINGS[b.kind].sight + size / 2);
+        stamp(
+          w,
+          fog.vis,
+          b.tx + size / 2,
+          b.ty + size / 2,
+          BUILDINGS[b.kind].sight + size / 2,
+        );
       }
     for (const l of w.objectives.uplinks)
       if (l.owner === f) stamp(w, fog.vis, l.x, l.y, OBJECTIVES.uplink.sight); // a held Uplink sees around it
@@ -85,11 +117,23 @@ export function tickFog(w: World): void {
     if (rulesOf(w).fogOff) fog.vis.fill(Vis.Visible);
     // memory: record enemy buildings whose footprint we can see now (a Gantry: always)
     for (const b of w.buildings.values())
-      if (b.faction !== f && (BUILDINGS[b.kind].alwaysVisible || footprintVisible(w, f, b)))
-        fog.known.set(b.id, { id: b.id, kind: b.kind, faction: b.faction, tx: b.tx, ty: b.ty });
+      if (
+        b.faction !== f &&
+        (BUILDINGS[b.kind].alwaysVisible || footprintVisible(w, f, b))
+      )
+        fog.known.set(b.id, {
+          id: b.id,
+          kind: b.kind,
+          faction: b.faction,
+          tx: b.tx,
+          ty: b.ty,
+        });
     // forget remembered buildings we can re-see are gone (a Gantry's fall is seen at once)
     for (const [id, kb] of fog.known)
-      if (!w.buildings.has(id) && (BUILDINGS[kb.kind].alwaysVisible || footprintVisible(w, f, kb))) fog.known.delete(id);
+      if (
+        !w.buildings.has(id) &&
+        (BUILDINGS[kb.kind].alwaysVisible || footprintVisible(w, f, kb))
+      )
+        fog.known.delete(id);
   }
 }
-

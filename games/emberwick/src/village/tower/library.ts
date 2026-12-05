@@ -1,15 +1,15 @@
-import { PI, col } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box } from '../../core/geometry/primitives.js';
-import { SPARKLES, WOOD, candle } from '../../props/context.js';
-import { armchair, bookshelf, chair, table } from '../../props/furniture.js';
-import { bottle } from '../../props/tableware.js';
-import { rug } from '../../props/interior_fixtures.js';
-import { lanternHang } from '../../props/lights_plants.js';
-import { globe } from '../../props/specialty_fixtures.js';
-import { Building } from '../../build/building_state.js';
-import { TOWER_FLOOR, towerWallPos } from './dimensions.js';
+import { PI, col } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box } from "../../core/geometry/primitives.js";
+import { SPARKLES, WOOD, candle } from "../../props/context.js";
+import { armchair, bookshelf, chair, table } from "../../props/furniture.js";
+import { bottle } from "../../props/tableware.js";
+import { rug } from "../../props/interior_fixtures.js";
+import { lanternHang } from "../../props/lights_plants.js";
+import { globe } from "../../props/specialty_fixtures.js";
+import { Building } from "../../build/building_state.js";
+import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 
 export function furnishLibrary(b: Building) {
   for (const k of [0, 3, 4, 5]) {

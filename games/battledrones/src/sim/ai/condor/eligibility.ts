@@ -13,12 +13,22 @@ import { CONDOR_AI } from "./tuning";
  * commander told never to raid (an op's dug-in defender).
  */
 export function dropsCondors(w: World, faction: Faction, s: AiState): boolean {
-  if (s.difficulty === "easy" || w.survival || !Number.isFinite(s.strategy.harassGroup)) return false;
+  if (
+    s.difficulty === "easy" ||
+    w.survival ||
+    !Number.isFinite(s.strategy.harassGroup)
+  )
+    return false;
   // island relays: every Condor flies the airlift (ai/airlift/), not raids
   if (w.objectives.uplinks.some((l) => l.infantryOnly)) return false;
-  const everyone = infantryArmy(w, faction) || rulesOf(w).startUnits.includes("condor");
-  if (s.strategy.name !== "rush" && s.strategy.name !== "balanced" && !everyone) return false;
-  return bannedBy(w, "condor", faction) === null && bannedBy(w, "trooper", faction) === null;
+  const everyone =
+    infantryArmy(w, faction) || rulesOf(w).startUnits.includes("condor");
+  if (s.strategy.name !== "rush" && s.strategy.name !== "balanced" && !everyone)
+    return false;
+  return (
+    bannedBy(w, "condor", faction) === null &&
+    bannedBy(w, "trooper", faction) === null
+  );
 }
 
 /**
@@ -26,8 +36,14 @@ export function dropsCondors(w: World, faction: Faction, s: AiState): boolean {
  * every personality then keeps an Assembly Bay and a share of its army in
  * squads, so the dropship has someone to carry (commander.ts).
  */
-export function flysGivenCondor(w: World, faction: Faction, s: AiState): boolean {
-  return rulesOf(w).startUnits.includes("condor") && dropsCondors(w, faction, s);
+export function flysGivenCondor(
+  w: World,
+  faction: Faction,
+  s: AiState,
+): boolean {
+  return (
+    rulesOf(w).startUnits.includes("condor") && dropsCondors(w, faction, s)
+  );
 }
 
 /**
@@ -36,10 +52,20 @@ export function flysGivenCondor(w: World, faction: Faction, s: AiState): boolean
  * after a pause, up to CONDOR_AI.maxBuilt a match. `have` counts Condors
  * alive and queued.
  */
-export function wantCondor(w: World, faction: Faction, s: AiState, have: number, squads: number): boolean {
+export function wantCondor(
+  w: World,
+  faction: Faction,
+  s: AiState,
+  have: number,
+  squads: number,
+): boolean {
   if (have > 0 || !dropsCondors(w, faction, s)) return false;
   const m = condorMemo(s);
   noteLoss(w, m); // (production runs before the tactics: a Condor lost since the last pass counts already)
-  if (m.built >= CONDOR_AI.maxBuilt || w.tick - m.lostTick < CONDOR_AI.rebuild * TICK_RATE) return false;
+  if (
+    m.built >= CONDOR_AI.maxBuilt ||
+    w.tick - m.lostTick < CONDOR_AI.rebuild * TICK_RATE
+  )
+    return false;
   return w.tick >= (CONDOR_AI.from - 20) * TICK_RATE && squads >= 2;
 }

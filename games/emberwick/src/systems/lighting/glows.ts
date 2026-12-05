@@ -1,13 +1,13 @@
 // ---- glow sprites at light emitters ---------------------------------------------------------------
-import * as THREE from 'three';
-import { SU } from '../../core/materials/pattern_ids_uniforms.js';
-import { CoreEmitter, emitters } from '../../core/emitters.js';
-import { scene } from '../../world/scene.js';
-import { UG } from '../../under/state.js';
-import { ActorGlow, PUni, P_FS, P_VS } from '../particles.js';
-import { ORB } from './light_pool.js';
-import { CUT } from '../cutaway.js';
-import { DARK } from '../../finale/midnight-field/state.js';
+import * as THREE from "three";
+import { SU } from "../../core/materials/pattern_ids_uniforms.js";
+import { CoreEmitter, emitters } from "../../core/emitters.js";
+import { scene } from "../../world/scene.js";
+import { UG } from "../../under/state.js";
+import { ActorGlow, PUni, P_FS, P_VS } from "../particles.js";
+import { ORB } from "./light_pool.js";
+import { CUT } from "../cutaway.js";
+import { DARK } from "../../finale/midnight-field/state.js";
 
 const GLOW_SIZE_SCALE = 1.6,
   GLOW_RENDER_ORDER = 7,
@@ -41,7 +41,10 @@ export function initGlows() {
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute("pcol", new THREE.BufferAttribute(colA, 4).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute(
+    "pcol",
+    new THREE.BufferAttribute(colA, 4).setUsage(THREE.DynamicDrawUsage),
+  );
   g.setAttribute("psize", new THREE.BufferAttribute(size, 1));
   g.setAttribute("pshape", new THREE.BufferAttribute(shape, 2));
   const m =
@@ -58,7 +61,15 @@ export function initGlows() {
   pts.frustumCulled = false;
   pts.renderOrder = GLOW_RENDER_ORDER;
   scene.add(pts);
-  GLOW = { list, colA, attr: g.attributes.pcol, pos, posAttr: g.attributes.position, pts, mat: m };
+  GLOW = {
+    list,
+    colA,
+    attr: g.attributes.pcol,
+    pos,
+    posAttr: g.attributes.position,
+    pts,
+    mat: m,
+  };
 }
 
 // How bright an emitter's glow is before flicker: by time of day, then hidden by group fade, by

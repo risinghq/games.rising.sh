@@ -1,13 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { createAiState, tickAi } from "../src/sim/ai/commander";
-import { VETERAN_RETREAT, isWoundedVeteran, veteranRetreats } from "../src/sim/ai/veterans";
+import {
+  VETERAN_RETREAT,
+  isWoundedVeteran,
+  veteranRetreats,
+} from "../src/sim/ai/veterans";
 import { TICK_RATE, UNITS } from "../src/sim/balance";
 import { createSkirmishWorld } from "../src/sim/map";
 import { createMapWorld } from "../src/sim/maps";
 import { step } from "../src/sim/sim";
 import type { Command, FactionStats, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
-import { buildingCenter, dist, hqOf, setTerrain, spawnUnit } from "../src/sim/world";
+import {
+  buildingCenter,
+  dist,
+  hqOf,
+  setTerrain,
+  spawnUnit,
+} from "../src/sim/world";
 import { isVisible, tickFog } from "../src/sim/fog";
 import { unitSeenBy } from "../src/sim/infantry";
 import { Terrain } from "../src/sim/types";
@@ -19,7 +29,7 @@ import {
   baseCallsign,
   callsignOf,
   heroLine,
-  heroShort
+  heroShort,
 } from "../src/core/heroes";
 import {
   Chronicle,
@@ -33,7 +43,7 @@ import {
   turningPoint,
   type DeathRec,
   type Sample,
-  type TipInput
+  type TipInput,
 } from "../src/core/chronicle";
 import { extraStatRows } from "../src/ui/report";
 
@@ -48,10 +58,14 @@ describe("veteran callsigns", () => {
   it("derives the first choice purely from the unit id", () => {
     for (const id of [1, 2, 77, 1234]) {
       expect(baseCallsign(id)).toBe(baseCallsign(id));
-      expect(new CallsignRegistry().name(id, "blue")).toBe(CALLSIGNS[baseCallsign(id)]);
+      expect(new CallsignRegistry().name(id, "blue")).toBe(
+        CALLSIGNS[baseCallsign(id)],
+      );
     }
     // ids spread over the list rather than marching through it
-    const firsts = new Set([...Array(100).keys()].map((i) => baseCallsign(i + 1)));
+    const firsts = new Set(
+      [...Array(100).keys()].map((i) => baseCallsign(i + 1)),
+    );
     expect(firsts.size).toBeGreaterThan(40);
   });
 
@@ -95,16 +109,29 @@ describe("AI veterans fall back when badly hurt", () => {
     const { w, hq, vet } = setup();
     expect(isWoundedVeteran(vet)).toBe(true);
     const cmds = tickAi(w, "red", createAiState("balanced"));
-    const mv = cmds.find((c): c is Extract<Command, { type: "move" }> => c.type === "move" && c.unitIds.includes(vet.id));
+    const mv = cmds.find(
+      (c): c is Extract<Command, { type: "move" }> =>
+        c.type === "move" && c.unitIds.includes(vet.id),
+    );
     expect(mv).toBeDefined();
-    expect(dist(mv!.x, mv!.y, hq.x, hq.y)).toBeLessThanOrEqual(VETERAN_RETREAT.homeOffset + 0.5);
+    expect(dist(mv!.x, mv!.y, hq.x, hq.y)).toBeLessThanOrEqual(
+      VETERAN_RETREAT.homeOffset + 0.5,
+    );
     // and nothing else grabs it in the same pass
-    expect(cmds.filter((c) => "unitIds" in c && c.unitIds.includes(vet.id)).length).toBe(1);
+    expect(
+      cmds.filter((c) => "unitIds" in c && c.unitIds.includes(vet.id)).length,
+    ).toBe(1);
   });
 
   it("prefers a Mender behind the unit, and leaves healthy or green units alone", () => {
     const { w, hq, vet } = setup();
-    const m = spawnUnit(w, "mender", "red", (vet.x + hq.x) / 2, (vet.y + hq.y) / 2);
+    const m = spawnUnit(
+      w,
+      "mender",
+      "red",
+      (vet.x + hq.x) / 2,
+      (vet.y + hq.y) / 2,
+    );
     const healthy = spawnUnit(w, "mastodon", "red", 21, 24);
     healthy.rank = 3;
     const rookie = spawnUnit(w, "stinger", "red", 22, 24);
@@ -128,7 +155,9 @@ describe("AI veterans fall back when badly hurt", () => {
     const used = new Set<number>();
     const cmds = veteranRetreats("red", [vet, m], hq, used);
     // the mender is not "behind" the vet, so the vet heads for the HQ — it's already there
-    expect(cmds.some((c) => "unitIds" in c && c.unitIds.includes(vet.id))).toBe(false);
+    expect(cmds.some((c) => "unitIds" in c && c.unitIds.includes(vet.id))).toBe(
+      false,
+    );
     const call = cmds.find((c) => c.type === "attackMove");
     expect(call && "unitIds" in call ? call.unitIds : []).toEqual([m.id]);
   });
@@ -152,11 +181,29 @@ describe("AI veterans fall back when badly hurt", () => {
 
 // ------------------------------------------------------------ chronicle ---
 
-const death = (t: number, x: number, y: number, faction: "blue" | "red", extra: Partial<DeathRec> = {}): DeathRec => ({
-  t, x, y, faction, unitKind: "stinger", buildingKind: null, value: 100, killerKind: "stinger", byBuilding: false, ...extra
+const death = (
+  t: number,
+  x: number,
+  y: number,
+  faction: "blue" | "red",
+  extra: Partial<DeathRec> = {},
+): DeathRec => ({
+  t,
+  x,
+  y,
+  faction,
+  unitKind: "stinger",
+  buildingKind: null,
+  value: 100,
+  killerKind: "stinger",
+  byBuilding: false,
+  ...extra,
 });
 const sample = (t: number, blue: number, red: number): Sample => ({
-  t, army: { blue, red }, bank: { blue: 0, red: 0 }, harvesters: { blue: 4, red: 4 }
+  t,
+  army: { blue, red },
+  bank: { blue: 0, red: 0 },
+  harvesters: { blue: 4, red: 4 },
 });
 
 describe("chronicle analysis", () => {
@@ -164,12 +211,17 @@ describe("chronicle analysis", () => {
     const deaths = [
       death(40, 5, 5, "red", { unitKind: "harvester", killerKind: "wasp" }),
       // a skirmish
-      death(100, 20, 20, "blue"), death(102, 21, 20, "red"), death(103, 20, 21, "red"),
+      death(100, 20, 20, "blue"),
+      death(102, 21, 20, "red"),
+      death(103, 20, 21, "red"),
       // the big one, mid-map
-      ...[0, 1, 2, 3, 4, 5].map((i) => death(200 + i * 2, 24 + i * 0.3, 24, "red")),
-      death(205, 25, 25, "blue"), death(207, 24, 23, "blue"),
+      ...[0, 1, 2, 3, 4, 5].map((i) =>
+        death(200 + i * 2, 24 + i * 0.3, 24, "red"),
+      ),
+      death(205, 25, 25, "blue"),
+      death(207, 24, 23, "blue"),
       // far away, same time: not part of it
-      death(204, 2, 46, "blue")
+      death(204, 2, 46, "blue"),
     ];
     expect(firstBlood(deaths)?.t).toBe(40);
     const b = biggestBattle(deaths)!;
@@ -177,7 +229,9 @@ describe("chronicle analysis", () => {
     expect(b.lost).toEqual({ blue: 2, red: 6 });
     expect(b.t).toBe(200);
     // one-sided deaths aren't a battle
-    expect(biggestBattle([0, 1, 2, 3, 4].map((i) => death(i, 5, 5, "red")))).toBeNull();
+    expect(
+      biggestBattle([0, 1, 2, 3, 4].map((i) => death(i, 5, 5, "red"))),
+    ).toBeNull();
   });
 
   it("detects the turning point only when the new lead holds 30 s", () => {
@@ -190,7 +244,12 @@ describe("chronicle analysis", () => {
     expect(turn.toEnd).toBe(true);
     // a brief flip that lasts 10 s doesn't count
     const blip = [0, 5, 10, 15].map((t) => sample(t, 200, 900));
-    blip.push(sample(20, 1500, 300), sample(25, 1500, 300), sample(30, 200, 900), sample(35, 200, 900));
+    blip.push(
+      sample(20, 1500, 300),
+      sample(25, 1500, 300),
+      sample(30, 200, 900),
+      sample(35, 200, 900),
+    );
     for (let t = 40; t <= 100; t += 5) blip.push(sample(t, 200, 900));
     expect(turningPoint(blip)).toBeNull();
     // close values are a tie, not a lead
@@ -200,16 +259,27 @@ describe("chronicle analysis", () => {
     for (let t = 50; t <= 120; t += 5) steady.push(sample(t, 300, 1600));
     expect(turningPoint(steady)).toBeNull();
     expect(pulledAway(steady)).toMatchObject({ t: 50, leader: "red" });
-    const m = moments({ samples: steady, deaths: [], refs: { width: 48, height: 48, hq: {} } }, "blue");
-    expect(m[0]).toMatchObject({ kind: "lead", title: "Pulled ahead", tone: "bad" });
+    const m = moments(
+      { samples: steady, deaths: [], refs: { width: 48, height: 48, hq: {} } },
+      "blue",
+    );
+    expect(m[0]).toMatchObject({
+      kind: "lead",
+      title: "Pulled ahead",
+      tone: "bad",
+    });
   });
 
   it("phrases moments for the player and for spectators", () => {
-    const refs = { width: 48, height: 48, hq: { blue: { x: 6, y: 42 }, red: { x: 42, y: 6 } } };
+    const refs = {
+      width: 48,
+      height: 48,
+      hq: { blue: { x: 6, y: 42 }, red: { x: 42, y: 6 } },
+    };
     const deaths = [
       death(40, 40, 8, "red", { unitKind: "harvester", killerKind: "wasp" }),
       ...[0, 1, 2, 3].map((i) => death(200 + i, 24, 24 + i * 0.2, "red")),
-      death(201, 24, 25, "blue")
+      death(201, 24, 25, "blue"),
     ];
     const s = [0, 5, 10, 20, 30, 40, 50].map((t) => sample(t, 200, 900));
     for (let t = 60; t <= 120; t += 5) s.push(sample(t, 1500, 400));
@@ -228,25 +298,75 @@ describe("chronicle analysis", () => {
 
   it("picks one actionable tip by rule", () => {
     const base: TipInput = {
-      pov: "blue", won: false, duration: 600, difficulty: "normal",
-      built: { blue: { stinger: 10, "tech-lab": 1 }, red: { wasp: 5, hornet: 3 } },
+      pov: "blue",
+      won: false,
+      duration: 600,
+      difficulty: "normal",
+      built: {
+        blue: { stinger: 10, "tech-lab": 1 },
+        red: { wasp: 5, hornet: 3 },
+      },
       firstBuilt: { blue: { "tech-lab": 200 }, red: {} },
-      deaths: [], samples: [], factories: { blue: { total: 100, idleRich: 5 }, red: { total: 100, idleRich: 0 } }
+      deaths: [],
+      samples: [],
+      factories: {
+        blue: { total: 100, idleRich: 5 },
+        red: { total: 100, idleRich: 0 },
+      },
     };
     expect(pickTip(base)).toMatch(/8 aircraft.*Flak/);
-    const lostHarv = { ...base, built: { blue: { flak: 0, "flak-crawler": 4 }, red: {} }, deaths: [...Array(6)].map((_, i) => death(i, 5, 5, "blue", { unitKind: "harvester" })) };
+    const lostHarv = {
+      ...base,
+      built: { blue: { flak: 0, "flak-crawler": 4 }, red: {} },
+      deaths: [...Array(6)].map((_, i) =>
+        death(i, 5, 5, "blue", { unitKind: "harvester" }),
+      ),
+    };
     expect(pickTip(lostHarv)).toMatch(/lost 6 harvesters/);
-    const idle = { ...base, built: { blue: { "flak-crawler": 3 }, red: {} }, factories: { blue: { total: 100, idleRich: 45 }, red: { total: 0, idleRich: 0 } } };
+    const idle = {
+      ...base,
+      built: { blue: { "flak-crawler": 3 }, red: {} },
+      factories: {
+        blue: { total: 100, idleRich: 45 },
+        red: { total: 0, idleRich: 0 },
+      },
+    };
     expect(pickTip(idle)).toMatch(/idle .* 45%/);
-    const won = { ...base, won: true, built: { blue: { "flak-crawler": 3 }, red: {} } };
+    const won = {
+      ...base,
+      won: true,
+      built: { blue: { "flak-crawler": 3 }, red: {} },
+    };
     expect(pickTip(won)).toMatch(/harder AI/);
     // a swarm of robot infantry met with no splash or Snipers; Mastodons met with no Rocket Squads
-    const swarm = { ...base, built: { blue: { "flak-crawler": 3, mastodon: 6 }, red: { trooper: 7, "rocket-squad": 3 } } };
+    const swarm = {
+      ...base,
+      built: {
+        blue: { "flak-crawler": 3, mastodon: 6 },
+        red: { trooper: 7, "rocket-squad": 3 },
+      },
+    };
     expect(pickTip(swarm)).toMatch(/10 infantry squads.*Mortars/);
-    expect(pickTip({ ...swarm, built: { ...swarm.built, blue: { "flak-crawler": 3, mortar: 2 } } })).not.toMatch(/infantry/);
-    const mastodons = { ...base, built: { blue: { "flak-crawler": 3 }, red: { mastodon: 5 } } };
+    expect(
+      pickTip({
+        ...swarm,
+        built: { ...swarm.built, blue: { "flak-crawler": 3, mortar: 2 } },
+      }),
+    ).not.toMatch(/infantry/);
+    const mastodons = {
+      ...base,
+      built: { blue: { "flak-crawler": 3 }, red: { mastodon: 5 } },
+    };
     expect(pickTip(mastodons)).toMatch(/5 Mastodons.*Rocket Squads/);
-    expect(pickTip({ ...mastodons, built: { ...mastodons.built, blue: { "flak-crawler": 3, "rocket-squad": 3 } } })).not.toMatch(/Mastodons/);
+    expect(
+      pickTip({
+        ...mastodons,
+        built: {
+          ...mastodons.built,
+          blue: { "flak-crawler": 3, "rocket-squad": 3 },
+        },
+      }),
+    ).not.toMatch(/Mastodons/);
   });
 
   it("records a real match: samples, kills, and an MVP that matches the best unit", () => {
@@ -261,16 +381,27 @@ describe("chronicle analysis", () => {
     }
     c.finish();
     expect(c.samples.length).toBeGreaterThan(30);
-    expect(c.samples.every((s, i) => i === 0 || s.t > c.samples[i - 1]!.t)).toBe(true);
+    expect(
+      c.samples.every((s, i) => i === 0 || s.t > c.samples[i - 1]!.t),
+    ).toBe(true);
     const unitDeaths = c.deaths.filter((d) => d.unitKind).length;
-    expect(unitDeaths).toBe(w.factions.blue.stats.unitsLost + w.factions.red.stats.unitsLost);
+    expect(unitDeaths).toBe(
+      w.factions.blue.stats.unitsLost + w.factions.red.stats.unitsLost,
+    );
     const mvp = c.mvp();
     for (const f of ["blue", "red"] as const) {
-      const live = Math.max(0, ...[...w.units.values()].filter((u) => u.faction === f).map((u) => u.kills));
+      const live = Math.max(
+        0,
+        ...[...w.units.values()]
+          .filter((u) => u.faction === f)
+          .map((u) => u.kills),
+      );
       if (mvp[f]) expect(mvp[f]!.kills).toBeGreaterThanOrEqual(live);
       else expect(live).toBe(0);
     }
-    expect(Object.values(c.built.blue).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+    expect(
+      Object.values(c.built.blue).reduce((a, b) => a + b, 0),
+    ).toBeGreaterThan(0);
   });
 });
 
@@ -289,7 +420,12 @@ describe("chronicle: squads riding in a Condor", () => {
     condor.passengers!.push(ace);
     c.sample();
     expect(c.samples.at(-1)!.army.blue).toBeCloseTo(before);
-    expect(c.mvp().blue).toMatchObject({ id: ace.id, kind: "sniper", kills: 7, alive: true });
+    expect(c.mvp().blue).toMatchObject({
+      id: ace.id,
+      kind: "sniper",
+      kills: 7,
+      alive: true,
+    });
   });
 });
 
@@ -307,12 +443,19 @@ describe("promotion titles", () => {
     const titles: string[] = [];
     const view = {
       rig: { onScreen: () => true },
-      screen: { label: (o: { text: string }) => (titles.push(o.text), { ...o }), remove: () => {} },
-      tweens: { add: () => {}, kill: () => {} }
+      screen: {
+        label: (o: { text: string }) => (titles.push(o.text), { ...o }),
+        remove: () => {},
+      },
+      tweens: { add: () => {}, kill: () => {} },
     } as unknown as View;
     const hp = new HeroPresenter(view, w, {
-      player: "blue", spectator: false, seesPoint: () => true, seesUnit: (u) => unitSeenBy(w, "blue", u),
-      unitPos: () => null, notify: () => {}
+      player: "blue",
+      spectator: false,
+      seesPoint: () => true,
+      seesUnit: (u) => unitSeenBy(w, "blue", u),
+      unitPos: () => null,
+      notify: () => {},
     });
     // (a Veterans crate promotes everything near the collector, the hidden sniper included)
     hp.handleFx({ type: "rankUp", id: sniper.id });
@@ -324,15 +467,33 @@ describe("promotion titles", () => {
 
 describe("after-action report stats", () => {
   it("reads stats added by other features defensively", () => {
-    const core: FactionStats = { unitsBuilt: 1, unitsLost: 2, unitsKilled: 3, buildingsLost: 0, buildingsKilled: 1, scrapHarvested: 500, scrapSalvaged: 0 };
+    const core: FactionStats = {
+      unitsBuilt: 1,
+      unitsLost: 2,
+      unitsKilled: 3,
+      buildingsLost: 0,
+      buildingsKilled: 1,
+      scrapHarvested: 500,
+      scrapSalvaged: 0,
+    };
     expect(extraStatRows(core, core)).toEqual([]);
     // (scrap salvaged is a core row now; extras are what later features add)
-    const blue = { ...core, scrapSalvaged: 240, uplinkSeconds: 40, weirdThing: 3, flag: true } as unknown as FactionStats;
+    const blue = {
+      ...core,
+      scrapSalvaged: 240,
+      uplinkSeconds: 40,
+      weirdThing: 3,
+      flag: true,
+    } as unknown as FactionStats;
     const red = { ...core, scrapSalvaged: 80 } as unknown as FactionStats;
     const rows = extraStatRows(blue, red);
     expect(rows[0]).toEqual({ label: "Uplink time (s)", a: 40, b: 0 });
     expect(rows.some((r) => r.label === "Scrap salvaged")).toBe(false);
-    expect(rows.find((r) => r.label === "Weird thing")).toEqual({ label: "Weird thing", a: 3, b: 0 });
+    expect(rows.find((r) => r.label === "Weird thing")).toEqual({
+      label: "Weird thing",
+      a: 3,
+      b: 0,
+    });
     expect(rows.some((r) => r.label === "Flag")).toBe(false);
   });
 });

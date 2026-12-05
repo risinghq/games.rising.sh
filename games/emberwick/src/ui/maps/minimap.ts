@@ -1,16 +1,32 @@
 // ---- the minimap: a round window that turns with the camera ----------------------------------------
-import { KFIRES } from '../../reg_b/region-types-paths.js';
-import { UG } from '../../under/state.js';
-import { CHARS } from '../../chars/models/parts.js';
-import { Character } from '../../chars/character.js';
-import { PARTY, player } from '../../chars/population/placement.js';
-import { CAM } from '../../systems/camera.js';
-import { $, MAPR } from '../shared.js';
-import { MAP_BOSS_DOT, MAP_COLD_FIRE, MAP_DARK_BACKGROUND, MAP_ENEMY_DOT, MAP_FOLK_DOT, MAP_LAND_BACKGROUND, MAP_LIT_FIRE, MAP_PARTY_DOT, MAP_TARGET_FILL, MINIMAP_REFERENCE_SIZE, MINIMAP_VIEW_RANGE, MINIMAP_ZOOM, mapCircle, mapDot, mapPlayerArrow, mapTargetDiamond } from './style.js';
-import { UI } from '../compose.js';
-import { COMBAT } from '../../combat/enemy-core/state_stats.js';
-import { EDITOR } from '../../editor/api.js';
-
+import { KFIRES } from "../../reg_b/region-types-paths.js";
+import { UG } from "../../under/state.js";
+import { CHARS } from "../../chars/models/parts.js";
+import { Character } from "../../chars/character.js";
+import { PARTY, player } from "../../chars/population/placement.js";
+import { CAM } from "../../systems/camera.js";
+import { $, MAPR } from "../shared.js";
+import {
+  MAP_BOSS_DOT,
+  MAP_COLD_FIRE,
+  MAP_DARK_BACKGROUND,
+  MAP_ENEMY_DOT,
+  MAP_FOLK_DOT,
+  MAP_LAND_BACKGROUND,
+  MAP_LIT_FIRE,
+  MAP_PARTY_DOT,
+  MAP_TARGET_FILL,
+  MINIMAP_REFERENCE_SIZE,
+  MINIMAP_VIEW_RANGE,
+  MINIMAP_ZOOM,
+  mapCircle,
+  mapDot,
+  mapPlayerArrow,
+  mapTargetDiamond,
+} from "./style.js";
+import { UI } from "../compose.js";
+import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { EDITOR } from "../../editor/api.js";
 
 function mapDrawWayfires(g: CanvasRenderingContext2D) {
   for (const fire of KFIRES) {
@@ -27,19 +43,35 @@ function mapDrawCharacters(g: CanvasRenderingContext2D) {
     if (Math.abs(c.x - player.x) > MINIMAP_VIEW_RANGE) continue;
     if (Math.abs(c.z - player.z) > MINIMAP_VIEW_RANGE) continue;
     const inParty = PARTY.includes(c as Character);
-    mapDot(g, c.x, c.z, inParty ? 0.75 : 0.55, inParty ? MAP_PARTY_DOT : MAP_FOLK_DOT);
+    mapDot(
+      g,
+      c.x,
+      c.z,
+      inParty ? 0.75 : 0.55,
+      inParty ? MAP_PARTY_DOT : MAP_FOLK_DOT,
+    );
   }
 }
 
 function mapDrawEnemies(g: CanvasRenderingContext2D) {
   for (const enemy of COMBAT.enemies) {
     if (!enemy.alive || !enemy.g.visible) continue;
-    mapDot(g, enemy.x, enemy.z, enemy.boss ? 2.2 : 0.8, enemy.boss ? MAP_BOSS_DOT : MAP_ENEMY_DOT);
+    mapDot(
+      g,
+      enemy.x,
+      enemy.z,
+      enemy.boss ? 2.2 : 0.8,
+      enemy.boss ? MAP_BOSS_DOT : MAP_ENEMY_DOT,
+    );
   }
 }
 
 // A target outside the window sticks to its rim, in the direction it lies.
-function mapDrawTrackedTarget(g: CanvasRenderingContext2D, windowRadius: number, zoom: number) {
+function mapDrawTrackedTarget(
+  g: CanvasRenderingContext2D,
+  windowRadius: number,
+  zoom: number,
+) {
   const target = UI.trackTarget();
   if (!target || !!target.ug !== !!UG.zone) return;
   const dx = target.x - player.x;
@@ -55,7 +87,11 @@ function mapDrawTrackedTarget(g: CanvasRenderingContext2D, windowRadius: number,
 }
 
 // North sits on the rim of the window and moves as the camera turns.
-function mapDrawNorthMarker(g: CanvasRenderingContext2D, size: number, scale: number) {
+function mapDrawNorthMarker(
+  g: CanvasRenderingContext2D,
+  size: number,
+  scale: number,
+) {
   const radius = size / 2;
   const x = radius + Math.sin(CAM.yaw) * (radius - 14);
   const y = radius - Math.cos(CAM.yaw) * (radius - 14);
@@ -89,7 +125,12 @@ export function mapDrawMinimap() {
   const base = UG.zone && UI.mapUG ? UI.mapUG : UI.mapBase;
   if (base) g.drawImage(base, MAPR.x0, MAPR.z0, MAPR.size, MAPR.size);
   if (!UG.zone) {
-    EDITOR.drawAreasOnMap(g, (x: number, z: number): [number, number] => [x, z], 1, false);
+    EDITOR.drawAreasOnMap(
+      g,
+      (x: number, z: number): [number, number] => [x, z],
+      1,
+      false,
+    );
     mapDrawWayfires(g);
   }
   mapDrawCharacters(g);

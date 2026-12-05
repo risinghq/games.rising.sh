@@ -1,13 +1,12 @@
-import { G } from '../state.js';
-import { MAGIC } from './magic-types-config.js';
-import { updateFires } from './fires.js';
-import { updateLantern } from './lantern.js';
-import { updateDrawing } from './kindling.js';
-import { updateWisps } from './spells.js';
-import { updateRings } from './effects.js';
-import { updateStones, updateThorns } from './magic-world.js';
-import { updateReveal } from './reveal-and-memories.js';
-
+import { G } from "../state.js";
+import { MAGIC } from "./magic-types-config.js";
+import { updateFires } from "./fires.js";
+import { updateLantern } from "./lantern.js";
+import { updateDrawing } from "./kindling.js";
+import { updateWisps } from "./spells.js";
+import { updateRings } from "./effects.js";
+import { updateStones, updateThorns } from "./magic-world.js";
+import { updateReveal } from "./reveal-and-memories.js";
 
 // ---- per-frame --------------------------------------------------------------------------------------------------------------
 export function updateMagic(dt: number, t: number): void {

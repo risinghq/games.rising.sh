@@ -1,11 +1,20 @@
 // ---- village leaders: Mira, the baker -------------------------------------------------------------
-import { G, giveSpark, q, qSet } from '../../state.js';
-import { say } from '../../dialog/dialogue.js';
-import { StoryCharacter, StoryConversation, fireLit } from '../types-and-helpers.js';
-import { MAIN_STAGE_BEFORE_MIDNIGHT } from '../quests/main.js';
-import { oneOf } from '../conversation-primitives.js';
-import { MAIN_STAGE_WARM_LANTERN, SIDE_ASKED, SIDE_LIT, SIDE_REWARDED } from './stages.js';
-import { ENDLINES } from '../../finale/epilogue.js';
+import { G, giveSpark, q, qSet } from "../../state.js";
+import { say } from "../../dialog/dialogue.js";
+import {
+  StoryCharacter,
+  StoryConversation,
+  fireLit,
+} from "../types-and-helpers.js";
+import { MAIN_STAGE_BEFORE_MIDNIGHT } from "../quests/main.js";
+import { oneOf } from "../conversation-primitives.js";
+import {
+  MAIN_STAGE_WARM_LANTERN,
+  SIDE_ASKED,
+  SIDE_LIT,
+  SIDE_REWARDED,
+} from "./stages.js";
+import { ENDLINES } from "../../finale/epilogue.js";
 
 async function miraAsksForTheOven(c: StoryCharacter): Promise<void> {
   await say(
@@ -17,7 +26,11 @@ async function miraAsksForTheOven(c: StoryCharacter): Promise<void> {
       c,
       `Is that a wick-lantern? Like Orrin's? Oh, please — kindle it for me. Just a breath of flame, it'll do the rest.`,
     );
-  else await say(c, `If only somebody could carry a flame in here without it blowing out…`);
+  else
+    await say(
+      c,
+      `If only somebody could carry a flame in here without it blowing out…`,
+    );
   qSet("oven", SIDE_ASKED);
 }
 

@@ -123,7 +123,14 @@
 // non-zero.
 import { chromium } from "playwright-core";
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -131,9 +138,16 @@ import { build, createServer as createViteServer } from "vite";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json" };
+const MIME = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
+};
 // the processor's registered name, from the module both sides import
-const PROCESSOR = /export const MODEM_PROCESSOR = "([^"]+)"/.exec(readFileSync(join(ROOT, "src/link/worklet-protocol.ts"), "utf8"))[1];
+const PROCESSOR = /export const MODEM_PROCESSOR = "([^"]+)"/.exec(
+  readFileSync(join(ROOT, "src/link/worklet-protocol.ts"), "utf8"),
+)[1];
 
 let failed = false;
 /** The real-time section passed on its second attempt; what it noted for the modem's owner. */
@@ -145,7 +159,8 @@ const fail = (msg) => {
 };
 
 /** The page the scenario runs in (an icon, so no 404 shows up as a console error). */
-const PAGE = (script = "") => `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>worklet smoke</title>${script}`;
+const PAGE = (script = "") =>
+  `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>worklet smoke</title>${script}`;
 
 /** A static server for `dir`, with `page` at /smoke.html. */
 async function serve(dir, page) {
@@ -162,7 +177,9 @@ async function serve(dir, page) {
       res.end("not found");
       return;
     }
-    res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream" });
+    res.writeHead(200, {
+      "content-type": MIME[extname(file)] ?? "application/octet-stream",
+    });
     res.end(readFileSync(file));
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -185,7 +202,7 @@ async function scenario({ kind, url, name }) {
         channelCount: 2,
         channelCountMode: "explicit",
         channelInterpretation: "discrete",
-        processorOptions: cfg
+        processorOptions: cfg,
       });
       this.node.connect(ctx.destination);
       this.inbox = [];
@@ -207,7 +224,10 @@ async function scenario({ kind, url, name }) {
       return this.report ?? { locked: false, rxOk: 0, rxBad: 0 };
     }
   }
-  const load = kind === "raw" ? (ctx) => ctx.audioWorklet.addModule(url) : window.__link.loadWorklet;
+  const load =
+    kind === "raw"
+      ? (ctx) => ctx.audioWorklet.addModule(url)
+      : window.__link.loadWorklet;
   const Link = kind === "raw" ? RawLink : window.__link.WorkletTransport;
 
   /** A lobby-type frame naming its key, 184 bits. */
@@ -227,21 +247,39 @@ async function scenario({ kind, url, name }) {
 
   const sr = 48000;
   const seconds = 12;
-  const ctx = new OfflineAudioContext({ numberOfChannels: 1, length: sr * seconds, sampleRate: sr });
+  const ctx = new OfflineAudioContext({
+    numberOfChannels: 1,
+    length: sr * seconds,
+    sampleRate: sr,
+  });
   await Promise.all([load(ctx), load(ctx)]);
   // (the transports on the offline context's own clock: see the header)
   const clock = { clock: () => ctx.currentTime * 1000 };
-  const host = new Link(ctx, { sampleRate: sr, plan: "high", tx: "host", rx: "guest" }, clock);
-  const guest = new Link(ctx, { sampleRate: sr, plan: "high", tx: "guest", rx: "host" }, clock);
+  const host = new Link(
+    ctx,
+    { sampleRate: sr, plan: "high", tx: "host", rx: "guest" },
+    clock,
+  );
+  const guest = new Link(
+    ctx,
+    { sampleRate: sr, plan: "high", tx: "guest", rx: "host" },
+    clock,
+  );
   const errors = [];
   host.onError = (m) => errors.push(`host: ${m}`);
   guest.onError = (m) => errors.push(`guest: ${m}`);
   // the skips a transport posts (none: on this clock the context can't fall behind)
   const skips = [];
-  for (const [role, link] of [["host", host], ["guest", guest]]) {
+  for (const [role, link] of [
+    ["host", host],
+    ["guest", guest],
+  ]) {
     const post = link.node.port.postMessage.bind(link.node.port);
     link.node.port.postMessage = (m, x) => {
-      if (m.t === "skip") skips.push(`${role} ${Math.round((m.frames / sr) * 1000)} ms at ${ctx.currentTime.toFixed(2)} s`);
+      if (m.t === "skip")
+        skips.push(
+          `${role} ${Math.round((m.frames / sr) * 1000)} ms at ${ctx.currentTime.toFixed(2)} s`,
+        );
       return post(m, x);
     };
   }
@@ -250,7 +288,7 @@ async function scenario({ kind, url, name }) {
   guestMic.connect(guest.node);
   const mic = [
     [host.node, 0],
-    [guestMic, 1]
+    [guestMic, 1],
   ];
   const path = (from, [to, input], gain, delayTime) => {
     const g = new GainNode(ctx, { gain });
@@ -263,7 +301,8 @@ async function scenario({ kind, url, name }) {
   path(guest.node, mic[0], 0.01, 0.003);
   const noise = ctx.createBuffer(1, sr, sr);
   const nd = noise.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = 1e-4 * (Math.random() * 2 - 1) * Math.sqrt(3);
+  for (let i = 0; i < nd.length; i++)
+    nd[i] = 1e-4 * (Math.random() * 2 - 1) * Math.sqrt(3);
   const src = new AudioBufferSourceNode(ctx, { buffer: noise, loop: true });
   src.connect(host.node, 0, 0);
   src.connect(guestMic, 0, 1);
@@ -290,7 +329,7 @@ async function scenario({ kind, url, name }) {
     toGuest: guest.poll().map(keyOf),
     toHost: host.poll().map(keyOf),
     host: host.stats(),
-    guest: guest.stats()
+    guest: guest.stats(),
   };
 }
 
@@ -328,28 +367,43 @@ async function realtime({ ms }) {
     const t = performance.now();
     lateMs = Math.max(lateMs, t - lastRead - 25);
     lastRead = t;
-    for (const p of phones) if (p.ctx.state === "running") p.clock.push([t, t - p.ctx.currentTime * 1000]);
+    for (const p of phones)
+      if (p.ctx.state === "running")
+        p.clock.push([t, t - p.ctx.currentTime * 1000]);
   }, 25);
   const phone = async (role) => {
-    const ctx = new AudioContext({ sampleRate: sr, latencyHint: "interactive" });
+    const ctx = new AudioContext({
+      sampleRate: sr,
+      latencyHint: "interactive",
+    });
     await ctx.resume();
     /** clock: [performance.now(), how far the context's clock lies behind it], while it runs; skips: what the transport posted, and when. */
     const p = { ctx, clock: [], skips: [], got: [] };
     phones.push(p);
     await loadWorklet(ctx);
-    const tr = new WorkletTransport(ctx, { sampleRate: sr, plan: "high", tx: role, rx: role === "host" ? "guest" : "host" });
+    const tr = new WorkletTransport(ctx, {
+      sampleRate: sr,
+      plan: "high",
+      tx: role,
+      rx: role === "host" ? "guest" : "host",
+    });
     tr.onError = (m) => errors.push(`${role}: ${m}`);
     const post = tr.node.port.postMessage.bind(tr.node.port);
     tr.node.port.postMessage = (m, x) => {
-      if (m.t === "skip") p.skips.push({ at: performance.now(), ms: (m.frames / sr) * 1000 });
+      if (m.t === "skip")
+        p.skips.push({ at: performance.now(), ms: (m.frames / sr) * 1000 });
       return post(m, x);
     };
-    tr.node.connect(new GainNode(ctx, { gain: 0.3 })).connect(new DelayNode(ctx, { delayTime: 0.075, maxDelayTime: 1 })).connect(tr.node);
+    tr.node
+      .connect(new GainNode(ctx, { gain: 0.3 }))
+      .connect(new DelayNode(ctx, { delayTime: 0.075, maxDelayTime: 1 }))
+      .connect(tr.node);
     const air = new MediaStreamAudioDestinationNode(ctx, { channelCount: 1 });
     tr.node.connect(new GainNode(ctx, { gain: 0.01 })).connect(air);
     const noise = ctx.createBuffer(1, sr, sr);
     const nd = noise.getChannelData(0);
-    for (let i = 0; i < nd.length; i++) nd[i] = 1e-4 * (Math.random() * 2 - 1) * Math.sqrt(3);
+    for (let i = 0; i < nd.length; i++)
+      nd[i] = 1e-4 * (Math.random() * 2 - 1) * Math.sqrt(3);
     const src = new AudioBufferSourceNode(ctx, { buffer: noise, loop: true });
     src.connect(tr.node);
     src.start();
@@ -363,9 +417,14 @@ async function realtime({ ms }) {
   guest.tr.send([keyed(77)]);
   // packets on the clock both share (performance.now())
   const poll = () => {
-    for (const p of [host, guest]) for (const k of p.tr.poll()) p.got.push(p.tr.t0 + k.at);
+    for (const p of [host, guest])
+      for (const k of p.tr.poll()) p.got.push(p.tr.t0 + k.at);
   };
-  for (let t = 0; t < 12000 && (host.got.length < 4 || guest.got.length < 4); t += 50) {
+  for (
+    let t = 0;
+    t < 12000 && (host.got.length < 4 || guest.got.length < 4);
+    t += 50
+  ) {
     await sleep(50);
     poll();
   }
@@ -400,11 +459,13 @@ async function realtime({ ms }) {
     suspendedMs: Math.round(back - before),
     resuming,
     // (on performance.now(), as the skips are)
-    gaps: guest.tr.takeGaps().map((g) => ({ at: guest.tr.t0 + g.at, ms: Math.round(g.ms * 10) / 10 })),
+    gaps: guest.tr
+      .takeGaps()
+      .map((g) => ({ at: guest.tr.t0 + g.at, ms: Math.round(g.ms * 10) / 10 })),
     hostHears: first(host),
     guestHears: first(guest),
     locked: [host.tr.stats().locked, guest.tr.stats().locked],
-    errors
+    errors,
   };
   for (const p of [host, guest]) {
     p.tr.close();
@@ -430,8 +491,11 @@ const HEARS_MS = { host: 1000, guest: 1700 };
 /** The modem's superframe (ms): a sync symbol and DATA_SYMBOLS data symbols of TU + TCP (params.ts). */
 const SUPERFRAME_MS = (() => {
   const params = readFileSync(join(ROOT, "src/link/modem/params.ts"), "utf8");
-  const param = (name) => Number(new RegExp(`export const ${name} = ([\\d.]+);`).exec(params)[1]);
-  return Math.round((param("DATA_SYMBOLS") + 1) * (param("TU") + param("TCP")) * 1000);
+  const param = (name) =>
+    Number(new RegExp(`export const ${name} = ([\\d.]+);`).exec(params)[1]);
+  return Math.round(
+    (param("DATA_SYMBOLS") + 1) * (param("TU") + param("TCP")) * 1000,
+  );
 })();
 
 /** The lowest and highest of a context's clock readings from `from` to `to` (±Infinity: none). Readings run late, never early, so the lowest is the truest. */
@@ -441,7 +505,11 @@ function readings(clock, from, to) {
 }
 
 /** When `side`'s clock last stepped before `at`, as far as the page can say: its newest skip before (−Infinity: none). */
-const sinceOf = (r, side, at) => Math.max(-Infinity, ...r.skips[side].filter((k) => k.at < at).map((k) => k.at));
+const sinceOf = (r, side, at) =>
+  Math.max(
+    -Infinity,
+    ...r.skips[side].filter((k) => k.at < at).map((k) => k.at),
+  );
 
 /**
  * A skip `k` that `side`'s transport posted, against its context's clock as
@@ -464,7 +532,11 @@ function against(r, side, k) {
   const base = readings(clock, Math.max(end - 2500, since), end).low;
   const after = readings(clock, k.at, k.at + 1000).low;
   const finite = (x) => (Number.isFinite(x) ? x : NaN);
-  return { step: finite(after - near), far: finite(after - base), peak: finite(readings(clock, k.at - 450, k.at + 25).high - base) };
+  return {
+    step: finite(after - near),
+    far: finite(after - base),
+    peak: finite(readings(clock, k.at - 450, k.at + 25).high - base),
+  };
 }
 
 /**
@@ -490,7 +562,8 @@ function running(r, sus) {
       const { step, far, peak } = against(r, side, k);
       const kind = Number.isNaN(step)
         ? "unread"
-        : Math.abs(step - k.ms) <= STALL_AGREE_MS || Math.abs(far - k.ms) <= STALL_AGREE_MS
+        : Math.abs(step - k.ms) <= STALL_AGREE_MS ||
+            Math.abs(far - k.ms) <= STALL_AGREE_MS
           ? "stall"
           : step > k.ms
             ? "deeper"
@@ -503,7 +576,13 @@ function running(r, sus) {
     }
   for (const a of out) {
     if (a.side !== "host" || a.kind !== "stall") continue;
-    const b = out.find((b) => b.side === "guest" && b.kind === "stall" && !b.shared && Math.abs(b.k.at - a.k.at) <= STALL_WINDOW_MS);
+    const b = out.find(
+      (b) =>
+        b.side === "guest" &&
+        b.kind === "stall" &&
+        !b.shared &&
+        Math.abs(b.k.at - a.k.at) <= STALL_WINDOW_MS,
+    );
     if (b) [a.shared, b.shared] = [b, a];
   }
   return out;
@@ -534,16 +613,19 @@ function checkRealtime(label, r) {
   const since = sinceOf(r, "guest", r.before);
   const base = readings(g, Math.max(r.before - 2500, since), r.before).low;
   const near = readings(g, Math.max(r.before - 500, since), r.before).low;
-  const behind = (x) => (sus && Math.abs(sus.ms - (x - near)) < Math.abs(sus.ms - (x - base)) ? x - near : x - base);
+  const behind = (x) =>
+    sus && Math.abs(sus.ms - (x - near)) < Math.abs(sus.ms - (x - base))
+      ? x - near
+      : x - base;
   const across = behind(readings(g, r.back, r.back + 1000).low);
   const posted = sus && behind(readings(g, sus.at, sus.at + 1000).low);
   console.log(
-    `${label}: suspended ${r.suspendedMs} ms (from the suspend() call to resume() settling), skipped ${sus ? tenth(sus.ms) : "nothing"} (its clock fell behind ${tenth(across)}); the host heard the guest ${r.hostHears} ms after, the guest the host ${r.guestHears} ms after (the main thread ran up to ${r.lateMs} ms late)`
+    `${label}: suspended ${r.suspendedMs} ms (from the suspend() call to resume() settling), skipped ${sus ? tenth(sus.ms) : "nothing"} (its clock fell behind ${tenth(across)}); the host heard the guest ${r.hostHears} ms after, the guest the host ${r.guestHears} ms after (the main thread ran up to ${r.lateMs} ms late)`,
   );
   for (const s of skips.filter((s) => s.shared && s.side === "host")) {
     const g = s.shared;
     console.log(
-      `${label}: a stall of the browser's audio ${at(s.k)}: both contexts skipped it (host ${tenth(s.k.ms)} ms, guest ${tenth(g.k.ms)} ms; their clocks fell behind ${tenth(s.step)} and ${tenth(g.step)} ms)`
+      `${label}: a stall of the browser's audio ${at(s.k)}: both contexts skipped it (host ${tenth(s.k.ms)} ms, guest ${tenth(g.k.ms)} ms; their clocks fell behind ${tenth(s.step)} and ${tenth(g.step)} ms)`,
     );
   }
   if (r.ready[0] < 4 || r.ready[1] < 4) {
@@ -552,37 +634,79 @@ function checkRealtime(label, r) {
   }
   if (r.errors.length) say(`worklet errors: ${r.errors.join("; ")}`, true);
   // skips while running
-  const told = (s) => `the ${s.side} ${tenth(s.k.ms)} ms ${at(s.k)} (its clock: ${tenth(s.step)} ms behind after, ${tenth(s.peak)} at most)`;
+  const told = (s) =>
+    `the ${s.side} ${tenth(s.k.ms)} ms ${at(s.k)} (its clock: ${tenth(s.step)} ms behind after, ${tenth(s.peak)} at most)`;
   const which = (kind) => skips.filter((s) => s.kind === kind && !s.shared);
-  if (which("unshown").length) say(`a skip its context's clock never showed: ${which("unshown").map(told).join("; ")}`, true);
-  if (which("stall").length) say(`a stall of one context's audio: ${which("stall").map(told).join("; ")}`, false);
-  if (which("deeper").length) say(`a skip short of the stall its clock shows: ${which("deeper").map(told).join("; ")}`, false);
-  if (which("caught up").length) say(`a skip for a stall its context then caught up: ${which("caught up").map(told).join("; ")}`, false);
-  if (which("unread").length) say(`a skip while running, with no clock readings to tell it by: ${which("unread").map(told).join("; ")}`, false);
+  if (which("unshown").length)
+    say(
+      `a skip its context's clock never showed: ${which("unshown").map(told).join("; ")}`,
+      true,
+    );
+  if (which("stall").length)
+    say(
+      `a stall of one context's audio: ${which("stall").map(told).join("; ")}`,
+      false,
+    );
+  if (which("deeper").length)
+    say(
+      `a skip short of the stall its clock shows: ${which("deeper").map(told).join("; ")}`,
+      false,
+    );
+  if (which("caught up").length)
+    say(
+      `a skip for a stall its context then caught up: ${which("caught up").map(told).join("; ")}`,
+      false,
+    );
+  if (which("unread").length)
+    say(
+      `a skip while running, with no clock readings to tell it by: ${which("unread").map(told).join("; ")}`,
+      false,
+    );
   // (a skip that misses its stall leaves the modem's frame counter off by the difference: the transport's to answer)
   for (const s of skips.filter((s) => s.kind === "deeper"))
-    notes.push(`${label}: the ${s.side}'s transport skipped ${tenth(s.k.ms)} ms ${at(s.k)} for a stall its context's clock puts at ${tenth(s.step)} ms`);
+    notes.push(
+      `${label}: the ${s.side}'s transport skipped ${tenth(s.k.ms)} ms ${at(s.k)} for a stall its context's clock puts at ${tenth(s.step)} ms`,
+    );
   for (const s of skips.filter((s) => s.kind === "caught up"))
-    notes.push(`${label}: the ${s.side}'s transport skipped ${tenth(s.k.ms)} ms ${at(s.k)} for a stall its context then caught up (its clock settled ${tenth(s.step)} ms behind)`);
+    notes.push(
+      `${label}: the ${s.side}'s transport skipped ${tenth(s.k.ms)} ms ${at(s.k)} for a stall its context then caught up (its clock settled ${tenth(s.step)} ms behind)`,
+    );
   // the suspension: one skip, as long as the guest's clock fell behind across it (which lies between the time it
   // was suspended and the time from suspend() to resume() settling)
   if (!sus) say(`the guest posted no skip for its suspension`, true);
   else {
     const what = `the guest skipped ${tenth(sus.ms)} ms; its clock fell behind ${tenth(across)} ms across the suspension`;
-    if (!Number.isFinite(across)) say(`${what} (no clock readings to tell it by)`, false);
+    if (!Number.isFinite(across))
+      say(`${what} (no clock readings to tell it by)`, false);
     else if (Math.abs(sus.ms - across) > SUSPEND_AGREE_MS) {
       // (the skip measured as the clock stood when it was posted: a stall right after the resume taken in)
-      if (Math.abs(sus.ms - posted) <= SUSPEND_AGREE_MS) say(`${what}, and ${tenth(posted)} ms by the time the skip was posted: a stall just after the resume`, false);
+      if (Math.abs(sus.ms - posted) <= SUSPEND_AGREE_MS)
+        say(
+          `${what}, and ${tenth(posted)} ms by the time the skip was posted: a stall just after the resume`,
+          false,
+        );
       else say(what, true);
-    } else if (sus.ms < r.ms - SUSPEND_AGREE_MS || sus.ms > r.suspendedMs + SUSPEND_AGREE_MS)
-      say(`${what}, outside the ${r.ms} ms it was suspended at least and the ${r.suspendedMs} ms at most`, true);
+    } else if (
+      sus.ms < r.ms - SUSPEND_AGREE_MS ||
+      sus.ms > r.suspendedMs + SUSPEND_AGREE_MS
+    )
+      say(
+        `${what}, outside the ${r.ms} ms it was suspended at least and the ${r.suspendedMs} ms at most`,
+        true,
+      );
   }
   // (the modem reports each skip as a capture gap of its length, a stall's too; the gaps come in pairs, its start
   // with length 0 and then its length, and the browser's silence at the resume is let through)
-  const want = r.skips.guest.filter((k) => k.at >= r.before).flatMap((k) => [0, tenth(k.ms)]);
+  const want = r.skips.guest
+    .filter((k) => k.at >= r.before)
+    .flatMap((k) => [0, tenth(k.ms)]);
   const edge = (i) =>
-    i % 2 === 0 && r.gaps[i].ms === 0 && r.gaps[i + 1] && r.gaps[i + 1].ms <= RESUME_SILENCE_MS &&
-    r.gaps[i].at >= r.resuming - RESUME_EDGE_MS && r.gaps[i].at <= r.back + RESUME_EDGE_MS;
+    i % 2 === 0 &&
+    r.gaps[i].ms === 0 &&
+    r.gaps[i + 1] &&
+    r.gaps[i + 1].ms <= RESUME_SILENCE_MS &&
+    r.gaps[i].at >= r.resuming - RESUME_EDGE_MS &&
+    r.gaps[i].at <= r.back + RESUME_EDGE_MS;
   const silences = [];
   const gaps = [];
   for (let i = 0; i < r.gaps.length; i++) {
@@ -592,9 +716,18 @@ function checkRealtime(label, r) {
     }
     gaps.push(r.gaps[i].ms);
   }
-  for (const g of silences) console.log(`${label}: the guest's input was digital silence for ${g.ms} ms at the resume (${Math.round(g.at - r.resuming)} ms from the resume() call)`);
-  if (gaps.length !== want.length || gaps.some((g, i) => Math.abs(g - want[i]) > 0.1))
-    say(`the guest's gaps were ${JSON.stringify(r.gaps.map((g) => g.ms))}, not ${JSON.stringify(want)}`, true);
+  for (const g of silences)
+    console.log(
+      `${label}: the guest's input was digital silence for ${g.ms} ms at the resume (${Math.round(g.at - r.resuming)} ms from the resume() call)`,
+    );
+  if (
+    gaps.length !== want.length ||
+    gaps.some((g, i) => Math.abs(g - want[i]) > 0.1)
+  )
+    say(
+      `the guest's gaps were ${JSON.stringify(r.gaps.map((g) => g.ms))}, not ${JSON.stringify(want)}`,
+      true,
+    );
   for (const side of ["host", "guest"]) {
     const heard = side === "host" ? r.hostHears : r.guestHears;
     const other = side === "host" ? "guest" : "host";
@@ -602,9 +735,12 @@ function checkRealtime(label, r) {
     say(`the ${side} heard the ${other} ${heard} ms after it came back`, false);
     // (one superframe late: it missed the first sync it should have heard)
     if (heard !== null && heard - SUPERFRAME_MS <= HEARS_MS[side])
-      notes.push(`${label}: the ${side} heard the ${other} a superframe late, ${heard} ms after the resume (${heard - SUPERFRAME_MS} + ${SUPERFRAME_MS}): its receiver missed the first sync it should have heard`);
+      notes.push(
+        `${label}: the ${side} heard the ${other} a superframe late, ${heard} ms after the resume (${heard - SUPERFRAME_MS} + ${SUPERFRAME_MS}): its receiver missed the first sync it should have heard`,
+      );
   }
-  if (!r.locked[0] || !r.locked[1]) say(`not locked at the end: ${r.locked}`, false);
+  if (!r.locked[0] || !r.locked[1])
+    say(`not locked at the end: ${r.locked}`, false);
   return { problems, notes };
 }
 
@@ -622,7 +758,9 @@ function rotation(keys, last, n) {
 function check(label, r) {
   const say = (msg) => fail(`${label}: ${msg}`);
   const swapped = r.toGuest.findIndex((x) => x === 15 || x === 25);
-  console.log(`${label}: rendered 12 s in ${Math.round(r.renderMs)} ms; the guest heard ${r.toGuest.length} packets (the new list from packet ${swapped + 1}), the host ${r.toHost.length}`);
+  console.log(
+    `${label}: rendered 12 s in ${Math.round(r.renderMs)} ms; the guest heard ${r.toGuest.length} packets (the new list from packet ${swapped + 1}), the host ${r.toHost.length}`,
+  );
   if (r.errors.length) say(`worklet errors: ${r.errors.join("; ")}`);
   if (r.skips.length) say(`a transport posted a skip: ${r.skips.join("; ")}`);
   for (const side of ["host", "guest"]) {
@@ -630,8 +768,10 @@ function check(label, r) {
     if (!s.locked) say(`${side} not locked`);
     if (s.rxBad !== 0) say(`${side} rxBad ${s.rxBad}`);
   }
-  if (r.toHost.length < 30) say(`the host heard only ${r.toHost.length} packets`);
-  if (r.toHost.some((k) => k !== 77)) say(`the host heard keys ${JSON.stringify(r.toHost)}`);
+  if (r.toHost.length < 30)
+    say(`the host heard only ${r.toHost.length} packets`);
+  if (r.toHost.some((k) => k !== 77))
+    say(`the host heard keys ${JSON.stringify(r.toHost)}`);
   const k = r.toGuest;
   if (k.length < 30) say(`the guest heard only ${k.length} packets`);
   const swap = k.findIndex((x) => x === 15 || x === 25);
@@ -639,8 +779,14 @@ function check(label, r) {
     say(`the replaced list never arrived: ${JSON.stringify(k)}`);
     return;
   }
-  const want = [...rotation([10, 20, 30], k[0] === 10 ? null : k[0] - 10, swap), ...rotation([15, 25], k[swap - 1], k.length - swap)];
-  if (JSON.stringify(k) !== JSON.stringify(want)) say(`the guest heard ${JSON.stringify(k)}, not the rotation ${JSON.stringify(want)}`);
+  const want = [
+    ...rotation([10, 20, 30], k[0] === 10 ? null : k[0] - 10, swap),
+    ...rotation([15, 25], k[swap - 1], k.length - swap),
+  ];
+  if (JSON.stringify(k) !== JSON.stringify(want))
+    say(
+      `the guest heard ${JSON.stringify(k)}, not the rotation ${JSON.stringify(want)}`,
+    );
 }
 
 async function run(browser, base, page, kind, url) {
@@ -650,14 +796,19 @@ async function run(browser, base, page, kind, url) {
   tab.on("pageerror", (e) => errors.push(String(e)));
   tab.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await tab.goto(base + page);
-  if (kind === "transport") await tab.waitForFunction(() => window.__link?.WorkletTransport);
+  if (kind === "transport")
+    await tab.waitForFunction(() => window.__link?.WorkletTransport);
   const r = await tab.evaluate(scenario, { kind, url, name: PROCESSOR });
   r.errors.push(...errors);
   await tab.close();
   return r;
 }
 
-const browser = await chromium.launch({ executablePath: ["/opt/pw-browsers/chromium-1194/chrome-linux/chrome"].find((p) => existsSync(p)) });
+const browser = await chromium.launch({
+  executablePath: ["/opt/pw-browsers/chromium-1194/chrome-linux/chrome"].find(
+    (p) => existsSync(p),
+  ),
+});
 const scratch = mkdtempSync(join(tmpdir(), "worklet-smoke-"));
 try {
   // 1. production: the project's config, a scratch entry, a scratch outDir
@@ -665,7 +816,7 @@ try {
   const out = join(scratch, "dist");
   writeFileSync(
     entry,
-    `import { loadWorklet, WorkletTransport } from ${JSON.stringify(join(ROOT, "src/link/worklet-transport.ts"))};\nglobalThis.__link = { loadWorklet, WorkletTransport };\n`
+    `import { loadWorklet, WorkletTransport } from ${JSON.stringify(join(ROOT, "src/link/worklet-transport.ts"))};\nglobalThis.__link = { loadWorklet, WorkletTransport };\n`,
   );
   await build({
     configFile: join(ROOT, "vite.config.ts"),
@@ -675,20 +826,48 @@ try {
     build: {
       outDir: out,
       emptyOutDir: true,
-      rollupOptions: { input: entry, output: { entryFileNames: "assets/smoke-entry.js", manualChunks: () => undefined } }
-    }
+      rollupOptions: {
+        input: entry,
+        output: {
+          entryFileNames: "assets/smoke-entry.js",
+          manualChunks: () => undefined,
+        },
+      },
+    },
   });
-  const worklet = readdirSync(join(out, "assets")).find((f) => /^worklet-[\w-]+\.js$/.test(f));
+  const worklet = readdirSync(join(out, "assets")).find((f) =>
+    /^worklet-[\w-]+\.js$/.test(f),
+  );
   if (!worklet) throw new Error("the build emitted no worklet asset");
   const code = readFileSync(join(out, "assets", worklet), "utf8");
-  if (!/^\(function\(\)\{/.test(code) || !/\}\)\(\);?\s*$/.test(code)) fail(`${worklet} is not one IIFE`);
-  if (/^\s*(import|export)\b/m.test(code) || /import\.meta|\bimport\(/.test(code)) fail(`${worklet} imports or exports`);
-  if (!readFileSync(join(out, "sw.js"), "utf8").includes(worklet)) fail(`the service worker does not precache ${worklet}`);
-  console.log(`production build: ${worklet} (${code.length} bytes), one IIFE, precached`);
-  const prod = await serve(out, PAGE(`<script type="module" src="./assets/smoke-entry.js"></script>`));
+  if (!/^\(function\(\)\{/.test(code) || !/\}\)\(\);?\s*$/.test(code))
+    fail(`${worklet} is not one IIFE`);
+  if (
+    /^\s*(import|export)\b/m.test(code) ||
+    /import\.meta|\bimport\(/.test(code)
+  )
+    fail(`${worklet} imports or exports`);
+  if (!readFileSync(join(out, "sw.js"), "utf8").includes(worklet))
+    fail(`the service worker does not precache ${worklet}`);
+  console.log(
+    `production build: ${worklet} (${code.length} bytes), one IIFE, precached`,
+  );
+  const prod = await serve(
+    out,
+    PAGE(`<script type="module" src="./assets/smoke-entry.js"></script>`),
+  );
   check("production", await run(browser, prod.url, "/smoke.html", "transport"));
   // the bare worklet, driven by its messages (as --dist does)
-  check("production, raw messages", await run(browser, prod.url, "/smoke.html", "raw", `${prod.url}/assets/${worklet}`));
+  check(
+    "production, raw messages",
+    await run(
+      browser,
+      prod.url,
+      "/smoke.html",
+      "raw",
+      `${prod.url}/assets/${worklet}`,
+    ),
+  );
   if (!args.has("--no-realtime")) {
     // (once more when the first attempt failed only as a busy host can make it fail, in a fresh tab, every
     // threshold as it was: see the header)
@@ -704,7 +883,10 @@ try {
       for (const ms of [700, 1500]) {
         const r = await tab.evaluate(realtime, { ms });
         r.errors.push(...errors.splice(0));
-        const c = checkRealtime(`real time (attempt ${attempt}), the guest suspended ${ms} ms`, r);
+        const c = checkRealtime(
+          `real time (attempt ${attempt}), the guest suspended ${ms} ms`,
+          r,
+        );
         problems.push(...c.problems);
         for (const n of c.notes) console.log(`NOTE: ${n}`);
         notes.push(...c.notes);
@@ -716,11 +898,21 @@ try {
       }
       if (attempt === 1 && !problems.some((p) => p.hard)) {
         for (const p of problems) console.log(`not yet: ${p.msg}`);
-        console.log("real time: the first attempt failed only as a busy host can make it fail; once more");
+        console.log(
+          "real time: the first attempt failed only as a busy host can make it fail; once more",
+        );
         continue;
       }
-      for (const p of problems) fail(p.hard || attempt > 1 ? p.msg : `${p.msg} (a busy host can do this one)`);
-      if (attempt === 1) console.log("real time: no second attempt: a busy host doesn't do what failed");
+      for (const p of problems)
+        fail(
+          p.hard || attempt > 1
+            ? p.msg
+            : `${p.msg} (a busy host can do this one)`,
+        );
+      if (attempt === 1)
+        console.log(
+          "real time: no second attempt: a busy host doesn't do what failed",
+        );
       break;
     }
   }
@@ -745,9 +937,9 @@ try {
               res.setHeader("content-type", "text/html");
               res.end(PAGE());
             });
-          }
-        }
-      ]
+          },
+        },
+      ],
     });
     await vite.listen();
     const base = vite.resolvedUrls.local[0].replace(/\/$/, "");
@@ -762,7 +954,10 @@ try {
       return (await import("/src/link/worklet.ts?worker&url")).default;
     });
     console.log(`dev server: the worklet is ${url}`);
-    const r = await page.evaluate(scenario, { kind: "transport", name: PROCESSOR });
+    const r = await page.evaluate(scenario, {
+      kind: "transport",
+      name: PROCESSOR,
+    });
     r.errors.push(...errors);
     check("dev", r);
     await page.close();
@@ -772,11 +967,21 @@ try {
   // 3. an existing dist/, when asked
   if (args.has("--dist")) {
     const dist = join(ROOT, "dist");
-    const w = existsSync(join(dist, "assets")) && readdirSync(join(dist, "assets")).find((f) => /^worklet-[\w-]+\.js$/.test(f));
-    if (!w) fail("dist/ holds no worklet (nothing imports the rig yet, or it isn't built)");
+    const w =
+      existsSync(join(dist, "assets")) &&
+      readdirSync(join(dist, "assets")).find((f) =>
+        /^worklet-[\w-]+\.js$/.test(f),
+      );
+    if (!w)
+      fail(
+        "dist/ holds no worklet (nothing imports the rig yet, or it isn't built)",
+      );
     else {
       const d = await serve(dist, PAGE());
-      check(`dist (${w})`, await run(browser, d.url, "/smoke.html", "raw", `${d.url}/assets/${w}`));
+      check(
+        `dist (${w})`,
+        await run(browser, d.url, "/smoke.html", "raw", `${d.url}/assets/${w}`),
+      );
       d.server.close();
     }
   }
@@ -789,5 +994,8 @@ try {
 }
 
 if (failed) process.exit(1);
-const also = [retried && "real time on its second attempt", notes.length && "see the NOTE above"].filter(Boolean);
+const also = [
+  retried && "real time on its second attempt",
+  notes.length && "see the NOTE above",
+].filter(Boolean);
 console.log(`WORKLET SMOKE OK${also.length ? ` (${also.join("; ")})` : ""}`);

@@ -32,7 +32,7 @@ export class Lattice {
     x0: number,
     y0: number,
     w: number,
-    h: number
+    h: number,
   ) {
     const step = Math.max(1, Math.round(pxPerTile / 6));
     this.step = step;
@@ -47,10 +47,21 @@ export class Lattice {
         const v = ((this.firstY + j) * step + 0.5) / pxPerTile;
         const amp = WARP * sample(warpStrength, size, u, v);
         const o = (j * this.width + i) * 4;
-        this.nodes[o] = amp * ((vn(noise, u * 0.55 + 17.3, v * 0.55 + 3.1) - 0.5) * 1.6 + (vn(noise, u * 1.9 + 41.7, v * 1.9 + 8.9) - 0.5) * 0.6);
-        this.nodes[o + 1] = amp * ((vn(noise, u * 0.55 + 91.1, v * 0.55 + 57.7) - 0.5) * 1.6 + (vn(noise, u * 1.9 + 23.3, v * 1.9 + 77.1) - 0.5) * 0.6);
-        this.nodes[o + 2] = 1 + (vn(noise, u * 0.09 + 31.1, v * 0.09 + 11.3) - 0.5) * 2 * palette.low;
-        this.nodes[o + 3] = (vn(noise, u * 0.07 + 71.7, v * 0.07 + 41.9) - 0.5) * palette.low * 60;
+        this.nodes[o] =
+          amp *
+          ((vn(noise, u * 0.55 + 17.3, v * 0.55 + 3.1) - 0.5) * 1.6 +
+            (vn(noise, u * 1.9 + 41.7, v * 1.9 + 8.9) - 0.5) * 0.6);
+        this.nodes[o + 1] =
+          amp *
+          ((vn(noise, u * 0.55 + 91.1, v * 0.55 + 57.7) - 0.5) * 1.6 +
+            (vn(noise, u * 1.9 + 23.3, v * 1.9 + 77.1) - 0.5) * 0.6);
+        this.nodes[o + 2] =
+          1 +
+          (vn(noise, u * 0.09 + 31.1, v * 0.09 + 11.3) - 0.5) * 2 * palette.low;
+        this.nodes[o + 3] =
+          (vn(noise, u * 0.07 + 71.7, v * 0.07 + 41.9) - 0.5) *
+          palette.low *
+          60;
       }
   }
 
@@ -70,7 +81,10 @@ export class Lattice {
     const wBottomLeft = (1 - fx) * fy;
     const wBottomRight = fx * fy;
     const lerp = (k: number) =>
-      nodes[topLeft + k]! * wTopLeft + nodes[topRight + k]! * wTopRight + nodes[bottomLeft + k]! * wBottomLeft + nodes[bottomRight + k]! * wBottomRight;
+      nodes[topLeft + k]! * wTopLeft +
+      nodes[topRight + k]! * wTopRight +
+      nodes[bottomLeft + k]! * wBottomLeft +
+      nodes[bottomRight + k]! * wBottomRight;
     this.warpU = lerp(0);
     this.warpV = lerp(1);
     this.brightness = lerp(2);

@@ -1,23 +1,22 @@
 // Orrin's undercroft: an octagonal vault. Walls are numbered 0-7 clockwise from the north.
-import { PI, TAU } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B } from '../../core/geometry/builder.js';
-import { box, cyl, torus } from '../../core/geometry/primitives.js';
-import { colCirc } from '../../core/physics.js';
-import { MET, light } from '../../props/context.js';
-import { bookshelf } from '../../props/furniture.js';
-import { wallShelf } from '../../props/tableware.js';
-import { chest, rug } from '../../props/interior_fixtures.js';
-import { Building } from '../../build/building_state.js';
-import { stairs } from '../../build/stairs_fixtures.js';
-import { kfire } from '../../reg_b/region-types-paths.js';
-import { UGP, ugBatch } from '../state.js';
-import { ugIn } from '../props/scope.js';
-import { torchSconce } from '../props/lighting.js';
-import { crystalCluster } from '../props/cave.js';
-import { coinPile } from '../props/remains.js';
-import { cage, magicCircle } from '../props/structures.js';
-
+import { PI, TAU } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B } from "../../core/geometry/builder.js";
+import { box, cyl, torus } from "../../core/geometry/primitives.js";
+import { colCirc } from "../../core/physics.js";
+import { MET, light } from "../../props/context.js";
+import { bookshelf } from "../../props/furniture.js";
+import { wallShelf } from "../../props/tableware.js";
+import { chest, rug } from "../../props/interior_fixtures.js";
+import { Building } from "../../build/building_state.js";
+import { stairs } from "../../build/stairs_fixtures.js";
+import { kfire } from "../../reg_b/region-types-paths.js";
+import { UGP, ugBatch } from "../state.js";
+import { ugIn } from "../props/scope.js";
+import { torchSconce } from "../props/lighting.js";
+import { crystalCluster } from "../props/cave.js";
+import { coinPile } from "../props/remains.js";
+import { cage, magicCircle } from "../props/structures.js";
 
 export const VAULT_APOTHEM = 4.6 * Math.cos(PI / 8);
 export const VAULT_WALL_THICKNESS = 0.38;
@@ -66,7 +65,16 @@ function addCandleStand(): void {
   cyl(0, 0.06, 0, 0.025, 0.03, 1.05, 6, MET.iron, PAT.METAL);
   box(0, 1.1, 0, 0.5, 0.03, 0.06, MET.iron, PAT.METAL);
   for (const offset of [-0.21, 0, 0.21]) {
-    cyl(offset, 1.12, 0, 0.03, 0.032, 0.22 + Math.abs(offset) * 0.3, 6, 0xf1e4c0);
+    cyl(
+      offset,
+      1.12,
+      0,
+      0.03,
+      0.032,
+      0.22 + Math.abs(offset) * 0.3,
+      6,
+      0xf1e4c0,
+    );
   }
   colCirc(0, 0, 0.25, 0, 1.4);
   const flame = B.wp(0, 1.42, 0);
@@ -81,7 +89,14 @@ function addCandleStand(): void {
     memory: "vault",
   });
   B.pop();
-  light(0.75, 1.6, 0.2, { color: 0x8a70d8, int: 2.5, range: 7, flick: 0.06, glow: 0.4, prio: 3 });
+  light(0.75, 1.6, 0.2, {
+    color: 0x8a70d8,
+    int: 2.5,
+    range: 7,
+    flick: 0.06,
+    glow: 0.4,
+    prio: 3,
+  });
 }
 
 // The invisible hat sits on top of the bookshelf, for those who look properly.
@@ -129,7 +144,10 @@ export function dressVault(T: Building, PT: number, VY: number) {
     T.frame();
     B.to(ugBatch("vault"));
     B.occ = 0;
-    stairs(-2.55, 0, 0, 1.1, 4.5, floorOffsetY, T.levels[0], { open: "R", c: 0x5d5f6c });
+    stairs(-2.55, 0, 0, 1.1, 4.5, floorOffsetY, T.levels[0], {
+      open: "R",
+      c: 0x5d5f6c,
+    });
 
     T.frame();
     B.to(ugBatch("vault"));
@@ -147,7 +165,10 @@ export function dressVault(T: Building, PT: number, VY: number) {
 
     rug(0.75, 0.2, 0, 3.3, 3.3, 0x2a1e3a);
     const [sconceX, sconceZ, sconceAngle] = vaultWallSpot(6, 0.15);
-    torchSconce(sconceX, 1.6, sconceZ, sconceAngle + PI, { color: 0x8a6aff, int: 3 });
+    torchSconce(sconceX, 1.6, sconceZ, sconceAngle + PI, {
+      color: 0x8a6aff,
+      int: 3,
+    });
     B.pop();
   });
 }

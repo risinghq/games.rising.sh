@@ -1,10 +1,16 @@
 // ---- village leaders: Sister Agnes, at the chapel -------------------------------------------------
-import { G, giveSpark, q, qSet } from '../../state.js';
-import { say } from '../../dialog/dialogue.js';
-import { StoryCharacter, StoryConversation } from '../types-and-helpers.js';
-import { oneOf } from '../conversation-primitives.js';
-import { MAIN_STAGE_ELOWEN, MAIN_STAGE_WARM_LANTERN, SIDE_ASKED, SIDE_LIT, SIDE_REWARDED } from './stages.js';
-import { ENDLINES } from '../../finale/epilogue.js';
+import { G, giveSpark, q, qSet } from "../../state.js";
+import { say } from "../../dialog/dialogue.js";
+import { StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import { oneOf } from "../conversation-primitives.js";
+import {
+  MAIN_STAGE_ELOWEN,
+  MAIN_STAGE_WARM_LANTERN,
+  SIDE_ASKED,
+  SIDE_LIT,
+  SIDE_REWARDED,
+} from "./stages.js";
+import { ENDLINES } from "../../finale/epilogue.js";
 
 async function agnesAsksYouToCarryTheFlame(c: StoryCharacter): Promise<void> {
   await say(
@@ -29,7 +35,10 @@ async function agnesThanksYou(c: StoryCharacter): Promise<void> {
 
 async function agnesOnAda(c: StoryCharacter): Promise<void> {
   G.flags.agnesAda = true;
-  await say(c, `You've been to the founders. I can see it on you — the dead leave a chill.`);
+  await say(
+    c,
+    `You've been to the founders. I can see it on you — the dead leave a chill.`,
+  );
   await say(
     c,
     `We pray for Ada Emberwick every Harvest. “She brought the fire over the mountain.” I wonder now if we were praying for the right thing.`,
@@ -41,7 +50,8 @@ export function talkAgnes(c: StoryCharacter): StoryConversation | null {
     const shrine = q("shrine"),
       m = q("main");
     if (G.ending) return void (await oneOf(c, ENDLINES.agnes()));
-    if (m >= MAIN_STAGE_WARM_LANTERN && shrine < 0) return agnesAsksYouToCarryTheFlame(c);
+    if (m >= MAIN_STAGE_WARM_LANTERN && shrine < 0)
+      return agnesAsksYouToCarryTheFlame(c);
     if (shrine === SIDE_LIT) return agnesThanksYou(c);
     if (m >= MAIN_STAGE_ELOWEN && !G.flags.agnesAda) return agnesOnAda(c);
     await oneOf(c, [

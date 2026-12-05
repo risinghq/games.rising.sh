@@ -41,6 +41,9 @@ export class LinkQuality {
 
   /** Every frame in both windows reports FAST_RXQ or better. */
   private fast(): boolean {
-    return this.own.every((q) => q >= FAST_RXQ) && this.peer.every((q) => q >= FAST_RXQ);
+    return (
+      this.own.every((q) => q >= FAST_RXQ) &&
+      this.peer.every((q) => q >= FAST_RXQ)
+    );
   }
 }

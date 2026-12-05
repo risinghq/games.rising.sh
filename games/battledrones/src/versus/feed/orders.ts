@@ -30,7 +30,13 @@ export class OrdersInFlight {
   /** What to seal for `tick` from what the Controller drained. */
   seal(w: World, drained: readonly Command[], tick: number): Command[] {
     const out = liftGroupsFirst(w, drained, this.lifts);
-    for (const c of drained) if (c.type === "lift") this.lifts.push({ goliathId: c.goliathId, condors: c.unitIds.slice(), at: tick });
+    for (const c of drained)
+      if (c.type === "lift")
+        this.lifts.push({
+          goliathId: c.goliathId,
+          condors: c.unitIds.slice(),
+          at: tick,
+        });
     return out;
   }
 
@@ -46,14 +52,16 @@ export class OrdersInFlight {
    */
   stepped(t: number, mine: readonly Command[]): number | null {
     let through: number | null = null;
-    while (this.drainedAll.length > 0 && this.drainedAll[0]! + this.delay <= t) through = this.drainedAll.shift()!;
+    while (this.drainedAll.length > 0 && this.drainedAll[0]! + this.delay <= t)
+      through = this.drainedAll.shift()!;
     // (the lifts that landed are in the world now; one the codec dropped, naming too many Condors, never lands)
     for (const c of mine)
       if (c.type === "lift") {
         const i = this.lifts.findIndex((l) => l.goliathId === c.goliathId);
         if (i >= 0) this.lifts.splice(i, 1);
       }
-    while (this.lifts.length > 0 && t - this.lifts[0]!.at > LIFT_FLIGHT_MAX) this.lifts.shift();
+    while (this.lifts.length > 0 && t - this.lifts[0]!.at > LIFT_FLIGHT_MAX)
+      this.lifts.shift();
     return through;
   }
 }

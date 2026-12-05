@@ -31,13 +31,22 @@ interface Streak {
 }
 
 export class KillCallouts {
-  private streaks: Record<Faction, Streak> = perSide(() => ({ kills: [], powers: [], tier: 0, pending: 0, pendingAt: 0, big: null, x: 0, y: 0 }));
+  private streaks: Record<Faction, Streak> = perSide(() => ({
+    kills: [],
+    powers: [],
+    tier: 0,
+    pending: 0,
+    pendingAt: 0,
+    big: null,
+    x: 0,
+    y: 0,
+  }));
   private firstBlood = false;
   private lastBigKill = -Infinity;
 
   constructor(
     private v: CalloutVoice,
-    private goliath: GoliathCallouts
+    private goliath: GoliathCallouts,
   ) {}
 
   /** A building of ours flattened by a strike rides under the strike's streak banner when one is about to be called. */
@@ -49,7 +58,12 @@ export class KillCallouts {
   }
 
   /** A kill credited to `killer` (`power`: by its calldown): first blood, streaks, big game. */
-  kill(ev: Extract<FxEvent, { type: "death" }>, killer: Faction, t: number, power: PowerKind | null): void {
+  kill(
+    ev: Extract<FxEvent, { type: "death" }>,
+    killer: Faction,
+    t: number,
+    power: PowerKind | null,
+  ): void {
     const h = this.v.h;
     const name = UNITS[ev.unitKind!].name;
     const s = this.streaks[killer];
@@ -62,10 +76,16 @@ export class KillCallouts {
           : `Enemy ${name} destroyed`;
       this.v.banner(
         {
-          key: "first-blood", text: "First blood", tone: "epic", priority: 2, x: ev.x, y: ev.y, sub,
-          ...(h.spectator ? { say: `First blood to ${SIDE[killer]}` } : {})
+          key: "first-blood",
+          text: "First blood",
+          tone: "epic",
+          priority: 2,
+          x: ev.x,
+          y: ev.y,
+          sub,
+          ...(h.spectator ? { say: `First blood to ${SIDE[killer]}` } : {}),
         },
-        t
+        t,
       );
     }
     // streak bookkeeping (a gap longer than the window starts a new streak)
@@ -92,18 +112,35 @@ export class KillCallouts {
     if (big) {
       const label = `${ev.rank >= 3 ? "Elite " : ""}${SHORT[ev.unitKind!] ?? name}`;
       if (s.pending) s.big = `${label} destroyed`; // rides along under the streak banner
-      else if (t - this.lastBigKill >= CALLOUTS.bigKillCooldownS && t - this.v.lastKillBanner >= CALLOUTS.killBannerGapS) {
+      else if (
+        t - this.lastBigKill >= CALLOUTS.bigKillCooldownS &&
+        t - this.v.lastKillBanner >= CALLOUTS.killBannerGapS
+      ) {
         this.lastBigKill = t;
         // short on the banner ("MASTODON DOWN" fits a phone), complete on the radio
         const how = power ? ` by ${powerPhrase(power)}` : "";
         this.v.banner(
           h.spectator
-            ? { key: `kill-${ev.unitKind}`, text: `${SIDE[ev.faction]} ${label} down`, sub: `${SIDE[killer]} scores${power ? ` · ${powerName(power)}` : ""}`, tone: "good", priority: 3, x: ev.x, y: ev.y }
+            ? {
+                key: `kill-${ev.unitKind}`,
+                text: `${SIDE[ev.faction]} ${label} down`,
+                sub: `${SIDE[killer]} scores${power ? ` · ${powerName(power)}` : ""}`,
+                tone: "good",
+                priority: 3,
+                x: ev.x,
+                y: ev.y,
+              }
             : {
-                key: `kill-${ev.unitKind}`, text: `${label} down`, say: `Enemy ${label} destroyed${how}`, tone: "good", priority: 3, x: ev.x, y: ev.y,
-                ...(power ? { sub: powerName(power) } : {})
+                key: `kill-${ev.unitKind}`,
+                text: `${label} down`,
+                say: `Enemy ${label} destroyed${how}`,
+                tone: "good",
+                priority: 3,
+                x: ev.x,
+                y: ev.y,
+                ...(power ? { sub: powerName(power) } : {}),
               },
-          t
+          t,
         );
       }
     }
@@ -126,9 +163,17 @@ export class KillCallouts {
     // mostly one calldown's work? Then it's that strike's banner, on its own (short) cooldown:
     // calldowns are rare, and a Sky Hammer triple kill shouldn't wait out a Stinger's
     const power = streakPower(s.powers);
-    const cdKey = power ? `streak-calldown-${f}` : this.v.h.spectator ? tier.key : `${tier.key}-${f}`;
+    const cdKey = power
+      ? `streak-calldown-${f}`
+      : this.v.h.spectator
+        ? tier.key
+        : `${tier.key}-${f}`;
     const cooldown = power ? CALLOUTS.calldownStreakCooldownS : tier.cooldownS;
-    if (t - this.v.lastKillBanner < (escalation ? CALLOUTS.escalateGapS : CALLOUTS.killBannerGapS)) return;
+    if (
+      t - this.v.lastKillBanner <
+      (escalation ? CALLOUTS.escalateGapS : CALLOUTS.killBannerGapS)
+    )
+      return;
     if (!this.v.ready(cdKey, t, cooldown)) {
       // the streak was called recently: a big kill inside it still gets its own line
       if (big && t - this.lastBigKill >= CALLOUTS.bigKillCooldownS) {
@@ -136,9 +181,25 @@ export class KillCallouts {
         const down = big.replace(/ destroyed$/, " down");
         this.v.banner(
           this.v.h.spectator
-            ? { key: "kill-big", text: down, sub: `${SIDE[f]} scores`, tone: "good", priority: 3, x: s.x, y: s.y }
-            : { key: "kill-big", text: down, say: `Enemy ${big}`, tone: "good", priority: 3, x: s.x, y: s.y },
-          t
+            ? {
+                key: "kill-big",
+                text: down,
+                sub: `${SIDE[f]} scores`,
+                tone: "good",
+                priority: 3,
+                x: s.x,
+                y: s.y,
+              }
+            : {
+                key: "kill-big",
+                text: down,
+                say: `Enemy ${big}`,
+                tone: "good",
+                priority: 3,
+                x: s.x,
+                y: s.y,
+              },
+          t,
         );
       }
       return;
@@ -146,17 +207,32 @@ export class KillCallouts {
     this.v.start(cdKey, t);
     if (big) this.lastBigKill = t;
     // a calldown's streak names it under the title (one line on a phone) and says it: "Sky Hammer: triple kill"
-    const parts = [this.v.h.spectator ? SIDE[f] : null, power ? powerName(power) : null, big].filter((x): x is string => !!x);
+    const parts = [
+      this.v.h.spectator ? SIDE[f] : null,
+      power ? powerName(power) : null,
+      big,
+    ].filter((x): x is string => !!x);
     const sub = parts.length ? parts.join(" · ") : undefined;
-    const said = power ? `${powerName(power)}: ${tier.text.toLowerCase()}` : tier.text;
+    const said = power
+      ? `${powerName(power)}: ${tier.text.toLowerCase()}`
+      : tier.text;
     this.v.banner(
       {
-        key: tier.key, text: tier.text, tone: tier.tone, priority: tier.priority, x: s.x, y: s.y,
+        key: tier.key,
+        text: tier.text,
+        tone: tier.tone,
+        priority: tier.priority,
+        x: s.x,
+        y: s.y,
         ...(sub ? { sub } : {}),
         // the caster says whose streak it is
-        ...(this.v.h.spectator ? { say: `${said} for ${SIDE[f]}` } : power ? { say: said } : {})
+        ...(this.v.h.spectator
+          ? { say: `${said} for ${SIDE[f]}` }
+          : power
+            ? { say: said }
+            : {}),
       },
-      t
+      t,
     );
   }
 }
@@ -165,7 +241,9 @@ export class KillCallouts {
  * The calldown that made most of a streak (at least two kills and half of
  * them), or null when units did the work.
  */
-export function streakPower(powers: readonly (PowerKind | null)[]): PowerKind | null {
+export function streakPower(
+  powers: readonly (PowerKind | null)[],
+): PowerKind | null {
   const n = new Map<PowerKind, number>();
   for (const p of powers) if (p) n.set(p, (n.get(p) ?? 0) + 1);
   let best: PowerKind | null = null;

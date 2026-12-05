@@ -15,7 +15,14 @@ export type Goal =
   /** Harvest (deliver to a drop-off) this much scrap. */
   | { type: "deliver"; scrap: number }
   /** Keep at least `min` of a tagged group (from setup) or of an own kind alive. */
-  | { type: "protect"; tag?: string; kind?: UnitKind | BuildingKind; min: number; label: string; short?: string }
+  | {
+      type: "protect";
+      tag?: string;
+      kind?: UnitKind | BuildingKind;
+      min: number;
+      label: string;
+      short?: string;
+    }
   /** Finish before the clock reaches `secs`. */
   | { type: "within"; secs: number }
   /** Lose at most `n` units (of `kind`, or buildings when `buildings`). */
@@ -34,7 +41,13 @@ export interface GoalEval {
 }
 
 /** Goals that must be achieved (the rest are conditions that must not break). */
-const ACHIEVE = new Set<Goal["type"]>(["destroyHq", "destroy", "survive", "waves", "deliver"]);
+const ACHIEVE = new Set<Goal["type"]>([
+  "destroyHq",
+  "destroy",
+  "survive",
+  "waves",
+  "deliver",
+]);
 export const isAchieveGoal = (g: Goal): boolean => ACHIEVE.has(g.type);
 
 export interface OpAi {
@@ -115,9 +128,22 @@ export interface OpsState {
 
 /** Setup helpers handed to OpDef.setup (positions in tiles). */
 export interface OpSetup {
-  building(faction: Faction, kind: BuildingKind, tx: number, ty: number, tag?: string): number;
+  building(
+    faction: Faction,
+    kind: BuildingKind,
+    tx: number,
+    ty: number,
+    tag?: string,
+  ): number;
   /** `n` units in a loose block around (x, y); returns their ids. */
-  units(faction: Faction, kind: UnitKind, n: number, x: number, y: number, tag?: string): number[];
+  units(
+    faction: Faction,
+    kind: UnitKind,
+    n: number,
+    x: number,
+    y: number,
+    tag?: string,
+  ): number[];
   /** Remove every unit of a kind (e.g. the starting harvester). */
   removeUnits(faction: Faction, kind: UnitKind): void;
 }

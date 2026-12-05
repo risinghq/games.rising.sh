@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BUILDINGS, LIFELINE, POWERS, TICK_RATE, UNITS } from "../src/sim/balance";
+import {
+  BUILDINGS,
+  LIFELINE,
+  POWERS,
+  TICK_RATE,
+  UNITS,
+} from "../src/sim/balance";
 import { canPlaceBuilding } from "../src/sim/economy";
 import { isInfantry } from "../src/sim/infantry";
 import { hasCondor, lifelineRoute, squadCount } from "../src/sim/lifeline";
@@ -11,17 +17,28 @@ import { rulesOf } from "../src/sim/rules";
 import { step } from "../src/sim/sim";
 import { carrierOf } from "../src/sim/transport";
 import { Terrain, type Faction, type Unit, type World } from "../src/sim/types";
-import { hqOf, onHomeLand, passable, regionAt, setTerrain, spawnUnit, terrainAt } from "../src/sim/world";
+import {
+  hqOf,
+  onHomeLand,
+  passable,
+  regionAt,
+  setTerrain,
+  spawnUnit,
+  terrainAt,
+} from "../src/sim/world";
 
 const ISLAND_MAPS = MAPS.filter((m) => m.islands);
 const runTicks = (w: World, n: number) => {
   for (let i = 0; i < n; i++) step(w, []);
 };
-const own = (w: World, f: Faction, kind: Unit["kind"]) => [...w.units.values()].filter((u) => u.faction === f && u.kind === kind);
+const own = (w: World, f: Faction, kind: Unit["kind"]) =>
+  [...w.units.values()].filter((u) => u.faction === f && u.kind === kind);
 /** A tile just below the HQ (the HQ's own tiles are a building: no path starts there). */
 const besideHq = (w: World, f: Faction) => {
   const hq = hqOf(w, f)!;
-  return f === "blue" ? { x: hq.tx + 1.5, y: hq.ty + 4.5 } : { x: hq.tx + 1.5, y: hq.ty - 1.5 };
+  return f === "blue"
+    ? { x: hq.tx + 1.5, y: hq.ty + 4.5 }
+    : { x: hq.tx + 1.5, y: hq.ty - 1.5 };
 };
 
 describe("the island map", () => {
@@ -41,14 +58,27 @@ describe("the island map", () => {
         expect(findPath(w, b.x, b.y, r.x, r.y)).not.toBeNull();
         const cut = createMapWorld(def.id);
         for (let i = 0; i < cut.width * cut.height; i++)
-          if (cut.terrain[i] === Terrain.Bridge) setTerrain(cut, i % cut.width, Math.floor(i / cut.width), Terrain.Deep);
-        for (const mc of ["ground", "foot", "hover"] as const) expect(findPath(cut, b.x, b.y, r.x, r.y, mc), mc).toBeNull();
+          if (cut.terrain[i] === Terrain.Bridge)
+            setTerrain(
+              cut,
+              i % cut.width,
+              Math.floor(i / cut.width),
+              Terrain.Deep,
+            );
+        for (const mc of ["ground", "foot", "hover"] as const)
+          expect(findPath(cut, b.x, b.y, r.x, r.y, mc), mc).toBeNull();
       });
 
       it("puts every Uplink on an island only infantry can take, with room to land and dodge", () => {
         const ls = w.objectives.uplinks;
         expect(ls.length).toBeGreaterThanOrEqual(5);
-        const home = (f: Faction) => regionAt(w, Math.floor(besideHq(w, f).x), Math.floor(besideHq(w, f).y), "foot");
+        const home = (f: Faction) =>
+          regionAt(
+            w,
+            Math.floor(besideHq(w, f).x),
+            Math.floor(besideHq(w, f).y),
+            "foot",
+          );
         for (const l of ls) {
           expect(l.infantryOnly).toBe(true);
           const reg = regionAt(w, Math.floor(l.x), Math.floor(l.y), "foot");
@@ -59,13 +89,23 @@ describe("the island map", () => {
           for (const mc of ["ground", "hover"] as const) {
             const at = regionAt(w, Math.floor(l.x), Math.floor(l.y), mc);
             for (const f of ["blue", "red"] as const)
-              expect(at, mc).not.toBe(regionAt(w, Math.floor(besideHq(w, f).x), Math.floor(besideHq(w, f).y), mc));
+              expect(at, mc).not.toBe(
+                regionAt(
+                  w,
+                  Math.floor(besideHq(w, f).x),
+                  Math.floor(besideHq(w, f).y),
+                  mc,
+                ),
+              );
           }
           // squads can stand at least 4 tiles out from the relay all round (land two drops, dodge a Barrage)
           for (let a = 0; a < 16; a++) {
             const x = l.x + Math.cos((a / 16) * Math.PI * 2) * 3.6;
             const y = l.y + Math.sin((a / 16) * Math.PI * 2) * 3.6;
-            expect(regionAt(w, Math.floor(x), Math.floor(y), "foot"), `(${x.toFixed(1)}, ${y.toFixed(1)})`).toBe(reg);
+            expect(
+              regionAt(w, Math.floor(x), Math.floor(y), "foot"),
+              `(${x.toFixed(1)}, ${y.toFixed(1)})`,
+            ).toBe(reg);
           }
         }
       });
@@ -78,20 +118,29 @@ describe("the island map", () => {
         for (let i = 0; i < blob.length; i++) {
           if (blob[i] || w.terrain[i] === Terrain.Deep) continue;
           blob[i] = ++n;
-          for (const open = [i]; open.length; ) {
+          for (const open = [i]; open.length;) {
             const j = open.pop()!;
             for (let dy = -1; dy <= 1; dy++)
               for (let dx = -1; dx <= 1; dx++) {
                 const x = (j % W) + dx;
                 const y = Math.floor(j / W) + dy;
                 const k = y * W + x;
-                if (x < 0 || y < 0 || x >= W || y >= w.height || blob[k] || w.terrain[k] === Terrain.Deep) continue;
+                if (
+                  x < 0 ||
+                  y < 0 ||
+                  x >= W ||
+                  y >= w.height ||
+                  blob[k] ||
+                  w.terrain[k] === Terrain.Deep
+                )
+                  continue;
                 blob[k] = n;
                 open.push(k);
               }
           }
         }
-        const at = (p: { x: number; y: number }) => blob[Math.floor(p.y) * W + Math.floor(p.x)]!;
+        const at = (p: { x: number; y: number }) =>
+          blob[Math.floor(p.y) * W + Math.floor(p.x)]!;
         const isles = w.objectives.uplinks.map(at);
         const solid = new Set([at(b), ...isles]);
         expect(new Set(isles).size).toBe(isles.length); // (each relay on its own island)
@@ -104,7 +153,15 @@ describe("the island map", () => {
                 const x = (i % W) + dx;
                 const y = Math.floor(i / W) + dy;
                 const o = blob[y * W + x];
-                if (x >= 0 && y >= 0 && x < W && y < w.height && o !== isle && solid.has(o!)) gap = Math.min(gap, Math.hypot(dx, dy) - 1);
+                if (
+                  x >= 0 &&
+                  y >= 0 &&
+                  x < W &&
+                  y < w.height &&
+                  o !== isle &&
+                  solid.has(o!)
+                )
+                  gap = Math.min(gap, Math.hypot(dx, dy) - 1);
               }
           }
           expect(gap).toBeGreaterThanOrEqual(4);
@@ -112,8 +169,13 @@ describe("the island map", () => {
       });
 
       it("has no stray specks of land: all ground is the mainland or an Uplink's island", () => {
-        const foot = (p: { x: number; y: number }) => regionAt(w, Math.floor(p.x), Math.floor(p.y), "foot");
-        const known = new Set([foot(b), foot(r), ...w.objectives.uplinks.map(foot)]);
+        const foot = (p: { x: number; y: number }) =>
+          regionAt(w, Math.floor(p.x), Math.floor(p.y), "foot");
+        const known = new Set([
+          foot(b),
+          foot(r),
+          ...w.objectives.uplinks.map(foot),
+        ]);
         const stray: string[] = [];
         for (let ty = 0; ty < w.height; ty++)
           for (let tx = 0; tx < w.width; tx++) {
@@ -124,12 +186,18 @@ describe("the island map", () => {
       });
 
       it("has no ford anywhere: every tile of sea is water or open sea", () => {
-        for (let i = 0; i < w.width * w.height; i++) expect(w.terrain[i]).not.toBe(Terrain.Shallows);
+        for (let i = 0; i < w.width * w.height; i++)
+          expect(w.terrain[i]).not.toBe(Terrain.Shallows);
       });
 
       it("keeps harvesting scarce: one small field by each HQ and a couple of crystals", () => {
         let tiles = 0;
-        for (let i = 0; i < w.width * w.height; i++) if (w.terrain[i] === Terrain.Scrap || w.terrain[i] === Terrain.Crystal) tiles++;
+        for (let i = 0; i < w.width * w.height; i++)
+          if (
+            w.terrain[i] === Terrain.Scrap ||
+            w.terrain[i] === Terrain.Crystal
+          )
+            tiles++;
         expect(tiles / 2).toBeLessThanOrEqual(12);
       });
 
@@ -155,19 +223,23 @@ describe("the island map", () => {
         const aw = createMapWorld(def.id, { mutators: ["airwar", "veterans"] });
         expect(rulesOf(aw).mutators).toEqual(["veterans"]);
         const ab = createMapWorld(def.id, { mutators: ["airborne"] });
-        for (const f of ["blue", "red"] as const) expect(own(ab, f, "condor")).toHaveLength(1);
+        for (const f of ["blue", "red"] as const)
+          expect(own(ab, f, "condor")).toHaveLength(1);
       });
     });
 });
 
 describe("island Uplinks", () => {
   const fresh = () => createMapWorld("archipelago", { objectives: true });
-  const centre = (w: World) => w.objectives.uplinks.find((l) => l.x === 54 && l.y === 54)!;
+  const centre = (w: World) =>
+    w.objectives.uplinks.find((l) => l.x === 54 && l.y === 54)!;
 
   it("count only robot infantry: aircraft, the Condor and hover tanks neither take nor freeze them", () => {
     const w = fresh();
     const l = centre(w);
-    const red = (["condor", "scout", "wasp", "mender", "lancer", "stinger"] as const).map((k) => spawnUnit(w, k, "red", l.x + 0.5, l.y));
+    const red = (
+      ["condor", "scout", "wasp", "mender", "lancer", "stinger"] as const
+    ).map((k) => spawnUnit(w, k, "red", l.x + 0.5, l.y));
     expect(presence(w, l)).toEqual({ blue: 0, red: 0 });
     spawnUnit(w, "trooper", "blue", l.x - 0.5, l.y);
     expect(presence(w, l)).toEqual({ blue: 2, red: 0 });
@@ -222,13 +294,23 @@ describe("only a Condor reaches an island", () => {
     let spot: { x: number; y: number } | null = null;
     for (let y = 50; y < 58 && !spot; y++)
       for (let x = 50; x < 58 && !spot; x++)
-        if (terrainAt(w, x, y) === Terrain.Ground && terrainAt(w, x + 1, y) === Terrain.Ground) spot = { x, y };
+        if (
+          terrainAt(w, x, y) === Terrain.Ground &&
+          terrainAt(w, x + 1, y) === Terrain.Ground
+        )
+          spot = { x, y };
     expect(spot).not.toBeNull();
     expect(onHomeLand(w, "blue", spot!.x, spot!.y)).toBe(false);
     const hq = hqOf(w, "blue")!;
     expect(canPlaceBuilding(w, "blue", "turret", hq.tx + 4, hq.ty)).toBe(true);
     // even with a friendly building in build range of it (planted by the test: a shore outpost)
-    const outpost = { ...hq, id: 99999, kind: "radar" as const, tx: spot!.x - 4, ty: spot!.y };
+    const outpost = {
+      ...hq,
+      id: 99999,
+      kind: "radar" as const,
+      tx: spot!.x - 4,
+      ty: spot!.y,
+    };
     w.buildings.set(outpost.id, outpost);
     expect(BUILDINGS.turret.size).toBe(1);
     expect(canPlaceBuilding(w, "blue", "turret", spot!.x, spot!.y)).toBe(false);
@@ -252,7 +334,10 @@ describe("the free replacement Condor", () => {
     const meter = w.powers.meter.blue;
     kill(w, c!);
     expect(w.wrecks.some((r) => r.kind === "condor")).toBe(false); // a free Condor leaves nothing to salvage
-    expect(w.powers.meter.blue).toBeCloseTo(meter + POWERS.passive / TICK_RATE, 6); // …and charges nothing
+    expect(w.powers.meter.blue).toBeCloseTo(
+      meter + POWERS.passive / TICK_RATE,
+      6,
+    ); // …and charges nothing
     expect(hasCondor(w, "blue")).toBe(false);
     expect(w.lifeline!.blue.due).not.toBeNull();
     runTicks(w, LIFELINE.delay * TICK_RATE - 2);
@@ -266,17 +351,37 @@ describe("the free replacement Condor", () => {
     expect(fresh!.passengers![0]!.free).toBe(true);
     // at the map edge, heading for the HQ
     const route = lifelineRoute(w, "blue")!;
-    expect(Math.min(fresh!.x, w.width - fresh!.x, fresh!.y, w.height - fresh!.y)).toBeLessThan(LIFELINE.edgeInset + 0.5);
-    expect(fresh!.order).toEqual({ type: "move", x: route.to.x, y: route.to.y });
+    expect(
+      Math.min(fresh!.x, w.width - fresh!.x, fresh!.y, w.height - fresh!.y),
+    ).toBeLessThan(LIFELINE.edgeInset + 0.5);
+    expect(fresh!.order).toEqual({
+      type: "move",
+      x: route.to.x,
+      y: route.to.y,
+    });
     runTicks(w, 15 * TICK_RATE);
-    expect(Math.hypot(fresh!.x - route.to.x, fresh!.y - route.to.y)).toBeLessThan(1.5);
+    expect(
+      Math.hypot(fresh!.x - route.to.x, fresh!.y - route.to.y),
+    ).toBeLessThan(1.5);
   });
 
   it("brings no squad to a side that already has two, and never while a Condor is being built", () => {
     const w = createMapWorld("archipelago");
     const [c] = own(w, "blue", "condor");
-    spawnUnit(w, "trooper", "blue", besideHq(w, "blue").x, besideHq(w, "blue").y);
-    spawnUnit(w, "rocket-squad", "blue", besideHq(w, "blue").x + 1, besideHq(w, "blue").y);
+    spawnUnit(
+      w,
+      "trooper",
+      "blue",
+      besideHq(w, "blue").x,
+      besideHq(w, "blue").y,
+    );
+    spawnUnit(
+      w,
+      "rocket-squad",
+      "blue",
+      besideHq(w, "blue").x + 1,
+      besideHq(w, "blue").y,
+    );
     kill(w, c!); // (its squad went down with it, over its own base: bailed out)
     const squads = squadCount(w, "blue");
     expect(squads).toBeGreaterThanOrEqual(2);
@@ -287,7 +392,14 @@ describe("the free replacement Condor", () => {
     const w2 = createMapWorld("archipelago");
     const [c2] = own(w2, "blue", "condor");
     const hq = hqOf(w2, "blue")!;
-    const pad = { ...hq, id: 99998, kind: "airpad" as const, tx: hq.tx + 5, ty: hq.ty - 4, queue: [{ kind: "condor" as const, remaining: 9999 }] };
+    const pad = {
+      ...hq,
+      id: 99998,
+      kind: "airpad" as const,
+      tx: hq.tx + 5,
+      ty: hq.ty - 4,
+      queue: [{ kind: "condor" as const, remaining: 9999 }],
+    };
     w2.buildings.set(pad.id, pad);
     kill(w2, c2!);
     expect(w2.lifeline!.blue.due).toBeNull();
@@ -301,12 +413,17 @@ describe("the free replacement Condor", () => {
     expect(r.from.y).toBeCloseTo(w.height - b.from.y, 9);
     expect(r.to.x).toBeCloseTo(w.width - b.to.x, 9);
     expect(r.to.y).toBeCloseTo(w.height - b.to.y, 9);
-    expect(passable(w, Math.floor(b.to.x), Math.floor(b.to.y), "air")).toBe(true);
+    expect(passable(w, Math.floor(b.to.x), Math.floor(b.to.y), "air")).toBe(
+      true,
+    );
   });
 
   it("isn't handed out on other maps, nor in Last Stand on this one", () => {
     expect(createMapWorld("riverlands").lifeline).toBeUndefined();
-    expect(createMapWorld("archipelago", { survival: { difficulty: "normal" } }).lifeline).toBeUndefined();
+    expect(
+      createMapWorld("archipelago", { survival: { difficulty: "normal" } })
+        .lifeline,
+    ).toBeUndefined();
     expect(mapById("archipelago").lastStand).toBe(false);
     expect(isInfantry("trooper") && UNITS.condor.capacity).toBe(2);
     expect(carrierOf(createMapWorld("riverlands"), 1)).toBeNull();
@@ -321,7 +438,15 @@ describe("island UX", () => {
     const [condor] = own(w, "blue", "condor");
     c.selectUnits([condor!.id]);
     c.tapWorld(7.5, 35.5, { kind: "ground" }); // blue's home isle
-    expect(c.drainCommands()).toEqual([{ type: "unload", faction: "blue", unitIds: [condor!.id], x: 7.5, y: 35.5 }]);
+    expect(c.drainCommands()).toEqual([
+      {
+        type: "unload",
+        faction: "blue",
+        unitIds: [condor!.id],
+        x: 7.5,
+        y: 35.5,
+      },
+    ]);
     expect(c.lastFeedback?.kind).toBe("drop");
   });
 
@@ -339,11 +464,22 @@ describe("island UX", () => {
   });
 
   it("gives the big map a longer ★★ time", async () => {
-    const { starsFor, starSecsFor, starLabelsFor } = await import("../src/core/career");
+    const { starsFor, starSecsFor, starLabelsFor } =
+      await import("../src/core/career");
     expect(starSecsFor("archipelago")).toBe(720);
     expect(starSecsFor("riverlands")).toBe(480);
     expect(starLabelsFor("archipelago")[1]).toBe("Win in under 12:00");
-    const r = { kind: "skirmish" as const, mapId: "archipelago", difficulty: "normal", won: true, secs: 600, buildingsLost: 1, medals: [], mutators: [], daily: null };
+    const r = {
+      kind: "skirmish" as const,
+      mapId: "archipelago",
+      difficulty: "normal",
+      won: true,
+      secs: 600,
+      buildingsLost: 1,
+      medals: [],
+      mutators: [],
+      daily: null,
+    };
     expect(starsFor(r)).toBe(3);
     expect(starsFor({ ...r, mapId: "riverlands" })).toBe(1);
   });
@@ -354,7 +490,9 @@ describe("fighting across the sea (review fixes)", () => {
     const w = createMapWorld("archipelago");
     const condor = spawnUnit(w, "condor", "red", 41.54, 36.5); // parked over open sea, just off the bridge
     const t = spawnUnit(w, "trooper", "blue", 46.5, 36.5); // on the bridge
-    step(w, [{ type: "attack", faction: "blue", unitIds: [t.id], targetId: condor.id }]);
+    step(w, [
+      { type: "attack", faction: "blue", unitIds: [t.id], targetId: condor.id },
+    ]);
     runTicks(w, 20 * TICK_RATE);
     condor.x = 41.54;
     condor.y = 36.5;
@@ -370,7 +508,12 @@ describe("fighting across the sea (review fixes)", () => {
     const g = spawnUnit(w, "trooper", "blue", l.x + 1.6, l.y);
     runTicks(w, 16 * TICK_RATE);
     expect(l.crewed).toBe(true);
-    for (const [dx, dy] of [[5.5, 0], [0, 6], [-6.5, 1], [4, 4.5]] as const) {
+    for (const [dx, dy] of [
+      [5.5, 0],
+      [0, 6],
+      [-6.5, 1],
+      [4, 4.5],
+    ] as const) {
       const scout = spawnUnit(w, "scout", "red", l.x + dx, l.y + dy);
       scout.hp = 1e6; // (it just hovers there, out of reach of the squad's rifles)
       for (let i = 0; i < 6 * TICK_RATE; i++) {
@@ -387,7 +530,13 @@ describe("fighting across the sea (review fixes)", () => {
   it("separation never shoves a hover tank across a corner into water it can't leave", () => {
     const w = createMapWorld("archipelago");
     // a one-tile pocket of water that touches the shore (tile 30,76) only at a corner
-    for (const [x, y] of [[31, 76], [30, 77], [32, 77], [31, 78]] as const) setTerrain(w, x, y, Terrain.Deep);
+    for (const [x, y] of [
+      [31, 76],
+      [30, 77],
+      [32, 77],
+      [31, 78],
+    ] as const)
+      setTerrain(w, x, y, Terrain.Deep);
     setTerrain(w, 31, 77, Terrain.Water);
     const a = spawnUnit(w, "lancer", "blue", 30.92, 76.92);
     const b = spawnUnit(w, "lancer", "blue", 30.6, 76.6);
@@ -426,8 +575,19 @@ describe("island taps (review fixes)", () => {
     c.selectUnits([condor!.id, wasp.id]);
     c.tapWorld(54.5, 54.5, { kind: "enemy", id: foe.id, targetsAir: false });
     const cmds = c.drainCommands();
-    expect(cmds).toContainEqual({ type: "attack", faction: "blue", unitIds: [wasp.id], targetId: foe.id });
-    expect(cmds).toContainEqual({ type: "unload", faction: "blue", unitIds: [condor!.id], x: 54.5, y: 54.5 });
+    expect(cmds).toContainEqual({
+      type: "attack",
+      faction: "blue",
+      unitIds: [wasp.id],
+      targetId: foe.id,
+    });
+    expect(cmds).toContainEqual({
+      type: "unload",
+      faction: "blue",
+      unitIds: [condor!.id],
+      x: 54.5,
+      y: 54.5,
+    });
   });
 
   it("tapping our own island garrison with a loaded Condor reinforces it instead of picking it up", async () => {
@@ -438,7 +598,13 @@ describe("island taps (review fixes)", () => {
     c.tapWorld(54.6, 54.4, { kind: "ownUnit", id: garrison.id });
     const cmds = c.drainCommands();
     expect(cmds.some((k) => k.type === "board")).toBe(false);
-    expect(cmds).toContainEqual({ type: "unload", faction: "blue", unitIds: [condor!.id], x: 54.5, y: 54.5 });
+    expect(cmds).toContainEqual({
+      type: "unload",
+      faction: "blue",
+      unitIds: [condor!.id],
+      x: 54.5,
+      y: 54.5,
+    });
   });
 
   it("'tap the Condor, then the island' straight away keeps the squad boarding and drops it once aboard", async () => {
@@ -455,7 +621,9 @@ describe("island taps (review fixes)", () => {
     step(w, c.drainCommands());
     c.tapWorld(54.5, 54.5, { kind: "ground" }); // the island, before it's aboard
     const now = c.drainCommands();
-    expect(now.some((k) => k.type === "attackMove" || k.type === "move")).toBe(false);
+    expect(now.some((k) => k.type === "attackMove" || k.type === "move")).toBe(
+      false,
+    );
     let sent = false;
     for (let i = 0; i < 20 * TICK_RATE && !sent; i++) {
       step(w, []);

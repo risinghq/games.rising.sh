@@ -1,12 +1,12 @@
 // ---- setup: hats lying in the world ---------------------------------------------------------------------------------------------
-import * as THREE from 'three';
-import { terrainH } from '../../core/terrain/height_cache.js';
-import { SITES } from '../../reg_b/region-types-paths.js';
-import { UGP } from '../../under/state.js';
-import { V } from '../../village/state.js';
-import { N, StoryXYZ } from '../../story/types-and-helpers.js';
-import { HAT_OBJ, hatMesh, storyMat } from '../shared-types-helpers.js';
-import { addHat } from '../collectibles.js';
+import * as THREE from "three";
+import { terrainH } from "../../core/terrain/height_cache.js";
+import { SITES } from "../../reg_b/region-types-paths.js";
+import { UGP } from "../../under/state.js";
+import { V } from "../../village/state.js";
+import { N, StoryXYZ } from "../../story/types-and-helpers.js";
+import { HAT_OBJ, hatMesh, storyMat } from "../shared-types-helpers.js";
+import { addHat } from "../collectibles.js";
 
 const TOWER_HAT = { across: 0.35, level: 2, lift: 0.8, along: -3.35 },
   CAMP_HAT_OFFSET = { x: 1.5, z: 0.9, lift: 0.02 },
@@ -28,7 +28,11 @@ export function placeWorldHats(): void {
   const tower = V.tower;
   addHat(
     "thinking",
-    tower.localY(TOWER_HAT.across, tower.levels[TOWER_HAT.level] + TOWER_HAT.lift, TOWER_HAT.along),
+    tower.localY(
+      TOWER_HAT.across,
+      tower.levels[TOWER_HAT.level] + TOWER_HAT.lift,
+      TOWER_HAT.along,
+    ),
     {
       b: tower,
       f: 2,
@@ -56,10 +60,18 @@ export function placeWorldHats(): void {
     gardenZ = SITES.sheaf.z + GARDEN_HAT_OFFSET.z;
   addHat(
     "garden",
-    { x: gardenX, y: terrainH(gardenX, gardenZ) + GARDEN_HAT_OFFSET.lift, z: gardenZ },
+    {
+      x: gardenX,
+      y: terrainH(gardenX, gardenZ) + GARDEN_HAT_OFFSET.lift,
+      z: gardenZ,
+    },
     { c: 0x5a3a2a },
   );
-  addHat("invisible", UGP.hatInvisible, { ug: true, c: 0x4a5a8a, hidden: true });
+  addHat("invisible", UGP.hatInvisible, {
+    ug: true,
+    c: 0x4a5a8a,
+    hidden: true,
+  });
 }
 
 export function placeTrollHat(): void {

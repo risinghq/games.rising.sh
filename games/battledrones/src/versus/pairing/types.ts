@@ -49,7 +49,14 @@ export type PairingPhase =
   | "error";
 
 export type PairingError =
-  | { kind: "version"; /** Which phone runs the older protocol (null: same protocol, other build). */ older: "this" | "friend" | null; message: string }
+  | {
+      kind: "version";
+      /** Which phone runs the older protocol (null: same protocol, other build). */ older:
+        | "this"
+        | "friend"
+        | null;
+      message: string;
+    }
   | { kind: "failed"; message: string };
 
 export interface PairingState {
@@ -62,7 +69,13 @@ export interface PairingState {
   /** Milliseconds since the last one (Infinity: none). */
   sinceHeardMs: number;
   /** The phone heard last: its header, and, once it's this phone's peer, its nonce and whether it hears this phone. */
-  peer: { role: BandRole; build: number; proto: number; nonce: number; hearsMe: boolean } | null;
+  peer: {
+    role: BandRole;
+    build: number;
+    proto: number;
+    nonce: number;
+    hearsMe: boolean;
+  } | null;
   /** Round trips (ms), oldest first, and their median. */
   rtt: { median: number | null; samples: number[] };
   /** This phone's receive quality of the peer, and the peer's of this phone (its newest frame). */

@@ -6,7 +6,13 @@ import { findPath } from "../src/sim/movement";
 import { step } from "../src/sim/sim";
 import { Terrain, type World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
-import { hqOf, setTerrain, spawnBuilding, spawnUnit, terrainAt } from "../src/sim/world";
+import {
+  hqOf,
+  setTerrain,
+  spawnBuilding,
+  spawnUnit,
+  terrainAt,
+} from "../src/sim/world";
 
 const runTicks = (w: World, n: number) => {
   for (let i = 0; i < n; i++) step(w, []);
@@ -15,14 +21,15 @@ const runTicks = (w: World, n: number) => {
 describe("terrain", () => {
   it("deep water blocks tanks but hover units and aircraft cross it", () => {
     const w = createWorld(24, 24);
-    for (let ty = 0; ty < 24; ty++) for (let tx = 10; tx <= 12; tx++) setTerrain(w, tx, ty, Terrain.Water);
+    for (let ty = 0; ty < 24; ty++)
+      for (let tx = 10; tx <= 12; tx++) setTerrain(w, tx, ty, Terrain.Water);
     expect(findPath(w, 3.5, 5.5, 20.5, 5.5, "ground")).toBeNull();
     expect(findPath(w, 3.5, 5.5, 20.5, 5.5, "hover")).not.toBeNull();
     const lancer = spawnUnit(w, "lancer", "blue", 3.5, 5.5);
     const stinger = spawnUnit(w, "stinger", "blue", 3.5, 8.5);
     step(w, [
       { type: "move", faction: "blue", unitIds: [lancer.id], x: 20.5, y: 5.5 },
-      { type: "move", faction: "blue", unitIds: [stinger.id], x: 20.5, y: 8.5 }
+      { type: "move", faction: "blue", unitIds: [stinger.id], x: 20.5, y: 8.5 },
     ]);
     runTicks(w, 12 * TICK_RATE);
     expect(lancer.x).toBeGreaterThan(19);
@@ -31,7 +38,8 @@ describe("terrain", () => {
 
   it("bridges and shallows let ground units cross a river", () => {
     const w = createWorld(24, 24);
-    for (let ty = 0; ty < 24; ty++) for (let tx = 10; tx <= 12; tx++) setTerrain(w, tx, ty, Terrain.Water);
+    for (let ty = 0; ty < 24; ty++)
+      for (let tx = 10; tx <= 12; tx++) setTerrain(w, tx, ty, Terrain.Water);
     for (let tx = 10; tx <= 12; tx++) setTerrain(w, tx, 20, Terrain.Bridge);
     const path = findPath(w, 3.5, 5.5, 20.5, 5.5, "ground")!;
     expect(path).not.toBeNull();
@@ -44,9 +52,12 @@ describe("terrain", () => {
   it("roads are faster and mud is slower than open ground", () => {
     const race = (t: Terrain) => {
       const w = createWorld(30, 6);
-      for (let ty = 0; ty < 6; ty++) for (let tx = 0; tx < 30; tx++) setTerrain(w, tx, ty, t);
+      for (let ty = 0; ty < 6; ty++)
+        for (let tx = 0; tx < 30; tx++) setTerrain(w, tx, ty, t);
       const u = spawnUnit(w, "stinger", "blue", 1.5, 2.5);
-      step(w, [{ type: "move", faction: "blue", unitIds: [u.id], x: 28.5, y: 2.5 }]);
+      step(w, [
+        { type: "move", faction: "blue", unitIds: [u.id], x: 28.5, y: 2.5 },
+      ]);
       runTicks(w, 5 * TICK_RATE);
       return u.x;
     };
@@ -71,7 +82,9 @@ describe("terrain", () => {
       runTicks(w, 5 * TICK_RATE);
       return UNITS.mastodon.hp - victim.hp;
     };
-    expect(hitsTaken(Terrain.Forest)).toBeLessThan(hitsTaken(Terrain.Ground) * 0.8);
+    expect(hitsTaken(Terrain.Forest)).toBeLessThan(
+      hitsTaken(Terrain.Ground) * 0.8,
+    );
   });
 });
 
@@ -84,12 +97,26 @@ describe("tech tree and buildings", () => {
     step(w, [{ type: "startBuilding", faction: "blue", building: "tech-lab" }]);
     expect(w.factions.blue.pending).toBeNull();
     const fab = spawnBuilding(w, "fab-plant", "blue", 8, 2);
-    step(w, [{ type: "produce", faction: "blue", buildingId: fab.id, unit: "mastodon" }]);
+    step(w, [
+      {
+        type: "produce",
+        faction: "blue",
+        buildingId: fab.id,
+        unit: "mastodon",
+      },
+    ]);
     expect(fab.queue).toHaveLength(0);
     step(w, [{ type: "startBuilding", faction: "blue", building: "tech-lab" }]);
     expect(w.factions.blue.pending?.kind).toBe("tech-lab");
     spawnBuilding(w, "tech-lab", "blue", 12, 2);
-    step(w, [{ type: "produce", faction: "blue", buildingId: fab.id, unit: "mastodon" }]);
+    step(w, [
+      {
+        type: "produce",
+        faction: "blue",
+        buildingId: fab.id,
+        unit: "mastodon",
+      },
+    ]);
     expect(fab.queue).toHaveLength(1);
   });
 
@@ -100,7 +127,9 @@ describe("tech tree and buildings", () => {
     w.factions.blue.scrap = 0;
     step(w, [{ type: "sell", faction: "blue", buildingId: t.id }]);
     expect(w.buildings.has(t.id)).toBe(false);
-    expect(w.factions.blue.scrap).toBe(Math.floor(BUILDINGS.turret.cost * ECONOMY.sellRefund));
+    expect(w.factions.blue.scrap).toBe(
+      Math.floor(BUILDINGS.turret.cost * ECONOMY.sellRefund),
+    );
     expect(w.occupancy[3 * 24 + 8]).toBe(0);
   });
 
@@ -114,7 +143,12 @@ describe("tech tree and buildings", () => {
   it("buildings can't go on water, woods or rough ground", () => {
     const w = createWorld(24, 24);
     spawnBuilding(w, "hq", "blue", 2, 2);
-    for (const t of [Terrain.Water, Terrain.Forest, Terrain.Rough, Terrain.Scrap]) {
+    for (const t of [
+      Terrain.Water,
+      Terrain.Forest,
+      Terrain.Rough,
+      Terrain.Scrap,
+    ]) {
       setTerrain(w, 7, 3, t);
       expect(canPlaceBuilding(w, "blue", "turret", 7, 3)).toBe(false);
     }
@@ -129,7 +163,9 @@ describe("tech tree and buildings", () => {
     setTerrain(w, 34, 5, Terrain.Scrap);
     const h = spawnUnit(w, "harvester", "blue", 33.5, 5.5);
     w.factions.blue.scrap = 0;
-    step(w, [{ type: "harvest", faction: "blue", unitIds: [h.id], x: 34.5, y: 5.5 }]);
+    step(w, [
+      { type: "harvest", faction: "blue", unitIds: [h.id], x: 34.5, y: 5.5 },
+    ]);
     runTicks(w, 25 * TICK_RATE);
     expect(w.factions.blue.scrap).toBeGreaterThan(150);
     expect(h.x).toBeGreaterThan(25); // never trekked back to the HQ
@@ -142,7 +178,9 @@ describe("tech tree and buildings", () => {
       setTerrain(w, 10, 5, t);
       const h = spawnUnit(w, "harvester", "blue", 9.5, 5.5);
       w.factions.blue.scrap = 0;
-      step(w, [{ type: "harvest", faction: "blue", unitIds: [h.id], x: 10.5, y: 5.5 }]);
+      step(w, [
+        { type: "harvest", faction: "blue", unitIds: [h.id], x: 10.5, y: 5.5 },
+      ]);
       runTicks(w, 60 * TICK_RATE);
       return w.factions.blue.scrap;
     };
@@ -154,9 +192,13 @@ describe("new weapons", () => {
   it("mortar shells splash several clumped targets", () => {
     const w = createWorld(24, 24);
     spawnUnit(w, "mortar", "blue", 4.5, 10.5);
-    const victims = [0, 1, 2].map((i) => spawnUnit(w, "harvester", "red", 11 + i * 0.5, 10.5));
+    const victims = [0, 1, 2].map((i) =>
+      spawnUnit(w, "harvester", "red", 11 + i * 0.5, 10.5),
+    );
     runTicks(w, 6 * TICK_RATE);
-    expect(victims.filter((v) => v.hp < UNITS.harvester.hp).length).toBeGreaterThanOrEqual(2);
+    expect(
+      victims.filter((v) => v.hp < UNITS.harvester.hp).length,
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it("mortars can't fire inside their minimum range", () => {
@@ -180,7 +222,9 @@ describe("new weapons", () => {
     const tank = spawnUnit(w, "stinger", "red", 10.5, 12.5);
     runTicks(w, 3); // mortar fires at the tank
     expect(w.projectiles.length).toBe(1);
-    step(w, [{ type: "move", faction: "red", unitIds: [tank.id], x: 10.5, y: 22.5 }]);
+    step(w, [
+      { type: "move", faction: "red", unitIds: [tank.id], x: 10.5, y: 22.5 },
+    ]);
     runTicks(w, 2 * TICK_RATE);
     expect(tank.hp).toBe(UNITS.stinger.hp);
   });
@@ -227,7 +271,14 @@ describe("unit behaviour", () => {
     const w = createWorld(30, 24);
     const guard = spawnUnit(w, "stinger", "blue", 5.5, 10.5);
     const mortar = spawnUnit(w, "mortar", "red", 12.5, 10.5);
-    step(w, [{ type: "attack", faction: "red", unitIds: [mortar.id], targetId: guard.id }]);
+    step(w, [
+      {
+        type: "attack",
+        faction: "red",
+        unitIds: [mortar.id],
+        targetId: guard.id,
+      },
+    ]);
     runTicks(w, 4 * TICK_RATE);
     expect(guard.order).toEqual({ type: "attack", targetId: mortar.id });
     runTicks(w, 20 * TICK_RATE);
@@ -237,7 +288,8 @@ describe("unit behaviour", () => {
   it("veterans rank up after kills and hit harder", () => {
     const w = createWorld(24, 24);
     const vet = spawnUnit(w, "mastodon", "blue", 5.5, 5.5);
-    for (let i = 0; i < 4; i++) spawnUnit(w, "stinger", "red", 8.5, 3.5 + i * 1.2);
+    for (let i = 0; i < 4; i++)
+      spawnUnit(w, "stinger", "red", 8.5, 3.5 + i * 1.2);
     runTicks(w, 30 * TICK_RATE);
     expect(vet.rank).toBeGreaterThanOrEqual(1);
     expect(vet.xp).toBeGreaterThanOrEqual(UNITS.mastodon.cost);
@@ -254,22 +306,33 @@ describe("maps", () => {
       // point symmetry
       for (let ty = 0; ty < w.height; ty++)
         for (let tx = 0; tx < w.width; tx++)
-          expect(terrainAt(w, tx, ty)).toBe(terrainAt(w, w.width - 1 - tx, w.height - 1 - ty));
+          expect(terrainAt(w, tx, ty)).toBe(
+            terrainAt(w, w.width - 1 - tx, w.height - 1 - ty),
+          );
       // tanks can drive from one base to the other
-      expect(findPath(w, blue.tx + 1.5, blue.ty + 3.5, red.tx + 1.5, red.ty - 0.5)).not.toBeNull();
+      expect(
+        findPath(w, blue.tx + 1.5, blue.ty + 3.5, red.tx + 1.5, red.ty - 0.5),
+      ).not.toBeNull();
       // each side has scrap within reach of home
       let near = 0;
       for (let ty = 0; ty < w.height; ty++)
         for (let tx = 0; tx < w.width; tx++) {
           const t = terrainAt(w, tx, ty);
-          if ((t === Terrain.Scrap || t === Terrain.Crystal) && Math.hypot(tx - blue.tx, ty - blue.ty) < 14) near++;
+          if (
+            (t === Terrain.Scrap || t === Terrain.Crystal) &&
+            Math.hypot(tx - blue.tx, ty - blue.ty) < 14
+          )
+            near++;
         }
       expect(near).toBeGreaterThanOrEqual(8);
       // room for a 2x2 building beside the HQ
       let spots = 0;
       for (let dy = -4; dy <= 4; dy++)
         for (let dx = -4; dx <= 4; dx++)
-          if (canPlaceBuilding(w, "blue", "fab-plant", blue.tx + dx, blue.ty + dy)) spots++;
+          if (
+            canPlaceBuilding(w, "blue", "fab-plant", blue.tx + dx, blue.ty + dy)
+          )
+            spots++;
       expect(spots).toBeGreaterThan(6);
     });
   }

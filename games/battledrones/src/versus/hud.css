@@ -5,7 +5,9 @@
 /* under the banner's slot, centred on the battlefield (src/ui/layout.ts sets --banner-top/-x) */
 .duel-ov {
   position: absolute;
-  top: calc(var(--banner-top, calc(max(6px, env(safe-area-inset-top)) + 96px)) + 86px);
+  top: calc(
+    var(--banner-top, calc(max(6px, env(safe-area-inset-top)) + 96px)) + 86px
+  );
   left: var(--banner-x, 50%);
   transform: translateX(-50%);
   width: min(92vw, 360px);
@@ -39,7 +41,9 @@
      sub-line and all) rather than a portrait one's 80px: the chip row and
      the zoom stack take the bottom of a 320px screen. */
   .duel-ov {
-    top: calc(var(--banner-top, calc(max(6px, env(safe-area-inset-top)) + 96px)) + 62px);
+    top: calc(
+      var(--banner-top, calc(max(6px, env(safe-area-inset-top)) + 96px)) + 62px
+    );
     left: calc(max(8px, env(safe-area-inset-left)) + 50px);
     right: calc(100% - 8px - var(--banner-max, calc(100vw - 352px)));
     width: auto;
@@ -104,7 +108,10 @@
   font-weight: 800;
 }
 @keyframes duelIn {
-  from { opacity: 0; transform: translateY(-6px); }
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 /* ------------------------------------------------- reconnect cover --- */
@@ -161,7 +168,9 @@
   margin: 0;
 }
 @keyframes duelPulse {
-  50% { opacity: 0.35; }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 /* ------------------------------------------------------ report block --- */
@@ -185,9 +194,15 @@
   font-size: 16px;
   font-weight: 800;
 }
-.duel-sync.ok { color: var(--green); }
-.duel-sync.pending { color: var(--dim); }
-.duel-sync.bad { color: var(--red); }
+.duel-sync.ok {
+  color: var(--green);
+}
+.duel-sync.pending {
+  color: var(--dim);
+}
+.duel-sync.bad {
+  color: var(--red);
+}
 .duel-rec {
   font-size: 14px;
   color: #c3cde0;

@@ -50,7 +50,7 @@ export class BlockCorrelator {
     /** Decimated outputs per block. */
     private readonly hopD: number,
     /** Decimated samples in the sync symbol's useful part. */
-    private readonly nD: number
+    private readonly nD: number,
   ) {
     this.half = new FFT(M / 2);
     // a 2048-point transform's worth of passes per job (the first also copies and packs the block)
@@ -106,7 +106,13 @@ export class BlockCorrelator {
   forwardPart(): void {
     const n = this.half.passes;
     const p = this.forwardNext++;
-    this.half.runPasses(this.zRe, this.zIm, false, Math.round((p * n) / this.forwardParts), Math.round(((p + 1) * n) / this.forwardParts));
+    this.half.runPasses(
+      this.zRe,
+      this.zIm,
+      false,
+      Math.round((p * n) / this.forwardParts),
+      Math.round(((p + 1) * n) / this.forwardParts),
+    );
   }
 
   /**
@@ -128,7 +134,13 @@ export class BlockCorrelator {
       else this.times(k.bRe, k.bIm);
     }
     const n = this.small.passes;
-    this.small.runPasses(this.yRe, this.yIm, true, Math.round((piece * n) / this.bandSplits), Math.round(((piece + 1) * n) / this.bandSplits));
+    this.small.runPasses(
+      this.yRe,
+      this.yIm,
+      true,
+      Math.round((piece * n) / this.bandSplits),
+      Math.round(((piece + 1) * n) / this.bandSplits),
+    );
     if (piece < this.bandSplits - 1) return false;
     if (part === 0) this.energies();
     else if (part === 1) this.magnitudes();
@@ -218,7 +230,8 @@ export class BlockCorrelator {
       en[n] = e;
       const a = n;
       const z = n + nD;
-      e += yr[z]! * yr[z]! + yi[z]! * yi[z]! - (yr[a]! * yr[a]! + yi[a]! * yi[a]!);
+      e +=
+        yr[z]! * yr[z]! + yi[z]! * yi[z]! - (yr[a]! * yr[a]! + yi[a]! * yi[a]!);
     }
   }
 
@@ -228,7 +241,8 @@ export class BlockCorrelator {
     const yi = this.yIm;
     const mag = this.magA;
     this.jobValues += this.hopD;
-    for (let n = 0; n < this.hopD; n++) mag[n] = Math.sqrt(yr[n]! * yr[n]! + yi[n]! * yi[n]!);
+    for (let n = 0; n < this.hopD; n++)
+      mag[n] = Math.sqrt(yr[n]! * yr[n]! + yi[n]! * yi[n]!);
   }
 
   /** Pattern B's correlation (in y) → ρ for both patterns. */

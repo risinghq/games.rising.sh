@@ -1,12 +1,11 @@
 // ---- underground props: shoring, cage, magic circle and rune stone ----------------------
-import { PI, TAU, lerp, shade } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { B, UD0 } from '../../core/geometry/builder.js';
-import { box, cyl, torus } from '../../core/geometry/primitives.js';
-import { colCirc } from '../../core/physics.js';
-import { MET, WOOD, candle, gy } from '../../props/context.js';
-import { RegionPoint } from '../../reg_a/vegetation-types.js';
-
+import { PI, TAU, lerp, shade } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { B, UD0 } from "../../core/geometry/builder.js";
+import { box, cyl, torus } from "../../core/geometry/primitives.js";
+import { colCirc } from "../../core/physics.js";
+import { MET, WOOD, candle, gy } from "../../props/context.js";
+import { RegionPoint } from "../../reg_a/vegetation-types.js";
 
 const CAGE_BAR_COUNT = 14;
 const MAGIC_RING_SEGMENTS = 48;
@@ -38,7 +37,10 @@ export function timberFrame(
     const z = lerp(a[1], b[1], t) + niz * TIMBER_POST_SETBACK;
     const y = lerp(ya, yb, t);
     B.ud = { fy: y, ax: 0, az: 0, nx: nix, nz: niz, k: 1 };
-    box(x, y - 0.1, z, 0.22, h + 0.1, 0.22, WOOD.dark, PAT.BARK, { ry: facing, occ: 0 });
+    box(x, y - 0.1, z, 0.22, h + 0.1, 0.22, WOOD.dark, PAT.BARK, {
+      ry: facing,
+      occ: 0,
+    });
     box(
       x - nix * 0.05,
       y + h - 0.24,
@@ -87,10 +89,15 @@ export function cage(x: number, z: number, r = 0.75, h = 1.9) {
 // Glowing lines on the floor: two rings, a pentagram, runes between them and candles outside.
 export function magicCircle(x: number, z: number, r: number, c = 0x9a7aff) {
   const glow = { em: MAGIC_GLOW, occ: 0 };
-  const pentagramAngle = (point: number) => (point / MAGIC_PENTAGRAM_POINTS) * TAU - PI / 2;
+  const pentagramAngle = (point: number) =>
+    (point / MAGIC_PENTAGRAM_POINTS) * TAU - PI / 2;
   B.push(x, gy(x, z) + 0.012, z, 0);
   for (const ringRadius of [r, r * 0.84]) {
-    torus(0, 0, 0, ringRadius, 0.03, 4, MAGIC_RING_SEGMENTS, c, 0, { rx: PI / 2, em: 2.2, occ: 0 });
+    torus(0, 0, 0, ringRadius, 0.03, 4, MAGIC_RING_SEGMENTS, c, 0, {
+      rx: PI / 2,
+      em: 2.2,
+      occ: 0,
+    });
   }
   const starRadius = r * 0.82;
   for (let i = 0; i < MAGIC_PENTAGRAM_POINTS; i++) {
@@ -100,10 +107,20 @@ export function magicCircle(x: number, z: number, r: number, c = 0x9a7aff) {
     const z0 = Math.sin(a0) * starRadius;
     const x1 = Math.cos(a1) * starRadius;
     const z1 = Math.sin(a1) * starRadius;
-    box((x0 + x1) / 2, -0.004, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0), 0.012, 0.045, c, 0, {
-      ry: -Math.atan2(z1 - z0, x1 - x0),
-      ...glow,
-    });
+    box(
+      (x0 + x1) / 2,
+      -0.004,
+      (z0 + z1) / 2,
+      Math.hypot(x1 - x0, z1 - z0),
+      0.012,
+      0.045,
+      c,
+      0,
+      {
+        ry: -Math.atan2(z1 - z0, x1 - x0),
+        ...glow,
+      },
+    );
   }
   for (let i = 0; i < MAGIC_RUNE_COUNT; i++) {
     const angle = (i / MAGIC_RUNE_COUNT) * TAU;
@@ -124,7 +141,9 @@ export function magicCircle(x: number, z: number, r: number, c = 0x9a7aff) {
   }
   for (let i = 0; i < MAGIC_CANDLE_COUNT; i++) {
     const angle = pentagramAngle(i);
-    candle(Math.cos(angle) * r * 1.12, 0, Math.sin(angle) * r * 1.12, { h: 0.22 });
+    candle(Math.cos(angle) * r * 1.12, 0, Math.sin(angle) * r * 1.12, {
+      h: 0.22,
+    });
   }
   B.pop();
 }

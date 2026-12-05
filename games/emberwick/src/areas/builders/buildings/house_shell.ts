@@ -1,16 +1,30 @@
 // ---- houses: walls, roof, openings, stairs and the build entry point ---------------------------
-import { DEG } from '../../../core/shared.js';
-import { PAT } from '../../../core/materials/pattern_ids_uniforms.js';
-import { SMOKES } from '../../../props/context.js';
-import { wallLantern } from '../../../props/lights_plants.js';
-import { Building, GeomChimney, GeomOpening, GeomRectSpec, GeomRoof, GeomStair, GeomWallSide } from '../../../build/building_state.js';
-import { buildRect } from '../../../build/rectangular/plan.js';
-import { dr, wn } from '../../../village/state.js';
-import { EditorHandle, EditorHouseStyle, EditorResolved } from '../../types.js';
-import { hexc } from '../../catalogue/colors.js';
-import { HOUSE, HOUSE_DISPLAY_NAME, INSIDE_SUBTITLE, houseDims, isBarn, windowPositions } from './house_styles.js';
-import { HouseFurnishContext, furnishHouse } from './house_furnish.js';
-
+import { DEG } from "../../../core/shared.js";
+import { PAT } from "../../../core/materials/pattern_ids_uniforms.js";
+import { SMOKES } from "../../../props/context.js";
+import { wallLantern } from "../../../props/lights_plants.js";
+import {
+  Building,
+  GeomChimney,
+  GeomOpening,
+  GeomRectSpec,
+  GeomRoof,
+  GeomStair,
+  GeomWallSide,
+} from "../../../build/building_state.js";
+import { buildRect } from "../../../build/rectangular/plan.js";
+import { dr, wn } from "../../../village/state.js";
+import { EditorHandle, EditorHouseStyle, EditorResolved } from "../../types.js";
+import { hexc } from "../../catalogue/colors.js";
+import {
+  HOUSE,
+  HOUSE_DISPLAY_NAME,
+  INSIDE_SUBTITLE,
+  houseDims,
+  isBarn,
+  windowPositions,
+} from "./house_styles.js";
+import { HouseFurnishContext, furnishHouse } from "./house_furnish.js";
 
 const HOUSE_DEFAULT_WALL_THICKNESS = 0.3;
 const BARN_WALL_THICKNESS = 0.25;
@@ -70,7 +84,8 @@ function houseRoof(
       c: roofColor,
       pat: PAT.TILE,
     };
-    const rise = (Math.min(width, depth) / 2 + HIP_OVERHANG) * Math.tan(HIP_PITCH * DEG);
+    const rise =
+      (Math.min(width, depth) / 2 + HIP_OVERHANG) * Math.tan(HIP_PITCH * DEG);
     return { roof, rise };
   }
 
@@ -88,7 +103,11 @@ function houseRoof(
     c: roofColor,
     pat: ROOF_PATTERN[roofType] ?? PAT.TILE,
     timber: style.timber ?? undefined,
-    gableWindow: floors === 1 && ridgeLength >= GABLE_WINDOW_MIN_SPAN && !thatched && !isBarn,
+    gableWindow:
+      floors === 1 &&
+      ridgeLength >= GABLE_WINDOW_MIN_SPAN &&
+      !thatched &&
+      !isBarn,
   };
   if (isBarn) {
     roof.gableColor = wallColor;
@@ -120,7 +139,10 @@ function frontDoorOffset(dims: HouseDimensions): number {
 type HouseOpenings = Record<string | number, [number, GeomOpening][]>;
 
 function barnOpenings(dims: HouseDimensions): HouseOpenings {
-  const gateWidth = Math.min(BARN_DOOR_MAX_WIDTH, dims.width - BARN_DOOR_SIDE_MARGIN);
+  const gateWidth = Math.min(
+    BARN_DOOR_MAX_WIDTH,
+    dims.width - BARN_DOOR_SIDE_MARGIN,
+  );
   return {
     S: [[0, { type: "open", x: 0, w: gateWidth, b: 0, h: BARN_DOOR_HEIGHT }]],
     N: [],
@@ -149,7 +171,8 @@ function homeOpenings(
   for (const x of windowPositions(width, [])) open.N.push([0, wn(x, shutters)]);
   for (const x of windowPositions(sideWallLength, [])) {
     open.E.push([0, wn(x, { w: SIDE_WINDOW_WIDTH, ...shutters })]);
-    if (hearth === "none") open.W.push([0, wn(x, { w: SIDE_WINDOW_WIDTH, ...shutters })]);
+    if (hearth === "none")
+      open.W.push([0, wn(x, { w: SIDE_WINDOW_WIDTH, ...shutters })]);
   }
 
   if (floors === 2) {
@@ -199,7 +222,11 @@ const CHIMNEY_ABOVE_RIDGE = 0.55;
 const CHIMNEY_WIDTH = 0.8;
 const CHIMNEY_DEPTH = 1.0;
 
-function houseChimney(width: number, wallTop: number, roofRise: number): GeomChimney {
+function houseChimney(
+  width: number,
+  wallTop: number,
+  roofRise: number,
+): GeomChimney {
   return {
     x: -width / 2 + CHIMNEY_INSET,
     z: 0,
@@ -231,8 +258,16 @@ export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
   const style = HOUSE[variant];
   const { W: width, D: depth, floors } = houseDims(props, variant);
   const barn = isBarn(variant);
-  const wallThickness = barn ? BARN_WALL_THICKNESS : HOUSE_DEFAULT_WALL_THICKNESS;
-  const dims: HouseDimensions = { width, depth, floors, isBarn: barn, wallThickness };
+  const wallThickness = barn
+    ? BARN_WALL_THICKNESS
+    : HOUSE_DEFAULT_WALL_THICKNESS;
+  const dims: HouseDimensions = {
+    width,
+    depth,
+    floors,
+    isBarn: barn,
+    wallThickness,
+  };
 
   const innerHalfWidth = width / 2 - wallThickness;
   const innerHalfDepth = depth / 2 - wallThickness;
@@ -240,7 +275,11 @@ export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
   const levels = twoFloors
     ? [FIRST_FLOOR_HEIGHT, UPPER_FLOOR_HEIGHT]
     : [barn ? BARN_FLOOR_HEIGHT : FIRST_FLOOR_HEIGHT];
-  const wallTop = twoFloors ? WALL_TOP_TWO_FLOORS : barn ? WALL_TOP_BARN : WALL_TOP_ONE_FLOOR;
+  const wallTop = twoFloors
+    ? WALL_TOP_TWO_FLOORS
+    : barn
+      ? WALL_TOP_BARN
+      : WALL_TOP_ONE_FLOOR;
 
   const wallColor = props.wall! ? hexc(props.wall!) : style.ext;
   const roofColor = props.roofcolor! ? hexc(props.roofcolor!) : style.roofC;
@@ -257,12 +296,22 @@ export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
     trim: style.timber ?? DEFAULT_TRIM_COLOR,
     sill: WINDOW_SILL_COLOR,
   };
-  const { roof, rise } = houseRoof(props.roof! || style.roof, roofColor, style, dims, wallColor);
+  const { roof, rise } = houseRoof(
+    props.roof! || style.roof,
+    roofColor,
+    style,
+    dims,
+    wallColor,
+  );
   const doorOffset = frontDoorOffset(dims);
-  const open = barn ? barnOpenings(dims) : homeOpenings(style, dims, doorColor, doorOffset, hearth);
+  const open = barn
+    ? barnOpenings(dims)
+    : homeOpenings(style, dims, doorColor, doorOffset, hearth);
 
   const stairX = innerHalfWidth - STAIR_WALL_GAP;
-  const hearthLabel = placed.name ? `the hearth of ${placed.name}` : "the hearth";
+  const hearthLabel = placed.name
+    ? `the hearth of ${placed.name}`
+    : "the hearth";
   const furnishing: HouseFurnishContext = {
     handle,
     props,
@@ -281,7 +330,9 @@ export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
   const spec: GeomRectSpec = {
     id: handle.fid,
     name: placed.name || HOUSE_DISPLAY_NAME[variant] || "House",
-    sub: props.title! || (barn ? "Barn" : INSIDE_SUBTITLE[props.inside! || "home"]),
+    sub:
+      props.title! ||
+      (barn ? "Barn" : INSIDE_SUBTITLE[props.inside! || "home"]),
     x: placed.x,
     z: placed.z,
     rot: placed.rot,
@@ -293,7 +344,9 @@ export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
     t: wallThickness,
     levels,
     wallTop,
-    floorNames: twoFloors ? ["Downstairs", "Upstairs"] : [barn ? "Barn" : "Inside"],
+    floorNames: twoFloors
+      ? ["Downstairs", "Upstairs"]
+      : [barn ? "Barn" : "Inside"],
     mapColor: roofColor,
     openAir: barn,
     style: wallStyle,
@@ -303,10 +356,16 @@ export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
     chimneys: hearth !== "none" ? [houseChimney(width, wallTop, rise)] : [],
     floorC: barn ? BARN_FLOOR_COLOR : undefined,
     floorPat: barn ? PAT.STRAW : undefined,
-    onWall: (_building: Building, side: GeomWallSide | number, floor: number) => {
-      if (side === "S" && floor === 0 && !barn) frontDoorLantern(width, doorOffset);
+    onWall: (
+      _building: Building,
+      side: GeomWallSide | number,
+      floor: number,
+    ) => {
+      if (side === "S" && floor === 0 && !barn)
+        frontDoorLantern(width, doorOffset);
     },
-    furnish: (building: Building, floor: number) => furnishHouse(building, floor, furnishing),
+    furnish: (building: Building, floor: number) =>
+      furnishHouse(building, floor, furnishing),
   };
 
   const firstNewSmoke = SMOKES.length;

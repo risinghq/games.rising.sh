@@ -5,7 +5,8 @@ export type Faction = "blue" | "red" | "green" | "purple";
  * purple's when a four-player map adds them (records, recaps, reports). The
  * world's own per-side state is a full Record<Faction, …> (sides.ts perSide).
  */
-export type PerSide<T> = Record<"blue" | "red", T> & Partial<Record<"green" | "purple", T>>;
+export type PerSide<T> = Record<"blue" | "red", T> &
+  Partial<Record<"green" | "purple", T>>;
 export type Domain = "ground" | "air";
 export type TargetDomain = "ground" | "air" | "both" | "none";
 
@@ -49,10 +50,22 @@ export type BuildingKind =
   | "gantry";
 
 /** Armor classes: weapons deal a damage-type-specific multiple vs each. */
-export type ArmorClass = "light" | "medium" | "heavy" | "structure" | "infantry";
+export type ArmorClass =
+  | "light"
+  | "medium"
+  | "heavy"
+  | "structure"
+  | "infantry";
 
 /** Damage types, each with a multiplier row in `DAMAGE_VS` (balance.ts). */
-export type DamageType = "kinetic" | "cannon" | "flak" | "missile" | "explosive" | "laser" | "precision";
+export type DamageType =
+  | "kinetic"
+  | "cannon"
+  | "flak"
+  | "missile"
+  | "explosive"
+  | "laser"
+  | "precision";
 
 /** How a weapon looks when it fires (render-only hint carried on fx). */
 export type WeaponFx =
@@ -89,7 +102,7 @@ export const enum Terrain {
   /** Shallow ford: slow for ground units, open to hover. */
   Shallows = 9,
   /** Open sea: too deep and rough for anything but aircraft (hover included). */
-  Deep = 10
+  Deep = 10,
 }
 
 /** Harvester internal cycle state. */
@@ -323,8 +336,23 @@ export type FxEvent =
       air: boolean;
       sourceId: number;
     }
-  | { type: "explosion"; x: number; y: number; size: number; air: boolean; kind: "unit" | "building" | "impact" }
-  | { type: "heal"; x: number; y: number; tx: number; ty: number; sourceId: number; targetId: number }
+  | {
+      type: "explosion";
+      x: number;
+      y: number;
+      size: number;
+      air: boolean;
+      kind: "unit" | "building" | "impact";
+    }
+  | {
+      type: "heal";
+      x: number;
+      y: number;
+      tx: number;
+      ty: number;
+      sourceId: number;
+      targetId: number;
+    }
   | { type: "built"; faction: Faction; id: number }
   | { type: "sold"; id: number }
   | {
@@ -400,7 +428,15 @@ export type FxEvent =
       /** Scrap paid because the defender called this wave early (0 if not). */
       early: number;
     }
-  | { type: "waveSpawned"; wave: number; theme: WaveTheme; name: string; x: number; y: number; count: number }
+  | {
+      type: "waveSpawned";
+      wave: number;
+      theme: WaveTheme;
+      name: string;
+      x: number;
+      y: number;
+      count: number;
+    }
   | {
       /** Last Stand: every wave unit is dead; the defender got `bonus` scrap. */
       type: "waveCleared";
@@ -500,7 +536,13 @@ export type FxEvent =
       /** Which drop of the match (0 = the first); both crates of a drop share it. */
       drop: number;
     }
-  | { type: "crateLanded"; id: number; x: number; y: number; reward: CrateReward }
+  | {
+      type: "crateLanded";
+      id: number;
+      x: number;
+      y: number;
+      reward: CrateReward;
+    }
   | {
       /**
        * `faction` claimed a crate. `amount`: scrap or charge gained, units
@@ -690,7 +732,15 @@ export interface ObjectiveState {
   /** Index into `dropSites` of the last drop (the next one lands elsewhere). */
   lastSite: number;
   /** Per side: scrap from Uplinks and crates, captures, crates claimed. */
-  stats: Record<Faction, { uplinkScrap: number; crateScrap: number; captures: number; crates: number }>;
+  stats: Record<
+    Faction,
+    {
+      uplinkScrap: number;
+      crateScrap: number;
+      captures: number;
+      crates: number;
+    }
+  >;
 }
 
 /**
@@ -832,21 +882,50 @@ export interface LifelineSlot {
 
 export type Command =
   | { type: "move"; faction: Faction; unitIds: number[]; x: number; y: number }
-  | { type: "attackMove"; faction: Faction; unitIds: number[]; x: number; y: number }
+  | {
+      type: "attackMove";
+      faction: Faction;
+      unitIds: number[];
+      x: number;
+      y: number;
+    }
   | { type: "attack"; faction: Faction; unitIds: number[]; targetId: number }
-  | { type: "harvest"; faction: Faction; unitIds: number[]; x: number; y: number }
+  | {
+      type: "harvest";
+      faction: Faction;
+      unitIds: number[];
+      x: number;
+      y: number;
+    }
   | { type: "stop"; faction: Faction; unitIds: number[] }
   /** `buildingId`: a production building, or an anchored Goliath's unit id (it trains infantry, goliath.ts). */
   | { type: "produce"; faction: Faction; buildingId: number; unit: UnitKind }
-  | { type: "cancelProduce"; faction: Faction; buildingId: number; unit: UnitKind }
+  | {
+      type: "cancelProduce";
+      faction: Faction;
+      buildingId: number;
+      unit: UnitKind;
+    }
   | { type: "startBuilding"; faction: Faction; building: BuildingKind }
   | { type: "cancelBuilding"; faction: Faction }
   | { type: "placeBuilding"; faction: Faction; tx: number; ty: number }
   | { type: "sell"; faction: Faction; buildingId: number }
-  | { type: "rally"; faction: Faction; buildingId: number; x: number; y: number }
+  | {
+      type: "rally";
+      faction: Faction;
+      buildingId: number;
+      x: number;
+      y: number;
+    }
   /** Last Stand: bring the next wave in now for a scrap bonus. */
   | { type: "callWave"; faction: Faction }
-  | { type: "calldown"; faction: Faction; power: PowerKind; x: number; y: number }
+  | {
+      type: "calldown";
+      faction: Faction;
+      power: PowerKind;
+      x: number;
+      y: number;
+    }
   /** Infantry `unitIds` board Condor `carrierId` (the Condor comes to meet them if idle). */
   | { type: "board"; faction: Faction; unitIds: number[]; carrierId: number }
   /**
@@ -854,7 +933,13 @@ export type Command =
    * first; the drop snaps to the nearest tile infantry can stand on), else
    * right where they are.
    */
-  | { type: "unload"; faction: Faction; unitIds: number[]; x?: number; y?: number }
+  | {
+      type: "unload";
+      faction: Faction;
+      unitIds: number[];
+      x?: number;
+      y?: number;
+    }
   /** Goliaths `unitIds` dig in where they stand (goliath.ts anchorBlocker says where they can't). */
   | { type: "anchor"; faction: Faction; unitIds: number[] }
   /** Anchored (or anchoring) Goliaths `unitIds` pack up to walk again. */

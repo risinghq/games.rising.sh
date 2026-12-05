@@ -59,29 +59,49 @@ export class BattleMood {
     for (const e of fx) {
       switch (e.type) {
         case "shot": {
-          const w = h.sees(e.x, e.y) || h.sees(e.tx, e.ty) ? h.earshot(e.x, e.y) : 0;
+          const w =
+            h.sees(e.x, e.y) || h.sees(e.tx, e.ty) ? h.earshot(e.x, e.y) : 0;
           if (w > 0.05) {
             this.shots.push({ t, w });
             this.shotSum += w;
           }
-          if (!h.spectator && h.factionOf(e.sourceId) === h.player) this.contactAt = t;
+          if (!h.spectator && h.factionOf(e.sourceId) === h.player)
+            this.contactAt = t;
           break;
         }
         case "hit":
-          if (h.spectator ? e.building && h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3 : e.faction === h.player) {
+          if (
+            h.spectator
+              ? e.building && h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3
+              : e.faction === h.player
+          ) {
             if (!h.spectator) this.contactAt = t;
             // (a Goliath that is our base, or our last life, sounds the alarm like a building)
-            if (e.building || (!h.spectator && h.baseUnit?.(e.id))) this.buildingHit(t);
+            if (e.building || (!h.spectator && h.baseUnit?.(e.id)))
+              this.buildingHit(t);
           }
           break;
         case "death":
-          if (h.spectator ? h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3 : e.faction === h.player)
+          if (
+            h.spectator
+              ? h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3
+              : e.faction === h.player
+          )
             this.deaths.push(t);
           break;
         case "calldown":
           // the reticle is up over our things: hold your breath (a Sky Hammer's charge is 3 s)
-          if (!h.spectator && e.faction !== h.player && h.threatened?.(e.x, e.y, e.radius))
-            this.strike(t, MUSIC.telegraphBoost, Math.max(0.5, e.landTick / TICK_RATE - t), true);
+          if (
+            !h.spectator &&
+            e.faction !== h.player &&
+            h.threatened?.(e.x, e.y, e.radius)
+          )
+            this.strike(
+              t,
+              MUSIC.telegraphBoost,
+              Math.max(0.5, e.landTick / TICK_RATE - t),
+              true,
+            );
           break;
         case "calldownImpact": {
           // calldowns are public: no fog check, just how close it is (and whether it hit home)
@@ -90,11 +110,15 @@ export class BattleMood {
             k = Math.max(k, MUSIC.strikeHammerFloor);
             if (!h.spectator && h.threatened?.(e.x, e.y, e.radius)) k = 1;
           }
-          if (k > 0.05) this.strike(t, MUSIC.strikeBoost[e.power] * k, MUSIC.strikeFadeS);
+          if (k > 0.05)
+            this.strike(t, MUSIC.strikeBoost[e.power] * k, MUSIC.strikeFadeS);
           break;
         }
         case "waveIncoming":
-          this.waveUntil = Math.max(this.waveUntil, t + e.eta / TICK_RATE + MUSIC.waveHoldS);
+          this.waveUntil = Math.max(
+            this.waveUntil,
+            t + e.eta / TICK_RATE + MUSIC.waveHoldS,
+          );
           break;
       }
     }
@@ -109,7 +133,9 @@ export class BattleMood {
   private strikeLevel(t: number): number {
     let best = 0;
     this.strikes = this.strikes.filter((b) => t - b.t <= b.s);
-    for (const b of this.strikes) if (t >= b.t) best = Math.max(best, b.flat ? b.w : b.w * (1 - (t - b.t) / b.s));
+    for (const b of this.strikes)
+      if (t >= b.t)
+        best = Math.max(best, b.flat ? b.w : b.w * (1 - (t - b.t) / b.s));
     return best;
   }
 
@@ -128,14 +154,25 @@ export class BattleMood {
   /** Unsmoothed intensity at sim time `t`. */
   raw(t: number = this.now): number {
     const m = MUSIC;
-    while (this.shots.length && t - this.shots[0]!.t > m.shotWindowS) this.shotSum -= this.shots.shift()!.w;
-    while (this.deaths.length && t - this.deaths[0]! > m.deathWindowS) this.deaths.shift();
+    while (this.shots.length && t - this.shots[0]!.t > m.shotWindowS)
+      this.shotSum -= this.shots.shift()!.w;
+    while (this.deaths.length && t - this.deaths[0]! > m.deathWindowS)
+      this.deaths.shift();
     if (!this.shots.length) this.shotSum = 0;
-    const building = t - this.buildingHitAt <= m.buildingHitS ? (this.h.spectator ? 0.3 : m.buildingHitBoost) : 0;
-    const deaths = m.deathBoost * Math.min(1, this.deaths.length / m.deathsForFull);
+    const building =
+      t - this.buildingHitAt <= m.buildingHitS
+        ? this.h.spectator
+          ? 0.3
+          : m.buildingHitBoost
+        : 0;
+    const deaths =
+      m.deathBoost * Math.min(1, this.deaths.length / m.deathsForFull);
     const full = m.shotsForFull * (this.h.spectator ? m.spectatorShotScale : 1);
     const fight = this.shotSum / full + building + deaths + this.strikeLevel(t);
-    const contact = !this.h.spectator && t - this.contactAt <= m.contactS ? m.contactFloor : 0;
+    const contact =
+      !this.h.spectator && t - this.contactAt <= m.contactS
+        ? m.contactFloor
+        : 0;
     const wave = t <= this.waveUntil ? m.waveFloor : 0;
     return clamp01(Math.max(fight, contact, wave));
   }
@@ -145,7 +182,11 @@ export class BattleMood {
    * first alarmMaxS of each attack. Never for spectators.
    */
   alarm(t: number = this.now): boolean {
-    return !this.h.spectator && t - this.buildingHitAt <= MUSIC.buildingHitS && t - this.attackStart <= MUSIC.alarmMaxS;
+    return (
+      !this.h.spectator &&
+      t - this.buildingHitAt <= MUSIC.buildingHitS &&
+      t - this.attackStart <= MUSIC.alarmMaxS
+    );
   }
 
   /** Advance the smoothing by `dt` real seconds; returns the new level. */

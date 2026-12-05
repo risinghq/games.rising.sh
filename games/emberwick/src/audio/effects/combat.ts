@@ -1,16 +1,33 @@
 // Combat sounds: damage, deaths, fire, impacts and the troll's roar.
-import { rnd } from '../../core/shared.js';
-import { RulesAudio } from '../index.js';
+import { rnd } from "../../core/shared.js";
+import { RulesAudio } from "../index.js";
 
 export const AUDIO_COMBAT_EFFECTS = {
   hurt(this: RulesAudio): void {
-    this.tone(90, 0.3, { type: "sine", volume: 0.25, endFrequencyMultiplier: 0.6 });
-    this.noise(0.3, { startFrequencyHz: 400, volume: 0.12, filterType: "lowpass" });
+    this.tone(90, 0.3, {
+      type: "sine",
+      volume: 0.25,
+      endFrequencyMultiplier: 0.6,
+    });
+    this.noise(0.3, {
+      startFrequencyHz: 400,
+      volume: 0.12,
+      filterType: "lowpass",
+    });
   },
 
   gloamDie(this: RulesAudio): void {
-    this.noise(0.9, { startFrequencyHz: 2600, endFrequencyHz: 200, volume: 0.12, quality: 2 });
-    this.tone(330, 0.7, { type: "sine", volume: 0.05, endFrequencyMultiplier: 0.4 });
+    this.noise(0.9, {
+      startFrequencyHz: 2600,
+      endFrequencyHz: 200,
+      volume: 0.12,
+      quality: 2,
+    });
+    this.tone(330, 0.7, {
+      type: "sine",
+      volume: 0.05,
+      endFrequencyMultiplier: 0.4,
+    });
   },
 
   faint(this: RulesAudio): void {
@@ -56,8 +73,16 @@ export const AUDIO_COMBAT_EFFECTS = {
   },
 
   slam(this: RulesAudio): void {
-    this.tone(55, 0.6, { type: "sine", volume: 0.4, endFrequencyMultiplier: 0.5 });
-    this.noise(0.4, { startFrequencyHz: 200, volume: 0.2, filterType: "lowpass" });
+    this.tone(55, 0.6, {
+      type: "sine",
+      volume: 0.4,
+      endFrequencyMultiplier: 0.5,
+    });
+    this.noise(0.4, {
+      startFrequencyHz: 200,
+      volume: 0.2,
+      filterType: "lowpass",
+    });
   },
 
   roar(this: RulesAudio): void {
@@ -89,7 +114,11 @@ export const AUDIO_COMBAT_EFFECTS = {
   },
 
   thud(this: RulesAudio): void {
-    this.tone(120, 0.15, { type: "sine", volume: 0.18, endFrequencyMultiplier: 0.6 });
+    this.tone(120, 0.15, {
+      type: "sine",
+      volume: 0.18,
+      endFrequencyMultiplier: 0.6,
+    });
     this.noise(0.1, { startFrequencyHz: 900, volume: 0.06 });
   },
 } satisfies Pick<

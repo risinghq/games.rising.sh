@@ -1,15 +1,14 @@
 // Boardwalks, stepping stones and lily pads for the Wisp Fen
-import { R, TAU, lerp, pick, rnd, vary } from '../core/shared.js';
-import { PAT } from '../core/materials/pattern_ids_uniforms.js';
-import { B } from '../core/geometry/builder.js';
-import { box, cyl, sph } from '../core/geometry/primitives.js';
-import { WATER_Y } from '../core/physics.js';
-import { terrainH } from '../core/terrain/height_cache.js';
-import { OUT } from '../world/scene.js';
-import { RegionPoint } from '../reg_a/vegetation-types.js';
-import { RegionBoardwalk, STONESETS } from '../reg_b/region-types-paths.js';
-import { walkRampW } from '../under/regions/floors.js';
-
+import { R, TAU, lerp, pick, rnd, vary } from "../core/shared.js";
+import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { B } from "../core/geometry/builder.js";
+import { box, cyl, sph } from "../core/geometry/primitives.js";
+import { WATER_Y } from "../core/physics.js";
+import { terrainH } from "../core/terrain/height_cache.js";
+import { OUT } from "../world/scene.js";
+import { RegionPoint } from "../reg_a/vegetation-types.js";
+import { RegionBoardwalk, STONESETS } from "../reg_b/region-types-paths.js";
+import { walkRampW } from "../under/regions/floors.js";
 
 interface RegionBoardwalkOpts {
   gaps?: RegionPoint[];
@@ -40,18 +39,28 @@ function segmentLength(a: RegionPoint, b: RegionPoint): number {
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 }
 
-function interpolatePoint(a: RegionPoint, b: RegionPoint, t: number): RegionPoint {
+function interpolatePoint(
+  a: RegionPoint,
+  b: RegionPoint,
+  t: number,
+): RegionPoint {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 }
 
-function subdividePath(points: RegionPoint[], maxSpacing: number): RegionPoint[] {
+function subdividePath(
+  points: RegionPoint[],
+  maxSpacing: number,
+): RegionPoint[] {
   if (points.length === 0) return [];
 
   const samples: RegionPoint[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const start = points[i]!;
     const end = points[i + 1]!;
-    const count = Math.max(1, Math.ceil(segmentLength(start, end) / maxSpacing));
+    const count = Math.max(
+      1,
+      Math.ceil(segmentLength(start, end) / maxSpacing),
+    );
     for (let j = 0; j < count; j++) {
       samples.push(interpolatePoint(start, end, j / count));
     }
@@ -107,7 +116,8 @@ function describeSegment(
 }
 
 function layPlanks(segment: BoardwalkSegment): void {
-  const { start, end, startHeight, endHeight, length, yaw, tilt, width } = segment;
+  const { start, end, startHeight, endHeight, length, yaw, tilt, width } =
+    segment;
   const plankCount = Math.max(1, Math.round(length / PLANK_PITCH));
 
   for (let i = 0; i < plankCount; i++) {
@@ -118,8 +128,12 @@ function layPlanks(segment: BoardwalkSegment): void {
     const [x, z] = interpolatePoint(start, end, t);
     const y = lerp(startHeight, endHeight, t);
     box(
-      x, y - 0.07, z,
-      0.26, 0.07, width * rnd(0.94, 1.04),
+      x,
+      y - 0.07,
+      z,
+      0.26,
+      0.07,
+      width * rnd(0.94, 1.04),
       vary(0x7a6248, 0.12),
       PAT.PLANK,
       { ry: yaw + rnd(-0.03, 0.03), rx: 0, rz: tilt },
@@ -128,7 +142,18 @@ function layPlanks(segment: BoardwalkSegment): void {
 }
 
 function layBeamsAndPosts(segment: BoardwalkSegment): void {
-  const { start, end, startHeight, endHeight, length, dirX, dirZ, yaw, tilt, width } = segment;
+  const {
+    start,
+    end,
+    startHeight,
+    endHeight,
+    length,
+    dirX,
+    dirZ,
+    yaw,
+    tilt,
+    width,
+  } = segment;
   const [x0, z0] = start;
   const [x1, z1] = end;
   const groundHeight = terrainH(x0, z0);
@@ -144,20 +169,34 @@ function layBeamsAndPosts(segment: BoardwalkSegment): void {
       (x0 + x1) / 2 + offsetX,
       (startHeight + endHeight) / 2 - 0.16,
       (z0 + z1) / 2 + offsetZ,
-      length + 0.04, 0.09, 0.1,
+      length + 0.04,
+      0.09,
+      0.1,
       0x4a3a2a,
       PAT.PLANK,
       { ry: yaw, rz: tilt },
     );
 
     if (needsPost) {
-      cyl(x0 + offsetX, groundHeight - 0.3, z0 + offsetZ, 0.07, 0.08, postHeight, 5, 0x3e3226, PAT.BARK);
+      cyl(
+        x0 + offsetX,
+        groundHeight - 0.3,
+        z0 + offsetZ,
+        0.07,
+        0.08,
+        postHeight,
+        5,
+        0x3e3226,
+        PAT.BARK,
+      );
     }
   }
 }
 
 function isGapSegment(gaps: RegionPoint[], index: number): boolean {
-  return gaps.some(([firstSkipped, firstKept]) => index >= firstSkipped && index < firstKept);
+  return gaps.some(
+    ([firstSkipped, firstKept]) => index >= firstSkipped && index < firstKept,
+  );
 }
 
 export function boardwalk(
@@ -180,7 +219,14 @@ export function boardwalk(
 
     layPlanks(segment);
     layBeamsAndPosts(segment);
-    walkRampW(segment.start, segment.end, width + 0.05, segment.startHeight, segment.endHeight, "walk");
+    walkRampW(
+      segment.start,
+      segment.end,
+      width + 0.05,
+      segment.startHeight,
+      segment.endHeight,
+      "walk",
+    );
   }
 
   return { S: samples, ys: heights };
@@ -188,7 +234,11 @@ export function boardwalk(
 
 // Stepping stones
 
-export function wispStones(id: string, start: RegionPoint, end: RegionPoint): void {
+export function wispStones(
+  id: string,
+  start: RegionPoint,
+  end: RegionPoint,
+): void {
   const length = segmentLength(start, end);
   if (length === 0) return;
 
@@ -268,23 +318,15 @@ export function lilyPads(
 
     if (terrainH(x, z) > WATER_Y - 0.1) continue;
 
-    cyl(
-      x, WATER_Y + 0.015, z,
-      0.32, 0.32, 0.015,
-      9,
-      vary(0x4a7a3a, 0.12),
-      0,
-      { occ: 0 },
-    );
+    cyl(x, WATER_Y + 0.015, z, 0.32, 0.32, 0.015, 9, vary(0x4a7a3a, 0.12), 0, {
+      occ: 0,
+    });
 
     if (R() < 0.25) {
-      sph(
-        x + 0.08, WATER_Y + 0.07, z,
-        0.07,
-        pick(flowerColors),
-        0,
-        { det: 0, occ: 0 },
-      );
+      sph(x + 0.08, WATER_Y + 0.07, z, 0.07, pick(flowerColors), 0, {
+        det: 0,
+        occ: 0,
+      });
     }
   }
 }

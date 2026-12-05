@@ -3,8 +3,23 @@ import { isVisible, knownBuildings } from "../fog";
 import { canWalk } from "../goliath";
 import { calldownBlocker, powerStatus } from "../powers";
 import { isStunned } from "../stun";
-import type { BuildingKind, Calldown, Command, Faction, PowerKind, Unit, World } from "../types";
-import { dist, domainOf, hqOf, moveClassOf, passable, regionAt } from "../world";
+import type {
+  BuildingKind,
+  Calldown,
+  Command,
+  Faction,
+  PowerKind,
+  Unit,
+  World,
+} from "../types";
+import {
+  dist,
+  domainOf,
+  hqOf,
+  moveClassOf,
+  passable,
+  regionAt,
+} from "../world";
 import type { AiMode, AiState, Difficulty } from "./commander";
 import { seenEnemies } from "./intel";
 import { cos, hypot, sin } from "../fmath";
@@ -18,7 +33,11 @@ import { QUARTER, turnVec } from "../sides";
  */
 
 /** Seconds before the AI notices a reticle and scatters (its reaction time). */
-const REACTION: Record<Difficulty, number> = { easy: 1.1, normal: 0.6, hard: 0.4 };
+const REACTION: Record<Difficulty, number> = {
+  easy: 1.1,
+  normal: 0.6,
+  hard: 0.4,
+};
 /** How far (tiles) a unit runs from a reticle's centre direction. */
 const DODGE_DIST = 4;
 /** Visible ground clump worth barraging (scrap within the shell spread): rarer, bigger hits leave charge for EMPs and pods. */
@@ -49,23 +68,35 @@ function memo(s: AiState): Memo {
 }
 
 /** Last tick a calldown does damage (the final Barrage shell). */
-const endTick = (c: Calldown) => (c.shells.length > 0 ? c.shells[c.shells.length - 1]!.tick : c.landTick);
+const endTick = (c: Calldown) =>
+  c.shells.length > 0 ? c.shells[c.shells.length - 1]!.tick : c.landTick;
 
 /**
  * Per-tick dodge reflex (runs before the decision-interval gate): after a
  * difficulty-dependent reaction delay, every unit inside an enemy reticle
  * gets a move order ~4 tiles out from its centre, if there's still time.
  */
-export function dodgeCalldowns(w: World, faction: Faction, s: AiState): Command[] {
+export function dodgeCalldowns(
+  w: World,
+  faction: Faction,
+  s: AiState,
+): Command[] {
   const active = w.powers.active;
   const m = memo(s);
-  if (m.dodging.size > 0) for (const [id, until] of m.dodging) if (until <= w.tick) m.dodging.delete(id);
+  if (m.dodging.size > 0)
+    for (const [id, until] of m.dodging)
+      if (until <= w.tick) m.dodging.delete(id);
   if (active.length === 0) return [];
   const delay = Math.round(REACTION[s.difficulty] * TICK_RATE);
   const cmds: Command[] = [];
   const hq = hqOf(w, faction);
   for (const c of active) {
-    if (c.faction === faction || m.seen.has(c.id) || w.tick - c.startTick < delay) continue;
+    if (
+      c.faction === faction ||
+      m.seen.has(c.id) ||
+      w.tick - c.startTick < delay
+    )
+      continue;
     m.seen.add(c.id);
     const left = endTick(c) - w.tick;
     if (left < 3) continue; // too late to get anywhere
@@ -90,7 +121,8 @@ export function dodgeCalldowns(w: World, faction: Faction, s: AiState): Command[
       m.dodging.set(u.id, endTick(c) + 5);
     }
   }
-  if (m.seen.size > 64) for (const id of [...m.seen].slice(0, 32)) m.seen.delete(id);
+  if (m.seen.size > 64)
+    for (const id of [...m.seen].slice(0, 32)) m.seen.delete(id);
   return cmds;
 }
 
@@ -100,17 +132,23 @@ export function dodgeCalldowns(w: World, faction: Faction, s: AiState): Command[
  * under the shells): it turns, a little at a time, until the spot is on
  * ground it can reach, or settles for a shorter run.
  */
-function dodgeSpot(w: World, u: Unit, ux: number, uy: number): { x: number; y: number } {
+function dodgeSpot(
+  w: World,
+  u: Unit,
+  ux: number,
+  uy: number,
+): { x: number; y: number } {
   const at = (a: number, d: number) => {
     const c = cos(a);
     const s = sin(a);
     return {
       x: Math.min(w.width - 0.5, Math.max(0.5, u.x + (ux * c - uy * s) * d)),
-      y: Math.min(w.height - 0.5, Math.max(0.5, u.y + (ux * s + uy * c) * d))
+      y: Math.min(w.height - 0.5, Math.max(0.5, u.y + (ux * s + uy * c) * d)),
     };
   };
   const mc = moveClassOf(u.kind);
-  const home = mc === "air" ? 0 : regionAt(w, Math.floor(u.x), Math.floor(u.y), mc);
+  const home =
+    mc === "air" ? 0 : regionAt(w, Math.floor(u.x), Math.floor(u.y), mc);
   if (!w.rules?.islands || !home) return at(0, DODGE_DIST);
   for (const d of [DODGE_DIST, 3, 2])
     for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
@@ -150,12 +188,13 @@ interface Clump {
 function bestClump(
   units: Unit[],
   radius: number,
-  weight: (u: Unit) => number
+  weight: (u: Unit) => number,
 ): Clump | null {
   let best: Clump | null = null;
   const score = (x: number, y: number) => {
     let v = 0;
-    for (const o of units) if (hypot(o.x - x, o.y - y) <= radius) v += weight(o);
+    for (const o of units)
+      if (hypot(o.x - x, o.y - y) <= radius) v += weight(o);
     return v;
   };
   for (const u of units) {
@@ -170,7 +209,7 @@ function bestClump(
       }
     for (const [x, y] of [
       [u.x, u.y],
-      [sx / n, sy / n]
+      [sx / n, sy / n],
     ] as [number, number][]) {
       const v = score(x, y);
       if (!best || v > best.value) best = { x, y, value: v };
@@ -180,7 +219,12 @@ function bestClump(
 }
 
 /** Nearest visible, open-ground tile to (x, y) — where a Drop Pod may land. */
-function podSite(w: World, faction: Faction, x: number, y: number): { x: number; y: number } | null {
+function podSite(
+  w: World,
+  faction: Faction,
+  x: number,
+  y: number,
+): { x: number; y: number } | null {
   const cx = Math.floor(x);
   const cy = Math.floor(y);
   const q = QUARTER[faction]; // scan in the side's own frame (mirror-fair ties)
@@ -191,22 +235,38 @@ function podSite(w: World, faction: Faction, x: number, y: number): { x: number;
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
         const tx = cx + dx;
         const ty = cy + dy;
-        if (!passable(w, tx, ty, "ground") || !isVisible(w, faction, tx, ty)) continue;
+        if (!passable(w, tx, ty, "ground") || !isVisible(w, faction, tx, ty))
+          continue;
         // a little room around it, so the crew can step out
         let open = 0;
-        for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) if (passable(w, tx + ox, ty + oy, "ground")) open++;
+        for (let oy = -1; oy <= 1; oy++)
+          for (let ox = -1; ox <= 1; ox++)
+            if (passable(w, tx + ox, ty + oy, "ground")) open++;
         if (open >= 6) return { x: tx + 0.5, y: ty + 0.5 };
       }
   return null;
 }
 
 const value = (us: Unit[]) => us.reduce((v, u) => v + UNITS[u.kind].cost, 0);
-const PRODUCTION: BuildingKind[] = ["fab-plant", "airpad", "assembly-bay", "tech-lab", "gantry"];
+const PRODUCTION: BuildingKind[] = [
+  "fab-plant",
+  "airpad",
+  "assembly-bay",
+  "tech-lab",
+  "gantry",
+];
 /** A Sky Hammer's worth of a building it catches: production 1.5, a Gantry with a Goliath on the cradle (all that progress lost) 3. */
-const hammerWorth = (w: World, kb: { id: number; kind: BuildingKind }): number =>
+const hammerWorth = (
+  w: World,
+  kb: { id: number; kind: BuildingKind },
+): number =>
   kb.kind === "gantry" && w.buildings.get(kb.id)?.queue[0]?.kind === "goliath"
     ? 3
-    : PRODUCTION.includes(kb.kind) ? 1.5 : kb.kind === "hq" ? 1.2 : 1;
+    : PRODUCTION.includes(kb.kind)
+      ? 1.5
+      : kb.kind === "hq"
+        ? 1.2
+        : 1;
 
 /**
  * One decision pass's calldowns: at most one meter power, plus the Sky
@@ -214,7 +274,12 @@ const hammerWorth = (w: World, kb: { id: number; kind: BuildingKind }): number =
  * intrusion), then a Barrage on the best visible clump, then offence (EMP
  * the turrets in front of an assault, Drop Pod reinforcements to a wave).
  */
-export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: CalldownContext): Command[] {
+export function planCalldowns(
+  w: World,
+  faction: Faction,
+  s: AiState,
+  ctx: CalldownContext,
+): Command[] {
   const cmds: Command[] = [];
   const fire = (power: PowerKind, x: number, y: number): boolean => {
     if (calldownBlocker(w, faction, power, x, y)) return false;
@@ -223,7 +288,9 @@ export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: Calld
   };
   const ready = (p: PowerKind) => powerStatus(w, faction, p).ready;
   const visibleEnemies = seenEnemies(w, faction); // (a Sniper Team hidden in the woods isn't aimed at)
-  const armed = visibleEnemies.filter((u) => UNITS[u.kind].dps > 0 || UNITS[u.kind].heal);
+  const armed = visibleEnemies.filter(
+    (u) => UNITS[u.kind].dps > 0 || UNITS[u.kind].heal,
+  );
 
   // --- Sky Hammer: a rich clump, else production, else the HQ -------------
   if (ready("hammer")) {
@@ -233,14 +300,18 @@ export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: Calld
 
   // --- defence: a superior force at the base or the mining line ----------
   const homeThreat = armed.filter(
-    (u) => dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= HOME_RADIUS || dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 6
+    (u) =>
+      dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= HOME_RADIUS ||
+      dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 6,
   );
   const threatValue = value(homeThreat);
   if (threatValue >= 450) {
     const guard = value(
       ctx.army.filter(
-        (u) => dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= HOME_RADIUS || dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 6
-      )
+        (u) =>
+          dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= HOME_RADIUS ||
+          dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 6,
+      ),
     );
     if (threatValue > guard * 1.25) {
       // reinforcements that stay beat a 4 s freeze: Drop Pod first, else EMP
@@ -250,19 +321,43 @@ export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: Calld
         const cy = homeThreat.reduce((a, u) => a + u.y, 0) / homeThreat.length;
         const d = Math.max(1, dist(cx, cy, ctx.hqC.x, ctx.hqC.y));
         const k = Math.min(1, Math.max(0, (d - 3) / d));
-        const site = podSite(w, faction, ctx.hqC.x + (cx - ctx.hqC.x) * k, ctx.hqC.y + (cy - ctx.hqC.y) * k);
+        const site = podSite(
+          w,
+          faction,
+          ctx.hqC.x + (cx - ctx.hqC.x) * k,
+          ctx.hqC.y + (cy - ctx.hqC.y) * k,
+        );
         if (site && fire("droppod", site.x, site.y)) return cmds;
       }
-      const clump = bestClump(homeThreat, POWERS.emp.radius - 0.4, (u) => UNITS[u.kind].cost);
-      if (clump && clump.value >= 350 && ready("emp") && fire("emp", clump.x, clump.y)) return cmds;
+      const clump = bestClump(
+        homeThreat,
+        POWERS.emp.radius - 0.4,
+        (u) => UNITS[u.kind].cost,
+      );
+      if (
+        clump &&
+        clump.value >= 350 &&
+        ready("emp") &&
+        fire("emp", clump.x, clump.y)
+      )
+        return cmds;
     }
   }
 
   // --- Barrage: the best visible ground clump (Easy never shells) ---------
   if (s.difficulty !== "easy" && ready("barrage")) {
     const ground = visibleEnemies.filter((u) => domainOf(u) === "ground"); // (a Goliath on a lift is in the air)
-    const clump = bestClump(ground, BARRAGE_SPREAD, (u) => UNITS[u.kind].cost * (isStunned(w, u.id) ? 1.5 : 1));
-    if (clump && clump.value >= BARRAGE_MIN && fire("barrage", clump.x, clump.y)) return cmds;
+    const clump = bestClump(
+      ground,
+      BARRAGE_SPREAD,
+      (u) => UNITS[u.kind].cost * (isStunned(w, u.id) ? 1.5 : 1),
+    );
+    if (
+      clump &&
+      clump.value >= BARRAGE_MIN &&
+      fire("barrage", clump.x, clump.y)
+    )
+      return cmds;
   }
 
   // --- an enemy Goliath being mended: an EMP blocks its repair and freezes its Menders
@@ -270,32 +365,58 @@ export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: Calld
   if (ready("emp") && w.powers.meter[faction] >= OFFENCE_RESERVE) {
     for (const e of visibleEnemies) {
       if (!e.goliath || isStunned(w, e.id)) continue;
-      const menders = visibleEnemies.filter((o) => UNITS[o.kind].heal && hypot(o.x - e.x, o.y - e.y) <= 3).length;
-      if (menders < 2 || value(ctx.army.filter((u) => dist(u.x, u.y, e.x, e.y) <= 9)) < 550) continue;
+      const menders = visibleEnemies.filter(
+        (o) => UNITS[o.kind].heal && hypot(o.x - e.x, o.y - e.y) <= 3,
+      ).length;
+      if (
+        menders < 2 ||
+        value(ctx.army.filter((u) => dist(u.x, u.y, e.x, e.y) <= 9)) < 550
+      )
+        continue;
       if (fire("emp", e.x, e.y)) return cmds;
     }
   }
 
   // --- offence: knock out the defences in front of a wave -----------------
   // (only from surplus charge: offence must not starve the defensive powers)
-  if (ctx.mode === "assault" && ready("emp") && w.powers.meter[faction] >= OFFENCE_RESERVE) {
-    const defences = knownBuildings(w, faction).filter((kb) => kb.kind === "turret" || kb.kind === "sam-site");
+  if (
+    ctx.mode === "assault" &&
+    ready("emp") &&
+    w.powers.meter[faction] >= OFFENCE_RESERVE
+  ) {
+    const defences = knownBuildings(w, faction).filter(
+      (kb) => kb.kind === "turret" || kb.kind === "sam-site",
+    );
     let best: { x: number; y: number; v: number } | null = null;
     for (const kb of defences) {
       const st = BUILDINGS[kb.kind];
       const x = kb.tx + st.size / 2;
       const y = kb.ty + st.size / 2;
-      const near = value(ctx.army.filter((u) => dist(u.x, u.y, x, y) <= st.range + 2.5));
+      const near = value(
+        ctx.army.filter((u) => dist(u.x, u.y, x, y) <= st.range + 2.5),
+      );
       if (near < 550) continue;
       // centre on the defence, nudged toward a neighbouring one if it's in reach
-      const v = near + defences.filter((o) => dist(o.tx, o.ty, kb.tx, kb.ty) <= POWERS.emp.radius).length * 200;
+      const v =
+        near +
+        defences.filter(
+          (o) => dist(o.tx, o.ty, kb.tx, kb.ty) <= POWERS.emp.radius,
+        ).length *
+          200;
       if (!best || v > best.v) best = { x, y, v };
     }
     if (best && fire("emp", best.x, best.y)) return cmds;
     // or freeze the army our wave is fighting
-    const fighting = armed.filter((u) => ctx.army.some((a) => dist(a.x, a.y, u.x, u.y) <= 6));
-    const clump = bestClump(fighting, POWERS.emp.radius - 0.4, (u) => UNITS[u.kind].cost);
-    if (clump && clump.value >= 900 && fire("emp", clump.x, clump.y)) return cmds;
+    const fighting = armed.filter((u) =>
+      ctx.army.some((a) => dist(a.x, a.y, u.x, u.y) <= 6),
+    );
+    const clump = bestClump(
+      fighting,
+      POWERS.emp.radius - 0.4,
+      (u) => UNITS[u.kind].cost,
+    );
+    if (clump && clump.value >= 900 && fire("emp", clump.x, clump.y))
+      return cmds;
   }
 
   // --- Drop Pod reinforcements for a wave in a fight away from home -------
@@ -304,7 +425,7 @@ export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: Calld
       (u) =>
         UNITS[u.kind].domain === "ground" &&
         dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) > HOME_RADIUS &&
-        armed.some((e) => dist(e.x, e.y, u.x, u.y) <= 6)
+        armed.some((e) => dist(e.x, e.y, u.x, u.y) <= 6),
     );
     const cx = front.reduce((a, u) => a + u.x, 0) / Math.max(1, front.length);
     const cy = front.reduce((a, u) => a + u.y, 0) / Math.max(1, front.length);
@@ -313,7 +434,12 @@ export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: Calld
     if (value(front) >= 600 && opposed >= value(front) * 0.9) {
       // a couple of tiles behind the front, toward home
       const d = Math.max(1, dist(cx, cy, ctx.hqC.x, ctx.hqC.y));
-      const site = podSite(w, faction, cx + ((ctx.hqC.x - cx) / d) * 2, cy + ((ctx.hqC.y - cy) / d) * 2);
+      const site = podSite(
+        w,
+        faction,
+        cx + ((ctx.hqC.x - cx) / d) * 2,
+        cy + ((ctx.hqC.y - cy) / d) * 2,
+      );
       if (site) fire("droppod", site.x, site.y);
     }
   }
@@ -321,14 +447,22 @@ export function planCalldowns(w: World, faction: Faction, s: AiState, ctx: Calld
 }
 
 /** Sky Hammer aim: a visible clump worth ≥ 700, else the best production hit, else the HQ. */
-function hammerTarget(w: World, faction: Faction, visibleEnemies: Unit[]): { x: number; y: number } | null {
+function hammerTarget(
+  w: World,
+  faction: Faction,
+  visibleEnemies: Unit[],
+): { x: number; y: number } | null {
   const R = POWERS.hammer.radius;
-  const clump = bestClump(visibleEnemies, R * 0.8, (u) => UNITS[u.kind].cost * (isStunned(w, u.id) ? 1.3 : 1));
+  const clump = bestClump(
+    visibleEnemies,
+    R * 0.8,
+    (u) => UNITS[u.kind].cost * (isStunned(w, u.id) ? 1.3 : 1),
+  );
   if (clump && clump.value >= HAMMER_CLUMP) return clump;
   const known = knownBuildings(w, faction);
   const centre = (kb: (typeof known)[number]) => ({
     x: kb.tx + BUILDINGS[kb.kind].size / 2,
-    y: kb.ty + BUILDINGS[kb.kind].size / 2
+    y: kb.ty + BUILDINGS[kb.kind].size / 2,
   });
   // aim at a production building, shading toward neighbours the blast also catches
   let best: { x: number; y: number; v: number } | null = null;

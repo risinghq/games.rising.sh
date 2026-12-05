@@ -1,13 +1,12 @@
 // ---- humanoid hats ------------------------------------------------------------------------------
 // Offsets are fractions of the head radius.
-import { PI } from '../../core/shared.js';
-import { PAT } from '../../core/materials/pattern_ids_uniforms.js';
-import { ball, box, cyl, sph } from '../../core/geometry/primitives.js';
-import { MET } from '../../props/context.js';
-import { ActorLookFull } from '../types.js';
-import { cone } from './parts.js';
-import { HumanoidProportions } from './proportions.js';
-
+import { PI } from "../../core/shared.js";
+import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { ball, box, cyl, sph } from "../../core/geometry/primitives.js";
+import { MET } from "../../props/context.js";
+import { ActorLookFull } from "../types.js";
+import { cone } from "./parts.js";
+import { HumanoidProportions } from "./proportions.js";
 
 const DEFAULT_HAT_COLOR = 0x3a2a5a;
 const CHEF_WHITE = 0xf4f0e8;
@@ -141,18 +140,34 @@ function drawWizardHat(color: number, headR: number, headY: number): void {
     PAT.NOISE,
     { rx: w.coneTilt },
   );
-  sph(0, headY + headR * w.starY, headR * w.starZ, headR * w.starRadius, MET.gold, 0, {
-    det: 0,
-    em: 1,
-  });
+  sph(
+    0,
+    headY + headR * w.starY,
+    headR * w.starZ,
+    headR * w.starRadius,
+    MET.gold,
+    0,
+    {
+      det: 0,
+      em: 1,
+    },
+  );
 }
 
 function drawHoodHat(color: number, headR: number, headY: number): void {
   const h = HOOD_HAT;
-  ball(0, headY + headR * h.y, headR * h.z, headR * h.radius, color, PAT.NOISE, {
-    sy: h.stretchY,
-    ...SOFT_HEAD_SEGMENTS,
-  });
+  ball(
+    0,
+    headY + headR * h.y,
+    headR * h.z,
+    headR * h.radius,
+    color,
+    PAT.NOISE,
+    {
+      sy: h.stretchY,
+      ...SOFT_HEAD_SEGMENTS,
+    },
+  );
   cone(
     0,
     headY + headR * h.tipY,
@@ -204,9 +219,17 @@ function drawChefHat(headR: number, headY: number): void {
     CHEF_WHITE,
     PAT.NOISE,
   );
-  ball(0, headY + headR * c.puffY, 0, headR * c.puffRadius, CHEF_WHITE, PAT.NOISE, {
-    sy: c.puffStretchY,
-  });
+  ball(
+    0,
+    headY + headR * c.puffY,
+    0,
+    headR * c.puffRadius,
+    CHEF_WHITE,
+    PAT.NOISE,
+    {
+      sy: c.puffStretchY,
+    },
+  );
 }
 
 function drawHelmet(look: ActorLookFull, headR: number, headY: number): void {
@@ -243,10 +266,18 @@ function drawHelmet(look: ActorLookFull, headR: number, headY: number): void {
 
 function drawKerchief(color: number, headR: number, headY: number): void {
   const k = KERCHIEF;
-  ball(0, headY + headR * k.y, headR * k.z, headR * k.radius, color, PAT.NOISE, {
-    sy: 1,
-    ...SOFT_HEAD_SEGMENTS,
-  });
+  ball(
+    0,
+    headY + headR * k.y,
+    headR * k.z,
+    headR * k.radius,
+    color,
+    PAT.NOISE,
+    {
+      sy: 1,
+      ...SOFT_HEAD_SEGMENTS,
+    },
+  );
 }
 
 function drawStrawHat(headR: number, headY: number): void {
@@ -288,10 +319,18 @@ function drawStrawHat(headR: number, headY: number): void {
 
 function drawVeil(color: number, headR: number, headY: number): void {
   const v = VEIL;
-  ball(0, headY + headR * v.y, headR * v.z, headR * v.radius, color, PAT.NOISE, {
-    sy: v.stretchY,
-    ...SOFT_HEAD_SEGMENTS,
-  });
+  ball(
+    0,
+    headY + headR * v.y,
+    headR * v.z,
+    headR * v.radius,
+    color,
+    PAT.NOISE,
+    {
+      sy: v.stretchY,
+      ...SOFT_HEAD_SEGMENTS,
+    },
+  );
   box(
     0,
     headY + headR * v.dropY,

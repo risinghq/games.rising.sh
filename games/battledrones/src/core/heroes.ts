@@ -15,21 +15,79 @@ import { perSide } from "../sim/sides";
  */
 
 export const CALLSIGNS: readonly string[] = [
-  "Viper", "Ironhide", "Bulldog", "Sable", "Havoc", "Rook", "Jinx", "Talon",
-  "Brick", "Nova", "Vandal", "Grit", "Onyx", "Ghost", "Hammer", "Kestrel",
-  "Rampart", "Mako", "Ember", "Banshee", "Diesel", "Sparrow", "Tusk", "Cobalt",
-  "Wraith", "Maverick", "Anvil", "Rascal", "Hex", "Lynx", "Bastion", "Zephyr",
-  "Torque", "Vixen", "Grizzly", "Comet", "Ratchet", "Spectre", "Blitz", "Flint",
-  "Mantis", "Juggernaut", "Echo", "Scorch", "Bruiser", "Valkyrie", "Patch", "Thunder"
+  "Viper",
+  "Ironhide",
+  "Bulldog",
+  "Sable",
+  "Havoc",
+  "Rook",
+  "Jinx",
+  "Talon",
+  "Brick",
+  "Nova",
+  "Vandal",
+  "Grit",
+  "Onyx",
+  "Ghost",
+  "Hammer",
+  "Kestrel",
+  "Rampart",
+  "Mako",
+  "Ember",
+  "Banshee",
+  "Diesel",
+  "Sparrow",
+  "Tusk",
+  "Cobalt",
+  "Wraith",
+  "Maverick",
+  "Anvil",
+  "Rascal",
+  "Hex",
+  "Lynx",
+  "Bastion",
+  "Zephyr",
+  "Torque",
+  "Vixen",
+  "Grizzly",
+  "Comet",
+  "Ratchet",
+  "Spectre",
+  "Blitz",
+  "Flint",
+  "Mantis",
+  "Juggernaut",
+  "Echo",
+  "Scorch",
+  "Bruiser",
+  "Valkyrie",
+  "Patch",
+  "Thunder",
 ];
 
 /** Rank at which a unit is "named" (callsign shown, deaths reported). */
 export const NAMED_RANK = 2;
 
 /** Promotion titles by rank (index 0 unused). */
-export const RANK_TITLES: readonly string[] = ["", "VETERAN", "HARDENED", "ELITE"];
+export const RANK_TITLES: readonly string[] = [
+  "",
+  "VETERAN",
+  "HARDENED",
+  "ELITE",
+];
 
-const ROMAN = ["", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX"];
+const ROMAN = [
+  "",
+  "",
+  " II",
+  " III",
+  " IV",
+  " V",
+  " VI",
+  " VII",
+  " VIII",
+  " IX",
+];
 
 /** First-choice callsign for a unit id (pure, stable across sessions). */
 export function baseCallsign(id: number): number {
@@ -81,23 +139,37 @@ function callsigns(w: World): CallsignRegistry {
   return r;
 }
 
-export function callsignOf(w: World, u: { id: number; faction: Faction }): string {
+export function callsignOf(
+  w: World,
+  u: { id: number; faction: Faction },
+): string {
   return callsigns(w).name(u.id, u.faction);
 }
 
-export const stars = (rank: number): string => "★".repeat(Math.max(0, Math.min(3, rank)));
+export const stars = (rank: number): string =>
+  "★".repeat(Math.max(0, Math.min(3, rank)));
 
-export const killsLabel = (n: number): string => `${n} kill${n === 1 ? "" : "s"}`;
+export const killsLabel = (n: number): string =>
+  `${n} kill${n === 1 ? "" : "s"}`;
 
 /** "Viper (Lancer, 9 kills)" — the toast form. */
-export function heroShort(w: World, u: { id: number; faction: Faction; kind: UnitKind; kills: number }): string {
+export function heroShort(
+  w: World,
+  u: { id: number; faction: Faction; kind: UnitKind; kills: number },
+): string {
   return `${callsignOf(w, u)} (${UNITS[u.kind].name}, ${killsLabel(u.kills)})`;
 }
 
 /** "★★ Viper · Lancer · 9 kills" — the selection-panel form. */
 export function heroLine(
   w: World,
-  u: { id: number; faction: Faction; kind: UnitKind; kills: number; rank: number }
+  u: {
+    id: number;
+    faction: Faction;
+    kind: UnitKind;
+    kills: number;
+    rank: number;
+  },
 ): string {
   return `${stars(u.rank)} ${callsignOf(w, u)} · ${UNITS[u.kind].name} · ${killsLabel(u.kills)}`;
 }

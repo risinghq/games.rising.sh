@@ -1,6 +1,12 @@
 import type { Faction, UnitKind } from "./types";
 
-export type WaveTheme = "air" | "armour" | "artillery" | "mixed" | "swarm" | "boss";
+export type WaveTheme =
+  | "air"
+  | "armour"
+  | "artillery"
+  | "mixed"
+  | "swarm"
+  | "boss";
 /** The themes that rotate through the four regular slots of each block of five waves. */
 export type RegularTheme = Exclude<WaveTheme, "boss">;
 export type SurvivalDifficulty = "easy" | "normal" | "hard";
@@ -77,4 +83,3 @@ export interface SurvivalState {
   /** Wreck value of a wave unit as a share of its cost (salvage.ts; SURVIVAL.waveWreckShare). */
   wreckShare: number;
 }
-

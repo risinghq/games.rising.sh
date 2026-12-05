@@ -40,7 +40,7 @@ export class Surface {
     readonly grid: Uint8Array,
     readonly size: number,
     readonly fields: Fields,
-    biome: Biome
+    biome: Biome,
   ) {
     this.palette = PAL[biome] ?? PAL.temperate;
     this.lava = biome === "volcanic";

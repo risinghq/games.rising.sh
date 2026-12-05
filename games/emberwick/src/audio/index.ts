@@ -64,7 +64,11 @@ export interface RulesAudio extends RulesAudioState {
   init(): void;
   setVolume(key: RulesVolumeKey, value: number): void;
   toggleMute(): boolean;
-  tone(frequencyHz: number, durationSeconds: number, options?: RulesToneOptions): void;
+  tone(
+    frequencyHz: number,
+    durationSeconds: number,
+    options?: RulesToneOptions,
+  ): void;
   noise(durationSeconds: number, options?: RulesNoiseOptions): void;
   blip(value?: number): void;
   click(): void;

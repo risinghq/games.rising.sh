@@ -18,7 +18,7 @@ export function hitTest(
   wx: number,
   wy: number,
   radiusTiles: number,
-  canSee: (id: number) => boolean = () => true
+  canSee: (id: number) => boolean = () => true,
 ): TapHit {
   let best: TapHit = { kind: "ground" };
   let bestD = radiusTiles;

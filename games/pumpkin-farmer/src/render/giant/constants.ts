@@ -1,4 +1,4 @@
-import { PLACES } from '../../sim/layout.js';
+import { PLACES } from "../../sim/layout.js";
 
 export const GIANT_X = PLACES.giant.x;
 export const GIANT_Z = PLACES.giant.z;

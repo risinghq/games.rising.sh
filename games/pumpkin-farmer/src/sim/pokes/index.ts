@@ -19,38 +19,70 @@
 // Exports: find(s, ctx, source, { merge, mine }) (the seam: track A's dig and bottle, track B's sowing days), notesDue(s),
 //   POKES_LINES, TARGETS.
 // Out-events: { type: 'note', n, via, mine } when a note is read; { type: 'notePorch', n } when one is left on the porch.
-export { POKES_LINES } from './lines.js';
-export { TARGETS } from './targets.js';
-export { find, notesDue } from './notes.js';
-import type { SimModule, State } from '../types.js';
-import { fail } from './ctx.js';
-import { POKES_LINES as LINES } from './lines.js';
-import { find, morning } from './notes.js';
-import { poke } from './poke.js';
+export { POKES_LINES } from "./lines.js";
+export { TARGETS } from "./targets.js";
+export { find, notesDue } from "./notes.js";
+import type { SimModule, State } from "../types.js";
+import { fail } from "./ctx.js";
+import { POKES_LINES as LINES } from "./lines.js";
+import { find, morning } from "./notes.js";
+import { poke } from "./poke.js";
 
 export default {
-  id: 'pokes',
-  init(s: State) { s.pokes = { counts: {}, noticed: {}, finds: [], notes: [], pile: [], digNext: 0 }; },
-  newYear(s: State) { s.pokes.counts = {}; s.pokes.digNext = 0; },
-  dayStart(s, ctx) { morning(s, ctx); },
+  id: "pokes",
+  init(s: State) {
+    s.pokes = {
+      counts: {},
+      noticed: {},
+      finds: [],
+      notes: [],
+      pile: [],
+      digNext: 0,
+    };
+  },
+  newYear(s: State) {
+    s.pokes.counts = {};
+    s.pokes.digNext = 0;
+  },
+  dayStart(s, ctx) {
+    morning(s, ctx);
+  },
   actions: {
-    'world/poke': (s, a, ctx) => poke(s, ctx, a),
+    "world/poke": (s, a, ctx) => poke(s, ctx, a),
     // a note left by the stand: read it now (it answers the player's own tap)
-    'pokes/read': (s, _a, ctx) => {
-      const P = s.pokes, n = P.pile[0], said = n == null ? undefined : LINES.notes[n - 1];
-      if (n == null || said === undefined) return fail('nothing on the porch');
+    "pokes/read": (s, _a, ctx) => {
+      const P = s.pokes,
+        n = P.pile[0],
+        said = n == null ? undefined : LINES.notes[n - 1];
+      if (n == null || said === undefined) return fail("nothing on the porch");
       P.pile = P.pile.slice(1);
       // how it got there, since its own moment never showed: for note 1 that's the first the player hears of the tin
-      const toast = { text: n === 1 ? LINES.carrier.porch1 : LINES.carrier.porch, icon: 'scrapbook' };
-      ctx.moment({ id: `note:${n}:read`, kind: 'note', handler: 'note', mine: true, say: ['grandpa', said], toast, data: { n, via: 'porch', mine: true } });
+      const toast = {
+        text: n === 1 ? LINES.carrier.porch1 : LINES.carrier.porch,
+        icon: "scrapbook",
+      };
+      ctx.moment({
+        id: `note:${n}:read`,
+        kind: "note",
+        handler: "note",
+        mine: true,
+        say: ["grandpa", said],
+        toast,
+        data: { n, via: "porch", mine: true },
+      });
       return { ok: true, n };
     },
   },
   after: {
     // the scripted kelp's pin (year 1, Aug 18) until track A's otter brings it: a bottle in the kelp
-    'events/tap': (s, a, _res, ctx) => { if (a.id === 'kelp') find(s, ctx, 'bottle', { mine: true }); },
+    "events/tap": (s, a, _res, ctx) => {
+      if (a.id === "kelp") find(s, ctx, "bottle", { mine: true });
+    },
     // "Plant now": the row is in, and a note may ride it
-    'patch/plant': (s, a, _res, ctx) => { if (s.patch?.rows?.[a.row]?.plantedDay === s.clock.day) find(s, ctx, 'sowing', { mine: true }); },
+    "patch/plant": (s, a, _res, ctx) => {
+      if (s.patch?.rows?.[a.row]?.plantedDay === s.clock.day)
+        find(s, ctx, "sowing", { mine: true });
+    },
   },
   moments: {
     note: {
@@ -59,14 +91,14 @@ export default {
         if (!n) return;
         const x = s.pokes.notes.find((k) => k.n === n && k.read == null);
         if (x) x.read = s.clock.day;
-        ctx.emit({ type: 'note', n, via: m.data.via, mine: m.data.mine });
+        ctx.emit({ type: "note", n, via: m.data.via, mine: m.data.mine });
       },
       // no quiet moment came for it: it waits on the porch (by the stand) until it's read, never lost
       drop(s, ctx, m) {
         const n = m.data.n;
         if (!n) return;
         if (!s.pokes.pile.includes(n)) s.pokes.pile = [...s.pokes.pile, n];
-        ctx.emit({ type: 'notePorch', n });
+        ctx.emit({ type: "notePorch", n });
       },
     },
   },

@@ -30,5 +30,11 @@
  */
 export { type GoliathPose } from "./pose";
 export { GoliathRig } from "./rig";
-export { GANTRY_STAGES, GOLIATH_RIG, type GoliathGun, type GoliathJoint, type GoliathPart } from "./skeleton";
+export {
+  GANTRY_STAGES,
+  GOLIATH_RIG,
+  type GoliathGun,
+  type GoliathJoint,
+  type GoliathPart,
+} from "./skeleton";
 export { gantryStage, goliathStatic } from "./statics";

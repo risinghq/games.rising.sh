@@ -29,7 +29,10 @@ export function aboard(f: Flight): number[] {
 
 /** Squads' worth aboard (what a landing zone's guards are weighed against). */
 export function cargo(f: Flight): number {
-  return (f.condor.passengers ?? []).reduce((v, u) => v + UNITS[u.kind].cost, 0);
+  return (f.condor.passengers ?? []).reduce(
+    (v, u) => v + UNITS[u.kind].cost,
+    0,
+  );
 }
 
 /** Set the squads down where it stands and start the pause before the next boarding. */
@@ -41,8 +44,17 @@ export function unloadHome(f: Flight): void {
 
 export function goHome(f: Flight): void {
   const { condor, home } = f;
-  if (dist(condor.x, condor.y, home.x, home.y) > 2 && condor.order.type === "idle")
-    f.cmds.push({ type: "move", faction: f.faction, unitIds: [condor.id], x: home.x, y: home.y });
+  if (
+    dist(condor.x, condor.y, home.x, home.y) > 2 &&
+    condor.order.type === "idle"
+  )
+    f.cmds.push({
+      type: "move",
+      faction: f.faction,
+      unitIds: [condor.id],
+      x: home.x,
+      y: home.y,
+    });
 }
 
 /** Off on a planned trip: by its flank waypoint, or straight in to drop. */
@@ -53,10 +65,22 @@ export function fly(f: Flight, plan: DropPlan): void {
   m.waypoint = plan.waypoint;
   m.goal = plan.goal;
   if (plan.waypoint) {
-    f.cmds.push({ type: "move", faction: f.faction, unitIds: [f.condor.id], x: plan.waypoint.x, y: plan.waypoint.y });
+    f.cmds.push({
+      type: "move",
+      faction: f.faction,
+      unitIds: [f.condor.id],
+      x: plan.waypoint.x,
+      y: plan.waypoint.y,
+    });
     setDropPhase(m, "transit", f.w.tick);
   } else {
-    f.cmds.push({ type: "unload", faction: f.faction, unitIds: [f.condor.id], x: plan.drop.x, y: plan.drop.y });
+    f.cmds.push({
+      type: "unload",
+      faction: f.faction,
+      unitIds: [f.condor.id],
+      x: plan.drop.x,
+      y: plan.drop.y,
+    });
     setDropPhase(m, "drop", f.w.tick);
   }
 }
@@ -66,7 +90,9 @@ export function wayIn(f: Flight, value: number): DropPlan | null {
   const enemies = known(f.w, f.faction, f.m);
   return (
     planDrop(f.w, f.faction, f.condor, f.ctx.hqC, enemies, value) ??
-    (f.s.mode === "assault" ? frontDrop(f.w, f.faction, f.condor, f.ctx, enemies) : null)
+    (f.s.mode === "assault"
+      ? frontDrop(f.w, f.faction, f.condor, f.ctx, enemies)
+      : null)
   );
 }
 
@@ -81,7 +107,13 @@ export function hurt(f: Flight): boolean {
  */
 export function turnBack(f: Flight): void {
   noteDropThreats(f.w, f.faction, f.m, f.condor);
-  f.cmds.push({ type: "move", faction: f.faction, unitIds: [f.condor.id], x: f.home.x, y: f.home.y });
+  f.cmds.push({
+    type: "move",
+    faction: f.faction,
+    unitIds: [f.condor.id],
+    x: f.home.x,
+    y: f.home.y,
+  });
   f.m.lastDrop = f.w.tick;
   f.m.turnedBack = true;
   setDropPhase(f.m, "return", f.w.tick);

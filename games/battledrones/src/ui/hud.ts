@@ -1,6 +1,12 @@
 import { BUILDINGS, ECONOMY } from "../sim/balance";
 import { isTransport } from "../sim/infantry";
-import type { BuildingKind, Faction, PerSide, UnitKind, World } from "../sim/types";
+import type {
+  BuildingKind,
+  Faction,
+  PerSide,
+  UnitKind,
+  World,
+} from "../sim/types";
 import { sfx } from "../core/audio";
 import type { Controller } from "../core/controller";
 import { PLAYER, isRooted } from "../core/controller";
@@ -116,7 +122,12 @@ export interface Hud {
   /** Is a banner whose key starts with `prefix` showing or waiting? */
   bannerUp(prefix: string): boolean;
   /** A small toast (veteran promoted / lost…); tapping it jumps to (x, y). */
-  notice(msg: string, tone: "good" | "bad" | "info", x: number, y: number): void;
+  notice(
+    msg: string,
+    tone: "good" | "bad" | "info",
+    x: number,
+    y: number,
+  ): void;
   /** A plain short toast (e.g. why a calldown can't fire). */
   notify(msg: string, tone?: "bad" | "good"): void;
   /** A free-for-all player knocked out: the build dock and the ⚡ panel go, as a spectator sees the battle. */
@@ -178,23 +189,43 @@ export function createHud(api: HudApi): Hud {
   const layout = mountHudLayout(root);
 
   // keep HUD touches from reaching the game canvas
-  const shield = (el: HTMLElement) => el.addEventListener("pointerdown", (e) => e.stopPropagation());
-  [root.querySelector(".dock"), root.querySelector(".tl"), root.querySelector(".zoombtns"), cardEl, toastsEl, bannerEl]
-    .forEach((el) => el && shield(el as HTMLElement));
+  const shield = (el: HTMLElement) =>
+    el.addEventListener("pointerdown", (e) => e.stopPropagation());
+  [
+    root.querySelector(".dock"),
+    root.querySelector(".tl"),
+    root.querySelector(".zoombtns"),
+    cardEl,
+    toastsEl,
+    bannerEl,
+  ].forEach((el) => el && shield(el as HTMLElement));
 
   const w = api.world;
   const infoCard = createInfoCard(cardEl, api, w, layout);
   const toast = createToasts(toastsEl);
   const banners = createBanners(bannerEl, layout, api.centerCamera);
   // (ops brief the player themselves)
-  const tutorial = createTutorial(w, api.matchSeconds, api.ctrl.spectator || !!w.ops);
+  const tutorial = createTutorial(
+    w,
+    api.matchSeconds,
+    api.ctrl.spectator || !!w.ops,
+  );
   const hints = tutorial.hints;
   const f = () => w.factions[PLAYER];
   // Last Stand: wave pill, call-wave chip, minimap arrow, end screen
   const surv = w.survival
-    ? createSurvivalHud($("#wavepill"), w, { ctrl: api.ctrl, spectator: api.ctrl.spectator, centerCamera: api.centerCamera })
+    ? createSurvivalHud($("#wavepill"), w, {
+        ctrl: api.ctrl,
+        spectator: api.ctrl.spectator,
+        centerCamera: api.centerCamera,
+      })
     : null;
-  const minimap = createMinimap($<HTMLCanvasElement>("#minimap"), { ...api, world: w, uncharted, survival: surv });
+  const minimap = createMinimap($<HTMLCanvasElement>("#minimap"), {
+    ...api,
+    world: w,
+    uncharted,
+    survival: surv,
+  });
   /** Reload straight into another match ("1", "spectate", "daily", "op:<id>"). */
   const relaunch = (token: string) => {
     try {
@@ -205,9 +236,18 @@ export function createHud(api: HudApi): Hud {
     fullscreen.reload();
   };
   // Ops: goal pill under the clock, objectives card, end-screen stars (ui/ops.ts)
-  const ops = w.ops ? createOpsHud($("#opspill"), root, w, { rematch: relaunch }) : null;
+  const ops = w.ops
+    ? createOpsHud($("#opspill"), root, w, { rematch: relaunch })
+    : null;
 
-  const buildBar = createBuildBar({ api, world: w, tabsEl, gridEl, toast, infoCard });
+  const buildBar = createBuildBar({
+    api,
+    world: w,
+    tabsEl,
+    gridEl,
+    toast,
+    infoCard,
+  });
   const chipRow = createChips(chipsEl, api, w);
   const selection = createSelectionPanel(selEl, api, w);
   shield(selEl);
@@ -230,28 +270,37 @@ export function createHud(api: HudApi): Hud {
     uncharted,
     canPause: () => !over && endEl.hidden && !w.winner,
     quit: () => fullscreen.reload(),
-    shield
+    shield,
   });
   $("#btn-menu").addEventListener("click", pauseMenu.toggle);
 
   for (const [id, factor] of [
     ["zoom-in", 1.45],
-    ["zoom-out", 1 / 1.45]
+    ["zoom-out", 1 / 1.45],
   ] as const)
     $(`#${id}`).addEventListener("click", () => api.zoomBy(factor));
 
   // (a four-player online battle: who plays which colour, the player's own side "You")
-  const roster = api.duel?.names && sidesOf(w).length > 2 ? api.duel.names : null;
+  const roster =
+    api.duel?.names && sidesOf(w).length > 2 ? api.duel.names : null;
   if (api.ctrl.spectator || roster) {
     if (api.ctrl.spectator) root.classList.add("spectator");
     const versus = $("#versus");
     versus.hidden = false;
     // (a four-player map's four commanders: two by two)
     const sides = sidesOf(w);
-    const label = (f: Faction) => (roster ? (f === PLAYER ? "You" : roster[f] ?? SIDE_NAME[f]) : api.strategies?.[f] ?? SIDE_NAME[f]);
+    const label = (f: Faction) =>
+      roster
+        ? f === PLAYER
+          ? "You"
+          : (roster[f] ?? SIDE_NAME[f])
+        : (api.strategies?.[f] ?? SIDE_NAME[f]);
     versus.classList.toggle("multi", sides.length > 2);
-    versus.innerHTML = sides.map((f) => `<span class="vs-${f}"></span>`).join("");
-    for (const f of sides) versus.querySelector(`.vs-${f}`)!.textContent = label(f);
+    versus.innerHTML = sides
+      .map((f) => `<span class="vs-${f}"></span>`)
+      .join("");
+    for (const f of sides)
+      versus.querySelector(`.vs-${f}`)!.textContent = label(f);
     versus.title = sides.map(label).join(" vs ");
   }
   /** A free-for-all's knocked-out sides, struck through on the spectator's pill as they go. */
@@ -270,7 +319,10 @@ export function createHud(api: HudApi): Hud {
     if ((api.ctrl.spectator || roster) && (w.out?.length ?? 0) !== outShown) {
       outShown = w.out?.length ?? 0;
       // (a replay rewound past a knockout: that side is back in)
-      for (const f of sidesOf(w)) root.querySelector(`#versus .vs-${f}`)?.classList.toggle("out", !!w.out?.some((o) => o.faction === f));
+      for (const f of sidesOf(w))
+        root
+          .querySelector(`#versus .vs-${f}`)
+          ?.classList.toggle("out", !!w.out?.some((o) => o.faction === f));
     }
     // one-time hints: one at a time, never over a banner or the opener cards, paused time doesn't count
     const busy = api.busy?.() ?? false;
@@ -278,7 +330,14 @@ export function createHud(api: HudApi): Hud {
     const shown = hints.update(busy || api.ctrl.paused ? 0 : dt / 1000, quiet);
     if (shown) {
       const { x, y } = shown;
-      toast(`💡 ${shown.msg}`, x !== undefined && y !== undefined ? () => api.centerCamera(x, y) : undefined, "hint", shown.ms ?? HINTS.showMs);
+      toast(
+        `💡 ${shown.msg}`,
+        x !== undefined && y !== undefined
+          ? () => api.centerCamera(x, y)
+          : undefined,
+        "hint",
+        shown.ms ?? HINTS.showMs,
+      );
     }
     // (a duel's pause menu: Leave appears once the link is lost, "Resign and leave" while packets arrive)
     pauseMenu.refresh();
@@ -297,9 +356,14 @@ export function createHud(api: HudApi): Hud {
       clockEl.textContent = clock;
       // income over the last 60 s of harvesting and salvage
       const os = w.objectives.stats[PLAYER];
-      const earned = fs.stats.scrapHarvested + fs.stats.scrapSalvaged + os.uplinkScrap + os.crateScrap;
+      const earned =
+        fs.stats.scrapHarvested +
+        fs.stats.scrapSalvaged +
+        os.uplinkScrap +
+        os.crateScrap;
       incomeWindow.push({ t: secs, v: earned });
-      while (incomeWindow.length > 1 && secs - incomeWindow[0]!.t > 60) incomeWindow.shift();
+      while (incomeWindow.length > 1 && secs - incomeWindow[0]!.t > 60)
+        incomeWindow.shift();
       const first = incomeWindow[0]!;
       const span = Math.max(10, secs - first.t);
       const rate = ((earned - first.v) / span) * 60;
@@ -317,16 +381,33 @@ export function createHud(api: HudApi): Hud {
     const armed = api.targetChip?.();
     if (armed) {
       // a calldown is armed: tap the map to fire it (src/ui/powers.ts)
-      chips.push({ id: "target", label: armed.label, cls: "info", on: () => {} });
-      chips.push({ id: "untarget", label: "✕", cls: "warn", on: () => armed.cancel() });
+      chips.push({
+        id: "target",
+        label: armed.label,
+        cls: "info",
+        on: () => {},
+      });
+      chips.push({
+        id: "untarget",
+        label: "✕",
+        cls: "warn",
+        on: () => armed.cancel(),
+      });
     } else if (ctrl.placing) {
       // the ghost's spot: build it here, or why not (src/game/placement-view.ts)
       const why = ctrl.placementProblem();
       chips.push({
-        id: "place", label: why ? `⚠ ${why}` : `✓ Place ${BUILDINGS[ctrl.placing].name}`,
-        cls: why ? "place bad" : "place go", on: () => ctrl.commitPlacement()
+        id: "place",
+        label: why ? `⚠ ${why}` : `✓ Place ${BUILDINGS[ctrl.placing].name}`,
+        cls: why ? "place bad" : "place go",
+        on: () => ctrl.commitPlacement(),
       });
-      chips.push({ id: "cancel", label: "✕", cls: "warn", on: () => (ctrl.placing = null) });
+      chips.push({
+        id: "cancel",
+        label: "✕",
+        cls: "warn",
+        on: () => (ctrl.placing = null),
+      });
     } else if (ctrl.selectedUnits.size > 0 && !ctrl.spectator) {
       // loaded Condors: drop the squads where they are (a long-press on the map drops them there);
       // a lift in the air: set its Goliath down where it hovers
@@ -335,9 +416,18 @@ export function createHud(api: HudApi): Hud {
       const setDown = lifts.some((g) => g.goliath!.lift!.phase === "carrying");
       const anchor = chipRow.goliathChip(ctrl.goliathsSelected(), narrow);
       const unload = aboard > 0 || setDown;
-      chips.push({ id: "stop", label: narrow && (unload || anchor) ? "■" : "■ Stop", on: () => ctrl.stopSelected() });
+      chips.push({
+        id: "stop",
+        label: narrow && (unload || anchor) ? "■" : "■ Stop",
+        on: () => ctrl.stopSelected(),
+      });
       if (unload)
-        chips.push({ id: "unload", label: aboard > 0 ? `⇣ Unload ${aboard}` : "⇣ Set down", cls: "unload", on: () => ctrl.unloadSelected() });
+        chips.push({
+          id: "unload",
+          label: aboard > 0 ? `⇣ Unload ${aboard}` : "⇣ Set down",
+          cls: "unload",
+          on: () => ctrl.unloadSelected(),
+        });
       if (anchor) chips.push(anchor);
       // (unarmed Condors, lifts and anchored Goliaths have no fights to skip: Move only would
       // change nothing; on a phone the Unload or anchor chip takes its place in a mixed
@@ -346,19 +436,35 @@ export function createHud(api: HudApi): Hud {
       const ahead = ctrl.ahead();
       const marchers = [...ctrl.selectedUnits].some((id) => {
         const u = w.units.get(id);
-        return !!u && !isTransport(u.kind) && !lifting.has(id) && !isRooted(ahead.unit(u));
+        return (
+          !!u &&
+          !isTransport(u.kind) &&
+          !lifting.has(id) &&
+          !isRooted(ahead.unit(u))
+        );
       });
       if (marchers && (!narrow || (!unload && !anchor) || ctrl.forceMove))
         chips.push({
-          id: "move", label: narrow ? "➜ Move" : "➜ Move only", active: ctrl.forceMove,
-          on: () => (ctrl.forceMove = !ctrl.forceMove)
+          id: "move",
+          label: narrow ? "➜ Move" : "➜ Move only",
+          active: ctrl.forceMove,
+          on: () => (ctrl.forceMove = !ctrl.forceMove),
         });
       chips.push({ id: "clear", label: "✕", on: () => ctrl.clearSelection() });
     } else if (ctrl.selectedBuilding !== null && !ctrl.spectator) {
       const b = w.buildings.get(ctrl.selectedBuilding);
       if (b && b.kind !== "hq") {
-        const refund = Math.floor(BUILDINGS[b.kind].cost * ECONOMY.sellRefund * (b.hp / BUILDINGS[b.kind].hp));
-        chips.push({ id: "sell", label: `$ Sell +${refund}`, cls: "warn", on: () => ctrl.sellSelected() });
+        const refund = Math.floor(
+          BUILDINGS[b.kind].cost *
+            ECONOMY.sellRefund *
+            (b.hp / BUILDINGS[b.kind].hp),
+        );
+        chips.push({
+          id: "sell",
+          label: `$ Sell +${refund}`,
+          cls: "warn",
+          on: () => ctrl.sellSelected(),
+        });
       }
       chips.push({ id: "clear", label: "✕", on: () => ctrl.clearSelection() });
     } else if (!ctrl.spectator) {
@@ -370,9 +476,18 @@ export function createHud(api: HudApi): Hud {
       // Last Stand: bring the next wave in early
       const call = surv?.chip();
       if (army)
-        chips.push({ id: "army", label: narrow && (showIdle || call) ? "⚔ Army" : "⚔ Select army", on: () => ctrl.selectArmy() });
+        chips.push({
+          id: "army",
+          label: narrow && (showIdle || call) ? "⚔ Army" : "⚔ Select army",
+          on: () => ctrl.selectArmy(),
+        });
       if (showIdle)
-        chips.push({ id: "idle", label: `💤 Idle ${idle.length}`, cls: "idle", on: () => ctrl.selectUnits(ctrl.idleArmy()) });
+        chips.push({
+          id: "idle",
+          label: `💤 Idle ${idle.length}`,
+          cls: "idle",
+          on: () => ctrl.selectUnits(ctrl.idleArmy()),
+        });
       if (call) chips.push(call);
     }
     chipRow.render(chips);
@@ -390,7 +505,7 @@ export function createHud(api: HudApi): Hud {
     uncharted,
     relaunch,
     menu: () => fullscreen.reload(),
-    shield
+    shield,
   });
 
   function showEnd(winner: Faction | "draw" | null, opts?: EndOpts): void {
@@ -410,14 +525,24 @@ export function createHud(api: HudApi): Hud {
       toast(`⚠ ${msg}`, () => api.centerCamera(x, y), "bad");
     },
     radio(msg, tone, x, y) {
-      const jump = x !== undefined && y !== undefined ? () => api.centerCamera(x, y) : undefined;
+      const jump =
+        x !== undefined && y !== undefined
+          ? () => api.centerCamera(x, y)
+          : undefined;
       toast(`${msg}${jump ? " ›" : ""}`, jump, `radio ${tone}`, 2400);
     },
     ping(x, y, kind) {
       minimap.ping(x, y, kind);
     },
     hint(msg, ms = 7000, x, y) {
-      toast(`💡 ${msg}`, x !== undefined && y !== undefined ? () => api.centerCamera(x, y) : undefined, "hint", ms);
+      toast(
+        `💡 ${msg}`,
+        x !== undefined && y !== undefined
+          ? () => api.centerCamera(x, y)
+          : undefined,
+        "hint",
+        ms,
+      );
     },
     offerHint(h) {
       if (!api.ctrl.spectator) hints.offer(h);
@@ -426,7 +551,12 @@ export function createHud(api: HudApi): Hud {
       return banners.has(prefix);
     },
     notice(msg, tone, x, y) {
-      toast(msg, () => api.centerCamera(x, y), tone === "info" ? "" : tone, 3600);
+      toast(
+        msg,
+        () => api.centerCamera(x, y),
+        tone === "info" ? "" : tone,
+        3600,
+      );
     },
     notify(msg, tone) {
       toast(msg, undefined, tone ?? "", tone === "bad" ? 2200 : 4200);
@@ -438,6 +568,6 @@ export function createHud(api: HudApi): Hud {
       layout.destroy();
       pauseMenu.destroy();
       root.innerHTML = "";
-    }
+    },
   };
 }

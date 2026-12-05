@@ -1,6 +1,5 @@
 // Winter state: the edition, the scrapbook and firsts.
 
-
 export interface WinterEditionMarlene {
   pct: number;
   month: string;
@@ -50,7 +49,7 @@ export interface Scrapbook {
   stars: number;
   net: number;
   moment: string | null;
-  split: 'blowout' | null;
+  split: "blowout" | null;
   exhibition: boolean;
   mustache: boolean;
   est: number | null;
