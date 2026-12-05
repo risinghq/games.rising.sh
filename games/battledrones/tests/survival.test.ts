@@ -27,7 +27,7 @@ import { step } from "../src/sim/sim";
 import { Terrain, type FxEvent, type UnitKind, type World } from "../src/sim/types";
 import { wreckValue } from "../src/sim/salvage";
 import { buildingCenter, hqOf, passable, setTerrain, spawnUnit } from "../src/sim/world";
-import { THEME_ICONS } from "../src/game/survival";
+import { THEME_ICONS } from "../src/core/survival";
 
 const lastStand = (map = "riverlands", seed = 42, difficulty: SurvivalDifficulty = "normal") =>
   createMapWorld(map, { seed, survival: { difficulty } });

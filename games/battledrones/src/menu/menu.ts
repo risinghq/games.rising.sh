@@ -6,7 +6,7 @@ import { sfx } from "../core/audio";
 import { music } from "../game/music";
 import { dailyOp, today } from "../core/daily";
 import { gameMode, loadSettings, saveSettings, type GameType } from "../core/mode";
-import { loadBest } from "../game/survival";
+import { loadBest } from "../core/survival";
 import { opById } from "../sim/ops";
 import { mountMenuCareer, starsText } from "../ui/career";
 import { mountMenuOps } from "../ui/ops";
