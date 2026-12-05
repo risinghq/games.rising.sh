@@ -9,6 +9,7 @@ import { camera, renderer } from "../world/scene.js";
 import { CAM } from "../systems/camera.js";
 import { AK } from "../areas/catalogue/kinds.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
+import type { EditorHandle } from "../areas/types.js";
 import type { EditorPick } from "./types_state.js";
 import { EDIT } from "./types_state.js";
 import { edSelHandle } from "./selection.js";
@@ -126,76 +127,86 @@ export function edScreen(x: number, y: number, z: number) {
     y: r.top + (-_ev.y * 0.5 + 0.5) * r.height,
   };
 }
-export function edPick(cx: number, cy: number): EditorPick | null {
-  // the area's own pin first
+const offBy = (s: { x: number; y: number } | null, cx: number, cy: number) =>
+  s ? Math.hypot(s.x - cx, s.y - cy) : Infinity;
+// the area's own pin
+function pinPick(cx: number, cy: number): EditorPick | null {
   const a = EDIT.area;
-  if (a && a.hdr) {
-    const s = edScreen(a.hdr.x, terrainH(a.hdr.x, a.hdr.z) + 3.2, a.hdr.z);
-    if (s && Math.hypot(s.x - cx, s.y - cy) < 16) return { pin: a };
-  }
-  // handles on the selected line
+  if (!a || !a.hdr) return null;
+  const s = edScreen(a.hdr.x, terrainH(a.hdr.x, a.hdr.z) + 3.2, a.hdr.z);
+  return offBy(s, cx, cy) < 16 ? { pin: a } : null;
+}
+// handles on the selected line
+function pointPick(cx: number, cy: number): EditorPick | null {
   const sh = edSelHandle();
-  if (sh && AK[sh.obj.kind].multi) {
-    const pts = sh.obj.p.points || [];
-    for (let i = 0; i < pts.length; i++) {
-      const x = a!.hdr!.x + pts[i][0],
-        z = a!.hdr!.z + pts[i][1],
-        s = edScreen(x, terrainH(x, z) + 0.3, z);
-      if (s && Math.hypot(s.x - cx, s.y - cy) < 13) return { point: i, h: sh };
-    }
+  if (!sh || !AK[sh.obj.kind].multi) return null;
+  const hdr = EDIT.area!.hdr!;
+  const pts = sh.obj.p.points || [];
+  for (let i = 0; i < pts.length; i++) {
+    const x = hdr.x + pts[i][0],
+      z = hdr.z + pts[i][1];
+    if (offBy(edScreen(x, terrainH(x, z) + 0.3, z), cx, cy) < 13)
+      return { point: i, h: sh };
   }
-  // anything solid under the mouse
+  return null;
+}
+// anything solid under the last ray
+function solidPick(): EditorHandle | null {
   const groups = [];
   for (const ar of AREAS.list)
     for (const h of ar.handles)
       if (h.group && h.group.children.length) groups.push(h.group);
-  let hit = null;
-  if (groups.length) {
-    const hits = _eray.intersectObjects(groups, true);
-    for (const it of hits) {
-      let g: THREE.Object3D | null = it.object;
-      while (g && !g.userData.h) g = g.parent;
-      if (g && g.visible !== false) {
-        hit = { h: g.userData.h, d: it.distance };
-        break;
-      }
-    }
+  if (!groups.length) return null;
+  for (const it of _eray.intersectObjects(groups, true)) {
+    let g: THREE.Object3D | null = it.object;
+    while (g && !g.userData.h) g = g.parent;
+    if (g && g.visible !== false) return g.userData.h;
   }
-  // things you can't see (lights, haunts, cleared or levelled ground) by their markers; lines on the ground by where they run
+  return null;
+}
+// how far a line on the ground runs from `gp`, in units of its half-width; `h` must have resolved points
+function lineDist(h: EditorHandle, gp: { x: number; z: number }): number {
+  const o = h.o!,
+    pts = o.pts!;
+  const w = h.obj.kind === "path" ? o.P.width! / 2 + 0.3 : 0.7;
+  let best = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const d = segDist(gp.x, gp.z, pts[i], pts[i + 1]) / w;
+    if (d < best) best = d;
+  }
+  return best;
+}
+// things you can't see (lights, haunts, cleared or levelled ground) by their markers; lines on the ground by where they run
+function groundPick(cx: number, cy: number) {
   const gp = edGround(cx, cy);
   let mark = null,
-    md = 1e9,
+    md = 16,
     line = null,
-    ld = 1e9;
+    ld = 1;
   for (const ar of AREAS.list)
     for (const h of ar.handles) {
       if (!h.anchor) continue;
-      const K = AK[h.obj.kind];
-      if (K.multi && gp && h.o && h.o.pts) {
-        const w = h.obj.kind === "path" ? h.o.P.width! / 2 + 0.3 : 0.7;
-        for (let i = 0; i < h.o.pts.length - 1; i++) {
-          const d = segDist(gp.x, gp.z, h.o.pts[i], h.o.pts[i + 1]) / w;
-          if (d < 1 && d < ld) {
-            ld = d;
-            line = h;
-          }
-        }
-        continue;
-      }
-      if (ED_MARKED.has(h.obj.kind)) {
-        const s = edScreen(h.anchor.x, h.anchor.y + 0.5, h.anchor.z);
-        if (!s) continue;
-        const d = Math.hypot(s.x - cx, s.y - cy);
-        if (d < 16 && d < md) {
-          md = d;
-          mark = h;
-        }
+      if (AK[h.obj.kind].multi && gp && h.o && h.o.pts) {
+        const d = lineDist(h, gp);
+        if (d < ld) [ld, line] = [d, h];
+      } else if (ED_MARKED.has(h.obj.kind)) {
+        const d = offBy(
+          edScreen(h.anchor.x, h.anchor.y + 0.5, h.anchor.z),
+          cx,
+          cy,
+        );
+        if (d < md) [md, mark] = [d, h];
       }
     }
-  if (mark) return { h: mark };
-  if (hit) return { h: hit.h };
-  if (line) return { h: line };
-  return null;
+  return { mark, line };
+}
+export function edPick(cx: number, cy: number): EditorPick | null {
+  const pin = pinPick(cx, cy) ?? pointPick(cx, cy);
+  if (pin) return pin;
+  const hit = solidPick();
+  const { mark, line } = groundPick(cx, cy);
+  const h = mark ?? hit ?? line;
+  return h ? { h } : null;
 }
 export const ED_MARKED = new Set([
   "light",
