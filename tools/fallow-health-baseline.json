@@ -226,16 +226,6 @@
         "count": 1
       }
     },
-    "games/emberwick/src/systems/effects.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
-    "games/emberwick/src/systems/npcs.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/emberwick/src/ui/journal.ts": {
       "complexity_critical": {
         "count": 1
