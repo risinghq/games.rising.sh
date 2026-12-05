@@ -58,6 +58,39 @@ function rebooted(u: Unit, k: GoliathWeapon, tickFrac: number): number {
     : -1;
 }
 
+/** The latest tick any of its weapons fired. */
+function lastFired(g: NonNullable<Unit["goliath"]>): number {
+  const W = g.weapons;
+  return Math.max(
+    W.mg.firedTick,
+    W.mortars.firedTick,
+    W.laser.firedTick,
+    W.cannons.firedTick,
+  );
+}
+
+/** How far down, spiked and unfolded the legs should be, `k` of the way through `mode`. Packing starts from where it was. */
+function legTargets(
+  mode: GoliathMode,
+  k: number,
+  from: { lower: number; spikes: number; unfold: number },
+): { lower: number; spikes: number; unfold: number } {
+  if (mode === "anchoring")
+    return {
+      lower: smoothstep(0, 0.4, k),
+      spikes: smoothstep(0.22, 0.62, k),
+      unfold: smoothstep(0.55, 0.95, k),
+    };
+  if (mode === "anchored") return { lower: 1, spikes: 1, unfold: 1 };
+  if (mode === "packing")
+    return {
+      unfold: Math.min(from.unfold, 1 - smoothstep(0, 0.35, k)),
+      spikes: Math.min(from.spikes, 1 - smoothstep(0.3, 0.6, k)),
+      lower: Math.min(from.lower, 1 - smoothstep(0.55, 0.97, k)),
+    };
+  return { lower: 0, spikes: 0, unfold: 0 };
+}
+
 /** Which gun fires a weapon's shot, alternating left and right where it has two. */
 const GUNS: Record<"cannon" | "pod" | "mg", [GoliathGun, GoliathGun]> = {
   cannon: ["cannonL", "cannonR"],
@@ -425,14 +458,11 @@ export class GoliathView {
       this.loveScene(this.script, dtMs, visible);
       return;
     }
-    // walking off the cradle: start where it stood on the Gantry, blend to where the sim has it
-    if (this.rollout) {
-      const r = this.rollout;
-      r.t += dtMs;
-      const k = Ease.sineInOut(clamp01(r.t / r.dur));
-      gx += r.dx * (1 - k);
-      gy += r.dy * (1 - k);
-      if (r.t >= r.dur) this.rollout = null;
+    const r = this.rollout;
+    if (r) {
+      const left = this.advanceRollout(r, dtMs);
+      gx += r.dx * left;
+      gy += r.dy * left;
     }
     const moved = Math.hypot(gx - this.gx, gy - this.gy);
     this.gx = gx;
@@ -440,24 +470,57 @@ export class GoliathView {
     const prevFace = this.face;
     // (a giant turns slowly)
     this.face += angleDelta(this.face, u.facing) * turnK * 0.55;
-    const frozen = isStunned(w, u.id);
-    const tickFrac = frozen ? 0 : 1 - alpha;
+    const tickFrac = isStunned(w, u.id) ? 0 : 1 - alpha;
+    const idle = w.tick - lastFired(g) > 25;
 
-    // ---- the torso tracks its target while it fights, then settles back over the hips
-    const fired = Math.max(
-      g.weapons.mg.firedTick,
-      g.weapons.mortars.firedTick,
-      g.weapons.laser.firedTick,
-      g.weapons.cannons.firedTick,
-    );
-    const aimTarget = w.tick - fired > 25 ? this.face : u.aim;
+    const twist = this.trackTarget(u, turnK, idle);
+    const spikesBefore = this.spikes;
+    const k = this.settleMode(g, tickFrac, sec);
+    this.easeWeaponLooks(u, tickFrac, sec);
+    this.eye = this.eyeLight(u, tickFrac, dtMs, visible);
+    this.reach += (goliathReach(u) - this.reach) * (1 - Math.exp(-sec * 2.5));
+    const carrying = g.lift?.phase === "carrying";
+    this.liftBody(carrying, sec, visible);
+    const hang = clamp01(this.hangH / 0.25);
+    this.settleOnGround(gx, gy, sec, hang);
+
+    const turn = sec > 0 ? Math.abs(angleDelta(prevFace, this.face)) / sec : 0;
+    const speed = sec > 0 ? moved / sec + turn * 0.5 : 0;
+    this.poseRig(dtMs, speed, twist, hang, idle);
+    this.cables.update(g.lift?.carriers, carrying, this.hangH, {
+      visible,
+      bh: this.bh,
+      top: this.top,
+    });
+    if (!visible || dtMs <= 0) return;
+    this.anchorEffects(g, k, spikesBefore, dtMs);
+    this.damageEffects(u, dtMs);
+  }
+
+  /** Walking off the cradle: start where it stood on the Gantry, blend to where the sim has it. Returns the share of the offset still left. */
+  private advanceRollout(
+    r: NonNullable<GoliathView["rollout"]>,
+    dtMs: number,
+  ): number {
+    r.t += dtMs;
+    const left = 1 - Ease.sineInOut(clamp01(r.t / r.dur));
+    if (r.t >= r.dur) this.rollout = null;
+    return left;
+  }
+
+  /** The torso tracks its target while it fights, then settles back over the hips. Returns the twist against the hips. */
+  private trackTarget(u: Unit, turnK: number, idle: boolean): number {
+    const aimTarget = idle ? this.face : u.aim;
     this.aim += angleDelta(this.aim, aimTarget) * turnK * 0.5;
-    const twist = Math.max(
-      -1.3,
-      Math.min(1.3, angleDelta(this.face, this.aim)),
-    );
+    return Math.max(-1.3, Math.min(1.3, angleDelta(this.face, this.aim)));
+  }
 
-    // ---- anchoring and packing, from the sim's own timer
+  /** Anchoring and packing, from the sim's own timer. Returns how far through the mode it is. */
+  private settleMode(
+    g: NonNullable<Unit["goliath"]>,
+    tickFrac: number,
+    sec: number,
+  ): number {
     if (g.mode !== this.mode) {
       if (g.mode === "packing")
         this.packFrom = {
@@ -478,30 +541,18 @@ export class GoliathView {
         clamp01(1 - (g.modeTicks + tickFrac) / total),
       );
     }
-    const k = this.modeK;
-    let tl = 0;
-    let ts = 0;
-    let tu = 0;
-    if (g.mode === "anchoring") {
-      tl = smoothstep(0, 0.4, k);
-      ts = smoothstep(0.22, 0.62, k);
-      tu = smoothstep(0.55, 0.95, k);
-    } else if (g.mode === "anchored") tl = ts = tu = 1;
-    else if (g.mode === "packing") {
-      const f = this.packFrom;
-      tu = Math.min(f.unfold, 1 - smoothstep(0, 0.35, k));
-      ts = Math.min(f.spikes, 1 - smoothstep(0.3, 0.6, k));
-      tl = Math.min(f.lower, 1 - smoothstep(0.55, 0.97, k));
-    }
+    const target = legTargets(g.mode, this.modeK, this.packFrom);
     const ease = 1 - Math.exp(-sec * 10);
-    const spikesBefore = this.spikes;
-    this.lower += (tl - this.lower) * ease;
-    this.spikes += (ts - this.spikes) * ease;
-    this.unfold += (tu - this.unfold) * ease;
+    this.lower += (target.lower - this.lower) * ease;
+    this.spikes += (target.spikes - this.spikes) * ease;
+    this.unfold += (target.unfold - this.unfold) * ease;
     this.ringFlash = Math.max(0, this.ringFlash - sec * 0.8);
+    return this.modeK;
+  }
 
-    // ---- weapons: limp cannons, a dark eye, sagging pods; a reboot brings each back as you watch
-    const W = g.weapons;
+  /** Limp cannons and sagging pods; a reboot brings each back as you watch. */
+  private easeWeaponLooks(u: Unit, tickFrac: number, sec: number): void {
+    const W = u.goliath!.weapons;
     const cr = rebooted(u, "cannons", tickFrac);
     const droopT = W.cannons.online
       ? 0
@@ -517,9 +568,19 @@ export class GoliathView {
         : -0.45;
     this.pods +=
       (podsT - this.pods) * (1 - Math.exp(-sec * (mr >= 0 ? 12 : 4)));
+  }
+
+  /** The eye: dark when the laser is down, flickering back as it reboots, and dark until a fresh Goliath has rolled out. */
+  private eyeLight(
+    u: Unit,
+    tickFrac: number,
+    dtMs: number,
+    visible: boolean,
+  ): number {
+    const laser = u.goliath!.weapons.laser;
     const lr = rebooted(u, "laser", tickFrac);
-    // (the eye flickers back to life as it reboots, lit more of the time as it goes)
-    let eye = W.laser.online
+    // (lit more of the time as it reboots)
+    let eye = laser.online
       ? 1
       : lr >= 0
         ? (this.time * 0.011 + Math.sin(this.time * 0.037)) % 1 < lr * lr
@@ -529,39 +590,44 @@ export class GoliathView {
     if (this.boot >= 0) {
       this.boot += dtMs;
       if (this.boot < 650) eye = 0;
-      else if (this.boot - dtMs < 650 && visible) {
-        // rolled out: its eye lights up
-        const p = p3(this.rig.muzzle("eye", tmp));
-        this.host.fx.flash(p, 0.9, 0xffc070, 1);
-        this.host.fx.sound("rollout", this.gx, this.gy);
-      }
+      else if (this.boot - dtMs < 650 && visible) this.lightEye();
       if (this.boot > 1500) this.boot = -1;
     }
-    this.eye = eye;
-    this.reach += (goliathReach(u) - this.reach) * (1 - Math.exp(-sec * 2.5));
+    return eye;
+  }
 
-    // ---- the lift: up off the ground on its cables, down again, or dropped
-    const lift = g.lift;
-    const carrying = lift?.phase === "carrying";
-    if (this.dropping) {
-      this.vy -= 9.8 * sec;
-      this.hangH += this.vy * sec;
-      if (this.hangH <= 0) {
-        this.hangH = 0;
-        this.dropping = false;
-        if (visible) this.landed();
-      }
-    } else {
+  /** Rolled out: its eye lights up. */
+  private lightEye(): void {
+    const p = p3(this.rig.muzzle("eye", tmp));
+    this.host.fx.flash(p, 0.9, 0xffc070, 1);
+    this.host.fx.sound("rollout", this.gx, this.gy);
+  }
+
+  /** The lift: up off the ground on its cables, down again, or dropped. */
+  private liftBody(carrying: boolean, sec: number, visible: boolean): void {
+    if (!this.dropping) {
       const target = carrying ? LIFT_H : 0;
       this.hangH +=
         (target - this.hangH) *
         (1 - Math.exp(-sec * (target > this.hangH ? 1.8 : 2.4)));
+      return;
     }
-    const hang = clamp01(this.hangH / 0.25);
+    this.vy -= 9.8 * sec;
+    this.hangH += this.vy * sec;
+    if (this.hangH > 0) return;
+    this.hangH = 0;
+    this.dropping = false;
+    if (visible) this.landed();
+  }
 
-    // ---- place it: on the ground (tilted to it), or hanging
+  /** Place it on the ground (tilted to it), or hanging. */
+  private settleOnGround(
+    gx: number,
+    gy: number,
+    sec: number,
+    hang: number,
+  ): void {
     const t = this.host.v.terrain;
-    const ground = t.groundAt(gx, gy);
     const fx = Math.sin(this.face);
     const fz = -Math.cos(this.face);
     const L = 0.7;
@@ -576,16 +642,23 @@ export class GoliathView {
     const step = this.rollout
       ? this.rollout.dh * (1 - smoothstep(0, 900, this.rollout.t))
       : 0;
-    this.bh = ground + this.hangH + step;
+    this.bh = t.groundAt(gx, gy) + this.hangH + step;
     this.place(gx, gy);
-    const body = this.rig.j.body;
-    body.rotation.set(
+    this.rig.j.body.rotation.set(
       Math.sin(this.time / 900) * 0.03 * hang,
       0,
       Math.sin(this.time / 700) * 0.04 * hang,
     );
-    const turn = sec > 0 ? Math.abs(angleDelta(prevFace, this.face)) / sec : 0;
-    const speed = sec > 0 ? moved / sec + turn * 0.5 : 0;
+  }
+
+  /** Hand the rig this frame's pose. */
+  private poseRig(
+    dtMs: number,
+    speed: number,
+    twist: number,
+    hang: number,
+    idle: boolean,
+  ): void {
     const pose = this.pose;
     pose.dt = dtMs;
     pose.speed = hang > 0.5 ? 0 : speed;
@@ -603,17 +676,18 @@ export class GoliathView {
       (1 - Math.min(1, speed)) *
       0.35 *
       Math.sin(this.time / 1900) *
-      (w.tick - fired > 25 ? 1 : 0);
+      (idle ? 1 : 0);
     pose.ground = this.ground;
     this.rig.update(pose);
-    this.cables.update(lift?.carriers, carrying, this.hangH, {
-      visible,
-      bh: this.bh,
-      top: this.top,
-    });
-    if (!visible || dtMs <= 0) return;
+  }
 
-    // ---- one-shots and running effects
+  /** One-shots and steam while it anchors or packs up. */
+  private anchorEffects(
+    g: NonNullable<Unit["goliath"]>,
+    k: number,
+    spikesBefore: number,
+    dtMs: number,
+  ): void {
     const fxs = this.host.fx;
     if (g.mode === "anchoring" && spikesBefore < 0.88 && this.spikes >= 0.88)
       this.spikesIn();
@@ -623,26 +697,30 @@ export class GoliathView {
         const p = this.rig.point(r, [0, -0.7, 0], tmp);
         fxs.kick(p.x, p.z, 1);
       }
-      fxs.sound("stomp", gx, gy, 0.6);
+      fxs.sound("stomp", this.gx, this.gy, 0.6);
     }
     // steam off the hydraulics as it settles and rises
     const hydraulics =
       (g.mode === "anchoring" && k < 0.45) || g.mode === "packing";
     this.steamT -= dtMs;
-    if (hydraulics && this.steamT <= 0) {
-      this.steamT =
-        g.mode === "packing"
-          ? 110 + Math.random() * 90
-          : 220 + Math.random() * 120;
-      const j = Math.random() < 0.5 ? "thighL" : "thighR";
-      fxs.steam(p3(this.rig.point(j, [0, 0.12, 0.18], tmp)), 1);
-      if (g.mode === "packing" && Math.random() < 0.4)
-        fxs.steam(
-          p3(this.rig.point("torso", [Math.random() - 0.5, 0.55, 0.5], tmp)),
-          1,
-        );
-    }
-    // a smoking shoulder (mortars down), sparks off limp arms and a dead eye; burning when near death
+    if (!hydraulics || this.steamT > 0) return;
+    this.steamT =
+      g.mode === "packing"
+        ? 110 + Math.random() * 90
+        : 220 + Math.random() * 120;
+    const j = Math.random() < 0.5 ? "thighL" : "thighR";
+    fxs.steam(p3(this.rig.point(j, [0, 0.12, 0.18], tmp)), 1);
+    if (g.mode === "packing" && Math.random() < 0.4)
+      fxs.steam(
+        p3(this.rig.point("torso", [Math.random() - 0.5, 0.55, 0.5], tmp)),
+        1,
+      );
+  }
+
+  /** A smoking shoulder (mortars down), sparks off limp arms and a dead eye; burning when near death. */
+  private damageEffects(u: Unit, dtMs: number): void {
+    const W = u.goliath!.weapons;
+    const fxs = this.host.fx;
     this.smokeT -= dtMs;
     if (!W.mortars.online && this.smokeT <= 0) {
       const share = u.hp / UNITS.goliath.hp;
@@ -655,23 +733,22 @@ export class GoliathView {
       );
     }
     this.sparkT -= dtMs;
-    if (this.sparkT <= 0 && (!W.cannons.online || !W.laser.online)) {
-      this.sparkT = 500 + Math.random() * 700;
-      const gun: GoliathGun =
-        !W.laser.online && (W.cannons.online || Math.random() < 0.4)
-          ? "eye"
-          : Math.random() < 0.5
-            ? "cannonL"
-            : "cannonR";
-      fxs.sparks(
-        p3(
-          gun === "eye"
-            ? this.rig.muzzle("eye", tmp)
-            : this.rig.point(gun, [0, 0, 0.05], tmp),
-        ),
-        3,
-      );
-    }
+    if (this.sparkT > 0 || (W.cannons.online && W.laser.online)) return;
+    this.sparkT = 500 + Math.random() * 700;
+    const gun: GoliathGun =
+      !W.laser.online && (W.cannons.online || Math.random() < 0.4)
+        ? "eye"
+        : Math.random() < 0.5
+          ? "cannonL"
+          : "cannonR";
+    fxs.sparks(
+      p3(
+        gun === "eye"
+          ? this.rig.muzzle("eye", tmp)
+          : this.rig.point(gun, [0, 0, 0.05], tmp),
+      ),
+      3,
+    );
   }
 
   /** Root at the rendered point, turned to its facing. */

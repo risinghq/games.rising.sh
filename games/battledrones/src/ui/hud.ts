@@ -1,5 +1,3 @@
-import { BUILDINGS, ECONOMY } from "../sim/balance";
-import { isTransport } from "../sim/infantry";
 import type {
   BuildingKind,
   Faction,
@@ -9,14 +7,15 @@ import type {
 } from "../sim/types";
 import { sfx } from "../core/audio";
 import type { Controller } from "../core/controller";
-import { PLAYER, isRooted } from "../core/controller";
+import { PLAYER } from "../core/controller";
 import { createBanners } from "./banners";
 import { createToasts } from "./toasts";
 import { createTutorial } from "./tutorial";
 import { createPauseMenu } from "./pause-menu";
 import { createInfoCard } from "./info-card";
 import { createBuildBar } from "./build-bar";
-import { createChips, type Chip } from "./chips";
+import { createChips } from "./chips";
+import { contextChips } from "./context-chips";
 import { createSelectionPanel } from "./selection-panel";
 import { createSurvivalHud } from "./survival";
 import { createMinimap } from "./minimap";
@@ -311,186 +310,90 @@ export function createHud(api: HudApi): Hud {
   const incomeWindow: { t: number; v: number }[] = [];
 
   let lastFrame = performance.now();
-  function update(dtMs?: number): void {
-    const nowMs = performance.now();
-    const dt = dtMs ?? Math.min(250, nowMs - lastFrame);
-    lastFrame = nowMs;
-    layout.refresh();
-    if ((api.ctrl.spectator || roster) && (w.out?.length ?? 0) !== outShown) {
-      outShown = w.out?.length ?? 0;
-      // (a replay rewound past a knockout: that side is back in)
-      for (const f of sidesOf(w))
-        root
-          .querySelector(`#versus .vs-${f}`)
-          ?.classList.toggle("out", !!w.out?.some((o) => o.faction === f));
-    }
-    // one-time hints: one at a time, never over a banner or the opener cards, paused time doesn't count
+
+  /** One-time hints: one at a time, never over a banner or the opener cards; paused time doesn't count. */
+  function showHints(dt: number): void {
     const busy = api.busy?.() ?? false;
     const quiet = busy || api.ctrl.paused || !!w.winner || banners.busy();
     const shown = hints.update(busy || api.ctrl.paused ? 0 : dt / 1000, quiet);
-    if (shown) {
-      const { x, y } = shown;
-      toast(
-        `💡 ${shown.msg}`,
-        x !== undefined && y !== undefined
-          ? () => api.centerCamera(x, y)
-          : undefined,
-        "hint",
-        shown.ms ?? HINTS.showMs,
-      );
-    }
-    // (a duel's pause menu: Leave appears once the link is lost, "Resign and leave" while packets arrive)
-    pauseMenu.refresh();
-    const fs = f();
-    // (a sound duel: orders still on their way count as applied, controller.ts BuildView)
-    const view = api.ctrl.view();
-    const scrap = Math.floor(view.scrap);
+    if (!shown) return;
+    const { x, y } = shown;
+    toast(
+      `💡 ${shown.msg}`,
+      x !== undefined && y !== undefined
+        ? () => api.centerCamera(x, y)
+        : undefined,
+      "hint",
+      shown.ms ?? HINTS.showMs,
+    );
+  }
+
+  /** Strike through the sides that are out (a replay rewound past a knockout brings that side back). */
+  function syncKnockouts(): void {
+    if (!(api.ctrl.spectator || roster)) return;
+    if ((w.out?.length ?? 0) === outShown) return;
+    outShown = w.out?.length ?? 0;
+    for (const f of sidesOf(w))
+      root
+        .querySelector(`#versus .vs-${f}`)
+        ?.classList.toggle("out", !!w.out?.some((o) => o.faction === f));
+  }
+
+  /** Scrap earned so far: harvested, salvaged, and from Uplinks and crates. */
+  function scrapEarned(): number {
+    const os = w.objectives.stats[PLAYER];
+    const st = f().stats;
+    return (
+      st.scrapHarvested + st.scrapSalvaged + os.uplinkScrap + os.crateScrap
+    );
+  }
+
+  /** The scrap, the clock and the income rate over the last 60 s; each touches the DOM only when it changes. */
+  function syncResources(scrapNow: number): void {
+    const scrap = Math.floor(scrapNow);
     if (scrap !== lastScrap) {
       lastScrap = scrap;
       scrapEl.textContent = String(scrap);
     }
     const secs = api.matchSeconds();
     const clock = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
-    if (clock !== lastClock) {
-      lastClock = clock;
-      clockEl.textContent = clock;
-      // income over the last 60 s of harvesting and salvage
-      const os = w.objectives.stats[PLAYER];
-      const earned =
-        fs.stats.scrapHarvested +
-        fs.stats.scrapSalvaged +
-        os.uplinkScrap +
-        os.crateScrap;
-      incomeWindow.push({ t: secs, v: earned });
-      while (incomeWindow.length > 1 && secs - incomeWindow[0]!.t > 60)
-        incomeWindow.shift();
-      const first = incomeWindow[0]!;
-      const span = Math.max(10, secs - first.t);
-      const rate = ((earned - first.v) / span) * 60;
-      rateEl.textContent = secs > 10 ? `+${Math.round(rate)}/m` : "";
-    }
+    if (clock === lastClock) return;
+    lastClock = clock;
+    clockEl.textContent = clock;
+    const earned = scrapEarned();
+    incomeWindow.push({ t: secs, v: earned });
+    while (incomeWindow.length > 1 && secs - incomeWindow[0]!.t > 60)
+      incomeWindow.shift();
+    const first = incomeWindow[0]!;
+    const span = Math.max(10, secs - first.t);
+    const rate = ((earned - first.v) / span) * 60;
+    rateEl.textContent = secs > 10 ? `+${Math.round(rate)}/m` : "";
+  }
+
+  function update(dtMs?: number): void {
+    const nowMs = performance.now();
+    const dt = dtMs ?? Math.min(250, nowMs - lastFrame);
+    lastFrame = nowMs;
+    layout.refresh();
+    syncKnockouts();
+    showHints(dt);
+    // (a duel's pause menu: Leave appears once the link is lost, "Resign and leave" while packets arrive)
+    pauseMenu.refresh();
+    // (a sound duel: orders still on their way count as applied, controller.ts BuildView)
+    const view = api.ctrl.view();
+    syncResources(view.scrap);
     surv?.update();
     ops?.update();
-
-    const ctrl = api.ctrl;
     tutorial.tick();
-    // chips
-    const chips: Chip[] = [];
-    // phones narrower than this get short chip labels so the squad chips fit on one row
-    const narrow = window.innerWidth < 400;
-    const armed = api.targetChip?.();
-    if (armed) {
-      // a calldown is armed: tap the map to fire it (src/ui/powers.ts)
-      chips.push({
-        id: "target",
-        label: armed.label,
-        cls: "info",
-        on: () => {},
-      });
-      chips.push({
-        id: "untarget",
-        label: "✕",
-        cls: "warn",
-        on: () => armed.cancel(),
-      });
-    } else if (ctrl.placing) {
-      // the ghost's spot: build it here, or why not (src/game/placement-view.ts)
-      const why = ctrl.placementProblem();
-      chips.push({
-        id: "place",
-        label: why ? `⚠ ${why}` : `✓ Place ${BUILDINGS[ctrl.placing].name}`,
-        cls: why ? "place bad" : "place go",
-        on: () => ctrl.commitPlacement(),
-      });
-      chips.push({
-        id: "cancel",
-        label: "✕",
-        cls: "warn",
-        on: () => (ctrl.placing = null),
-      });
-    } else if (ctrl.selectedUnits.size > 0 && !ctrl.spectator) {
-      // loaded Condors: drop the squads where they are (a long-press on the map drops them there);
-      // a lift in the air: set its Goliath down where it hovers
-      const aboard = ctrl.aboardSelected();
-      const lifts = ctrl.liftsSelected();
-      const setDown = lifts.some((g) => g.goliath!.lift!.phase === "carrying");
-      const anchor = chipRow.goliathChip(ctrl.goliathsSelected(), narrow);
-      const unload = aboard > 0 || setDown;
-      chips.push({
-        id: "stop",
-        label: narrow && (unload || anchor) ? "■" : "■ Stop",
-        on: () => ctrl.stopSelected(),
-      });
-      if (unload)
-        chips.push({
-          id: "unload",
-          label: aboard > 0 ? `⇣ Unload ${aboard}` : "⇣ Set down",
-          cls: "unload",
-          on: () => ctrl.unloadSelected(),
-        });
-      if (anchor) chips.push(anchor);
-      // (unarmed Condors, lifts and anchored Goliaths have no fights to skip: Move only would
-      // change nothing; on a phone the Unload or anchor chip takes its place in a mixed
-      // selection, so the row stays one row. A sound duel: as the orders on their way leave them)
-      const lifting = ctrl.liftMembers();
-      const ahead = ctrl.ahead();
-      const marchers = [...ctrl.selectedUnits].some((id) => {
-        const u = w.units.get(id);
-        return (
-          !!u &&
-          !isTransport(u.kind) &&
-          !lifting.has(id) &&
-          !isRooted(ahead.unit(u))
-        );
-      });
-      if (marchers && (!narrow || (!unload && !anchor) || ctrl.forceMove))
-        chips.push({
-          id: "move",
-          label: narrow ? "➜ Move" : "➜ Move only",
-          active: ctrl.forceMove,
-          on: () => (ctrl.forceMove = !ctrl.forceMove),
-        });
-      chips.push({ id: "clear", label: "✕", on: () => ctrl.clearSelection() });
-    } else if (ctrl.selectedBuilding !== null && !ctrl.spectator) {
-      const b = w.buildings.get(ctrl.selectedBuilding);
-      if (b && b.kind !== "hq") {
-        const refund = Math.floor(
-          BUILDINGS[b.kind].cost *
-            ECONOMY.sellRefund *
-            (b.hp / BUILDINGS[b.kind].hp),
-        );
-        chips.push({
-          id: "sell",
-          label: `$ Sell +${refund}`,
-          cls: "warn",
-          on: () => ctrl.sellSelected(),
-        });
-      }
-      chips.push({ id: "clear", label: "✕", on: () => ctrl.clearSelection() });
-    } else if (!ctrl.spectator) {
-      // (anchored Goliaths stay put: they're neither the army ⚔ grabs nor idle)
-      const army = ctrl.armyIds().length;
-      // units with no orders, when that's not simply everyone
-      const idle = army > 0 ? ctrl.idleArmy() : [];
-      const showIdle = idle.length > 0 && idle.length < army;
-      // Last Stand: bring the next wave in early
-      const call = surv?.chip();
-      if (army)
-        chips.push({
-          id: "army",
-          label: narrow && (showIdle || call) ? "⚔ Army" : "⚔ Select army",
-          on: () => ctrl.selectArmy(),
-        });
-      if (showIdle)
-        chips.push({
-          id: "idle",
-          label: `💤 Idle ${idle.length}`,
-          cls: "idle",
-          on: () => ctrl.selectUnits(ctrl.idleArmy()),
-        });
-      if (call) chips.push(call);
-    }
-    chipRow.render(chips);
+    chipRow.render(
+      contextChips({
+        api,
+        world: w,
+        goliathChip: (narrow) =>
+          chipRow.goliathChip(api.ctrl.goliathsSelected(), narrow),
+        waveChip: () => surv?.chip() ?? null,
+      }),
+    );
     selection.render();
     buildBar.update(view);
     minimap.update(performance.now());
