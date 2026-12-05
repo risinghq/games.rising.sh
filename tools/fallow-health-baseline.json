@@ -1,11 +1,6 @@
 {
   "kind": "health",
   "finding_counts": {
-    "games/battledrones/src/core/score/composer.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/game/overlay.ts": {
       "complexity_critical": {
         "count": 1
