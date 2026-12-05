@@ -76,11 +76,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/sim/economy/income.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/sim/transport.ts": {
       "complexity_critical": {
         "count": 1

@@ -2,7 +2,7 @@ import { ECONOMY, TICK_RATE } from "../balance";
 import { hasGoliath } from "../goliath";
 import { moveUnitToward } from "../movement";
 import { isStunned } from "../stun";
-import { Terrain, type World } from "../types";
+import { Terrain, type Unit, type UnitOrder, type World } from "../types";
 import {
   isResource,
   nearestDropSite,
@@ -68,117 +68,128 @@ function dockPoint(
   return { x: cx, y: south ? b.ty + size + 0.5 : b.ty - 0.5 };
 }
 
+type HarvestOrder = Extract<UnitOrder, { type: "harvest" }>;
+
+const perTick = (rate: number) => rate / TICK_RATE;
+
+// under fire: abandon mining and run for a drop-off until the heat is off
+// (toBase/unloading already head home, so only interrupt field phases)
+function flee(w: World, u: Unit, o: HarvestOrder): boolean {
+  if (w.tick - u.damagedTick >= FLEE_TICKS) return false;
+  if (o.phase !== "toField" && o.phase !== "harvesting") return false;
+  const home = nearestDropSite(w, u.faction, u.x, u.y, "ground");
+  if (!home) return false;
+  const d = dockPoint(w, home, u.x, u.y);
+  moveUnitToward(w, u, d.x, d.y);
+  o.phase = "toField"; // resume mining from scratch once safe
+  return true;
+}
+
+function goToField(w: World, u: Unit, o: HarvestOrder): void {
+  // already standing on minable scrap? dig in right here — this also
+  // resolves the jam where several harvesters contest one tile centre
+  // and separation steering keeps all but one from ever "arriving"
+  const curI = tileIndex(w, Math.floor(u.x), Math.floor(u.y));
+  if (
+    isResource(w, curI) &&
+    hypot(Math.floor(u.x) - o.fieldX, Math.floor(u.y) - o.fieldY) < 4
+  ) {
+    o.fieldX = Math.floor(u.x);
+    o.fieldY = Math.floor(u.y);
+    o.phase = "harvesting";
+    return;
+  }
+  if (!isResource(w, tileIndex(w, o.fieldX, o.fieldY))) {
+    const next = nearestReachableResource(w, u.x, u.y, u.faction);
+    if (!next) {
+      u.order = { type: "idle" };
+      return;
+    }
+    o.fieldX = next.x;
+    o.fieldY = next.y;
+  }
+  if (!moveUnitToward(w, u, o.fieldX + 0.5, o.fieldY + 0.5)) return;
+  // unreachable fields make moveUnitToward "arrive" instantly — only
+  // start digging if we're really there
+  if (hypot(o.fieldX + 0.5 - u.x, o.fieldY + 0.5 - u.y) < 2.2) {
+    o.phase = "harvesting";
+    return;
+  }
+  // that field is cut off — settle for the nearest one we can reach
+  const next = nearestReachableResource(w, u.x, u.y, u.faction);
+  if (next && (next.x !== o.fieldX || next.y !== o.fieldY)) {
+    o.fieldX = next.x;
+    o.fieldY = next.y;
+    u.path = null;
+  } else u.order = { type: "idle" };
+}
+
+function mine(w: World, u: Unit, o: HarvestOrder): void {
+  const i = tileIndex(w, o.fieldX, o.fieldY);
+  const available = w.scrap[i]!;
+  if (available <= 0) {
+    o.phase = "toField";
+    return;
+  }
+  const value = w.terrain[i] === Terrain.Crystal ? ECONOMY.crystalValue : 1;
+  const room = (ECONOMY.harvesterCapacity - u.cargo) / value;
+  const mined = Math.min(perTick(ECONOMY.harvestRate), available, room);
+  u.cargo += mined * value;
+  w.scrap[i] = Math.max(0, available - mined);
+  if (u.cargo >= ECONOMY.harvesterCapacity - 1e-6) {
+    u.cargo = ECONOMY.harvesterCapacity;
+    o.phase = "toBase";
+  }
+}
+
+function goToBase(w: World, u: Unit, o: HarvestOrder): void {
+  // (an anchored Goliath counts; once it starts packing up it doesn't, and this reroutes)
+  const home = nearestDropSite(w, u.faction, u.x, u.y, "ground");
+  if (!home) {
+    // a base on the move (a Goliath packing up, walking or on a lift) will dig in again: wait for it, loaded
+    if (!hasGoliath(w, u.faction)) u.order = { type: "idle" };
+    return;
+  }
+  const d = dockPoint(w, home, u.x, u.y);
+  if (!moveUnitToward(w, u, d.x, d.y) && distToSite(home, u.x, u.y) >= 1.2)
+    return;
+  o.phase = "unloading";
+  w.fx.push({
+    type: "deposit",
+    faction: u.faction,
+    id: u.id,
+    x: home.tx + home.size / 2,
+    y: home.ty + home.size / 2,
+    amount: u.cargo * incomeOf(w, u.faction),
+  });
+}
+
+function unload(w: World, u: Unit, o: HarvestOrder): void {
+  const transfer = Math.min(perTick(ECONOMY.unloadRate), u.cargo);
+  u.cargo -= transfer;
+  const f = w.factions[u.faction];
+  const mult = incomeOf(w, u.faction);
+  f.scrap += transfer * mult;
+  f.stats.scrapHarvested += transfer * mult;
+  if (u.cargo <= 1e-6) {
+    u.cargo = 0;
+    o.phase = "toField";
+  }
+}
+
+const PHASES = {
+  toField: goToField,
+  harvesting: mine,
+  toBase: goToBase,
+  unloading: unload,
+};
+
 export function tickHarvest(w: World): void {
   for (const u of w.units.values()) {
-    if (u.order.type !== "harvest") continue;
-    if (isStunned(w, u.id)) continue; // EMP'd: frozen in place
     const o = u.order;
-    const perTick = (rate: number) => rate / TICK_RATE;
-
-    // under fire: abandon mining and run for a drop-off until the heat is off
-    // (toBase/unloading already head home, so only interrupt field phases)
-    if (
-      w.tick - u.damagedTick < FLEE_TICKS &&
-      (o.phase === "toField" || o.phase === "harvesting")
-    ) {
-      const home = nearestDropSite(w, u.faction, u.x, u.y, "ground");
-      if (home) {
-        const d = dockPoint(w, home, u.x, u.y);
-        moveUnitToward(w, u, d.x, d.y);
-        o.phase = "toField"; // resume mining from scratch once safe
-        continue;
-      }
-    }
-
-    if (o.phase === "toField") {
-      // already standing on minable scrap? dig in right here — this also
-      // resolves the jam where several harvesters contest one tile centre
-      // and separation steering keeps all but one from ever "arriving"
-      const curI = tileIndex(w, Math.floor(u.x), Math.floor(u.y));
-      if (
-        isResource(w, curI) &&
-        hypot(Math.floor(u.x) - o.fieldX, Math.floor(u.y) - o.fieldY) < 4
-      ) {
-        o.fieldX = Math.floor(u.x);
-        o.fieldY = Math.floor(u.y);
-        o.phase = "harvesting";
-        continue;
-      }
-      const i = tileIndex(w, o.fieldX, o.fieldY);
-      if (!isResource(w, i)) {
-        const next = nearestReachableResource(w, u.x, u.y, u.faction);
-        if (!next) {
-          u.order = { type: "idle" };
-          continue;
-        }
-        o.fieldX = next.x;
-        o.fieldY = next.y;
-      }
-      if (moveUnitToward(w, u, o.fieldX + 0.5, o.fieldY + 0.5)) {
-        // unreachable fields make moveUnitToward "arrive" instantly — only
-        // start digging if we're really there
-        if (hypot(o.fieldX + 0.5 - u.x, o.fieldY + 0.5 - u.y) < 2.2)
-          o.phase = "harvesting";
-        else {
-          // that field is cut off — settle for the nearest one we can reach
-          const next = nearestReachableResource(w, u.x, u.y, u.faction);
-          if (next && (next.x !== o.fieldX || next.y !== o.fieldY)) {
-            o.fieldX = next.x;
-            o.fieldY = next.y;
-            u.path = null;
-          } else u.order = { type: "idle" };
-        }
-      }
-    } else if (o.phase === "harvesting") {
-      const i = tileIndex(w, o.fieldX, o.fieldY);
-      const available = w.scrap[i]!;
-      if (available <= 0) {
-        o.phase = "toField";
-        continue;
-      }
-      const value = w.terrain[i] === Terrain.Crystal ? ECONOMY.crystalValue : 1;
-      const room = (ECONOMY.harvesterCapacity - u.cargo) / value;
-      const mined = Math.min(perTick(ECONOMY.harvestRate), available, room);
-      u.cargo += mined * value;
-      w.scrap[i] = Math.max(0, available - mined);
-      if (u.cargo >= ECONOMY.harvesterCapacity - 1e-6) {
-        u.cargo = ECONOMY.harvesterCapacity;
-        o.phase = "toBase";
-      }
-    } else if (o.phase === "toBase") {
-      // (an anchored Goliath counts; once it starts packing up it doesn't, and this reroutes)
-      const home = nearestDropSite(w, u.faction, u.x, u.y, "ground");
-      if (!home) {
-        // a base on the move (a Goliath packing up, walking or on a lift) will dig in again: wait for it, loaded
-        if (!hasGoliath(w, u.faction)) u.order = { type: "idle" };
-        continue;
-      }
-      const d = dockPoint(w, home, u.x, u.y);
-      if (moveUnitToward(w, u, d.x, d.y) || distToSite(home, u.x, u.y) < 1.2) {
-        o.phase = "unloading";
-        const c = { x: home.tx + home.size / 2, y: home.ty + home.size / 2 };
-        const amount = u.cargo * incomeOf(w, u.faction);
-        w.fx.push({
-          type: "deposit",
-          faction: u.faction,
-          id: u.id,
-          x: c.x,
-          y: c.y,
-          amount,
-        });
-      }
-    } else {
-      // unloading
-      const transfer = Math.min(perTick(ECONOMY.unloadRate), u.cargo);
-      u.cargo -= transfer;
-      const f = w.factions[u.faction];
-      const mult = incomeOf(w, u.faction);
-      f.scrap += transfer * mult;
-      f.stats.scrapHarvested += transfer * mult;
-      if (u.cargo <= 1e-6) {
-        u.cargo = 0;
-        o.phase = "toField";
-      }
-    }
+    if (o.type !== "harvest") continue;
+    if (isStunned(w, u.id)) continue; // EMP'd: frozen in place
+    if (flee(w, u, o)) continue;
+    PHASES[o.phase](w, u, o);
   }
 }
