@@ -6,7 +6,7 @@ import {
   BUILDINGS, DAMAGE_VS, ECONOMY, GOLIATH, INFANTRY, OBJECTIVES, TERRAIN, UNITS, shotDamage,
   type ArmedStats, type GoliathWeaponStats
 } from "./sim/balance";
-import { COUNTERS } from "./game/advisor";
+import { COUNTERS } from "./core/advisor";
 import { Terrain, type ArmorClass, type BuildingKind, type UnitKind } from "./sim/types";
 
 const FEATURES: Record<UnitKind, string[]> = {

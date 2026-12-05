@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planTicks } from "../src/game/awareness";
+import { planTicks } from "../src/core/awareness";
 import { PacketAir, type PacketAirOptions } from "../src/link/packet-air";
 import { RoomLink } from "../src/link/room-transport";
 import type { LinkTransport } from "../src/link/transport";

@@ -415,7 +415,7 @@ describe("the guard chain (audio.ts)", () => {
 
 describe("link mode", () => {
   it("speaks no words: radioCheck codes instead, and the speech priming waits", async () => {
-    const { radioCheck } = await import("../src/game/announcer");
+    const { radioCheck } = await import("../src/core/announcer");
     const prime = listeners.pointerup?.[0];
     expect(prime).toBeDefined();
     sfx.linkMode = true;

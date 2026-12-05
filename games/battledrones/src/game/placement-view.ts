@@ -19,7 +19,7 @@ import { setVariant } from "./three/materials";
 import { buildingDef, instance, type ModelInstance } from "./three/models";
 import type { Label, ScreenRect } from "./three/screen";
 import type { View } from "./three/view";
-import { radioCue } from "./announcer";
+import { radioCue } from "../core/announcer";
 import { PLAYER, type Controller } from "../core/controller";
 import type { GesturePointer } from "./gestures";
 

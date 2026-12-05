@@ -1617,7 +1617,7 @@ button {
     min-height: 44px;
   }
 }
-/* announcer radio captions (hud.radio, src/game/announcer.ts): small, quick, tap to jump */
+/* announcer radio captions (hud.radio, src/core/announcer.ts): small, quick, tap to jump */
 .toast.radio {
   position: relative;
   display: inline-flex;

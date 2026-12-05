@@ -773,7 +773,7 @@ now follows it, scheduled 200 ms ahead on the AudioContext clock at 96 BPM
 Every player action gets a voiced answer, and the big moments are called
 out without eating screen space (C&C's EVA, arena-shooter streaks).
 
-- **Unit chirp-voices** (`src/game/voices.ts`): each unit class has a
+- **Unit chirp-voices** (`src/core/voices.ts`): each unit class has a
   synthesized robot voice: a carrier glides through two formant
   band-passes, plus a dry share so thin voices carry on phone speakers.
   Mastodons growl at 80 Hz, Hornets drone with FM buzz, Wasps buzz at 60 Hz,
@@ -888,7 +888,7 @@ out without eating screen space (C&C's EVA, arena-shooter streaks).
 
 On a 6" screen you can't see the fight you should react to, warnings used
 to come after the damage, toasts covered the battlefield, and the build-up
-dragged. Rules in `src/game/awareness.ts` (engine-free, tested), wired up
+dragged. Rules in `src/core/awareness` (engine-free, tested), wired up
 in `awareness-view.ts`, widgets in `src/ui/awareness.ts`. Everything is
 fog-respecting: hits on your own things, shots your units fire, and only
 enemies you can currently see.
@@ -994,7 +994,7 @@ enemies you can currently see.
 ### Command UX: squads, build advisor, placement
 
 Commanding on a phone shouldn't be a chore. Rules in engine-free, tested
-modules (`src/core/squads.ts`, `src/game/advisor.ts`, `src/sim/placement.ts`);
+modules (`src/core/squads.ts`, `src/core/advisor.ts`, `src/sim/placement.ts`);
 widgets in `src/ui/command.ts` and `src/game/placement-view.ts`.
 
 - **Squads** (control groups for thumbs): three 42 px chips at the head of

@@ -14,7 +14,7 @@ import { goliathsOf } from "../../sim/goliath";
 import { isMulti } from "../../sim/sides";
 import type { Faction, FxEvent } from "../../sim/types";
 import { calldownThreatens } from "../awareness";
-import { CalldownCredit, powerName, powerPhrase, type CalldownKill } from "../../core/calldown-credit";
+import { CalldownCredit, powerName, powerPhrase, type CalldownKill } from "../calldown-credit";
 import { AirCallouts } from "./air-callouts";
 import { GoliathCallouts } from "./goliath-callouts";
 import { KillCallouts } from "./kill-callouts";

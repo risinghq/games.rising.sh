@@ -1,5 +1,5 @@
 /**
- * DOM widgets for battle awareness and tempo (rules in src/game/awareness.ts,
+ * DOM widgets for battle awareness and tempo (rules in src/core/awareness,
  * wiring in src/game/awareness-view.ts):
  *
  * - a speed chip beside the clock (1× → 1.5× → 2×, spectators 4×), and the
@@ -14,7 +14,7 @@
  * Mounted into the existing HUD root without touching its template, so the
  * HUD stays one file other features can extend.
  */
-import type { Rect } from "../game/awareness";
+import type { Rect } from "../core/awareness";
 
 export interface ArrowSpec {
   key: string;

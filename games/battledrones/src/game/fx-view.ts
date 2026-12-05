@@ -10,7 +10,7 @@ import type { Fx } from "./render/fx";
 import type { CameraRig } from "./three/camera";
 import type { Terrain3D } from "./three/terrain";
 import { AIR_H, type P3 } from "./three/view";
-import { voices, type VoiceHooks } from "./voices";
+import { voices, type VoiceHooks } from "../core/voices";
 import type { Vision } from "./vision";
 
 /** Seconds between two "under attack" alerts. */
