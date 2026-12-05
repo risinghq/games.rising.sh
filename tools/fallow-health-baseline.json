@@ -141,11 +141,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/ui/selection-panel.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/versus/lobby-sheet.ts": {
       "complexity_critical": {
         "count": 1
