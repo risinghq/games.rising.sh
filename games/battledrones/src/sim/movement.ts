@@ -50,14 +50,28 @@ function stepCost(w: World, idx: number, mc: MoveClass): number {
   return 1 / (terrainMult(TERRAIN[w.terrain[idx] as Terrain], mc) || 1);
 }
 
+type Tile = { x: number; y: number };
+
 /** A* working arrays, grown to the largest map seen and reused by every search. */
-let scratch: {
+interface Scratch {
   g: Float32Array;
   from: Int32Array;
   seen: Uint32Array;
   shut: Uint32Array;
   gen: number;
-} | null = null;
+}
+let scratch: Scratch | null = null;
+
+/** One A* search: what it may step on, its scan turn, its working arrays, its open heap and its heuristic. */
+interface Search {
+  w: World;
+  mc: MoveClass;
+  q: number;
+  pass: (x: number, y: number) => boolean;
+  sc: Scratch;
+  heap: number[];
+  h: (idx: number) => number;
+}
 
 /**
  * 8-directional A* over the tile grid, weighted by terrain speed (roads are
@@ -71,7 +85,7 @@ export function findPath(
   toY: number,
   mc: MoveClass = "ground",
   faction?: Faction,
-): { x: number; y: number }[] | null {
+): Tile[] | null {
   const pass = (x: number, y: number) => passable(w, x, y, mc);
   // scan orders run in the side's own frame (red's is blue's turned 180°, green's
   // and purple's a quarter turn), so equal-cost ties resolve as mirror images for
@@ -91,36 +105,51 @@ export function findPath(
   const labels = region ? regionLabels(w, mc as LandClass) : null;
   const ok = (x: number, y: number) =>
     pass(x, y) && (!labels || labels[y * w.width + x] === region);
-  // If the goal tile itself is blocked or cut off, walk to the nearest tile
-  // we can reach around it (spiral search, small radius), preferring ones
-  // nearer to us; nothing in reach gives up at once instead of flooding.
-  if (!ok(gx, gy)) {
-    let found: { x: number; y: number } | null = null;
-    for (let r = 1; r <= 6 && !found; r++) {
-      let bestD = Infinity;
-      for (let i = -r; i <= r; i++)
-        for (let j = -r; j <= r; j++) {
-          const [dx, dy] = turnVec(q, j, i);
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-          if (!ok(gx + dx, gy + dy)) continue;
-          const d = hypot(gx + dx - sx, gy + dy - sy);
-          if (d < bestD) {
-            bestD = d;
-            found = { x: gx + dx, y: gy + dy };
-          }
-        }
-    }
-    if (!found) return null;
-    gx = found.x;
-    gy = found.y;
-  }
-  if (sx === gx && sy === gy) return [{ x: gx + 0.5, y: gy + 0.5 }];
+  const goal = ok(gx, gy) ? { x: gx, y: gy } : nearGoal(q, sx, sy, gx, gy, ok);
+  if (!goal) return null;
+  if (sx === goal.x && sy === goal.y)
+    return [{ x: goal.x + 0.5, y: goal.y + 0.5 }];
+  return aStar(w, mc, q, pass, sy * w.width + sx, goal.y * w.width + goal.x);
+}
 
-  const W = w.width;
-  const H = w.height;
-  const n = W * H;
-  // scratch arrays shared by every search (a generation stamp marks the
-  // entries this search has written, so nothing needs clearing)
+/**
+ * The goal tile blocked or cut off: the nearest tile we can reach around it
+ * (spiral search, small radius), preferring ones nearer to us; null when
+ * nothing is in reach, so the search gives up at once instead of flooding.
+ */
+function nearGoal(
+  q: number,
+  sx: number,
+  sy: number,
+  gx: number,
+  gy: number,
+  ok: (x: number, y: number) => boolean,
+): Tile | null {
+  for (let r = 1; r <= 6; r++) {
+    let found: Tile | null = null;
+    let bestD = Infinity;
+    for (let i = -r; i <= r; i++)
+      for (let j = -r; j <= r; j++) {
+        const [dx, dy] = turnVec(q, j, i);
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (!ok(gx + dx, gy + dy)) continue;
+        const d = hypot(gx + dx - sx, gy + dy - sy);
+        if (d < bestD) {
+          bestD = d;
+          found = { x: gx + dx, y: gy + dy };
+        }
+      }
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * The shared scratch arrays, grown to `n` tiles, for a new search: a
+ * generation stamp marks the entries this search writes, so nothing needs
+ * clearing.
+ */
+function freshScratch(n: number): Scratch {
   if (!scratch || scratch.g.length < n)
     scratch = {
       g: new Float32Array(n),
@@ -135,96 +164,129 @@ export function findPath(
     sc.shut.fill(0);
     sc.gen = 1;
   }
-  const gen = sc.gen;
-  const gOf = (i: number) => (sc.seen[i] === gen ? sc.g[i]! : Infinity);
-  const startIdx = sy * W + sx;
-  const goalIdx = gy * W + gx;
-  sc.seen[startIdx] = gen;
-  sc.g[startIdx] = 0;
-  // simple binary heap of [f, idx]
-  const heap: number[] = [];
-  const push = (f: number, idx: number) => {
-    heap.push(f, idx);
-    let i = heap.length / 2 - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (heap[p * 2]! <= heap[i * 2]!) break;
-      for (let k = 0; k < 2; k++) {
-        const t = heap[p * 2 + k]!;
-        heap[p * 2 + k] = heap[i * 2 + k]!;
-        heap[i * 2 + k] = t;
-      }
-      i = p;
-    }
-  };
-  const pop = (): number => {
-    const idx = heap[1]!;
-    const last = heap.length - 2;
-    heap[0] = heap[last]!;
-    heap[1] = heap[last + 1]!;
-    heap.length = last;
-    let i = 0;
-    const size = heap.length / 2;
-    for (;;) {
-      const l = i * 2 + 1;
-      const r = l + 1;
-      let m = i;
-      if (l < size && heap[l * 2]! < heap[m * 2]!) m = l;
-      if (r < size && heap[r * 2]! < heap[m * 2]!) m = r;
-      if (m === i) break;
-      for (let k = 0; k < 2; k++) {
-        const t = heap[m * 2 + k]!;
-        heap[m * 2 + k] = heap[i * 2 + k]!;
-        heap[i * 2 + k] = t;
-      }
-      i = m;
-    }
-    return idx;
-  };
+  return sc;
+}
+
+/** A* from tile index `startIdx` to `goalIdx`: the tile-centre waypoints after the start, or null when unreachable. */
+function aStar(
+  w: World,
+  mc: MoveClass,
+  q: number,
+  pass: (x: number, y: number) => boolean,
+  startIdx: number,
+  goalIdx: number,
+): Tile[] | null {
+  const W = w.width;
+  const sc = freshScratch(W * w.height);
+  const gx = goalIdx % W;
+  const gy = Math.floor(goalIdx / W);
   const h = (idx: number) => {
     const dx = Math.abs((idx % W) - gx);
     const dy = Math.abs(Math.floor(idx / W) - gy);
     return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) / MAX_TERRAIN_SPEED;
   };
-  push(h(startIdx), startIdx);
-
-  while (heap.length > 0) {
-    const cur = pop();
-    if (cur === goalIdx) {
-      const path: { x: number; y: number }[] = [];
-      for (let idx = goalIdx; idx !== startIdx; idx = sc.from[idx]!)
-        path.push({ x: (idx % W) + 0.5, y: Math.floor(idx / W) + 0.5 });
-      path.reverse();
-      return path;
-    }
-    if (sc.shut[cur] === gen) continue;
-    sc.shut[cur] = gen;
+  const s: Search = { w, mc, q, pass, sc, heap: [], h };
+  sc.seen[startIdx] = sc.gen;
+  sc.g[startIdx] = 0;
+  heapPush(s.heap, h(startIdx), startIdx);
+  while (s.heap.length > 0) {
+    const cur = heapPop(s.heap);
+    if (cur === goalIdx) return tracePath(sc.from, W, startIdx, goalIdx);
+    if (sc.shut[cur] === sc.gen) continue;
+    sc.shut[cur] = sc.gen;
     const cx = cur % W;
     const cy = Math.floor(cur / W);
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
         const [dx, dy] = turnVec(q, j, i);
-        if (dx === 0 && dy === 0) continue;
-        const nx = cx + dx;
-        const ny = cy + dy;
-        if (!pass(nx, ny)) continue;
-        // no diagonal corner-cutting past blocked orthogonals
-        if (dx !== 0 && dy !== 0 && (!pass(cx + dx, cy) || !pass(cx, cy + dy)))
-          continue;
-        const nIdx = ny * W + nx;
-        if (sc.shut[nIdx] === gen) continue;
-        const cost =
-          (dx !== 0 && dy !== 0 ? 1.4142 : 1) * stepCost(w, nIdx, mc);
-        const g = sc.g[cur]! + cost;
-        if (g < gOf(nIdx)) {
-          sc.seen[nIdx] = gen;
-          sc.g[nIdx] = g;
-          sc.from[nIdx] = cur;
-          push(g + h(nIdx), nIdx);
-        }
+        if (dx !== 0 || dy !== 0) relax(s, cur, cx, cy, dx, dy);
       }
   }
   return null; // unreachable
+}
+
+/** Step from tile `cur` at (cx, cy) by (dx, dy): open the neighbour, or lower its cost, when this way is cheaper. */
+function relax(
+  s: Search,
+  cur: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+): void {
+  const { sc, pass } = s;
+  const nx = cx + dx;
+  const ny = cy + dy;
+  if (!pass(nx, ny)) return;
+  const diagonal = dx !== 0 && dy !== 0;
+  // no diagonal corner-cutting past blocked orthogonals
+  if (diagonal && (!pass(cx + dx, cy) || !pass(cx, cy + dy))) return;
+  const nIdx = ny * s.w.width + nx;
+  if (sc.shut[nIdx] === sc.gen) return;
+  const cost = (diagonal ? 1.4142 : 1) * stepCost(s.w, nIdx, s.mc);
+  const g = sc.g[cur]! + cost;
+  const known = sc.seen[nIdx] === sc.gen ? sc.g[nIdx]! : Infinity;
+  if (g >= known) return;
+  sc.seen[nIdx] = sc.gen;
+  sc.g[nIdx] = g;
+  sc.from[nIdx] = cur;
+  heapPush(s.heap, g + s.h(nIdx), nIdx);
+}
+
+/** The waypoints from the start (excluded) to the goal, read back along `from`. */
+function tracePath(
+  from: Int32Array,
+  W: number,
+  startIdx: number,
+  goalIdx: number,
+): Tile[] {
+  const path: Tile[] = [];
+  for (let idx = goalIdx; idx !== startIdx; idx = from[idx]!)
+    path.push({ x: (idx % W) + 0.5, y: Math.floor(idx / W) + 0.5 });
+  path.reverse();
+  return path;
+}
+
+/** Push [f, idx] onto a binary min-heap kept as flat pairs. */
+function heapPush(heap: number[], f: number, idx: number): void {
+  heap.push(f, idx);
+  let i = heap.length / 2 - 1;
+  while (i > 0) {
+    const p = (i - 1) >> 1;
+    if (heap[p * 2]! <= heap[i * 2]!) break;
+    swapPairs(heap, p, i);
+    i = p;
+  }
+}
+
+/** Pop the idx with the lowest f off the heap. */
+function heapPop(heap: number[]): number {
+  const idx = heap[1]!;
+  const last = heap.length - 2;
+  heap[0] = heap[last]!;
+  heap[1] = heap[last + 1]!;
+  heap.length = last;
+  const size = heap.length / 2;
+  let i = 0;
+  for (;;) {
+    const l = i * 2 + 1;
+    const r = l + 1;
+    let m = i;
+    if (l < size && heap[l * 2]! < heap[m * 2]!) m = l;
+    if (r < size && heap[r * 2]! < heap[m * 2]!) m = r;
+    if (m === i) break;
+    swapPairs(heap, m, i);
+    i = m;
+  }
+  return idx;
+}
+
+function swapPairs(heap: number[], a: number, b: number): void {
+  for (let k = 0; k < 2; k++) {
+    const t = heap[a * 2 + k]!;
+    heap[a * 2 + k] = heap[b * 2 + k]!;
+    heap[b * 2 + k] = t;
+  }
 }
 
 /** Tiles per tick this unit moves at its current position. */
@@ -419,69 +481,80 @@ function separate(w: World, driving: Set<number>): void {
   const units = [...w.units.values()].filter(
     (u) => u.order.type !== "lift" && !isLifted(u),
   );
-  for (let i = 0; i < units.length; i++) {
-    const a = units[i]!;
-    const da = UNITS[a.kind].domain;
-    const ia = isInfantry(a.kind);
-    for (let j = i + 1; j < units.length; j++) {
-      const b = units[j]!;
-      if (UNITS[b.kind].domain !== da) continue;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const reach = Math.max(1.2, UNITS[a.kind].radius + UNITS[b.kind].radius);
-      if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue;
-      const ib = isInfantry(b.kind);
-      if (ia !== ib && a.faction !== b.faction) continue; // enemy vehicle and squad: drive through
-      const d = hypot(dx, dy);
-      const minD = Math.max(0.7, UNITS[a.kind].radius + UNITS[b.kind].radius);
-      if (d >= minD) continue;
-      const push = (minD - d) / 2;
-      let ux: number;
-      let uy: number;
-      if (d < 1e-3) {
-        // perfectly coincident (e.g. spawned at the same tile centre): no
-        // direction to push along, so derive one deterministically — for a
-        // side's own pair from kinds and the clock, turned 180° for red (a
-        // quarter turn for green and purple), so mirror-image pairs split as
-        // mirror images
-        const angle =
-          a.faction === b.faction
-            ? ((KIND_INDEX[a.kind]! * 7 + KIND_INDEX[b.kind]! * 13 + w.tick) %
-                16) *
-                (Math.PI / 8) +
-              (a.faction === "red"
-                ? Math.PI
-                : a.faction === "green"
-                  ? Math.PI / 2
-                  : a.faction === "purple"
-                    ? Math.PI * 1.5
-                    : 0)
-            : ((a.id * 7 + b.id * 13) % 16) * (Math.PI / 8);
-        ux = sin(angle);
-        uy = -cos(angle);
-      } else {
-        ux = dx / d;
-        uy = dy / d;
-      }
-      const planted = (u: Unit) => !!u.goliath && !canWalk(u);
-      if (planted(a) && planted(b)) continue; // (two dug in never budge: their footprints can't overlap anyway)
-      if (planted(a) !== planted(b)) {
-        // a dug-in Goliath doesn't budge: the other takes the whole push
-        if (planted(a)) nudge(w, b, ux * push * 2, uy * push * 2);
-        else nudge(w, a, -ux * push * 2, -uy * push * 2);
-        continue;
-      }
-      if (ia !== ib && driving.has(ia ? b.id : a.id)) {
-        // a squad steps aside for a friendly vehicle on the move: it takes the whole push
-        const [veh, squad, sx, sy] = ia ? [b, a, -ux, -uy] : [a, b, ux, uy];
-        const s = stepAside(veh, sx, sy);
-        nudge(w, squad, s.x * push * 2, s.y * push * 2);
-        continue;
-      }
-      nudge(w, a, -ux * push, -uy * push);
-      nudge(w, b, ux * push, uy * push);
-    }
+  for (let i = 0; i < units.length; i++)
+    for (let j = i + 1; j < units.length; j++)
+      part(w, driving, units[i]!, units[j]!);
+}
+
+/** The side's own turn for a coincident pair's push, so mirror-image pairs split as mirror images. */
+const FACTION_TURN: Partial<Record<Faction, number>> = {
+  red: Math.PI,
+  green: Math.PI / 2,
+  purple: Math.PI * 1.5,
+};
+
+const planted = (u: Unit) => !!u.goliath && !canWalk(u);
+
+/** Push `a` and `b` apart when they stand too close (see separate for who gives way). */
+function part(w: World, driving: Set<number>, a: Unit, b: Unit): void {
+  if (UNITS[b.kind].domain !== UNITS[a.kind].domain) return;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const reach = Math.max(1.2, UNITS[a.kind].radius + UNITS[b.kind].radius);
+  if (Math.abs(dx) > reach || Math.abs(dy) > reach) return;
+  const ia = isInfantry(a.kind);
+  const ib = isInfantry(b.kind);
+  if (ia !== ib && a.faction !== b.faction) return; // enemy vehicle and squad: drive through
+  const d = hypot(dx, dy);
+  const minD = Math.max(0.7, UNITS[a.kind].radius + UNITS[b.kind].radius);
+  if (d >= minD) return;
+  const push = (minD - d) / 2;
+  const [ux, uy] = apart(w, a, b, dx, dy, d);
+  if (planted(a) && planted(b)) return; // (two dug in never budge: their footprints can't overlap anyway)
+  if (planted(a) !== planted(b)) {
+    // a dug-in Goliath doesn't budge: the other takes the whole push
+    if (planted(a)) nudge(w, b, ux * push * 2, uy * push * 2);
+    else nudge(w, a, -ux * push * 2, -uy * push * 2);
+    return;
   }
+  if (ia !== ib && driving.has(ia ? b.id : a.id)) {
+    // a squad steps aside for a friendly vehicle on the move: it takes the whole push
+    const [veh, squad, sx, sy] = ia ? [b, a, -ux, -uy] : [a, b, ux, uy];
+    const s = stepAside(veh, sx, sy);
+    nudge(w, squad, s.x * push * 2, s.y * push * 2);
+    return;
+  }
+  nudge(w, a, -ux * push, -uy * push);
+  nudge(w, b, ux * push, uy * push);
+}
+
+/** The unit vector from `a` to `b`, which are (dx, dy) and `d` apart. */
+function apart(
+  w: World,
+  a: Unit,
+  b: Unit,
+  dx: number,
+  dy: number,
+  d: number,
+): [number, number] {
+  if (d >= 1e-3) return [dx / d, dy / d];
+  const angle = coincidentAngle(w, a, b);
+  return [sin(angle), -cos(angle)];
+}
+
+/**
+ * A perfectly coincident pair (e.g. spawned at the same tile centre) has no
+ * direction to push along, so derive one deterministically: for a side's own
+ * pair from kinds and the clock, in the side's own turn; otherwise from ids.
+ */
+function coincidentAngle(w: World, a: Unit, b: Unit): number {
+  if (a.faction !== b.faction)
+    return ((a.id * 7 + b.id * 13) % 16) * (Math.PI / 8);
+  return (
+    ((KIND_INDEX[a.kind]! * 7 + KIND_INDEX[b.kind]! * 13 + w.tick) % 16) *
+      (Math.PI / 8) +
+    (FACTION_TURN[a.faction] ?? 0)
+  );
 }
 
 /**
