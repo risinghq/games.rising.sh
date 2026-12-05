@@ -176,22 +176,3 @@ export function fmtTime(s: number): string {
 export function pad3(n: number): string {
   return String(n).padStart(3, "0");
 }
-
-export const store = {
-  get<T>(k: string, d: T): T {
-    try {
-      const v = localStorage.getItem(k);
-      return v ? JSON.parse(v) : d;
-    } catch (e) {
-      return d;
-    }
-  },
-  set(k: string, v: unknown): boolean {
-    try {
-      localStorage.setItem(k, JSON.stringify(v));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  },
-};

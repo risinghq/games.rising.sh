@@ -1,4 +1,5 @@
 // Browser storage and the settings and save it holds. Every write is best effort: private mode or a full disk never throws.
+import { itemKeys, readItem, removeItem, writeItem } from "@rising/storage-kit";
 import { SAVE_KEY, deserialize } from "../../sim/save.js";
 import type { State } from "../../sim/types.js";
 import type { Prefs } from "../../sim/state.js";
@@ -16,55 +17,22 @@ export const SIM_PREFS: readonly (keyof Prefs & SettingKey)[] = [
   "relaxedRegister",
 ];
 
-const store = {
-  get(k: string) {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set(k: string, v: string) {
-    try {
-      localStorage.setItem(k, v);
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  del(k: string) {
-    try {
-      localStorage.removeItem(k);
-    } catch {
-      /* storage blocked */
-    }
-  },
-  keys() {
-    try {
-      return Object.keys(localStorage);
-    } catch {
-      return [];
-    }
-  },
-};
-
 // Storage full: the farm matters more than the pictures. Drop scrapbook photos (oldest first, the newest last) and the
 // carving mask until the write fits; if it never does, put them back. Returns whether it was written.
 export function setOrMakeRoom(k: string, v: string) {
-  if (store.set(k, v)) return true;
-  const spare = store
-    .keys()
+  if (writeItem(k, v)) return true;
+  const spare = itemKeys()
     .filter((x) => x.startsWith("qsc.photo.") && x !== k)
     .sort((a, b) => +(a.split(".").pop() ?? "") - +(b.split(".").pop() ?? ""));
   const dropped: [string, string][] = [];
   for (const x of ["qsc.carve", ...spare]) {
-    const old = store.get(x);
+    const old = readItem(x);
     if (old == null) continue;
-    store.del(x);
+    removeItem(x);
     dropped.push([x, old]);
-    if (store.set(k, v)) return true;
+    if (writeItem(k, v)) return true;
   }
-  for (const [x, old] of dropped) store.set(x, old);
+  for (const [x, old] of dropped) writeItem(x, old);
   return false;
 }
 
@@ -72,18 +40,18 @@ export function loadSettings(): Settings {
   try {
     return {
       ...DEFAULT_SETTINGS,
-      ...JSON.parse(store.get(SETTINGS_KEY) || "{}"),
+      ...JSON.parse(readItem(SETTINGS_KEY) || "{}"),
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 export function saveSettings(settings: Settings) {
-  store.set(SETTINGS_KEY, JSON.stringify(settings));
+  writeItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
 export function readSave(): State | null {
-  const raw = store.get(SAVE_KEY);
+  const raw = readItem(SAVE_KEY);
   if (!raw) return null;
   try {
     return deserialize(raw);
@@ -92,19 +60,19 @@ export function readSave(): State | null {
     return null;
   }
 }
-export const hasAnySave = () => !!store.get(SAVE_KEY);
+export const hasAnySave = () => !!readItem(SAVE_KEY);
 
 // scrapbook reveal photos live in their own keys so a failed photo write never loses the save (§3.10)
 export const photos = {
   save(year: number, url: string) {
-    const ok = store.set(`qsc.photo.${year}`, url); // (never at the save's expense: no making room for a photo)
+    const ok = writeItem(`qsc.photo.${year}`, url); // (never at the save's expense: no making room for a photo)
     for (
       let y = year - T.winter.scrapbook.keep;
-      y > 0 && store.get(`qsc.photo.${y}`) != null;
+      y > 0 && readItem(`qsc.photo.${y}`) != null;
       y--
     )
-      store.del(`qsc.photo.${y}`);
+      removeItem(`qsc.photo.${y}`);
     return ok;
   },
-  load: (year: number) => store.get(`qsc.photo.${year}`),
+  load: (year: number) => readItem(`qsc.photo.${year}`),
 };

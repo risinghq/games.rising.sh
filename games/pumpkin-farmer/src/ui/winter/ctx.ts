@@ -19,22 +19,6 @@ export interface WinterUi {
 export const UI: WinterUi = { api: null };
 export const ord = (n: number) =>
   `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
-export const store = {
-  get(k: string) {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set(k: string, v: string) {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      /* full */
-    }
-  },
-};
 export const pctText = (p: number | null) =>
   p == null
     ? ""

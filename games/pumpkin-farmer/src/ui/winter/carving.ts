@@ -1,10 +1,11 @@
+import { readItem, writeItem } from "@rising/storage-kit";
 // The carving panel (Halloween, stage carve), and restoring a carving after a reload.
 import { el, icon } from "../dom.js";
 import { porchPlant } from "../../sim/winter.js";
 import { own } from "../../sim/util.js";
 import type { State } from "../../sim/types.js";
 import type { Api } from "../types.js";
-import { CARVE_KEY, LW, UI, store } from "./ctx.js";
+import { CARVE_KEY, LW, UI } from "./ctx.js";
 
 // ------------------------------------------------------------ the carving panel (Halloween, stage 'carve')
 // The face is a canvas with rib shading; strokes go to a second, hidden mask canvas (R = Shave, a soft glow; G = Punch,
@@ -394,7 +395,7 @@ export function carvePanel(s: State, api: Api) {
       if (!r.ok) return;
       api.R?.fx?.({ type: "winter/carve", canvas: mask });
       try {
-        store.set(
+        writeItem(
           CARVE_KEY,
           JSON.stringify({
             year: s.clock.year,
@@ -453,7 +454,7 @@ export function carvePanel(s: State, api: Api) {
 export function restoreCarving(api: Api, s: State) {
   try {
     const c: { year?: number; url?: string } | null = JSON.parse(
-      store.get(CARVE_KEY) || "null",
+      readItem(CARVE_KEY) || "null",
     );
     if (!c || c.year !== s.clock.year || !s.winter.carved || !c.url) return;
     const img = new Image();
