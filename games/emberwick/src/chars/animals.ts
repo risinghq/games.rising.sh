@@ -174,125 +174,155 @@ export function makeAnimal(kind: string, ug = false): ActorAnimal {
 }
 
 // ---- animal behavior ---------------------------------------------------------
+type Behaviour = (a: ActorAnimal, dt: number) => void;
+
 export function updateAnimals(dt: number, t: number): void {
   for (const a of ANIMALS) {
     a.t = (a.t || 0) + dt;
-    if (a.kind === "chicken" || a.kind === "sheep") {
-      if (!a.tx || Math.hypot(a.tx - a.x, a.tz! - a.z) < 0.2) {
-        if ((a.wait = (a.wait || 0) - dt) < 0) {
-          a.tx = rnd(a.area![0], a.area![2]);
-          a.tz = rnd(a.area![1], a.area![3]);
-          a.wait = rnd(1, a.kind === "sheep" ? 6 : 3);
-        }
-      }
-      const dx = (a.tx ?? a.x) - a.x,
-        dz = (a.tz ?? a.z) - a.z,
-        d = Math.hypot(dx, dz);
-      const sp = a.kind === "sheep" ? 0.5 : 0.9;
-      // shy of the player
-      const px = a.x - player.x,
-        pz = a.z - player.z,
-        pd = Math.hypot(px, pz);
-      if (pd < 2.2 && a.kind === "chicken") {
-        a.tx = clamp(a.x + (px / pd) * 2, a.area![0], a.area![2]);
-        a.tz = clamp(a.z + (pz / pd) * 2, a.area![1], a.area![3]);
-      }
-      if (d > 0.2 && a.wait <= 0) {
-        a.x += (dx / d) * sp * dt * (pd < 2.2 ? 2.5 : 1);
-        a.z += (dz / d) * sp * dt * (pd < 2.2 ? 2.5 : 1);
-        a.ry = dampA(a.ry, Math.atan2(dx, dz), 6, dt);
-      }
-      a.y = a.ug ? a.floorY! : terrainH(a.x, a.z);
-      const moving = d > 0.2 && a.wait <= 0;
-      if (a.kind === "chicken")
-        a.parts.body.rotation.x = moving
-          ? Math.sin(a.t * 14) * 0.08
-          : Math.sin(a.t * 3) > 0.7
-            ? 0.7
-            : 0;
-      if (a.kind === "sheep")
-        a.parts.head.rotation.x = moving ? 0 : 0.6 + Math.sin(a.t * 2) * 0.1;
-    } else if (a.kind === "duck") {
-      const o = a.orbit!;
-      o.a += o.sp * dt;
-      a.x = o.x + Math.cos(o.a) * o.r;
-      a.z = o.z + Math.sin(o.a) * o.r;
-      a.y = WATER_Y - 0.03 + Math.sin(a.t * 2) * 0.015;
-      a.ry = Math.atan2(
-        -Math.sin(o.a) * Math.sign(o.sp),
-        Math.cos(o.a) * Math.sign(o.sp),
-      );
-    } else if (a.kind === "dog") {
-      const kid = CHARS.find((c) => c.id === "nell")!;
-      const ang = kid.circle!.a - 0.55;
-      const tx = Math.cos(ang) * 4.6,
-        tz = Math.sin(ang) * 4.6;
-      const dx = tx - a.x,
-        dz = tz - a.z,
-        d = Math.hypot(dx, dz);
-      if (d > 0.1) {
-        const sp = Math.min(d * 3, 3.6);
-        a.x += (dx / d) * sp * dt;
-        a.z += (dz / d) * sp * dt;
-        a.ry = dampA(a.ry || 0, Math.atan2(dx, dz), 8, dt);
-      }
-      a.y = 0.04;
-      a.parts.tail.rotation.y = Math.sin(a.t * 14) * 0.6;
-      a.parts.body.position.y = Math.abs(Math.sin(a.t * 9)) * 0.04;
-    } else if (a.kind === "cat") {
-      a.parts.body.scale.y = 1 + Math.sin(a.t * 1.6) * 0.04;
-    } else if (a.kind === "rat") {
-      const run = a.run!,
-        r0 = run[0],
-        r1 = run[1];
-      if (!a.root.visible) {
-        /* asleep while nobody's watching */
-      } else if (a.wait > 0) a.wait -= dt;
-      else {
-        const tg = a.dir ? r1 : r0,
-          dx = tg[0] - a.x,
-          dz = tg[1] - a.z,
-          d = Math.hypot(dx, dz);
-        const scared =
-          Math.hypot(player.x - a.x, player.z - a.z) < 2.8 &&
-          Math.abs(player.y - a.y) < 1.5;
-        const sp = scared ? 3.8 : 1.4;
-        if (d < 0.12) {
-          a.dir = 1 - a.dir;
-          a.wait = scared ? 0.05 : rnd(0.6, 4.5);
-        } else {
-          const st = Math.min(d, sp * dt);
-          a.x += (dx / d) * st;
-          a.z += (dz / d) * st;
-          a.ry = dampA(a.ry || 0, Math.atan2(dx, dz), 14, dt);
-        }
-      }
-      const L2 = (r1[0] - r0[0]) ** 2 + (r1[1] - r0[1]) ** 2,
-        u = clamp(
-          ((a.x - r0[0]) * (r1[0] - r0[0]) + (a.z - r0[1]) * (r1[1] - r0[1])) /
-            L2,
-          0,
-          1,
-        );
-      a.y = lerp(r0[2], r1[2], u) + 0.01;
-      a.parts.tail.rotation.y = Math.sin(a.t * 9) * 0.35;
-      a.parts.body.position.y =
-        a.wait > 0 ? 0 : Math.abs(Math.sin(a.t * 26)) * 0.012;
-    } else if (a.kind === "bat") {
-      const o = a.orbit!;
-      o.a += o.sp * dt;
-      a.x = o.x + Math.cos(o.a) * o.r;
-      a.z = o.z + Math.sin(o.a) * o.r * 0.75;
-      a.y = o.y! + Math.sin(a.t * 2.1 + o.ph!) * 0.28;
-      a.ry = Math.atan2(
-        -Math.sin(o.a) * Math.sign(o.sp),
-        Math.cos(o.a) * Math.sign(o.sp) * 0.75,
-      );
-      const fl = Math.sin(a.t * 21 + o.ph!) * 0.95;
-      a.parts.wl.rotation.z = fl;
-      a.parts.wr.rotation.z = -fl;
-    }
+    BEHAVIOURS.get(a.kind)?.(a, dt);
     a.root.position.set(a.x, a.y, a.z);
     a.root.rotation.y = a.ry || 0;
   }
 }
+
+/** Picks a new spot inside the pen once the animal has arrived and rested. */
+function wander(a: ActorAnimal, dt: number): void {
+  if (a.tx && Math.hypot(a.tx - a.x, a.tz! - a.z) >= 0.2) return;
+  if ((a.wait = (a.wait || 0) - dt) >= 0) return;
+  a.tx = rnd(a.area![0], a.area![2]);
+  a.tz = rnd(a.area![1], a.area![3]);
+  a.wait = rnd(1, a.kind === "sheep" ? 6 : 3);
+}
+
+/** Chickens and sheep wander their pen; chickens scatter from the player. */
+function graze(a: ActorAnimal, dt: number): void {
+  wander(a, dt);
+  const dx = (a.tx ?? a.x) - a.x,
+    dz = (a.tz ?? a.z) - a.z,
+    d = Math.hypot(dx, dz);
+  const sp = a.kind === "sheep" ? 0.5 : 0.9;
+  const px = a.x - player.x,
+    pz = a.z - player.z,
+    pd = Math.hypot(px, pz);
+  if (pd < 2.2 && a.kind === "chicken") {
+    a.tx = clamp(a.x + (px / pd) * 2, a.area![0], a.area![2]);
+    a.tz = clamp(a.z + (pz / pd) * 2, a.area![1], a.area![3]);
+  }
+  const moving = d > 0.2 && a.wait <= 0;
+  if (moving) {
+    const boost = pd < 2.2 ? 2.5 : 1;
+    a.x += (dx / d) * sp * dt * boost;
+    a.z += (dz / d) * sp * dt * boost;
+    a.ry = dampA(a.ry, Math.atan2(dx, dz), 6, dt);
+  }
+  a.y = a.ug ? a.floorY! : terrainH(a.x, a.z);
+  if (a.kind === "chicken") a.parts.body.rotation.x = peck(a.t, moving);
+  else a.parts.head.rotation.x = moving ? 0 : 0.6 + Math.sin(a.t * 2) * 0.1;
+}
+
+function peck(t: number, moving: boolean): number {
+  if (moving) return Math.sin(t * 14) * 0.08;
+  return Math.sin(t * 3) > 0.7 ? 0.7 : 0;
+}
+
+/** Heading along an orbit; squash flattens its z axis. */
+function circleAngle(
+  o: NonNullable<ActorAnimal["orbit"]>,
+  squash: number,
+): number {
+  return Math.atan2(
+    -Math.sin(o.a) * Math.sign(o.sp),
+    Math.cos(o.a) * Math.sign(o.sp) * squash,
+  );
+}
+
+function paddle(a: ActorAnimal, dt: number): void {
+  const o = a.orbit!;
+  o.a += o.sp * dt;
+  a.x = o.x + Math.cos(o.a) * o.r;
+  a.z = o.z + Math.sin(o.a) * o.r;
+  a.y = WATER_Y - 0.03 + Math.sin(a.t * 2) * 0.015;
+  a.ry = circleAngle(o, 1);
+}
+
+function flutter(a: ActorAnimal, dt: number): void {
+  const o = a.orbit!;
+  o.a += o.sp * dt;
+  a.x = o.x + Math.cos(o.a) * o.r;
+  a.z = o.z + Math.sin(o.a) * o.r * 0.75;
+  a.y = o.y! + Math.sin(a.t * 2.1 + o.ph!) * 0.28;
+  a.ry = circleAngle(o, 0.75);
+  const fl = Math.sin(a.t * 21 + o.ph!) * 0.95;
+  a.parts.wl.rotation.z = fl;
+  a.parts.wr.rotation.z = -fl;
+}
+
+/** The dog trails Nell around her circle. */
+function heel(a: ActorAnimal, dt: number): void {
+  const kid = CHARS.find((c) => c.id === "nell")!;
+  const ang = kid.circle!.a - 0.55;
+  const dx = Math.cos(ang) * 4.6 - a.x,
+    dz = Math.sin(ang) * 4.6 - a.z,
+    d = Math.hypot(dx, dz);
+  if (d > 0.1) {
+    const sp = Math.min(d * 3, 3.6);
+    a.x += (dx / d) * sp * dt;
+    a.z += (dz / d) * sp * dt;
+    a.ry = dampA(a.ry || 0, Math.atan2(dx, dz), 8, dt);
+  }
+  a.y = 0.04;
+  a.parts.tail.rotation.y = Math.sin(a.t * 14) * 0.6;
+  a.parts.body.position.y = Math.abs(Math.sin(a.t * 9)) * 0.04;
+}
+
+function purr(a: ActorAnimal): void {
+  a.parts.body.scale.y = 1 + Math.sin(a.t * 1.6) * 0.04;
+}
+
+/** Rats shuttle along their run and bolt when the player comes near. */
+function scurry(a: ActorAnimal, dt: number): void {
+  const [r0, r1] = a.run!;
+  if (!a.root.visible) {
+    /* asleep while nobody's watching */
+  } else if (a.wait > 0) a.wait -= dt;
+  else dash(a, dt);
+  const L2 = (r1[0] - r0[0]) ** 2 + (r1[1] - r0[1]) ** 2,
+    u = clamp(
+      ((a.x - r0[0]) * (r1[0] - r0[0]) + (a.z - r0[1]) * (r1[1] - r0[1])) / L2,
+      0,
+      1,
+    );
+  a.y = lerp(r0[2], r1[2], u) + 0.01;
+  a.parts.tail.rotation.y = Math.sin(a.t * 9) * 0.35;
+  a.parts.body.position.y =
+    a.wait > 0 ? 0 : Math.abs(Math.sin(a.t * 26)) * 0.012;
+}
+
+function dash(a: ActorAnimal, dt: number): void {
+  const tg = a.run![a.dir ? 1 : 0],
+    dx = tg[0] - a.x,
+    dz = tg[1] - a.z,
+    d = Math.hypot(dx, dz);
+  const scared =
+    Math.hypot(player.x - a.x, player.z - a.z) < 2.8 &&
+    Math.abs(player.y - a.y) < 1.5;
+  if (d < 0.12) {
+    a.dir = 1 - a.dir;
+    a.wait = scared ? 0.05 : rnd(0.6, 4.5);
+    return;
+  }
+  const st = Math.min(d, (scared ? 3.8 : 1.4) * dt);
+  a.x += (dx / d) * st;
+  a.z += (dz / d) * st;
+  a.ry = dampA(a.ry || 0, Math.atan2(dx, dz), 14, dt);
+}
+
+const BEHAVIOURS = new Map<string, Behaviour>([
+  ["chicken", graze],
+  ["sheep", graze],
+  ["duck", paddle],
+  ["bat", flutter],
+  ["dog", heel],
+  ["cat", purr],
+  ["rat", scurry],
+]);
