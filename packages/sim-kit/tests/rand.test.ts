@@ -1,5 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { Fnv, hash32, seededPick, seededRandom } from "../src";
+import {
+  Fnv,
+  hash32,
+  mulberry32,
+  mulberry32Step,
+  seededPick,
+  seededRandom,
+} from "../src";
+
+describe("mulberry32", () => {
+  it("matches the published stream for seed 1", () => {
+    const next = mulberry32(1);
+    expect([next(), next(), next()]).toEqual([
+      0.6270739405881613, 0.002735721180215478, 0.5274470399599522,
+    ]);
+  });
+
+  it("resumes from a saved state", () => {
+    const r = { s: 7 };
+    mulberry32Step(r);
+    const saved = JSON.parse(JSON.stringify(r)) as { s: number };
+    expect(mulberry32Step(saved)).toBe(mulberry32Step(r));
+  });
+});
 
 describe("seeded randomness", () => {
   it("repeats for the same seed, salt and keys, and never calls Math.random", () => {

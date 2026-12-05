@@ -9,6 +9,7 @@
     "dev": "vite"
   },
   "dependencies": {
+    "@rising/sim-kit": "workspace:*",
     "three": "0.128.0"
   },
   "devDependencies": {

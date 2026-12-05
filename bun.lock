@@ -56,6 +56,7 @@
       "name": "emberwick",
       "version": "0.1.0",
       "dependencies": {
+        "@rising/sim-kit": "workspace:*",
         "three": "0.170.0",
       },
       "devDependencies": {
@@ -68,6 +69,7 @@
       "name": "pumpkin-farmer",
       "version": "0.1.0",
       "dependencies": {
+        "@rising/sim-kit": "workspace:*",
         "three": "0.170.0",
       },
       "devDependencies": {
@@ -80,6 +82,7 @@
       "name": "tree-appreciator",
       "version": "0.1.0",
       "dependencies": {
+        "@rising/sim-kit": "workspace:*",
         "three": "0.128.0",
       },
       "devDependencies": {
