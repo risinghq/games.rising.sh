@@ -9,7 +9,7 @@ import { quiet } from '../sim/story.js';
 import { makeCtx } from '../sim/game.js';
 import { T } from '../sim/tuning.js';
 import type { State } from '../sim/types.js';
-import type { Settings } from './types.js';
+import type { Settings } from '../sim/settings.js';
 
 function planningOpen(s: State, sheetId: string|null, arg: unknown) {
   const when = sheetId && REG.planning.get(sheetId);

@@ -4,10 +4,7 @@ import type { Action, ActionResult, Card, OutEvent, State } from '../sim/types.j
 import type { StoryGoal } from '../sim/state.js';
 import type { Game } from '../sim/game.js';
 import type { Renderer, Hit, Projected } from '../render/types.js';
-import type { DEFAULT_SETTINGS } from './app/store.js';
-
-export type Settings = typeof DEFAULT_SETTINGS;
-export type SettingKey = keyof Settings;
+import type { SettingKey, Settings } from '../sim/settings.js';
 
 /** A world point the UI anchors to or glides toward. */
 export interface At { x: number; y?: number; z: number }

@@ -12,7 +12,8 @@ import type { createCaption } from '../caption.js';
 import type { Game, NewGameOpts } from '../../sim/game.js';
 import type { State } from '../../sim/types.js';
 import type { Renderer } from '../../render/types.js';
-import type { Api, Settings } from '../types.js';
+import type { Api } from '../types.js';
+import type { Settings } from '../../sim/settings.js';
 
 export interface AppParams {
   seed?: number; new?: boolean; jump?: string | null; speed?: string | null;
