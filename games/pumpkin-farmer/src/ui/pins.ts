@@ -31,37 +31,83 @@ function spread(ps: PlacedPin[], rect: SafeRect) {
   for (let it = 0; it < 6; it++) {
     let moved = false;
     for (let i = 0; i < ps.length; i++)
-      for (let j = i + 1; j < ps.length; j++) {
-        const a = ps[i],
-          b = ps[j];
-        if (!a || !b) continue;
-        let dx = b.x - a.x,
-          dy = b.y - a.y,
-          d = Math.hypot(dx, dy);
-        if (d >= GAP) continue;
-        const edge = a.edge || b.edge;
-        if (d < 1) {
-          dx = edge ? 0 : j % 2 ? 1 : -1;
-          dy = edge ? 1 : 0;
-          d = 1;
-        }
-        // side by side reads best above heads: push mostly sideways (edge arrows slide along their edge instead)
-        const ux = dx / d,
-          uy = dy / d,
-          push = (GAP - d) / 2;
-        const kx = edge ? ux : Math.abs(ux) < 0.5 ? (ux < 0 ? -1 : 1) : ux,
-          ky = edge ? (Math.abs(uy) < 0.5 ? (uy < 0 ? -1 : 1) : uy) : uy * 0.5;
-        a.x -= kx * push;
-        b.x += kx * push;
-        a.y -= ky * push;
-        b.y += ky * push;
-        moved = true;
-      }
-    for (const p of ps) {
-      p.x = Math.max(rect.l, Math.min(rect.r, p.x));
-      p.y = Math.max(rect.t + (p.edge ? 0 : 30), Math.min(rect.b, p.y));
-    }
+      for (let j = i + 1; j < ps.length; j++)
+        moved = pushApart(ps[i], ps[j], j) || moved;
+    for (const p of ps) clampInto(p, rect);
     if (!moved) break;
+  }
+}
+
+/** Pushes a close pair apart, half each way; returns whether it moved them. */
+function pushApart(
+  a: PlacedPin | undefined,
+  b: PlacedPin | undefined,
+  j: number,
+) {
+  if (!a || !b) return false;
+  let dx = b.x - a.x,
+    dy = b.y - a.y,
+    d = Math.hypot(dx, dy);
+  if (d >= GAP) return false;
+  const edge = !!(a.edge || b.edge);
+  if (d < 1) {
+    dx = edge ? 0 : j % 2 ? 1 : -1;
+    dy = edge ? 1 : 0;
+    d = 1;
+  }
+  const push = (GAP - d) / 2,
+    k = pushDir(dx / d, dy / d, edge);
+  a.x -= k.x * push;
+  b.x += k.x * push;
+  a.y -= k.y * push;
+  b.y += k.y * push;
+  return true;
+}
+
+// Side by side reads best above heads: push mostly sideways (edge arrows slide along their edge instead).
+function pushDir(ux: number, uy: number, edge: boolean) {
+  const unit = (u: number) => (Math.abs(u) < 0.5 ? (u < 0 ? -1 : 1) : u);
+  return edge ? { x: ux, y: unit(uy) } : { x: unit(ux), y: uy * 0.5 };
+}
+
+function clampInto(p: PlacedPin, rect: SafeRect) {
+  p.x = Math.max(rect.l, Math.min(rect.r, p.x));
+  p.y = Math.max(rect.t + (p.edge ? 0 : 30), Math.min(rect.b, p.y));
+}
+
+/** Whether a pin drawn 58 px above its projected point sits wholly inside the safe rectangle. */
+function inside(pr: Projected, rect: SafeRect) {
+  return (
+    pr.visible !== false &&
+    pr.x >= rect.l &&
+    pr.x <= rect.r &&
+    pr.y - 58 >= rect.t &&
+    pr.y <= rect.b
+  );
+}
+
+/** The edge arrow for an off-screen point: walk from the centre toward it until the safe rectangle's edge. An arrow is
+ * 44 px and centred on its point, so its band starts 26 px below the rectangle's top. */
+function edgeArrow(pr: Projected, rect: SafeRect) {
+  const cx = (rect.l + rect.r) / 2,
+    cy = (rect.t + rect.b) / 2,
+    top = rect.t + 26;
+  const dx = pr.x - cx;
+  let dy = pr.y - cy;
+  if (pr.visible === false && dx === 0 && dy === 0) dy = 1;
+  const k = Math.min(
+    1,
+    Math.abs((rect.r - cx) / (dx || 1e-6)),
+    Math.abs(((dy < 0 ? top : rect.b) - cy) / (dy || 1e-6)),
+  );
+  return { x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx) };
+}
+
+function shown(def: PinDef, s: State) {
+  try {
+    return def.when(s);
+  } catch {
+    return false;
   }
 }
 
@@ -141,87 +187,69 @@ export function createPins(api: Api) {
     };
   }
 
+  // A pin's node, styled, at its point in rect or as an edge arrow; null when the pin is hidden or has no projected point.
+  function placePin(def: PinDef, s: State, rect: SafeRect): PlacedPin | null {
+    if (!shown(def, s)) return null;
+    const p = def.pos(s);
+    if (!p) return null;
+    const pr = api.R.project(p.x, p.y ?? 0, p.z);
+    if (!pr) return null;
+    const n = node(def);
+    n.classList.toggle("urgent", !!def.urgent?.(s));
+    if (inside(pr, rect)) {
+      n.classList.remove("edge");
+      return { n, x: pr.x, y: pr.y };
+    }
+    const e = edgeArrow(pr, rect);
+    n.classList.add("edge");
+    const arrow = n.querySelector<HTMLElement>(".arrow");
+    if (arrow) arrow.style.transform = `rotate(${e.angle}rad)`;
+    return { n, x: e.x, y: e.y, edge: true };
+  }
+  function placeAnchored(rect: SafeRect) {
+    for (const [n, a] of anchored) {
+      if (!n.isConnected) {
+        anchored.delete(n);
+        continue;
+      }
+      const p = a.pos(),
+        pr = api.R.project(p.x, p.y ?? 0, p.z);
+      if (!pr) continue;
+      if (a.place) {
+        a.place(pr, rect, n);
+        continue;
+      }
+      const f = fitPopup(
+        pr.x,
+        pr.y - (a.lift || 0),
+        n.offsetWidth,
+        n.offsetHeight,
+        rect,
+      );
+      n.style.left = `${f.x}px`;
+      n.style.top = `${f.y}px`;
+    }
+  }
+  function placeAll(s: State, live: Set<string>) {
+    const rect = safeRect();
+    const placed: PlacedPin[] = [];
+    for (const def of REG.pins) {
+      if (placed.length >= T.ui.maxPins) break;
+      const pin = placePin(def, s, rect);
+      if (!pin) continue;
+      live.add(def.id);
+      placed.push(pin);
+    }
+    spread(placed, rect);
+    for (const p of placed)
+      p.n.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    placeAnchored(rect);
+  }
+
   return {
     sync(s: State) {
       const live = new Set<string>();
-      if (s && api.R?.project) {
-        // edge arrows (44 px, centred on their point) keep inside the same band
-        const rect = safeRect(),
-          cx = (rect.l + rect.r) / 2,
-          cy = (rect.t + rect.b) / 2,
-          edgeR = { ...rect, t: rect.t + 26 };
-        let count = 0;
-        const placed: PlacedPin[] = [];
-        for (const def of REG.pins) {
-          if (count >= T.ui.maxPins) break;
-          let on = false;
-          try {
-            on = def.when(s);
-          } catch {
-            on = false;
-          }
-          if (!on) continue;
-          const p = def.pos(s);
-          if (!p) continue;
-          const pr = api.R.project(p.x, p.y ?? 0, p.z);
-          if (!pr) continue;
-          count++;
-          live.add(def.id);
-          const n = node(def);
-          n.classList.toggle("urgent", !!def.urgent?.(s));
-          const inside =
-            pr.visible !== false &&
-            pr.x >= rect.l &&
-            pr.x <= rect.r &&
-            pr.y - 58 >= rect.t &&
-            pr.y <= rect.b;
-          if (inside) {
-            n.classList.remove("edge");
-            placed.push({ n, x: pr.x, y: pr.y });
-          } else {
-            // walk from the centre toward the point until the safe rectangle's edge
-            const dx = pr.x - cx;
-            let dy = pr.y - cy;
-            if (pr.visible === false && dx === 0 && dy === 0) dy = 1;
-            const k = Math.min(
-              Math.abs((edgeR.r - cx) / (dx || 1e-6)),
-              Math.abs(((dy < 0 ? edgeR.t : edgeR.b) - cy) / (dy || 1e-6)),
-            );
-            const ex = cx + dx * Math.min(1, k),
-              ey = cy + dy * Math.min(1, k);
-            n.classList.add("edge");
-            placed.push({ n, x: ex, y: ey, edge: true });
-            const arrow = n.querySelector<HTMLElement>(".arrow");
-            if (arrow)
-              arrow.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
-          }
-        }
-        spread(placed, rect);
-        for (const p of placed)
-          p.n.style.transform = `translate(${p.x}px, ${p.y}px)`;
-        for (const [n, a] of anchored) {
-          if (!n.isConnected) {
-            anchored.delete(n);
-            continue;
-          }
-          const p = a.pos(),
-            pr = api.R.project(p.x, p.y ?? 0, p.z);
-          if (!pr) continue;
-          if (a.place) {
-            a.place(pr, rect, n);
-            continue;
-          }
-          const f = fitPopup(
-            pr.x,
-            pr.y - (a.lift || 0),
-            n.offsetWidth,
-            n.offsetHeight,
-            rect,
-          );
-          n.style.left = `${f.x}px`;
-          n.style.top = `${f.y}px`;
-        }
-      }
+      if (s && typeof api.R?.project === "function") placeAll(s, live);
       for (const [id, n] of nodes)
         if (!live.has(id)) {
           n.remove();
