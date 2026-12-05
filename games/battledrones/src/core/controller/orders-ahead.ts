@@ -26,7 +26,7 @@ import { liftOf } from "./side";
  * and sets a rally point; a second ⚓ packs it up. So every read that decides
  * such a tap goes through here: each unit's order, a Goliath's mode and lift,
  * a building sold, a rally point moved, the calldowns fired. The rules are
- * the sim's (sim.ts applyCommand, lift.ts routeLiftCommand and
+ * the sim's (commands.ts applyCommand, lift.ts routeLiftCommand and
  * applyLiftCommand, transport.ts, goliath.ts), taken as succeeding where they
  * hang on the ground (an anchor the Controller checked when it sent it): an
  * order the sim then refuses just never shows once it lands. Only reads
