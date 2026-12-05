@@ -34,6 +34,24 @@ export function seededRandom(
   return hash32(seed, saltOf(salt), ...keys) / 4294967296;
 }
 
+/**
+ * One step of mulberry32 on a state kept in the caller's own object, so a save
+ * can store the stream and resume it. Returns a float in [0, 1).
+ */
+export function mulberry32Step(r: { s: number }): number {
+  r.s = (r.s + 0x6d2b79f5) >>> 0;
+  let t = r.s;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/** A mulberry32 stream from a seed, for code that never saves its state. */
+export function mulberry32(seed: number): () => number {
+  const r = { s: seed >>> 0 };
+  return () => mulberry32Step(r);
+}
+
 /** Integer in [0, n) derived from the seed, a salt and the given keys. */
 export function seededPick(
   seed: number,
