@@ -9,7 +9,7 @@
  */
 import { tickFog } from "./fog";
 import { createMapWorld } from "./maps";
-import type { SurvivalOptions } from "./modes/survival";
+import type { SurvivalOptions } from "./survival-types";
 import { applyOpener, type OpenerId } from "./openers";
 import type { MutatorId } from "./rules";
 import type { Faction, World } from "./types";

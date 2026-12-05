@@ -3,7 +3,7 @@ import type { Faction, World } from "../../types";
 import { hqOf, removeBuilding } from "../../world";
 import { SURVIVAL } from "./config";
 import { computeSites } from "./sites";
-import type { SurvivalOptions } from "./types";
+import type { SurvivalOptions } from "../../survival-types";
 
 /**
  * Turn a freshly created skirmish world into a Last Stand: remove the

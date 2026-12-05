@@ -7,7 +7,7 @@ import { SURVIVAL } from "./config";
 import { BOSS_POOLS, POOLS, type Pool } from "./pools";
 import { waveSite } from "./sites";
 import { bossVariant, waveName, waveTheme } from "./themes";
-import type { SurvivalDifficulty, WaveTheme } from "./types";
+import type { SurvivalDifficulty, WaveTheme } from "../../survival-types";
 
 export function waveBudget(difficulty: SurvivalDifficulty, n: number): number {
   const base = SURVIVAL.budgetBase + SURVIVAL.budgetGrowth * pow(n, SURVIVAL.budgetExp);

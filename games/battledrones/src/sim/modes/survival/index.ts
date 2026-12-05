@@ -26,4 +26,4 @@ export type {
   SurvivalOptions,
   SurvivalState,
   WaveTheme
-} from "./types";
+} from "../../survival-types";

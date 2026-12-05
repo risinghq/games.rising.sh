@@ -18,7 +18,7 @@ import {
   type SideFrame
 } from "./world";
 // type-only: the AI module imports the sim, never the other way round at runtime
-import type { StrategyName } from "./ai/commander";
+import type { StrategyName } from "./strategy-types";
 import { atan2, hypot } from "./fmath";
 import { FACTIONS } from "./sides";
 

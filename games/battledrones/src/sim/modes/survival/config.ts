@@ -1,4 +1,4 @@
-import type { RegularTheme, SurvivalDifficulty } from "./types";
+import type { RegularTheme, SurvivalDifficulty } from "../../survival-types";
 
 /** Every tunable number of the mode (kept here so it merges cleanly). */
 export const SURVIVAL = {

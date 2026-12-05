@@ -1,18 +1,15 @@
 import { INFANTRY, TICK_RATE, UNITS } from "../balance";
 import { hypot } from "../fmath";
-import { isInfantry } from "../infantry";
-import type { Unit, UnitKind, World } from "../types";
+import { crushes, isInfantry } from "../infantry";
+import type { Unit, World } from "../types";
 import { strikeDamage } from "./blast";
-
-/** Can this kind crush infantry by driving over it? (The Mastodon.) */
-export const crushes = (kind: UnitKind): boolean => kind === "mastodon";
 
 /** Ticks between `crush` FxEvents for one victim while a Mastodon keeps rolling over it. */
 const CRUSH_FX_EVERY = 5;
 
 /**
- * Crushing (movement.ts calls this after movement, with the Mastodons that
- * actually drove this tick): each deals INFANTRY.crushDps per second to
+ * Crushing (sim.ts calls this after movement, with the Mastodons that
+ * actually drove this tick: tickMovement returns them): each deals INFANTRY.crushDps per second to
  * every ENEMY squad whose centre is within its radius + INFANTRY.crushReach,
  * credited to the Mastodon (kills, XP, retaliation) with the usual `hit`
  * events, plus a `crush` FxEvent on first contact and every few ticks after.

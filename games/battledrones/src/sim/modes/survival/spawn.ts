@@ -7,7 +7,7 @@ import { marching } from "./march";
 import { objective, orderWaveUnit } from "./objectives";
 import { attacker } from "./side";
 import { waveTheme } from "./themes";
-import type { PendingSpawn, SpawnSite, SurvivalState } from "./types";
+import type { PendingSpawn, SpawnSite, SurvivalState } from "../../survival-types";
 
 /** Small reachable formation area around a site (BFS, radius 3) for one movement class. */
 function formationSlots(w: World, site: SpawnSite, mc: MoveClass): { x: number; y: number }[] {

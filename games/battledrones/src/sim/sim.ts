@@ -1,4 +1,5 @@
 import { cleanupDeaths, eliminate, isOut, tickCombat } from "./combat";
+import { tickCrush } from "./combat/crush";
 import { isMulti, otherSide, sidesOf } from "./sides";
 import {
   applyEconomyCommand,
@@ -38,7 +39,8 @@ export function step(w: World, commands: Command[]): void {
   const engaged = tickCombat(w);
   tickTransport(w); // squads board Condors, Condors fly drops (transport.ts)
   tickLift(w); // Condor pairs hook onto and carry Goliaths (lift.ts)
-  tickMovement(w, engaged, spots); // (then separation, and Mastodons crushing squads)
+  const crushers = tickMovement(w, engaged, spots); // (separates too)
+  if (crushers.length > 0) tickCrush(w, crushers);
   cleanupDeaths(w);
   tickGoliaths(w); // anchoring and packing up, weapon systems going offline and rebooting (goliath.ts)
   tickLove(w); // Robot Love: enemy Goliaths that meet fall in love, a draw (goliath.ts)

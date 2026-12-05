@@ -754,7 +754,7 @@ export interface PowerState {
 }
 
 import type { FactionFog } from "./fog";
-import type { SurvivalState, WaveTheme } from "./modes/survival";
+import type { SurvivalState, WaveTheme } from "./survival-types";
 import type { Rules } from "./rules";
 import type { OpsState } from "./ops";
 

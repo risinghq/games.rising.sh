@@ -1,7 +1,6 @@
 import { BUILDINGS, TERRAIN, TICK_RATE, UNITS } from "./balance";
 import { canWalk, goliathReachAt, isLifted } from "./goliath";
-import { crushes, tickCrush } from "./combat/crush";
-import { isInfantry } from "./infantry";
+import { crushes, isInfantry } from "./infantry";
 import { Terrain, type Faction, type Unit, type World } from "./types";
 import { domainOf, frameTileOf, inBounds, moveClassOf, passable, regionAt, regionLabels, terrainMult, terrainSpeed, type LandClass, type MoveClass } from "./world";
 import { QUARTER, turnVec } from "./sides";
@@ -291,11 +290,12 @@ export function vehicleSpots(w: World): Map<number, { x: number; y: number }> {
 
 /**
  * Per-tick movement for move / attack-move orders (combat may pause it),
- * then separation, then crushing: a Mastodon that drove this tick rolls over
- * the enemy squads under it (infantry.ts). `spots` is vehicleSpots from the
- * start of the tick (squads only step aside for a vehicle that drove).
+ * then separation. Returns the crushers (Mastodons) that drove this tick; the
+ * caller lets them roll over the enemy squads under them (combat/crush.ts).
+ * `spots` is vehicleSpots from the start of the tick (squads only step aside
+ * for a vehicle that drove).
  */
-export function tickMovement(w: World, pausedIds: Set<number>, spots: Map<number, { x: number; y: number }> = new Map()): void {
+export function tickMovement(w: World, pausedIds: Set<number>, spots: Map<number, { x: number; y: number }> = new Map()): Unit[] {
   /** Where each crusher stood before it moved (to tell who actually drove). */
   const crushers: { u: Unit; x: number; y: number }[] = [];
   for (const u of w.units.values()) if (crushes(u.kind)) crushers.push({ u, x: u.x, y: u.y });
@@ -336,7 +336,7 @@ export function tickMovement(w: World, pausedIds: Set<number>, spots: Map<number
     if (u && (u.x !== p.x || u.y !== p.y)) driving.add(id);
   }
   separate(w, driving);
-  if (moved.length > 0) tickCrush(w, moved);
+  return moved;
 }
 
 const KIND_INDEX: Record<string, number> = Object.fromEntries(Object.keys(UNITS).map((k, i) => [k, i]));

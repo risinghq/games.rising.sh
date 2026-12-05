@@ -1,5 +1,5 @@
 import { COMBAT, ECONOMY, UNITS } from "./balance";
-import type { Strategy } from "./ai/commander";
+import type { Strategy } from "./strategy-types";
 import type { BuildingKind, Faction, Unit, UnitKind, World } from "./types";
 
 /**

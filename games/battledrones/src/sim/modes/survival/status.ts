@@ -6,7 +6,7 @@ import { earlyCallBonus } from "./early-call";
 import { isWaveUnit, waveUnitsLeft } from "./side";
 import { waveSite } from "./sites";
 import { waveName, waveTheme } from "./themes";
-import type { SpawnSite, WaveTheme } from "./types";
+import type { SpawnSite, WaveTheme } from "../../survival-types";
 
 /** Waves survived so far: every spawned wave, minus the current one unless its field was cleared. */
 export function wavesSurvived(w: World): number {

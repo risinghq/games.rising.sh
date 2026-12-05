@@ -12,6 +12,9 @@ import { distToBuilding, terrainAt } from "./world";
 /** Is this kind a robot infantry squad (Trooper, Rocket, Sniper)? */
 export const isInfantry = (kind: UnitKind): boolean => (UNITS[kind].squad ?? 0) > 0;
 
+/** Can this kind crush infantry by driving over it? (The Mastodon.) */
+export const crushes = (kind: UnitKind): boolean => kind === "mastodon";
+
 /** Robots a squad of this kind is drawn as (1 for anything that isn't infantry). */
 export const squadSize = (kind: UnitKind): number => UNITS[kind].squad ?? 1;
 

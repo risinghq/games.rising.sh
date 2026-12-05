@@ -1,4 +1,4 @@
-import type { Faction, UnitKind } from "../../types";
+import type { Faction, UnitKind } from "./types";
 
 export type WaveTheme = "air" | "armour" | "artillery" | "mixed" | "swarm" | "boss";
 /** The themes that rotate through the four regular slots of each block of five waves. */
