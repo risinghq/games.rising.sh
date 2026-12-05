@@ -191,11 +191,6 @@
         "count": 1
       }
     },
-    "games/emberwick/src/scenes/reactions.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/emberwick/src/systems/companions.ts": {
       "complexity_critical": {
         "count": 1
