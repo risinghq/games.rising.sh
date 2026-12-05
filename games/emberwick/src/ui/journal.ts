@@ -7,6 +7,122 @@ import { SPELLS, SPELL_ORDER } from "../magic/magic-types-config.js";
 import { QUESTS } from "../story/quests/book.js";
 import { HATS, ITEMS, SPARK_NAMES } from "../story/quests/items.js";
 
+const SOURCE: Record<string, string> = {
+  hearth: "a hearth",
+  forge: "a forge",
+  candle: "old candles",
+  wisp: "a wisp",
+};
+
+// the main story first, then open quests before finished ones
+function questOrder() {
+  const finished = (k: string) => (QUESTS[k].stages[q(k)]?.done ? 1 : 0);
+  return Object.keys(QUESTS)
+    .filter((k) => q(k) >= 0)
+    .sort((a, b) =>
+      a === "main" ? -1 : b === "main" ? 1 : finished(a) - finished(b),
+    );
+}
+
+function questLabel(side: boolean | undefined, tracked: boolean) {
+  const kind = side ? "errand" : "the story";
+  return `${kind} · ${tracked ? "tracked" : "click to track"}`;
+}
+
+// the last six stage logs the player has already passed
+function pastLog(id: string, s: number) {
+  const past = [];
+  for (let i = 0; i < s; i++) {
+    const ps = QUESTS[id].stages[i];
+    if (ps && ps.log) past.push(ps.log);
+  }
+  if (!past.length) return null;
+  const ul = document.createElement("ul");
+  for (const l of past.slice(-6)) {
+    const li = document.createElement("li");
+    li.textContent = curly(l);
+    ul.appendChild(li);
+  }
+  return ul;
+}
+
+function questCard(id: string) {
+  const Q = QUESTS[id],
+    s = q(id),
+    st = Q.stages[s],
+    done = !!st?.done,
+    tracked = UI.trackId === id;
+  const d = document.createElement("div");
+  d.className = "jq" + (tracked ? " tracked" : "") + (done ? " done" : "");
+  const h = document.createElement("h4");
+  h.textContent = Q.title;
+  const sm = document.createElement("small");
+  sm.textContent = done ? "done" : questLabel(Q.side, tracked);
+  h.appendChild(sm);
+  d.appendChild(h);
+  const p = document.createElement("p");
+  p.textContent = curly(typeof st.text === "function" ? st.text() : st.text);
+  d.appendChild(p);
+  const ul = pastLog(id, s);
+  if (ul) d.appendChild(ul);
+  if (!done)
+    d.addEventListener("click", () => {
+      G.track = id;
+      UI.updateTracker();
+      UI.openJournal();
+    });
+  return d;
+}
+
+function line(left: string, right: string) {
+  const e = document.createElement("div");
+  e.className = "jline";
+  e.innerHTML = `<span>${left}</span><span>${right}</span>`;
+  return e;
+}
+
+function fillLantern(jl: HTMLElement) {
+  if (!G.flags.lantern) {
+    jl.innerHTML = '<div class="jline"><span>No lantern yet.</span></div>';
+    return;
+  }
+  jl.appendChild(line("Flame", `${Math.floor(G.flame)} / ${G.flameMax}`));
+  for (const id of SPELL_ORDER) {
+    const S = SPELLS[id],
+      known = G.spells[id];
+    jl.appendChild(
+      line(
+        `${S.key}. ${known ? S.name : "—"}`,
+        known ? S.desc : "draw from " + SOURCE[S.kind],
+      ),
+    );
+  }
+}
+
+function fillSparks(js: HTMLElement) {
+  js.appendChild(
+    line("Carried in your lantern", `${G.sparks.length} of ${SPARK_TOTAL}`),
+  );
+  for (const s of G.sparks)
+    js.appendChild(line(`✦ ${SPARK_NAMES[s] || s}`, ""));
+}
+
+function fillFinds(jf: HTMLElement) {
+  jf.appendChild(line("Orrin’s hats", `${G.hats.length} of ${HATS.length}`));
+  for (const h of G.hats) {
+    const H = HATS.find((x) => x.id === h);
+    if (H) jf.appendChild(line(H.name, H.note));
+  }
+  for (const [k, v] of entriesOf(G.items))
+    if (v && ITEMS[k]) jf.appendChild(line(ITEMS[k].name, ITEMS[k].note));
+}
+
+function refill(id: string, fill: (el: HTMLElement) => void) {
+  const el = $(id);
+  el.innerHTML = "";
+  fill(el);
+}
+
 export const journalUI = {
   // ---- journal ------------------------------------------------------------------------------------------
   modalOpen() {
@@ -20,117 +136,12 @@ export const journalUI = {
   openJournal() {
     UI.closeModals();
     UI.paused = true;
-    const jq = $("jQuests");
-    jq.innerHTML = "";
-    const ids = Object.keys(QUESTS)
-      .filter((k) => q(k) >= 0)
-      .sort((a, b) =>
-        a === "main"
-          ? -1
-          : b === "main"
-            ? 1
-            : (QUESTS[a].stages[q(a)]?.done ? 1 : 0) -
-              (QUESTS[b].stages[q(b)]?.done ? 1 : 0),
-      );
-    for (const id of ids) {
-      const Q = QUESTS[id],
-        s = q(id),
-        st = Q.stages[s],
-        done = !!st?.done;
-      const d = document.createElement("div");
-      d.className =
-        "jq" + (UI.trackId === id ? " tracked" : "") + (done ? " done" : "");
-      const h = document.createElement("h4");
-      h.textContent = Q.title;
-      const sm = document.createElement("small");
-      sm.textContent = done
-        ? "done"
-        : Q.side
-          ? UI.trackId === id
-            ? "errand · tracked"
-            : "errand · click to track"
-          : UI.trackId === id
-            ? "the story · tracked"
-            : "the story · click to track";
-      h.appendChild(sm);
-      d.appendChild(h);
-      const p = document.createElement("p");
-      p.textContent = curly(
-        typeof st.text === "function" ? st.text() : st.text,
-      );
-      d.appendChild(p);
-      const past = [];
-      for (let i = 0; i < s; i++) {
-        const ps = Q.stages[i];
-        if (ps && ps.log) past.push(ps.log);
-      }
-      if (past.length) {
-        const ul = document.createElement("ul");
-        for (const l of past.slice(-6)) {
-          const li = document.createElement("li");
-          li.textContent = curly(l);
-          ul.appendChild(li);
-        }
-        d.appendChild(ul);
-      }
-      if (!done)
-        d.addEventListener("click", () => {
-          G.track = id;
-          UI.updateTracker();
-          UI.openJournal();
-        });
-      jq.appendChild(d);
-    }
-    const jl = $("jLantern");
-    jl.innerHTML = "";
-    if (!G.flags.lantern)
-      jl.innerHTML = '<div class="jline"><span>No lantern yet.</span></div>';
-    else {
-      const l = document.createElement("div");
-      l.className = "jline";
-      l.innerHTML = `<span>Flame</span><span>${Math.floor(G.flame)} / ${G.flameMax}</span>`;
-      jl.appendChild(l);
-      for (const id of SPELL_ORDER) {
-        const S = SPELLS[id],
-          e = document.createElement("div");
-        e.className = "jline";
-        e.innerHTML = `<span>${S.key}. ${G.spells[id] ? S.name : "—"}</span><span>${G.spells[id] ? S.desc : "draw from " + ({ hearth: "a hearth", forge: "a forge", candle: "old candles", wisp: "a wisp" } as Record<string, string>)[S.kind]}</span>`;
-        jl.appendChild(e);
-      }
-    }
-    const js = $("jSparks");
-    js.innerHTML = "";
-    const sl = document.createElement("div");
-    sl.className = "jline";
-    sl.innerHTML = `<span>Carried in your lantern</span><span>${G.sparks.length} of ${SPARK_TOTAL}</span>`;
-    js.appendChild(sl);
-    for (const s of G.sparks) {
-      const e = document.createElement("div");
-      e.className = "jline";
-      e.innerHTML = `<span>✦ ${SPARK_NAMES[s] || s}</span><span></span>`;
-      js.appendChild(e);
-    }
-    const jf = $("jFinds");
-    jf.innerHTML = "";
-    const hl = document.createElement("div");
-    hl.className = "jline";
-    hl.innerHTML = `<span>Orrin’s hats</span><span>${G.hats.length} of ${HATS.length}</span>`;
-    jf.appendChild(hl);
-    for (const h of G.hats) {
-      const H = HATS.find((x) => x.id === h);
-      if (!H) continue;
-      const e = document.createElement("div");
-      e.className = "jline";
-      e.innerHTML = `<span>${H.name}</span><span>${H.note}</span>`;
-      jf.appendChild(e);
-    }
-    for (const [k, v] of entriesOf(G.items))
-      if (v && ITEMS[k]) {
-        const e = document.createElement("div");
-        e.className = "jline";
-        e.innerHTML = `<span>${ITEMS[k].name}</span><span>${ITEMS[k].note}</span>`;
-        jf.appendChild(e);
-      }
+    refill("jQuests", (jq) => {
+      for (const id of questOrder()) jq.appendChild(questCard(id));
+    });
+    refill("jLantern", fillLantern);
+    refill("jSparks", fillSparks);
+    refill("jFinds", fillFinds);
     $("journal").hidden = false;
   },
 };
