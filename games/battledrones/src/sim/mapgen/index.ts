@@ -19,4 +19,4 @@
  */
 export * from "./ids";
 export * from "./cache";
-export { LAYOUTS, type Layout } from "./layout";
+export { LAYOUTS } from "./layout";

@@ -26,7 +26,7 @@ const HOOP_STAYS_DAYS = 24;
 
 const easeOut = (k: number) => 1 - (1 - k) ** 3;
 
-export interface Seedling {
+interface Seedling {
   /** The hoop house rises out of the ground over her. */
   riseHoop(): void;
   /** She roots: a little hop. */

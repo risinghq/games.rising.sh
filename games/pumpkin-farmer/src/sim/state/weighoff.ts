@@ -2,8 +2,8 @@
 import type { RivalId } from "../tuning.js";
 
 export type Grade = "perfect" | "good" | "wobble";
-export type Brow = "up" | "slight" | "none";
-export type LiftAuto = "ring" | "forklift" | null;
+type Brow = "up" | "slight" | "none";
+type LiftAuto = "ring" | "forklift" | null;
 
 /** One pair of eyes in the Night Watch: when it shows, where, and who covers it without the player. */
 export interface WatchPair {
@@ -143,9 +143,9 @@ export interface WeighoffRival {
   name: string;
 }
 
-export type WeighoffRivals = Record<RivalId, WeighoffRival>;
+type WeighoffRivals = Record<RivalId, WeighoffRival>;
 
-export interface WeighoffRolls {
+interface WeighoffRolls {
   heist: number;
   swarm: number;
 }
@@ -158,7 +158,7 @@ export interface WeighoffPrettyBoard {
   place?: number;
 }
 
-export interface WeighoffPretty {
+interface WeighoffPretty {
   judges: string[];
   board: WeighoffPrettyBoard[];
   ranked: string[];
@@ -166,17 +166,17 @@ export interface WeighoffPretty {
   asleep: boolean;
 }
 
-export interface WeighoffLine {
+interface WeighoffLine {
   W: number;
   year: number;
 }
 
-export interface WeighoffHistoryWinner {
+interface WeighoffHistoryWinner {
   id: string;
   W: number;
 }
 
-export interface WeighoffHistory {
+interface WeighoffHistory {
   year: number;
   place: number | null;
   W: number | null;
@@ -190,13 +190,13 @@ export interface WeighoffHistory {
   record: boolean;
 }
 
-export interface WeighoffBest {
+interface WeighoffBest {
   W: number;
   year: number;
   name: string;
 }
 
-export interface WeighoffRecord {
+interface WeighoffRecord {
   W: number;
   who: string;
   year: number;

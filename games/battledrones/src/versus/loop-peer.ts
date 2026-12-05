@@ -161,7 +161,7 @@ export class HeldEnd implements LinkTransport {
   }
 }
 
-export interface LoopFriendOptions {
+interface LoopFriendOptions {
   transport: LinkTransport;
   role: BandRole;
   build: number;
@@ -265,12 +265,12 @@ export class LoopFriend {
   }
 }
 
-export interface LoopTimers {
+interface LoopTimers {
   setInterval(fn: () => void, ms: number): unknown;
   clearInterval(h: unknown): void;
 }
 
-export interface LoopLinkOptions {
+interface LoopLinkOptions {
   params: LoopParams;
   /** The page's role; the friend takes the other. */
   role: BandRole;

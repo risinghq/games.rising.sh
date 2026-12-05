@@ -24,7 +24,7 @@ export interface Lovers {
 }
 
 /** What the motion of units depends on, owned by the renderer. */
-export interface MotionHost {
+interface MotionHost {
   isFriendly: (faction: string) => boolean;
   /** Is world tile position visible to the local player? */
   visibleAt: (x: number, y: number) => boolean;

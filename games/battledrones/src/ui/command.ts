@@ -42,7 +42,7 @@ import {
 import { HINTS, type HintOffer } from "../core/hints";
 import { iconUrl } from "../core/side-style";
 
-export interface CommandHooks {
+interface CommandHooks {
   root: HTMLElement;
   world: World;
   ctrl: Controller;

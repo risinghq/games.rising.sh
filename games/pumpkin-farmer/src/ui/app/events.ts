@@ -110,4 +110,3 @@ export function createEvents(app: App, ui: Parts, save: () => boolean) {
         guard(`event ${ev.type}`, () => fn(ev, api));
   };
 }
-export type Handle = ReturnType<typeof createEvents>;

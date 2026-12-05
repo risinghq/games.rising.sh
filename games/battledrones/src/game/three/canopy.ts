@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /** A tree as scattered: ground position (tiles) and size. */
-export interface TreeSpot {
+interface TreeSpot {
   x: number;
   y: number;
   s: number;

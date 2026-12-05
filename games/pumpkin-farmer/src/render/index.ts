@@ -73,7 +73,7 @@ function detectPhone() {
   return touch && Math.min(innerWidth, innerHeight) < 820;
 }
 
-export interface RendererOpts {
+interface RendererOpts {
   container?: HTMLElement;
   phone?: boolean;
   settings?: Partial<Settings>;

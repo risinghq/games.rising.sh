@@ -18,7 +18,7 @@ export function sealCoat(s: State) {
     ),
   );
 }
-export interface SealSpot {
+interface SealSpot {
   kind: string;
   x: number;
   z: number;

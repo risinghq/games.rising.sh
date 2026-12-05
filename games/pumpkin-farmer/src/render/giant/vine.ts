@@ -31,7 +31,7 @@ const VINE_SEGMENTS: [number, number, number, number][] = [
   [GIANT_X, GIANT_Z, GIANT_X, GIANT_Z - 1.6],
 ];
 
-export interface Vine {
+interface Vine {
   /** Where the first female flower opens; the dawn bees circle it. */
   blossomPosition: THREE.Vector3;
   sync(frame: GiantFrame): void;

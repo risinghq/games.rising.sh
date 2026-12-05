@@ -9,7 +9,7 @@ const WINDOW_MARGIN_HZ = 1300;
 const REANCHOR = 256;
 
 /** Where a band sits in the correlator's window of Md FFT bins. */
-export interface BandWindow {
+interface BandWindow {
   /** First FFT bin of the window. */
   kLo: number;
   /** The band's own bins within the window: [inLo, inHi). */

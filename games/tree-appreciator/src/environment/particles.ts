@@ -148,7 +148,7 @@ const LOOKS: Record<ParticleName | "petals", Look> = {
   },
 };
 
-export type AmbientKind = keyof typeof LOOKS;
+type AmbientKind = keyof typeof LOOKS;
 
 const POOL = 420;
 /** The pool is drawn at this share before a look's own density scales it. */

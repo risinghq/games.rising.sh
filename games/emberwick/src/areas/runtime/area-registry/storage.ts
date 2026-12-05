@@ -20,7 +20,7 @@ export function readSavedAreas(): EditorSavedData | null {
   }
 }
 
-export interface SavableAreas {
+interface SavableAreas {
   next: number;
   cur: string | null;
   list: EditorArea[];

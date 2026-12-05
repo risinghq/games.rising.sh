@@ -12,7 +12,7 @@ export type Chip = {
   active?: boolean;
 };
 
-export interface ChipRow {
+interface ChipRow {
   /** Show these chips, rebuilding the buttons only when their shape changes. */
   render(list: Chip[]): void;
   goliathChip(gs: Unit[], narrow: boolean): Chip | null;

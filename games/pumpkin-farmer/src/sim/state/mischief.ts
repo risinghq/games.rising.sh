@@ -23,24 +23,21 @@ export interface MischiefVisit {
   told?: boolean;
 }
 
-export interface MischiefMetBiscuitDig {
+interface MischiefMetBiscuitDig {
   y: number;
   n: number;
   first: number;
 }
 
-export interface MischiefMetSwarm {
+interface MischiefMetSwarm {
   y: number;
   n: number;
 }
 
 /** A visitor id to how often (n) and when (y: the year) you last met it; first is the year of the first meeting. */
-export type MischiefMet = Record<
-  string,
-  MischiefMetBiscuitDig | MischiefMetSwarm
->;
+type MischiefMet = Record<string, MischiefMetBiscuitDig | MischiefMetSwarm>;
 
-export interface MischiefLook {
+interface MischiefLook {
   id: string;
   x: number;
   y: number;
@@ -48,7 +45,7 @@ export interface MischiefLook {
   day: number;
 }
 
-export interface MischiefPorch {
+interface MischiefPorch {
   day: number;
   tin: boolean;
 }
@@ -64,7 +61,7 @@ export interface MischiefPamelaVisit {
   drift: number | null;
 }
 
-export interface MischiefPamela {
+interface MischiefPamela {
   visit: MischiefPamelaVisit | null;
   goatDays: Record<string, number>;
   escapes: number;
@@ -85,7 +82,7 @@ export interface Mischief {
   pamela: MischiefPamela;
 }
 
-export interface PokesNote {
+interface PokesNote {
   n: number;
   y: number;
   d: number;
@@ -94,7 +91,7 @@ export interface PokesNote {
 }
 
 /** How often a thing was poked on day d. */
-export interface PokesCount {
+interface PokesCount {
   d: number;
   n: number;
 }

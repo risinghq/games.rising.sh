@@ -21,7 +21,7 @@ import { HINTS, type HintOffer } from "../core/hints";
  * it there (taps on invalid ground explain why). Long-press for details.
  */
 
-export interface PowerPanelApi {
+interface PowerPanelApi {
   world: World;
   ctrl: Controller;
   /** A short toast (why a power can't fire, …). */

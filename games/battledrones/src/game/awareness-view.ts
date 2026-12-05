@@ -36,7 +36,7 @@ import {
 } from "../ui/awareness";
 import { isMulti } from "../sim/sides";
 
-export interface AwarenessHooks {
+interface AwarenessHooks {
   rig: CameraRig;
   /** The battlefield canvas (touching it cancels a glide). */
   canvas: HTMLElement;

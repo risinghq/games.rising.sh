@@ -32,7 +32,6 @@
  */
 
 export { AIRLIFT } from "./tuning";
-export type { AirliftContext } from "./context";
 export { islandRelays } from "./islands";
 export { planAirlift } from "./plan";
 export {

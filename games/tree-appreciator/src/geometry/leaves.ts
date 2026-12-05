@@ -12,7 +12,7 @@ export type LeafColor = (
   facing: THREE.Vector3,
 ) => THREE.Color;
 
-export interface LeafLook {
+interface LeafLook {
   tex: THREE.Texture;
   /** Names the shared material, so equal looks share one. */
   key: string;

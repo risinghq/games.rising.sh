@@ -12,7 +12,7 @@ const RANDOM_KEY = "battledrones.randommaps";
 export const RECENT_MAX = 6;
 
 /** The menu's random-map picks: the biome rerolls keep to (null: any) and the last few maps seen, newest first. */
-export interface RandomPrefs {
+interface RandomPrefs {
   biome: Biome | null;
   recent: { id: string; name: string }[];
 }

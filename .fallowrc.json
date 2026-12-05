@@ -11,7 +11,10 @@
   ],
   "ignoreDependencies": ["wrangler"],
   "usedClassMembers": [
-    { "extends": "Phaser.Scene", "members": ["preload", "create", "update"] },
+    {
+      "extends": "Phaser.Scene",
+      "members": ["preload", "create", "update"]
+    },
     {
       "implements": "ActorEntity",
       "members": [
@@ -38,9 +41,18 @@
     "**/public/**",
     "!games/emberwick/src/build/**"
   ],
+  "duplicates": {
+    "threshold": 1.5
+  },
+  "health": {
+    "maxCyclomatic": 40,
+    "maxCognitive": 50,
+    "maxCrap": 1000000,
+    "maxUnitSize": 400
+  },
   "rules": {
     "unused-exports": "error",
-    "unused-types": "off",
+    "unused-types": "error",
     "unused-files": "error",
     "unused-class-members": "error",
     "duplicate-exports": "error",
@@ -81,6 +93,29 @@
         "patterns": ["games/battledrones/**"]
       },
       {
+        "name": "chroma-model",
+        "patterns": [
+          "games/chroma/src/rules.ts",
+          "games/chroma/src/run.ts",
+          "games/chroma/src/save.ts",
+          "games/chroma/src/profile.ts",
+          "games/chroma/src/sim.ts"
+        ]
+      },
+      {
+        "name": "chroma-views",
+        "patterns": [
+          "games/chroma/src/stage/**",
+          "games/chroma/src/audio/**",
+          "games/chroma/src/art.ts",
+          "games/chroma/src/ui.ts"
+        ]
+      },
+      {
+        "name": "chroma-scenes",
+        "patterns": ["games/chroma/src/scenes/**"]
+      },
+      {
         "name": "chroma",
         "patterns": ["games/chroma/**"]
       },
@@ -115,6 +150,35 @@
       {
         "name": "pumpkin-farmer",
         "patterns": ["games/pumpkin-farmer/**"]
+      },
+      {
+        "name": "tree-base",
+        "patterns": [
+          "games/tree-appreciator/src/types.ts",
+          "games/tree-appreciator/src/util.ts",
+          "games/tree-appreciator/src/data.ts"
+        ]
+      },
+      {
+        "name": "tree-parts",
+        "patterns": [
+          "games/tree-appreciator/src/textures/**",
+          "games/tree-appreciator/src/skeleton/**",
+          "games/tree-appreciator/src/geometry/**",
+          "games/tree-appreciator/src/differences/**",
+          "games/tree-appreciator/src/sound/**"
+        ]
+      },
+      {
+        "name": "tree-scenery",
+        "patterns": [
+          "games/tree-appreciator/src/decor/**",
+          "games/tree-appreciator/src/environment/**"
+        ]
+      },
+      {
+        "name": "tree-game",
+        "patterns": ["games/tree-appreciator/src/game/**"]
       },
       {
         "name": "tree-appreciator",
@@ -158,8 +222,20 @@
         ]
       },
       {
-        "from": "chroma",
+        "from": "chroma-model",
         "allow": ["kit"]
+      },
+      {
+        "from": "chroma-views",
+        "allow": ["kit", "chroma-model"]
+      },
+      {
+        "from": "chroma-scenes",
+        "allow": ["kit", "chroma-model", "chroma-views"]
+      },
+      {
+        "from": "chroma",
+        "allow": ["kit", "chroma-model", "chroma-views", "chroma-scenes"]
       },
       {
         "from": "emberwick-core",
@@ -199,8 +275,24 @@
         ]
       },
       {
-        "from": "tree-appreciator",
+        "from": "tree-base",
         "allow": ["kit"]
+      },
+      {
+        "from": "tree-parts",
+        "allow": ["kit", "tree-base"]
+      },
+      {
+        "from": "tree-scenery",
+        "allow": ["kit", "tree-base", "tree-parts"]
+      },
+      {
+        "from": "tree-game",
+        "allow": ["kit", "tree-base", "tree-parts", "tree-scenery"]
+      },
+      {
+        "from": "tree-appreciator",
+        "allow": ["kit", "tree-base", "tree-parts", "tree-scenery", "tree-game"]
       },
       {
         "from": "index",

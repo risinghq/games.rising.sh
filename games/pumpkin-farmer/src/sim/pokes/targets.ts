@@ -17,7 +17,7 @@ export interface PokeX {
   f: number;
   pct: number;
 }
-export type PokeWhen = (s: State, x: PokeX) => boolean;
+type PokeWhen = (s: State, x: PokeX) => boolean;
 export interface PokeFind {
   text: string;
   note: number;

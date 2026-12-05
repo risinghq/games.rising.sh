@@ -44,7 +44,7 @@ import {
 } from "./transport";
 
 /** Two-state burst loss: in the bad state most packets are lost. */
-export interface GilbertElliott {
+interface GilbertElliott {
   /** Per packet: the chance the link goes bad, and the chance it recovers. */
   pGoodToBad: number;
   pBadToGood: number;
@@ -78,7 +78,7 @@ export interface PacketAirOptions {
 }
 
 /** Which way an outage cuts: "ab" is what `a` sends to `b`. */
-export type AirDirection = "ab" | "ba" | "both";
+type AirDirection = "ab" | "ba" | "both";
 
 interface InFlight {
   due: number;

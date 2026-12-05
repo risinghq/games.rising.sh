@@ -35,7 +35,7 @@ export type MedalId =
   | "holdout"
   | "unbreakable";
 
-export interface MedalDef {
+interface MedalDef {
   id: MedalId;
   name: string;
   icon: string;

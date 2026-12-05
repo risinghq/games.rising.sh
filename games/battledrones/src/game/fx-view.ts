@@ -16,7 +16,7 @@ import type { Vision } from "./vision";
 /** Seconds between two "under attack" alerts. */
 const ALERT_GAP = 12;
 
-export interface FxViewDeps {
+interface FxViewDeps {
   world: World;
   vision: Vision;
   fx: Fx;

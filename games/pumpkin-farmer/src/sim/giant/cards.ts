@@ -16,7 +16,7 @@ import { moonInfo } from "./rituals.js";
 import { rivalBoasts, tape } from "./weight.js";
 
 // ------------------------------------------------------------ cards
-export interface Father {
+interface Father {
   id: string;
   label: string;
   sub: string;
@@ -96,7 +96,7 @@ export function pollinateCard(s: State, ctx: Ctx, p: GiantPlant) {
     },
   });
 }
-export interface FatherPick {
+interface FatherPick {
   kind: string;
   name: string;
   genome?: Genome;

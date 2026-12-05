@@ -27,7 +27,7 @@ const canDuel = (): boolean =>
     typeof AudioWorkletNode === "function" &&
     typeof navigator.mediaDevices?.getUserMedia === "function");
 
-export interface DuelEntryHost {
+interface DuelEntryHost {
   menu: HTMLElement;
   launcher: Launcher;
   shownMap(): string;

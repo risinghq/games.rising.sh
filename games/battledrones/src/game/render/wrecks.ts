@@ -44,7 +44,7 @@ const SALVAGE_CSS: Record<Faction, string> = {
  */
 
 /** Last rendered pose of a unit (EntityRenderer.pose): ground point, body height, hull and turret angles. */
-export interface UnitPose {
+interface UnitPose {
   gx: number;
   gy: number;
   bh: number;
@@ -53,7 +53,7 @@ export interface UnitPose {
   visible: boolean;
 }
 
-export interface WreckRendererOpts {
+interface WreckRendererOpts {
   /** Is tile position (x, y) visible to the local player (always true with fog off)? */
   visibleAt(x: number, y: number): boolean;
   /** Last rendered pose of a (just-killed) unit, if it still has a view. */

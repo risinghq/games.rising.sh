@@ -7,7 +7,7 @@ export interface Settings {
   sfx: boolean;
 }
 
-export interface Stats {
+interface Stats {
   runs: number;
   shots: number;
   hits: number;

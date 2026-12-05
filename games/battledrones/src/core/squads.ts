@@ -22,7 +22,7 @@ export const SQUAD = {
   holdMs: 400,
 };
 
-export interface SquadSummary {
+interface SquadSummary {
   /** Living members. */
   count: number;
   /** Most common kind (ties: the pricier one) — the chip's icon. */

@@ -12,7 +12,7 @@ import {
 } from "./compositing";
 import { DEPTH, LANE, laneDepth } from "./layout";
 
-export interface Lane {
+interface Lane {
   // Water line the duck sits in; anything below it is hidden by the strip.
   surface: number;
   scale: number;

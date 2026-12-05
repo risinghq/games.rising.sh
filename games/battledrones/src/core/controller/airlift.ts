@@ -10,7 +10,7 @@ import type { TapFeedback } from "./controller";
 import { pointDist } from "./points";
 
 /** What Airlift reads and writes of the Controller that owns it. */
-export interface AirliftHost {
+interface AirliftHost {
   readonly world: World;
   readonly spectator: boolean;
   readonly placing: unknown;

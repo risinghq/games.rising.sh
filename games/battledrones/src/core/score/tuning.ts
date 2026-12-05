@@ -1,6 +1,6 @@
 import type { Biome, PowerKind } from "../../sim/types";
 
-export type Wave = "sine" | "square" | "sawtooth" | "triangle";
+type Wave = "sine" | "square" | "sawtooth" | "triangle";
 export type MusicLayer = "pad" | "bell" | "bass" | "drums" | "arp";
 export const LAYERS: readonly MusicLayer[] = [
   "pad",

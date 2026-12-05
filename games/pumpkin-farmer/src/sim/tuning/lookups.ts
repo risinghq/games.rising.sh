@@ -2,7 +2,7 @@ import { T } from "./t.js";
 import type { Rival, RivalId } from "./types.js";
 
 /** One family species' row in T.species. */
-export interface SpeciesTuning {
+interface SpeciesTuning {
   walk: number;
   patience: number;
   prefs: Record<string, number>;
@@ -22,7 +22,7 @@ export interface SpeciesTuning {
   seaSat?: number;
   haulOut?: number;
 }
-export type SpeciesId = (typeof T.species.list)[number];
+type SpeciesId = (typeof T.species.list)[number];
 const isSpecies = (id: string): id is SpeciesId =>
   T.species.list.some((sp) => sp === id);
 /** The row for a species read from data (a save, a family); undefined for one the tuning does not know. */

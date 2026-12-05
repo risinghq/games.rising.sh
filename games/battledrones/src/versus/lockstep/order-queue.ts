@@ -32,7 +32,7 @@ function namedUnits(c: Command): number[] {
   return ids;
 }
 
-export interface Queued {
+interface Queued {
   command: Command;
   /** The tick it was drained on (the oldest of the orders it replaced). */
   at: number;

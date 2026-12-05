@@ -15,7 +15,7 @@ export interface WeatherDay {
   rain: number;
 }
 
-export interface WeatherScript {
+interface WeatherScript {
   kelp: number;
   heat: number[];
   heatW3: number[];

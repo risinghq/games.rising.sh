@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { prepGeo, mergeGeometries, CYL8 } from "../kit.js";
 
 /** [geo, color, pos, scale, rot] */
-export type Part = [
+type Part = [
   geo: THREE.BufferGeometry,
   col: THREE.ColorRepresentation | undefined,
   p: [number, number, number],

@@ -17,7 +17,7 @@ const NO_RIDERS: readonly Unit[] = [];
 export const CONDOR_LOW = 0.78;
 
 /** What is going on around the Condors this sync: squads boarding, dropped or climbing in. */
-export interface CondorTraffic {
+interface CondorTraffic {
   /** Condors with a squad coming aboard close by. */
   boarders: ReadonlySet<number>;
   /** Squads dropped out of a Condor since the last sync. */

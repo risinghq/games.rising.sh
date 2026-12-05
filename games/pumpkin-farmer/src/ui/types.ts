@@ -19,7 +19,7 @@ export interface At {
   z: number;
 }
 
-export interface NotableOpts {
+interface NotableOpts {
   urgent?: boolean;
   ic?: string;
   cls?: string;
@@ -35,17 +35,17 @@ export interface PayoffOpts {
   glide?: { x: number; z: number; zoom?: number };
   ms?: number;
 }
-export interface CaptionOpts {
+interface CaptionOpts {
   onTap?: (() => void) | null;
   cls?: string | null;
   ms?: number;
 }
-export interface ConfirmOpts {
+interface ConfirmOpts {
   yes?: string;
   no?: string;
   title?: string;
 }
-export interface BubbleChoice {
+interface BubbleChoice {
   id: string;
   label: string;
   [k: string]: unknown;
@@ -184,7 +184,7 @@ export interface EventStyle {
   ic?: string;
 }
 /** The camera frame a close-up glides to: centre on (x, z), `fit` world units across, at azimuth/polar when set. */
-export interface HandsFrame {
+interface HandsFrame {
   x: number;
   z: number;
   fit: number;

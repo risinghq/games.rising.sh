@@ -88,7 +88,7 @@ export function unitAntiAir(u: Sighting | Unit): {
 export const AA_COVER = 0.5;
 
 /** One anti-air threat to aircraft: where, how far it reaches, and its worth in Flak. */
-export interface AaSource {
+interface AaSource {
   x: number;
   y: number;
   reach: number;

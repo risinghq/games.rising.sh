@@ -37,7 +37,7 @@ export interface ArmedStats {
   airMult?: number;
 }
 
-export interface UnitStats extends ArmedStats {
+interface UnitStats extends ArmedStats {
   name: string;
   /** One-line role summary for the build-bar tooltip. */
   role: string;
@@ -71,7 +71,7 @@ export interface UnitStats extends ArmedStats {
   alwaysVisible?: boolean;
 }
 
-export interface BuildingStats extends ArmedStats {
+interface BuildingStats extends ArmedStats {
   name: string;
   role: string;
   cost: number;

@@ -14,7 +14,7 @@ const tmpQ = new THREE.Quaternion();
 const tmpE = new THREE.Euler(0, 0, 0, "ZYX");
 
 /** Every angle (rad) and offset a robot's bones are set from in one frame. */
-export interface Pose {
+interface Pose {
   hipsY: number;
   thL: number;
   shL: number;

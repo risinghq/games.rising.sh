@@ -28,7 +28,7 @@ import { SIDE_NAME } from "../../core/side-style";
  * warnings, and the announcer lines for the big moments.
  */
 
-export interface PowerRendererOpts {
+interface PowerRendererOpts {
   player: Faction;
   spectator: boolean;
   /** Is the tile position visible to the local player (or fog off)? */

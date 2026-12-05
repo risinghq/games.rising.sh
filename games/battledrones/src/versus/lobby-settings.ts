@@ -16,7 +16,7 @@ export const duelBuild = (): number =>
 /** ?duel=loop and ?duel=relay: a practice link, no sound. */
 export type PracticeMode = "loop" | "relay";
 
-export interface DuelParams {
+interface DuelParams {
   /** "sound": the real thing (no ?duel, or another value). */
   mode: "sound" | PracticeMode;
   /** ?duel=relay&seat=: the role this page pairs in at once (null: Host / Join as usual). */
@@ -120,7 +120,7 @@ export function readDuelRematch(take: boolean): DuelRematch | null {
 }
 
 /** What the Duel tap needs before the lobby exists. */
-export interface DuelTap {
+interface DuelTap {
   /** The microphone mode to open the rig with: the lobby's setting, or the rematch's. */
   micMode: MicMode;
   /** A practice link: no rig, no guard. */

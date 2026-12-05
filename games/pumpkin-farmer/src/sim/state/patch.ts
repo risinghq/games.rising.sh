@@ -7,12 +7,12 @@ export interface PatchRowStock {
   rotten: number;
 }
 
-export interface PatchRowShiny {
+interface PatchRowShiny {
   id: string;
   kind: string;
 }
 
-export interface PatchRowPlan {
+interface PatchRowPlan {
   variety: string;
   day: number;
   waited?: boolean;
@@ -25,7 +25,7 @@ export interface PatchRowBy {
 }
 
 /** Fruit goes green, then prime, then soft; it leaves the row when it rots. */
-export type FruitStage = "green" | "prime" | "soft";
+type FruitStage = "green" | "prime" | "soft";
 
 export interface PatchRowFruit {
   v: string;
@@ -39,13 +39,13 @@ export interface PatchRowFruit {
   o?: number;
 }
 
-export interface PatchRowRot {
+interface PatchRowRot {
   n: number;
   d: number;
   v: string;
 }
 
-export interface PatchRowLost {
+interface PatchRowLost {
   dry: number;
   fog: number;
 }
@@ -122,7 +122,7 @@ export interface PatchVolunteer {
   seen?: boolean;
 }
 
-export interface PatchSwarm {
+interface PatchSwarm {
   spot: string;
   day: number;
 }
@@ -156,14 +156,14 @@ export interface PatchReportRow {
   wk?: number[];
 }
 
-export interface PatchReportBarn {
+interface PatchReportBarn {
   cut: number;
   out: number;
   soft: number;
   rotten: number;
 }
 
-export interface PatchReportTrucked {
+interface PatchReportTrucked {
   lots: number;
   n: number;
 }
@@ -176,7 +176,7 @@ export interface PatchReportOct {
   soft: number;
 }
 
-export interface PatchReport {
+interface PatchReport {
   y: number;
   rows: (PatchReportRow | null)[];
   unmet: Record<string, number>;
@@ -200,7 +200,7 @@ export interface PatchShelfLast {
   tSlip: boolean;
 }
 
-export interface PatchB {
+interface PatchB {
   handover: boolean;
   planned: boolean;
   honey: boolean;

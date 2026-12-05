@@ -18,7 +18,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 
 export type Vec3 = [number, number, number];
 
-export interface PartOpts {
+interface PartOpts {
   /** Euler rotation (radians, XYZ). */
   rot?: Vec3;
   /** Emission strength 0–1. */
@@ -27,7 +27,7 @@ export interface PartOpts {
   scale?: Vec3;
 }
 
-export interface BuilderOpts {
+interface BuilderOpts {
   /** Per-part vertical shading: each primitive's lowest vertices darken by this fraction. */
   grade?: number;
   /** Ground occlusion: vertices below height `ao[0]` darken by up to `ao[1]` (at y = 0). */
@@ -35,7 +35,7 @@ export interface BuilderOpts {
 }
 
 /** Chamfered-top options for `block` and `drum`. */
-export interface BevelOpts extends PartOpts {
+interface BevelOpts extends PartOpts {
   /** Chamfer width (world units); 0 for a plain top. */
   bevel?: number;
   /** Colour multiplier on the chamfer (the edge highlight). */

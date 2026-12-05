@@ -19,18 +19,11 @@ import type { ShopPlan } from "./economy.js";
 import type { Card, CardIn, CardKind, CardOf } from "./cards.js";
 import type { RoadMeta } from "./road-lines.js";
 
-export type { Card, CardData, CardIn, CardKind, CardOf } from "./cards.js";
+export type { Card, CardIn, CardKind, CardOf } from "./cards.js";
 
 export type { State } from "./state.js";
-export type { Action, ActionOf, ActionType, Actions } from "./action.js";
-export type {
-  OutEvent,
-  OutEventOf,
-  OutEventType,
-  AlertOpts,
-  Shot,
-  Pace,
-} from "./out-event.js";
+export type { Action, ActionOf, ActionType } from "./action.js";
+export type { OutEvent, AlertOpts } from "./out-event.js";
 import type { Action, ActionOf, ActionType } from "./action.js";
 import type { OutEvent, AlertOpts } from "./out-event.js";
 
@@ -70,9 +63,7 @@ export type FreshEntry =
 
 /** A speaker and a line or lines. */
 export type Said = [speaker: string, lines: string | string[]];
-export type MomentToast =
-  | string
-  | { text: string; cls?: string; icon?: string };
+type MomentToast = string | { text: string; cls?: string; icon?: string };
 
 /** Why the Giant's receipt is said: how the dawn went, how a heat wave went, how the cull held up. */
 export type GiantReceipt =
@@ -81,7 +72,7 @@ export type GiantReceipt =
   | { which: "cull"; creaked: boolean };
 
 /** What a moment carries to its registered handler, by handler name. null: the handler needs nothing. */
-export interface MomentData {
+interface MomentData {
   mossTip: null;
   mossDoze: null;
   otterKelp: null;
@@ -102,7 +93,7 @@ type DataFor<H extends MomentHandlerId> = MomentData[H] extends null
   ? { data?: null }
   : { data: MomentData[H] };
 /** The handler a moment runs and its data; a moment with no handler only says its say and toasts its toast. */
-export type MomentCall =
+type MomentCall =
   | { [H in MomentHandlerId]: { handler: H } & DataFor<H> }[MomentHandlerId]
   | { handler?: undefined; data?: undefined };
 
@@ -134,7 +125,7 @@ interface MomentBase {
   seq: number;
   with: MomentItem[];
 }
-export type MomentOf<H extends MomentHandlerId> = MomentBase & {
+type MomentOf<H extends MomentHandlerId> = MomentBase & {
   handler: H;
 } & DataFor<H>;
 export type MomentItem = MomentBase & MomentCall;
@@ -143,7 +134,7 @@ export type MomentRun<H extends MomentHandlerId = MomentHandlerId> = {
   [P in H]: MomentOf<P>;
 }[H];
 
-export type ReceiptKind = {
+type ReceiptKind = {
   [H in MomentHandlerId]: "receipt" extends keyof MomentData[H] ? H : never;
 }[MomentHandlerId];
 type OmitEach<T, K extends PropertyKey> = T extends unknown
@@ -209,7 +200,7 @@ export type ActionHandler<K extends ActionType = ActionType> = (
 ) => ActionResult | undefined;
 export type ActionHandlers = { [K in ActionType]?: ActionHandler<K> };
 /** Runs after an action of its type succeeded, in module order. */
-export type AfterHook<K extends ActionType> = (
+type AfterHook<K extends ActionType> = (
   s: State,
   a: ActionOf<K>,
   r: ActionResult,
@@ -239,19 +230,19 @@ export interface Beat {
   est?: (s: State) => number | null | undefined;
 }
 
-export interface MomentHandler<H extends MomentHandlerId> {
+interface MomentHandler<H extends MomentHandlerId> {
   run(s: State, ctx: Ctx, m: MomentOf<H>, group: MomentItem[]): void;
   drop?(s: State, ctx: Ctx, m: MomentOf<H>): void;
 }
 export type MomentHandlers = { [H in MomentHandlerId]?: MomentHandler<H> };
-export type CardHandler<K extends CardKind> = (
+type CardHandler<K extends CardKind> = (
   s: State,
   card: CardOf<K>,
   choice: string,
   ctx: Ctx,
   a: ActionOf<"card/answer">,
 ) => ActionResult | undefined;
-export type CardHandlers = { [K in CardKind]?: CardHandler<K> };
+type CardHandlers = { [K in CardKind]?: CardHandler<K> };
 
 export interface SimModule {
   id: string;

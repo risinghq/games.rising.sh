@@ -10,7 +10,7 @@ export const V3 = THREE.Vector3;
 export const UP = new V3(0, 1, 0);
 
 /** Anything `new THREE.Color()` takes: a colour, a css string or a hex number. */
-export type ColorInput = THREE.Color | string | number;
+type ColorInput = THREE.Color | string | number;
 
 /** A number, or a `[min, max]` range to draw from. */
 export type Range = number | readonly [number, number];

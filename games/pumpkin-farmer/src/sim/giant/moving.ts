@@ -130,7 +130,7 @@ export function rootingStep(s: State, ctx: Ctx, p: GiantPlant, d: number) {
 }
 // The card: this morning (its fog is known) and the next two (Hal's forecast, give or take). Each option says, in words,
 // how she'd likely root; the numbers come from the forecast and T, so the card can't promise what the weather won't give.
-export interface MovingOption {
+interface MovingOption {
   id: string;
   label: string;
   sub: string;

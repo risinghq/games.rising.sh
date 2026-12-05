@@ -112,7 +112,7 @@ function register<K extends ActionType>(type: K, h: ActionHandlers[K]) {
 for (const m of MODULES)
   for (const type of keys(m.actions ?? {})) register(type, m.actions?.[type]);
 
-export type DispatchResult = ActionResult & { events: OutEvent[] };
+type DispatchResult = ActionResult & { events: OutEvent[] };
 
 function handle<K extends ActionType>(s: State, a: ActionOf<K>, ctx: Ctx) {
   const h: ActionHandlers[K] = HANDLERS[a.type];

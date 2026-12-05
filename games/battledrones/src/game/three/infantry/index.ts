@@ -24,4 +24,4 @@ export { ik } from "./gait";
 export { RIDER_SCALE, SquadRig } from "./rig";
 export { J, type BotKind } from "./spec";
 export { baySeats, botHeight, botStatic, squadStatic } from "./statics";
-export type { Footprint, RigState } from "./types";
+export type { Footprint } from "./types";

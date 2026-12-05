@@ -12,7 +12,7 @@ export type DuelRig = Pick<
   | "captureOkMs"
 >;
 
-export type LinkPhase = "ok" | "lost" | "trying" | "failed" | "settling";
+type LinkPhase = "ok" | "lost" | "trying" | "failed" | "settling";
 
 /**
  * The reconnect cover's state. A cover that succeeds stays up ("Listening…")

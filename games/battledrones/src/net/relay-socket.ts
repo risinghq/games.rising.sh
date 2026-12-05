@@ -25,7 +25,7 @@
  * start the relay's machine first).
  */
 /** The relay's two seats of a room. */
-export type RelayRole = "host" | "guest";
+type RelayRole = "host" | "guest";
 
 /** The deployed relay (relay/fly.toml). */
 const RELAY_URL = "wss://battledrones-relay.fly.dev";
@@ -84,7 +84,7 @@ export interface NetTimers {
   clearInterval(h: unknown): void;
 }
 
-export interface RelaySocketOptions {
+interface RelaySocketOptions {
   code: string;
   role: RelayRole;
   /** Each text message from the other seat. */

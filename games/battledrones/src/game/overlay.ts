@@ -24,7 +24,7 @@ const DASH = [6, 4];
 const DASH_RIM = [8, 2];
 const NO_DASH: number[] = [];
 
-export interface OverlayParts {
+interface OverlayParts {
   world: World;
   ctrl: Controller;
   stage: Stage;

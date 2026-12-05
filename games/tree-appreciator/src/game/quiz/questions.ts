@@ -15,7 +15,7 @@ export interface QuizMake {
   fact: (side: string) => string;
 }
 
-export interface QuizQuestion {
+interface QuizQuestion {
   id: string;
   q: string;
   species: readonly string[];

@@ -1,6 +1,6 @@
 import { TICK_RATE } from "../../balance";
 import { hasGoliath } from "../../goliath";
-import type { Command, Faction, Unit, World } from "../../types";
+import type { Command, Faction, World } from "../../types";
 import { hqOf } from "../../world";
 import { dodgeCalldowns } from "../powers";
 import { planConstruction } from "./construction";
@@ -13,7 +13,6 @@ import { DIFFICULTY, type AiState } from "./strategy";
 import { planTactics } from "./tactics";
 
 export * from "./strategy";
-export type { Unit };
 
 /**
  * The enemy commander. Runs a decision pass every couple of seconds and

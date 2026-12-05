@@ -35,7 +35,7 @@ export const teamFaction = (t: Team): Faction =>
   (Object.keys(TEAMS) as Faction[]).find((f) => TEAMS[f] === t) ?? "blue";
 
 /** A spinning part: geometry pivoting at its own origin, placed at `at`, spinning about `axis`. */
-export interface Rotor {
+interface Rotor {
   geo: THREE.BufferGeometry;
   at: Vec3;
   axis: "y" | "z";
@@ -280,7 +280,7 @@ export function shell(b: ModelBuilder, at: Vec3, r = 0.016): void {
  * tripod it steps with (front and back on one side, the middle on the other)
  * and its angle out from the side (front legs negative, toward -Z).
  */
-export interface CrawlerLeg {
+interface CrawlerLeg {
   name: string;
   side: 1 | -1;
   tripod: 0 | 1;

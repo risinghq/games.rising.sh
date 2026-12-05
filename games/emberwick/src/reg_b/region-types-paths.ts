@@ -61,7 +61,7 @@ export interface RegionBoardwalk {
   S: RegionPoint[];
   ys: number[];
 }
-export interface RegionCircleStone {
+interface RegionCircleStone {
   k: number;
   a: number;
   x: number;

@@ -74,7 +74,7 @@ export interface HeroRec {
  * HQ that fell while its Goliath fought on (GOLIATH.md: the match goes on),
  * and Robot Love's ending, two Goliaths falling in love (a draw).
  */
-export type MomentKind =
+type MomentKind =
   | "first-blood"
   | "battle"
   | "turn"

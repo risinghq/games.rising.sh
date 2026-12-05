@@ -106,7 +106,7 @@ export const enum Terrain {
 }
 
 /** Harvester internal cycle state. */
-export type HarvestPhase = "toField" | "harvesting" | "toBase" | "unloading";
+type HarvestPhase = "toField" | "harvesting" | "toBase" | "unloading";
 
 export type UnitOrder =
   | { type: "idle" }
@@ -138,7 +138,7 @@ export type GoliathWeapon = "mortars" | "laser" | "cannons" | "mg";
 /** Walking ⇄ anchored, through the timed transitions between them (goliath.ts). */
 export type GoliathMode = "walking" | "anchoring" | "anchored" | "packing";
 
-export interface GoliathWeaponState {
+interface GoliathWeaponState {
   /** Firing. False while lost to damage, and through the reboot that brings it back. */
   online: boolean;
   /** Ticks left of the reboot that brings it back online (−1: not rebooting). */
@@ -152,7 +152,7 @@ export interface GoliathWeaponState {
 }
 
 /** Two Condors carrying a walking Goliath (lift.ts). */
-export interface GoliathLift {
+interface GoliathLift {
   /** The two Condors (each on a `lift` order naming this Goliath). */
   carriers: [number, number];
   /** "hooking": the Condors are flying in to hook on; "carrying": it is off the ground. */
@@ -873,7 +873,7 @@ export interface World {
 }
 
 /** One side's free-Condor clock (lifeline.ts). */
-export interface LifelineSlot {
+interface LifelineSlot {
   /** Tick the replacement flies in (null: the side has a Condor, or none is owed). */
   due: number | null;
   /** Free Condors handed out so far. */

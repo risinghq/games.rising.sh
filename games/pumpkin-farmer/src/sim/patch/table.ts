@@ -30,7 +30,7 @@ export const SPANS = weekends().flatMap((_w, i, all): [number, number][] =>
 );
 // Variety v sown on each day of the window: its ghost's prime fruit on each weekend (Saturday and Sunday averaged) and its
 // median ripe day. Cached per morning: the ghost reads Hal's 3-day forecast, the hives and the compost.
-export interface DayRow {
+interface DayRow {
   d: number;
   mid: number | null;
   late: boolean;

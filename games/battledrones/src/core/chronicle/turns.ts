@@ -2,7 +2,7 @@ import type { Faction, PerSide } from "../../sim/types";
 import { otherSide as other } from "../../sim/sides";
 import type { Sample } from "./records";
 
-export interface Turn {
+interface Turn {
   t: number;
   /** The side that took the lead. */
   leader: Faction;

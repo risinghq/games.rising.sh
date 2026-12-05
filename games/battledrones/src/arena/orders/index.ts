@@ -17,4 +17,4 @@ import "./names";
 export { parseOrders } from "./parse";
 import "./select";
 export { suggestSpot } from "./spot";
-export type { BuildIntent, OrderBatch } from "./types";
+export type { BuildIntent } from "./types";

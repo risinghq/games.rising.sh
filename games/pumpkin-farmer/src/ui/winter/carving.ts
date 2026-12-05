@@ -11,7 +11,7 @@ import { CARVE_KEY, LW, UI } from "./ctx.js";
 // The face is a canvas with rib shading; strokes go to a second, hidden mask canvas (R = Shave, a soft glow; G = Punch,
 // a blaze) that the renderer projects onto her front hemisphere when you press Done.
 const N = 256;
-export interface StencilShape {
+interface StencilShape {
   t: "shave" | "punch";
   fill?: number[][];
   dot?: number[];

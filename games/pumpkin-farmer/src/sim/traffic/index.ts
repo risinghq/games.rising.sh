@@ -32,7 +32,6 @@
 //   t: ticks it has waited to join the road off the spur ('sand') ; q: >= 0 while waiting in the fog to come in (its
 //   place in that line) ; bx, bz: its space on the sand
 export { pose } from "./geometry.js";
-export type { Walker } from "./geometry.js";
 export { BAND0, BAND1 } from "./geometry.js";
 export { coming, tick } from "./tick.js";
 export {

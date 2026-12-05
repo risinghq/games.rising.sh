@@ -15,7 +15,7 @@ import { Game, type Mode } from "./state.js";
 import { installTrees, setGrowTween, setSceneColors } from "./trees.js";
 
 /* ---------------- levels ---------------- */
-export interface StartOptions {
+interface StartOptions {
   /** The mode to grow the trees in; the title screen grows them behind itself. */
   mode?: Mode;
   /** Grow faster. */

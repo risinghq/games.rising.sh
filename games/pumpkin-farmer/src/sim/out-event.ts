@@ -43,7 +43,7 @@ export interface FirstText {
 
 type Spot = { x: number; z: number };
 
-export interface OutEvents {
+interface OutEvents {
   alert: AlertOpts & { id: string; threat: boolean };
   beat: { id: string };
   bought: { item: string };
@@ -247,9 +247,8 @@ export interface OutEvents {
   "winter/treat": { group: number; candy: number };
 }
 
-export type OutEventType = keyof OutEvents;
+type OutEventType = keyof OutEvents;
 /** mine: the UI sets it on the events that answer the player's own action, so their toasts show at once. */
 export type OutEvent = {
   [P in OutEventType]: { type: P; mine?: boolean } & OutEvents[P];
 }[OutEventType];
-export type OutEventOf<K extends OutEventType> = Extract<OutEvent, { type: K }>;

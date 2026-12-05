@@ -29,7 +29,7 @@ export type Goal =
   | { type: "maxLosses"; n: number; kind?: UnitKind; buildings?: boolean };
 
 /** done = achieved · ok = holding (a condition not yet broken) · pending = not there yet · failed = broken. */
-export type GoalState = "done" | "ok" | "pending" | "failed";
+type GoalState = "done" | "ok" | "pending" | "failed";
 
 export interface GoalEval {
   state: GoalState;
@@ -50,14 +50,14 @@ const ACHIEVE = new Set<Goal["type"]>([
 ]);
 export const isAchieveGoal = (g: Goal): boolean => ACHIEVE.has(g.type);
 
-export interface OpAi {
+interface OpAi {
   strategy: StrategyName;
   difficulty: Difficulty;
   /** Personality overrides (e.g. a commander that never attacks). */
   tweak?: Partial<Strategy>;
 }
 
-export interface OpRules {
+interface OpRules {
   mutators?: MutatorId[];
   /** Kinds the player (blue) may not build. */
   playerBans?: { units?: UnitKind[]; buildings?: BuildingKind[] };

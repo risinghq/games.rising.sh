@@ -4,7 +4,7 @@ import type { Api } from "../types.js";
 
 export const LW = LINES.winter,
   CARVE_KEY = "qsc.carve";
-export interface WinterUi {
+interface WinterUi {
   api?: Api | null;
   hwStage?: string | null;
   hwInset?: string;

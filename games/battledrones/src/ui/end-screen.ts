@@ -31,7 +31,7 @@ export function revealHtml(mapId: string): string {
     </div></div>`;
 }
 
-export interface EndScreenDeps {
+interface EndScreenDeps {
   api: HudApi;
   world: World;
   /** The panel the end screen fills. */

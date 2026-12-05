@@ -77,7 +77,7 @@ const SPARSE = 240;
 /** Tufts grow from this far past the trunk out to `REACH` beyond that. */
 const REACH = 12.5;
 
-export interface GrassPlan {
+interface GrassPlan {
   tree: Tree;
   rng: RNG;
   /** Tuft colours, already blended with the fog. */

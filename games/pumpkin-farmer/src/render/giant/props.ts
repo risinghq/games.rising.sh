@@ -5,7 +5,7 @@ import type { GiantContext, GiantFrame } from "./types.js";
 
 const RADIO_NOTE_SECONDS = 1.6;
 
-export interface CareProps {
+interface CareProps {
   sync(frame: GiantFrame): void;
 }
 

@@ -138,7 +138,7 @@ export class EnemyIntel {
   }
 }
 
-export interface Advice {
+interface Advice {
   /** The seen kinds this option beats, most numerous first. */
   threats: { kind: Threat; count: number }[];
   /** Glow the button: enough sightings and not already answered. */

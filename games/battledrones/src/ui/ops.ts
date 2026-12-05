@@ -397,7 +397,7 @@ addReportSection({
 
 // -------------------------------------------------------------------- menu ---
 
-export interface MenuOps {
+interface MenuOps {
   sync(): void;
   /** The op the Play button starts (the selected card). */
   selected(): OpDef;

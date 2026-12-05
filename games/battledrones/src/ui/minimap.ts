@@ -103,7 +103,7 @@ export function shroudRects(
 }
 
 /** What the minimap reads from the game. */
-export interface MinimapDeps {
+interface MinimapDeps {
   world: World;
   ctrl: Controller;
   uncharted: boolean;
@@ -117,7 +117,7 @@ export interface MinimapDeps {
   survival: Pick<SurvivalHud, "drawMinimap"> | null;
 }
 
-export interface Minimap {
+interface Minimap {
   /** Redraw at most four times a second; call it every frame. */
   update(nowMs: number): void;
   /** An alert ring at a tile: "hit" for damage taken, "inbound" for a raid on its way. */

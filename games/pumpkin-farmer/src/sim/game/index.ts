@@ -18,5 +18,4 @@ export type { NewGameOpts } from "./create.js";
 export { speedRules } from "./speed.js";
 export { isBlocked, isHeld, advanceDays, advanceTicks } from "./clock.js";
 export { dispatch } from "./actions.js";
-export type { DispatchResult } from "./actions.js";
 export { Game } from "./wrapper.js";

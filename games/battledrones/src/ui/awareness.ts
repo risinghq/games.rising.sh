@@ -28,7 +28,7 @@ export interface ArrowSpec {
   scale: number;
 }
 
-export interface AwarenessLayout {
+interface AwarenessLayout {
   /** The visible battlefield (not under the dock), CSS px. */
   play: Rect;
   /** Allowed centres for edge markers (playfield inset by margin + radius). */
@@ -37,7 +37,7 @@ export interface AwarenessLayout {
   avoid: Rect[];
 }
 
-export interface AwarenessUiHooks {
+interface AwarenessUiHooks {
   spectator: boolean;
   /** The game runs at 1× and can't be changed (a sound duel): no speed chip, and the clock isn't held to fast-forward. */
   fixedSpeed?: boolean;

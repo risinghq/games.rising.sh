@@ -33,7 +33,7 @@ export interface RulesEnemyOptions {
   ug?: boolean;
 }
 
-export interface RulesEnemyRing {
+interface RulesEnemyRing {
   a: number;
   sp: number;
   cx: number;

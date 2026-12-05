@@ -11,7 +11,7 @@ const CLUSTER_DB = -22;
 export const SOUND_SPEED = 343;
 
 /** What a speaker's sound goes through to reach the other phone. */
-export interface PeerPath {
+interface PeerPath {
   taps: Taps;
   /** The diffuse tail, fed the speaker `predelay` samples late. */
   fdn: Fdn;

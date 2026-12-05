@@ -27,7 +27,7 @@ const commanderName = (s: AiState): string =>
   `ai:${s.strategy.name}:${s.difficulty}`;
 
 /** What the commanders need to know about how the match is fed. */
-export interface CommandersSetup {
+interface CommandersSetup {
   world: World;
   ctrl: Controller;
   /** The options of a match set up here; null for a fed match (a replay or a duel). */

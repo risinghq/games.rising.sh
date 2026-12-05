@@ -14,7 +14,7 @@ export const MAX_DUCKS = 14;
 // The first duck waits this long beyond the first spawn interval.
 export const FIRST_SPAWN_DELAY_MS = 1500;
 
-export interface LaneSpec {
+interface LaneSpec {
   top: number;
   dir: 1 | -1;
   speed: number;

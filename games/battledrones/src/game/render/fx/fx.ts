@@ -39,7 +39,7 @@ type ShotEvent = Extract<FxEvent, { type: "shot" }>;
  * What the weapon fx need from the robot squads on show (EntityRenderer
  * provides it): a squad's volley leaves every standing robot's own muzzle.
  */
-export interface SquadFire {
+interface SquadFire {
   /** Robots of unit `id` taking part in this volley (rig indices), or null if it isn't a squad on show. */
   shooters(id: number, fx: WeaponFx): number[] | null;
   /** Robot `i` of squad `id` fires now: it kicks, and this is its muzzle (null if it has gone down). */

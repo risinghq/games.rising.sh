@@ -9,14 +9,14 @@ export interface CardChoice {
   primary?: boolean;
 }
 
-export interface Spot {
+interface Spot {
   x: number;
   y: number;
   z: number;
 }
 
 /** What every card shows. A kind adds its own fields. */
-export interface CardBase {
+interface CardBase {
   title: string;
   eyebrow?: string;
   speaker?: string;
@@ -29,24 +29,24 @@ export interface CardBase {
   at?: Spot;
 }
 
-export interface Moon {
+interface Moon {
   phase: number;
   fromFull: number;
   full: boolean;
 }
-export interface Boast {
+interface Boast {
   id: string;
   name: string;
   est: number | null;
 }
-export interface DayWeather {
+interface DayWeather {
   day: number;
   f: number;
   heat: number;
   rain: number;
 }
 
-export interface CardData {
+interface CardData {
   crawl: CardBase & {
     hal: string;
     guesses: (CrawlGuesse & { speaker: string; line: string })[];

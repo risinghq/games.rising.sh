@@ -10,7 +10,7 @@ const LID_OPEN_TILT = -0.5;
 const LID_POP_HEIGHT = 0.14;
 const LID_POP_SECONDS = 0.3;
 
-export interface Tin {
+interface Tin {
   /** The player's tap, step 1 and up slides the lid off. It stays off while the tin shows. */
   tap(step: number): void;
   /** The tin pops open as the seed starts. */

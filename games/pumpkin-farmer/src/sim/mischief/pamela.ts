@@ -49,7 +49,7 @@ export function brambleRow(s: State) {
 }
 const cutDays = () => Math.ceil(PM.discountCap / PM.discountPerDay);
 // The spots she can pick right now, weighted (plan §3.3). Year 1: only the bramble and the washing line (rulings R5, R16).
-export interface PamelaSpot {
+interface PamelaSpot {
   kind: "bramble" | "washing" | "row" | "giant";
   row?: number;
   drift?: number | null;

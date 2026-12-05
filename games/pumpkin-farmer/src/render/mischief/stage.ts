@@ -11,7 +11,7 @@ import { SPEED, turnTo } from "./motion.js";
 const WATER_Y = -0.88; // the sea's surface (world.js)
 
 /** A folk or a quad: the members every rig in this view needs (a quad has no arms). */
-export interface Rig {
+interface Rig {
   root: THREE.Group;
   body: THREE.Object3D;
   head: THREE.Object3D;
@@ -23,7 +23,7 @@ export interface Rig {
   trick?(name: string, dur?: number): void;
   dispose(): void;
 }
-export interface ActorOpts {
+interface ActorOpts {
   to?: Pt;
   speed?: number;
 }

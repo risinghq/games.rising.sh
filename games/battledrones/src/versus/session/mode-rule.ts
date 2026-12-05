@@ -26,7 +26,7 @@ const PEER_GAP_MS = 1000;
 /** Why the transmit mode changed: the match began (the starting mode), the friend's receive quality, or no acknowledgements. */
 export type ModeReason = "start" | "rxq" | "acks";
 
-export interface ModeSwitch {
+interface ModeSwitch {
   at: number;
   to: ModemMode;
   why: ModeReason;

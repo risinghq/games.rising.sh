@@ -6,7 +6,7 @@ import { TAU, UP, V3, lin } from "../util.js";
 /* Shared parts for the hand-built decor models. Local frame: +Z faces
    outward, toward the viewer; +Y is up. */
 
-export interface MaterialOptions extends THREE.MeshStandardMaterialParameters {
+interface MaterialOptions extends THREE.MeshStandardMaterialParameters {
   emissive?: string;
   emissiveIntensity?: number;
 }

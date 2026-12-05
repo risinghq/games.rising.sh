@@ -14,7 +14,7 @@ import {
 } from "./wire";
 
 /** What a frame says about this phone right now. */
-export interface FrameInputs {
+interface FrameInputs {
   tick: number;
   ackThrough: number;
   paused: boolean;

@@ -36,7 +36,7 @@ const RESEND_MS = 1200;
 /** No word from the host for this long: it's gone quiet (the HUD says so). */
 const HOST_QUIET_MS = 5000;
 
-export interface GuestOptions {
+interface GuestOptions {
   code: string;
   seat: number;
   build: string;
@@ -47,7 +47,7 @@ export interface GuestOptions {
   timers?: NetTimers;
 }
 
-export type GuestPhase = "joining" | "lobby" | "playing" | "ended";
+type GuestPhase = "joining" | "lobby" | "playing" | "ended";
 
 export class FfaGuest {
   readonly code: string;

@@ -12,7 +12,7 @@ import { TEX, particleAtlas, type TexCell } from "./textures";
  * busy fight doesn't feed the GC.
  */
 
-export interface Particle {
+interface Particle {
   x: number;
   y: number;
   z: number;

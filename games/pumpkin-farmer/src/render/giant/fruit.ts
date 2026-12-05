@@ -40,7 +40,7 @@ const MAX_SCALD = 3;
 const fruitSizeFromWeight = (pounds: number) =>
   clamp(2.4 * Math.sqrt(Math.max(pounds, 3) / 1400), 0.12, 3.1);
 
-export interface FruitView {
+interface FruitView {
   /** Where the fruit sits and how it is turned. */
   pivot: THREE.Group;
   /** Squashes when tapped. */

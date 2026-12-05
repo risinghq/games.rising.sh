@@ -39,7 +39,7 @@ export const LOVE_FINALE = {
   doneAt: 7800,
 };
 
-export interface FinaleOpts {
+interface FinaleOpts {
   view: View;
   fx: Fx;
   /** Dying HQ centre (tiles) and footprint size (tiles). */

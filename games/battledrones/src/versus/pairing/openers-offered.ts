@@ -4,7 +4,7 @@ import type { Faction, World } from "../../sim/types";
 import type { DuelConfig } from "./frame";
 import { matchSeed } from "./rules";
 
-export interface OpenersOffered {
+interface OpenersOffered {
   blue: OpenerId[];
   red: OpenerId[];
   /** setupWorld({ map, seed, mutators, openers: {} }): what the opener rules were asked of. */

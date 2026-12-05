@@ -17,7 +17,7 @@ export interface LedgerYear {
   expense: Record<string, number>;
 }
 
-export interface LedgerHistory {
+interface LedgerHistory {
   year: number;
   income: Record<string, number>;
   expense: Record<string, number>;
@@ -36,7 +36,7 @@ export type HireId = keyof typeof T.hires;
 export type ItemId = ShopId | HireId;
 
 /** The last purchase of a consumable: year, day, and how many bought so far. */
-export interface Consumable {
+interface Consumable {
   y: number;
   d: number;
   n: number;

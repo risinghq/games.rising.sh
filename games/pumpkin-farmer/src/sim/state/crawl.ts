@@ -1,6 +1,6 @@
 // Crawl state: the rivals' picks and the tape.
 
-export type CrawlRival = "vance" | "tom";
+type CrawlRival = "vance" | "tom";
 export type CrawlPick = "under" | "mid" | "over";
 
 export interface CrawlGuesse {
@@ -10,7 +10,7 @@ export interface CrawlGuesse {
 
 export type CrawlTapeGreen = Record<CrawlRival, boolean>;
 
-export interface CrawlTape {
+interface CrawlTape {
   ott: number;
   est: number;
   green: CrawlTapeGreen;

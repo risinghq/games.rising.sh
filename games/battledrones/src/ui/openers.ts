@@ -11,7 +11,7 @@ import { iconUrl } from "../core/side-style";
  * The sim does not tick until a card is picked, so the clock starts with
  * the decision. Tap a card, or press 1 / 2 / 3.
  */
-export interface OpenerPickerOptions {
+interface OpenerPickerOptions {
   /** Small context line under the title, e.g. "Riverlands · vs Rush AI (Normal)". */
   context: string;
   onPick(id: OpenerId): void;

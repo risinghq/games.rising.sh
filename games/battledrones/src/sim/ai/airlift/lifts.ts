@@ -23,7 +23,7 @@ import { noteLiftThreats } from "./threats";
 import { AIRLIFT } from "./tuning";
 
 /** Everything a Condor's lift reads or writes in one pass. */
-export interface LiftEnv {
+interface LiftEnv {
   w: World;
   faction: Faction;
   s: AiState;

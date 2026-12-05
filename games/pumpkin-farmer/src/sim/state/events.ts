@@ -1,13 +1,13 @@
 // Events state: what is active, the log, delights and slots.
 
-export interface EventsLast {
+interface EventsLast {
   y: number;
   d: number;
   t: number;
 }
 
 /** What an active event carries: the swarm's spot, a lost joey's family and timers, a proposal's row. Which fields are set depends on the event id. */
-export interface EventsActiveData {
+interface EventsActiveData {
   spot?: string;
   y?: number;
   fam?: number;
@@ -25,7 +25,7 @@ export interface EventsActive {
   data?: EventsActiveData | null;
 }
 
-export interface EventsLog {
+interface EventsLog {
   y: number;
   d: number;
   m: number;
@@ -34,11 +34,11 @@ export interface EventsLog {
   cls: string;
 }
 
-export interface EventsLogbook {
+interface EventsLogbook {
   whales?: number;
 }
 
-export interface EventsDelight {
+interface EventsDelight {
   id: string;
   d: number;
   t: number;
@@ -50,12 +50,12 @@ export interface EventsDelight {
 /** Year 1's delight slots (T.lane.y1.slots). */
 export type SlotKey = "A" | "B" | "C" | "E" | "F";
 /** A slot's outcome: its delight fired (or a fallback), an earlier delight filled it, it was skipped, or one is queued. */
-export type EventsSlot =
+type EventsSlot =
   | { id: string; d: number; fallback: boolean }
   | { id: string; d: number; filled: true }
   | { skipped: true; d: number }
   | { pending: number };
-export type EventsSlots = Partial<Record<SlotKey, EventsSlot>>;
+type EventsSlots = Partial<Record<SlotKey, EventsSlot>>;
 
 export interface Events {
   last: Record<string, EventsLast>;

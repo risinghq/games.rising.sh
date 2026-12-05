@@ -114,7 +114,7 @@ export function lapseDue(s: State, ctx: Ctx, force = false) {
 }
 // Modules may declare goals: { [id]: (s, goal) => still worth doing? } (the fox made do, the joey turned up on his own);
 // the current goal is checked every morning and every weekend minute, and lets go when its moment has passed.
-export type GoalLive = NonNullable<SimModule["goals"]>;
+type GoalLive = NonNullable<SimModule["goals"]>;
 const liveCache = new WeakMap<readonly SimModule[], GoalLive>();
 export function goalLive(s: State, ctx: Ctx) {
   const g = s.story.goal;

@@ -71,7 +71,7 @@ const SHORT: Partial<Record<UnitKind | BuildingKind, string>> = {
   sniper: "Snipers",
 };
 
-export interface BuildBarDeps {
+interface BuildBarDeps {
   api: HudApi;
   world: World;
   tabsEl: HTMLElement;
@@ -80,7 +80,7 @@ export interface BuildBarDeps {
   infoCard: InfoCard;
 }
 
-export interface BuildBar {
+interface BuildBar {
   /** Refresh the buttons, badges and tab from this frame's build state. */
   update(view: BuildView): void;
 }

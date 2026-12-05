@@ -17,7 +17,7 @@ export interface Agreed {
 }
 
 /** What the deal reads of the pairing around it. */
-export interface DealLink {
+interface DealLink {
   plan(): BandPlan;
   /** [hostNonce, guestNonce] once both are known. */
   nonces(): [number, number] | null;

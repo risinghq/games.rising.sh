@@ -5,7 +5,7 @@ import type { Building, Faction, Unit, World } from "../sim/types";
 import { buildingCenter } from "../sim/world";
 
 /** The two things the viewer can change about what it sees. */
-export interface VisionSource {
+interface VisionSource {
   /** Debug and the battle viewer: false shows the whole battlefield. */
   fogOn(): boolean;
   /** Whose fog of war the view shows when it is on. */

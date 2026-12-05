@@ -1,7 +1,7 @@
 import type { Faction, PerSide, PowerKind } from "../../sim/types";
 import type { DeathRec } from "./records";
 
-export interface Battle {
+interface Battle {
   t: number;
   tEnd: number;
   x: number;

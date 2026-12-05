@@ -113,7 +113,7 @@ export function objectiveHolds(
   return out;
 }
 
-export interface ObjectiveContext {
+interface ObjectiveContext {
   mode: AiMode;
   hqC: { x: number; y: number };
   enemyHqPos: { x: number; y: number };

@@ -1,6 +1,6 @@
 // Winter state: the edition, the scrapbook and firsts.
 
-export interface WinterEditionMarlene {
+interface WinterEditionMarlene {
   pct: number;
   month: string;
   heat: number;

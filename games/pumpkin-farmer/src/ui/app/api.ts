@@ -18,7 +18,7 @@ const QUIET_FAIL = new Set([
 ]);
 
 /** The methods that other modules own; createApp wires them after those modules exist. */
-export type Wired = Pick<
+type Wired = Pick<
   Api,
   | "openScreen"
   | "closeScreen"

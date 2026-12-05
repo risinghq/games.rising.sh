@@ -6,7 +6,7 @@ import { clamp } from "../util.js";
 
 export type Ctx = CanvasRenderingContext2D;
 
-export interface Surface {
+interface Surface {
   canvas: HTMLCanvasElement;
   g: Ctx;
 }
@@ -30,7 +30,7 @@ export function makeCanvas(w: number, h: number): Surface {
   return { canvas, g: canvas.getContext("2d")! };
 }
 
-export interface TexOptions {
+interface TexOptions {
   linear?: boolean;
   repeat?: boolean;
 }

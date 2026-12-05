@@ -258,7 +258,7 @@ export function card(
 // ------------------------------------------------------------ buildings ---
 
 /** The map's objectives: no one builds them, both sides fight over them. */
-export type ObjectiveKind = "uplink" | "supply-crate";
+type ObjectiveKind = "uplink" | "supply-crate";
 export type SiteKind = BuildingKind | ObjectiveKind;
 
 export const BUILDING_GROUPS: { title: string; kinds: SiteKind[] }[] = [
