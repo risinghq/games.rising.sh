@@ -6,11 +6,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/arena/observe/text.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/arena/orders/spot.ts": {
       "complexity_critical": {
         "count": 1
