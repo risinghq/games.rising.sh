@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_MUTATORS, dailyOp } from "../src/game/daily";
+import { DAILY_MUTATORS, dailyOp } from "../src/core/daily";
 import { ECONOMY, GOLIATH, TICK_RATE, UNITS } from "../src/sim/balance";
 import { canPlaceBuilding, producersOf, unitBlocker } from "../src/sim/economy";
 import { goliathsOf, isLifted } from "../src/sim/goliath";

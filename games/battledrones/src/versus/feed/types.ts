@@ -3,7 +3,7 @@ import type { AbortReason } from "../../game/GameScene";
 import type { MutatorId } from "../../sim/rules";
 import type { Faction } from "../../sim/types";
 
-/** What duelSetup (src/game/mode.ts) points the match at. */
+/** What duelSetup (src/core/mode.ts) points the match at. */
 export interface DuelSetupConfig {
   mapId: string;
   mutators: MutatorId[];

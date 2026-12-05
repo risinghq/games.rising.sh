@@ -14,7 +14,7 @@ import {
   type Moment,
   type Sample
 } from "../game/chronicle";
-import { callsignOf, killsLabel, stars } from "../game/heroes";
+import { callsignOf, killsLabel, stars } from "../core/heroes";
 import { SIDE_NAME, iconUrl } from "../core/side-style";
 import { DUO, isMulti, perSide, rivalsOf, sidesOf } from "../sim/sides";
 

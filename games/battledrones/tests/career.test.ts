@@ -22,7 +22,7 @@ import {
   type MatchResult
 } from "../src/game/career";
 import { chronicleOf } from "../src/game/chronicle";
-import { DAILY_MAPS, dailyCompatible, dailyOp, dayIndexOf, dayLabel } from "../src/game/daily";
+import { DAILY_MAPS, dailyCompatible, dailyOp, dayIndexOf, dayLabel } from "../src/core/daily";
 
 const stats = (o: Partial<FactionStats> = {}): FactionStats => ({
   unitsBuilt: 10, unitsLost: 10, unitsKilled: 10, buildingsLost: 1, buildingsKilled: 2, scrapHarvested: 4000, scrapSalvaged: 0, ...o

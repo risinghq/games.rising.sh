@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { replay } from "../src/arena/record";
-import { applyOpenersCanonical, composeTick } from "../src/game/local-side";
+import { applyOpenersCanonical, composeTick } from "../src/core/local-side";
 import { MatchRecorder } from "../src/game/recorder";
 import { createAiState, tickAi, type AiState } from "../src/sim/ai/commander";
 import { worldHash } from "../src/sim/checksum";

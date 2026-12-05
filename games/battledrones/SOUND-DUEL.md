@@ -81,7 +81,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 | `src/sim/setup.ts`, `src/sim/checksum.ts` | `setupWorld(MatchSetup)` and `worldHash(w)` (done) |
 | `src/sim/*` | The `resign` command, `world.resigned` and the `resign` FxEvent (done) |
 | `src/core/controller/side.ts` | Live `PLAYER`/`ENEMY` bindings and `setLocalSide(f)` |
-| `src/game/local-side.ts` | Pure helpers: `composeTick(local, mine, theirs)` (blue's commands, then red's) and `applyOpenersCanonical(w, picks)` |
+| `src/core/local-side.ts` | Pure helpers: `composeTick(local, mine, theirs)` (blue's commands, then red's) and `applyOpenersCanonical(w, picks)` |
 | `src/link/transport.ts` | The `LinkTransport` interface and shared link types |
 | `src/link/packet-air.ts` | `PacketAir`: two connected ends of a frame-level simulated link |
 | `src/link/modem/*.ts` | The modem DSP: params, CRC, convolutional code and Viterbi, interleaver, scrambler, transmitter, receiver, self-monitor, `ModemCore` |
@@ -457,7 +457,7 @@ The longest frame is 157 bits, which fits a packet. (`hold` is 7 bits: with
 
 - **Build check.** `build` is the first 16 bits of `__DUEL_HASH__`, a sha256
   that vite.config defines over `src/sim/**`, `src/versus/**`, `src/link/**`
-  and `src/game/local-side.ts`. `proto` is a separate version number, so the lobby can say
+  and `src/core/local-side.ts`. `proto` is a separate version number, so the lobby can say
   which phone is older. A mismatch stops pairing with "These phones run
   different versions: reload both". One stray frame from a nearby phone must
   not end a pairing: other-version frames are ignored while the peer is live

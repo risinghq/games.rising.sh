@@ -4,7 +4,7 @@ import { MUTATORS, makeRules, rulesOf, strategyFits } from "../sim/rules";
 import type { Faction, World } from "../sim/types";
 import { announce } from "./announce";
 import { settleMatch, type Settlement } from "./career";
-import { activeMutators, gameMode } from "./mode";
+import { activeMutators, gameMode } from "../core/mode";
 
 /**
  * Glue between the match and the meta layer (mutators, Daily Op, career):

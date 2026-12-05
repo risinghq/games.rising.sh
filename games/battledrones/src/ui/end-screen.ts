@@ -2,7 +2,7 @@ import type { Faction, World } from "../sim/types";
 import { mapById } from "../sim/maps";
 import { mapThumbUrl } from "../game/assets";
 import { PLAYER } from "../core/controller";
-import { rematchToken } from "../game/mode";
+import { rematchToken } from "../core/mode";
 import type { EndOpts, HudApi } from "./hud";
 import type { OpsHud } from "./ops";
 import { addReportSection, showReport } from "./report";

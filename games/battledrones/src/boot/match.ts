@@ -6,8 +6,8 @@ import { sfx } from "../core/audio";
 import { loadTerrainArt } from "../game/assets";
 import { GameScene, type MatchFeed } from "../game/GameScene";
 import { setLocalSide } from "../core/controller";
-import type { DailyOp } from "../game/daily";
-import { gameMode, saveSettings, unchartedMatch } from "../game/mode";
+import type { DailyOp } from "../core/daily";
+import { gameMode, saveSettings, unchartedMatch } from "../core/mode";
 
 /** Render at device resolution (capped at 2× for phone GPUs) for crisp art. */
 const dpr = () => Math.min(2, Math.max(1, window.devicePixelRatio || 1));

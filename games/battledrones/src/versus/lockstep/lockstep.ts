@@ -199,7 +199,7 @@
  * share a turn: they land a tick or more apart, and a hooking Goliath named in
  * an earlier piece than its Condors still waits for them.
  */
-import { composeTick } from "../../game/local-side";
+import { composeTick } from "../../core/local-side";
 import type { OutFrame } from "../../link/transport";
 import type { Command, Faction } from "../../sim/types";
 import { CodecError } from "../codec";

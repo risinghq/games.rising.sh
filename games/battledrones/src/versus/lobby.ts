@@ -136,7 +136,7 @@
  */
 import "./lobby.css";
 import { sfx } from "../core/audio";
-import { gameMode } from "../game/mode";
+import { gameMode } from "../core/mode";
 import { RigError, type Rig } from "../link/rig";
 import { worldHash } from "../sim/checksum";
 import type { OpenerId } from "../sim/openers";

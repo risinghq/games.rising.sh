@@ -101,7 +101,7 @@ describe("a rematch, from the report's Rematch to the reloaded page's lobby", ()
    * The rematch token as modules outside the duel compare it by hand: a
    * literal on either side of === or !== against a value named rematch or
    * token, in a module that reads the rematch key. Each is the duel's token or
-   * one of the single-player end screen's (src/game/mode.ts rematchToken: "1",
+   * one of the single-player end screen's (src/core/mode.ts rematchToken: "1",
    * "spectate", "daily"; an op's "op:<id>" is read with startsWith).
    */
   const SINGLE_TOKENS = ["1", "spectate", "daily"];
