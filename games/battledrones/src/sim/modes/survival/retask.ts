@@ -4,7 +4,7 @@ import { dist } from "../../world";
 import { marching } from "./march";
 import { nearestBuddy, nearestBuilding, nearestHarvester, objective, orderWaveUnit, sniperPrey, type Objective } from "./objectives";
 import { isWaveUnit } from "./side";
-import type { SurvivalState } from "./types";
+import type { SurvivalState } from "../../survival-types";
 
 /**
  * Idle wave units with nothing in reach pick the nearest thing to destroy.

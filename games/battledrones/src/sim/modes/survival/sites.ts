@@ -3,7 +3,7 @@ import { worldPick } from "../../rand";
 import type { Building, World } from "../../types";
 import { buildingCenter, dist, passable } from "../../world";
 import { SURVIVAL } from "./config";
-import type { SpawnSite } from "./types";
+import type { SpawnSite } from "../../survival-types";
 
 const COMPASS = [
   { dir: "north-west", ax: 0, ay: 0 },

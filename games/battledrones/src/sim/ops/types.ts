@@ -1,4 +1,4 @@
-import type { SurvivalOptions } from "../modes/survival";
+import type { SurvivalOptions } from "../survival-types";
 import type { MutatorId } from "../rules";
 import type { Difficulty, Strategy, StrategyName } from "../ai/commander";
 import type { BuildingKind, Faction, UnitKind, World } from "../types";

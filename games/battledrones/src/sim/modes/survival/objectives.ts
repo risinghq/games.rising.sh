@@ -2,7 +2,7 @@ import { UNITS } from "../../balance";
 import { isInfantry, unitSeenBy } from "../../infantry";
 import type { Building, Unit, World } from "../../types";
 import { buildingCenter, dist, distToBuilding, hqOf } from "../../world";
-import type { SurvivalState, WaveTheme } from "./types";
+import type { SurvivalState, WaveTheme } from "../../survival-types";
 
 export interface Objective {
   id: number;

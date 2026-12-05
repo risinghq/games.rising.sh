@@ -3,7 +3,7 @@ import type { Unit, World } from "../../types";
 import { dist } from "../../world";
 import { SURVIVAL } from "./config";
 import { objective, orderWaveUnit } from "./objectives";
-import type { March, SurvivalState } from "./types";
+import type { March, SurvivalState } from "../../survival-types";
 
 /** Keep marching waves together; release them to fight near the base. */
 export function tickMarches(w: World, s: SurvivalState): void {

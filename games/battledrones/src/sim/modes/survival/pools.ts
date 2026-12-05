@@ -1,5 +1,5 @@
 import type { UnitKind } from "../../types";
-import type { RegularTheme } from "./types";
+import type { RegularTheme } from "../../survival-types";
 
 export type Pool = { kind: UnitKind; weight: number; from?: number; maxShare?: number; maxCount?: number }[];
 

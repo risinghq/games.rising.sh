@@ -1,5 +1,5 @@
 import type { Faction, Unit, World } from "../../types";
-import type { SurvivalState } from "./types";
+import type { SurvivalState } from "../../survival-types";
 
 export const attacker = (s: SurvivalState): Faction => (s.defender === "blue" ? "red" : "blue");
 

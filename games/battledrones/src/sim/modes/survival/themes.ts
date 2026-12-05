@@ -1,7 +1,7 @@
 import { worldPick } from "../../rand";
 import type { World } from "../../types";
 import { SURVIVAL } from "./config";
-import type { RegularTheme, WaveTheme } from "./types";
+import type { RegularTheme, WaveTheme } from "../../survival-types";
 
 export const THEME_NAMES: Record<WaveTheme, string> = {
   air: "Air Raid",
