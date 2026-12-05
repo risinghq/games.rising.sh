@@ -176,11 +176,6 @@
         "count": 1
       }
     },
-    "games/emberwick/src/chars/character.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/emberwick/src/editor/camera_pick.ts": {
       "complexity_critical": {
         "count": 1

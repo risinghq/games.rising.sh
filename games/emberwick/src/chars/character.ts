@@ -132,180 +132,41 @@ export class Character implements ActorEntity {
     this.root.rotation.y = this.face;
   }
   animate(dt: number): void {
-    const g = this.rig,
-      t = (this.t += dt);
-    const amp = clamp(this.speed / 3.6, 0, 1.25);
+    const t = (this.t += dt);
     this.phase += dt * this.speed * 2.5;
-    const sw = Math.sin(this.phase);
-    g.root.rotation.x = 0;
-    g.root.rotation.z = 0;
-    g.hips.rotation.set(0, 0, 0);
-    g.body.rotation.set(0, 0, 0);
-    if (this.pose === "sit") {
-      g.hips.position.y = this.sitY;
-      g.legL.rotation.x = g.legR.rotation.x = -PI / 2 + 0.1;
-      g.kneeL.rotation.x = g.kneeR.rotation.x = PI / 2 - 0.15;
-      g.armL.rotation.x = g.armR.rotation.x = -0.5;
-      g.armL.rotation.z = 0.1;
-      g.armR.rotation.z = -0.1;
-      g.body.rotation.x = -0.05;
-    } else if (this.pose === "kneel") {
-      g.hips.position.y = g.legH * 0.55;
-      g.legL.rotation.x = -1.35;
-      g.kneeL.rotation.x = 1.45;
-      g.legR.rotation.x = 0.15;
-      g.kneeR.rotation.x = 1.75;
-      g.armL.rotation.x = g.armR.rotation.x = -0.25;
-      g.armL.rotation.z = 0.12;
-      g.armR.rotation.z = -0.12;
-      g.body.rotation.x = 0.22;
-    } else if (this.pose === "lie") {
-      g.hips.position.y = g.legH;
-      g.root.rotation.x = -PI / 2;
-      g.legL.rotation.x = g.legR.rotation.x = 0;
-      g.kneeL.rotation.x = g.kneeR.rotation.x = 0;
-      g.armL.rotation.set(0, 0, 0.15);
-      g.armR.rotation.set(0, 0, -0.15);
-      g.body.scale.y = 1 + Math.sin(t * 1.4) * 0.02;
-    } else {
-      g.hips.position.y =
-        g.legH + Math.abs(Math.cos(this.phase)) * 0.045 * amp - 0.025 * amp;
-      g.legL.rotation.x = sw * 0.75 * amp;
-      g.legR.rotation.x = -sw * 0.75 * amp;
-      g.kneeL.rotation.x = Math.max(0, Math.sin(this.phase + 1.4)) * 0.9 * amp;
-      g.kneeR.rotation.x =
-        Math.max(0, Math.sin(this.phase + 1.4 + PI)) * 0.9 * amp;
-      g.armL.rotation.x = -sw * 0.65 * amp;
-      g.armR.rotation.x = sw * 0.65 * amp;
-      g.armL.rotation.z = 0.08 + Math.sin(t * 1.3) * 0.02;
-      g.armR.rotation.z = -0.08 - Math.sin(t * 1.3) * 0.02;
-      g.body.rotation.x = 0.07 * amp;
-      g.body.scale.y = 1 + Math.sin(t * 2.1 + this.seed) * 0.012 * (1 - amp);
-    }
-    // actions override arms
-    const a =
-      this.castT > 0
-        ? "cast"
-        : this.swingT > 0
-          ? "swing"
-          : this.talking && this.act !== "lantern"
-            ? "talk"
-            : this.act;
+    const m: Motion = {
+      c: this,
+      g: this.rig,
+      t,
+      amp: clamp(this.speed / 3.6, 0, 1.25),
+      sw: Math.sin(this.phase),
+    };
+    resetRig(m.g);
+    (BODY_POSES.get(this.pose) ?? walk)(m);
+    const a = this.action();
+    this.cool(dt);
+    if (a) ARM_POSES.get(a)?.(m);
+    if (this.flinch > 0) m.g.body.rotation.x -= this.flinch * 1.2;
+    this.settle(dt);
+  }
+  /** Timed actions (cast, swing) and talking override the standing act. */
+  private action(): string | null {
+    if (this.castT > 0) return "cast";
+    if (this.swingT > 0) return "swing";
+    if (this.talking && this.act !== "lantern") return "talk";
+    return this.act;
+  }
+  private cool(dt: number): void {
     this.castT = Math.max(0, (this.castT || 0) - dt);
     this.swingT = Math.max(0, (this.swingT || 0) - dt);
     this.flinch = Math.max(0, (this.flinch || 0) - dt);
-    if (a === "hammer") {
-      const c = (t * 1.15) % 1,
-        up = c < 0.65 ? sstep(0, 0.65, c) : 1 - sstep(0.65, 0.78, c);
-      g.armR.rotation.x = -0.5 - up * 1.9;
-      g.armL.rotation.x = -0.7;
-      g.body.rotation.x = 0.12 - up * 0.1;
-      if (c > 0.76 && this._lastC! <= 0.76) this.onStrike && this.onStrike();
-      this._lastC = c;
-    } else if (a === "stir") {
-      g.armR.rotation.x = -1.0 + Math.sin(t * 2.6) * 0.18;
-      g.armR.rotation.z = -0.25 + Math.cos(t * 2.6) * 0.2;
-      g.armL.rotation.x = -0.9 + Math.sin(t * 2.6) * 0.15;
-      g.body.rotation.x = 0.15;
-    } else if (a === "wipe") {
-      g.armR.rotation.x = -1.05;
-      g.armR.rotation.z = -0.3 + Math.sin(t * 3.2) * 0.35;
-      g.body.rotation.x = 0.12;
-    } else if (a === "drink") {
-      const c = (t * 0.18) % 1,
-        up = c > 0.8 ? Math.sin(((c - 0.8) / 0.2) * PI) : 0;
-      g.armR.rotation.x = -0.9 - up * 1.1;
-      g.body.rotation.x = -up * 0.15;
-    } else if (a === "strum") {
-      g.armR.rotation.x = -0.75;
-      g.armR.rotation.z = -0.55 + Math.sin(t * 9) * 0.12;
-      g.armL.rotation.x = -1.0;
-      g.armL.rotation.z = 0.7;
-    } else if (a === "knit" || a === "write") {
-      g.armR.rotation.x = -1.1 + Math.sin(t * 7) * 0.06;
-      g.armL.rotation.x = -1.1 + Math.cos(t * 7) * 0.06;
-      g.armR.rotation.z = 0.25;
-      g.armL.rotation.z = -0.25;
-      g.body.rotation.x = 0.18;
-    } else if (a === "read") {
-      g.armL.rotation.x = -1.15;
-      g.armL.rotation.z = -0.3;
-      g.armR.rotation.x = -0.4 + Math.sin(t * 0.7) * 0.1;
-      g.body.rotation.x = 0.1;
-    } else if (a === "fish") {
-      g.armR.rotation.x = -1.0 + Math.sin(t * 0.8) * 0.05;
-      g.armL.rotation.x = -1.0;
-      g.armL.rotation.z = -0.3;
-    } else if (a === "pray") {
-      g.armR.rotation.x = g.armL.rotation.x = -1.2;
-      g.armR.rotation.z = 0.45;
-      g.armL.rotation.z = -0.45;
-      g.body.rotation.x = 0.2;
-    } else if (a === "wave" || a === "talk") {
-      g.armR.rotation.x = -0.4 + Math.sin(t * 4) * 0.25;
-      g.armR.rotation.z = -0.4;
-      g.body.rotation.y = Math.sin(t * 1.7) * 0.05;
-    } else if (a === "staff") {
-      g.armR.rotation.x =
-        -0.35 +
-        Math.sin(t * 1.1) * 0.04 +
-        (this.speed > 0.1 ? sw * 0.2 * amp : 0);
-    } else if (a === "spear") {
-      g.armR.rotation.x = -0.25 + (this.speed > 0.1 ? sw * 0.15 : 0);
-    } else if (a === "candle") {
-      g.armR.rotation.x = -0.95;
-      g.armR.rotation.z = 0.15;
-    } else if (a === "carry") {
-      g.armL.rotation.x = -0.35;
-    } else if (a === "lantern") {
-      g.armL.rotation.x =
-        -0.42 +
-        (this.speed > 0.2
-          ? Math.sin(this.phase) * 0.12 * amp
-          : Math.sin(t * 1.2) * 0.03);
-      g.armL.rotation.z = 0.12;
-      if (this.talking) {
-        g.armR.rotation.x = -0.4 + Math.sin(t * 4) * 0.2;
-        g.armR.rotation.z = -0.3;
-      }
-      if (this.carryItem) {
-        g.armR.rotation.x = -0.95;
-        g.armR.rotation.z = 0.35;
-      }
-    } else if (a === "cast") {
-      const k = Math.sin(clamp(this.castT / 0.45, 0, 1) * PI);
-      g.armL.rotation.x = -0.42 - k * 1.1;
-      g.armL.rotation.z = 0.12 + k * 0.2;
-      g.armR.rotation.x = -0.3 - k * 1.5;
-      g.armR.rotation.z = -0.2 - k * 0.3;
-      g.body.rotation.x = -0.08 * k;
-      if (this.rig.orb) g.armR.rotation.x = -0.35 - k * 1.7;
-    } else if (a === "swing") {
-      const u = 1 - clamp(this.swingT / 0.4, 0, 1);
-      g.armR.rotation.x = -2.7 + sstep(0.15, 0.7, u) * 3.0;
-      g.armL.rotation.x = -2.2 + sstep(0.15, 0.7, u) * 2.4;
-      g.body.rotation.x = -0.15 + sstep(0.15, 0.7, u) * 0.4;
-    } else if (a === "warm") {
-      g.armR.rotation.x = g.armL.rotation.x = -1.05;
-      g.armR.rotation.z = 0.2;
-      g.armL.rotation.z = -0.2;
-      g.body.rotation.x = 0.12;
-    } else if (a === "point") {
-      g.armR.rotation.x = -1.45;
-      g.armR.rotation.z = -0.1;
-    } else if (a === "shiver") {
-      g.armR.rotation.x = g.armL.rotation.x = -0.75;
-      g.armR.rotation.z = 0.55;
-      g.armL.rotation.z = -0.55;
-      g.body.rotation.z = Math.sin(t * 31) * 0.012;
-    }
-    if (this.flinch > 0) g.body.rotation.x -= this.flinch * 1.2;
-    const fy = this.pose === "lie" ? this.y : this.y;
-    this.smoothY = this.pose === "stand" ? dampf(this.smoothY, fy, 18, dt) : fy;
+  }
+  private settle(dt: number): void {
+    this.smoothY =
+      this.pose === "stand" ? dampf(this.smoothY, this.y, 18, dt) : this.y;
     this.root.position.set(this.x, this.smoothY, this.z);
-    this.root.rotation.y = this.face;
-    if (this.pose === "lie") this.root.rotation.y = this.yaw0;
-    g.blob.visible = this.pose === "stand";
+    this.root.rotation.y = this.pose === "lie" ? this.yaw0 : this.face;
+    this.rig.blob.visible = this.pose === "stand";
   }
   head(out: THREE.Vector3 = new V3()): THREE.Vector3 {
     return out.set(
@@ -317,3 +178,257 @@ export class Character implements ActorEntity {
     );
   }
 }
+
+interface Motion {
+  c: Character;
+  g: ActorRig;
+  t: number;
+  /** Stride amplitude from walking speed. */
+  amp: number;
+  /** Sine of the stride phase. */
+  sw: number;
+}
+type Pose = (m: Motion) => void;
+
+function resetRig(g: ActorRig): void {
+  g.root.rotation.x = 0;
+  g.root.rotation.z = 0;
+  g.hips.rotation.set(0, 0, 0);
+  g.body.rotation.set(0, 0, 0);
+}
+
+function walk({ c, g, t, amp, sw }: Motion): void {
+  g.hips.position.y =
+    g.legH + Math.abs(Math.cos(c.phase)) * 0.045 * amp - 0.025 * amp;
+  g.legL.rotation.x = sw * 0.75 * amp;
+  g.legR.rotation.x = -sw * 0.75 * amp;
+  g.kneeL.rotation.x = Math.max(0, Math.sin(c.phase + 1.4)) * 0.9 * amp;
+  g.kneeR.rotation.x = Math.max(0, Math.sin(c.phase + 1.4 + PI)) * 0.9 * amp;
+  g.armL.rotation.x = -sw * 0.65 * amp;
+  g.armR.rotation.x = sw * 0.65 * amp;
+  g.armL.rotation.z = 0.08 + Math.sin(t * 1.3) * 0.02;
+  g.armR.rotation.z = -0.08 - Math.sin(t * 1.3) * 0.02;
+  g.body.rotation.x = 0.07 * amp;
+  g.body.scale.y = 1 + Math.sin(t * 2.1 + c.seed) * 0.012 * (1 - amp);
+}
+
+/** Whole-body poses; any pose not listed walks or stands. */
+const BODY_POSES = new Map<string, Pose>([
+  [
+    "sit",
+    ({ c, g }) => {
+      g.hips.position.y = c.sitY;
+      g.legL.rotation.x = g.legR.rotation.x = -PI / 2 + 0.1;
+      g.kneeL.rotation.x = g.kneeR.rotation.x = PI / 2 - 0.15;
+      g.armL.rotation.x = g.armR.rotation.x = -0.5;
+      g.armL.rotation.z = 0.1;
+      g.armR.rotation.z = -0.1;
+      g.body.rotation.x = -0.05;
+    },
+  ],
+  [
+    "kneel",
+    ({ g }) => {
+      g.hips.position.y = g.legH * 0.55;
+      g.legL.rotation.x = -1.35;
+      g.kneeL.rotation.x = 1.45;
+      g.legR.rotation.x = 0.15;
+      g.kneeR.rotation.x = 1.75;
+      g.armL.rotation.x = g.armR.rotation.x = -0.25;
+      g.armL.rotation.z = 0.12;
+      g.armR.rotation.z = -0.12;
+      g.body.rotation.x = 0.22;
+    },
+  ],
+  [
+    "lie",
+    ({ g, t }) => {
+      g.hips.position.y = g.legH;
+      g.root.rotation.x = -PI / 2;
+      g.legL.rotation.x = g.legR.rotation.x = 0;
+      g.kneeL.rotation.x = g.kneeR.rotation.x = 0;
+      g.armL.rotation.set(0, 0, 0.15);
+      g.armR.rotation.set(0, 0, -0.15);
+      g.body.scale.y = 1 + Math.sin(t * 1.4) * 0.02;
+    },
+  ],
+]);
+
+function hammer({ c, g, t }: Motion): void {
+  const k = (t * 1.15) % 1,
+    up = k < 0.65 ? sstep(0, 0.65, k) : 1 - sstep(0.65, 0.78, k);
+  g.armR.rotation.x = -0.5 - up * 1.9;
+  g.armL.rotation.x = -0.7;
+  g.body.rotation.x = 0.12 - up * 0.1;
+  if (k > 0.76 && c._lastC! <= 0.76) c.onStrike?.();
+  c._lastC = k;
+}
+
+function lantern({ c, g, t, amp }: Motion): void {
+  g.armL.rotation.x =
+    -0.42 +
+    (c.speed > 0.2 ? Math.sin(c.phase) * 0.12 * amp : Math.sin(t * 1.2) * 0.03);
+  g.armL.rotation.z = 0.12;
+  if (c.talking) {
+    g.armR.rotation.x = -0.4 + Math.sin(t * 4) * 0.2;
+    g.armR.rotation.z = -0.3;
+  }
+  if (c.carryItem) {
+    g.armR.rotation.x = -0.95;
+    g.armR.rotation.z = 0.35;
+  }
+}
+
+function cast({ c, g }: Motion): void {
+  const k = Math.sin(clamp(c.castT / 0.45, 0, 1) * PI);
+  g.armL.rotation.x = -0.42 - k * 1.1;
+  g.armL.rotation.z = 0.12 + k * 0.2;
+  g.armR.rotation.x = g.orb ? -0.35 - k * 1.7 : -0.3 - k * 1.5;
+  g.armR.rotation.z = -0.2 - k * 0.3;
+  g.body.rotation.x = -0.08 * k;
+}
+
+function swing({ c, g }: Motion): void {
+  const k = sstep(0.15, 0.7, 1 - clamp(c.swingT / 0.4, 0, 1));
+  g.armR.rotation.x = -2.7 + k * 3.0;
+  g.armL.rotation.x = -2.2 + k * 2.4;
+  g.body.rotation.x = -0.15 + k * 0.4;
+}
+
+function handwork({ g, t }: Motion): void {
+  g.armR.rotation.x = -1.1 + Math.sin(t * 7) * 0.06;
+  g.armL.rotation.x = -1.1 + Math.cos(t * 7) * 0.06;
+  g.armR.rotation.z = 0.25;
+  g.armL.rotation.z = -0.25;
+  g.body.rotation.x = 0.18;
+}
+
+function gesture({ g, t }: Motion): void {
+  g.armR.rotation.x = -0.4 + Math.sin(t * 4) * 0.25;
+  g.armR.rotation.z = -0.4;
+  g.body.rotation.y = Math.sin(t * 1.7) * 0.05;
+}
+
+/** Arm poses for an action; they override the arms the body pose set. */
+const ARM_POSES = new Map<string, Pose>([
+  ["hammer", hammer],
+  [
+    "stir",
+    ({ g, t }) => {
+      g.armR.rotation.x = -1.0 + Math.sin(t * 2.6) * 0.18;
+      g.armR.rotation.z = -0.25 + Math.cos(t * 2.6) * 0.2;
+      g.armL.rotation.x = -0.9 + Math.sin(t * 2.6) * 0.15;
+      g.body.rotation.x = 0.15;
+    },
+  ],
+  [
+    "wipe",
+    ({ g, t }) => {
+      g.armR.rotation.x = -1.05;
+      g.armR.rotation.z = -0.3 + Math.sin(t * 3.2) * 0.35;
+      g.body.rotation.x = 0.12;
+    },
+  ],
+  [
+    "drink",
+    ({ g, t }) => {
+      const k = (t * 0.18) % 1,
+        up = k > 0.8 ? Math.sin(((k - 0.8) / 0.2) * PI) : 0;
+      g.armR.rotation.x = -0.9 - up * 1.1;
+      g.body.rotation.x = -up * 0.15;
+    },
+  ],
+  [
+    "strum",
+    ({ g, t }) => {
+      g.armR.rotation.x = -0.75;
+      g.armR.rotation.z = -0.55 + Math.sin(t * 9) * 0.12;
+      g.armL.rotation.x = -1.0;
+      g.armL.rotation.z = 0.7;
+    },
+  ],
+  ["knit", handwork],
+  ["write", handwork],
+  [
+    "read",
+    ({ g, t }) => {
+      g.armL.rotation.x = -1.15;
+      g.armL.rotation.z = -0.3;
+      g.armR.rotation.x = -0.4 + Math.sin(t * 0.7) * 0.1;
+      g.body.rotation.x = 0.1;
+    },
+  ],
+  [
+    "fish",
+    ({ g, t }) => {
+      g.armR.rotation.x = -1.0 + Math.sin(t * 0.8) * 0.05;
+      g.armL.rotation.x = -1.0;
+      g.armL.rotation.z = -0.3;
+    },
+  ],
+  [
+    "pray",
+    ({ g }) => {
+      g.armR.rotation.x = g.armL.rotation.x = -1.2;
+      g.armR.rotation.z = 0.45;
+      g.armL.rotation.z = -0.45;
+      g.body.rotation.x = 0.2;
+    },
+  ],
+  ["wave", gesture],
+  ["talk", gesture],
+  [
+    "staff",
+    ({ c, g, t, amp, sw }) => {
+      g.armR.rotation.x =
+        -0.35 + Math.sin(t * 1.1) * 0.04 + (c.speed > 0.1 ? sw * 0.2 * amp : 0);
+    },
+  ],
+  [
+    "spear",
+    ({ c, g, sw }) => {
+      g.armR.rotation.x = -0.25 + (c.speed > 0.1 ? sw * 0.15 : 0);
+    },
+  ],
+  [
+    "candle",
+    ({ g }) => {
+      g.armR.rotation.x = -0.95;
+      g.armR.rotation.z = 0.15;
+    },
+  ],
+  [
+    "carry",
+    ({ g }) => {
+      g.armL.rotation.x = -0.35;
+    },
+  ],
+  ["lantern", lantern],
+  ["cast", cast],
+  ["swing", swing],
+  [
+    "warm",
+    ({ g }) => {
+      g.armR.rotation.x = g.armL.rotation.x = -1.05;
+      g.armR.rotation.z = 0.2;
+      g.armL.rotation.z = -0.2;
+      g.body.rotation.x = 0.12;
+    },
+  ],
+  [
+    "point",
+    ({ g }) => {
+      g.armR.rotation.x = -1.45;
+      g.armR.rotation.z = -0.1;
+    },
+  ],
+  [
+    "shiver",
+    ({ g, t }) => {
+      g.armR.rotation.x = g.armL.rotation.x = -0.75;
+      g.armR.rotation.z = 0.55;
+      g.armL.rotation.z = -0.55;
+      g.body.rotation.z = Math.sin(t * 31) * 0.012;
+    },
+  ],
+]);
