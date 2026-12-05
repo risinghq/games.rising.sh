@@ -61,6 +61,19 @@ export function startGame(save: Record<string, unknown> | null): void {
 }
 function restoreWorld(): void {
   if (q("oven") === 1 && G.sparks.includes("mira")) G.q.oven = 2; // saves from before the oven had a hand-in step
+  restoreMarks();
+  restoreFlags();
+  if (G.flags.stonesSolved) restoreSolvedStones();
+  else resumeStonePuzzle();
+  applyNPCState();
+  if (q("main") >= 4 && !G.ending) {
+    const th = N("thom");
+    if (th && q("main") < 14) th.act = "shiver";
+  }
+  if (G.ending) applyMorning();
+}
+// fires, lamps, stones, thorns, breakables and hats as the save left them
+function restoreMarks(): void {
   for (const f of KFIRES)
     if (G.fires[f.id] !== undefined && f.lit !== G.fires[f.id])
       setFireLit(f, G.fires[f.id], true);
@@ -71,32 +84,29 @@ function restoreWorld(): void {
   for (const b of BREAKABLES)
     if (G.flags["broke_" + b.id] && !b.broken) breakIt(b, true);
   for (const h of G.hats) hideHat(h);
+}
+function restoreFlags(): void {
   if (G.flags.slabOpen) openSlab(true);
   if (G.flags.cryptWall) dispelCryptWall(true);
   if (G.flags.lantern) giveLantern();
   if (G.items.heart) MAGIC.tint = HEART_TINT;
-  if (G.flags.stonesSolved) {
-    for (const s of SITES.circle.stones) setFireLit(s.fire, true, true);
-    if (!G.flags.slabOpen) openSlab(true);
-    if (q("main") === 7) G.q.main = 8;
-  } else {
-    // pick the puzzle up where it was left: the stones lit so far in the right order count, anything else starts over
-    const byK: Record<number, StoryFire> = {};
-    for (const s of SITES.circle.stones) byK[s.fire.puzzle ?? s.k] = s.fire;
-    let k = 0;
-    while (k < STONE_ORDER.length && byK[STONE_ORDER[k]]?.lit) k++;
-    if (SITES.circle.stones.filter((s) => s.fire.lit).length !== k) {
-      for (const s of SITES.circle.stones) setFireLit(s.fire, false, true);
-      k = 0;
-    }
-    STATE.stoneStep = k;
+}
+function restoreSolvedStones(): void {
+  for (const s of SITES.circle.stones) setFireLit(s.fire, true, true);
+  if (!G.flags.slabOpen) openSlab(true);
+  if (q("main") === 7) G.q.main = 8;
+}
+// pick the puzzle up where it was left: the stones lit so far in the right order count, anything else starts over
+function resumeStonePuzzle(): void {
+  const byK: Record<number, StoryFire> = {};
+  for (const s of SITES.circle.stones) byK[s.fire.puzzle ?? s.k] = s.fire;
+  let k = 0;
+  while (k < STONE_ORDER.length && byK[STONE_ORDER[k]]?.lit) k++;
+  if (SITES.circle.stones.filter((s) => s.fire.lit).length !== k) {
+    for (const s of SITES.circle.stones) setFireLit(s.fire, false, true);
+    k = 0;
   }
-  applyNPCState();
-  if (q("main") >= 4 && !G.ending) {
-    const th = N("thom");
-    if (th && q("main") < 14) th.act = "shiver";
-  }
-  if (G.ending) applyMorning();
+  STATE.stoneStep = k;
 }
 export async function fastTravel(f: StoryPoint): Promise<void> {
   await cutscene(
