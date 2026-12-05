@@ -1,4 +1,4 @@
-import { mtof, type BellKind, type DrumVoice, type Flavour } from "../score";
+import { mtof, type BellKind, type DrumVoice, type Flavour } from "../../core/score";
 import type { Graph, MusicEngine } from "./graph";
 
 /** Transient-voice budget by priority (stingers may use the top of it). */

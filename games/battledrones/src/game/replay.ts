@@ -23,7 +23,7 @@ import { TICK_RATE } from "../sim/balance";
 import { isKnownMapId } from "../sim/maps";
 import { OPENERS, isOpenerId } from "../sim/openers";
 import type { Command, Faction, PerSide, World } from "../sim/types";
-import { replayPanel, type ReplayPanel } from "../ui/replay";
+import { replayPanel, type ReplayPanel } from "./replay-panel";
 import type { GameScene, MatchFeed } from "./GameScene";
 import { FACTIONS } from "../sim/sides";
 import { SIDE_NAME } from "../core/side-style";

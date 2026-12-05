@@ -23,7 +23,7 @@ import { BattleCallouts, CALLOUTS, RadioQueue, streakPower, type RadioLine } fro
 import { recapOf } from "../src/core/career";
 import { Chronicle, moments, pickTip, type DeathRec } from "../src/core/chronicle";
 import { HeroPresenter } from "../src/game/hero-fx";
-import { BattleMood, MUSIC, type MoodHooks } from "../src/game/score";
+import { BattleMood, MUSIC, type MoodHooks } from "../src/core/score";
 import { calldownCounts, extraStatRows } from "../src/ui/report";
 
 // ------------------------------------------------------------- helpers ---

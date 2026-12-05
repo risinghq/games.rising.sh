@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { smoothstep } from "../ease";
+import { smoothstep } from "../core/ease";
 import type { Faction } from "../sim/types";
 
 

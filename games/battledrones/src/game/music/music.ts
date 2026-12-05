@@ -27,7 +27,7 @@ import {
   type MusicMode,
   type NoteEvent,
   type StingerKind
-} from "../score";
+} from "../../core/score";
 import { buildGraph, tuneGraph, type Graph, type MusicEngine } from "./graph";
 import { Pad } from "./pad";
 import { Voices } from "./voices";

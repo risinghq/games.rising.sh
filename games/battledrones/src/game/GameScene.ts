@@ -20,7 +20,7 @@ import { FxView } from "./fx-view";
 import { announce } from "../core/announce";
 import { gameMode, matchOptions, unchartedMatch } from "../core/mode";
 import { music } from "./music";
-import { BattleMood } from "./score";
+import { BattleMood } from "../core/score";
 import { voices, type VoiceHooks } from "../core/voices";
 import { Announcer } from "../core/announcer";
 import { Awareness } from "./awareness-view";

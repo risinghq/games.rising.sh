@@ -1,6 +1,6 @@
 import { Terrain } from "../../sim/types";
 import { MAGMA, MOLTEN, SCORCH } from "./palette";
-import { clamp01, smoothstep } from "../../ease";
+import { clamp01, smoothstep } from "../../core/ease";
 import { sample, vn } from "./noise";
 import type { Surface } from "./surface";
 

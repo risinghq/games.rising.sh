@@ -1,4 +1,4 @@
-import { mtof, type Flavour } from "../score";
+import { mtof, type Flavour } from "../../core/score";
 import type { Graph } from "./graph";
 
 interface PadVoice {

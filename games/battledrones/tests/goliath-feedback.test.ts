@@ -30,7 +30,7 @@ import {
 import { lineSeconds } from "../src/core/announcer";
 import { HeatMap, InboundWatch, TEMPO, TempoGuard, baseGoliath, raidAdvice, tallyView } from "../src/core/awareness";
 import { ADVISOR, COUNTERS, EnemyIntel, FACTORY_TAB, counterAdvice, sightingWeight } from "../src/core/advisor";
-import { BattleMood, FLAVOURS, MUSIC, stinger, stingerFor, type MoodHooks } from "../src/game/score";
+import { BattleMood, FLAVOURS, MUSIC, stinger, stingerFor, type MoodHooks } from "../src/core/score";
 import { Chronicle, moments, pickTip, type DeathRec, type Sample, type TipInput } from "../src/core/chronicle";
 import { recapOf } from "../src/core/career";
 import { HeroPresenter } from "../src/game/hero-fx";
