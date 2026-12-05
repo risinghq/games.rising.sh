@@ -96,11 +96,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/sim/ai/goliath/lift.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/sim/ai/powers.ts": {
       "complexity_critical": {
         "count": 1
