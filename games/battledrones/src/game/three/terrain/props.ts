@@ -227,207 +227,238 @@ export function cragGeometry(
 
 export function treeGeos(biome: Biome): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
-  const ico = (
-    r: number,
-    at: Vec3,
-    col: number,
-    b: ModelBuilder,
-    sc: Vec3 = [1, 1, 1],
-  ) =>
-    b.add(new THREE.IcosahedronGeometry(r, 0), at, col, {
-      scale: sc,
-      rot: [at[0] * 3, at[2] * 5, 0],
-    });
   for (let v = 0; v < 6; v++) {
     const b = new ModelBuilder();
-    const k = v / 5;
-    if (biome === "temperate") {
-      if (v % 3 === 2) {
-        b.cyl(0.04, 0.06, 0.3, 5, [0, 0.15, 0], 0x4a3626);
-        for (let i = 0; i < 3; i++)
-          b.cone(
-            0.32 - i * 0.07,
-            0.4,
-            7,
-            [0, 0.38 + i * 0.22, 0],
-            [0x2c5430, 0x335e34, 0x3b6a3a][i]!,
-          );
-      } else {
-        b.cyl(0.04, 0.06, 0.42, 5, [0, 0.21, 0], 0x5a4030);
-        ico(
-          0.32,
-          [0, 0.6, 0],
-          [0x3f6a2a, 0x4a7a30, 0x5a8434][v % 3]!,
-          b,
-          [1, 0.85, 1],
-        );
-        ico(0.22, [0.15, 0.72, 0.08], 0x5a8a34, b);
-        ico(0.2, [-0.14, 0.52, -0.1], 0x36602a, b);
-      }
-    } else if (biome === "arctic") {
-      b.cyl(0.04, 0.06, 0.3, 5, [0, 0.15, 0], 0x3e3228);
-      for (let i = 0; i < 3; i++) {
-        const y = 0.36 + i * 0.22;
-        const r = 0.32 - i * 0.075;
-        b.cone(r, 0.38, 7, [0, y, 0], [0x24402f, 0x2a4836, 0x30503c][i]!);
-        b.cone(r * 0.82, 0.2, 7, [0, y + 0.1, 0], 0xeef4ff);
-      }
-    } else if (biome === "desert") {
-      if (v % 2 === 0) {
-        let x = 0;
-        let y = 0;
-        for (let i = 0; i < 4; i++) {
-          b.cyl(0.04, 0.05, 0.24, 5, [x, y + 0.12, 0], 0x8a6a48, {
-            rot: [0, 0, -0.12 - i * 0.04],
-          });
-          x += 0.025 + i * 0.012;
-          y += 0.23;
-        }
-        for (let i = 0; i < 7; i++) {
-          const a = (i / 7) * Math.PI * 2;
-          b.box(
-            0.42,
-            0.012,
-            0.09,
-            [x + Math.cos(a) * 0.18, y + 0.02, Math.sin(a) * 0.18],
-            [0x5f8a32, 0x6f9a3a][i % 2]!,
-            {
-              rot: [0, -a, -0.45],
-            },
-          );
-        }
-        b.sphere(0.05, [x, y + 0.03, 0], 0x6a4a2a, { w: 5, h: 4 });
-      } else {
-        ico(0.24, [0, 0.18, 0], 0x6b8a3a, b, [1.2, 0.7, 1.1]);
-        ico(0.16, [0.18, 0.14, 0.1], 0x7c9a44, b, [1, 0.7, 1]);
-      }
-    } else if (biome === "tropical") {
-      if (v === 0 || v === 3) {
-        // coconut palm: a trunk curving up in an arc, a crown of arching fronds, coconuts under it
-        const lean = v === 0 ? 1 : -1;
-        const tall = v === 3 ? 1.15 : 1;
-        let x = 0;
-        let y = 0;
-        for (let i = 0; i < 5; i++) {
-          b.cyl(0.035, 0.045, 0.2 * tall, 5, [x, y + 0.1 * tall, 0], 0x8a7458, {
-            rot: [0, 0, lean * (-0.15 - i * 0.08)],
-          });
-          x += lean * (0.02 + i * 0.016);
-          y += 0.19 * tall;
-        }
-        for (let i = 0; i < 9; i++) {
-          const a = (i / 9) * Math.PI * 2 + v;
-          const col = [0x3f8f3a, 0x58a83e][i % 2]!;
-          b.box(
-            0.22,
-            0.012,
-            0.08,
-            [x + Math.cos(a) * 0.1, y + 0.04, Math.sin(a) * 0.1],
-            col,
-            { rot: [0, -a, 0.25] },
-          );
-          b.box(
-            0.24,
-            0.012,
-            0.07,
-            [x + Math.cos(a) * 0.3, y - 0.03, Math.sin(a) * 0.3],
-            col,
-            { rot: [0, -a, -0.9] },
-          );
-        }
-        for (let i = 0; i < 3; i++) {
-          const a = (i / 3) * Math.PI * 2;
-          b.sphere(
-            0.04,
-            [x + Math.cos(a) * 0.05, y - 0.03, Math.sin(a) * 0.05],
-            0x6a5a2a,
-            { w: 5, h: 4 },
-          );
-        }
-      } else if (v === 1 || v === 4) {
-        // rainforest emergent: a slim pale trunk with a flared foot under a flat umbrella crown
-        b.cyl(0.035, 0.06, 0.62, 5, [0, 0.31, 0], 0x9a8a72);
-        b.cone(0.11, 0.12, 5, [0, 0.06, 0], 0x8a7a62);
-        ico(0.3, [0, 0.66, 0], 0x1f6b35, b, [1.3, 0.55, 1.2]);
-        ico(0.24, [0.14, 0.76, 0.06], 0x2a7f3c, b, [1.3, 0.5, 1.2]);
-        ico(0.2, [-0.12, 0.6, -0.1], 0x3a8f42, b, [1.2, 0.55, 1.1]);
-        if (v === 4)
-          for (let i = 0; i < 4; i++) {
-            const a = (i / 4) * Math.PI * 2 + 0.4;
-            b.sphere(
-              0.03,
-              [Math.cos(a) * 0.25, 0.8, Math.sin(a) * 0.22],
-              0xf3efe0,
-              { w: 4, h: 3 },
-            );
-          }
-      } else if (v === 2) {
-        // mangrove: splayed stilt roots under a short trunk and a dense dark crown
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2;
-          b.cyl(
-            0.012,
-            0.016,
-            0.26,
-            4,
-            [Math.cos(a) * 0.11, 0.09, Math.sin(a) * 0.11],
-            0x5a4a3a,
-            {
-              rot: [Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6],
-            },
-          );
-        }
-        b.cyl(0.04, 0.05, 0.22, 5, [0, 0.28, 0], 0x5a4a3a);
-        ico(0.3, [0, 0.48, 0], 0x2d5a2e, b, [1.2, 0.7, 1.2]);
-        ico(0.2, [0.16, 0.42, 0.1], 0x355f30, b, [1.1, 0.7, 1.1]);
-      } else {
-        // banana and fern clump: broad leaves radiating up and out
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          b.box(
-            0.36,
-            0.012,
-            0.12,
-            [Math.cos(a) * 0.15, 0.2, Math.sin(a) * 0.15],
-            [0x7cbf3e, 0x6aa83a][i % 2]!,
-            {
-              rot: [0, -a, 0.55],
-            },
-          );
-        }
-        b.cyl(0.03, 0.04, 0.2, 5, [0, 0.1, 0], 0x6a7a3a);
-      }
-    } else if (v % 3 !== 2) {
-      // volcanic: charred dead trees and ash shrubs with smouldering embers
-      b.cyl(0.035, 0.07, 0.6, 5, [0, 0.3, 0], 0x2a2522, {
-        rot: [0.05 * k, 0, 0.08],
-      });
-      b.cyl(0.02, 0.03, 0.32, 4, [0.1, 0.58, 0], 0x2a2522, {
-        rot: [0, 0, -0.7],
-      });
-      b.cyl(0.02, 0.03, 0.28, 4, [-0.09, 0.5, 0.04], 0x2a2522, {
-        rot: [0.3, 0, 0.8],
-      });
-      b.cyl(0.015, 0.02, 0.22, 4, [0.02, 0.66, -0.08], 0x2a2522, {
-        rot: [-0.7, 0, 0],
-      });
-      ico(0.05, [0.18, 0.66, 0], 0xff6a20, b);
-    } else {
-      ico(0.2, [0, 0.12, 0], 0x3a3330, b, [1.2, 0.6, 1.1]);
-      ico(0.13, [0.16, 0.1, 0.08], 0x2e2826, b, [1, 0.6, 1]);
-      ico(0.04, [0.08, 0.2, 0.06], 0xff7a2a, b);
-    }
+    TREES[biome](b, v);
     out.push(b.build());
   }
-  // the volcanic embers glow
-  if (biome === "volcanic")
-    for (const g of out) {
-      const col = g.attributes.color!;
-      const glow = g.attributes.glow!;
-      for (let i = 0; i < col.count; i++)
-        if (col.getX(i) > 0.6) glow.setX(i, 0.8);
-    }
+  if (biome === "volcanic") out.forEach(glowEmbers);
   return out;
+}
+
+/** Each biome's six tree variants, built by variant index. */
+const TREES: Record<Biome, (b: ModelBuilder, v: number) => void> = {
+  temperate: (b, v) => (v % 3 === 2 ? pine(b) : broadleaf(b, v)),
+  arctic: snowPine,
+  desert: (b, v) => (v % 2 === 0 ? yucca(b) : desertShrub(b)),
+  tropical: tropicalTree,
+  // volcanic: charred dead trees and ash shrubs with smouldering embers
+  volcanic: (b, v) => (v % 3 !== 2 ? deadTree(b, v / 5) : ashShrub(b)),
+};
+
+function ico(
+  r: number,
+  at: Vec3,
+  col: number,
+  b: ModelBuilder,
+  sc: Vec3 = [1, 1, 1],
+): void {
+  b.add(new THREE.IcosahedronGeometry(r, 0), at, col, {
+    scale: sc,
+    rot: [at[0] * 3, at[2] * 5, 0],
+  });
+}
+
+function pine(b: ModelBuilder): void {
+  b.cyl(0.04, 0.06, 0.3, 5, [0, 0.15, 0], 0x4a3626);
+  for (let i = 0; i < 3; i++)
+    b.cone(
+      0.32 - i * 0.07,
+      0.4,
+      7,
+      [0, 0.38 + i * 0.22, 0],
+      [0x2c5430, 0x335e34, 0x3b6a3a][i]!,
+    );
+}
+
+function broadleaf(b: ModelBuilder, v: number): void {
+  b.cyl(0.04, 0.06, 0.42, 5, [0, 0.21, 0], 0x5a4030);
+  ico(
+    0.32,
+    [0, 0.6, 0],
+    [0x3f6a2a, 0x4a7a30, 0x5a8434][v % 3]!,
+    b,
+    [1, 0.85, 1],
+  );
+  ico(0.22, [0.15, 0.72, 0.08], 0x5a8a34, b);
+  ico(0.2, [-0.14, 0.52, -0.1], 0x36602a, b);
+}
+
+function snowPine(b: ModelBuilder): void {
+  b.cyl(0.04, 0.06, 0.3, 5, [0, 0.15, 0], 0x3e3228);
+  for (let i = 0; i < 3; i++) {
+    const y = 0.36 + i * 0.22;
+    const r = 0.32 - i * 0.075;
+    b.cone(r, 0.38, 7, [0, y, 0], [0x24402f, 0x2a4836, 0x30503c][i]!);
+    b.cone(r * 0.82, 0.2, 7, [0, y + 0.1, 0], 0xeef4ff);
+  }
+}
+
+function yucca(b: ModelBuilder): void {
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < 4; i++) {
+    b.cyl(0.04, 0.05, 0.24, 5, [x, y + 0.12, 0], 0x8a6a48, {
+      rot: [0, 0, -0.12 - i * 0.04],
+    });
+    x += 0.025 + i * 0.012;
+    y += 0.23;
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    b.box(
+      0.42,
+      0.012,
+      0.09,
+      [x + Math.cos(a) * 0.18, y + 0.02, Math.sin(a) * 0.18],
+      [0x5f8a32, 0x6f9a3a][i % 2]!,
+      {
+        rot: [0, -a, -0.45],
+      },
+    );
+  }
+  b.sphere(0.05, [x, y + 0.03, 0], 0x6a4a2a, { w: 5, h: 4 });
+}
+
+function desertShrub(b: ModelBuilder): void {
+  ico(0.24, [0, 0.18, 0], 0x6b8a3a, b, [1.2, 0.7, 1.1]);
+  ico(0.16, [0.18, 0.14, 0.1], 0x7c9a44, b, [1, 0.7, 1]);
+}
+
+function tropicalTree(b: ModelBuilder, v: number): void {
+  if (v === 0 || v === 3) palm(b, v);
+  else if (v === 1 || v === 4) emergent(b, v);
+  else if (v === 2) mangrove(b);
+  else bananaClump(b);
+}
+
+/** Coconut palm: a trunk curving up in an arc, a crown of arching fronds, coconuts under it. */
+function palm(b: ModelBuilder, v: number): void {
+  const lean = v === 0 ? 1 : -1;
+  const tall = v === 3 ? 1.15 : 1;
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < 5; i++) {
+    b.cyl(0.035, 0.045, 0.2 * tall, 5, [x, y + 0.1 * tall, 0], 0x8a7458, {
+      rot: [0, 0, lean * (-0.15 - i * 0.08)],
+    });
+    x += lean * (0.02 + i * 0.016);
+    y += 0.19 * tall;
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + v;
+    const col = [0x3f8f3a, 0x58a83e][i % 2]!;
+    b.box(
+      0.22,
+      0.012,
+      0.08,
+      [x + Math.cos(a) * 0.1, y + 0.04, Math.sin(a) * 0.1],
+      col,
+      { rot: [0, -a, 0.25] },
+    );
+    b.box(
+      0.24,
+      0.012,
+      0.07,
+      [x + Math.cos(a) * 0.3, y - 0.03, Math.sin(a) * 0.3],
+      col,
+      { rot: [0, -a, -0.9] },
+    );
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    b.sphere(
+      0.04,
+      [x + Math.cos(a) * 0.05, y - 0.03, Math.sin(a) * 0.05],
+      0x6a5a2a,
+      { w: 5, h: 4 },
+    );
+  }
+}
+
+/** Rainforest emergent: a slim pale trunk with a flared foot under a flat umbrella crown (variant 4 in flower). */
+function emergent(b: ModelBuilder, v: number): void {
+  b.cyl(0.035, 0.06, 0.62, 5, [0, 0.31, 0], 0x9a8a72);
+  b.cone(0.11, 0.12, 5, [0, 0.06, 0], 0x8a7a62);
+  ico(0.3, [0, 0.66, 0], 0x1f6b35, b, [1.3, 0.55, 1.2]);
+  ico(0.24, [0.14, 0.76, 0.06], 0x2a7f3c, b, [1.3, 0.5, 1.2]);
+  ico(0.2, [-0.12, 0.6, -0.1], 0x3a8f42, b, [1.2, 0.55, 1.1]);
+  if (v !== 4) return;
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.4;
+    b.sphere(0.03, [Math.cos(a) * 0.25, 0.8, Math.sin(a) * 0.22], 0xf3efe0, {
+      w: 4,
+      h: 3,
+    });
+  }
+}
+
+/** Mangrove: splayed stilt roots under a short trunk and a dense dark crown. */
+function mangrove(b: ModelBuilder): void {
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    b.cyl(
+      0.012,
+      0.016,
+      0.26,
+      4,
+      [Math.cos(a) * 0.11, 0.09, Math.sin(a) * 0.11],
+      0x5a4a3a,
+      {
+        rot: [Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6],
+      },
+    );
+  }
+  b.cyl(0.04, 0.05, 0.22, 5, [0, 0.28, 0], 0x5a4a3a);
+  ico(0.3, [0, 0.48, 0], 0x2d5a2e, b, [1.2, 0.7, 1.2]);
+  ico(0.2, [0.16, 0.42, 0.1], 0x355f30, b, [1.1, 0.7, 1.1]);
+}
+
+/** Banana and fern clump: broad leaves radiating up and out. */
+function bananaClump(b: ModelBuilder): void {
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    b.box(
+      0.36,
+      0.012,
+      0.12,
+      [Math.cos(a) * 0.15, 0.2, Math.sin(a) * 0.15],
+      [0x7cbf3e, 0x6aa83a][i % 2]!,
+      {
+        rot: [0, -a, 0.55],
+      },
+    );
+  }
+  b.cyl(0.03, 0.04, 0.2, 5, [0, 0.1, 0], 0x6a7a3a);
+}
+
+function deadTree(b: ModelBuilder, k: number): void {
+  b.cyl(0.035, 0.07, 0.6, 5, [0, 0.3, 0], 0x2a2522, {
+    rot: [0.05 * k, 0, 0.08],
+  });
+  b.cyl(0.02, 0.03, 0.32, 4, [0.1, 0.58, 0], 0x2a2522, {
+    rot: [0, 0, -0.7],
+  });
+  b.cyl(0.02, 0.03, 0.28, 4, [-0.09, 0.5, 0.04], 0x2a2522, {
+    rot: [0.3, 0, 0.8],
+  });
+  b.cyl(0.015, 0.02, 0.22, 4, [0.02, 0.66, -0.08], 0x2a2522, {
+    rot: [-0.7, 0, 0],
+  });
+  ico(0.05, [0.18, 0.66, 0], 0xff6a20, b);
+}
+
+function ashShrub(b: ModelBuilder): void {
+  ico(0.2, [0, 0.12, 0], 0x3a3330, b, [1.2, 0.6, 1.1]);
+  ico(0.13, [0.16, 0.1, 0.08], 0x2e2826, b, [1, 0.6, 1]);
+  ico(0.04, [0.08, 0.2, 0.06], 0xff7a2a, b);
+}
+
+/** Light the volcanic embers: the bright vertices glow. */
+function glowEmbers(g: THREE.BufferGeometry): void {
+  const col = g.attributes.color!;
+  const glow = g.attributes.glow!;
+  for (let i = 0; i < col.count; i++) if (col.getX(i) > 0.6) glow.setX(i, 0.8);
 }
 
 // ------------------------------------------------------ scrap, crystals --

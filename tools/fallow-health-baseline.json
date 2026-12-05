@@ -61,11 +61,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/game/three/terrain/props.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/game/three/terrain/scatter.ts": {
       "complexity_critical": {
         "count": 1
