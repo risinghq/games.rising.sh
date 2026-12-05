@@ -136,11 +136,6 @@
         "count": 1
       }
     },
-    "games/pumpkin-farmer/src/render/patch/fx.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/pumpkin-farmer/src/render/patch/index.ts": {
       "complexity_critical": {
         "count": 1
