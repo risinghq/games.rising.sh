@@ -1,6 +1,6 @@
 // ---- the shape an object is drawn round with ---------------------------------------------------
 import { TAU } from "../../core/shared.js";
-import { EditorHandle, EditorPoint } from "../../areas/types.js";
+import type { EditorHandle, EditorPoint } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 
 const DEFAULT_CIRCLE_SEGMENTS = 48;

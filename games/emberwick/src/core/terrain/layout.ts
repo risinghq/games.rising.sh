@@ -2,15 +2,15 @@
 // The village sits in a bowl of rolling country. Beyond it the land becomes a set of
 // regions: farmland to the south, the Wisp Fen to the south-west, the Barrow Downs to the
 // west, the Gloamwood under the mountain to the north-east, and the mountain across the north.
-import {
+import type {
   CoreCircle,
   CoreEllipse,
   CorePoint,
   CoreVec2,
-  sstep,
 } from "../shared.js";
-import { CorePad } from "./pads.js";
-import { CoreCarve } from "./carves.js";
+import { sstep } from "../shared.js";
+import type { CorePad } from "./pads.js";
+import type { CoreCarve } from "./carves.js";
 
 type CoreBeacon = [x: number, z: number, id: string];
 export type CoreBarrow = [x: number, z: number, r: number, h: number];

@@ -1,5 +1,5 @@
 // The Goliath AI's tuning numbers.
-import { type BuildingKind } from "../../types";
+import type { BuildingKind } from "../../types";
 import type { Difficulty, StrategyName } from "../commander";
 
 export const GOLIATH_AI = {

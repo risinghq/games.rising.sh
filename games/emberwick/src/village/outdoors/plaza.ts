@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { PI } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { worldMat } from "../../core/materials/world_material.js";
-import { Batch } from "../../core/geometry/batches.js";
+import { Batch, OUT } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { emit } from "../../core/geometry/emission.js";
 import { geoSrc } from "../../core/geometry/geometry_sources.js";
@@ -16,7 +16,8 @@ import {
 } from "../../core/geometry/primitives.js";
 import { addCircW, colCirc } from "../../core/physics.js";
 import { addEmitter } from "../../core/emitters.js";
-import { GeomColor, GeomVec3, MET, WOOD } from "../../props/context.js";
+import type { GeomColor, GeomVec3 } from "../../props/context.js";
+import { MET, WOOD } from "../../props/context.js";
 import { bench } from "../../props/furniture.js";
 import { hayBale } from "../../props/specialty_fixtures.js";
 import {
@@ -29,7 +30,6 @@ import {
 } from "../../props/outdoor.js";
 import { festivalLine } from "../../props/festival.js";
 import { PLAZA, scene } from "../../world/scene.js";
-import { OUT } from "../../core/geometry/batches.js";
 import { makeWater } from "../../world/water.js";
 
 const PLAZA_SEGMENTS = 56;

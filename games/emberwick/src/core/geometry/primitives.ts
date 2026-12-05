@@ -3,17 +3,14 @@
 // Source cache keys only need to be unique per shape, so they list every parameter that
 // changes the geometry.
 import * as THREE from "three";
-import { CoreVec2, CoreVec3, PI, TAU, V3 } from "../shared.js";
+import type { CoreVec2, CoreVec3 } from "../shared.js";
+import { PI, TAU, V3 } from "../shared.js";
 import { PAT } from "../materials/pattern_ids_uniforms.js";
-import { CoreEmitOpts, emit } from "./emission.js";
+import type { CoreEmitOpts } from "./emission.js";
+import { emit } from "./emission.js";
 import { placeL } from "./placement.js";
-import {
-  CoreGeoSrc,
-  boxSrc,
-  geoArrays,
-  geoSrc,
-  jitterGeo,
-} from "./geometry_sources.js";
+import type { CoreGeoSrc } from "./geometry_sources.js";
+import { boxSrc, geoArrays, geoSrc, jitterGeo } from "./geometry_sources.js";
 import { gy } from "./build_context.js";
 
 function emitPlaced(

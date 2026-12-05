@@ -2,7 +2,7 @@ import { expect } from "vitest";
 import { endOf, replay, type BattleRecord } from "../src/arena/record";
 import { parseRecord } from "../src/game/replay";
 import { PacketAir, type PacketAirOptions } from "../src/link/packet-air";
-import { type LinkTransport, type ModemMode } from "../src/link/transport";
+import type { LinkTransport, ModemMode } from "../src/link/transport";
 import {
   createAiState,
   tickAi,

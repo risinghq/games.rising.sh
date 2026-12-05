@@ -28,8 +28,8 @@ registerCard("cull", {
   build(box, s, card: CardOf<"cull">, api: Api) {
     const d = card.data;
     let pick: string | null = null,
-      names = d.names,
       ni = 0;
+    const names = d.names;
     head(box, s, api, d);
     if (d.text) box.append(el("p", { text: d.text }));
     const step = el("div");

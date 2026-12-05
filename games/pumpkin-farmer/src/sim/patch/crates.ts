@@ -7,7 +7,7 @@ import { walkOctober } from "./forecast.js";
 import { compost } from "./growth.js";
 import { CRATE_STAGE, isPlanned, levelOf, y1 } from "./lessonState.js";
 import { PATCH_LINES as LINES, vname } from "./lines.js";
-import { type Projection } from "./projection.js";
+import type { Projection } from "./projection.js";
 import { freshOctRow } from "./report.js";
 import { planted, rowsOf } from "./rows.js";
 import { rowTargets } from "./table.js";

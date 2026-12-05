@@ -75,8 +75,8 @@ export function createDock(api: Api) {
   dock.append(speed, note, home, fab);
 
   let fabDef: FabDef | null = null,
-    sig: Record<string, string | boolean> = {},
     nudge = false;
+  const sig: Record<string, string | boolean> = {};
   fab.addEventListener("click", () => fabDef?.onTap(api));
 
   function syncSpeed(s: State) {

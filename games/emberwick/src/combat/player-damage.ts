@@ -1,5 +1,6 @@
 import { IS_TOUCH, PI, lerp, pick } from "../core/shared.js";
-import { KFIRES, RegionKFire } from "../core/kfires.js";
+import type { RegionKFire } from "../core/kfires.js";
+import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";

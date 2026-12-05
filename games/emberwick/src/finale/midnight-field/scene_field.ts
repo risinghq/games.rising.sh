@@ -13,13 +13,11 @@ import { camFocus } from "../../dialog/camera.js";
 import { COMBAT } from "../../combat/enemy-core/state_stats.js";
 import { killEnemy } from "../../combat/enemy-core/enemy_lifecycle.js";
 import { AUDIO } from "../../audio/audio.js";
-import {
-  BR,
-  EL,
-  N,
+import type {
   StoryCharacter,
   StoryFire,
 } from "../../story/types-and-helpers.js";
+import { BR, EL, N } from "../../story/types-and-helpers.js";
 import { STORY, face, putAt } from "../../world/shared-types-helpers.js";
 import { FIELD, trollToField } from "../../world/npc-state.js";
 import { spawnRing } from "./ring.js";

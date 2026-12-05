@@ -1,11 +1,6 @@
 import { clamp01, smoothstep } from "../ease";
-import {
-  MusicLayer,
-  MusicMode,
-  Groove,
-  Flavour,
-  wrapPitchClass,
-} from "./tuning";
+import type { MusicLayer, MusicMode, Groove, Flavour } from "./tuning";
+import { wrapPitchClass } from "./tuning";
 
 const pat = (s: string): number[] =>
   [...s].map((c) => (c === "X" ? 1 : c === "x" ? 0.65 : c === "o" ? 0.35 : 0));

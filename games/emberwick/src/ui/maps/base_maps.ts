@@ -1,6 +1,6 @@
 // ---- the painted base maps: the surface valley and the underground ---------------------------------
 // Both are painted once at load; the minimap and the world map draw from them.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { clamp, col } from "../../core/shared.js";
 import { WATER_Y } from "../../core/physics.js";
 import { wGloam } from "../../core/terrain/natural_height.js";

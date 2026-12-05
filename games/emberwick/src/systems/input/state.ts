@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { PI, V3, clamp } from "../../core/shared.js";
 import { camera, renderer, scene } from "../../world/scene.js";
-import { ActorInput } from "../particles.js";
+import type { ActorInput } from "../particles.js";
 import { CAM } from "../camera.js";
 
 // Tuning shared by the keyboard, wheel and pointer handlers.

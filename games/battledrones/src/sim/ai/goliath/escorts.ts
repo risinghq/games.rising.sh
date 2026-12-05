@@ -1,7 +1,7 @@
 // Escorts: the army that walks with a Goliath.
 import { UNITS } from "../../balance";
 import { isLifted } from "../../goliath";
-import { type Command, type Faction, type Unit, type World } from "../../types";
+import type { Command, Faction, Unit, World } from "../../types";
 import {
   canGetWithin,
   dist,
@@ -13,8 +13,8 @@ import type { AiState } from "../commander";
 import { AA_COVER, aaWeight } from "../intel";
 import { cos, sin } from "../../fmath";
 import { value } from "../commander/common";
-import { type Plan } from "./memory";
-import { type GoliathContext } from "./sites";
+import type { Plan } from "./memory";
+import type { GoliathContext } from "./sites";
 import { GOLIATH_AI } from "./tuning";
 
 /**

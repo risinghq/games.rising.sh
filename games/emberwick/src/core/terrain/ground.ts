@@ -1,7 +1,7 @@
-import { CorePoint, clamp } from "../shared.js";
+import type { CorePoint } from "../shared.js";
+import { clamp } from "../shared.js";
+import type { CoreCollider, CoreWalkSurface } from "../physics.js";
 import {
-  CoreCollider,
-  CoreWalkSurface,
   HEADROOM,
   PHYS,
   STEP,

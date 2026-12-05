@@ -1,6 +1,10 @@
 // ---- property specs: how an area key is edited and parsed ---------------------------------------
 // A spec's `t` is one of num | int | enum | color | text | lines | script | size | points | xy.
-import { EditorPoint, EditorPropDefault, EditorPropSpec } from "../types.js";
+import type {
+  EditorPoint,
+  EditorPropDefault,
+  EditorPropSpec,
+} from "../types.js";
 
 export const DEFAULT_NUMBER_STEP = 0.1;
 

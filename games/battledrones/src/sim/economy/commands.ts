@@ -1,4 +1,4 @@
-import { type Command, type World } from "../types";
+import type { Command, World } from "../types";
 import {
   startBuilding,
   cancelBuilding,

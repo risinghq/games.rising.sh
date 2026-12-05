@@ -1,7 +1,7 @@
 import { clamp } from "../../core/shared.js";
-import { EditorPoint } from "../../areas/types.js";
+import type { EditorPoint } from "../../areas/types.js";
 import { fnum } from "../../areas/text/write.js";
-import { EditorOpts } from "../types_state.js";
+import type { EditorOpts } from "../types_state.js";
 
 export function edField(
   label: string,

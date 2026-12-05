@@ -202,7 +202,7 @@ async function run(ms, until) {
 async function goTo(what, to) {
   const T = Date.now();
   let last = await ticks();
-  let held = [Date.now(), Date.now()];
+  const held = [Date.now(), Date.now()];
   for (;;) {
     await stepBoth();
     const now = await ticks();

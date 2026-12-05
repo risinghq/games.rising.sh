@@ -2,7 +2,7 @@
 import { escH } from "../../core/shared.js";
 import { initGlows } from "../../systems/lighting/glows.js";
 import { UI } from "../../ui/compose.js";
-import { EditorArea } from "../../areas/types.js";
+import type { EditorArea } from "../../areas/types.js";
 import { aparse } from "../../areas/text/read/parse.js";
 import { fq } from "../../areas/text/write.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";

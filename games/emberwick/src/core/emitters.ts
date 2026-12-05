@@ -1,11 +1,11 @@
 // light emitters (lamps, hearths, candles...) — a fixed pool of real point
 // lights is assigned each frame to the most relevant emitters
-import * as THREE from "three";
+import type * as THREE from "three";
 import { col, rnd } from "./shared.js";
 import { B } from "./geometry/builder.js";
-import { FadeGroup } from "./fade_groups.js";
+import type { FadeGroup } from "./fade_groups.js";
 import { CTX } from "./geometry/build_context.js";
-import { Building } from "./geometry/building_state.js";
+import type { Building } from "./geometry/building_state.js";
 
 interface CoreEmitterOpts {
   color?: THREE.ColorRepresentation;

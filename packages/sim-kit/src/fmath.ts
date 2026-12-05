@@ -99,8 +99,8 @@ const AT = [
   4.97687799461593236017e-2, -3.6531572744216915527e-2,
   1.62858201153657823623e-2,
 ];
-const PI = 3.141592653589793116;
-const PI_LO = 1.2246467991473531772e-16;
+const PI = 3.141592653589793;
+const PI_LO = 1.2246467991473532e-16;
 
 /** atan(x) for x ≥ 0 (fdlibm s_atan). */
 function atanPos(x: number): number {

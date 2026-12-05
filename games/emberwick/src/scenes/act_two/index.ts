@@ -10,7 +10,8 @@ import { choose, say } from "../../dialog/dialogue.js";
 import { cutscene } from "../../dialog/cutscene.js";
 import { camFocus } from "../../dialog/camera.js";
 import { AUDIO } from "../../audio/audio.js";
-import { BR, EL, N, StoryXYZ } from "../../story/types-and-helpers.js";
+import type { StoryXYZ } from "../../story/types-and-helpers.js";
+import { BR, EL, N } from "../../story/types-and-helpers.js";
 import { face } from "../../world/shared-types-helpers.js";
 
 const ADA_MOTE_COUNT = 40;

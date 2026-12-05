@@ -10,12 +10,12 @@
 //  player so the camera can always look straight in.
 // ============================================================================
 import * as THREE from "three";
-import { CoreVec3 } from "../core/shared.js";
+import type { CoreVec3 } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { Batch } from "../core/geometry/batches.js";
-import { CoreBoxCollider } from "../core/physics.js";
-import { RegionPoint } from "../reg_a/vegetation-types.js";
-import { RegionSite3 } from "../reg_b/region-types-paths.js";
+import type { CoreBoxCollider } from "../core/physics.js";
+import type { RegionPoint } from "../reg_a/vegetation-types.js";
+import type { RegionSite3 } from "../reg_b/region-types-paths.js";
 
 interface RegionUnderZone {
   id: string;

@@ -4,7 +4,8 @@ import { terrainH } from "../../core/terrain/height_cache.js";
 import { SITES } from "../../reg_b/region-types-paths.js";
 import { UGP } from "../../under/state.js";
 import { V } from "../../village/state.js";
-import { N, StoryXYZ } from "../../story/types-and-helpers.js";
+import type { StoryXYZ } from "../../story/types-and-helpers.js";
+import { N } from "../../story/types-and-helpers.js";
 import { HAT_OBJ, hatMesh, storyMat } from "../shared-types-helpers.js";
 import { addHat } from "../collectibles.js";
 

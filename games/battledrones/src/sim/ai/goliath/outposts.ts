@@ -3,13 +3,7 @@ import { BUILDINGS, GOLIATH, TICK_RATE } from "../../balance";
 import { canPlaceBuilding } from "../../economy";
 import { distToFootprint, isAnchored } from "../../goliath";
 import { bannedBy } from "../../rules";
-import {
-  type Building,
-  type BuildingKind,
-  type Faction,
-  type Unit,
-  type World,
-} from "../../types";
+import type { Building, BuildingKind, Faction, Unit, World } from "../../types";
 import { dist, sideFrame } from "../../world";
 import type { AiState } from "../commander";
 import { incomeRate } from "./economy";

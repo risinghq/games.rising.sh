@@ -1,5 +1,6 @@
 // ---- the text pane: highlight, caret-to-selection, tab and error links -------------------------
-import { EDIT, EditorUi } from "../types_state.js";
+import type { EditorUi } from "../types_state.js";
+import { EDIT } from "../types_state.js";
 import { edRebuildOv } from "../overlay/rebuild.js";
 import { edRenderInspector } from "../inspector/index.js";
 import {

@@ -2,14 +2,13 @@
 import { PI, clamp } from "../../core/shared.js";
 import { polyBounds } from "../../core/physics.js";
 import { segDist } from "../../core/terrain/natural_height.js";
-import { RegionPoint } from "../../reg_a/vegetation-types.js";
-import {
+import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type {
   RegionUnderOptions,
   RegionUnderRegion,
   RegionUnderShape,
-  UGR,
-  UGS,
 } from "../state.js";
+import { UGR, UGS } from "../state.js";
 
 const UG_RAMP_MIN_RISE = 0.004,
   UG_CORRIDOR_LIFT = -0.006,

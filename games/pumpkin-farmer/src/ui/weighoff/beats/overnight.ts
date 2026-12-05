@@ -103,7 +103,7 @@ export const watch: BeatBuilder = (_s: State, st: WeighoffStep) => {
     const c = pairs.filter(
         (x) => done.has(x.k) && (hits.has(x.k) || x.auto),
       ).length,
-      m = [...done].length - c;
+      m = done.size - c;
     score.textContent = `Caught ${c} · missed ${m}`;
   };
   const finish = () => {

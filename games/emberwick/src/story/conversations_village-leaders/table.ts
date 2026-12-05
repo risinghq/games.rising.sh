@@ -1,5 +1,5 @@
 // ---- village leaders: who says what ---------------------------------------------------------------
-import { StoryConversationFactory } from "../types-and-helpers.js";
+import type { StoryConversationFactory } from "../types-and-helpers.js";
 import { talkThom } from "./thom.js";
 import { talkPell } from "./pell.js";
 import { talkRook } from "./rook.js";

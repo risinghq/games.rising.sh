@@ -1,5 +1,5 @@
 // Interface and world sounds: menu clicks, quest and bell chimes, movement.
-import { RulesAudio } from "../index.js";
+import type { RulesAudio } from "../index.js";
 
 export const AUDIO_INTERFACE_EFFECTS = {
   blip(this: RulesAudio, value = 2): void {

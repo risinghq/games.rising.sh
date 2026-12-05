@@ -9,12 +9,11 @@ import { choose, say } from "../../dialog/dialogue.js";
 import { walkTo } from "../../dialog/movers.js";
 import { camFocus } from "../../dialog/camera.js";
 import { makeEcho, removeEcho } from "../../magic/reveal-and-memories.js";
-import {
-  BR,
-  EL,
+import type {
   StoryCharacter,
   StoryXYZ,
 } from "../../story/types-and-helpers.js";
+import { BR, EL } from "../../story/types-and-helpers.js";
 import { face } from "../../world/shared-types-helpers.js";
 import { MEMORIES, echoLook } from "../shared.js";
 

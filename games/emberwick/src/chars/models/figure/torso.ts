@@ -3,8 +3,8 @@
 import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
 import { box, lathe } from "@/core/geometry/primitives.js";
 import { MET } from "@/props/context.js";
-import { ActorLookFull } from "../../types.js";
-import { HumanoidProportions } from "../proportions.js";
+import type { ActorLookFull } from "../../types.js";
+import type { HumanoidProportions } from "../proportions.js";
 
 export const EYE_COLOR = 0x1e1612;
 export const MOUTH_COLOR = 0x8a4a3a;

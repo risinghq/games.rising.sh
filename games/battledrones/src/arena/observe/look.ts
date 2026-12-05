@@ -69,8 +69,10 @@ export function look(
     let any = false;
     for (let dy = 0; dy < size; dy++)
       for (let dx = 0; dx < size; dx++)
-        if (inPatch(fx + dx, fy + dy))
-          (put(fx + dx, fy + dy, "B"), (any = true));
+        if (inPatch(fx + dx, fy + dy)) {
+          put(fx + dx, fy + dy, "B");
+          any = true;
+        }
     if (any)
       listed.push(
         `B your ${b.kind} #${b.id} ${fx},${fy} (${size}x${size}) ${pct(b.hp, BUILDINGS[b.kind].hp)}%`,
@@ -82,8 +84,10 @@ export function look(
     let any = false;
     for (let dy = 0; dy < size; dy++)
       for (let dx = 0; dx < size; dx++)
-        if (inPatch(fx + dx, fy + dy))
-          (put(fx + dx, fy + dy, "E"), (any = true));
+        if (inPatch(fx + dx, fy + dy)) {
+          put(fx + dx, fy + dy, "E");
+          any = true;
+        }
     if (any)
       listed.push(
         `E enemy ${kb.kind} #${kb.id} ${fx},${fy} (${size}x${size}, as last seen)`,

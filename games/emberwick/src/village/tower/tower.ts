@@ -9,7 +9,7 @@ import {
   TOWER_WALL_TOP,
 } from "./dimensions.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
-import { Building } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building_state.js";
 import { buildOct } from "../../build/octagonal.js";
 import { V } from "../state.js";
 import { addTowerFinial, towerOpenings } from "./openings.js";

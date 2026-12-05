@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
 import { BLUE, GOLD_HEX, MUD, MUD_HEX, PAINTS, RED, YELLOW } from "./rules";
 
 // Colour textures are baked once at boot from the pack's yellow duck, so play

@@ -3,15 +3,12 @@ import * as THREE from "three";
 import { shade } from "../../core/shared.js";
 import { B } from "../../core/geometry/builder.js";
 import { quad, tris } from "../../core/geometry/primitives.js";
-import {
-  CoreWalkSurface,
-  PHYS,
-  gridAdd,
-  walkPolyW,
-} from "../../core/physics.js";
+import type { CoreWalkSurface } from "../../core/physics.js";
+import { PHYS, gridAdd, walkPolyW } from "../../core/physics.js";
 import { stairs } from "../../build/stairs_fixtures.js";
-import { RegionPoint } from "../../reg_a/vegetation-types.js";
-import { RegionUnderRegion, ugBatch } from "../state.js";
+import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionUnderRegion } from "../state.js";
+import { ugBatch } from "../state.js";
 import { ugFloorAt } from "./shapes.js";
 
 const UG_FLOOR_SKIRT_DEPTH = 0.4,
@@ -38,8 +35,8 @@ export function ugFloor(r: RegionUnderRegion) {
   const V = [],
     lift = r.lift || 0;
   for (const [i, j, k] of tri) {
-    let A = pts[i],
-      Bq = pts[j],
+    const A = pts[i];
+    let Bq = pts[j],
       Cq = pts[k];
     const facesDown =
       (Bq[0] - A[0]) * (Cq[1] - A[1]) - (Bq[1] - A[1]) * (Cq[0] - A[0]) > 0;

@@ -1,12 +1,7 @@
 // Training squads at a Goliath.
 import { goliathsOf, isAnchored } from "../../goliath";
 import { isInfantry } from "../../infantry";
-import {
-  type Faction,
-  type QueueItem,
-  type UnitKind,
-  type World,
-} from "../../types";
+import type { Faction, QueueItem, UnitKind, World } from "../../types";
 import { dist } from "../../world";
 import type { AiState } from "../commander";
 import { byId } from "./measures";

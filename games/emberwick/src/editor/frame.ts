@@ -1,5 +1,5 @@
 // ---- every frame ----------------------------------------------------------------------------------------------------------------
-import * as THREE from "three";
+import type * as THREE from "three";
 import { renderer } from "../world/scene.js";
 import { UI } from "../ui/compose.js";
 import { fnum } from "../areas/text/write.js";

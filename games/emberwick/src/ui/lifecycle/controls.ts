@@ -1,3 +1,4 @@
+import { readItem, writeItem } from "@rising/storage-kit";
 import { PI, qsaAll } from "../../core/shared.js";
 import { MOUTH } from "../../core/terrain/layout.js";
 import { TIME } from "../../systems/lighting/time_keys.js";
@@ -64,10 +65,10 @@ async function copyTextToClipboard(
   try {
     await navigator.clipboard.writeText(textarea.value);
     return true;
-  } catch (clipboardError) {
+  } catch {
     try {
       return document.execCommand("copy");
-    } catch (fallbackError) {
+    } catch {
       return false;
     }
   }
@@ -168,7 +169,7 @@ function bindSaveCodeControls(): void {
     }
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-    } catch (storageError) {
+    } catch {
       $("scMsg").textContent =
         "This browser won’t let the game keep a save here.";
       return;
@@ -210,18 +211,14 @@ function bindVolumeSliders(): void {
   ] as const) {
     const slider = $(sliderId) as HTMLInputElement;
     const storageKey = VOLUME_STORAGE_PREFIX + channel;
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored !== null) {
-        slider.value = stored;
-        AUDIO.volume[channel] = +stored;
-      }
-    } catch (storageError) {}
+    const stored = readItem(storageKey);
+    if (stored !== null) {
+      slider.value = stored;
+      AUDIO.volume[channel] = +stored;
+    }
     slider.addEventListener("input", () => {
       AUDIO.setVolume(channel, +slider.value);
-      try {
-        localStorage.setItem(storageKey, slider.value);
-      } catch (storageError) {}
+      writeItem(storageKey, slider.value);
     });
   }
 }

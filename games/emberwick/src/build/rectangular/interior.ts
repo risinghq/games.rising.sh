@@ -1,9 +1,11 @@
 import { B } from "../../core/geometry/builder.js";
 import { WOOD } from "../../props/context.js";
-import { GeomOpenType, planeHere } from "../../core/geometry/building_state.js";
+import type { GeomOpenType } from "../../core/geometry/building_state.js";
+import { planeHere } from "../../core/geometry/building_state.js";
 import { buildWall } from "../walls/wall.js";
 import { railing, stairs } from "../stairs_fixtures.js";
-import { RectPlan, rectStyle } from "./model.js";
+import type { RectPlan } from "./model.js";
+import { rectStyle } from "./model.js";
 import { UPPER_SLAB_THICKNESS } from "./floors.js";
 
 const PARTITION_THICKNESS = 0.16;

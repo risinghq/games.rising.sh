@@ -2,9 +2,9 @@ import { PI } from "@/core/shared.js";
 import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
 import { ball, box, cyl } from "@/core/geometry/primitives.js";
 import { MET } from "@/props/context.js";
-import { ActorLookFull } from "../../types.js";
+import type { ActorLookFull } from "../../types.js";
 import { cone } from "../parts.js";
-import { HumanoidProportions } from "../proportions.js";
+import type { HumanoidProportions } from "../proportions.js";
 
 const BEARD = {
   full: { y: -1.25, z: 0.48, radius: 0.62, stretchY: 1.1, flatten: 0.8 },

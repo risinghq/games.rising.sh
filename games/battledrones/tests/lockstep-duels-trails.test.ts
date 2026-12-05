@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type PacketAirOptions } from "../src/link/packet-air";
+import type { PacketAirOptions } from "../src/link/packet-air";
 import { worldHash } from "../src/sim/checksum";
-import {} from "../src/versus/lockstep";
+import type {} from "../src/versus/lockstep";
+import type { Phone, Run } from "./lockstep-duel-rig";
 import {
-  Phone,
-  Run,
   duel,
   firstDiff,
   expectReplays,

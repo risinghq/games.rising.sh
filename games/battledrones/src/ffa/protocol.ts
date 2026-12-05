@@ -377,9 +377,7 @@ const parse = (text: string): Record<string, unknown> | null => {
 const opener = (x: unknown): x is OpenerId =>
   typeof x === "string" && (OPENER_IDS as readonly string[]).includes(x);
 const shortText = (x: unknown, max = 24): string =>
-  typeof x === "string"
-    ? x.replace(/[\u0000-\u001f<>&"]/g, "").slice(0, max)
-    : "";
+  typeof x === "string" ? x.replace(/[\p{Cc}<>&"]/gu, "").slice(0, max) : "";
 
 /** A guest's message as the host may act on it (orders still to sanitize per side), or null. */
 export function readGuestMsg(text: string): GuestMsg | null {

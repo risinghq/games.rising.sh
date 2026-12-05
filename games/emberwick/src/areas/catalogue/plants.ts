@@ -5,7 +5,7 @@ import { addCircW } from "../../core/physics.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
 import { CANOPIES } from "../../world/scene.js";
 import { IVEG } from "../../reg_a/vegetation-types.js";
-import { EditorHandle } from "../types.js";
+import type { EditorHandle } from "../types.js";
 
 const PLANT_SINK = -0.05;
 const PLANT_TINT_SPREAD = 0.16;

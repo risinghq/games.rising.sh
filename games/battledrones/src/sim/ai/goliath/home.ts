@@ -1,6 +1,6 @@
 // Home: the HQ, or where it stood.
 import { goliathsOf } from "../../goliath";
-import { type Faction, type World } from "../../types";
+import type { Faction, World } from "../../types";
 import type { AiState } from "../commander";
 import { byId } from "./measures";
 import { memo, type P } from "./memory";

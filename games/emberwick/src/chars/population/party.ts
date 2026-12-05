@@ -1,5 +1,6 @@
-import { CoreVec2, PI } from "../../core/shared.js";
-import { ActorLook } from "../types.js";
+import type { CoreVec2 } from "../../core/shared.js";
+import { PI } from "../../core/shared.js";
+import type { ActorLook } from "../types.js";
 import { Character } from "../character.js";
 import { PARTY, player, setPlayer } from "./placement.js";
 

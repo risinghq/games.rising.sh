@@ -1,7 +1,8 @@
 // ---- the palette of things to place ------------------------------------------------------------
 import { valuesOf } from "../../core/shared.js";
 import { $ } from "../../ui/shared.js";
-import { ACATS, EditorKind } from "../../areas/types.js";
+import type { EditorKind } from "../../areas/types.js";
+import { ACATS } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { EDIT } from "../types_state.js";
 import { edIcon } from "../ui_assets.js";

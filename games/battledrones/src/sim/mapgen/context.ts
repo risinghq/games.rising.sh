@@ -1,12 +1,11 @@
 import { BUILDINGS } from "../balance";
 import { hypot } from "../fmath";
-import type { MapDef } from "../maps/def";
+import type { MapDef, Pt } from "../maps/def";
 import { Painter } from "../maps/painter";
 import { createWorld } from "../create-world";
 import type { World } from "../types";
 import { BIOME_FLAVOURS, type BiomeFlavour } from "./flavour";
 import { S, stream } from "./geometry";
-import type { Pt } from "../maps/def";
 
 /** What the blurb reports about a grown map. */
 export interface Facts {

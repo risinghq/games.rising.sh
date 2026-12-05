@@ -1,7 +1,7 @@
 // fallow-ignore-file unused-class-member
 import { hypot } from "../fmath";
 import { turnTile } from "../sides";
-import { Terrain, type World } from "../types";
+import type { Terrain, World } from "../types";
 import { inBounds, setTerrain, terrainAt } from "../world";
 import type { Pt } from "./def";
 import { seededHash, valueNoise } from "./noise";

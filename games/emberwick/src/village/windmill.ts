@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { PI } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { worldMat } from "../core/materials/world_material.js";
-import { Batch } from "../core/geometry/batches.js";
+import { Batch, OUT } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl } from "../core/geometry/primitives.js";
 import { colCirc } from "../core/physics.js";
@@ -10,7 +10,6 @@ import { terrainH } from "../core/terrain/height_cache.js";
 import { ANIMS, MET, WOOD } from "../props/context.js";
 import { withLocal } from "../core/geometry/building_state.js";
 import { scene } from "../world/scene.js";
-import { OUT } from "../core/geometry/batches.js";
 
 export function buildWindmill(x: number, z: number) {
   const y = terrainH(x, z) - 0.2;

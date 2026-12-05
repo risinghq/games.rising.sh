@@ -1,8 +1,8 @@
 import { B } from "@/core/geometry/builder.js";
 import { cyl } from "@/core/geometry/primitives.js";
-import { ActorLookFull } from "../../types.js";
+import type { ActorLookFull } from "../../types.js";
 import { cone } from "../parts.js";
-import { HumanoidProportions } from "../proportions.js";
+import type { HumanoidProportions } from "../proportions.js";
 
 const TAIL = {
   rootDrop: 0.05,

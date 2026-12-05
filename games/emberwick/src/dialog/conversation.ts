@@ -1,10 +1,10 @@
 import { CAM } from "../systems/camera.js";
 import { UI } from "../ui/compose.js";
-import { RulesConversation, RulesDialogueActor } from "./types.js";
-import { DLG, dlgAdvance, say } from "./dialogue.js";
+import type { RulesConversation, RulesDialogueActor } from "./types.js";
+import { DLG, say } from "./dialogue.js";
 import { SCENE } from "./scene.js";
 import { quietTalkers, stopPlayerMovement } from "./stage.js";
-import { StoryCharacter } from "../story/types-and-helpers.js";
+import type { StoryCharacter } from "../story/types-and-helpers.js";
 import { TALK } from "../story/conversation-registry.js";
 
 export async function converse(
@@ -51,10 +51,4 @@ export function startTalk(c: RulesDialogueActor): void {
     : () => chatter(c);
   const fn: RulesConversation = storyTalk ? () => storyTalk() : fallback; // Custom areas provide talkFn.
   converse(c, fn);
-}
-function advanceTalk(): void {
-  dlgAdvance();
-}
-function endTalk(): void {
-  /* Conversations resolve through their own awaits. */
 }

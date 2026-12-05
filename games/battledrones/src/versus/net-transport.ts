@@ -26,13 +26,13 @@
  * rejects with a NetError instead, and so it does if no connection opens in
  * OPEN_TIMEOUT_MS (Fly may have to start the relay's machine first).
  */
-import {
-  type BandRole,
-  type LinkPacket,
-  type LinkStats,
-  type LinkTransport,
-  type ModemMode,
-  type OutFrame,
+import type {
+  BandRole,
+  LinkPacket,
+  LinkStats,
+  LinkTransport,
+  ModemMode,
+  OutFrame,
 } from "../link/transport";
 import { RelayTransport, type RelayWindow } from "./relay-transport";
 import {

@@ -1,4 +1,4 @@
-import { RulesWait } from "./types.js";
+import type { RulesWait } from "./types.js";
 import { autoAdvanceDialogue } from "./dialogue.js";
 
 const WAITS: RulesWait[] = [];

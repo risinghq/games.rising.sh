@@ -7,7 +7,8 @@ import { G, q, qSet } from "../state.js";
 import { say } from "../dialog/dialogue.js";
 import { cutscene } from "../dialog/cutscene.js";
 import { MAGIC } from "../magic/magic-types-config.js";
-import { BR, EL, StoryXYZ } from "../story/types-and-helpers.js";
+import type { StoryXYZ } from "../story/types-and-helpers.js";
+import { BR, EL } from "../story/types-and-helpers.js";
 import { STORY } from "./shared-types-helpers.js";
 import { carryShow } from "./carryables.js";
 

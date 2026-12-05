@@ -1,7 +1,7 @@
 import { BUILDINGS, GOLIATH, TICK_RATE, UNITS } from "../balance";
 import { isAnchored } from "../goliath";
 import { isStunned } from "../stun";
-import { type Building, type Unit, type World } from "../types";
+import type { Building, Unit, World } from "../types";
 import {
   buildingCenter,
   hasBuilding,

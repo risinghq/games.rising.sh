@@ -1,14 +1,17 @@
-import * as THREE from "three";
-import { KFIRES } from "../core/kfires.js";
-import { ActorEntity } from "../chars/types.js";
-import {
+import type * as THREE from "three";
+import type { KFIRES } from "../core/kfires.js";
+import type { ActorEntity } from "../chars/types.js";
+import type {
   ActorBubble,
   ActorMapSpot,
   ActorToast,
   ActorTyping,
 } from "./shared.js";
-import { RulesDialogChoice, RulesDialogueSpeaker } from "../dialog/types.js";
-import { EditorArea } from "../areas/types.js";
+import type {
+  RulesDialogChoice,
+  RulesDialogueSpeaker,
+} from "../dialog/types.js";
+import type { EditorArea } from "../areas/types.js";
 
 export interface EmberwickUI {
   bubbles: ActorBubble[];

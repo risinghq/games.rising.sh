@@ -1,7 +1,8 @@
 // Visitor generation (design §7): how many families come, when, who they are and what they want.
 import { T } from "../tuning.js";
 import { weekendMult, OPEN, GATE_CLOSE } from "../calendar.js";
-import { makeRng, next, pick, Rng, weighted } from "../rng.js";
+import type { Rng } from "../rng.js";
+import { makeRng, next, pick, weighted } from "../rng.js";
 import { clamp, hash32, sum, own } from "../util.js";
 import { has } from "../economy.js";
 import * as patch from "../patch.js";

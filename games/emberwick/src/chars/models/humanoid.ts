@@ -2,14 +2,11 @@
 import * as THREE from "three";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { ball, box } from "../../core/geometry/primitives.js";
-import { ActorLook, ActorLookFull, ActorRig } from "../types.js";
+import type { ActorLook, ActorLookFull, ActorRig } from "../types.js";
 import { partMesh } from "./parts.js";
 import { makeBlobShadow } from "./blob_shadow.js";
-import {
-  DEFAULT_HUMANOID_LOOK,
-  HumanoidProportions,
-  humanoidProportions,
-} from "./proportions.js";
+import type { HumanoidProportions } from "./proportions.js";
+import { DEFAULT_HUMANOID_LOOK, humanoidProportions } from "./proportions.js";
 import { drawTorso } from "./figure/torso.js";
 import { drawHead } from "./figure/head.js";
 import { drawHair } from "./figure/hair.js";

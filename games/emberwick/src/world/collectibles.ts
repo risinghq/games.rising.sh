@@ -10,14 +10,10 @@ import { SPOTS } from "../systems/interaction_state.js";
 import { UI } from "../ui/compose.js";
 import { G, saveGame } from "../state.js";
 import { AUDIO } from "../audio/audio.js";
-import { StoryID, StoryXYZ } from "../story/types-and-helpers.js";
+import type { StoryID, StoryXYZ } from "../story/types-and-helpers.js";
 import { HATS } from "../story/quests/items.js";
-import {
-  HAT_OBJ,
-  StoryHatOpts,
-  hatMesh,
-  storyMat,
-} from "./shared-types-helpers.js";
+import type { StoryHatOpts } from "./shared-types-helpers.js";
+import { HAT_OBJ, hatMesh, storyMat } from "./shared-types-helpers.js";
 
 export function toadGeo(): void {
   ball(0, 0.09, 0, 0.13, 0x6a7a3a, PAT.NOISE, { sx: 1.2, sy: 0.75, sz: 1.0 });

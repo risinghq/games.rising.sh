@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 import type { BuildingKind, Faction } from "@/sim/types";
 import type { SquadRig } from "../../three/infantry";
 import { setVariant, type Variant } from "../../three/materials";

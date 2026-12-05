@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 import { PI, TAU, lerp, rnd, vary } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
@@ -8,8 +8,9 @@ import { terrainH } from "../core/terrain/height_cache.js";
 import { MET, WOOD } from "../props/context.js";
 import { NO_GRASS } from "../world/scene.js";
 import { OUT } from "../core/geometry/batches.js";
-import { RegionPoint } from "../reg_a/vegetation-types.js";
-import { RegionKFireOpts, kfire } from "../core/kfires.js";
+import type { RegionPoint } from "../reg_a/vegetation-types.js";
+import type { RegionKFireOpts } from "../core/kfires.js";
+import { kfire } from "../core/kfires.js";
 import { MAPDOTS } from "../ui/shared.js";
 
 // ---- small set pieces -------------------------------------------------------------------------------

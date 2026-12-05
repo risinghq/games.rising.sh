@@ -5,12 +5,13 @@ import { G, HOOK, q, qSet } from "../state.js";
 import { wait } from "../dialog/waits.js";
 import { SPELLS } from "../magic/magic-types-config.js";
 import { AUDIO } from "../audio/audio.js";
-import { N, StoryFire, fireLit } from "../story/types-and-helpers.js";
-import {
+import type { StoryFire } from "../story/types-and-helpers.js";
+import { N, fireLit } from "../story/types-and-helpers.js";
+import type {
   StoryBreakable,
   StoryEnemy,
-  putAt,
 } from "../world/shared-types-helpers.js";
+import { putAt } from "../world/shared-types-helpers.js";
 import { dropHats } from "../world/collectibles.js";
 import { sceneLit } from "./act_one/arrival.js";
 import { sceneAda, sceneWispLearned } from "./act_two/index.js";

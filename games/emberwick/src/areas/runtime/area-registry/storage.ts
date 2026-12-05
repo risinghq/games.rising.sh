@@ -1,10 +1,6 @@
 // ---- area registry: saving and loading ------------------------------------------------------------------------------------------
-import {
-  AREA_KEY,
-  EditorArea,
-  EditorSavedData,
-  parseEditorSavedData,
-} from "../../types.js";
+import type { EditorArea, EditorSavedData } from "../../types.js";
+import { AREA_KEY, parseEditorSavedData } from "../../types.js";
 import { EDITOR } from "@/editor/api.js";
 
 const AREA_STORAGE_VERSION = 1;

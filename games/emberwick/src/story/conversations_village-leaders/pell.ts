@@ -1,7 +1,10 @@
 // ---- village leaders: Pell, the apprentice --------------------------------------------------------
 import { G, q } from "../../state.js";
 import { say } from "../../dialog/dialogue.js";
-import { StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import type {
+  StoryCharacter,
+  StoryConversation,
+} from "../types-and-helpers.js";
 import { MAIN_STAGE_BEFORE_MIDNIGHT } from "../quests/main.js";
 import { oneOf } from "../conversation-primitives.js";
 import {

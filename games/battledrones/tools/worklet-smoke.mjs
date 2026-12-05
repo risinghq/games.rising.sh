@@ -840,7 +840,7 @@ try {
   );
   if (!worklet) throw new Error("the build emitted no worklet asset");
   const code = readFileSync(join(out, "assets", worklet), "utf8");
-  if (!/^\(function\(\)\{/.test(code) || !/\}\)\(\);?\s*$/.test(code))
+  if (!code.startsWith("(function(){") || !/\}\)\(\);?\s*$/.test(code))
     fail(`${worklet} is not one IIFE`);
   if (
     /^\s*(import|export)\b/m.test(code) ||

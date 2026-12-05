@@ -3,7 +3,8 @@ import type { Command, Faction } from "../src/sim/types";
 import { spawnUnit } from "../src/sim/world";
 import { C_MAX, commandBits } from "../src/versus/codec";
 import { perSide } from "../src/sim/sides";
-import { Phone, duel, firstDiff, FIVE_MINUTES } from "./lockstep-duel-rig";
+import type { Phone } from "./lockstep-duel-rig";
+import { duel, firstDiff, FIVE_MINUTES } from "./lockstep-duel-rig";
 import { MAP } from "./lockstep-helpers";
 
 describe("two phones in lockstep over PacketAir, an AI on each: orders and pauses", () => {

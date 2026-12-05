@@ -5,7 +5,7 @@ import { cyl, lathe } from "@/core/geometry/primitives.js";
 import { colCirc } from "@/core/physics.js";
 import { MET, WOOD, candle, fire, light } from "@/props/context.js";
 import { lampPost } from "@/props/specialty_fixtures.js";
-import { EditorHandle, EditorResolved } from "../../types.js";
+import type { EditorHandle, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop_specs.js";
 import { akind } from "../../catalogue/kind.js";
 import { hexc } from "../../catalogue/colors.js";

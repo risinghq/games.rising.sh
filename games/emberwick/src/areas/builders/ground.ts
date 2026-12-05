@@ -6,10 +6,10 @@ import { WATER_Y, addColW } from "../../core/physics.js";
 import { segDist } from "../../core/terrain/natural_height.js";
 import { addPad } from "../../core/terrain/pads.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
-import { GeomVec2 } from "../../props/context.js";
+import type { GeomVec2 } from "../../props/context.js";
 import { fence } from "../../props/outdoor.js";
 import { addPath } from "../../world/ground.js";
-import {
+import type {
   EditorHandle,
   EditorPoint,
   EditorProps,

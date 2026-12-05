@@ -2,8 +2,8 @@
 import * as THREE from "three";
 import { SU } from "../core/materials/pattern_ids_uniforms.js";
 import { scene } from "../world/scene.js";
-import { RegionKFire } from "../core/kfires.js";
-import { ActorNpcSpec } from "../chars/types.js";
+import type { RegionKFire } from "../core/kfires.js";
+import type { ActorNpcSpec } from "../chars/types.js";
 import { CHARS, PART_MAT, setPART_MAT } from "../chars/models/parts.js";
 import { blobMat } from "../chars/models/blob_shadow.js";
 import { Character } from "../chars/character.js";
@@ -13,7 +13,8 @@ import { G } from "../state.js";
 import { wait } from "../dialog/waits.js";
 import { cutscene } from "../dialog/cutscene.js";
 import { SCENE } from "../dialog/scene.js";
-import { MAGIC, REVEALS, RulesMemory } from "./magic-types-config.js";
+import type { RulesMemory } from "./magic-types-config.js";
+import { MAGIC, REVEALS } from "./magic-types-config.js";
 import { AUDIO } from "../audio/audio.js";
 import { MEMORIES } from "../scenes/shared.js";
 

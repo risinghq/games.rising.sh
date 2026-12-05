@@ -1,8 +1,9 @@
 // ---- editor input: dragging objects, points and areas ---------------------------------------------------------------------------
 import { terrainH } from "../../core/terrain/height_cache.js";
-import { EditorHandle, EditorPoint } from "../../areas/types.js";
+import type { EditorHandle, EditorPoint } from "../../areas/types.js";
 import { aheader } from "../../areas/text/write.js";
-import { EDIT, EditorDrag, editorRuntime } from "../types_state.js";
+import type { EditorDrag } from "../types_state.js";
+import { EDIT, editorRuntime } from "../types_state.js";
 import { edGround } from "../camera_pick.js";
 import { edRibbon } from "../overlay/ribbon.js";
 import { edRebuildOv } from "../overlay/rebuild.js";

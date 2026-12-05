@@ -3,7 +3,7 @@ import { TICK_RATE, UNITS } from "../../balance";
 import { engageable } from "../../combat";
 import { knownBuildings } from "../../fog";
 import { isLifted, weaponsDown } from "../../goliath";
-import { type Command, type Faction, type Unit, type World } from "../../types";
+import type { Command, Faction, Unit, World } from "../../types";
 import { dist, domainOf } from "../../world";
 import type { AiMode, AiState } from "../commander";
 import { USELESS, effectivenessVs } from "../intel";

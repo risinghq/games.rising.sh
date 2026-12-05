@@ -2,20 +2,20 @@ import * as THREE from "three";
 import { BUILDINGS } from "@/sim/balance";
 import type { Building, FxEvent, Unit, WeaponFx, World } from "@/sim/types";
 import { eliteUniform } from "../../three/materials";
-import { type P3, type View } from "../../three/view";
+import type { P3, View } from "../../three/view";
 import { Ease } from "../../three/tween";
 import type { Fx } from "../fx";
-import { type GoliathHost } from "../goliath";
+import type { GoliathHost } from "../goliath";
 import type { GroundGfx } from "../../three/ground-gfx";
 import { FlashClock, JUICE } from "@/core/juice";
 
 import { BuildingViews } from "./building-views";
-import { type CondorHost } from "./condor";
+import type { CondorHost } from "./condor";
 import { Departures } from "./departures";
 import type { Drop, Stage } from "./stage";
 import { UnitFactory } from "./unit-factory";
 import { UnitMotion, type Lovers } from "./unit-motion";
-import { type BuildingView, type UnitView, type View3 } from "./views";
+import type { BuildingView, UnitView, View3 } from "./views";
 
 const tmp = new THREE.Vector3();
 

@@ -3,7 +3,8 @@ import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, lathe, sph } from "../core/geometry/primitives.js";
 import { colBox } from "../core/physics.js";
-import { GeomColor, MET, WOOD, candle, fire } from "../props/context.js";
+import type { GeomColor } from "../props/context.js";
+import { MET, WOOD, candle, fire } from "../props/context.js";
 import { bottle, jar } from "../props/tableware.js";
 
 export function shelfUnit(

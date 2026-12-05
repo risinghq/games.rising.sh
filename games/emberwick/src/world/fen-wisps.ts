@@ -12,8 +12,9 @@ import { NIGHT } from "../systems/lighting/light_pool.js";
 import { G } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
 import { MAGIC } from "../magic/magic-types-config.js";
-import { StoryFire } from "../story/types-and-helpers.js";
-import { StoryEmitter, WISPS } from "./shared-types-helpers.js";
+import type { StoryFire } from "../story/types-and-helpers.js";
+import type { StoryEmitter } from "./shared-types-helpers.js";
+import { WISPS } from "./shared-types-helpers.js";
 
 // ---- the wisps of the fen -------------------------------------------------------------------------------------
 const WISP_GEO = new THREE.IcosahedronGeometry(0.12, 1);

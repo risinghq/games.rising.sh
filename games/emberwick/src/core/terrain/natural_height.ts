@@ -1,14 +1,8 @@
 // Natural ground height: river, mountain, near countryside and far regions, before any pad is levelled.
-import { CoreEllipse, clamp, fbm2, lerp, sstep } from "../shared.js";
-import {
-  BEACONS,
-  CoreBarrow,
-  MOUTH,
-  POND,
-  REG,
-  RIVER,
-  WORLD,
-} from "./layout.js";
+import type { CoreEllipse } from "../shared.js";
+import { clamp, fbm2, lerp, sstep } from "../shared.js";
+import type { CoreBarrow } from "./layout.js";
+import { BEACONS, MOUTH, POND, REG, RIVER, WORLD } from "./layout.js";
 
 export function segDist(
   px: number,
@@ -115,15 +109,6 @@ export function wDowns(x: number, z: number): number {
 export function wGloam(x: number, z: number): number {
   return regionW(REG.gloam, x, z, 0.4, 0.2);
 }
-function gauss(
-  x: number,
-  z: number,
-  cx: number,
-  cz: number,
-  r: number,
-): number {
-  return Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
-}
 export const BARROWS: CoreBarrow[] = [
   [-140, -38, 9.5, 4.2],
   [-126, -24, 5, 2.2],
@@ -136,7 +121,7 @@ export const BARROWS: CoreBarrow[] = [
 function farH(x: number, z: number): number {
   const n1 = fbm2(x * 0.024 + 3.1, z * 0.024 - 7.4, 3),
     n2 = fbm2(x * 0.075 - 1.7, z * 0.075 + 2.3, 3);
-  let base = 1.6 + (n1 - 0.5) * 6.5 + (n2 - 0.5) * 1.6;
+  const base = 1.6 + (n1 - 0.5) * 6.5 + (n2 - 0.5) * 1.6;
   let wsum = 1,
     hsum = base;
   // southern farmland: broad and gentle
@@ -159,7 +144,7 @@ function farH(x: number, z: number): number {
     const isl = fbm2(x * 0.11 + 31, z * 0.11 - 17, 3),
       isl2 = fbm2(x * 0.24 + 3, z * 0.24 + 8, 2),
       big = fbm2(x * 0.03 - 5, z * 0.03 + 9, 2);
-    let h =
+    const h =
       -1.3 +
       1.9 * sstep(0.42, 0.58, isl * 0.62 + isl2 * 0.18 + big * 0.2 + 0.02) +
       0.25 * (isl2 - 0.5);

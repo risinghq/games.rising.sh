@@ -1,8 +1,13 @@
-import { EditorKind, EditorObject, EditorPoint } from "../../areas/types.js";
+import type {
+  EditorKind,
+  EditorObject,
+  EditorPoint,
+} from "../../areas/types.js";
 import { edInput, edNum, edSlider } from "../inspector_controls/basic.js";
 import { edChoice, edColor } from "../inspector_controls/choice_color.js";
-import { EditorLine, edLinesCtl } from "../inspector_controls/lines.js";
-import { EditorObjectUpdate } from ".//index.js";
+import type { EditorLine } from "../inspector_controls/lines.js";
+import { edLinesCtl } from "../inspector_controls/lines.js";
+import type { EditorObjectUpdate } from ".//index.js";
 
 export function edCreateObjectPropertyControl(
   object: EditorObject,

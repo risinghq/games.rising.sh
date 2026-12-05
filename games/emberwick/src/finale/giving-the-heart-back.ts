@@ -17,7 +17,8 @@ import { _lp } from "../magic/lantern.js";
 import { COMBAT } from "../combat/enemy-core/state_stats.js";
 import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
 import { AUDIO } from "../audio/audio.js";
-import { BR, EL, N, StoryFire } from "../story/types-and-helpers.js";
+import type { StoryFire } from "../story/types-and-helpers.js";
+import { BR, EL, N } from "../story/types-and-helpers.js";
 import { STORY, face } from "../world/shared-types-helpers.js";
 import { FIELD } from "../world/npc-state.js";
 import { heartMesh } from "../scenes/shared.js";
@@ -139,7 +140,7 @@ export async function finaleWood(): Promise<void> {
     }
     // the sparks pour out of the lantern into the tinder, one from each hearth
     MAGIC.core!.getWorldPosition(_lp);
-    for (const s of G.sparks) {
+    for (const _spark of G.sparks) {
       for (let k = 0; k < 14; k++) {
         const u = k / 14;
         PS.a.spawn(

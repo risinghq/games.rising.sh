@@ -284,7 +284,7 @@ export class Receiver {
     // a trial gets what is left, but never nothing
     const trialBudget = Math.max(budget - used, budget / 3);
     let tu = 0;
-    for (let tr = this.trial; tr && tr === this.trial && tu < trialBudget;) {
+    for (const tr = this.trial; tr && tr === this.trial && tu < trialBudget;) {
       tu += tr.work(this.ring, trialBudget - tu);
       if (!tr.finalized) break;
       this.symbolsDone++;

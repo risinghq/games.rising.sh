@@ -1,7 +1,7 @@
 import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
 import { ball, box } from "@/core/geometry/primitives.js";
-import { ActorLookFull } from "../../types.js";
-import { HumanoidProportions } from "../proportions.js";
+import type { ActorLookFull } from "../../types.js";
+import type { HumanoidProportions } from "../proportions.js";
 
 const HAIR = {
   capLift: 0.12,

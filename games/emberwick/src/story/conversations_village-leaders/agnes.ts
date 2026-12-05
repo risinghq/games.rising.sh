@@ -1,7 +1,10 @@
 // ---- village leaders: Sister Agnes, at the chapel -------------------------------------------------
 import { G, giveSpark, q, qSet } from "../../state.js";
 import { say } from "../../dialog/dialogue.js";
-import { StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import type {
+  StoryCharacter,
+  StoryConversation,
+} from "../types-and-helpers.js";
 import { oneOf } from "../conversation-primitives.js";
 import {
   MAIN_STAGE_ELOWEN,

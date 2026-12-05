@@ -5,12 +5,10 @@ import { box, cyl, slab } from "../core/geometry/primitives.js";
 import { rectPts, walkPoly, walkRect } from "../core/physics.js";
 import { addPad, padLevel } from "../core/terrain/pads.js";
 import { addCarve } from "../core/terrain/carves.js";
-import { GeomVec2, WOOD } from "../props/context.js";
-import {
-  Building,
-  GeomOctSpec,
-  planeHere,
-} from "../core/geometry/building_state.js";
+import type { GeomVec2 } from "../props/context.js";
+import { WOOD } from "../props/context.js";
+import type { GeomOctSpec } from "../core/geometry/building_state.js";
+import { Building, planeHere } from "../core/geometry/building_state.js";
 import { buildWall } from "./walls/wall.js";
 import { railing, stairs } from "./stairs_fixtures.js";
 import { OUT } from "../core/geometry/batches.js";

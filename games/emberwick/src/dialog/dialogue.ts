@@ -1,8 +1,8 @@
-import { Character } from "../chars/character.js";
+import type { Character } from "../chars/character.js";
 import { PARTY } from "../chars/population/placement.js";
 import { CAM } from "../systems/camera.js";
 import { UI } from "../ui/compose.js";
-import {
+import type {
   RulesDialogChoice,
   RulesDialogChoiceInput,
   RulesDialogState,

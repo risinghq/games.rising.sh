@@ -1,4 +1,4 @@
-import { EditorHandle } from "../areas/types.js";
+import type { EditorHandle } from "../areas/types.js";
 import { EDIT } from "./types_state.js";
 
 export function edSelHandle(): EditorHandle | null {

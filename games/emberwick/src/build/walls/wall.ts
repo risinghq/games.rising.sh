@@ -1,14 +1,15 @@
 // ---- one wall: solid pieces, openings, timber framing, plinth and wainscot ----
 import { B } from "../../core/geometry/builder.js";
 import { colBox } from "../../core/physics.js";
-import { FadeGroup } from "../../core/fade_groups.js";
-import {
+import type { FadeGroup } from "../../core/fade_groups.js";
+import type {
   GeomBuildOptions,
   GeomOpening,
   GeomWallStyle,
 } from "../../core/geometry/building_state.js";
 import { addWallOpening } from "./opening.js";
-import { WallPlan, addWallPiece } from "./wall_plan.js";
+import type { WallPlan } from "./wall_plan.js";
+import { addWallPiece } from "./wall_plan.js";
 import { addWallPlinth, addWallTimber, addWallWainscot } from "./trim.js";
 
 const WALL_SEGMENT_EPSILON = 0.002;

@@ -1,7 +1,7 @@
 // The inspector for an area header: its name, subtitle, radius and centre.
 // Every edit rewrites the area's `area ...` line in the source text and commits it.
 import { entriesOf, escH } from "../core/shared.js";
-import { EditorArea, EditorHeader } from "../areas/types.js";
+import type { EditorArea, EditorHeader } from "../areas/types.js";
 import { aheader } from "../areas/text/write.js";
 import { EDIT } from "./types_state.js";
 import { edIcon } from "./ui_assets.js";

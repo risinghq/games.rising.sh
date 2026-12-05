@@ -1,6 +1,6 @@
 // ---- reading the text: the settings on an object line, and the area line ----------------------------
 import { clamp } from "@/core/shared.js";
-import {
+import type {
   EditorHeader,
   EditorKind,
   EditorObject,
@@ -9,7 +9,8 @@ import {
 } from "../../types.js";
 import { AK } from "../../catalogue/kinds.js";
 import { didYouMean } from "./suggest.js";
-import { ValueSite, readValue } from "./values.js";
+import type { ValueSite } from "./values.js";
+import { readValue } from "./values.js";
 
 const STRAY_COLOR_MESSAGE =
   "A colour on its own — which part is it for? (like color #b83a30)";

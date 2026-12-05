@@ -8,7 +8,7 @@ import { potion, wallShelf } from "../../props/tableware.js";
 import { barrel, crate, rug, sack } from "../../props/interior_fixtures.js";
 import { lanternHang } from "../../props/lights_plants.js";
 import { cauldron } from "../../props/specialty_fixtures.js";
-import { Building } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building_state.js";
 import { hangingHerbs } from "../room_props.js";
 import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 

@@ -29,8 +29,10 @@ export function condor(f: Faction): Model {
     anims: ["Hover", "Drop", "Fly", "Bank", "Wreck"],
     step(anim, t, dt) {
       const wreck = anim === "Wreck";
-      if (wreck !== burnt)
-        setVariant(c.root, (burnt = wreck) ? "burnt" : "normal");
+      if (wreck !== burnt) {
+        burnt = wreck;
+        setVariant(c.root, burnt ? "burnt" : "normal");
+      }
       bay.visible = !wreck;
       // Drop: down low, the ramp opens and the riders stand up facing it, then it closes and climbs away
       const d = anim === "Drop" ? t % 8 : 0;

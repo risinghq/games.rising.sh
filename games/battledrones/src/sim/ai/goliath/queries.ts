@@ -1,7 +1,7 @@
 // What the Goliath AI knows, for other planners, tests and tools.
 import { TICK_RATE, UNITS } from "../../balance";
 import { isVisible, knownBuildings } from "../../fog";
-import { type Faction, type World } from "../../types";
+import type { Faction, World } from "../../types";
 import type { AiState } from "../commander";
 import { kbCentre } from "./measures";
 import { memos, type P, type Plan } from "./memory";

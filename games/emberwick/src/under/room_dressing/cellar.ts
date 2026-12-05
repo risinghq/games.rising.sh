@@ -1,5 +1,6 @@
 // The inn's cellar. Props use cellar-local coordinates; `ceilingHeight` is the cellar's height.
-import { CoreVec3, PI } from "../../core/shared.js";
+import type { CoreVec3 } from "../../core/shared.js";
+import { PI } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box, cyl } from "../../core/geometry/primitives.js";
@@ -9,9 +10,9 @@ import { table } from "../../props/furniture.js";
 import { bottle, mug, wallShelf } from "../../props/tableware.js";
 import { barrel, crate, rug, sack } from "../../props/interior_fixtures.js";
 import { wallLantern } from "../../props/lights_plants.js";
-import { Building } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building_state.js";
 import { stairs } from "../../build/stairs_fixtures.js";
-import { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../../reg_a/vegetation-types.js";
 import { UGP, ugBatch } from "../state.js";
 import { ugIn } from "../props/scope.js";
 import { barrelRack, hangingMeat, wineRack } from "../props/storage.js";

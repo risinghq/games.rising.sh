@@ -1,5 +1,5 @@
 // ---- frame: the debug stats panel ------------------------------------------------------------------------------------------------
-import * as THREE from "three";
+import type * as THREE from "three";
 import { emitters } from "../../core/emitters.js";
 import { renderer } from "../../world/scene.js";
 import { pool } from "../../world/sky.js";

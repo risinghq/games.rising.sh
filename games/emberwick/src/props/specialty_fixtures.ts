@@ -10,16 +10,8 @@ import {
   torus,
 } from "../core/geometry/primitives.js";
 import { colBox, colCirc } from "../core/physics.js";
-import {
-  BUBBLERS,
-  CTX,
-  GeomPropOptions,
-  MET,
-  WOOD,
-  fire,
-  gy,
-  light,
-} from "./context.js";
+import type { GeomPropOptions } from "./context.js";
+import { BUBBLERS, CTX, MET, WOOD, fire, gy, light } from "./context.js";
 import { lanternHang } from "./lights_plants.js";
 
 export function cauldron(x: number, z: number, o: GeomPropOptions = {}) {
@@ -86,7 +78,7 @@ export function cauldron(x: number, z: number, o: GeomPropOptions = {}) {
   colCirc(0, 0, 0.5, 0, 0.9);
   B.pop();
 }
-export function anvil(x: number, z: number, ry: number = 0) {
+export function anvil(x: number, z: number, ry = 0) {
   B.push(x, gy(x, z), z, ry);
   cyl(0, 0, 0, 0.26, 0.3, 0.55, 8, WOOD.dark, PAT.BARK);
   box(0, 0.55, 0, 0.26, 0.14, 0.2, MET.iron, PAT.METAL);
@@ -95,7 +87,7 @@ export function anvil(x: number, z: number, ry: number = 0) {
   colCirc(0, 0, 0.35, 0, 0.85);
   B.pop();
 }
-export function grindstone(x: number, z: number, ry: number = 0) {
+export function grindstone(x: number, z: number, ry = 0) {
   B.push(x, gy(x, z), z, ry);
   for (const s of [-1, 1])
     box(s * 0.2, 0, 0, 0.08, 0.75, 0.12, WOOD.mid, PAT.PLANK);
@@ -107,7 +99,7 @@ export function grindstone(x: number, z: number, ry: number = 0) {
   colBox(0, 0, 0.6, 0.6, 0, 1);
   B.pop();
 }
-export function weaponRack(x: number, z: number, ry: number = 0) {
+export function weaponRack(x: number, z: number, ry = 0) {
   const _occ = B.occ;
   B.occ = 1;
   B.push(x, gy(x, z), z, ry);
@@ -131,7 +123,7 @@ export function weaponRack(x: number, z: number, ry: number = 0) {
   B.pop();
   B.occ = _occ;
 }
-export function armorStand(x: number, z: number, ry: number = 0) {
+export function armorStand(x: number, z: number, ry = 0) {
   const _occ = B.occ;
   B.occ = 1;
   B.push(x, gy(x, z), z, ry);
@@ -160,7 +152,7 @@ export function armorStand(x: number, z: number, ry: number = 0) {
   B.pop();
   B.occ = _occ;
 }
-export function telescope(x: number, z: number, ry: number = 0) {
+export function telescope(x: number, z: number, ry = 0) {
   B.push(x, gy(x, z), z, ry);
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * TAU;
@@ -220,7 +212,7 @@ export function lectern(x: number, z: number, ry: number) {
   colCirc(0, 0, 0.3, 0, 1.3);
   B.pop();
 }
-export function hayBale(x: number, z: number, ry: number = 0, y: number = 0) {
+export function hayBale(x: number, z: number, ry = 0, y = 0) {
   B.push(x, y + gy(x, z), z, ry);
   box(0, 0, 0, 1.0, 0.5, 0.6, 0xd6b25a, PAT.STRAW);
   for (const s of [-0.25, 0.25]) box(s, -0.005, 0, 0.03, 0.51, 0.61, 0x9c7a3a);

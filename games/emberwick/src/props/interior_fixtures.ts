@@ -10,14 +10,10 @@ import {
   tris,
 } from "../core/geometry/primitives.js";
 import { colBox, colCirc } from "../core/physics.js";
-import { GeomColor, GeomPropOptions, MET, WOOD, gy } from "./context.js";
+import type { GeomColor, GeomPropOptions } from "./context.js";
+import { MET, WOOD, gy } from "./context.js";
 
-export function chest(
-  x: number,
-  z: number,
-  ry: number = 0,
-  c: GeomColor = WOOD.red,
-) {
+export function chest(x: number, z: number, ry = 0, c: GeomColor = WOOD.red) {
   B.push(x, gy(x, z), z, ry);
   box(0, 0, 0, 0.9, 0.42, 0.52, c, PAT.PLANK, { ao: 0.3 });
   cyl(0.45, 0.42, 0, 0.26, 0.26, 0.9, 8, shade(c, 1.1), PAT.PLANK, {
@@ -73,8 +69,8 @@ export function barrel(x: number, z: number, o: GeomPropOptions = {}) {
 export function crate(
   x: number,
   z: number,
-  ry: number = 0,
-  s: number = 0.6,
+  ry = 0,
+  s = 0.6,
   o: GeomPropOptions = {},
 ) {
   const y = o.y ?? 0,
@@ -121,12 +117,7 @@ export function crate(
   if (!o.nocol) colBox(0, 0, s, s, 0, s + y);
   B.pop();
 }
-export function sack(
-  x: number,
-  z: number,
-  ry: number = 0,
-  c: GeomColor = 0xc8b48a,
-) {
+export function sack(x: number, z: number, ry = 0, c: GeomColor = 0xc8b48a) {
   B.push(x, gy(x, z), z, ry);
   lathe(
     0,
@@ -168,7 +159,7 @@ export function painting(
   ry: number,
   w: number,
   h: number,
-  scene: number = 0,
+  scene = 0,
 ) {
   B.push(x, y + gy(x, z), z, ry);
   box(0, 0, 0, w + 0.12, h + 0.12, 0.05, MET.gold, PAT.METAL);
@@ -207,7 +198,7 @@ export function counter(
   o: GeomPropOptions = {},
 ) {
   const h = 1.05,
-    d: number = 0.66,
+    d = 0.66,
     c: GeomColor = o.c ?? WOOD.red;
   B.push(x, gy(x, z), z, ry);
   box(0, 0, 0, len, h - 0.06, d - 0.12, c, PAT.PLANK, { ao: 0.3 });
@@ -227,7 +218,7 @@ export function counter(
   if (!o.nocol) colBox(0, 0, len + 0.1, d + 0.04, 0, h);
   B.pop();
 }
-export function kegRack(x: number, z: number, ry: number, n: number = 3) {
+export function kegRack(x: number, z: number, ry: number, n = 3) {
   const _occ = B.occ;
   B.occ = 1;
   B.push(x, gy(x, z), z, ry);

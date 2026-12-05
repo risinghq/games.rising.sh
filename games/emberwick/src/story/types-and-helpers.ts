@@ -2,11 +2,10 @@
 //  THE STORY — quests, the people of the vale and what they have to say.
 //  (Scenes, memories and the night's events are in 16_scenes.js.)
 // ============================================================================
-import * as THREE from "three";
-import { CoreCircleCollider } from "../core/physics.js";
-import { RegionLamp } from "../reg_b/region-types-paths.js";
-import { RegionKFire } from "../core/kfires.js";
-import { ActorAnimal, ActorEntity, ActorRig } from "../chars/types.js";
+import type * as THREE from "three";
+import type { CoreCircleCollider } from "../core/physics.js";
+import type { RegionKFire } from "../core/kfires.js";
+import type { ActorAnimal, ActorEntity, ActorRig } from "../chars/types.js";
 import { CHARS } from "../chars/models/parts.js";
 import { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
@@ -30,7 +29,6 @@ export type StoryActor = ActorEntity & {
 };
 export type StoryCharacter = Character & StoryActor;
 export type StoryFire = RegionKFire;
-type StoryLamp = RegionLamp;
 export type StoryAnimal = ActorAnimal;
 export type StoryQuestAt = () => StoryPoint | null;
 interface StoryQuestStage {

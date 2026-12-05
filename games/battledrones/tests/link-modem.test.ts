@@ -931,7 +931,7 @@ describe("one phone alone", () => {
       room.run(6);
       expect(got.length).toBeGreaterThan(18);
       for (const p of got)
-        expect([...p.bits.slice(0, 4)]).toEqual([0x81, 0x23, 0x45, 0]);
+        expect(Array.from(p.bits.slice(0, 4))).toEqual([0x81, 0x23, 0x45, 0]);
       expect(self.stats().rxBad).toBe(0);
     }
   }, 60_000);
@@ -1514,8 +1514,8 @@ describe("RoomLink", () => {
     }
     expect(pa.length).toBeGreaterThan(20);
     expect(pb.length).toBeGreaterThan(20);
-    expect([...pa[0]!.bits.slice(0, 4)]).toEqual([0x82, 4, 5, 6]);
-    expect([...pb[0]!.bits.slice(0, 4)]).toEqual([0x81, 1, 2, 3]);
+    expect(Array.from(pa[0]!.bits.slice(0, 4))).toEqual([0x82, 4, 5, 6]);
+    expect(Array.from(pb[0]!.bits.slice(0, 4))).toEqual([0x81, 1, 2, 3]);
     for (const p of pa) {
       expect(p.nbits).toBe(188);
       expect(p.at).toBeLessThanOrEqual(link.a.now());

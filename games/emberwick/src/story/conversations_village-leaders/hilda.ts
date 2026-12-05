@@ -1,7 +1,11 @@
 // ---- village leaders: Hilda, the smith ------------------------------------------------------------
 import { G, q } from "../../state.js";
 import { say } from "../../dialog/dialogue.js";
-import { BR, StoryCharacter, StoryConversation } from "../types-and-helpers.js";
+import type {
+  StoryCharacter,
+  StoryConversation,
+} from "../types-and-helpers.js";
+import { BR } from "../types-and-helpers.js";
 import { oneOf } from "../conversation-primitives.js";
 import { MAIN_STAGE_FORGE_FIRE } from "./stages.js";
 import { sceneAxe } from "../../scenes/act_one/report.js";

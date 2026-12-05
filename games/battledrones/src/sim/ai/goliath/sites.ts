@@ -5,7 +5,7 @@ import { distToFootprint } from "../../goliath";
 import { findPath } from "../../movement";
 import { blocksObjective, uplinkPay } from "../../objectives";
 import { bannedBy, rulesOf } from "../../rules";
-import { type Faction, type Unit, type World } from "../../types";
+import type { Faction, Unit, World } from "../../types";
 import {
   dist,
   inBounds,
@@ -21,7 +21,7 @@ import { freeCondors } from "./condors";
 import { fieldClusters } from "./fields";
 import { liftAirspace } from "./airspace";
 import { kbCentre, threatValue } from "./measures";
-import { type Memo, type P, type Site } from "./memory";
+import type { Memo, P, Site } from "./memory";
 import { GOLIATH_AI } from "./tuning";
 
 /** Open ground all round tile (tx, ty) (a 3×3 block: every 2×2 footprint a Goliath could settle on there is clear). */

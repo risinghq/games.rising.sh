@@ -1,4 +1,5 @@
-import { Flavour, wrapPitchClass } from "./tuning";
+import type { Flavour } from "./tuning";
+import { wrapPitchClass } from "./tuning";
 import { chordPcs } from "./harmony";
 
 export interface MelodyNote {

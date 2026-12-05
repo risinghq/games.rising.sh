@@ -5,9 +5,10 @@
 //  their opacity; hidden groups still render into the shadow map.
 // ============================================================================
 import * as THREE from "three";
-import { CoreWorldMaterial, worldMat } from "./materials/world_material.js";
+import type { CoreWorldMaterial } from "./materials/world_material.js";
+import { worldMat } from "./materials/world_material.js";
 import { Batch } from "./geometry/batches.js";
-import { Building } from "./geometry/building_state.js";
+import type { Building } from "./geometry/building_state.js";
 
 type CoreFadeKind =
   | "static"

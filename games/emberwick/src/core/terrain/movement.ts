@@ -1,8 +1,10 @@
 // character controller: slide along colliders, climb ramps, block steps & water
-import { CorePoint } from "../shared.js";
-import { CoreWalkSurface, DROP, STEP } from "../physics.js";
+import type { CorePoint } from "../shared.js";
+import type { CoreWalkSurface } from "../physics.js";
+import { DROP, STEP } from "../physics.js";
 import { mountainH } from "./height_cache.js";
-import { CoreGroundHit, groundAt, pushOut } from "./ground.js";
+import type { CoreGroundHit } from "./ground.js";
+import { groundAt, pushOut } from "./ground.js";
 
 export interface CoreMover {
   x: number;

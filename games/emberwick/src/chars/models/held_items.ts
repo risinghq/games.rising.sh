@@ -11,7 +11,7 @@ import {
   torus,
 } from "../../core/geometry/primitives.js";
 import { MET, WOOD, flame } from "../../props/context.js";
-import { ActorLookFull, ActorRig } from "../types.js";
+import type { ActorLookFull, ActorRig } from "../types.js";
 import { cone, partMesh } from "./parts.js";
 
 const HAND_FORWARD = 0.02;

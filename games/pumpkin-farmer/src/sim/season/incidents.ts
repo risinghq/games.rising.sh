@@ -197,5 +197,5 @@ export function goldenFor(f: Family) {
   );
 }
 // a green puff: families inside the radius drop what they're doing and pick a row outside it
-export const startle = (s: State, ctx: Ctx, x: any, z: any) =>
+export const startle = (s: State, ctx: Ctx, x: number, z: number) =>
   fireNow(s, ctx, "skunk_startle", { x, z });

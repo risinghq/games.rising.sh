@@ -1,6 +1,6 @@
 // ---- houses: the editor kind -------------------------------------------------------------------
 import { addPad } from "@/core/terrain/pads.js";
-import {
+import type {
   EditorHandle,
   EditorPoint,
   EditorProps,

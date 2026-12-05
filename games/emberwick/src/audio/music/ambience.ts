@@ -5,7 +5,7 @@ import { KFIRES } from "../../core/kfires.js";
 import { player } from "../../chars/population/placement.js";
 import { NIGHT } from "../../systems/lighting/light_pool.js";
 import { COMBAT } from "../../combat/enemy-core/state_stats.js";
-import { RulesAudio } from "../index.js";
+import type { RulesAudio } from "../index.js";
 
 const AMBIENCE_FADE_SECONDS = 0.6;
 const FIRE_HEARING_RANGE = 7;

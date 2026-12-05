@@ -1,5 +1,5 @@
 // ---- reading the text: one line into tokens ---------------------------------------------------------
-import { EditorLineTokens, EditorToken } from "../../types.js";
+import type { EditorLineTokens, EditorToken } from "../../types.js";
 
 const OPENING_QUOTES = '"“”„';
 const CLOSING_QUOTES = '"“”';

@@ -4,7 +4,7 @@ import { cyl, sph } from "../../core/geometry/primitives.js";
 import { WATER_Y } from "../../core/physics.js";
 import { terrainH } from "../../core/terrain/height_cache.js";
 import { IVEG } from "../../reg_a/vegetation-types.js";
-import {
+import type {
   EditorHandle,
   EditorPoint,
   EditorProps,

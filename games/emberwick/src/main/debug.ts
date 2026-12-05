@@ -83,12 +83,11 @@ import { aserialize } from "../areas/text/write.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
 import { AREA_EXAMPLE, areaTemplate } from "../areas/runtime/area-templates.js";
 import { EDITOR } from "../editor/api.js";
-import { EditorRunOptions, EditorRunResult } from "./renderer.js";
+import type { EditorRunOptions, EditorRunResult } from "./renderer.js";
 import { step } from "./loop.js";
 
 const DEBUG_STEP_SECONDS = 1 / 30;
 const DEBUG_STEPS_PER_SECOND = 30;
-const DEBUG_MICROTASK_TURNS = 4;
 const DEBUG_MACROTASK_EVERY = 45;
 
 function debugStep(): void {
@@ -134,7 +133,6 @@ async function debugRun(
   try {
     for (; i < sec * DEBUG_STEPS_PER_SECOND; i++) {
       debugStep();
-      for (let k = 0; k < DEBUG_MICROTASK_TURNS; k++) await null;
       if (i % DEBUG_MACROTASK_EVERY === DEBUG_MACROTASK_EVERY - 1)
         await new Promise((r) => setTimeout(r, 0));
       if (o.until && o.until()) break;

@@ -1,8 +1,9 @@
 // ---- the hint line, the hover tooltip and the whole-panel refresh ------------------------------
 import { escH } from "../../core/shared.js";
-import { EditorHandle } from "../../areas/types.js";
+import type { EditorHandle } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
-import { EDIT, EditorOpts, EditorTool } from "../types_state.js";
+import type { EditorOpts, EditorTool } from "../types_state.js";
+import { EDIT } from "../types_state.js";
 import { edRebuildOv } from "../overlay/rebuild.js";
 import { selectArea, syncBar } from "./top_bar.js";
 import { edFab, edIsCoarsePointer } from "./touch.js";

@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
 import { sfx } from "./audio";
 import { DEPTH, FONT } from "./stage";
 

@@ -323,7 +323,7 @@ export class MatchInput {
 
   /** Arrows and WASD pan the camera (not with Ctrl/Cmd held). */
   private panKey(e: KeyboardEvent): void {
-    const arrow = /^Arrow/.test(e.code);
+    const arrow = e.code.startsWith("Arrow");
     if (!arrow && !["KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code)) return;
     if (!e.ctrlKey && !e.metaKey) this.d.camera.keyDown(e.code);
     if (arrow) e.preventDefault();

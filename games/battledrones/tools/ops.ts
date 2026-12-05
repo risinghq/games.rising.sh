@@ -1,8 +1,7 @@
 // Ops tuning harness: can the stand-in pilots complete each op, and how many stars?
 //   npx vite-node tools/ops.ts [op|all] [seeds]
 import { OPS } from "../src/sim/ops";
-import { PILOTS } from "../tests/ops-pilots";
-import { runOp } from "../tests/ops-pilots";
+import { PILOTS, runOp } from "../tests/ops-pilots";
 
 const which = process.argv[2] ?? "all";
 const seeds = Number(process.argv[3] ?? 6);

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { recordEmits } from "../core/geometry/emission.js";
 import { PHYS } from "../core/physics.js";
-import { GeomBaseVeg } from "./types.js";
+import type { GeomBaseVeg } from "./types.js";
 import { CANOPIES } from "./scene.js";
 
 // ---- vegetation ---------------------------------------------------------------

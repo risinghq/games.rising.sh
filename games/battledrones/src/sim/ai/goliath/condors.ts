@@ -1,7 +1,7 @@
 // Condors for a lift.
 import { canCarry } from "../../lift";
 import { isLoaded } from "../../transport";
-import { type Faction, type Unit, type World } from "../../types";
+import type { Faction, Unit, World } from "../../types";
 import { dist } from "../../world";
 import { airliftBusy } from "../airlift";
 import type { AiState } from "../commander";

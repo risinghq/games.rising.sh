@@ -2,7 +2,7 @@
 // A stage is { short, text, log (what the journal remembers once you move on), at() -> point }.
 import { LAMPS, SITES } from "../../reg_b/region-types-paths.js";
 import { G, SPARK_TOTAL } from "../../state.js";
-import { StoryQuest } from "../types-and-helpers.js";
+import type { StoryQuest } from "../types-and-helpers.js";
 import {
   atC,
   atF,

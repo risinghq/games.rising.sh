@@ -13,7 +13,7 @@ import { cauldron } from "../props/specialty_fixtures.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { OUT } from "../core/geometry/batches.js";
 import { pathInfo } from "../world/ground.js";
-import { RegionPoint } from "../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../reg_a/vegetation-types.js";
 import { plant } from "../reg_a/instancing.js";
 import { SITES, WISPSPOTS } from "../reg_b/region-types-paths.js";
 import { wayfirePillar } from "../reg_b/region-setpieces.js";

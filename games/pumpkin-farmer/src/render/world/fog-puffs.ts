@@ -1,5 +1,5 @@
 // Marlene's fog puffs: billboards that drift around the tile and take the sky's colour.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { PI, lerp, rng, billboards, canvasTex } from "../kit.js";
 import type { Stage } from "./stage.js";
 

@@ -1,5 +1,5 @@
 // What the farm owns, hires and can afford.
-import { type ShopTab } from "../tuning.js";
+import type { ShopTab } from "../tuning.js";
 import type { State } from "../types.js";
 import type { ItemId, Owned, ShopId } from "../state.js";
 import { CATALOGUE, isHire, isShop, priceOf } from "./catalogue.js";

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { PI, R, TAU, lerp, rnd, vary } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { worldMat } from "../core/materials/world_material.js";
-import { Batch } from "../core/geometry/batches.js";
+import { Batch, OUT } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl, sph } from "../core/geometry/primitives.js";
 import { addCircW, addColW } from "../core/physics.js";
@@ -12,7 +12,6 @@ import { inWorld, mountainH, terrainH } from "../core/terrain/height_cache.js";
 import { MET } from "../props/context.js";
 import { withLocal } from "../core/geometry/building_state.js";
 import { NO_GRASS, scene } from "../world/scene.js";
-import { OUT } from "../core/geometry/batches.js";
 import { slopeAt } from "../world/ground.js";
 import { plant } from "../reg_a/instancing.js";
 import {

@@ -5,14 +5,13 @@ import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
 import { colBox } from "../../core/physics.js";
-import { GeomColor, MET, WOOD } from "../../props/context.js";
+import type { GeomColor } from "../../props/context.js";
+import { MET, WOOD } from "../../props/context.js";
 import { flowerBox } from "../../props/lights_plants.js";
-import {
-  DOORS,
-  GeomOpening,
-  withLocal,
-} from "../../core/geometry/building_state.js";
-import { WallPlan, addWallPiece } from "./wall_plan.js";
+import type { GeomOpening } from "../../core/geometry/building_state.js";
+import { DOORS, withLocal } from "../../core/geometry/building_state.js";
+import type { WallPlan } from "./wall_plan.js";
+import { addWallPiece } from "./wall_plan.js";
 
 const OPENING_FRAME_WIDTH = 0.09;
 

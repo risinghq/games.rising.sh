@@ -2,41 +2,21 @@
 //  Furniture & prop library. Each function builds in the Builder's current
 //  frame: (x, z) on the floor, ry = rotation, local +z is the "front".
 // ============================================================================
-import * as THREE from "three";
+import type * as THREE from "three";
 import { makeRng } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl, sph } from "../core/geometry/primitives.js";
 import { CTX } from "../core/geometry/build_context.js";
-import { FadeGroup } from "../core/fade_groups.js";
+import type { FadeGroup } from "../core/fade_groups.js";
 import { addEmitter } from "../core/emitters.js";
-import { Building } from "../core/geometry/building_state.js";
+import type { Building } from "../core/geometry/building_state.js";
 import { kfire } from "../core/kfires.js";
 
 import type { GeomColor, GeomVec2, GeomVec3 } from "../core/geometry/types.js";
 export type { GeomColor, GeomVec2, GeomVec3 };
-type GeomRng = () => number;
 type GeomAnim = (dt: number, t: number) => void;
 
-interface GeomEmitter {
-  p: THREE.Vector3;
-  color: THREE.Color;
-  int: number;
-  range: number;
-  flick: number;
-  night: number;
-  b: Building | null;
-  f: number;
-  glow: number;
-  grp: FadeGroup | null;
-  seed: number;
-  on: number;
-  outdoor: boolean;
-  prio: number;
-  ug: boolean;
-  zone: string | null;
-  day: number;
-}
 interface GeomLightOptions {
   color?: GeomColor;
   int?: number;
@@ -117,10 +97,6 @@ interface GeomSparkle {
   f?: number;
   ug?: boolean;
 }
-interface GeomFestivalLight {
-  p: THREE.Vector3;
-  c: GeomColor;
-}
 
 export const WOOD: Record<
   "dark" | "mid" | "light" | "red" | "pale" | "ash" | "black",
@@ -155,7 +131,7 @@ export function light(x: number, y: number, z: number, o: GeomPropOptions) {
   return addEmitter(x, y, z, { b: CTX.b, f: CTX.f, grp: CTX.grp, ...o });
 }
 
-export function flame(x: number, y: number, z: number, s: number = 1) {
+export function flame(x: number, y: number, z: number, s = 1) {
   cyl(x, y, z, 0, 0.036 * s, 0.11 * s, 5, 0xffa63c, 0, { em: 3.2, occ: 0 });
   sph(x, y + 0.03 * s, z, 0.022 * s, 0xfff0c0, 0, { em: 4, det: 0, occ: 0 });
 }
@@ -183,7 +159,7 @@ export function fire(
   x: number,
   y: number,
   z: number,
-  s: number = 1,
+  s = 1,
   o: GeomPropOptions = {},
 ) {
   box(x - 0.12 * s, y, z, 0.6 * s, 0.1 * s, 0.12 * s, WOOD.black, PAT.BARK, {

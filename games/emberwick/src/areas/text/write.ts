@@ -1,6 +1,6 @@
 // ---- writing the text -----------------------------------------------------------------------------------------------------
 import { entriesOf } from "../../core/shared.js";
-import {
+import type {
   EditorHeader,
   EditorObject,
   EditorPoint,

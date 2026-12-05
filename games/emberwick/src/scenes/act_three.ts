@@ -12,9 +12,11 @@ import { camFocus } from "../dialog/camera.js";
 import { MAGIC } from "../magic/magic-types-config.js";
 import { spawnBoss } from "../combat/boss-fight.js";
 import { AUDIO } from "../audio/audio.js";
-import { BR, EL, N, StoryXYZ } from "../story/types-and-helpers.js";
+import type { StoryXYZ } from "../story/types-and-helpers.js";
+import { BR, EL, N } from "../story/types-and-helpers.js";
 import { giveHat } from "../world/collectibles.js";
-import { STORY, StoryEnemy, face } from "../world/shared-types-helpers.js";
+import type { StoryEnemy } from "../world/shared-types-helpers.js";
+import { STORY, face } from "../world/shared-types-helpers.js";
 import { placeFieldCrowd, trollAwakePose } from "../world/npc-state.js";
 import { HEART_TINT } from "./shared.js";
 

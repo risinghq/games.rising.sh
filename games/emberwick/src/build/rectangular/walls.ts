@@ -1,9 +1,11 @@
 import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
-import { GeomWallSide, planeHere } from "../../core/geometry/building_state.js";
+import type { GeomWallSide } from "../../core/geometry/building_state.js";
+import { planeHere } from "../../core/geometry/building_state.js";
 import { buildWall } from "../walls/wall.js";
-import { RectPlan, WALL_SIDES, rectStyle } from "./model.js";
+import type { RectPlan } from "./model.js";
+import { WALL_SIDES, rectStyle } from "./model.js";
 
 const TIMBER_POST = { inset: 0.08, width: 0.18, depth: 0.07, outset: 0.03 };
 const WALL_GHOST_FADE = 0.12;

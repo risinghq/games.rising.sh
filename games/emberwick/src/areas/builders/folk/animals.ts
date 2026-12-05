@@ -1,9 +1,9 @@
 // ---- folk: animals --------------------------------------------------------------------------------------------------------------
 import { R, TAU, rnd } from "@/core/shared.js";
 import { terrainH } from "@/core/terrain/height_cache.js";
-import { ActorAnimal } from "@/chars/types.js";
+import type { ActorAnimal } from "@/chars/types.js";
 import { makeAnimal } from "@/chars/animals.js";
-import { EditorHandle, EditorProps, EditorResolved } from "../../types.js";
+import type { EditorHandle, EditorProps, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop_specs.js";
 import { akind } from "../../catalogue/kind.js";
 

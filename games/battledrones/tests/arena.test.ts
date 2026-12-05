@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAiState, tickAi } from "../src/sim/ai/commander";
 import { seenEnemies } from "../src/sim/ai/intel";
-import { knownBuildings } from "../src/sim/fog";
+import { knownBuildings, tickFog } from "../src/sim/fog";
 import { unitSeenBy } from "../src/sim/infantry";
 import { MAPS, createMapWorld } from "../src/sim/maps";
 import { applyOpener, pickAiOpener } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
-import { tickFog } from "../src/sim/fog";
 import type { Faction, World } from "../src/sim/types";
 import { hqOf, spawnUnit } from "../src/sim/world";
 import { frameOf } from "../src/arena/frame";

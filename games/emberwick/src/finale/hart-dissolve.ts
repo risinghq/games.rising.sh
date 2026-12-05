@@ -2,7 +2,8 @@
 // and gold when the heart is given back. updateHartDissolve runs every frame.
 import { clamp, pick, rnd } from "../core/shared.js";
 import { PS, _pc } from "../systems/particles.js";
-import { STORY, StoryHart } from "../world/shared-types-helpers.js";
+import type { StoryHart } from "../world/shared-types-helpers.js";
+import { STORY } from "../world/shared-types-helpers.js";
 
 const HART_DISSOLVE_SECONDS = 3;
 const HART_MOTES_PER_FRAME = 6;

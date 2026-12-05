@@ -1,7 +1,7 @@
 // ---- folk under the village ---------------------------------------------------------------------
 import { PI, R, TAU, rnd } from "../core/shared.js";
 import { UGP } from "../under/state.js";
-import { ActorNpcSpec } from "./types.js";
+import type { ActorNpcSpec } from "./types.js";
 import { Character } from "./character.js";
 import { makeAnimal } from "./animals.js";
 import { Troll } from "./troll.js";

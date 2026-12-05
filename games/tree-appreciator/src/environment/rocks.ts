@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { MATS } from "../geometry/materials.js";
 import type { Season } from "../types.js";
-import { RNG, TAU, V3, lin } from "../util.js";
+import type { RNG } from "../util.js";
+import { TAU, V3, lin } from "../util.js";
 import { type ClearZone, inClearZone } from "./clearZones.js";
 
 const ROCK_COLORS: Partial<Record<Season, string>> = {

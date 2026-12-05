@@ -2,9 +2,11 @@
 import { DEG } from "../../core/shared.js";
 import { rectPts } from "../../core/physics.js";
 import { addPad, padLevel } from "../../core/terrain/pads.js";
-import { GeomVec2 } from "../../props/context.js";
-import { Building, GeomRectSpec } from "../../core/geometry/building_state.js";
-import { RectPlan, rectSides } from "./model.js";
+import type { GeomVec2 } from "../../props/context.js";
+import type { GeomRectSpec } from "../../core/geometry/building_state.js";
+import { Building } from "../../core/geometry/building_state.js";
+import type { RectPlan } from "./model.js";
+import { rectSides } from "./model.js";
 import { addRectWalls } from "./walls.js";
 import {
   addRectDoorSteps,

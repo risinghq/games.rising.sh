@@ -1,13 +1,13 @@
 // The plan: a Goliath's phase and the pass that drives them.
 import { canWalk, goliathsOf, isAnchored } from "../../goliath";
-import { type Command, type Faction, type World } from "../../types";
+import type { Command, Faction, World } from "../../types";
 import type { AiState } from "../commander";
 import { keepEscorts } from "./escorts";
 import { prune } from "./holds";
 import { loveMood, loveStep } from "./love";
 import { byId } from "./measures";
 import { memo, type Plan } from "./memory";
-import { type GoliathContext } from "./sites";
+import type { GoliathContext } from "./sites";
 import { goliathStep } from "./step";
 
 function newPlan(w: World): Plan {

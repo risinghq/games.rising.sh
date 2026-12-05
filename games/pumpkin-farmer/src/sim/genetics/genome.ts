@@ -1,5 +1,5 @@
 // Genome basics: colour, shape, potential and phenotype.
-import { type Colour, type Shape } from "../tuning.js";
+import type { Colour, Shape } from "../tuning.js";
 import { clamp } from "../util.js";
 import type { Genome } from "../state.js";
 import { COLS, G, I, SIZE, type NumLocus } from "./ctx.js";

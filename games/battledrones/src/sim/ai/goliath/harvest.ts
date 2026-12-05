@@ -1,7 +1,7 @@
 // The harvesters sent to a Goliath's field.
 import { TICK_RATE } from "../../balance";
 import { distToFootprint, isAnchored } from "../../goliath";
-import { type Command, type Faction, type Unit, type World } from "../../types";
+import type { Command, Faction, Unit, World } from "../../types";
 import { canGetWithin, dist, nearestDropSite } from "../../world";
 import type { AiState } from "../commander";
 import { fieldLeft, nearestFieldTile } from "./fields";

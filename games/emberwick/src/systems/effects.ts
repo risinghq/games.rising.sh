@@ -2,7 +2,7 @@
 import { R, TAU, pick, rnd } from "../core/shared.js";
 import { terrainH } from "../core/terrain/height_cache.js";
 import { BUBBLERS, FIRES, SMOKES, SPARKLES } from "../props/context.js";
-import { Building } from "../core/geometry/building_state.js";
+import type { Building } from "../core/geometry/building_state.js";
 import { CANOPIES } from "../world/scene.js";
 import { grassBlocked } from "../world/grass_rules.js";
 import { UG } from "../under/state.js";

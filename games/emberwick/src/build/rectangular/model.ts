@@ -1,7 +1,7 @@
 // ---- what the phases of a rectangular building share: its plan, wall sides and style ----
 import { PI } from "../../core/shared.js";
-import { GeomVec2 } from "../../props/context.js";
-import {
+import type { GeomVec2 } from "../../props/context.js";
+import type {
   Building,
   GeomRectSpec,
   GeomWallSide,

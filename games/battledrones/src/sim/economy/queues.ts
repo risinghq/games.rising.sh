@@ -7,13 +7,7 @@ import {
   trainableAt,
   unitCost,
 } from "../goliath";
-import {
-  type Faction,
-  type QueueItem,
-  type Unit,
-  type UnitKind,
-  type World,
-} from "../types";
+import type { Faction, QueueItem, Unit, UnitKind, World } from "../types";
 import { hasBuilding } from "../world";
 import { bannedBy } from "../rules";
 import { unitBlocker } from "./tech";

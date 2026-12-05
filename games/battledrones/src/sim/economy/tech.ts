@@ -1,11 +1,6 @@
 import { BUILDINGS, UNITS } from "../balance";
 import { anchoredGoliaths, hasGoliath, trainableAt } from "../goliath";
-import {
-  type BuildingKind,
-  type Faction,
-  type UnitKind,
-  type World,
-} from "../types";
+import type { BuildingKind, Faction, UnitKind, World } from "../types";
 import { hasBuilding } from "../world";
 import { bannedBy } from "../rules";
 

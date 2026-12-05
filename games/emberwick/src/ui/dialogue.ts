@@ -1,6 +1,9 @@
 import { $, curly } from "./shared.js";
 import { UI } from "./compose.js";
-import { RulesDialogChoice, RulesDialogueSpeaker } from "../dialog/types.js";
+import type {
+  RulesDialogChoice,
+  RulesDialogueSpeaker,
+} from "../dialog/types.js";
 import { DLG, pickChoice, speakerOf } from "../dialog/dialogue.js";
 
 export const dialogueUI = {

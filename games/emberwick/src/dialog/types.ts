@@ -3,8 +3,8 @@
 //    await say(who, 'line');  const i = await choose(['a', 'b']);
 //  Waits run on game time (so the headless tests can fast-forward them).
 // ============================================================================
-import { CoreMover } from "../core/terrain/movement.js";
-import { ActorEntity } from "../chars/types.js";
+import type { CoreMover } from "../core/terrain/movement.js";
+import type { ActorEntity } from "../chars/types.js";
 
 export interface RulesSpeaker {
   name: string;

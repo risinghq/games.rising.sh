@@ -7,8 +7,7 @@ import { has } from "../economy.js";
 import * as gen from "../genetics.js";
 import { CL } from "../lines-giant.js";
 import type { State, Ctx } from "../types.js";
-import type { GiantPlant } from "../state.js";
-import type { Genome } from "../state.js";
+import type { Genome, GiantPlant } from "../state.js";
 import { consequence } from "./consequence.js";
 import { CAT, GC, GL, GT } from "./ctx.js";
 import { beesOut, setChanceOf } from "./odds.js";
@@ -143,7 +142,7 @@ export function setFruit(
     g = s.giant;
   if (father.pack)
     s.genetics.pollen = s.genetics.pollen.filter((x) => x.id !== father.pack);
-  const { pack, ...fa } = father;
+  const { pack: _pack, ...fa } = father;
   Object.assign(p, {
     setDay: d,
     t: 0,

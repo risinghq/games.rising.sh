@@ -1,6 +1,7 @@
 // ---- editor dialogs: export ----------------------------------------------------------------------------
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import { EDIT, EditorDownloads } from "../types_state.js";
+import type { EditorDownloads } from "../types_state.js";
+import { EDIT } from "../types_state.js";
 import { edModal } from "./modal.js";
 
 const EXPORT_FILE_NAME = "emberwick-areas.txt";
@@ -25,7 +26,7 @@ export function edDownloads() {
           >
         ).catch(() => null);
       }
-    } catch (error) {
+    } catch {
       promise = Promise.resolve(null);
     }
     EDIT.dlP = promise;
@@ -37,10 +38,10 @@ async function copyToClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
-  } catch (error) {
+  } catch {
     try {
       return document.execCommand("copy");
-    } catch (fallbackError) {
+    } catch {
       return false;
     }
   }

@@ -1,10 +1,10 @@
 import { G, giveSpark, q, qSet } from "../state.js";
 import { say } from "../dialog/dialogue.js";
-import {
+import type {
   StoryCharacter,
   StoryConversationFactory,
-  act,
 } from "./types-and-helpers.js";
+import { act } from "./types-and-helpers.js";
 import { oneOf } from "./conversation-primitives.js";
 import { twinsTalk } from "./character-conversation-logic.js";
 import { carryShow, placeCatHome } from "../world/carryables.js";

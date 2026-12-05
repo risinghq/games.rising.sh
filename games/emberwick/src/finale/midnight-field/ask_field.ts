@@ -6,7 +6,8 @@ import { INPUT } from "../../systems/input/state.js";
 import { G } from "../../state.js";
 import { choose, say } from "../../dialog/dialogue.js";
 import { cutscene } from "../../dialog/cutscene.js";
-import { EL, StoryFire } from "../../story/types-and-helpers.js";
+import type { StoryFire } from "../../story/types-and-helpers.js";
+import { EL } from "../../story/types-and-helpers.js";
 import { STORY } from "../../world/shared-types-helpers.js";
 import { sceneField } from "./scene_field.js";
 

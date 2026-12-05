@@ -3,7 +3,8 @@ import { UNITS } from "../../sim/balance";
 import { isVisible } from "../../sim/fog";
 import { perSide, rivalsOf, sidesOf } from "../../sim/sides";
 import type { Faction } from "../../sim/types";
-import { CALLOUTS, CalloutVoice, SIDE } from "./voice";
+import type { CalloutVoice } from "./voice";
+import { CALLOUTS, SIDE } from "./voice";
 
 export class AirCallouts {
   private seen: Record<Faction, number> = perSide(() => -Infinity);

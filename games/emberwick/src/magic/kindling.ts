@@ -1,36 +1,16 @@
 import { PI, R, dampA, lerp, pick } from "../core/shared.js";
-import { KFIRES, RegionKFire } from "../core/kfires.js";
-import { UG } from "../under/state.js";
+import type { RegionKFire } from "../core/kfires.js";
 import { player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";
-import { CUT } from "../systems/cutaway.js";
 import { UI } from "../ui/compose.js";
 import { G, HOOK, flag, learn, saveGame } from "../state.js";
-import {
-  FIRE_COL,
-  KIND_SPELL,
-  MAGIC,
-  RulesAction,
-} from "./magic-types-config.js";
+import type { RulesAction } from "./magic-types-config.js";
+import { FIRE_COL, KIND_SPELL, MAGIC } from "./magic-types-config.js";
 import { setFireLit } from "./fires.js";
 import { _lp } from "./lantern.js";
 import { playMemory } from "./reveal-and-memories.js";
 import { AUDIO } from "../audio/audio.js";
 
-// ---- drawing flame & kindling ------------------------------------------------------------------------------------------
-function nearestFire(maxD = 2.4): RegionKFire | null {
-  let best: RegionKFire | null = null,
-    bd = maxD;
-  for (const f of KFIRES) {
-    const d = Math.hypot(f.x - player.x, f.z - player.z);
-    if (d > bd || Math.abs(f.y - player.y) > 3.2) continue;
-    if (!!f.ug !== !!UG.zone && !(f.ug && UG.peek)) continue;
-    if (f.b && CUT.b !== f.b) continue;
-    bd = d;
-    best = f;
-  }
-  return best;
-}
 export function kindleAction(f: RegionKFire): RulesAction | null {
   if (!G.flags.lantern) return null;
   if (f.kind === "wisp" && !f.lit) return null;

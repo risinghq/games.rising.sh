@@ -6,8 +6,9 @@ import { box, cyl, sph } from "../core/geometry/primitives.js";
 import { WATER_Y } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height_cache.js";
 import { OUT } from "../core/geometry/batches.js";
-import { RegionPoint } from "../reg_a/vegetation-types.js";
-import { RegionBoardwalk, STONESETS } from "../reg_b/region-types-paths.js";
+import type { RegionPoint } from "../reg_a/vegetation-types.js";
+import type { RegionBoardwalk } from "../reg_b/region-types-paths.js";
+import { STONESETS } from "../reg_b/region-types-paths.js";
 import { walkRampW } from "../under/regions/floors.js";
 
 interface RegionBoardwalkOpts {

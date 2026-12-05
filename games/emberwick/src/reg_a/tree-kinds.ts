@@ -1,6 +1,6 @@
 // Tree kinds. Each defines its variants through vegKind; the draw order keeps the seeded
 // sequence stable.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { PI, TAU, pick, rnd, shade, vary } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";

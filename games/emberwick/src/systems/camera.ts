@@ -1,9 +1,8 @@
 // ---- camera -------------------------------------------------------------------------------
 import { PI, V3, dampA, dampf, rnd } from "../core/shared.js";
 import { camera } from "../world/scene.js";
-import { UG } from "../under/state.js";
 import { player } from "../chars/population/placement.js";
-import { ActorCam } from "./particles.js";
+import type { ActorCam } from "./particles.js";
 import { EDITOR } from "../editor/api.js";
 
 export const CAM: ActorCam = {

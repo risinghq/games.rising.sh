@@ -1,9 +1,9 @@
 // Rewrites three.js's standard shader chunks: wind sway, pattern shading, reveal, layer slicing.
-import * as THREE from "three";
+import type * as THREE from "three";
 import { SU } from "./pattern_ids_uniforms.js";
 import { GLSL_NOISE } from "./glsl_noise.js";
 import { GLSL_PATTERNS } from "./glsl_patterns.js";
-import { CoreWorldMaterial } from "./world_material.js";
+import type { CoreWorldMaterial } from "./world_material.js";
 
 export function worldMatCompile(
   sh: THREE.WebGLProgramParametersWithUniforms,

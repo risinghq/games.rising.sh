@@ -9,7 +9,7 @@ import { scene } from "./scene.js";
 import { SITES } from "../reg_b/region-types-paths.js";
 import { charMatFree, cone } from "../chars/models/parts.js";
 import { player } from "../chars/population/placement.js";
-import { StoryID } from "../story/types-and-helpers.js";
+import type { StoryID } from "../story/types-and-helpers.js";
 import { STORY } from "./shared-types-helpers.js";
 import { toadGeo } from "./collectibles.js";
 
@@ -45,8 +45,9 @@ export function carryShow(kind: StoryID | null | undefined): void {
   STORY.carry = m;
 }
 export function placeCatHome(): void {
-  if (STORY.homeCat)
-    ((STORY.homeCat.root.visible = true), (STORY.homeCat.hidden = false));
+  if (!STORY.homeCat) return;
+  STORY.homeCat.root.visible = true;
+  STORY.homeCat.hidden = false;
 }
 export function placeToadHome(): void {
   const p = SITES.toadTank;

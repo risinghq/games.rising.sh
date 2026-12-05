@@ -1,8 +1,8 @@
 // ---- area registry: reading an area's text into objects, keys and handles ---------------------------------------------------------
-import { EditorArea, EditorHandle, EditorObject } from "../../types.js";
+import type { EditorArea, EditorHandle, EditorObject } from "../../types.js";
 import { AK } from "../../catalogue/kinds.js";
 import { slug } from "../../catalogue/ground.js";
-import { aparse } from "../../text/read/parse.js";
+import type { aparse } from "../../text/read/parse.js";
 
 const AREA_DEFAULT_HEADER = {
     name: "Unnamed place",

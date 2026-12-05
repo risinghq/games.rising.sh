@@ -5,7 +5,8 @@
  */
 import { isVisible } from "../../sim/fog";
 import type { FxEvent } from "../../sim/types";
-import { CalloutVoice, SIDE } from "./voice";
+import type { CalloutVoice } from "./voice";
+import { SIDE } from "./voice";
 
 export class TransportCallouts {
   /** Squads aboard each Condor (from embark / disembark events), to tell what went down with one. */

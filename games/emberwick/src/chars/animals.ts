@@ -6,7 +6,7 @@ import { ball, box, cyl, sph, torus } from "../core/geometry/primitives.js";
 import { WATER_Y } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height_cache.js";
 import { scene } from "../world/scene.js";
-import { ActorAnimal } from "./types.js";
+import type { ActorAnimal } from "./types.js";
 import {
   ANIMALS,
   CHARS,

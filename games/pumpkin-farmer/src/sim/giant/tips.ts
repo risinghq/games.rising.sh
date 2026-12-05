@@ -1,6 +1,7 @@
 // Old Moss's tips, from real hidden state.
 import { T } from "../tuning.js";
-import { next, chance, int, pick, Rng } from "../rng.js";
+import type { Rng } from "../rng.js";
+import { next, chance, int, pick } from "../rng.js";
 import { own } from "../util.js";
 import { LINES, line, markChatter, fresh } from "../story.js";
 import { MOSS, MOSS_NOTICE } from "../lines-mischief.js";

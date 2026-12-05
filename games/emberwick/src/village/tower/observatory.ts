@@ -16,7 +16,8 @@ import {
 import { bookshelf, chair, table } from "../../props/furniture.js";
 import { rug } from "../../props/interior_fixtures.js";
 import { telescope } from "../../props/specialty_fixtures.js";
-import { Building, withLocal } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building_state.js";
+import { withLocal } from "../../core/geometry/building_state.js";
 import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 
 const ORRERY_POSITION = { x: 0, y: 1.12, z: 0.5 };

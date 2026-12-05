@@ -1,10 +1,14 @@
 import { $ } from "../../ui/shared.js";
-import { EditorArea, EditorKind, EditorObject } from "../../areas/types.js";
+import type {
+  EditorArea,
+  EditorKind,
+  EditorObject,
+} from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
 import { EDIT } from "../types_state.js";
 import { edNewArea, edObjCopy, edReplaceObj } from "../objects.js";
-import { EditorDraft } from "../tool_looks.js";
+import type { EditorDraft } from "../tool_looks.js";
 import { edAppendKindHeader } from "./kind_header.js";
 import { edAreaInspector } from "../inspector_area.js";
 import { edToolInspector } from "../inspector_views.js";

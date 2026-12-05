@@ -1,4 +1,4 @@
-import type { MapDef } from "../maps/def";
+import type { MapDef, Pt } from "../maps/def";
 import { clearBase } from "../maps/terrain";
 import type { UplinkDef } from "../objectives";
 import { Terrain, type World } from "../types";
@@ -6,7 +6,6 @@ import { newContext, type Facts } from "./context";
 import { buildCrossings } from "./crossings";
 import { growCover } from "./cover";
 import { S } from "./geometry";
-import type { Pt } from "../maps/def";
 import { layWater, type Layout } from "./layout";
 import { measureReach, type Reach } from "./reach";
 import { placeResources } from "./resources";

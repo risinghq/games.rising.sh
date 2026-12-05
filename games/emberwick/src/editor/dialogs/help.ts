@@ -1,6 +1,7 @@
 // ---- editor dialogs: how areas are written -------------------------------------------------------------
 import { escH, valuesOf } from "../../core/shared.js";
-import { ACATS, EditorKind, EditorPropSpec } from "../../areas/types.js";
+import type { EditorKind, EditorPropSpec } from "../../areas/types.js";
+import { ACATS } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { edModal } from "./modal.js";
 

@@ -23,7 +23,11 @@ import { MAPDOTS } from "../../ui/shared.js";
 import { DLG } from "../../dialog/dialogue.js";
 import { BREAKABLES, REVEALS } from "../../magic/magic-types-config.js";
 import { COMBAT } from "../../combat/enemy-core/state_stats.js";
-import { EditorCapture, EditorCaptureKey, EditorWorldLists } from "../types.js";
+import type {
+  EditorCapture,
+  EditorCaptureKey,
+  EditorWorldLists,
+} from "../types.js";
 
 const AREG = (): EditorWorldLists => ({
   cols: PHYS.cols,

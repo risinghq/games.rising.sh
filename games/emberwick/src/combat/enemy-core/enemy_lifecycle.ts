@@ -2,7 +2,7 @@ import { TAU, pick, rnd } from "../../core/shared.js";
 import { groundAt } from "../../core/terrain/ground.js";
 import { PS, _pc } from "../../systems/particles.js";
 import { G } from "../../state.js";
-import { RulesEnemy, RulesEnemyOptions } from "./types.js";
+import type { RulesEnemy, RulesEnemyOptions } from "./types.js";
 import { COMBAT, ENEMY } from "./state_stats.js";
 import { makeGloamMesh } from "./gloam_mesh.js";
 import { AUDIO } from "../../audio/audio.js";

@@ -2,8 +2,9 @@ import { DEG, PI, shade } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern_ids_uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl, gable, quad, tris } from "../core/geometry/primitives.js";
-import { GeomColor, GeomVec3, WOOD } from "../props/context.js";
-import { GeomGableOptions } from "../core/geometry/building_state.js";
+import type { GeomColor, GeomVec3 } from "../props/context.js";
+import { WOOD } from "../props/context.js";
+import type { GeomGableOptions } from "../core/geometry/building_state.js";
 
 export function gableRoof(
   W: number,

@@ -89,8 +89,8 @@ export function createCamera(K: Kit) {
   let followObj: THREE.Object3D | null = null,
     titleOn = false;
   // screen px covered by UI: bottom (tray + sheet, eased), top (HUD), right (the desktop sheet panel, eased)
-  let inset = { want: 0, cur: 0, top: 0, right: 0, rcur: 0 },
-    snapPending = false,
+  const inset = { want: 0, cur: 0, top: 0, right: 0, rcur: 0 };
+  let snapPending = false,
     lastAz = 0,
     touchedAt = -1e9;
   const now = () => performance.now();
@@ -160,7 +160,7 @@ export function createCamera(K: Kit) {
     twistA = a;
     if (Math.abs(d) < 0.3) rotateBy(-d);
   });
-  const endTouch = (e: { pointerId: any }) => {
+  const endTouch = (e: { pointerId: number }) => {
     if (!touches.delete(e.pointerId)) return;
     if (twistA !== null && touches.size < 2) {
       twistA = null;

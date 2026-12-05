@@ -73,13 +73,13 @@ export class CorrBand {
   /** ρ of one pattern at decimated index n (0 outside what is known; kept a float, see decode.ts). */
   rho(mode: ModemMode, n: number): number {
     const v = (mode === "robust" ? this.rhoA : this.rhoB)[n & RHO_MASK]!;
-    return n >= this.from && n < this.done ? v : v * 0;
+    return n >= this.from && n < this.done ? v : 0;
   }
 
   /** The stronger pattern's ρ at n. */
   peak(n: number): number {
     const v = Math.max(this.rhoA[n & RHO_MASK]!, this.rhoB[n & RHO_MASK]!);
-    return n >= this.from && n < this.done ? v : v * 0;
+    return n >= this.from && n < this.done ? v : 0;
   }
 
   /** peak(n) as its bit pattern (0 outside what is known): for comparing only, allocation-free unoptimized too (bitsA). */

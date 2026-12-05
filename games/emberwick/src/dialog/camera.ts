@@ -1,10 +1,10 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 import { V3, clamp } from "../core/shared.js";
 import { terrainH } from "../core/terrain/height_cache.js";
 import { camera } from "../world/scene.js";
-import { ActorEntity } from "../chars/types.js";
+import type { ActorEntity } from "../chars/types.js";
 import { CAM } from "../systems/camera.js";
-import {
+import type {
   RulesCameraOptions,
   RulesCameraPoint,
   RulesDialogueActor,
@@ -27,10 +27,6 @@ const SHOT_LIMIT_Y_ABOVE = 0.84;
 
 export function camFocus(x: number, y: number, z: number, dist: number): void {
   CAM.focus = { x, y, z, dist, pts: [{ x, y, z, raw: true }] };
-}
-
-function camRelease(): void {
-  CAM.focus = null;
 }
 
 // Where the camera should look: a raw point as given, an actor at head height, a prop just above the ground.

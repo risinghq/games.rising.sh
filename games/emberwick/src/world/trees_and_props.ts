@@ -4,8 +4,8 @@ import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl, sph } from "../core/geometry/primitives.js";
 import { WATER_Y, addCircW, colCirc } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height_cache.js";
-import { GeomColor } from "../props/context.js";
-import { GeomTreeOptions } from "./types.js";
+import type { GeomColor } from "../props/context.js";
+import type { GeomTreeOptions } from "./types.js";
 import { CANOPIES, VEG } from "./scene.js";
 import { AUTUMN, GREENS, trackVeg } from "./vegetation_state.js";
 

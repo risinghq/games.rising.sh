@@ -1,7 +1,7 @@
-import { EditorProps } from "../areas/types.js";
+import type { EditorProps } from "../areas/types.js";
 import { AK } from "../areas/catalogue/kinds.js";
 import { IVEG } from "../reg_a/vegetation-types.js";
-import { EditorTool } from "./types_state.js";
+import type { EditorTool } from "./types_state.js";
 
 export interface EditorDraft {
   kind: string;

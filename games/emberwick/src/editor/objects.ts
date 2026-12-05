@@ -2,13 +2,15 @@
 import { qsaAll } from "../core/shared.js";
 import { renderer } from "../world/scene.js";
 import { UI } from "../ui/compose.js";
-import { EditorArea, EditorPoint } from "../areas/types.js";
+import type { EditorArea, EditorPoint } from "../areas/types.js";
 import { AK } from "../areas/catalogue/kinds.js";
 import { aheader, aserialize } from "../areas/text/write.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
 import { AREA_EXAMPLE, areaTemplate } from "../areas/runtime/area-templates.js";
-import { EDIT, EditorOpts } from "./types_state.js";
-import { EditorDraft, edRollLooks, edToolLooks } from "./tool_looks.js";
+import type { EditorOpts } from "./types_state.js";
+import { EDIT } from "./types_state.js";
+import type { EditorDraft } from "./tool_looks.js";
+import { edRollLooks, edToolLooks } from "./tool_looks.js";
 import { ED_NAMES } from "./ui_assets.js";
 import { edFly } from "./camera_pick.js";
 import { edRebuildOv } from "./overlay/rebuild.js";

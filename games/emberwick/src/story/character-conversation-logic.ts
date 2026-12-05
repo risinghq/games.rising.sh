@@ -1,7 +1,8 @@
 import { UG } from "../under/state.js";
 import { G, giveSpark, q, qSet } from "../state.js";
 import { choose, say } from "../dialog/dialogue.js";
-import { BR, N, StoryCharacter, act } from "./types-and-helpers.js";
+import type { StoryCharacter } from "./types-and-helpers.js";
+import { BR, N, act } from "./types-and-helpers.js";
 import { oneOf } from "./conversation-primitives.js";
 import { ENDLINES } from "../finale/epilogue.js";
 

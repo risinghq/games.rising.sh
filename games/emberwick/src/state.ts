@@ -3,10 +3,8 @@
 //  and the story clock (time only moves within the window the story allows)
 // ============================================================================
 import { readItem, readJson, removeItem, writeItem } from "@rising/storage-kit";
-import { UG } from "./under/state.js";
 import { PARTY, player } from "./chars/population/placement.js";
 import { TIME } from "./systems/lighting/time_keys.js";
-import { CUT } from "./systems/cutaway.js";
 import { CAM } from "./systems/camera.js";
 import { UI } from "./ui/compose.js";
 import { SCENE } from "./dialog/scene.js";
@@ -67,7 +65,7 @@ interface RulesHooks {
   spark: ((id: string) => void)[];
 }
 
-export const SAVE_KEY: string = "emberwick.save.v2";
+export const SAVE_KEY = "emberwick.save.v2";
 const FIELD_KEY = SAVE_KEY + ".field";
 export function newGame(): RulesGameState {
   return {
@@ -136,7 +134,7 @@ export function giveSpark(id: string, who: string): void {
   for (const h of HOOK.spark) h(id);
   saveGame();
 }
-export const SPARK_TOTAL: number = 10;
+export const SPARK_TOTAL = 10;
 export function learn(spell: string): boolean {
   if (G.spells[spell]) return false;
   G.spells[spell] = true;
@@ -147,7 +145,7 @@ export function learn(spell: string): boolean {
 }
 
 // ---- saving -------------------------------------------------------------------------------------------
-let _saveT: number = 0;
+let _saveT = 0;
 let _saveTimer: ReturnType<typeof setTimeout> | undefined;
 export function saveGame(force = false): void {
   // nothing is written while the finale plays out: a reload replays it from the edge of the Long Field
@@ -171,7 +169,7 @@ export function saveGame(force = false): void {
     G.time = TIME.h;
     for (const c of PARTY) G.warmth[c.id] = Math.round(c.warmth ?? 10);
     writeItem(SAVE_KEY, JSON.stringify(G));
-  } catch (e: unknown) {
+  } catch {
     /* G could not be serialised. */
   }
 }

@@ -2,7 +2,7 @@
 //  Physics world: oriented-box & circle colliders, walkable surfaces
 //  (flat polygons with holes, ramps), terrain heightfield, water.
 // ============================================================================
-import { CoreVec2 } from "./shared.js";
+import type { CoreVec2 } from "./shared.js";
 import { B } from "./geometry/builder.js";
 
 export interface CoreBounds {
@@ -121,22 +121,6 @@ export function gridRemove<T extends CoreGridItem>(
       const i = held.indexOf(item);
       if (i >= 0) a.splice(i, 1);
     }
-}
-// take a collider or a walkable surface back out of the physics world
-function physRemove(o: CoreCollider | CoreWalkSurface): void {
-  const cols: readonly CoreBounds[] = PHYS.cols,
-    walks: readonly CoreBounds[] = PHYS.walks;
-  let i = cols.indexOf(o);
-  if (i >= 0) {
-    PHYS.cols.splice(i, 1);
-    gridRemove(PHYS.cgrid, o);
-    return;
-  }
-  i = walks.indexOf(o);
-  if (i >= 0) {
-    PHYS.walks.splice(i, 1);
-    gridRemove(PHYS.wgrid, o);
-  }
 }
 export function gridQuery<T extends CoreGridItem>(
   grid: CoreGrid<T>,

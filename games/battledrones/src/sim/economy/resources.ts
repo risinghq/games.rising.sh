@@ -1,4 +1,4 @@
-import { type Faction, type World } from "../types";
+import type { Faction, World } from "../types";
 import { isResource, passable, sideFrame, tileIndex } from "../world";
 import { hypot } from "../fmath";
 import { QUARTER, turnVec } from "../sides";

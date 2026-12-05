@@ -1,5 +1,5 @@
 // Spell sounds: casting, healing, revealing, wisps, sparks, bolts and visions.
-import { RulesAudio } from "../index.js";
+import type { RulesAudio } from "../index.js";
 
 export const AUDIO_SPELL_EFFECTS = {
   whoosh(this: RulesAudio, kind: string): void {

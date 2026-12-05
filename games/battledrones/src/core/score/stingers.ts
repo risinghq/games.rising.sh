@@ -1,5 +1,6 @@
 import type { Announcement } from "../announce";
-import { Flavour, wrapPitchClass } from "./tuning";
+import type { Flavour } from "./tuning";
+import { wrapPitchClass } from "./tuning";
 
 /** The stingers: the finale's victory, defeat or draw (Robot Love), and the announced big moments. */
 export type StingerKind =

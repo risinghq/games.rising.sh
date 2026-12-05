@@ -2,9 +2,9 @@
 //  WICKCRAFT — the lantern carries fire. Draw from any flame to fill it, kindle
 //  dead fires with it, and spend it on spells. Each kind of fire teaches one.
 // ============================================================================
-import * as THREE from "three";
-import { CoreEmitter } from "../core/emitters.js";
-import { RegionKFire } from "../core/kfires.js";
+import type * as THREE from "three";
+import type { CoreEmitter } from "../core/emitters.js";
+import type { RegionKFire } from "../core/kfires.js";
 
 type RulesSpellKind = "hearth" | "forge" | "candle" | "wisp";
 interface RulesSpell {

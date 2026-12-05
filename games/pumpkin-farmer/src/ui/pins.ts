@@ -180,8 +180,8 @@ export function createPins(api: Api) {
             placed.push({ n, x: pr.x, y: pr.y });
           } else {
             // walk from the centre toward the point until the safe rectangle's edge
-            let dx = pr.x - cx,
-              dy = pr.y - cy;
+            const dx = pr.x - cx;
+            let dy = pr.y - cy;
             if (pr.visible === false && dx === 0 && dy === 0) dy = 1;
             const k = Math.min(
               Math.abs((edgeR.r - cx) / (dx || 1e-6)),

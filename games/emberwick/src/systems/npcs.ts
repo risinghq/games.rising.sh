@@ -4,7 +4,7 @@ import { groundAt } from "../core/terrain/ground.js";
 import { moveChar } from "../core/terrain/movement.js";
 import { UG } from "../under/state.js";
 import { ANIMALS, CHARS } from "../chars/models/parts.js";
-import { Character } from "../chars/character.js";
+import type { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { CUT } from "./cutaway.js";
 import { TRAIL, trailAt } from "./trail.js";
