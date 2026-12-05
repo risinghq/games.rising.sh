@@ -1,7 +1,7 @@
 import { BUILDINGS, ECONOMY, GOLIATH, TICK_RATE, UNITS } from "../sim/balance";
 import type { Faction, World } from "../sim/types";
 import { buildingCenter } from "../sim/world";
-import { PLAYER, type Controller } from "./controller";
+import { PLAYER, type Controller } from "../core/controller";
 import type { PlacementView } from "./placement-view";
 import type { EntityRenderer } from "./render/entities";
 import type { CombatJuice } from "./render/juice-view";

@@ -1,6 +1,6 @@
 import { survivalStatus, type SurvivalStatus } from "../sim/modes/survival";
 import type { Faction, World } from "../sim/types";
-import { PLAYER, type Controller } from "../game/controller";
+import { PLAYER, type Controller } from "../core/controller";
 import { THEME_ICONS, finishRun, fmtSecs, loadBest } from "../game/survival";
 import { mapById } from "../sim/maps";
 import { chronicleOf } from "../game/chronicle";

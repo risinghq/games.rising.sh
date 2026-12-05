@@ -5,7 +5,7 @@
  * three states, cycled by tapping: Voice (announcer speech and unit chirps)
  * → Chirps (no speech: unit chirps and radio codes) → off.
  */
-import { sfx, type AudioChannel } from "../game/audio";
+import { sfx, type AudioChannel } from "../core/audio";
 import { radioCheck } from "../game/announcer";
 import { voices } from "../game/voices";
 

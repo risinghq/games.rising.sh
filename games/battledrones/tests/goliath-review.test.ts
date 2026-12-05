@@ -166,7 +166,7 @@ describe("final review regressions", () => {
   }
 
   it("a tap on an enemy Goliath carried by Condors is a tap on an air target", async () => {
-    const { Controller, hitTest } = await import("../src/game/controller");
+    const { Controller, hitTest } = await import("../src/core/controller");
     const w = field();
     const { g } = carried(w, "red", 20, 20);
     const flak = spawnUnit(w, "flak-crawler", "blue", 14, 14);
@@ -182,7 +182,7 @@ describe("final review regressions", () => {
   });
 
   it("an anchored Goliath is only told to attack what its guns reach from where it stands", async () => {
-    const { Controller } = await import("../src/game/controller");
+    const { Controller } = await import("../src/core/controller");
     const w = field();
     const g = spawnUnit(w, "goliath", "blue", 13, 13);
     g.goliath!.mode = "anchored";

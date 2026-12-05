@@ -1,7 +1,7 @@
 import { BUILDINGS, UNITS } from "../sim/balance";
 import type { Building, Unit, World } from "../sim/types";
 import { domainOf } from "../sim/world";
-import { PLAYER, type TapHit } from "./controller";
+import { PLAYER, type TapHit } from "../core/controller";
 import type { EntityRenderer } from "./render/entities";
 import type { CameraRig } from "./three/camera";
 

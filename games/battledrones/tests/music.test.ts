@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAudioSettings } from "../src/game/audio";
+import { parseAudioSettings } from "../src/core/audio";
 import {
   BattleMood,
   Composer,

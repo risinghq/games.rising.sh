@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Faction, Unit, World } from "../../../sim/types";
 import { buildingCenter, hqOf } from "../../../sim/world";
-import { sfx, type SfxName } from "../../audio";
+import { sfx, type SfxName } from "../../../core/audio";
 import type { View } from "../../three/view";
 import type { Fx } from "../fx";
 

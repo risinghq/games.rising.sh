@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { replay } from "../src/arena/record";
 import { planTicks } from "../src/game/awareness";
-import { Controller, buildView } from "../src/game/controller";
+import { Controller, buildView } from "../src/core/controller";
 import { ReplayFeed, parseRecord } from "../src/game/replay";
 import { PacketAir } from "../src/link/packet-air";
 import { RigError, type LostReason, type MicMode, type RigStatus } from "../src/link/rig";

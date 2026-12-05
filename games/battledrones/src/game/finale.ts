@@ -1,6 +1,6 @@
 import type { Announcement } from "./announce";
 import type { Faction } from "../sim/types";
-import { SIDE_NAME } from "./side-style";
+import { SIDE_NAME } from "../core/side-style";
 import type { Fx } from "./render/fx";
 import { Ease } from "./three/tween";
 import type { View } from "./three/view";

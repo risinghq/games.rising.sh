@@ -1,10 +1,10 @@
 import { BUILDINGS, UNITS } from "../sim/balance";
 import { OPENERS, OPENER_IDS, type OpenerId } from "../sim/openers";
 import type { Faction, UnitKind } from "../sim/types";
-import { sfx } from "../game/audio";
-import { PLAYER } from "../game/controller";
+import { sfx } from "../core/audio";
+import { PLAYER } from "../core/controller";
 import { fullscreen } from "./fullscreen";
-import { iconUrl } from "../game/side-style";
+import { iconUrl } from "../core/side-style";
 
 /**
  * The pre-match opener choice: three big cards over the (frozen) battlefield.

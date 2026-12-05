@@ -5,7 +5,7 @@ import { createMapWorld } from "../src/sim/maps";
 import type { Unit, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
-import { Controller, isRooted, pickProducer } from "../src/game/controller";
+import { Controller, isRooted, pickProducer } from "../src/core/controller";
 import { homeBox, startBox } from "../src/game/framing";
 import { zoneAt } from "../src/game/placement-view";
 

@@ -135,7 +135,7 @@
  *    and the match's reconnect cover rebuilds the modem.
  */
 import "./lobby.css";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { gameMode } from "../game/mode";
 import { RigError, type Rig } from "../link/rig";
 import { worldHash } from "../sim/checksum";

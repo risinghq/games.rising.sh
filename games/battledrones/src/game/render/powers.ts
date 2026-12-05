@@ -4,14 +4,14 @@ import { POWER_NAMES } from "../../sim/powers";
 import type { Calldown, Faction, FxEvent, PowerKind, World } from "../../sim/types";
 import { announce } from "../announce";
 import { calldownThreatens } from "../awareness";
-import { sfx, type SfxName } from "../audio";
+import { sfx, type SfxName } from "../../core/audio";
 import { glowMat } from "../three/materials";
 import { TEX, type EmitCfg } from "../three/particles";
 import { instance, podDef, type ModelInstance } from "../three/models";
 import { Ease } from "../three/tween";
 import type { View } from "../three/view";
 import type { Fx } from "./fx";
-import { SIDE_NAME } from "../side-style";
+import { SIDE_NAME } from "../../core/side-style";
 
 /**
  * Everything the commander calldowns look and sound like: public reticles

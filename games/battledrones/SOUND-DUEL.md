@@ -80,7 +80,7 @@ code runs in the browser, in the AudioWorklet and in Node tests.
 |---|---|
 | `src/sim/setup.ts`, `src/sim/checksum.ts` | `setupWorld(MatchSetup)` and `worldHash(w)` (done) |
 | `src/sim/*` | The `resign` command, `world.resigned` and the `resign` FxEvent (done) |
-| `src/game/controller/side.ts` | Live `PLAYER`/`ENEMY` bindings and `setLocalSide(f)` |
+| `src/core/controller/side.ts` | Live `PLAYER`/`ENEMY` bindings and `setLocalSide(f)` |
 | `src/game/local-side.ts` | Pure helpers: `composeTick(local, mine, theirs)` (blue's commands, then red's) and `applyOpenersCanonical(w, picks)` |
 | `src/link/transport.ts` | The `LinkTransport` interface and shared link types |
 | `src/link/packet-air.ts` | `PacketAir`: two connected ends of a frame-level simulated link |
@@ -109,8 +109,8 @@ Import rules (enforced by a test like arena.test.ts):
   (exactly one such call site).
 - They may use `import type` from `src/arena/**`, but no value imports.
 
-`src/game/audio.ts` gains the band guard, which is plain game code, with its
-filter design in the pure `src/game/guard-fir.ts` (the room model uses it
+`src/core/audio/` gains the band guard, which is plain game code, with its
+filter design in the pure `src/core/guard-fir.ts` (the room model uses it
 too). `src/game` imports nothing from `src/link` or `src/versus` except types.
 
 ## Lockstep (`src/versus/lockstep/`)
@@ -1069,7 +1069,7 @@ link, once its detection has locked, is rebuilt on the plan it found with
 - **Close.** `close()` stops the tracks, closes the context and sets the
   session back to `"auto"`.
 
-### Game audio guard (`src/game/audio.ts`)
+### Game audio guard (`src/core/audio/`)
 
 `sfx.setLinkGuard(plan: BandPlan | null)`. The chain becomes:
 

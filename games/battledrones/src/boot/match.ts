@@ -2,10 +2,10 @@
 import { mapById } from "../sim/maps";
 import type { MutatorId } from "../sim/rules";
 import type { OpDef } from "../sim/ops";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { loadTerrainArt } from "../game/assets";
 import { GameScene, type MatchFeed } from "../game/GameScene";
-import { setLocalSide } from "../game/controller";
+import { setLocalSide } from "../core/controller";
 import type { DailyOp } from "../game/daily";
 import { gameMode, saveSettings, unchartedMatch } from "../game/mode";
 

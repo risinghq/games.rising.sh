@@ -9,8 +9,8 @@ import { OPENERS, openerBlocked, type OpenerId } from "../sim/openers";
 import { step } from "../sim/sim";
 import type { Command, Faction, FxEvent, PerSide, World } from "../sim/types";
 import { buildingCenter } from "../sim/world";
-import { sfx } from "./audio";
-import { Controller, PLAYER } from "./controller";
+import { sfx } from "../core/audio";
+import { Controller, PLAYER } from "../core/controller";
 import { restoreWorld } from "./restore";
 import { MatchCamera, DEFAULT_ZOOM } from "./match-camera";
 import { MatchInput } from "./input";
@@ -52,7 +52,7 @@ import { createView } from "./three/create-view";
 import type { Stage } from "./three/stage";
 import type { Terrain3D, TerrainArt } from "./three/terrain";
 import type { View } from "./three/view";
-import { SIDE_NAME } from "./side-style";
+import { SIDE_NAME } from "../core/side-style";
 
 const TICK_MS = 1000 / TICK_RATE;
 /** A watched match keeps its chronicle every this many ticks, as the replay viewer keeps the world (game/replay.ts KEYFRAME_TICKS). */

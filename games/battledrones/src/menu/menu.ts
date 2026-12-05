@@ -2,7 +2,7 @@
 import { DIFFICULTY, type Difficulty } from "../sim/ai/commander";
 import { MAPS, isKnownMapId, mapById } from "../sim/maps";
 import { isRandomMapId } from "../sim/mapgen";
-import { sfx } from "../game/audio";
+import { sfx } from "../core/audio";
 import { music } from "../game/music";
 import { dailyOp, today } from "../game/daily";
 import { gameMode, loadSettings, saveSettings, type GameType } from "../game/mode";

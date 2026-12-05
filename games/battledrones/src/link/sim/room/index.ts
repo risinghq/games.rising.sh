@@ -12,7 +12,7 @@
  *  - a speaker: the modem's output plus optional game audio, either the
  *    built-in jammer (synthesised explosions, blips, music and hats, put
  *    through the band guard as SOUND-DUEL.md specifies it: a 300 Hz
- *    high-pass and the game's own guard FIR, src/game/guard-fir.ts, then set
+ *    high-pass and the game's own guard FIR, src/core/guard-fir.ts, then set
  *    to an RMS level) or a loop the caller made (tests/link-guard.test.ts
  *    plays a battle mix through a model of the whole guard chain), then a
  *    polynomial nonlinearity (h2, h3, h5) computed at twice the rate so its

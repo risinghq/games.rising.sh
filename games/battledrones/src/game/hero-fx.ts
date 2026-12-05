@@ -6,7 +6,7 @@ import { Ease } from "./three/tween";
 import type { View } from "./three/view";
 import { CalldownCredit, powerName } from "./calldown-credit";
 import { NAMED_RANK, RANK_TITLES, callsignOf, heroShort, killsLabel, stars } from "./heroes";
-import { SIDE_NAME } from "./side-style";
+import { SIDE_NAME } from "../core/side-style";
 
 /**
  * Veteran-hero presentation: floating promotion titles over the unit, and

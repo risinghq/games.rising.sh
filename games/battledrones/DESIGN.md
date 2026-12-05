@@ -994,7 +994,7 @@ enemies you can currently see.
 ### Command UX: squads, build advisor, placement
 
 Commanding on a phone shouldn't be a chore. Rules in engine-free, tested
-modules (`src/game/squads.ts`, `src/game/advisor.ts`, `src/sim/placement.ts`);
+modules (`src/core/squads.ts`, `src/game/advisor.ts`, `src/sim/placement.ts`);
 widgets in `src/ui/command.ts` and `src/game/placement-view.ts`.
 
 - **Squads** (control groups for thumbs): three 42 px chips at the head of
@@ -1034,7 +1034,7 @@ widgets in `src/ui/command.ts` and `src/game/placement-view.ts`.
   The Gantry never does: it builds one Goliath at a time and sits idle
   between them by design (and the report's idle-factory tip leaves it out
   too).
-- **Loading and dropping** (`src/game/controller/controller.ts`): with infantry squads
+- **Loading and dropping** (`src/core/controller/controller.ts`): with infantry squads
   selected, tapping (or right-clicking) your own Condor sends them aboard,
   as many as it has seats not already promised, nearest first ("Room for 1
   squad only", "Condor full: unload it first"); with Condors selected,
@@ -1050,7 +1050,7 @@ widgets in `src/ui/command.ts` and `src/game/placement-view.ts`.
   squads where the Condor is. A boarding squad draws a blue line to its
   craft, a drop a gold waypoint where the squads will land. One-time hints
   teach infantry and the Condor the first time you select them.
-- **Goliaths** (`src/game/controller/controller.ts`): the **⚓ Anchor** chip (key G)
+- **Goliaths** (`src/core/controller/controller.ts`): the **⚓ Anchor** chip (key G)
   digs the selected walking Goliaths in where they stand (those the ground
   takes; where none can, the chip reads "⚠ Needs open ground" or the like,
   shakes with a buzz, and the ticker says "Can't anchor here: …"); with

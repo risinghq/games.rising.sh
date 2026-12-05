@@ -1,4 +1,4 @@
-import type { Controller } from "../../game/controller";
+import type { Controller } from "../../core/controller";
 import type { AbortReason } from "../../game/GameScene";
 import type { MutatorId } from "../../sim/rules";
 import type { Faction } from "../../sim/types";

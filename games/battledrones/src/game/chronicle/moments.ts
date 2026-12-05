@@ -1,7 +1,7 @@
 import type { Faction, PerSide } from "../../sim/types";
 import { FACTIONS, otherSide as other } from "../../sim/sides";
 import { powerName } from "../calldown-credit";
-import { SIDE_NAME } from "../side-style";
+import { SIDE_NAME } from "../../core/side-style";
 import { biggestBattle, firstBlood, swingStrike } from "./battles";
 import type { DeathRec, MapRefs, Moment, Sample } from "./records";
 import { pulledAway, turningPoint } from "./turns";

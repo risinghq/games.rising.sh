@@ -710,7 +710,7 @@ and `tools/arena.ts watch` does that for you, in the right worktree. It adds:
   `structuredClone(world)` copies the `Map`s and typed arrays.
 - **"Through blue's eyes" / "through red's eyes"**: the fog on, as that
   side saw it. This needs the game's local side to be switchable. Today
-  `PLAYER` is the constant `"blue"` in `src/game/controller/side.ts`, used about
+  `PLAYER` is the constant `"blue"` in `src/core/controller/side.ts`, used about
   125 times. Making it `export let PLAYER` with a setter changes it
   everywhere at once, because ES module imports are live bindings.
 - **The commanders' voices.** Each `radio` line appears in the ticker and

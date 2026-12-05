@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { BUILDINGS, UNITS } from "../../sim/balance";
 import type { Faction, FxEvent, World } from "../../sim/types";
-import { sfx } from "../audio";
+import { sfx } from "../../core/audio";
 import { coinPitchIn } from "../score";
 import {
   DepositPops,
