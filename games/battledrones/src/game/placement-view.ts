@@ -13,7 +13,7 @@
 import { BUILDINGS } from "../sim/balance";
 import { anchoredGoliaths, inGoliathRing } from "../sim/goliath";
 import { inBuildRange, suggestPlacement } from "../sim/placement";
-import type { BuildingKind, Faction, World } from "../sim/types";
+import type { BuildingKind, Faction, Unit, World } from "../sim/types";
 import { sfx } from "../core/audio";
 import { setVariant } from "./three/materials";
 import { buildingDef, instance, type ModelInstance } from "./three/models";
@@ -417,95 +417,17 @@ export class PlacementView {
     kind: BuildingKind,
   ): { runs: number[]; ring: number[]; loops: Pt[][] } {
     const goliaths = kind === "hq" ? [] : anchoredGoliaths(w, PLAYER);
-    let key = "";
-    for (const b of w.buildings.values())
-      if (b.faction === PLAYER) key += `${b.id}${b.outpost ? "o" : ""},`;
-    for (const g of goliaths)
-      key += `g${g.id}:${g.goliath!.mode}@${g.x},${g.y},`;
+    const key = zoneKey(w, goliaths);
     if (this.zone?.key === key) return this.zone;
-    const W = w.width;
-    const inZone = new Uint8Array(W * w.height);
     // (with no Goliath anchored there is no ring to test: base range alone)
-    const test: BuildingKind = goliaths.length > 0 ? kind : "hq";
-    for (let ty = 0; ty < w.height; ty++)
-      for (let tx = 0; tx < W; tx++)
-        inZone[ty * W + tx] = zoneAt(w, PLAYER, test, tx, ty);
-    const at = (x: number, y: number) =>
-      x >= 0 && y >= 0 && x < W && y < w.height && inZone[y * W + x]! > 0;
-    const runs: number[] = [];
-    const ring: number[] = [];
-    // (ring-only tiles in runs of their own, for the team tint)
-    for (let ty = 0; ty < w.height; ty++) {
-      let start = -1;
-      for (let tx = 0; tx <= W; tx++) {
-        const on = tx < W && inZone[ty * W + tx] === 2;
-        if (on && start < 0) start = tx;
-        if (!on && start >= 0) {
-          ring.push(start, ty, tx - start);
-          start = -1;
-        }
-      }
-    }
-    // boundary edges between grid corners, directed with the zone on their right
-    const corner = (x: number, y: number) => y * (W + 1) + x;
-    const out = new Map<number, number[]>();
-    const edge = (x0: number, y0: number, x1: number, y1: number) => {
-      const k = corner(x0, y0);
-      const list = out.get(k);
-      if (list) list.push(corner(x1, y1));
-      else out.set(k, [corner(x1, y1)]);
+    const g = zoneGrid(w, goliaths.length > 0 ? kind : "hq");
+    this.zone = {
+      key,
+      runs: runsWhere(g, (tx, ty) => inGrid(g, tx, ty)),
+      // (ring-only tiles in runs of their own, for the team tint)
+      ring: runsWhere(g, (tx, ty) => g.cells[ty * g.W + tx] === 2),
+      loops: zoneLoops(g),
     };
-    for (let ty = 0; ty < w.height; ty++) {
-      let start = -1;
-      for (let tx = 0; tx <= W; tx++) {
-        const on = at(tx, ty);
-        if (on && start < 0) start = tx;
-        if (!on && start >= 0) {
-          runs.push(start, ty, tx - start);
-          start = -1;
-        }
-        if (!on) continue;
-        if (!at(tx, ty - 1)) edge(tx, ty, tx + 1, ty);
-        if (!at(tx + 1, ty)) edge(tx + 1, ty, tx + 1, ty + 1);
-        if (!at(tx, ty + 1)) edge(tx + 1, ty + 1, tx, ty + 1);
-        if (!at(tx - 1, ty)) edge(tx, ty + 1, tx, ty);
-      }
-    }
-    // walk the edges into loops (where two zone tiles touch only at a corner, turn right: separate loops)
-    const loops: Pt[][] = [];
-    for (const [s, ends] of out) {
-      while (ends.length > 0) {
-        const pts: Pt[] = [];
-        let cur = s;
-        let dx = 0;
-        let dy = 0;
-        for (let guard = 0; guard < 100000; guard++) {
-          const cx = cur % (W + 1);
-          const cy = (cur - cx) / (W + 1);
-          const list = out.get(cur);
-          if (!list || list.length === 0) break;
-          let pick = 0;
-          if (list.length > 1)
-            for (let i = 0; i < list.length; i++) {
-              const nx = (list[i]! % (W + 1)) - cx;
-              const ny = (list[i]! - (list[i]! % (W + 1))) / (W + 1) - cy;
-              if (nx === -dy && ny === dx) pick = i; // the right turn
-            }
-          const next = list.splice(pick, 1)[0]!;
-          const nx = next % (W + 1);
-          const ny = (next - nx) / (W + 1);
-          const ndx = nx - cx;
-          const ndy = ny - cy;
-          if (ndx !== dx || ndy !== dy) pts.push({ x: cx, y: cy }); // keep the corners only
-          dx = ndx;
-          dy = ndy;
-          cur = next;
-          if (cur === s) break;
-        }
-        if (pts.length >= 3) loops.push(smoothLoop(smoothLoop(pts, 0.42), 0.2));
-      }
-    }
-    this.zone = { key, runs, ring, loops };
     return this.zone;
   }
 
@@ -531,6 +453,131 @@ export function zoneAt(
 ): 0 | 1 | 2 {
   if (inBuildRange(w, faction, tx + 0.5, ty + 0.5)) return 1;
   return kind !== "hq" && inGoliathRing(w, faction, tx, ty, 1) ? 2 : 0;
+}
+
+/** zoneAt over the whole map, one cell per tile. */
+interface ZoneGrid {
+  W: number;
+  H: number;
+  cells: Uint8Array;
+}
+
+/** What the cached zone depends on: the player's buildings and anchored Goliaths. */
+function zoneKey(w: World, goliaths: Unit[]): string {
+  let key = "";
+  for (const b of w.buildings.values())
+    if (b.faction === PLAYER) key += `${b.id}${b.outpost ? "o" : ""},`;
+  for (const g of goliaths) key += `g${g.id}:${g.goliath!.mode}@${g.x},${g.y},`;
+  return key;
+}
+
+function zoneGrid(w: World, kind: BuildingKind): ZoneGrid {
+  const g = {
+    W: w.width,
+    H: w.height,
+    cells: new Uint8Array(w.width * w.height),
+  };
+  for (let ty = 0; ty < g.H; ty++)
+    for (let tx = 0; tx < g.W; tx++)
+      g.cells[ty * g.W + tx] = zoneAt(w, PLAYER, kind, tx, ty);
+  return g;
+}
+
+function inGrid(g: ZoneGrid, x: number, y: number): boolean {
+  return x >= 0 && y >= 0 && x < g.W && y < g.H && g.cells[y * g.W + x]! > 0;
+}
+
+/** The tiles where `on` holds, as horizontal runs [x, y, length, …]. */
+function runsWhere(
+  g: ZoneGrid,
+  on: (tx: number, ty: number) => boolean,
+): number[] {
+  const runs: number[] = [];
+  for (let ty = 0; ty < g.H; ty++) {
+    let start = -1;
+    for (let tx = 0; tx <= g.W; tx++) {
+      const hit = tx < g.W && on(tx, ty);
+      if (hit && start < 0) start = tx;
+      if (!hit && start >= 0) {
+        runs.push(start, ty, tx - start);
+        start = -1;
+      }
+    }
+  }
+  return runs;
+}
+
+/** The zone's boundary edges between grid corners (y * (W + 1) + x), directed with the zone on their right, keyed by start corner. */
+function zoneEdges(g: ZoneGrid): Map<number, number[]> {
+  const corner = (x: number, y: number) => y * (g.W + 1) + x;
+  const out = new Map<number, number[]>();
+  const edge = (x0: number, y0: number, x1: number, y1: number) => {
+    const list = out.get(corner(x0, y0));
+    if (list) list.push(corner(x1, y1));
+    else out.set(corner(x0, y0), [corner(x1, y1)]);
+  };
+  for (let ty = 0; ty < g.H; ty++)
+    for (let tx = 0; tx < g.W; tx++) {
+      if (!inGrid(g, tx, ty)) continue;
+      if (!inGrid(g, tx, ty - 1)) edge(tx, ty, tx + 1, ty);
+      if (!inGrid(g, tx + 1, ty)) edge(tx + 1, ty, tx + 1, ty + 1);
+      if (!inGrid(g, tx, ty + 1)) edge(tx + 1, ty + 1, tx, ty + 1);
+      if (!inGrid(g, tx - 1, ty)) edge(tx, ty + 1, tx, ty);
+    }
+  return out;
+}
+
+/** The zone outline as closed, smoothed loops. */
+function zoneLoops(g: ZoneGrid): Pt[][] {
+  const out = zoneEdges(g);
+  const loops: Pt[][] = [];
+  for (const [s, ends] of out)
+    while (ends.length > 0) {
+      const pts = walkLoop(out, s, g.W + 1);
+      if (pts.length >= 3) loops.push(smoothLoop(smoothLoop(pts, 0.42), 0.2));
+    }
+  return loops;
+}
+
+/** Follow unused edges from corner `s` back to it, consuming them, and keep the corners where the direction turns. */
+function walkLoop(out: Map<number, number[]>, s: number, cols: number): Pt[] {
+  const pts: Pt[] = [];
+  let cur = s;
+  let dx = 0;
+  let dy = 0;
+  for (let guard = 0; guard < 100000; guard++) {
+    const list = out.get(cur);
+    if (!list || list.length === 0) break;
+    const cx = cur % cols;
+    const cy = (cur - cx) / cols;
+    const next = list.splice(rightTurn(list, cx, cy, dx, dy, cols), 1)[0]!;
+    const nx = next % cols;
+    const ny = (next - nx) / cols;
+    if (nx - cx !== dx || ny - cy !== dy) pts.push({ x: cx, y: cy });
+    dx = nx - cx;
+    dy = ny - cy;
+    cur = next;
+    if (cur === s) break;
+  }
+  return pts;
+}
+
+/** Which edge leaving (cx, cy) to take: the right turn from heading (dx, dy) if there is one, else the first. Where two zone tiles touch only at a corner, this keeps their outlines separate loops. */
+function rightTurn(
+  list: number[],
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+  cols: number,
+): number {
+  let pick = 0;
+  for (let i = 0; i < list.length; i++) {
+    const nx = (list[i]! % cols) - cx;
+    const ny = (list[i]! - (list[i]! % cols)) / cols - cy;
+    if (nx === -dy && ny === dx) pick = i;
+  }
+  return pick;
 }
 
 /** One round of corner cutting on a closed loop: each corner is cut back by at most `cap` tiles (and a quarter edge) along both sides. */
