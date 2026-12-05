@@ -51,11 +51,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/game/three/terrain/bridges.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/game/three/terrain/scatter.ts": {
       "complexity_critical": {
         "count": 1
