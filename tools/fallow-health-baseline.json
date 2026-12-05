@@ -126,11 +126,6 @@
         "count": 1
       }
     },
-    "games/battledrones/tools/scripted-player.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/tools/survival.ts": {
       "complexity_critical": {
         "count": 1

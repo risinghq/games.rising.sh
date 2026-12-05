@@ -20,6 +20,7 @@ import { createMapWorld } from "../src/sim/maps";
 import { pickAiOpener, type OpenerId } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
 import type {
+  Building,
   BuildingKind,
   Command,
   Unit,
@@ -80,228 +81,283 @@ export const PROFILES: Record<string, PlayerProfile> = {
   },
 };
 
+/** What the player keeps between looks. */
+interface PlayerState {
+  /** Index into the build list. */
+  bi: number;
+  attacking: boolean;
+}
+
+/** One look at the battle: what blue sees, what it can spend, the orders it gives. */
+interface Look {
+  w: World;
+  p: PlayerProfile;
+  hq: Building;
+  hqC: Point;
+  myB: Building[];
+  harv: Unit[];
+  army: Unit[];
+  /** The rally point, a quarter of the way from the HQ to the map centre. */
+  front: Point;
+  scrap: number;
+  orders: number;
+  cmds: Command[];
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
 /** A scripted player for blue (see the header). */
 export function scriptedPlayer(p: PlayerProfile): (w: World) => Command[] {
-  let bi = 0;
-  let attacking = false;
-  const step = Math.round(p.every * TICK_RATE);
+  const s: PlayerState = { bi: 0, attacking: false };
+  const every = Math.round(p.every * TICK_RATE);
   return (w) => {
-    if (w.tick % step !== 0) return [];
-    const cmds: Command[] = [];
-    const f = w.factions.blue;
-    const hq = hqOf(w, "blue");
-    if (!hq) return cmds;
-    const hqC = buildingCenter(hq);
-    const mine = [...w.units.values()].filter((u) => u.faction === "blue");
-    const myB = [...w.buildings.values()].filter((b) => b.faction === "blue");
-    const harv = mine.filter((u) => u.kind === "harvester");
-    const army = mine.filter(
-      (u) => u.kind !== "harvester" && UNITS[u.kind].dps > 0,
-    );
-    const front = {
-      x: hqC.x + (w.width / 2 - hqC.x) * 0.25,
-      y: hqC.y + (w.height / 2 - hqC.y) * 0.25,
-    };
-    let scrap = f.scrap;
-    // construction: next building of the list, placed (where a phone's placement ghost suggests) near the HQ
-    if (f.pending?.ready) {
-      const k = f.pending.kind;
-      const anchor =
-        k === "turret"
-          ? front
-          : {
-              x: hqC.x + (w.width / 2 - hqC.x) * 0.1,
-              y: hqC.y + (w.height / 2 - hqC.y) * 0.1,
-            };
-      const size = BUILDINGS[k].size;
-      let best: { tx: number; ty: number } | null = null;
-      let bd = Infinity;
-      for (let ty = 0; ty < w.height; ty++)
-        for (let tx = 0; tx < w.width; tx++) {
-          const d = Math.hypot(
-            tx + size / 2 - anchor.x,
-            ty + size / 2 - anchor.y,
-          );
-          if (d < bd && canPlaceBuilding(w, "blue", k, tx, ty)) {
-            bd = d;
-            best = { tx, ty };
-          }
-        }
-      cmds.push(
-        best
-          ? { type: "placeBuilding", faction: "blue", ...best }
-          : { type: "cancelBuilding", faction: "blue" },
-      );
-    } else if (!f.pending) {
-      const BUILD = p.build;
-      while (
-        bi < BUILD.length &&
-        myB.some((b) => b.kind === BUILD[bi]) &&
-        BUILD.indexOf(BUILD[bi]!) === bi
-      )
-        bi++; // opener gave it
-      const next = BUILD[bi];
-      if (next) {
-        const req = BUILDINGS[next].requires;
-        if (
-          scrap >= BUILDINGS[next].cost &&
-          (!req || req.some((r) => myB.some((b) => b.kind === r)))
-        ) {
-          cmds.push({ type: "startBuilding", faction: "blue", building: next });
-          scrap -= BUILDINGS[next].cost;
-          bi++;
-        }
+    if (w.tick % every !== 0) return [];
+    const l = lookAt(w, p);
+    if (!l) return [];
+    construct(l, s);
+    tendHarvesters(l);
+    const foes = visibleFoes(w);
+    produce(l, foes);
+    commandArmy(l, s, foes);
+    return l.cmds;
+  };
+}
+
+function lookAt(w: World, p: PlayerProfile): Look | null {
+  const hq = hqOf(w, "blue");
+  if (!hq) return null;
+  const hqC = buildingCenter(hq);
+  const mine = [...w.units.values()].filter((u) => u.faction === "blue");
+  return {
+    w,
+    p,
+    hq,
+    hqC,
+    myB: [...w.buildings.values()].filter((b) => b.faction === "blue"),
+    harv: mine.filter((u) => u.kind === "harvester"),
+    army: mine.filter((u) => u.kind !== "harvester" && UNITS[u.kind].dps > 0),
+    front: towardCentre(w, hqC, 0.25),
+    scrap: w.factions.blue.scrap,
+    orders: p.ordersPerLook,
+    cmds: [],
+  };
+}
+
+function towardCentre(w: World, c: Point, t: number): Point {
+  return {
+    x: c.x + (w.width / 2 - c.x) * t,
+    y: c.y + (w.height / 2 - c.y) * t,
+  };
+}
+
+/** Construction: place a ready building, or start the next one on the list. */
+function construct(l: Look, s: PlayerState): void {
+  const pending = l.w.factions.blue.pending;
+  if (pending?.ready) l.cmds.push(placeCommand(l, pending.kind));
+  else if (!pending) startNext(l, s);
+}
+
+/** Place where a phone's placement ghost suggests: turrets at the front, the rest near the HQ. */
+function placeCommand(l: Look, k: BuildingKind): Command {
+  const anchor = k === "turret" ? l.front : towardCentre(l.w, l.hqC, 0.1);
+  const best = nearestSite(l.w, k, anchor);
+  return best
+    ? { type: "placeBuilding", faction: "blue", ...best }
+    : { type: "cancelBuilding", faction: "blue" };
+}
+
+function nearestSite(
+  w: World,
+  k: BuildingKind,
+  anchor: Point,
+): { tx: number; ty: number } | null {
+  const size = BUILDINGS[k].size;
+  let best: { tx: number; ty: number } | null = null;
+  let bd = Infinity;
+  for (let ty = 0; ty < w.height; ty++)
+    for (let tx = 0; tx < w.width; tx++) {
+      const d = Math.hypot(tx + size / 2 - anchor.x, ty + size / 2 - anchor.y);
+      if (d < bd && canPlaceBuilding(w, "blue", k, tx, ty)) {
+        bd = d;
+        best = { tx, ty };
       }
     }
-    // economy: four harvesters, idle ones back to work
-    let orders = p.ordersPerLook;
-    if (
-      harv.length + hq.queue.length < p.harvesters &&
-      scrap >= UNITS.harvester.cost
-    ) {
-      orders--;
-      cmds.push({
-        type: "produce",
+  return best;
+}
+
+function startNext(l: Look, s: PlayerState): void {
+  const build = l.p.build;
+  const has = (k: BuildingKind) => l.myB.some((b) => b.kind === k);
+  // skip what the opener gave (only a kind's first place on the list)
+  while (
+    s.bi < build.length &&
+    has(build[s.bi]!) &&
+    build.indexOf(build[s.bi]!) === s.bi
+  )
+    s.bi++;
+  const next = build[s.bi];
+  if (!next) return;
+  const req = BUILDINGS[next].requires;
+  if (l.scrap < BUILDINGS[next].cost || (req && !req.some(has))) return;
+  l.cmds.push({ type: "startBuilding", faction: "blue", building: next });
+  l.scrap -= BUILDINGS[next].cost;
+  s.bi++;
+}
+
+/** Economy: keep the harvester count, send idle ones back to work. */
+function tendHarvesters(l: Look): void {
+  const { w, p, hq } = l;
+  if (
+    l.harv.length + hq.queue.length < p.harvesters &&
+    l.scrap >= UNITS.harvester.cost
+  ) {
+    l.orders--;
+    l.cmds.push({
+      type: "produce",
+      faction: "blue",
+      buildingId: hq.id,
+      unit: "harvester",
+    });
+    l.scrap -= UNITS.harvester.cost;
+  }
+  for (const h of l.harv) {
+    if (h.order.type !== "idle") continue;
+    const r = nearestReachableResource(w, h.x, h.y, "blue");
+    if (r)
+      l.cmds.push({
+        type: "harvest",
         faction: "blue",
-        buildingId: hq.id,
-        unit: "harvester",
+        unitIds: [h.id],
+        x: r.x + 0.5,
+        y: r.y + 0.5,
       });
-      scrap -= UNITS.harvester.cost;
-    }
-    for (const h of harv)
-      if (h.order.type === "idle") {
-        const r = nearestReachableResource(w, h.x, h.y, "blue");
-        if (r)
-          cmds.push({
-            type: "harvest",
-            faction: "blue",
-            unitIds: [h.id],
-            x: r.x + 0.5,
-            y: r.y + 0.5,
-          });
-      }
-    // production: one deep, a sensible mix, anti-air once aircraft show up
-    const foes = [...w.units.values()].filter(
-      (u) =>
-        u.faction === "red" &&
-        UNITS[u.kind].dps > 0 &&
-        isVisible(w, "blue", Math.floor(u.x), Math.floor(u.y)),
-    );
-    const seenAir = foes.filter((u) => UNITS[u.kind].domain === "air").length;
-    const count = (k: UnitKind) => army.filter((u) => u.kind === k).length;
-    for (const b of myB) {
-      if (b.queue.length >= 1 || orders <= 0) continue;
-      let kind: UnitKind | null = null;
-      if (b.kind === "fab-plant") {
-        if (seenAir > 0 && count("flak-crawler") < 1 + Math.ceil(seenAir / 2))
-          kind = "flak-crawler";
-        else if (!unitBlocker(w, "blue", "mastodon"))
-          kind =
-            army.length % 3 === 0
-              ? "mastodon"
-              : army.length % 3 === 1
-                ? "lancer"
-                : "stinger";
-        else kind = "stinger";
-      } else if (b.kind === "airpad")
-        kind =
-          seenAir > count("raptor") + count("flak-crawler") ? "raptor" : "wasp";
-      if (!kind || unitBlocker(w, "blue", kind) || scrap < UNITS[kind].cost)
-        continue;
-      cmds.push({
-        type: "produce",
+  }
+}
+
+/** Red combat units blue can see now. */
+function visibleFoes(w: World): Unit[] {
+  return [...w.units.values()].filter(
+    (u) =>
+      u.faction === "red" &&
+      UNITS[u.kind].dps > 0 &&
+      isVisible(w, "blue", Math.floor(u.x), Math.floor(u.y)),
+  );
+}
+
+/** Production: one deep, a sensible mix, anti-air once aircraft show up. */
+function produce(l: Look, foes: Unit[]): void {
+  const seenAir = foes.filter((u) => UNITS[u.kind].domain === "air").length;
+  for (const b of l.myB) {
+    if (b.queue.length >= 1 || l.orders <= 0) continue;
+    const kind = unitFor(l, b.kind, seenAir);
+    if (!kind || unitBlocker(l.w, "blue", kind) || l.scrap < UNITS[kind].cost)
+      continue;
+    l.cmds.push({
+      type: "produce",
+      faction: "blue",
+      buildingId: b.id,
+      unit: kind,
+    });
+    l.scrap -= UNITS[kind].cost;
+    l.orders--;
+    if (!b.rally)
+      l.cmds.push({
+        type: "rally",
         faction: "blue",
         buildingId: b.id,
-        unit: kind,
+        x: l.front.x,
+        y: l.front.y,
       });
-      scrap -= UNITS[kind].cost;
-      orders--;
-      if (!b.rally)
-        cmds.push({
-          type: "rally",
-          faction: "blue",
-          buildingId: b.id,
-          x: front.x,
-          y: front.y,
-        });
-    }
-    // attack: late and all-in; regroup at home when the push is spent
-    if (
-      !attacking &&
-      w.tick >= p.attackFrom * TICK_RATE &&
-      army.length >= p.attackUnits
-    )
-      attacking = true;
-    if (attacking && army.length < Math.max(3, p.attackUnits / 3))
-      attacking = false;
-    const near = foes
-      .map((u) => ({
-        u,
-        d: Math.min(
-          ...myB.map((b) =>
-            dist(u.x, u.y, buildingCenter(b).x, buildingCenter(b).y),
-          ),
-          ...harv.map((h) => dist(u.x, u.y, h.x, h.y) + 3),
+  }
+}
+
+function unitFor(
+  l: Look,
+  building: BuildingKind,
+  seenAir: number,
+): UnitKind | null {
+  const count = (k: UnitKind) => l.army.filter((u) => u.kind === k).length;
+  if (building === "airpad")
+    return seenAir > count("raptor") + count("flak-crawler")
+      ? "raptor"
+      : "wasp";
+  if (building !== "fab-plant") return null;
+  if (seenAir > 0 && count("flak-crawler") < 1 + Math.ceil(seenAir / 2))
+    return "flak-crawler";
+  if (unitBlocker(l.w, "blue", "mastodon")) return "stinger";
+  return GROUND_MIX[l.army.length % 3]!;
+}
+
+const GROUND_MIX: UnitKind[] = ["mastodon", "lancer", "stinger"];
+
+/** Attack: late and all-in; regroup at home when the push is spent. */
+function commandArmy(l: Look, s: PlayerState, foes: Unit[]): void {
+  const { w, p, army } = l;
+  if (
+    !s.attacking &&
+    w.tick >= p.attackFrom * TICK_RATE &&
+    army.length >= p.attackUnits
+  )
+    s.attacking = true;
+  if (s.attacking && army.length < Math.max(3, p.attackUnits / 3))
+    s.attacking = false;
+  const move = armyMove(l, s.attacking, threats(l, foes));
+  if (move.unitIds.length)
+    l.cmds.push({ type: "attackMove", faction: "blue", ...move });
+}
+
+/** Visible foes within 12 tiles of a blue building (or 9 of a harvester), nearest first. */
+function threats(l: Look, foes: Unit[]): { u: Unit; d: number }[] {
+  return foes
+    .map((u) => ({
+      u,
+      d: Math.min(
+        ...l.myB.map((b) =>
+          dist(u.x, u.y, buildingCenter(b).x, buildingCenter(b).y),
         ),
-      }))
-      .filter((e) => e.d < 12)
-      .sort((a, b) => a.d - b.d);
-    const idle = (u: Unit) =>
-      u.order.type === "idle" && u.autoTargetId === null;
-    if (near[0] && near.reduce((v, e) => v + UNITS[e.u.kind].cost, 0) >= 300) {
-      // the base is under attack: everyone home (even mid-push)
-      const ids = army
-        .filter(
-          (u) => idle(u) || dist(u.x, u.y, near[0]!.u.x, near[0]!.u.y) > 14,
-        )
-        .map((u) => u.id);
-      if (ids.length)
-        cmds.push({
-          type: "attackMove",
-          faction: "blue",
-          unitIds: ids,
-          x: near[0].u.x,
-          y: near[0].u.y,
-        });
-    } else if (attacking) {
-      const eHqK = knownBuildings(w, "blue").find((b) => b.kind === "hq");
-      const eHq = eHqK
-        ? { x: eHqK.tx + 1.5, y: eHqK.ty + 1.5 }
-        : { x: w.width - hqC.x, y: w.height - hqC.y };
-      const ids = army.filter(idle).map((u) => u.id);
-      if (ids.length)
-        cmds.push({
-          type: "attackMove",
-          faction: "blue",
-          unitIds: ids,
-          x: eHq.x,
-          y: eHq.y,
-        });
-    } else if (near[0]) {
-      const ids = army.filter(idle).map((u) => u.id);
-      if (ids.length)
-        cmds.push({
-          type: "attackMove",
-          faction: "blue",
-          unitIds: ids,
-          x: near[0].u.x,
-          y: near[0].u.y,
-        });
-    } else {
-      const strays = army
-        .filter((u) => idle(u) && dist(u.x, u.y, front.x, front.y) > 5)
-        .map((u) => u.id);
-      if (strays.length)
-        cmds.push({
-          type: "attackMove",
-          faction: "blue",
-          unitIds: strays,
-          x: front.x,
-          y: front.y,
-        });
-    }
-    return cmds;
+        ...l.harv.map((h) => dist(u.x, u.y, h.x, h.y) + 3),
+      ),
+    }))
+    .filter((e) => e.d < 12)
+    .sort((a, b) => a.d - b.d);
+}
+
+function armyMove(
+  l: Look,
+  attacking: boolean,
+  near: { u: Unit; d: number }[],
+): { unitIds: number[]; x: number; y: number } {
+  const ids = (keep: (u: Unit) => boolean) =>
+    l.army.filter(keep).map((u) => u.id);
+  const first = near[0]?.u;
+  if (first && near.reduce((v, e) => v + UNITS[e.u.kind].cost, 0) >= 300)
+    // the base is under attack: everyone home (even mid-push)
+    return {
+      unitIds: ids((u) => idle(u) || dist(u.x, u.y, first.x, first.y) > 14),
+      x: first.x,
+      y: first.y,
+    };
+  if (attacking) return { unitIds: ids(idle), ...enemyHq(l) };
+  if (first) return { unitIds: ids(idle), x: first.x, y: first.y };
+  const { front } = l;
+  return {
+    unitIds: ids((u) => idle(u) && dist(u.x, u.y, front.x, front.y) > 5),
+    x: front.x,
+    y: front.y,
   };
+}
+
+const idle = (u: Unit) => u.order.type === "idle" && u.autoTargetId === null;
+
+/** The enemy HQ if blue has seen it, else the mirror of its own. */
+function enemyHq(l: Look): Point {
+  const k = knownBuildings(l.w, "blue").find((b) => b.kind === "hq");
+  return k
+    ? { x: k.tx + 1.5, y: k.ty + 1.5 }
+    : { x: l.w.width - l.hqC.x, y: l.w.height - l.hqC.y };
 }
 
 export interface PlayerMatch {
