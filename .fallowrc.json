@@ -89,6 +89,18 @@
         "patterns": ["games/emberwick/**"]
       },
       {
+        "name": "pumpkin-farmer-sim",
+        "patterns": ["games/pumpkin-farmer/src/sim/**"]
+      },
+      {
+        "name": "pumpkin-farmer-render",
+        "patterns": ["games/pumpkin-farmer/src/render/**"]
+      },
+      {
+        "name": "pumpkin-farmer-ui",
+        "patterns": ["games/pumpkin-farmer/src/ui/**"]
+      },
+      {
         "name": "pumpkin-farmer",
         "patterns": ["games/pumpkin-farmer/**"]
       },
@@ -142,8 +154,25 @@
         "allow": ["kit"]
       },
       {
-        "from": "pumpkin-farmer",
+        "from": "pumpkin-farmer-sim",
         "allow": ["kit"]
+      },
+      {
+        "from": "pumpkin-farmer-render",
+        "allow": ["kit", "pumpkin-farmer-sim"]
+      },
+      {
+        "from": "pumpkin-farmer-ui",
+        "allow": ["kit", "pumpkin-farmer-sim", "pumpkin-farmer-render"]
+      },
+      {
+        "from": "pumpkin-farmer",
+        "allow": [
+          "kit",
+          "pumpkin-farmer-sim",
+          "pumpkin-farmer-render",
+          "pumpkin-farmer-ui"
+        ]
       },
       {
         "from": "tree-appreciator",

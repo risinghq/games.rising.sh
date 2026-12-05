@@ -1,6 +1,6 @@
 import * as audio from '../audio.js';
 import { saveSettings } from './store.js';
-import type { Settings, SettingKey } from '../types.js';
+import type { Settings, SettingKey } from '../../sim/settings.js';
 import type { App, Parts } from './state.js';
 
 export function createSettings(app: App, ui: Parts) {

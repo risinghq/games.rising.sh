@@ -7,7 +7,7 @@ import { ROWS, rowZ, PLACES, ZONES } from '../src/sim/layout.js';
 import type { State } from '../src/sim/types.js';
 import type { FxEvent, Hit, HitHandler, Renderer } from '../src/render/types.js';
 import type { PortraitOpts } from '../src/render/folk/index.js';
-import type { Settings } from '../src/ui/types.js';
+import type { Settings } from '../src/sim/settings.js';
 
 const SPC: Record<string, [number, number, number]> = { possum: [0xd9d6d0, 0x2d2c30, 0xe9a3a7], skunk: [0x2a2a30, 0xf3f0e8, 0x5a4148], raccoon: [0x8f8b86, 0x2f2b29, 0x2f2b29], beaver: [0x8a6248, 0x5d4030, 0xf1ede4],
   coyote: [0xc79a62, 0x8a6a48, 0x2d2a28], fox: [0xd9782d, 0xf1ede4, 0x2d2a28], owl: [0x8a6f55, 0xe5c66b, 0x3a302a], pelican: [0xefe7cf, 0xc2a37e, 0xc4553a] };

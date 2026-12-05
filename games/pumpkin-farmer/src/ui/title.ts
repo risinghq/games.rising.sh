@@ -8,7 +8,8 @@ import { LINES, SPEAKERS, SPECIES, SURNAMES, DEFAULT_FARM, line } from '../sim/s
 import { T } from '../sim/tuning.js';
 import type { State } from '../sim/types.js';
 import type { Game } from '../sim/game.js';
-import type { Api, Settings } from './types.js';
+import type { Api } from './types.js';
+import type { Settings } from '../sim/settings.js';
 
 /** The save summary the title's Continue button shows. */
 interface SaveInfo { farm: string; year: number; when: string }

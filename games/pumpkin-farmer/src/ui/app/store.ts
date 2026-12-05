@@ -2,14 +2,10 @@
 import { SAVE_KEY, deserialize } from '../../sim/save.js';
 import type { State } from '../../sim/types.js';
 import type { Prefs } from '../../sim/state.js';
-import type { SettingKey, Settings } from '../types.js';
+import { DEFAULT_SETTINGS, type SettingKey, type Settings } from '../../sim/settings.js';
 import { T } from '../../sim/tuning.js';
 
 const SETTINGS_KEY = 'qsc.settings';
-// hurryQuiet: quiet growing days run at 2x (off by default, rulings R10); simpleGestures: close-ups take taps instead of
-// drags and rubs (track E)
-export const DEFAULT_SETTINGS = { sound: true, haptics: true, captions: false, reduceMotion: false, autoSlowCreaks: true, relaxedRegister: false, textScale: 1,
-  hurryQuiet: false, simpleGestures: false };
 /** The settings the sim also holds as prefs; they are copied onto a game when it attaches. */
 export const SIM_PREFS: readonly (keyof Prefs & SettingKey)[] = ['autoSlowCreaks', 'relaxedRegister'];
 

@@ -5,7 +5,7 @@ import type * as kit from './kit.js';
 import type * as layout from '../sim/layout.js';
 import type * as folk from './folk/index.js';
 import type { OutEvent, State, Tuning } from '../sim/types.js';
-import type { Settings } from '../ui/types.js';
+import type { Settings } from '../sim/settings.js';
 import type { Hunt } from '../sim/hunt.js';
 import type { createSky, PresetName } from './sky.js';
 import type { createWorld } from './world/index.js';
