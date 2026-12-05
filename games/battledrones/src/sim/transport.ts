@@ -391,6 +391,106 @@ function backOff(w: World, c: Unit): UnitOrder {
   };
 }
 
+/** One tick's boarding state: who walks to which Condor, and which Condors hold still. */
+interface Boarding {
+  /** Condor id → the squads walking to board it (for idle Condors to meet). */
+  boarders: Map<number, Unit[]>;
+  /** Condors a squad is climbing into right now: they hold still until it is aboard. */
+  climbing: Set<number>;
+}
+
+// climb aboard (from where it stands): off the field, into the hold
+function embark(w: World, u: Unit, c: Unit): void {
+  w.fx.push({
+    type: "embark",
+    faction: u.faction,
+    carrierId: c.id,
+    unitId: u.id,
+    x: u.x,
+    y: u.y,
+  });
+  w.units.delete(u.id);
+  u.order = { type: "idle" };
+  u.pathGoal = null;
+  u.autoTargetId = null;
+  u.x = c.x;
+  u.y = c.y;
+  c.passengers!.push(u);
+}
+
+function tickBoarder(w: World, u: Unit, b: Boarding): void {
+  if (u.order.type !== "board" || u.hp <= 0) return;
+  const o = u.order;
+  const c = w.units.get(o.carrierId);
+  if (!c || c.hp <= 0 || c.faction !== u.faction || freeSeats(c) === 0) {
+    u.order = { type: "idle" }; // carrier gone or full
+    u.path = null;
+    return;
+  }
+  if (isStunned(w, u.id)) return; // EMP'd: frozen in place, the clock stops
+  if (hypot(c.x - u.x, c.y - u.y) > INFANTRY.boardRange) {
+    o.ticks = 0;
+    moveUnitToward(w, u, c.x, c.y);
+    const list = b.boarders.get(c.id);
+    if (list) list.push(u);
+    else b.boarders.set(c.id, [u]);
+    return;
+  }
+  u.path = null;
+  b.climbing.add(c.id);
+  if (++o.ticks >= Math.round(INFANTRY.boardTime * TICK_RATE)) embark(w, u, c);
+}
+
+function tickUnload(
+  w: World,
+  c: Unit,
+  o: Extract<UnitOrder, { type: "unload" }>,
+): void {
+  if (!isLoaded(c)) {
+    c.order = { type: "idle" }; // nothing left to drop
+  } else if (o.hover < 0) {
+    if (moveUnitToward(w, c, o.x, o.y)) o.hover = 0;
+  } else if (++o.hover >= Math.round(INFANTRY.unloadHover * TICK_RATE)) {
+    // re-validated: a building may have gone up on the spot meanwhile
+    const at = dropPoint(w, c.faction, o.x, o.y);
+    if (at) disembarkAll(w, c, at.x, at.y, false);
+    c.order = at ? backOff(w, c) : { type: "idle" };
+  }
+}
+
+// an idle Condor comes to meet the nearest squad boarding it
+function meetBoarders(w: World, c: Unit, squads: Unit[]): void {
+  let near: Unit | null = null;
+  let nearD = Infinity;
+  for (const s of squads) {
+    const d = hypot(s.x - c.x, s.y - c.y);
+    if (d < nearD) {
+      nearD = d;
+      near = s;
+    }
+  }
+  if (near && nearD > INFANTRY.boardRange * 0.6)
+    moveUnitToward(w, c, near.x, near.y);
+}
+
+function tickCarrier(w: World, c: Unit, b: Boarding): void {
+  if (c.hp <= 0) return;
+  const stunned = isStunned(w, c.id);
+  if (c.order.type === "unload" && !stunned) tickUnload(w, c, c.order);
+  // (not drifting off a squad that is climbing in)
+  else if (
+    c.order.type === "idle" &&
+    !stunned &&
+    freeSeats(c) > 0 &&
+    !b.climbing.has(c.id)
+  )
+    meetBoarders(w, c, b.boarders.get(c.id) ?? []);
+  for (const p of c.passengers ?? []) {
+    p.x = c.x;
+    p.y = c.y;
+  }
+}
+
 /**
  * Per tick, after combat and before movement: boarding squads walk to their
  * Condor and climb in; idle Condors drift to meet squads boarding them;
@@ -400,13 +500,6 @@ function backOff(w: World, c: Unit): UnitOrder {
  * follow the Condor, for the UI).
  */
 export function tickTransport(w: World): void {
-  const boardTicks = Math.round(INFANTRY.boardTime * TICK_RATE);
-  const hoverTicks = Math.round(INFANTRY.unloadHover * TICK_RATE);
-  /** Condor id → the squads walking to board it (for idle Condors to meet). */
-  const boarders = new Map<number, Unit[]>();
-  /** Condors a squad is climbing into right now: they hold still until it is aboard. */
-  const climbing = new Set<number>();
-
   // collected first: embarking takes squads out of w.units, dropping puts them back
   const boarding: Unit[] = [];
   const transports: Unit[] = [];
@@ -414,83 +507,7 @@ export function tickTransport(w: World): void {
     if (u.order.type === "board") boarding.push(u);
     else if (u.passengers) transports.push(u);
   }
-  for (const u of boarding) {
-    if (u.order.type !== "board" || u.hp <= 0) continue;
-    const o = u.order;
-    const c = w.units.get(o.carrierId);
-    if (!c || c.hp <= 0 || c.faction !== u.faction || freeSeats(c) === 0) {
-      u.order = { type: "idle" }; // carrier gone or full
-      u.path = null;
-      continue;
-    }
-    if (isStunned(w, u.id)) continue; // EMP'd: frozen in place, the clock stops
-    const d = hypot(c.x - u.x, c.y - u.y);
-    if (d > INFANTRY.boardRange) {
-      o.ticks = 0;
-      moveUnitToward(w, u, c.x, c.y);
-      const list = boarders.get(c.id);
-      if (list) list.push(u);
-      else boarders.set(c.id, [u]);
-      continue;
-    }
-    u.path = null;
-    climbing.add(c.id);
-    if (++o.ticks < boardTicks) continue;
-    // climb aboard (from where it stands): off the field, into the hold
-    w.fx.push({
-      type: "embark",
-      faction: u.faction,
-      carrierId: c.id,
-      unitId: u.id,
-      x: u.x,
-      y: u.y,
-    });
-    w.units.delete(u.id);
-    u.order = { type: "idle" };
-    u.pathGoal = null;
-    u.autoTargetId = null;
-    u.x = c.x;
-    u.y = c.y;
-    c.passengers!.push(u);
-  }
-
-  for (const c of transports) {
-    if (c.hp <= 0) continue;
-    const stunned = isStunned(w, c.id);
-    if (c.order.type === "unload" && !stunned) {
-      const o = c.order;
-      if (!isLoaded(c)) {
-        c.order = { type: "idle" }; // nothing left to drop
-      } else if (o.hover < 0) {
-        if (moveUnitToward(w, c, o.x, o.y)) o.hover = 0;
-      } else if (++o.hover >= hoverTicks) {
-        // re-validated: a building may have gone up on the spot meanwhile
-        const at = dropPoint(w, c.faction, o.x, o.y);
-        if (at) disembarkAll(w, c, at.x, at.y, false);
-        c.order = at ? backOff(w, c) : { type: "idle" };
-      }
-    } else if (
-      c.order.type === "idle" &&
-      !stunned &&
-      freeSeats(c) > 0 &&
-      !climbing.has(c.id)
-    ) {
-      // an idle Condor comes to meet the nearest squad boarding it (not drifting off one that is climbing in)
-      let near: Unit | null = null;
-      let nearD = Infinity;
-      for (const s of boarders.get(c.id) ?? []) {
-        const d = hypot(s.x - c.x, s.y - c.y);
-        if (d < nearD) {
-          nearD = d;
-          near = s;
-        }
-      }
-      if (near && nearD > INFANTRY.boardRange * 0.6)
-        moveUnitToward(w, c, near.x, near.y);
-    }
-    for (const p of c.passengers ?? []) {
-      p.x = c.x;
-      p.y = c.y;
-    }
-  }
+  const b: Boarding = { boarders: new Map(), climbing: new Set() };
+  for (const u of boarding) tickBoarder(w, u, b);
+  for (const c of transports) tickCarrier(w, c, b);
 }
