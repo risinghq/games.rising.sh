@@ -212,299 +212,398 @@ export function bridgeRuns(
   return { runOf, runs };
 }
 
+/** One bridge run, read in its crossing's own frame, ready to be laid. */
+interface Crossing {
+  b: ModelBuilder;
+  w: World;
+  steel: boolean;
+  tone: (k: number) => number;
+  tiles: number[];
+  /** The run's extent along the crossing, and its half-width across it. */
+  a0: number;
+  a1: number;
+  across: number;
+  /** The main deck (hl 0 when the run is too narrow for one), centred `mid` along the axis. */
+  main: boolean;
+  hl: number;
+  hw: number;
+  mid: number;
+  /** The deck's offset across the axis. */
+  c: number;
+  /** A point in the main deck's frame, in the world. */
+  P: (u: number, y: number, v: number) => Vec3;
+  yaw: { rot: Vec3 };
+  /** Whether a tile is this run's own bridge. */
+  mine: (tx: number, ty: number) => boolean;
+  /** 2 main deck, 1 side bay (the run's own tiles round it), 0 neither. */
+  kind: (u: number, v: number) => number;
+}
+
+/** The run's extent along and across the axis, over every tile corner. */
+function runExtent(
+  run: BridgeRun,
+  W: number,
+): { a0: number; a1: number; across: number } {
+  const { tiles, mx, mz, ux, uz } = run;
+  let a0 = Infinity;
+  let a1 = -Infinity;
+  let across = 0;
+  for (const i of tiles) {
+    const tx = i % W;
+    const ty = Math.floor(i / W);
+    for (const [cx, cz] of [
+      [tx, ty],
+      [tx + 1, ty],
+      [tx, ty + 1],
+      [tx + 1, ty + 1],
+    ] as const) {
+      const along = (cx - mx) * ux + (cz - mz) * uz;
+      a0 = Math.min(a0, along);
+      a1 = Math.max(a1, along);
+      across = Math.max(across, Math.abs(-(cx - mx) * uz + (cz - mz) * ux));
+    }
+  }
+  return { a0, a1, across };
+}
+
+/**
+ * The main deck: the widest band down the axis that covers only the run and dry bank, reaching
+ * from end to end if it can (a little shy of the ends if that buys real width). `under` says
+ * what lies under a point (along, across): non-zero where it is this run or dry bank.
+ */
+function fitMainDeck(
+  under: (u: number, v: number) => number,
+  a0: number,
+  a1: number,
+): { c: number; h: number; t: number } {
+  const nu = Math.round((a1 - a0) / S);
+  const reach = new Float32Array(nu + 1);
+  let best = { score: -Infinity, c: 0, h: 0, t: 0 };
+  for (let ci = -4; ci <= 4; ci++) {
+    const c = ci * 0.1;
+    for (let k = 0; k <= nu; k++) {
+      const u = a0 + k * S;
+      let r = under(u, c) ? 0 : -1;
+      while (r >= 0 && r < 1.6 && under(u, c + r + S) && under(u, c - r - S))
+        r += S;
+      reach[k] = r;
+    }
+    for (let ti = 0; ti <= 8; ti++) {
+      const k0 = ti * 2;
+      let h = Infinity;
+      for (let k = k0; k <= nu - k0; k++) h = Math.min(h, reach[k]!);
+      const score = h - ti * 0.05 - Math.abs(c) * 0.1;
+      if (score > best.score) best = { score, c, h, t: k0 * S };
+    }
+  }
+  return best;
+}
+
+/** Read a run into its crossing frame: extent, fitted main deck and lookups. */
+function openCrossing(
+  b: ModelBuilder,
+  w: World,
+  runs: ReturnType<typeof bridgeRuns>,
+  run: number,
+  steel: boolean,
+  tone: (k: number) => number,
+  spans: DeckSpan[],
+): Crossing {
+  const W = w.width;
+  const { tiles, mx, mz, ang, ux, uz } = runs.runs[run]!;
+  const T = (tx: number, ty: number) => terrainAtTile(w, tx, ty);
+  const mine = (tx: number, ty: number) =>
+    T(tx, ty) === Terrain.Bridge && runs.runOf[ty * W + tx] === run;
+  const { a0, a1, across } = runExtent(runs.runs[run]!, W);
+  // what lies under a point (along, across) of the crossing's frame: 2 this run, 1 dry bank, 0 neither
+  const under = (u: number, v: number) => {
+    const tx = Math.floor(mx + u * ux - v * uz);
+    const ty = Math.floor(mz + u * uz + v * ux);
+    return mine(tx, ty) ? 2 : dryBank(T(tx, ty)) ? 1 : 0;
+  };
+  const best = fitMainDeck(under, a0, a1);
+  const hw = best.h - 0.03;
+  const main = hw >= 0.4;
+  const b0 = a0 + best.t;
+  const b1 = a1 - best.t;
+  const hl = main ? (b1 - b0) / 2 : 0;
+  const mid = (b0 + b1) / 2;
+  const cx = mx + ux * mid - uz * best.c;
+  const cz = mz + uz * mid + ux * best.c;
+  if (main) spans.push({ cx, cz, ux, uz, hl, hw });
+  return {
+    b,
+    w,
+    steel,
+    tone,
+    tiles,
+    a0,
+    a1,
+    across,
+    main,
+    hl,
+    hw,
+    mid,
+    c: best.c,
+    P: (u, y, v) => [cx + u * ux - v * uz, y, cz + u * uz + v * ux],
+    yaw: { rot: [0, -ang, 0] },
+    mine,
+    kind: (u, v) =>
+      main && Math.abs(u) <= hl && Math.abs(v) <= hw
+        ? 2
+        : under(u + mid, v + best.c) === 2
+          ? 1
+          : 0,
+  };
+}
+
+/** The run's tiles: a timber (or steel) bed a step under the main deck. */
+function layBed(x: Crossing): void {
+  const W = x.w.width;
+  for (const i of x.tiles)
+    x.b.box(
+      1,
+      0.16,
+      1,
+      [(i % W) + 0.5, -0.08, Math.floor(i / W) + 0.5],
+      x.tone(0.5),
+    );
+}
+
+/** The main deck's slab, its edges, its abutments at the banks and its piers into the river. */
+function layMainDeck(x: Crossing): void {
+  const { b, P, yaw, hl, hw, steel, tone } = x;
+  // the slab, a hair above the bed so the two never fight
+  b.box(hl * 2, 0.13, hw * 2, P(0, 0.012 - 0.065, 0), tone(0.55), yaw);
+  // its edges: a dark timber stringer, or hazard paint on steel
+  for (const s of [-1, 1]) {
+    if (steel)
+      for (let k = 0; k < Math.floor(hl * 4); k++)
+        b.box(
+          0.13,
+          0.006,
+          0.07,
+          P(-hl + 0.125 + k * 0.25, TOP + 0.003, s * (hw - 0.05)),
+          k % 2 ? 0x2b2d30 : 0xc89a2a,
+          yaw,
+        );
+    else
+      b.box(
+        hl * 2,
+        0.012,
+        0.07,
+        P(0, TOP + 0.002, s * (hw - 0.035)),
+        tone(0.45),
+        yaw,
+      );
+  }
+  // abutments where it meets each bank (their tops under the deck, so nothing is coplanar)
+  for (const s of [-1, 1])
+    b.box(
+      0.4,
+      0.4,
+      hw * 2 + 0.12,
+      P(s * (hl + 0.1), -0.025 - 0.2, 0),
+      steel ? 0x3a3634 : 0x6a655c,
+      yaw,
+    );
+  // piers into the river, a cap beam across under each
+  const piers = Math.max(1, Math.round((hl * 2) / 1.8));
+  for (let k = 0; k < piers; k++) {
+    const u = -hl + (k + 0.5) * ((hl * 2) / piers);
+    b.box(0.24, 0.12, hw * 2 + 0.1, P(u, -0.2, 0), 0x34322f, yaw);
+    for (const s of [-0.6, 0.6])
+      b.box(
+        0.26,
+        0.9,
+        0.26,
+        P(u, -0.7, s * hw),
+        steel ? 0x2a2a2c : 0x5d5850,
+        yaw,
+      );
+  }
+}
+
+/**
+ * Planks (or plates) across the crossing, over the main deck and the side bays alike; each is
+ * laid only where it's decked right across, so none overhangs the water.
+ */
+function layPlanks(x: Crossing): void {
+  const { b, P, yaw, main, hl, steel, tone, a0, a1, mid, across, kind } = x;
+  const len = main ? hl * 2 : a1 - a0;
+  const nP = Math.max(4, Math.round(len / (steel ? 0.45 : 0.21)));
+  const pitch = len / nP;
+  const pw = pitch - (steel ? 0.04 : 0.035);
+  const half = main ? hl : len / 2;
+  const from = Math.floor((a0 - mid + half) / pitch) - 1;
+  const to = Math.ceil((a1 - mid + half) / pitch) + 1;
+  const nv = Math.ceil((across + 0.6) / S) * 2;
+  for (let k = from; k <= to; k++) {
+    const u = -half + (k + 0.5) * pitch;
+    let runStart = 0;
+    let runKind = 0;
+    for (let j = 0, v = -(nv / 2) * S; j <= nv; j++, v += S) {
+      let kd = j === nv ? 0 : 2;
+      for (let q = -2; q <= 2 && kd; q++)
+        kd = Math.min(kd, kind(u + q * (pw / 4 + 0.01), v));
+      if (kd === runKind) continue;
+      // (from its first decked sample to its last, so a square-cut end never pokes past a corner)
+      const end = v - S;
+      if (runKind && end - runStart > 0.06) {
+        const top = runKind === 2 ? TOP : BAY;
+        const bot = runKind === 2 ? 0.012 : 0.002;
+        const shadeK = steel ? (k % 2 ? 0.9 : 1.02) : 0.86 + hash(k, 3) * 0.24;
+        b.box(
+          pw,
+          top - bot,
+          end - runStart,
+          P(u, (top + bot) / 2, (runStart + end) / 2),
+          tone(shadeK * (runKind === 2 ? 1 : 0.74)),
+          yaw,
+        );
+      }
+      runStart = v;
+      runKind = kd;
+    }
+  }
+}
+
+const KW = 0.09;
+
+/** The kerb and rails of one tile edge that meets the water. `along`: the edge runs along x. */
+function layEdge(x: Crossing, ex: number, ez: number, along: boolean): void {
+  const { b, steel, tone } = x;
+  if (steel) {
+    // hazard-striped kerb, a top rail and a mid rail
+    for (let k = 0; k < 4; k++) {
+      const o = -0.375 + k * 0.25;
+      b.box(
+        along ? 0.25 : KW,
+        0.07,
+        along ? KW : 0.25,
+        [ex + (along ? o : 0), 0.035, ez + (along ? 0 : o)],
+        k % 2 ? 0x2b2d30 : 0xc89a2a,
+      );
+    }
+    for (const y of [0.33, 0.19])
+      b.box(along ? 1 : 0.045, 0.04, along ? 0.045 : 1, [ex, y, ez], 0x5a5550);
+    return;
+  }
+  b.box(along ? 1 : KW, 0.075, along ? KW : 1, [ex, 0.0375, ez], tone(0.5));
+  b.box(along ? 1 : 0.05, 0.045, along ? 0.05 : 1, [ex, 0.24, ez], 0x5a4632);
+}
+
+/**
+ * Kerbs and rails along the run's outline wherever it meets the water (not where it joins the
+ * bank). Returns the corner points where an edge ends, for posts.
+ */
+function layOutline(x: Crossing): Map<number, { x: number; z: number }> {
+  const { w, tiles } = x;
+  const W = w.width;
+  const corners = new Map<number, { x: number; z: number }>();
+  for (const i of tiles) {
+    const tx = i % W;
+    const ty = Math.floor(i / W);
+    for (const [dx, dy] of N4) {
+      if (
+        x.mine(tx + dx, ty + dy) ||
+        dryBank(terrainAtTile(w, tx + dx, ty + dy))
+      )
+        continue;
+      const along = dy !== 0;
+      layEdge(
+        x,
+        tx + 0.5 + dx * (0.5 - KW / 2),
+        ty + 0.5 + dy * (0.5 - KW / 2),
+        along,
+      );
+      // the edge's two ends get posts
+      const ends = along
+        ? [
+            [tx, ty + (dy > 0 ? 1 : 0)],
+            [tx + 1, ty + (dy > 0 ? 1 : 0)],
+          ]
+        : [
+            [tx + (dx > 0 ? 1 : 0), ty],
+            [tx + (dx > 0 ? 1 : 0), ty + 1],
+          ];
+      for (const [vx, vz] of ends)
+        corners.set(vz! * (W + 1) + vx!, { x: vx!, z: vz! });
+    }
+  }
+  return corners;
+}
+
+/** A post at each outline corner, nudged into the deck, and a pile under each outer corner. */
+function layPosts(
+  x: Crossing,
+  corners: Map<number, { x: number; z: number }>,
+): void {
+  const { b, steel, tone } = x;
+  for (const { x: cx, z: cz } of corners.values()) {
+    // nudge each post into the deck (away from the water round the corner)
+    let ox = 0;
+    let oz = 0;
+    let n = 0;
+    for (const [qx, qz] of [
+      [-1, -1],
+      [0, -1],
+      [-1, 0],
+      [0, 0],
+    ] as const)
+      if (x.mine(cx + qx, cz + qz)) {
+        ox += qx * 2 + 1;
+        oz += qz * 2 + 1;
+        n++;
+      }
+    const px = cx + Math.sign(ox) * KW * 0.55;
+    const pz = cz + Math.sign(oz) * KW * 0.55;
+    b.box(
+      0.09,
+      steel ? 0.36 : 0.27,
+      0.09,
+      [px, steel ? 0.18 : 0.135, pz],
+      steel ? tone(0.8) : tone(0.5),
+    );
+    if (n === 1)
+      b.box(
+        0.13,
+        0.9,
+        0.13,
+        [cx + Math.sign(ox) * 0.12, -0.55, cz + Math.sign(oz) * 0.12],
+        steel ? 0x2a2a2c : 0x4a3a2c,
+      );
+  }
+}
+
+/** The terrain at a tile, or -1 off the map. */
+function terrainAtTile(w: World, tx: number, ty: number): number {
+  return tx >= 0 && ty >= 0 && tx < w.width && ty < w.height
+    ? w.terrain[ty * w.width + tx]!
+    : -1;
+}
+
 /** Every bridge on the map, one merged model geometry (null if none), and their main decks. */
 export function bridgeGeometry(
   w: World,
   colour: number,
   steel: boolean,
 ): { geo: THREE.BufferGeometry | null; spans: DeckSpan[] } {
-  const W = w.width;
-  const H = w.height;
-  const T = (tx: number, ty: number) =>
-    tx >= 0 && ty >= 0 && tx < W && ty < H ? w.terrain[ty * W + tx]! : -1;
-  const dry = dryBank;
-  const { runOf, runs } = bridgeRuns(w.terrain, W, H);
+  const found = bridgeRuns(w.terrain, w.width, w.height);
   const b = new ModelBuilder();
   const spans: DeckSpan[] = [];
   const base = new THREE.Color(colour);
   const tone = (k: number) => _c.copy(base).multiplyScalar(k).getHex();
-  for (let run = 0; run < runs.length; run++) {
-    const { tiles, mx, mz, ang, ux, uz } = runs[run]!;
-    if (runs[run]!.slant) {
-      slantedBridge(b, runs[run]!, spans, tone, steel);
+  for (let run = 0; run < found.runs.length; run++) {
+    if (found.runs[run]!.slant) {
+      slantedBridge(b, found.runs[run]!, spans, tone, steel);
       continue;
     }
-    const mine = (tx: number, ty: number) =>
-      T(tx, ty) === Terrain.Bridge && runOf[ty * W + tx] === run;
-    // the run's extent along and across the axis, over every tile corner
-    let a0 = Infinity;
-    let a1 = -Infinity;
-    let across = 0;
-    for (const i of tiles) {
-      const tx = i % W;
-      const ty = Math.floor(i / W);
-      for (const [cx, cz] of [
-        [tx, ty],
-        [tx + 1, ty],
-        [tx, ty + 1],
-        [tx + 1, ty + 1],
-      ] as const) {
-        const along = (cx - mx) * ux + (cz - mz) * uz;
-        a0 = Math.min(a0, along);
-        a1 = Math.max(a1, along);
-        across = Math.max(across, Math.abs(-(cx - mx) * uz + (cz - mz) * ux));
-      }
-    }
-    // what lies under a point (along, across) of the crossing's frame: 2 this run, 1 dry bank, 0 neither
-    const under = (u: number, v: number) => {
-      const tx = Math.floor(mx + u * ux - v * uz);
-      const ty = Math.floor(mz + u * uz + v * ux);
-      return mine(tx, ty) ? 2 : dry(T(tx, ty)) ? 1 : 0;
-    };
-    // the main deck: the widest band down the axis that covers only the run and dry bank,
-    // reaching from end to end if it can (a little shy of the ends if that buys real width)
-    const nu = Math.round((a1 - a0) / S);
-    const reach = new Float32Array(nu + 1);
-    let best = { score: -Infinity, c: 0, h: 0, t: 0 };
-    for (let ci = -4; ci <= 4; ci++) {
-      const c = ci * 0.1;
-      for (let k = 0; k <= nu; k++) {
-        const u = a0 + k * S;
-        let r = under(u, c) ? 0 : -1;
-        while (r >= 0 && r < 1.6 && under(u, c + r + S) && under(u, c - r - S))
-          r += S;
-        reach[k] = r;
-      }
-      for (let ti = 0; ti <= 8; ti++) {
-        const k0 = ti * 2;
-        let h = Infinity;
-        for (let k = k0; k <= nu - k0; k++) h = Math.min(h, reach[k]!);
-        const score = h - ti * 0.05 - Math.abs(c) * 0.1;
-        if (score > best.score) best = { score, c, h, t: k0 * S };
-      }
-    }
-    const hw = best.h - 0.03;
-    const main = hw >= 0.4;
-    const b0 = a0 + best.t;
-    const b1 = a1 - best.t;
-    const hl = main ? (b1 - b0) / 2 : 0;
-    const mid = (b0 + b1) / 2;
-    const cx = mx + ux * mid - uz * best.c;
-    const cz = mz + uz * mid + ux * best.c;
-    if (main) spans.push({ cx, cz, ux, uz, hl, hw });
-    // a point in the main deck's frame, in the world
-    const P = (u: number, y: number, v: number): Vec3 => [
-      cx + u * ux - v * uz,
-      y,
-      cz + u * uz + v * ux,
-    ];
-    const yaw: { rot: Vec3 } = { rot: [0, -ang, 0] };
-    // 2 main deck, 1 side bay (the run's own tiles round it), 0 neither
-    const kind = (u: number, v: number) =>
-      main && Math.abs(u) <= hl && Math.abs(v) <= hw
-        ? 2
-        : under(u + mid, v + best.c) === 2
-          ? 1
-          : 0;
-
-    // the run's tiles: a timber (or steel) bed a step under the main deck
-    for (const i of tiles)
-      b.box(
-        1,
-        0.16,
-        1,
-        [(i % W) + 0.5, -0.08, Math.floor(i / W) + 0.5],
-        tone(0.5),
-      );
-    if (main) {
-      // the main deck's own slab, a hair above the bed so the two never fight
-      b.box(hl * 2, 0.13, hw * 2, P(0, 0.012 - 0.065, 0), tone(0.55), yaw);
-      // its edges: a dark timber stringer, or hazard paint on steel
-      for (const s of [-1, 1]) {
-        if (steel)
-          for (let k = 0; k < Math.floor(hl * 4); k++)
-            b.box(
-              0.13,
-              0.006,
-              0.07,
-              P(-hl + 0.125 + k * 0.25, TOP + 0.003, s * (hw - 0.05)),
-              k % 2 ? 0x2b2d30 : 0xc89a2a,
-              yaw,
-            );
-        else
-          b.box(
-            hl * 2,
-            0.012,
-            0.07,
-            P(0, TOP + 0.002, s * (hw - 0.035)),
-            tone(0.45),
-            yaw,
-          );
-      }
-      // abutments where it meets each bank (their tops under the deck, so nothing is coplanar)
-      for (const s of [-1, 1])
-        b.box(
-          0.4,
-          0.4,
-          hw * 2 + 0.12,
-          P(s * (hl + 0.1), -0.025 - 0.2, 0),
-          steel ? 0x3a3634 : 0x6a655c,
-          yaw,
-        );
-      // piers into the river, a cap beam across under each
-      const piers = Math.max(1, Math.round((hl * 2) / 1.8));
-      for (let k = 0; k < piers; k++) {
-        const u = -hl + (k + 0.5) * ((hl * 2) / piers);
-        b.box(0.24, 0.12, hw * 2 + 0.1, P(u, -0.2, 0), 0x34322f, yaw);
-        for (const s of [-0.6, 0.6])
-          b.box(
-            0.26,
-            0.9,
-            0.26,
-            P(u, -0.7, s * hw),
-            steel ? 0x2a2a2c : 0x5d5850,
-            yaw,
-          );
-      }
-    }
-    // planks (or plates) across the crossing, over the main deck and the side bays alike; each is
-    // laid only where it's decked right across, so none overhangs the water
-    const len = main ? hl * 2 : a1 - a0;
-    const nP = Math.max(4, Math.round(len / (steel ? 0.45 : 0.21)));
-    const pitch = len / nP;
-    const pw = pitch - (steel ? 0.04 : 0.035);
-    const from = Math.floor((a0 - mid + (main ? hl : len / 2)) / pitch) - 1;
-    const to = Math.ceil((a1 - mid + (main ? hl : len / 2)) / pitch) + 1;
-    for (let k = from; k <= to; k++) {
-      const u = -(main ? hl : len / 2) + (k + 0.5) * pitch;
-      let runStart = 0;
-      let runKind = 0;
-      const nv = Math.ceil((across + 0.6) / S) * 2;
-      for (let j = 0, v = -(nv / 2) * S; j <= nv; j++, v += S) {
-        let kd = j === nv ? 0 : 2;
-        for (let q = -2; q <= 2 && kd; q++)
-          kd = Math.min(kd, kind(u + q * (pw / 4 + 0.01), v));
-        if (kd === runKind) continue;
-        // (from its first decked sample to its last, so a square-cut end never pokes past a corner)
-        const end = v - S;
-        if (runKind && end - runStart > 0.06) {
-          const top = runKind === 2 ? TOP : BAY;
-          const bot = runKind === 2 ? 0.012 : 0.002;
-          const shadeK = steel
-            ? k % 2
-              ? 0.9
-              : 1.02
-            : 0.86 + hash(k, 3) * 0.24;
-          b.box(
-            pw,
-            top - bot,
-            end - runStart,
-            P(u, (top + bot) / 2, (runStart + end) / 2),
-            tone(shadeK * (runKind === 2 ? 1 : 0.74)),
-            yaw,
-          );
-        }
-        runStart = v;
-        runKind = kd;
-      }
-    }
-    // kerbs and rails along the run's outline wherever it meets the water (not where it joins the bank)
-    const corners = new Map<number, { x: number; z: number }>();
-    const KW = 0.09;
-    for (const i of tiles) {
-      const tx = i % W;
-      const ty = Math.floor(i / W);
-      for (const [dx, dy] of N4) {
-        const t = T(tx + dx, ty + dy);
-        if (mine(tx + dx, ty + dy) || dry(t)) continue;
-        const along = dy !== 0; // the edge runs along x
-        const ex = tx + 0.5 + dx * (0.5 - KW / 2);
-        const ez = ty + 0.5 + dy * (0.5 - KW / 2);
-        if (steel) {
-          // hazard-striped kerb, a top rail and a mid rail
-          for (let k = 0; k < 4; k++) {
-            const o = -0.375 + k * 0.25;
-            b.box(
-              along ? 0.25 : KW,
-              0.07,
-              along ? KW : 0.25,
-              [ex + (along ? o : 0), 0.035, ez + (along ? 0 : o)],
-              k % 2 ? 0x2b2d30 : 0xc89a2a,
-            );
-          }
-          for (const y of [0.33, 0.19])
-            b.box(
-              along ? 1 : 0.045,
-              0.04,
-              along ? 0.045 : 1,
-              [ex, y, ez],
-              0x5a5550,
-            );
-        } else {
-          b.box(
-            along ? 1 : KW,
-            0.075,
-            along ? KW : 1,
-            [ex, 0.0375, ez],
-            tone(0.5),
-          );
-          b.box(
-            along ? 1 : 0.05,
-            0.045,
-            along ? 0.05 : 1,
-            [ex, 0.24, ez],
-            0x5a4632,
-          );
-        }
-        // the edge's two ends get posts
-        const ends = along
-          ? [
-              [tx, ty + (dy > 0 ? 1 : 0)],
-              [tx + 1, ty + (dy > 0 ? 1 : 0)],
-            ]
-          : [
-              [tx + (dx > 0 ? 1 : 0), ty],
-              [tx + (dx > 0 ? 1 : 0), ty + 1],
-            ];
-        for (const [vx, vz] of ends)
-          corners.set(vz! * (W + 1) + vx!, { x: vx!, z: vz! });
-      }
-    }
-    for (const { x, z } of corners.values()) {
-      // nudge each post into the deck (away from the water round the corner)
-      let ox = 0;
-      let oz = 0;
-      let n = 0;
-      for (const [qx, qz] of [
-        [-1, -1],
-        [0, -1],
-        [-1, 0],
-        [0, 0],
-      ] as const)
-        if (mine(x + qx, z + qz)) {
-          ox += qx * 2 + 1;
-          oz += qz * 2 + 1;
-          n++;
-        }
-      const px = x + Math.sign(ox) * KW * 0.55;
-      const pz = z + Math.sign(oz) * KW * 0.55;
-      b.box(
-        0.09,
-        steel ? 0.36 : 0.27,
-        0.09,
-        [px, steel ? 0.18 : 0.135, pz],
-        steel ? tone(0.8) : tone(0.5),
-      );
-      // a pile under each outer corner, down into the river
-      if (n === 1)
-        b.box(
-          0.13,
-          0.9,
-          0.13,
-          [x + Math.sign(ox) * 0.12, -0.55, z + Math.sign(oz) * 0.12],
-          steel ? 0x2a2a2c : 0x4a3a2c,
-        );
-    }
+    const x = openCrossing(b, w, found, run, steel, tone, spans);
+    layBed(x);
+    if (x.main) layMainDeck(x);
+    layPlanks(x);
+    layPosts(x, layOutline(x));
   }
   return { geo: b.empty ? null : b.build(), spans };
 }

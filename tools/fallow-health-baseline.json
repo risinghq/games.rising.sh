@@ -78,7 +78,7 @@
     },
     "games/battledrones/src/game/three/terrain/bridges.ts": {
       "complexity_critical": {
-        "count": 2
+        "count": 1
       }
     },
     "games/battledrones/src/game/three/terrain/props.ts": {
@@ -112,11 +112,6 @@
       }
     },
     "games/battledrones/src/sim/ai/goliath/lift.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
-    "games/battledrones/src/sim/ai/goliath/sites.ts": {
       "complexity_critical": {
         "count": 1
       }
@@ -321,7 +316,6 @@
   "target_keys": [
     "games/emberwick/src/editor/objects.ts:high impact",
     "games/emberwick/src/magic/fires.ts:high impact",
-    "games/battledrones/src/sim/ai/goliath/sites.ts:high impact",
     "games/emberwick/src/world/mountain.ts:complexity",
     "games/battledrones/src/arena/orders/names.ts:high impact",
     "games/pumpkin-farmer/src/sim/season/visit.ts:complexity",
@@ -547,12 +541,12 @@
     "games/battledrones/tools/balance.ts:complexity",
     "games/battledrones/tests/duel-fullstack.test.ts:complexity",
     "games/emberwick/src/world/grass_scatter.ts:complexity",
-    "games/battledrones/src/game/three/terrain/bridges.ts:complexity",
     "games/pumpkin-farmer/src/ui/season/cards.ts:complexity",
     "games/pumpkin-farmer/src/render/folk/crowd.ts:complexity",
     "games/pumpkin-farmer/src/render/patch/bugs.ts:complexity",
     "games/battledrones/tests/ops-pilots.ts:complexity",
     "games/battledrones/src/game/three/canopy.ts:complexity",
+    "games/battledrones/src/game/three/terrain/bridges.ts:complexity",
     "games/battledrones/tests/versus-feed.test.ts:complexity",
     "games/battledrones/src/link/modem/rx.ts:complexity",
     "games/tree-appreciator/src/skeleton/grow.ts:complexity",
