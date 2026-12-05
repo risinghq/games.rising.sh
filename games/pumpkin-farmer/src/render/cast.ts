@@ -197,11 +197,29 @@ export default function createCast(K: Kit) {
     TPS = T.calendar.weekend.ticksPerSecond;
   let dustT = 0,
     served = 0;
+  /** One frame's clocks: real seconds, game seconds, and the speed past which a move counts as a snap. */
+  interface Pace {
+    dt: number;
+    gdt: number;
+    snapV: number;
+  }
+  const plant = (root: THREE.Object3D, p: THREE.Vector3) =>
+    root.position.set(p.x, K.world.heightAt(p.x, p.z), p.z);
+  const speedSinceLast = (pos: THREE.Vector3, dt: number) =>
+    last.distanceTo(pos) / Math.max(dt, 1e-4);
+  // ease toward the measured speed, ignoring a snap
+  const ease = (vel: number, v: number, { dt, snapV }: Pace) =>
+    v > snapV ? vel : lerp(vel, v, damp(dt, 14));
+
   function sync(s: State, dt: number) {
     const sp = s.meta.species || "possum",
       gdt = gameDt(clk, s, dt, TPS);
     // game seconds a real second (2 at 2x): what counts as a snap rather than a run scales with it
-    const snapV = 12 * Math.max(1, dt > 1e-6 ? gdt / dt : 1);
+    const pace: Pace = {
+      dt,
+      gdt,
+      snapV: 12 * Math.max(1, dt > 1e-6 ? gdt / dt : 1),
+    };
     const { farmer, gran } = crew && sp === species ? crew : build(sp);
     const newFarm = s.clock.phase === "newgame";
     stageNewFarm(newFarm, dt, farmer);
@@ -210,57 +228,10 @@ export default function createCast(K: Kit) {
       s.clock.phase === "october" && (s.clock.minute ?? 0) >= 540
         ? s.season.farmer
         : null;
-    const weekend = !!sf;
-    // ---- the farmer
     if (newFarm && !F.hold) {
-      farmer.root.position.set(
-        F.pos.x,
-        K.world.heightAt(F.pos.x, F.pos.z),
-        F.pos.z,
-      );
+      plant(farmer.root, F.pos);
       F.vel = 0;
-    } else if (!F.hold) {
-      last.copy(F.pos);
-      let dx: number, dz: number, d: number;
-      if (sf) {
-        // weekends: glide after the sim's once-a-tick positions at the farmer's true speed (a load or a new day snaps)
-        const g = glide(F.g, sf.x, sf.z, tickKey(s), s.clock.acc || 0, 6);
-        dx = g.x - F.pos.x;
-        dz = g.z - F.pos.z;
-        d = Math.hypot(dx, dz);
-        F.pos.set(g.x, 0, g.z);
-      } else {
-        // idle: a steady amble between favourite spots
-        F.g.key = undefined;
-        const [tx, tz] = idleTarget(dt);
-        dx = tx - F.pos.x;
-        dz = tz - F.pos.z;
-        d = Math.hypot(dx, dz);
-        if (d > 1e-3) {
-          const step = Math.min(d, 1.25 * dt);
-          F.pos.x += (dx / d) * step;
-          F.pos.z += (dz / d) * step;
-        }
-      }
-      const v = last.distanceTo(F.pos) / Math.max(dt, 1e-4);
-      F.vel = v > snapV ? F.vel : lerp(F.vel, v, damp(dt, 14)); // ignore a snap
-      if (d > 1e-3 && (weekend ? v > 0.05 : d > 0.05))
-        turnTo(farmer.root, Math.atan2(dx, dz), damp(weekend ? gdt : dt, 12));
-      else if (!weekend)
-        turnTo(farmer.root, Math.atan2(-3 - F.pos.x, 0 - F.pos.z), damp(dt, 2));
-      farmer.root.position.set(
-        F.pos.x,
-        K.world.heightAt(F.pos.x, F.pos.z),
-        F.pos.z,
-      );
-      if (F.vel > 4 && (dustT -= dt) <= 0) {
-        fx.dust(
-          F.pos.x - Math.sin(farmer.root.rotation.y) * 0.3,
-          F.pos.z - Math.cos(farmer.root.rotation.y) * 0.3,
-        );
-        dustT = 0.07;
-      }
-    }
+    } else if (!F.hold) moveFarmer(s, sf, farmer, pace);
     // the legs keep pace with the ground (folk.js gait): a walk, a real run at a sprint, a heavy stride with the wagon
     actAnimate(
       F,
@@ -269,15 +240,77 @@ export default function createCast(K: Kit) {
       F.vel,
       sf?.carry === "wagon" ? { pull: true } : {},
     );
-    // ---- Gran at the stand
+    tendGran(gran, dt);
+    syncWeighmaster(s, dt);
+    if (newFarm && !dog.hold) {
+      plant(dog.rig.root, dog.pos);
+      dog.vel = 0;
+    } else if (!dog.hold) moveDog(farmer, pace);
+    dog.rig.animate(dt, dog.vel, {
+      sit: F.vel < 0.2 && dog.vel < 0.2,
+      happy: F.vel > 2 || dog.happy > 0,
+    });
+    dog.happy = Math.max(0, dog.happy - dt);
+    claimTaps();
+  }
+  function moveFarmer(
+    s: State,
+    sf: State["season"]["farmer"] | null,
+    farmer: Folk,
+    pace: Pace,
+  ) {
+    const { dt, gdt } = pace,
+      weekend = !!sf;
+    last.copy(F.pos);
+    const [dx, dz] = sf ? glideFarmer(s, sf) : ambleFarmer(dt),
+      d = Math.hypot(dx, dz);
+    const v = speedSinceLast(F.pos, dt);
+    F.vel = ease(F.vel, v, pace);
+    if (d > 1e-3 && (weekend ? v > 0.05 : d > 0.05))
+      turnTo(farmer.root, Math.atan2(dx, dz), damp(weekend ? gdt : dt, 12));
+    else if (!weekend)
+      turnTo(farmer.root, Math.atan2(-3 - F.pos.x, 0 - F.pos.z), damp(dt, 2));
+    plant(farmer.root, F.pos);
+    if (F.vel > 4 && (dustT -= dt) <= 0) {
+      fx.dust(
+        F.pos.x - Math.sin(farmer.root.rotation.y) * 0.3,
+        F.pos.z - Math.cos(farmer.root.rotation.y) * 0.3,
+      );
+      dustT = 0.07;
+    }
+  }
+  // weekends: glide after the sim's once-a-tick positions at the farmer's true speed (a load or a new day snaps)
+  function glideFarmer(s: State, sf: { x: number; z: number }): XZ {
+    const g = glide(F.g, sf.x, sf.z, tickKey(s), s.clock.acc || 0, 6);
+    const step: XZ = [g.x - F.pos.x, g.z - F.pos.z];
+    F.pos.set(g.x, 0, g.z);
+    return step;
+  }
+  // idle: a steady amble between favourite spots; returns the way still to go
+  function ambleFarmer(dt: number): XZ {
+    F.g.key = undefined;
+    const [tx, tz] = idleTarget(dt);
+    const dx = tx - F.pos.x,
+      dz = tz - F.pos.z,
+      d = Math.hypot(dx, dz);
+    if (d > 1e-3) {
+      const step = Math.min(d, 1.25 * dt);
+      F.pos.x += (dx / d) * step;
+      F.pos.z += (dz / d) * step;
+    }
+    return [dx, dz];
+  }
+  function tendGran(gran: Folk, dt: number) {
     if (!G.hold) {
       gran.root.position.copy(G.pos);
       turnTo(gran.root, 0.9, damp(dt, 3));
     }
     served = Math.max(0, served - dt);
     actAnimate(G, gran, dt, 0, served > 0 ? { nod: true } : {});
-    // ---- the Weighmaster: only on weigh-off day, from his entrance (the 'arrive' step of the dawn swoop) on.
-    // Never on the eve, the Night Watch or while the pallets roll in at dawn: the camera is on the empty scale first.
+  }
+  // the Weighmaster: only on weigh-off day, from his entrance (the 'arrive' step of the dawn swoop) on.
+  // Never on the eve, the Night Watch or while the pallets roll in at dawn: the camera is on the empty scale first.
+  function syncWeighmaster(s: State, dt: number) {
     const wmDue =
       s.clock.phase === "weighoff" &&
       s.weighoff.stage !== null &&
@@ -297,64 +330,54 @@ export default function createCast(K: Kit) {
     }
     if (wmState === "arriving") revealWeighmaster(dt);
     if (wm.root.visible) wm.update(dt);
-    // ---- Biscuit at heel: behind and a little to the side, sits when the farmer stops (on the dock: his spot)
-    if (newFarm && !dog.hold) {
-      dog.rig.root.position.set(
-        dog.pos.x,
-        K.world.heightAt(dog.pos.x, dog.pos.z),
-        dog.pos.z,
-      );
-      dog.vel = 0;
-    } else if (!dog.hold) {
-      // heel: behind and to one side, or the other side, or further back, whichever isn't inside the stand
-      const fr = farmer.root,
-        sy = Math.sin(fr.rotation.y),
-        cy = Math.cos(fr.rotation.y);
-      let hx = F.pos.x,
-        hz = F.pos.z;
-      for (const [back, side] of HEEL) {
-        hx = F.pos.x - sy * back + cy * side;
-        hz = F.pos.z - cy * back - sy * side;
-        if (!K.world.blocked(hx, hz)) break;
-      }
-      last.copy(dog.pos);
-      const dx = hx - dog.pos.x,
-        dz = hz - dog.pos.z,
-        d = Math.hypot(dx, dz);
-      // he matches the farmer's pace and closes the gap to his heel spot, bounding up to 8 u/s (game time: 16 at 2x) to
-      // catch a sprint
-      if (d > 8) dog.pos.set(hx, 0, hz);
-      else if (d > 0.15) {
-        const step = Math.min(d - 0.1, 8 * gdt, F.vel * dt + 2 * d * gdt);
-        dog.pos.x += (dx / d) * step;
-        dog.pos.z += (dz / d) * step;
-      }
-      const dv = last.distanceTo(dog.pos) / Math.max(dt, 1e-4);
-      dog.vel = dv > snapV ? dog.vel : lerp(dog.vel, dv, damp(dt, 14));
-      if (dog.vel > 0.1)
-        turnTo(
-          dog.rig.root,
-          Math.atan2(dog.pos.x - last.x, dog.pos.z - last.z),
-          damp(gdt, 10),
-        );
-      else
-        turnTo(
-          dog.rig.root,
-          Math.atan2(F.pos.x - dog.pos.x, F.pos.z - dog.pos.z),
-          damp(dt, 3),
-        );
-      dog.rig.root.position.set(
-        dog.pos.x,
-        K.world.heightAt(dog.pos.x, dog.pos.z),
-        dog.pos.z,
-      );
+  }
+  // Biscuit at heel: behind and a little to the side, sits when the farmer stops (on the dock: his spot)
+  function moveDog(farmer: Folk, pace: Pace) {
+    const { dt, gdt } = pace;
+    const [hx, hz] = heelSpot(farmer);
+    last.copy(dog.pos);
+    const dx = hx - dog.pos.x,
+      dz = hz - dog.pos.z,
+      d = Math.hypot(dx, dz);
+    // he matches the farmer's pace and closes the gap to his heel spot, bounding up to 8 u/s (game time: 16 at 2x) to
+    // catch a sprint
+    if (d > 8) dog.pos.set(hx, 0, hz);
+    else if (d > 0.15) {
+      const step = Math.min(d - 0.1, 8 * gdt, F.vel * dt + 2 * d * gdt);
+      dog.pos.x += (dx / d) * step;
+      dog.pos.z += (dz / d) * step;
     }
-    dog.rig.animate(dt, dog.vel, {
-      sit: F.vel < 0.2 && dog.vel < 0.2,
-      happy: F.vel > 2 || dog.happy > 0,
-    });
-    dog.happy = Math.max(0, dog.happy - dt);
-    // Biscuit is a toy (he rolls over); the farmer only wins taps nothing else claims
+    dog.vel = ease(dog.vel, speedSinceLast(dog.pos, dt), pace);
+    if (dog.vel > 0.1)
+      turnTo(
+        dog.rig.root,
+        Math.atan2(dog.pos.x - last.x, dog.pos.z - last.z),
+        damp(gdt, 10),
+      );
+    else
+      turnTo(
+        dog.rig.root,
+        Math.atan2(F.pos.x - dog.pos.x, F.pos.z - dog.pos.z),
+        damp(dt, 3),
+      );
+    plant(dog.rig.root, dog.pos);
+  }
+  // heel: behind and to one side, or the other side, or further back, whichever isn't inside the stand
+  function heelSpot(farmer: Folk): XZ {
+    const fr = farmer.root,
+      sy = Math.sin(fr.rotation.y),
+      cy = Math.cos(fr.rotation.y);
+    let hx = F.pos.x,
+      hz = F.pos.z;
+    for (const [back, side] of HEEL) {
+      hx = F.pos.x - sy * back + cy * side;
+      hz = F.pos.z - cy * back - sy * side;
+      if (!K.world.blocked(hx, hz)) break;
+    }
+    return [hx, hz];
+  }
+  // Biscuit is a toy (he rolls over); the farmer only wins taps nothing else claims
+  function claimTaps() {
     hit.add(
       {
         kind: "toy",
