@@ -2,7 +2,8 @@
 // The scene runs in three parts: the setup cutscene, the timed battle in 05_midnight-battle.ts,
 // and the midnight cutscene that ends the game.
 import { PI } from "../core/shared.js";
-import { KFIRES, SITES } from "../reg_b/region-types-paths.js";
+import { SITES } from "../reg_b/region-types-paths.js";
+import { KFIRES } from "../core/kfires.js";
 import { player } from "../chars/population/placement.js";
 import { burst } from "../systems/particles.js";
 import { TIME } from "../systems/lighting/time_keys.js";

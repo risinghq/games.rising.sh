@@ -1,10 +1,10 @@
 import { PI } from "../../core/shared.js";
 import { B } from "../../core/geometry/builder.js";
-import { Building, GeomRoof } from "../building_state.js";
+import { Building, GeomRoof } from "../../core/geometry/building_state.js";
 import { chimney } from "../stairs_fixtures.js";
 import { gableRoof, hipRoof } from "../roofs.js";
 import { RectPlan } from "./model.js";
-import { OUT } from "../../world/scene.js";
+import { OUT } from "../../core/geometry/batches.js";
 
 const THATCH_THICKNESS = 0.42;
 const TILE_ROOF_THICKNESS = 0.16;

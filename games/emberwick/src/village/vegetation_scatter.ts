@@ -2,7 +2,7 @@ import { R, TAU, fbm2, rnd } from "../core/shared.js";
 import { MOUTH } from "../core/terrain/layout.js";
 import { riverDist } from "../core/terrain/natural_height.js";
 import { mountainH } from "../core/terrain/height_cache.js";
-import { BUILDINGS } from "../build/building_state.js";
+import { BUILDINGS } from "../core/geometry/building_state.js";
 import { pathInfo, slopeAt } from "../world/ground.js";
 import { bush, rock, tree } from "../world/trees_and_props.js";
 import { grassBlocked } from "../world/grass_rules.js";

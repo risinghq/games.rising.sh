@@ -16,7 +16,7 @@ import { B } from "../core/geometry/builder.js";
 import { cyl, torus } from "../core/geometry/primitives.js";
 import { WATER_Y, walkPolyW } from "../core/physics.js";
 import { addEmitter } from "../core/emitters.js";
-import { withLocal } from "../build/building_state.js";
+import { withLocal } from "../core/geometry/building_state.js";
 import { scene } from "../world/scene.js";
 import {
   LAMPS,

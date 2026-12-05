@@ -5,7 +5,7 @@ import { B } from "@/core/geometry/builder.js";
 import { ball, box, cyl } from "@/core/geometry/primitives.js";
 import { colBox } from "@/core/physics.js";
 import { light } from "@/props/context.js";
-import { kfire } from "@/reg_b/region-types-paths.js";
+import { kfire } from "@/core/kfires.js";
 import { UGP } from "../../state.js";
 import { cobweb, rubble } from "../../props/cave.js";
 import { STONE_PALE } from "./layout.js";

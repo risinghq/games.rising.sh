@@ -5,7 +5,7 @@ import {
   GeomBuildOptions,
   GeomOpening,
   GeomWallStyle,
-} from "../building_state.js";
+} from "../../core/geometry/building_state.js";
 
 const WALL_PIECE_MIN_SIZE = 0.005;
 const WALL_FACE_GAP = 0.02;

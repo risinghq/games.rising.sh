@@ -4,7 +4,10 @@ import { box, slab } from "../../core/geometry/primitives.js";
 import { rectPts, walkPoly, walkRect } from "../../core/physics.js";
 import { addCarve } from "../../core/terrain/carves.js";
 import { GeomColor, GeomVec2, WOOD } from "../../props/context.js";
-import { GeomCellar, GeomRectSpec } from "../building_state.js";
+import {
+  GeomCellar,
+  GeomRectSpec,
+} from "../../core/geometry/building_state.js";
 import { railing } from "../stairs_fixtures.js";
 import {
   DEFAULT_FOUNDATION_DEPTH,

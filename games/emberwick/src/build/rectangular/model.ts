@@ -6,7 +6,7 @@ import {
   GeomRectSpec,
   GeomWallSide,
   GeomWallStyle,
-} from "../building_state.js";
+} from "../../core/geometry/building_state.js";
 
 export const WALL_SIDES: GeomWallSide[] = ["S", "N", "E", "W"];
 export const FOUNDATION_STONE = 0x8b857a;

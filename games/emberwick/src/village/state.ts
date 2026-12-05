@@ -2,7 +2,7 @@
 //  EMBERWICK — the village. Buildings, interiors, plaza, river and fields.
 // ============================================================================
 import { GeomColor } from "../props/context.js";
-import { Building, GeomOpenType } from "../build/building_state.js";
+import { Building, GeomOpenType } from "../core/geometry/building_state.js";
 
 interface RegionOpeningOpts {
   type?: GeomOpenType;

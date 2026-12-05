@@ -6,10 +6,14 @@ import { rectPts, walkPoly, walkRect } from "../core/physics.js";
 import { addPad, padLevel } from "../core/terrain/pads.js";
 import { addCarve } from "../core/terrain/carves.js";
 import { GeomVec2, WOOD } from "../props/context.js";
-import { Building, GeomOctSpec, planeHere } from "./building_state.js";
+import {
+  Building,
+  GeomOctSpec,
+  planeHere,
+} from "../core/geometry/building_state.js";
 import { buildWall } from "./walls/wall.js";
 import { railing, stairs } from "./stairs_fixtures.js";
-import { OUT } from "../world/scene.js";
+import { OUT } from "../core/geometry/batches.js";
 
 export function buildOct(s: GeomOctSpec) {
   const Rr = s.R,

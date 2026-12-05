@@ -1,7 +1,7 @@
 // ---- area registry: folk inside custom houses and wanderers --------------------------------------------------------------------
 import { TAU, makeRng } from "@/core/shared.js";
 import { pip } from "@/core/physics.js";
-import { Building } from "@/build/building_state.js";
+import { Building } from "@/core/geometry/building_state.js";
 import { EditorArea, EditorNpcCharacter, EditorPoint } from "../../types.js";
 import { hashStr } from "../../catalogue/ground.js";
 import { clearWalk } from "../area-templates.js";

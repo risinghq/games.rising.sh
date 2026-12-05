@@ -10,7 +10,7 @@ import { chandelier, wallLantern } from "../props/lights_plants.js";
 import { lectern, pew } from "../props/specialty_fixtures.js";
 import { jackOLantern } from "../props/outdoor.js";
 import { buildRect } from "../build/rectangular/plan.js";
-import { kfire } from "../reg_b/region-types-paths.js";
+import { kfire } from "../core/kfires.js";
 import { RegionOpening, V, dr, wn } from "./state.js";
 
 export function buildChapel() {

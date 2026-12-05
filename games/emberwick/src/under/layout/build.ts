@@ -4,7 +4,7 @@ import { PI, entriesOf, lerp } from "../../core/shared.js";
 import { worldMat } from "../../core/materials/world_material.js";
 import { MOUTH } from "../../core/terrain/layout.js";
 import { addCarve } from "../../core/terrain/carves.js";
-import { Building } from "../../build/building_state.js";
+import { Building } from "../../core/geometry/building_state.js";
 import { scene } from "../../world/scene.js";
 import { makeWater } from "../../world/water.js";
 import { RegionPoint } from "../../reg_a/vegetation-types.js";

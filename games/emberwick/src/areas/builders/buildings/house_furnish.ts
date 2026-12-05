@@ -25,7 +25,7 @@ import {
 import { chandelier, lanternHang, plantPot } from "@/props/lights_plants.js";
 import { hayBale } from "@/props/specialty_fixtures.js";
 import { cart } from "@/props/outdoor.js";
-import { Building } from "@/build/building_state.js";
+import { Building } from "@/core/geometry/building_state.js";
 import { fireplace, hangingHerbs, shelfUnit } from "@/village/room_props.js";
 import { EditorHandle, EditorProps } from "../../types.js";
 

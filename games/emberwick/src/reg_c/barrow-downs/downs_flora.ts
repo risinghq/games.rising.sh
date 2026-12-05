@@ -2,7 +2,7 @@ import { R, rnd } from "../../core/shared.js";
 import { B } from "../../core/geometry/builder.js";
 import { wDowns } from "../../core/terrain/natural_height.js";
 import { inWorld } from "../../core/terrain/height_cache.js";
-import { OUT } from "../../world/scene.js";
+import { OUT } from "../../core/geometry/batches.js";
 import { plant } from "../../reg_a/instancing.js";
 import { standingStone } from "../../reg_b/region-setpieces.js";
 import { farOk } from "../../reg_b/southfields/far_placement.js";

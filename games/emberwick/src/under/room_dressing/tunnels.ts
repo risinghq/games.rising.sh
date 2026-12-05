@@ -11,7 +11,7 @@ import { stool, table } from "../../props/furniture.js";
 import { bottle, mug } from "../../props/tableware.js";
 import { barrel, crate, rug, sack } from "../../props/interior_fixtures.js";
 import { wallLantern } from "../../props/lights_plants.js";
-import { withLocal } from "../../build/building_state.js";
+import { withLocal } from "../../core/geometry/building_state.js";
 import { scene } from "../../world/scene.js";
 import { RegionPoint } from "../../reg_a/vegetation-types.js";
 import { UGM, UGMAT, UGP, UGR, ugBatch } from "../state.js";

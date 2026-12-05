@@ -1,7 +1,7 @@
 import { R, clamp, rnd } from "../../core/shared.js";
 import { riverDist, wFen, wGloam } from "../../core/terrain/natural_height.js";
 import { mountainH } from "../../core/terrain/height_cache.js";
-import { KFIRES } from "../../reg_b/region-types-paths.js";
+import { KFIRES } from "../../core/kfires.js";
 import { player } from "../../chars/population/placement.js";
 import { NIGHT } from "../../systems/lighting/light_pool.js";
 import { COMBAT } from "../../combat/enemy-core/state_stats.js";

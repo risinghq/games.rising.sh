@@ -2,7 +2,7 @@
 // Builder order is part of the contract: later builders rely on the batch state the
 // earlier ones leave, and the seeded rnd/R calls must stay in this sequence.
 import { B } from "../../core/geometry/builder.js";
-import { OUT } from "../../world/scene.js";
+import { OUT } from "../../core/geometry/batches.js";
 import {
   buildFestivalLines,
   buildFountain,

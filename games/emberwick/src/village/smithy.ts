@@ -15,7 +15,7 @@ import {
 } from "../props/specialty_fixtures.js";
 import { woodpile } from "../props/outdoor.js";
 import { buildRect } from "../build/rectangular/plan.js";
-import { kfire } from "../reg_b/region-types-paths.js";
+import { kfire } from "../core/kfires.js";
 import { V, dr, wn } from "./state.js";
 
 export function buildSmithy() {

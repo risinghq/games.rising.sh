@@ -85,6 +85,18 @@
         "patterns": ["games/chroma/**"]
       },
       {
+        "name": "emberwick-core",
+        "patterns": ["games/emberwick/src/core/**"]
+      },
+      {
+        "name": "emberwick-props",
+        "patterns": ["games/emberwick/src/props/**"]
+      },
+      {
+        "name": "emberwick-build",
+        "patterns": ["games/emberwick/src/build/**"]
+      },
+      {
         "name": "emberwick",
         "patterns": ["games/emberwick/**"]
       },
@@ -150,8 +162,20 @@
         "allow": ["kit"]
       },
       {
-        "from": "emberwick",
+        "from": "emberwick-core",
         "allow": ["kit"]
+      },
+      {
+        "from": "emberwick-props",
+        "allow": ["kit", "emberwick-core"]
+      },
+      {
+        "from": "emberwick-build",
+        "allow": ["kit", "emberwick-core", "emberwick-props"]
+      },
+      {
+        "from": "emberwick",
+        "allow": ["kit", "emberwick-core", "emberwick-props", "emberwick-build"]
       },
       {
         "from": "pumpkin-farmer-sim",

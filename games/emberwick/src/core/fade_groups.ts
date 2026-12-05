@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { CoreWorldMaterial, worldMat } from "./materials/world_material.js";
 import { Batch } from "./geometry/batches.js";
-import { Building } from "../build/building_state.js";
+import { Building } from "./geometry/building_state.js";
 
 type CoreFadeKind =
   | "static"

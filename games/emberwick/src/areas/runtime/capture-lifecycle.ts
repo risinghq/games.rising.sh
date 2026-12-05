@@ -12,9 +12,9 @@ import {
   SMOKES,
   SPARKLES,
 } from "../../props/context.js";
-import { BUILDINGS, DOORS } from "../../build/building_state.js";
+import { BUILDINGS, DOORS } from "../../core/geometry/building_state.js";
 import { CANOPIES, NO_GRASS, PATHS } from "../../world/scene.js";
-import { KFIRES } from "../../reg_b/region-types-paths.js";
+import { KFIRES } from "../../core/kfires.js";
 import { ANIMALS, CHARS } from "../../chars/models/parts.js";
 import { BLOB_GEO } from "../../chars/models/blob_shadow.js";
 import { CUT } from "../../systems/cutaway.js";

@@ -11,7 +11,7 @@ import { wallShelf } from "../props/tableware.js";
 import { rug } from "../props/interior_fixtures.js";
 import { cauldron } from "../props/specialty_fixtures.js";
 import { buildRect } from "../build/rectangular/plan.js";
-import { OUT } from "../world/scene.js";
+import { OUT } from "../core/geometry/batches.js";
 import { pathInfo } from "../world/ground.js";
 import { RegionPoint } from "../reg_a/vegetation-types.js";
 import { plant } from "../reg_a/instancing.js";

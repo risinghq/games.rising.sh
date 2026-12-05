@@ -2,7 +2,7 @@
 import { rnd } from "../../core/shared.js";
 import { B } from "../../core/geometry/builder.js";
 import { fence, gravestone, jackOLantern } from "../../props/outdoor.js";
-import { OUT } from "../../world/scene.js";
+import { OUT } from "../../core/geometry/batches.js";
 
 const GRAVEYARD_FENCE: [number, number][] = [
   [31.6, -26.5],

@@ -10,7 +10,7 @@ import { groundAt } from "../core/terrain/ground.js";
 import { fadeGroups } from "../core/fade_groups.js";
 import { emitters } from "../core/emitters.js";
 import { ANIMS, FIRES, SMOKES } from "../props/context.js";
-import { BUILDINGS, DOORS } from "../build/building_state.js";
+import { BUILDINGS, DOORS } from "../core/geometry/building_state.js";
 import { PATHS, camera, renderer, scene } from "../world/scene.js";
 import { pool } from "../world/sky.js";
 import { terrainRefresh } from "../world/terrain.js";
@@ -19,12 +19,12 @@ import { refreshGrass } from "../world/grass_lifecycle.js";
 import { GRASS } from "../world/grass_state.js";
 import { IVEG } from "../reg_a/vegetation-types.js";
 import {
-  KFIRES,
   LAMPS,
   SITES,
   STONESETS,
   THORNS,
 } from "../reg_b/region-types-paths.js";
+import { KFIRES } from "../core/kfires.js";
 import { UG, UGM, UGP, UGR } from "../under/state.js";
 import { ugRegionAt } from "../under/regions/lookup.js";
 import { V } from "../village/state.js";

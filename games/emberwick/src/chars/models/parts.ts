@@ -4,7 +4,7 @@ import { worldMat } from "../../core/materials/world_material.js";
 import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { cyl } from "../../core/geometry/primitives.js";
-import { withLocal } from "../../build/building_state.js";
+import { withLocal } from "../../core/geometry/building_state.js";
 import { ActorAnimal, ActorEntity } from "../types.js";
 
 const charMat: THREE.Material = worldMat({ rough: 0.78 }); // villagers: sliced away with the surface

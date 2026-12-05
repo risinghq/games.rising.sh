@@ -10,12 +10,11 @@ import { box, cyl, sph } from "../core/geometry/primitives.js";
 import { CTX } from "../core/geometry/build_context.js";
 import { FadeGroup } from "../core/fade_groups.js";
 import { addEmitter } from "../core/emitters.js";
-import { Building } from "../build/building_state.js";
-import { kfire } from "../reg_b/region-types-paths.js";
+import { Building } from "../core/geometry/building_state.js";
+import { kfire } from "../core/kfires.js";
 
-export type GeomColor = number | THREE.Color;
-export type GeomVec2 = [number, number];
-export type GeomVec3 = [number, number, number];
+import type { GeomColor, GeomVec2, GeomVec3 } from "../core/geometry/types.js";
+export type { GeomColor, GeomVec2, GeomVec3 };
 type GeomRng = () => number;
 type GeomAnim = (dt: number, t: number) => void;
 

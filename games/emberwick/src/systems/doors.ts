@@ -1,7 +1,7 @@
 // ---- doors ---------------------------------------------------------------------------------------------------
 import * as THREE from "three";
 import { dampf } from "../core/shared.js";
-import { DOORS } from "../build/building_state.js";
+import { DOORS } from "../core/geometry/building_state.js";
 import { CHARS } from "../chars/models/parts.js";
 
 const _dm = new THREE.Matrix4();

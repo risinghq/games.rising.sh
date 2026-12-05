@@ -9,7 +9,7 @@ import { table } from "../../props/furniture.js";
 import { bottle, mug, wallShelf } from "../../props/tableware.js";
 import { barrel, crate, rug, sack } from "../../props/interior_fixtures.js";
 import { wallLantern } from "../../props/lights_plants.js";
-import { Building } from "../../build/building_state.js";
+import { Building } from "../../core/geometry/building_state.js";
 import { stairs } from "../../build/stairs_fixtures.js";
 import { RegionPoint } from "../../reg_a/vegetation-types.js";
 import { UGP, ugBatch } from "../state.js";

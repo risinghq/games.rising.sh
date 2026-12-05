@@ -1,6 +1,7 @@
 // ---- endings ------------------------------------------------------------------------------------------------------------------
 import { PI } from "../core/shared.js";
-import { KFIRES, SITES } from "../reg_b/region-types-paths.js";
+import { SITES } from "../reg_b/region-types-paths.js";
+import { KFIRES } from "../core/kfires.js";
 import { CHARS } from "../chars/models/parts.js";
 import { TIME } from "../systems/lighting/time_keys.js";
 import { teleportParty } from "../systems/companions.js";

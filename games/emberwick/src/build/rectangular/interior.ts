@@ -1,6 +1,6 @@
 import { B } from "../../core/geometry/builder.js";
 import { WOOD } from "../../props/context.js";
-import { GeomOpenType, planeHere } from "../building_state.js";
+import { GeomOpenType, planeHere } from "../../core/geometry/building_state.js";
 import { buildWall } from "../walls/wall.js";
 import { railing, stairs } from "../stairs_fixtures.js";
 import { RectPlan, rectStyle } from "./model.js";

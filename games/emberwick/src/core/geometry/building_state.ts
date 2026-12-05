@@ -4,10 +4,11 @@
 //  cutaway system can ghost walls, hide upper floors and lift the roof.
 // ============================================================================
 import * as THREE from "three";
-import { DEG, V3 } from "../core/shared.js";
-import { B } from "../core/geometry/builder.js";
-import { CoreFadeGroupOpts, FadeGroup } from "../core/fade_groups.js";
-import { CTX, GeomColor, GeomVec2 } from "../props/context.js";
+import { DEG, V3 } from "../shared.js";
+import { B } from "./builder.js";
+import { CoreFadeGroupOpts, FadeGroup } from "../fade_groups.js";
+import { CTX } from "./build_context.js";
+import type { GeomColor, GeomVec2 } from "./types.js";
 
 export type GeomWallSide = "S" | "N" | "E" | "W";
 type GeomRail = [number, number, number, number];
