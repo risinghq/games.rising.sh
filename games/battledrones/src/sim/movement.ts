@@ -481,69 +481,80 @@ function separate(w: World, driving: Set<number>): void {
   const units = [...w.units.values()].filter(
     (u) => u.order.type !== "lift" && !isLifted(u),
   );
-  for (let i = 0; i < units.length; i++) {
-    const a = units[i]!;
-    const da = UNITS[a.kind].domain;
-    const ia = isInfantry(a.kind);
-    for (let j = i + 1; j < units.length; j++) {
-      const b = units[j]!;
-      if (UNITS[b.kind].domain !== da) continue;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const reach = Math.max(1.2, UNITS[a.kind].radius + UNITS[b.kind].radius);
-      if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue;
-      const ib = isInfantry(b.kind);
-      if (ia !== ib && a.faction !== b.faction) continue; // enemy vehicle and squad: drive through
-      const d = hypot(dx, dy);
-      const minD = Math.max(0.7, UNITS[a.kind].radius + UNITS[b.kind].radius);
-      if (d >= minD) continue;
-      const push = (minD - d) / 2;
-      let ux: number;
-      let uy: number;
-      if (d < 1e-3) {
-        // perfectly coincident (e.g. spawned at the same tile centre): no
-        // direction to push along, so derive one deterministically — for a
-        // side's own pair from kinds and the clock, turned 180° for red (a
-        // quarter turn for green and purple), so mirror-image pairs split as
-        // mirror images
-        const angle =
-          a.faction === b.faction
-            ? ((KIND_INDEX[a.kind]! * 7 + KIND_INDEX[b.kind]! * 13 + w.tick) %
-                16) *
-                (Math.PI / 8) +
-              (a.faction === "red"
-                ? Math.PI
-                : a.faction === "green"
-                  ? Math.PI / 2
-                  : a.faction === "purple"
-                    ? Math.PI * 1.5
-                    : 0)
-            : ((a.id * 7 + b.id * 13) % 16) * (Math.PI / 8);
-        ux = sin(angle);
-        uy = -cos(angle);
-      } else {
-        ux = dx / d;
-        uy = dy / d;
-      }
-      const planted = (u: Unit) => !!u.goliath && !canWalk(u);
-      if (planted(a) && planted(b)) continue; // (two dug in never budge: their footprints can't overlap anyway)
-      if (planted(a) !== planted(b)) {
-        // a dug-in Goliath doesn't budge: the other takes the whole push
-        if (planted(a)) nudge(w, b, ux * push * 2, uy * push * 2);
-        else nudge(w, a, -ux * push * 2, -uy * push * 2);
-        continue;
-      }
-      if (ia !== ib && driving.has(ia ? b.id : a.id)) {
-        // a squad steps aside for a friendly vehicle on the move: it takes the whole push
-        const [veh, squad, sx, sy] = ia ? [b, a, -ux, -uy] : [a, b, ux, uy];
-        const s = stepAside(veh, sx, sy);
-        nudge(w, squad, s.x * push * 2, s.y * push * 2);
-        continue;
-      }
-      nudge(w, a, -ux * push, -uy * push);
-      nudge(w, b, ux * push, uy * push);
-    }
+  for (let i = 0; i < units.length; i++)
+    for (let j = i + 1; j < units.length; j++)
+      part(w, driving, units[i]!, units[j]!);
+}
+
+/** The side's own turn for a coincident pair's push, so mirror-image pairs split as mirror images. */
+const FACTION_TURN: Partial<Record<Faction, number>> = {
+  red: Math.PI,
+  green: Math.PI / 2,
+  purple: Math.PI * 1.5,
+};
+
+const planted = (u: Unit) => !!u.goliath && !canWalk(u);
+
+/** Push `a` and `b` apart when they stand too close (see separate for who gives way). */
+function part(w: World, driving: Set<number>, a: Unit, b: Unit): void {
+  if (UNITS[b.kind].domain !== UNITS[a.kind].domain) return;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const reach = Math.max(1.2, UNITS[a.kind].radius + UNITS[b.kind].radius);
+  if (Math.abs(dx) > reach || Math.abs(dy) > reach) return;
+  const ia = isInfantry(a.kind);
+  const ib = isInfantry(b.kind);
+  if (ia !== ib && a.faction !== b.faction) return; // enemy vehicle and squad: drive through
+  const d = hypot(dx, dy);
+  const minD = Math.max(0.7, UNITS[a.kind].radius + UNITS[b.kind].radius);
+  if (d >= minD) return;
+  const push = (minD - d) / 2;
+  const [ux, uy] = apart(w, a, b, dx, dy, d);
+  if (planted(a) && planted(b)) return; // (two dug in never budge: their footprints can't overlap anyway)
+  if (planted(a) !== planted(b)) {
+    // a dug-in Goliath doesn't budge: the other takes the whole push
+    if (planted(a)) nudge(w, b, ux * push * 2, uy * push * 2);
+    else nudge(w, a, -ux * push * 2, -uy * push * 2);
+    return;
   }
+  if (ia !== ib && driving.has(ia ? b.id : a.id)) {
+    // a squad steps aside for a friendly vehicle on the move: it takes the whole push
+    const [veh, squad, sx, sy] = ia ? [b, a, -ux, -uy] : [a, b, ux, uy];
+    const s = stepAside(veh, sx, sy);
+    nudge(w, squad, s.x * push * 2, s.y * push * 2);
+    return;
+  }
+  nudge(w, a, -ux * push, -uy * push);
+  nudge(w, b, ux * push, uy * push);
+}
+
+/** The unit vector from `a` to `b`, which are (dx, dy) and `d` apart. */
+function apart(
+  w: World,
+  a: Unit,
+  b: Unit,
+  dx: number,
+  dy: number,
+  d: number,
+): [number, number] {
+  if (d >= 1e-3) return [dx / d, dy / d];
+  const angle = coincidentAngle(w, a, b);
+  return [sin(angle), -cos(angle)];
+}
+
+/**
+ * A perfectly coincident pair (e.g. spawned at the same tile centre) has no
+ * direction to push along, so derive one deterministically: for a side's own
+ * pair from kinds and the clock, in the side's own turn; otherwise from ids.
+ */
+function coincidentAngle(w: World, a: Unit, b: Unit): number {
+  if (a.faction !== b.faction)
+    return ((a.id * 7 + b.id * 13) % 16) * (Math.PI / 8);
+  return (
+    ((KIND_INDEX[a.kind]! * 7 + KIND_INDEX[b.kind]! * 13 + w.tick) % 16) *
+      (Math.PI / 8) +
+    (FACTION_TURN[a.faction] ?? 0)
+  );
 }
 
 /**
