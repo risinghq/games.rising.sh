@@ -1,7 +1,7 @@
 /**
  * The one way a skirmish match is set up from its description (battle
  * records, AGENT-BATTLES.md; sound duels, SOUND-DUEL.md; a Last Stand or an
- * op played here, game/recorder.ts, with `survival` or `op`): the map with
+ * op played here, core/recorder.ts, with `survival` or `op`): the map with
  * objectives, blue's opener then red's (they take ids from the shared counter,
  * so the order matters; a four-player map's in canonical side order, sides.ts),
  * each side's income, then the fog drawn once. Two
@@ -22,7 +22,7 @@ export interface MatchSetup {
   openers: Partial<Record<Faction, OpenerId>>;
   /** Per-side income multipliers (AI difficulty in arena seats); absent = 1. */
   income?: Partial<Record<Faction, number>>;
-  /** Last Stand (a match played here, game/recorder.ts): the wave director instead of red's base. No openers, no objectives. */
+  /** Last Stand (a match played here, core/recorder.ts): the wave director instead of red's base. No openers, no objectives. */
   survival?: SurvivalOptions;
   /** Ops: the scenario (ops.ts), with its own setup. No openers, no objectives. */
   op?: string;

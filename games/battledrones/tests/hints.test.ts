@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HINTS, HintQueue } from "../src/game/hints";
+import { HINTS, HintQueue } from "../src/core/hints";
 
 /** Run the queue for `secs` in 0.1 s steps, collecting what it shows. */
 function run(q: HintQueue, secs: number, quiet: (t: number) => boolean = () => false): { id: string; t: number }[] {

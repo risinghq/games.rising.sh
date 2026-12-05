@@ -257,7 +257,7 @@ describe("final review: integration", () => {
 
   it("calldown kills by a side with no HQ are still named as the calldown's", async () => {
     const { TICK_RATE } = await import("../src/sim/balance");
-    const { CalldownCredit } = await import("../src/game/calldown-credit");
+    const { CalldownCredit } = await import("../src/core/calldown-credit");
     const w = createMapWorld("riverlands", { seed: 3, mutators: ["nomads"] });
     const x = w.width / 2;
     const y = w.height / 2;

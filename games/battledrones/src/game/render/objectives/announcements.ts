@@ -2,7 +2,7 @@ import { OBJECTIVES } from "../../../sim/balance";
 import { CRATE_NAMES, uplinkPay } from "../../../sim/objectives";
 import type { Crate, FxEvent, Uplink } from "../../../sim/types";
 import { isMulti } from "../../../sim/sides";
-import { announce } from "../../announce";
+import { announce } from "../../../core/announce";
 import { sfx } from "../../../core/audio";
 import { SIDE_NAME } from "../../../core/side-style";
 import type { ObjectiveEnv } from "./env";

@@ -4,7 +4,7 @@
  * battle did, a free-for-all's knockouts included.
  */
 import { describe, expect, it } from "vitest";
-import { Chronicle } from "../src/game/chronicle";
+import { Chronicle } from "../src/core/chronicle";
 import { restoreWorld } from "../src/game/restore";
 import { createAiState, tickAi } from "../src/sim/ai/commander";
 import { sidesOf } from "../src/sim/sides";

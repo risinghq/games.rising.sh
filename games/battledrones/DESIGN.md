@@ -1838,7 +1838,7 @@ build a Fab on a classic start — then counters, tech; the tech hint is
 skipped, and the tutorial finished, when a Tech Lab already stands), plus
 one-time hints for squads, touch placement, robot infantry, the Condor,
 the Goliath and its lift, calldowns and salvage. They all go through one
-queue (`game/hints.ts`, tested) so a new player is never handed several at
+queue (`core/hints.ts`, tested) so a new player is never handed several at
 once: at most one every 12 s of play (paused time and the opener cards
 don't count), what you're doing right now first (placing a building, a
 group selected), then the tutorial, calldowns, salvage; nothing new starts
@@ -1888,7 +1888,7 @@ Presentation only — the sim just counts `Unit.kills` and faction stats.
   chime where their hands meet; at 4.7 s the banner "💘 They fell in love /
   It's a draw" (spoken "They fell in love. It's a draw.") and the draw's
   own sting (see *Music & ambience*); the report at 7.8 s.
-- **After-action report** (`ui/report.ts`, data from `game/chronicle.ts`,
+- **After-action report** (`ui/report.ts`, data from `core/chronicle/`,
   which samples both armies every 5 s with full information and logs every
   death; squads riding in a Condor still count toward their army, and can
   still be the MVP): an army-strength timeline (SVG, both sides, tap or drag for
@@ -2084,7 +2084,7 @@ Reasons to come back between matches. Spectated games never count.
   kills no longer count toward Iron Wall. A Robot Love draw is no win, so
   it earns none of the victory medals, but the feats of arms count in it
   as they do in defeat.
-- **Career** (`game/career.ts`, localStorage `battledrones.career`, pure math
+- **Career** (`core/career.ts`, localStorage `battledrones.career`, pure math
   + try/catch storage): XP = win 100 / loss 30 (scaled down for losses under
   5:00) / a Robot Love draw 60 ("Draw · Normal": more than a loss, less
   than a win, and counted as neither in the W/L record) × difficulty
@@ -2095,7 +2095,7 @@ Reasons to come back between matches. Spectated games never count.
   insignia. Three **stars** per map × difficulty: win, win under 8:00, win
   without losing a building (classic rules only). Wins/losses, medal counts,
   Last Stand totals (bests stay in `battledrones.laststand`) and the Daily
-  streak. Banked once when the match is decided (`game/meta.ts
+  streak. Banked once when the match is decided (`core/meta.ts
   settleCareer`).
 - **Menu** (`ui/career.ts`): rank badge with XP bar under the logo (tap: the
   Career sheet — medals, star grid, Last Stand bests, rank ladder), the Daily

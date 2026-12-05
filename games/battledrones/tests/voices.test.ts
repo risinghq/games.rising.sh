@@ -7,7 +7,7 @@ import { step } from "../src/sim/sim";
 import type { Faction, FxEvent, UnitKind, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { buildingCenter, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
-import type { Announcement } from "../src/game/announce";
+import type { Announcement } from "../src/core/announce";
 import { CALLOUTS, RADIO, BattleCallouts, RadioQueue, speakable, type RadioLine } from "../src/game/callouts";
 import { lineSeconds } from "../src/game/announcer";
 import { CHIRP, ChirpGate, VOICES, chirpPlan, groupVoices, voicePitch, type VoiceLine } from "../src/game/voices";

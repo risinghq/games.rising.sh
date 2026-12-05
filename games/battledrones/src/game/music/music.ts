@@ -14,7 +14,7 @@
  * (14 during a stinger); drums and ambience reuse shared noise buffers.
  */
 import type { Biome } from "../../sim/types";
-import type { Announcement } from "../announce";
+import type { Announcement } from "../../core/announce";
 import {
   Composer,
   FLAVOURS,

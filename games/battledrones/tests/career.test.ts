@@ -20,8 +20,8 @@ import {
   starsFor,
   xpLines,
   type MatchResult
-} from "../src/game/career";
-import { chronicleOf } from "../src/game/chronicle";
+} from "../src/core/career";
+import { chronicleOf } from "../src/core/chronicle";
 import { DAILY_MAPS, dailyCompatible, dailyOp, dayIndexOf, dayLabel } from "../src/core/daily";
 
 const stats = (o: Partial<FactionStats> = {}): FactionStats => ({

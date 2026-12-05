@@ -4,7 +4,7 @@ import type { BuildingKind, Faction, FactionStats, PerSide, PowerKind, UnitKind 
 /**
  * Medals: pure functions of an end-of-match recap (stats, the army-strength
  * timeline, the death log). No engine, no storage — the career layer
- * (src/game/career.ts) builds the recap from the match chronicle and banks
+ * (src/core/career.ts) builds the recap from the match chronicle and banks
  * what these return. Thresholds are calibrated on AI-vs-AI matches so a
  * typical win earns one or two medals and the rest are goals to chase.
  */

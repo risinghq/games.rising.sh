@@ -85,7 +85,7 @@ export interface BattleRecord {
   openers: Partial<Record<Faction, OpenerId>>;
   /** Income multiplier per side when not 1 (the built-in AI's difficulty handicap: tickAi sets it every tick). */
   income?: Partial<Record<Faction, number>>;
-  /** A Last Stand played in the game (game/recorder.ts): the waves' options. sim/setup.ts sets it up again. */
+  /** A Last Stand played in the game (core/recorder.ts): the waves' options. sim/setup.ts sets it up again. */
   survival?: SurvivalOptions;
   /** An op played in the game: its id (ops.ts). */
   op?: string;

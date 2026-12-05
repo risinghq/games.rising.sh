@@ -5,7 +5,7 @@ import { setupWorld } from "../src/sim/setup";
 import { step } from "../src/sim/sim";
 import type { Faction } from "../src/sim/types";
 import { battleRecord, duelEnd } from "../src/versus/records";
-import { recordEnd } from "../src/game/recorder";
+import { recordEnd } from "../src/core/recorder";
 
 const SETUP = { map: "riverlands", seed: 42, mutators: [], openers: { blue: "blitz", red: "airwing" } } as const;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { replay } from "../src/arena/record";
 import { applyOpenersCanonical, composeTick } from "../src/core/local-side";
-import { MatchRecorder } from "../src/game/recorder";
+import { MatchRecorder } from "../src/core/recorder";
 import { createAiState, tickAi, type AiState } from "../src/sim/ai/commander";
 import { worldHash } from "../src/sim/checksum";
 import { createMapWorld, type MatchOptions } from "../src/sim/maps";

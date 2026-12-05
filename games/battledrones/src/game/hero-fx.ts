@@ -1,10 +1,10 @@
 import { UNITS } from "../sim/balance";
 import type { Faction, FxEvent, PowerKind, Unit, World } from "../sim/types";
-import { announce } from "./announce";
+import { announce } from "../core/announce";
 import type { Label } from "./three/screen";
 import { Ease } from "./three/tween";
 import type { View } from "./three/view";
-import { CalldownCredit, powerName } from "./calldown-credit";
+import { CalldownCredit, powerName } from "../core/calldown-credit";
 import { NAMED_RANK, RANK_TITLES, callsignOf, heroShort, killsLabel, stars } from "../core/heroes";
 import { SIDE_NAME } from "../core/side-style";
 

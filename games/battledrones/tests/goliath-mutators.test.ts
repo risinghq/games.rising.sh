@@ -268,7 +268,7 @@ describe("the mutator list", () => {
 
 describe("a draw in the career", () => {
   it("pays between a loss and a win, and counts as neither", async () => {
-    const { xpLines, applyResult, emptyCareer } = await import("../src/game/career");
+    const { xpLines, applyResult, emptyCareer } = await import("../src/core/career");
     const base = { kind: "skirmish" as const, mapId: "riverlands", difficulty: "normal", secs: 600, buildingsLost: 0, medals: [], mutators: ["robotlove" as const], daily: null };
     const xp = (r: Parameters<typeof xpLines>[0]) => xpLines(r).reduce((s, l) => s + l.xp, 0);
     const draw = xp({ ...base, won: false, drawn: true });

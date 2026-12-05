@@ -1,4 +1,4 @@
-import { onAnnounce, type Announcement } from "../game/announce";
+import { onAnnounce, type Announcement } from "../core/announce";
 import type { HudLayout } from "./layout";
 
 export interface Banners {

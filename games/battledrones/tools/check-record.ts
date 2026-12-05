@@ -1,5 +1,5 @@
 // Replay a battle record on this build's sim and check its world hashes: the
-// end screen's Copy replay JSON (src/game/recorder.ts), a saved duel, or an
+// end screen's Copy replay JSON (src/core/recorder.ts), a saved duel, or an
 // arena battle. Prints "RECORD OK" with what it checked, or where it drifted.
 // Usage: npx vite-node tools/check-record.ts <record.json>
 import { readFileSync } from "node:fs";

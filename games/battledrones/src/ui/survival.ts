@@ -3,10 +3,10 @@ import type { Faction, World } from "../sim/types";
 import { PLAYER, type Controller } from "../core/controller";
 import { THEME_ICONS, finishRun, fmtSecs, loadBest } from "../game/survival";
 import { mapById } from "../sim/maps";
-import { chronicleOf } from "../game/chronicle";
+import { chronicleOf } from "../core/chronicle";
 import { mvpCard } from "./report";
 import { careerBlockHtml, mountCareerBlock } from "./career";
-import { settlementOf } from "../game/career";
+import { settlementOf } from "../core/career";
 
 /**
  * Last Stand HUD pieces, wired into hud.ts by a few hook lines: the wave

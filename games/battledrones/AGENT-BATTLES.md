@@ -719,7 +719,7 @@ and `tools/arena.ts watch` does that for you, in the right worktree. It adds:
 - **A hash check as it plays.** If the replay drifts from the battle, it
   says "⚠ This replay diverged at 4:12" rather than showing something that
   didn't happen.
-- The after-action report at the end (`src/game/chronicle.ts`), as after a
+- The after-action report at the end (`src/core/chronicle`), as after a
   normal match.
 
 **Live**, on the same machine: the runner rewrites the record after every

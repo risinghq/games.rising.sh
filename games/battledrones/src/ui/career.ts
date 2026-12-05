@@ -21,7 +21,7 @@ import {
   starCount,
   type CareerData,
   type Settlement
-} from "../game/career";
+} from "../core/career";
 import { dailyOp, today, type DailyOp } from "../core/daily";
 import { gameMode } from "../core/mode";
 import { PLAYER } from "../core/controller";
@@ -33,7 +33,7 @@ import { SIDE_NAME } from "../core/side-style";
  * Career UI: the menu's rank badge, Daily Op card and mutator picker, the
  * Career sheet (medals, map stars, Last Stand bests), and the end-screen
  * block that animates the XP bar, celebrates rank-ups and pops medals in.
- * Data and math live in src/game/career.ts; nothing here touches the sim.
+ * Data and math live in src/core/career.ts; nothing here touches the sim.
  */
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);

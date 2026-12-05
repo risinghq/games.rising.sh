@@ -1,4 +1,4 @@
-import type { Announcement } from "./announce";
+import type { Announcement } from "../core/announce";
 import type { Faction } from "../sim/types";
 import { SIDE_NAME } from "../core/side-style";
 import type { Fx } from "./render/fx";

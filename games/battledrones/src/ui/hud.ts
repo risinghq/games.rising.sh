@@ -17,7 +17,7 @@ import { createMinimap } from "./minimap";
 import { createEndScreen } from "./end-screen";
 import { createOpsHud } from "./ops";
 import { mountHudLayout } from "./layout";
-import { HINTS, type HintOffer } from "../game/hints";
+import { HINTS, type HintOffer } from "../core/hints";
 import { fullscreen } from "./fullscreen";
 import { SIDE_NAME } from "../core/side-style";
 import { sidesOf } from "../sim/sides";
@@ -108,7 +108,7 @@ export interface Hud {
   /** A 💡 tip in the ticker right now (feedback to a tap), shown for `ms`; tapping it jumps to (x, y). */
   hint(msg: string, ms?: number, x?: number, y?: number): void;
   /**
-   * A one-time onboarding hint, paced through the hint queue (src/game/hints.ts):
+   * A one-time onboarding hint, paced through the hint queue (src/core/hints.ts):
    * at most one every 12 s, most important first, never over a banner or the
    * opener cards. Re-offering a waiting id is a no-op.
    */

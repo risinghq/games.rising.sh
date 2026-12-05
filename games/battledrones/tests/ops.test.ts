@@ -19,7 +19,7 @@ import {
 import { step } from "../src/sim/sim";
 import type { World } from "../src/sim/types";
 import { hqOf, spawnUnit, terrainAt } from "../src/sim/world";
-import { applyResult, emptyCareer, opUnlocked, opsCompleted, type MatchResult } from "../src/game/career";
+import { applyResult, emptyCareer, opUnlocked, opsCompleted, type MatchResult } from "../src/core/career";
 import { PILOTS, idlePilot, runOp } from "./ops-pilots";
 
 const opWorld = (id: string, seed = 3) => createMapWorld(opById(id)!.map, { op: id, seed });

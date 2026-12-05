@@ -27,7 +27,7 @@ import { replayPanel, type ReplayPanel } from "../ui/replay";
 import type { GameScene, MatchFeed } from "./GameScene";
 import { FACTIONS } from "../sim/sides";
 import { SIDE_NAME } from "../core/side-style";
-import { BUILD_SIM, BUILD_TAG } from "./build-id";
+import { BUILD_SIM, BUILD_TAG } from "../core/build-id";
 import { clock } from "../arena/frame";
 
 /** A keyframe every 30 s of game time. */

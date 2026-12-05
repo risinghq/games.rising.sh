@@ -16,7 +16,7 @@ import { step } from "../src/sim/sim";
 import type { Command, Faction, FactionStats, FxEvent, GoliathWeapon, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { buildingCenter, hqOf, spawnBuilding, spawnUnit } from "../src/sim/world";
-import { onAnnounce, type Announcement } from "../src/game/announce";
+import { onAnnounce, type Announcement } from "../src/core/announce";
 import {
   CALLOUTS,
   GOLIATH_COUNTERS,
@@ -31,8 +31,8 @@ import { lineSeconds } from "../src/game/announcer";
 import { HeatMap, InboundWatch, TEMPO, TempoGuard, baseGoliath, raidAdvice, tallyView } from "../src/game/awareness";
 import { ADVISOR, COUNTERS, EnemyIntel, FACTORY_TAB, counterAdvice, sightingWeight } from "../src/game/advisor";
 import { BattleMood, FLAVOURS, MUSIC, stinger, stingerFor, type MoodHooks } from "../src/game/score";
-import { Chronicle, moments, pickTip, type DeathRec, type Sample, type TipInput } from "../src/game/chronicle";
-import { recapOf } from "../src/game/career";
+import { Chronicle, moments, pickTip, type DeathRec, type Sample, type TipInput } from "../src/core/chronicle";
+import { recapOf } from "../src/core/career";
 import { HeroPresenter } from "../src/game/hero-fx";
 import { UnitVoices } from "../src/game/voices";
 import { goliathsFielded, headline } from "../src/ui/report";

@@ -24,7 +24,7 @@ import { sfx } from "../core/audio";
 import { PLAYER, type Controller } from "../core/controller";
 import { SQUAD } from "../core/squads";
 import { ADVISOR, COUNTERS, EnemyIntel, FACTORY_TAB, IdleWatch, adviceNote, counterAdvice, type FactoryTab } from "../game/advisor";
-import { HINTS, type HintOffer } from "../game/hints";
+import { HINTS, type HintOffer } from "../core/hints";
 import { iconUrl } from "../core/side-style";
 
 export interface CommandHooks {
