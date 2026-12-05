@@ -135,11 +135,6 @@
       "complexity_critical": {
         "count": 1
       }
-    },
-    "games/pumpkin-farmer/src/render/patch/index.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
     }
   },
   "runtime_coverage_findings": [],
