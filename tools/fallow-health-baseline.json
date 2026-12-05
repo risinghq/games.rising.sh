@@ -108,7 +108,7 @@
     },
     "games/battledrones/src/sim/movement.ts": {
       "complexity_critical": {
-        "count": 2
+        "count": 1
       }
     },
     "games/battledrones/src/sim/transport.ts": {
