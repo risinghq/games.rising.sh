@@ -16,11 +16,6 @@
         "count": 1
       }
     },
-    "games/battledrones/src/core/chronicle/moments.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/src/core/controller/build-view.ts": {
       "complexity_critical": {
         "count": 1
