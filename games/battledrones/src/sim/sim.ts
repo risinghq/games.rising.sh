@@ -1,37 +1,25 @@
-import { cleanupDeaths, eliminate, isOut, tickCombat } from "./combat";
+import { applyCommand } from "./commands";
+import { cleanupDeaths, tickCombat } from "./combat";
 import { tickCrush } from "./combat/crush";
-import { isMulti, otherSide, sidesOf } from "./sides";
 import {
-  applyEconomyCommand,
   tickConstruction,
   tickHarvest,
   tickProduction,
   tickTrickle,
 } from "./economy";
-import { ECONOMY, FOG } from "./balance";
+import { FOG } from "./balance";
 import { tickFog } from "./fog";
-import {
-  applyGoliathCommand,
-  orderedToMove,
-  tickGoliaths,
-  tickLove,
-} from "./goliath";
-import {
-  applyLiftCommand,
-  routeLiftCommand,
-  tickLift,
-  type HeldLiftOrders,
-} from "./lift";
+import { tickGoliaths, tickLove } from "./goliath";
+import { tickLift, type HeldLiftOrders } from "./lift";
 import { tickLifeline } from "./lifeline";
-import { callWaveEarly, tickSurvival } from "./modes/survival";
+import { tickSurvival } from "./modes/survival";
 import { tickMovement, vehicleSpots } from "./movement";
 import { tickOps } from "./ops";
 import { tickObjectives } from "./objectives";
-import { applyCalldown, chargePowers, tickPowers } from "./powers";
+import { chargePowers, tickPowers } from "./powers";
 import { tickSalvage } from "./salvage";
-import { applyTransportCommand, tickTransport } from "./transport";
+import { tickTransport } from "./transport";
 import type { Command, World } from "./types";
-import { isResource, tileIndex } from "./world";
 
 /** Advance the world exactly one tick, applying this tick's commands first. */
 export function step(w: World, commands: Command[]): void {
@@ -63,118 +51,4 @@ export function step(w: World, commands: Command[]): void {
   if (w.ops) tickOps(w);
   if (w.tick % FOG.intervalTicks === 0) tickFog(w);
   w.tick++;
-}
-
-function applyCommand(w: World, c: Command, held?: HeldLiftOrders): void {
-  // a Goliath's lift (and its Condors) take their own orders (lift.ts)
-  const lifting = routeLiftCommand(w, c, held);
-  // a Goliath whose lift this command called off takes the order it ignored earlier this tick, as it would have
-  // had that order named its Condors too; then this command applies as usual (lift.ts HeldLiftOrders)
-  if (held)
-    for (const [id, order] of held.freed.splice(0))
-      applyCommand(w, { ...order, unitIds: [id] });
-  switch (c.type) {
-    case "move":
-    case "attackMove":
-      for (const id of c.unitIds) {
-        const u = w.units.get(id);
-        if (!u || u.faction !== c.faction || lifting.has(id)) continue;
-        u.order = { type: c.type, x: c.x, y: c.y };
-        u.path = null;
-        u.autoTargetId = null;
-        orderedToMove(w, u); // an anchored Goliath packs up first
-      }
-      break;
-    case "attack":
-      for (const id of c.unitIds) {
-        const u = w.units.get(id);
-        if (!u || u.faction !== c.faction || lifting.has(id)) continue;
-        u.order = { type: "attack", targetId: c.targetId };
-        u.path = null;
-      }
-      break;
-    case "harvest": {
-      const tx = Math.floor(c.x);
-      const ty = Math.floor(c.y);
-      if (tx < 0 || ty < 0 || tx >= w.width || ty >= w.height) break;
-      if (!isResource(w, tileIndex(w, tx, ty))) break;
-      for (const id of c.unitIds) {
-        const u = w.units.get(id);
-        if (
-          !u ||
-          u.faction !== c.faction ||
-          u.kind !== "harvester" ||
-          lifting.has(id)
-        )
-          continue;
-        // a full hold goes home to unload first, not out to the field and back
-        const full = u.cargo >= ECONOMY.harvesterCapacity - 1e-6;
-        u.order = {
-          type: "harvest",
-          fieldX: tx,
-          fieldY: ty,
-          phase: full ? "toBase" : "toField",
-        };
-        u.path = null;
-      }
-      break;
-    }
-    case "stop":
-      // (also how a Condor's drop is called off: its unload order goes)
-      for (const id of c.unitIds) {
-        const u = w.units.get(id);
-        if (!u || u.faction !== c.faction || lifting.has(id)) continue;
-        u.order = { type: "idle" };
-        u.path = null;
-        u.autoTargetId = null;
-      }
-      break;
-    case "board":
-      applyTransportCommand(w, c);
-      break;
-    case "unload":
-      // (Condors on a lift set their Goliath down instead: routeLiftCommand)
-      applyTransportCommand(w, {
-        ...c,
-        unitIds: c.unitIds.filter((id) => !lifting.has(id)),
-      });
-      break;
-    case "anchor":
-    case "packUp":
-      applyGoliathCommand(w, c);
-      break;
-    case "lift":
-      applyLiftCommand(w, c);
-      break;
-    case "callWave":
-      callWaveEarly(w, c.faction);
-      break;
-    case "calldown":
-      applyCalldown(w, c);
-      break;
-    case "resign":
-      // a free-for-all: that side is out (the last one standing wins: combat.ts)
-      if (isMulti(w)) {
-        if (w.winner || isOut(w, c.faction) || !sidesOf(w).includes(c.faction))
-          break;
-        w.fx.push({ type: "resign", faction: c.faction });
-        eliminate(w, c.faction, null);
-        cleanupDeaths(w);
-        break;
-      }
-      // the other side wins this tick; both resigning in the same tick is a draw
-      // (step() returns before any command once a winner is set, so only a
-      // resign earlier in this same batch can have decided it)
-      if (!w.winner) {
-        w.winner = otherSide(c.faction);
-        w.resigned = c.faction;
-      } else if (w.winner === c.faction) {
-        w.winner = "draw";
-        w.resigned = null;
-      }
-      w.fx.push({ type: "resign", faction: c.faction });
-      break;
-    default:
-      applyEconomyCommand(w, c);
-  }
 }

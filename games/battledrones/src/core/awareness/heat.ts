@@ -1,3 +1,4 @@
+import { dispatch, type Handlers } from "@rising/sim-kit";
 import { BUILDINGS } from "../../sim/balance";
 import { isAnchored } from "../../sim/goliath";
 import type { Faction, FxEvent, World } from "../../sim/types";
@@ -89,49 +90,59 @@ export class HeatMap {
     const dt = Math.max(0, t - this.t);
     this.t = t;
     if (dt > 0) this.decay(Math.pow(HEAT.decayPerS, dt));
-    const { world: w, player, spectator } = this.h;
-    const H = HEAT.heat;
-    for (const ev of fx) {
-      const strike = this.credit.see(ev);
-      if (ev.type === "hit") {
-        if (!spectator && ev.faction !== player) continue;
-        let cls: number;
-        let heat: number;
-        if (ev.building) {
-          const hq = w.buildings.get(ev.id)?.kind === "hq";
-          cls = hq ? 4 : 3;
-          heat = hq ? H.hitHq : H.hitBuilding;
-        } else {
-          const u = w.units.get(ev.id);
-          const harv = u?.kind === "harvester";
-          // (an anchored Goliath is a base: its arrow says so)
-          const base = !!u?.goliath && isAnchored(u);
-          cls = base ? 3 : harv ? 2 : 1;
-          heat = base ? H.hitBuilding : harv ? H.hitHarvester : H.hitUnit;
-        }
-        this.add(ev.x, ev.y, cls, heat, cls === 4 ? ev.faction : undefined);
-      } else if (ev.type === "shot" && !spectator) {
-        const src = w.units.get(ev.sourceId) ?? w.buildings.get(ev.sourceId);
-        if (!src || src.faction !== player) continue;
-        // heat where our shooter is (we always know that), not at a target in the fog
-        this.add(ev.x, ev.y, 0, H.ownShot);
-      } else if (ev.type === "death" && !spectator && ev.unitKind) {
-        if (ev.faction === player)
-          this.add(ev.x, ev.y, ev.unitKind === "harvester" ? 2 : 1, H.ownDeath);
-        else if (ev.killerId !== null && !strike) {
-          // (our calldown's kills: we aimed it, so no "Attack" arrow — and never one at our own HQ)
-          // a kill heats up where our killer stands (the victim may have been in the fog)
-          const ku = w.units.get(ev.killerId);
-          const kb = ku ? undefined : w.buildings.get(ev.killerId);
-          if (ku?.faction === player) this.add(ku.x, ku.y, 0, H.kill);
-          else if (kb?.faction === player) {
-            const s = BUILDINGS[kb.kind].size / 2;
-            this.add(kb.tx + s, kb.ty + s, 0, H.kill);
-          }
-        }
-      }
-    }
+    for (const ev of fx) dispatch(this.on, ev, this.credit.see(ev) !== null);
   }
+
+  /** Each handler also gets whether the event was a calldown's own strike. */
+  private readonly on: Handlers<FxEvent, [boolean]> = {
+    hit: (ev) => {
+      const { world: w, player, spectator } = this.h;
+      if (!spectator && ev.faction !== player) return;
+      const H = HEAT.heat;
+      let cls: number;
+      let heat: number;
+      if (ev.building) {
+        const hq = w.buildings.get(ev.id)?.kind === "hq";
+        cls = hq ? 4 : 3;
+        heat = hq ? H.hitHq : H.hitBuilding;
+      } else {
+        const u = w.units.get(ev.id);
+        const harv = u?.kind === "harvester";
+        // (an anchored Goliath is a base: its arrow says so)
+        const base = !!u?.goliath && isAnchored(u);
+        cls = base ? 3 : harv ? 2 : 1;
+        heat = base ? H.hitBuilding : harv ? H.hitHarvester : H.hitUnit;
+      }
+      this.add(ev.x, ev.y, cls, heat, cls === 4 ? ev.faction : undefined);
+    },
+    shot: (ev) => {
+      const { world: w, player, spectator } = this.h;
+      if (spectator) return;
+      const src = w.units.get(ev.sourceId) ?? w.buildings.get(ev.sourceId);
+      if (!src || src.faction !== player) return;
+      // heat where our shooter is (we always know that), not at a target in the fog
+      this.add(ev.x, ev.y, 0, HEAT.heat.ownShot);
+    },
+    death: (ev, strike) => {
+      const { world: w, player, spectator } = this.h;
+      if (spectator || !ev.unitKind) return;
+      const H = HEAT.heat;
+      if (ev.faction === player) {
+        this.add(ev.x, ev.y, ev.unitKind === "harvester" ? 2 : 1, H.ownDeath);
+        return;
+      }
+      // (our calldown's kills: we aimed it, so no "Attack" arrow — and never one at our own HQ)
+      if (ev.killerId === null || strike) return;
+      // a kill heats up where our killer stands (the victim may have been in the fog)
+      const ku = w.units.get(ev.killerId);
+      const kb = ku ? undefined : w.buildings.get(ev.killerId);
+      if (ku?.faction === player) this.add(ku.x, ku.y, 0, H.kill);
+      else if (kb?.faction === player) {
+        const s = BUILDINGS[kb.kind].size / 2;
+        this.add(kb.tx + s, kb.ty + s, 0, H.kill);
+      }
+    },
+  };
 
   private add(
     x: number,

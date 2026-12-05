@@ -10,7 +10,7 @@ const MOVE_REPLACES: ReadonlySet<CommandType> = new Set([
 ]);
 /**
  * The queued orders a newer one of each type replaces outright, unit by unit
- * (sim.ts applyCommand). A move or attackMove resets everything those set:
+ * (commands.ts applyCommand). A move or attackMove resets everything those set:
  * the order, the path, the auto-target, a lift's destination, and it packs an
  * anchored Goliath up. An attack sets less than a move (no auto-target reset,
  * nothing for a unit on a lift), so it replaces only attacks, and a stop (no

@@ -1,3 +1,4 @@
+import { dispatch, type Handlers } from "@rising/sim-kit";
 import { TICK_RATE } from "../../sim/balance";
 import type { Faction, FxEvent } from "../../sim/types";
 import { clamp01 } from "../ease";
@@ -51,78 +52,75 @@ export class BattleMood {
   private now = 0;
 
   constructor(private h: MoodHooks) {}
-
   /** Feed one sim tick's fx events at sim time `t` (seconds). */
   events(fx: readonly FxEvent[], t: number): void {
     this.now = t;
-    const h = this.h;
-    for (const e of fx) {
-      switch (e.type) {
-        case "shot": {
-          const w =
-            h.sees(e.x, e.y) || h.sees(e.tx, e.ty) ? h.earshot(e.x, e.y) : 0;
-          if (w > 0.05) {
-            this.shots.push({ t, w });
-            this.shotSum += w;
-          }
-          if (!h.spectator && h.factionOf(e.sourceId) === h.player)
-            this.contactAt = t;
-          break;
-        }
-        case "hit":
-          if (
-            h.spectator
-              ? e.building && h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3
-              : e.faction === h.player
-          ) {
-            if (!h.spectator) this.contactAt = t;
-            // (a Goliath that is our base, or our last life, sounds the alarm like a building)
-            if (e.building || (!h.spectator && h.baseUnit?.(e.id)))
-              this.buildingHit(t);
-          }
-          break;
-        case "death":
-          if (
-            h.spectator
-              ? h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3
-              : e.faction === h.player
-          )
-            this.deaths.push(t);
-          break;
-        case "calldown":
-          // the reticle is up over our things: hold your breath (a Sky Hammer's charge is 3 s)
-          if (
-            !h.spectator &&
-            e.faction !== h.player &&
-            h.threatened?.(e.x, e.y, e.radius)
-          )
-            this.strike(
-              t,
-              MUSIC.telegraphBoost,
-              Math.max(0.5, e.landTick / TICK_RATE - t),
-              true,
-            );
-          break;
-        case "calldownImpact": {
-          // calldowns are public: no fog check, just how close it is (and whether it hit home)
-          let k = h.earshot(e.x, e.y);
-          if (e.power === "hammer") {
-            k = Math.max(k, MUSIC.strikeHammerFloor);
-            if (!h.spectator && h.threatened?.(e.x, e.y, e.radius)) k = 1;
-          }
-          if (k > 0.05)
-            this.strike(t, MUSIC.strikeBoost[e.power] * k, MUSIC.strikeFadeS);
-          break;
-        }
-        case "waveIncoming":
-          this.waveUntil = Math.max(
-            this.waveUntil,
-            t + e.eta / TICK_RATE + MUSIC.waveHoldS,
-          );
-          break;
-      }
-    }
+    for (const e of fx) dispatch(this.on, e, t);
   }
+
+  private readonly on: Handlers<FxEvent, [number]> = {
+    shot: (e, t) => {
+      const h = this.h;
+      const w =
+        h.sees(e.x, e.y) || h.sees(e.tx, e.ty) ? h.earshot(e.x, e.y) : 0;
+      if (w > 0.05) {
+        this.shots.push({ t, w });
+        this.shotSum += w;
+      }
+      if (!h.spectator && h.factionOf(e.sourceId) === h.player)
+        this.contactAt = t;
+    },
+    hit: (e, t) => {
+      const h = this.h;
+      const heard = h.spectator
+        ? e.building && h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3
+        : e.faction === h.player;
+      if (!heard) return;
+      if (!h.spectator) this.contactAt = t;
+      // (a Goliath that is our base, or our last life, sounds the alarm like a building)
+      if (e.building || (!h.spectator && h.baseUnit?.(e.id)))
+        this.buildingHit(t);
+    },
+    death: (e, t) => {
+      const h = this.h;
+      const heard = h.spectator
+        ? h.sees(e.x, e.y) && h.earshot(e.x, e.y) > 0.3
+        : e.faction === h.player;
+      if (heard) this.deaths.push(t);
+    },
+    calldown: (e, t) => {
+      const h = this.h;
+      // the reticle is up over our things: hold your breath (a Sky Hammer's charge is 3 s)
+      if (
+        !h.spectator &&
+        e.faction !== h.player &&
+        h.threatened?.(e.x, e.y, e.radius)
+      )
+        this.strike(
+          t,
+          MUSIC.telegraphBoost,
+          Math.max(0.5, e.landTick / TICK_RATE - t),
+          true,
+        );
+    },
+    calldownImpact: (e, t) => {
+      const h = this.h;
+      // calldowns are public: no fog check, just how close it is (and whether it hit home)
+      let k = h.earshot(e.x, e.y);
+      if (e.power === "hammer") {
+        k = Math.max(k, MUSIC.strikeHammerFloor);
+        if (!h.spectator && h.threatened?.(e.x, e.y, e.radius)) k = 1;
+      }
+      if (k > 0.05)
+        this.strike(t, MUSIC.strikeBoost[e.power] * k, MUSIC.strikeFadeS);
+    },
+    waveIncoming: (e, t) => {
+      this.waveUntil = Math.max(
+        this.waveUntil,
+        t + e.eta / TICK_RATE + MUSIC.waveHoldS,
+      );
+    },
+  };
 
   private strike(t: number, w: number, s: number, flat = false): void {
     this.strikes.push({ t, w, s, flat });
