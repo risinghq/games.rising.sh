@@ -1,3 +1,4 @@
+import { readItem, writeJson } from "@rising/storage-kit";
 import {
   parseSave,
   recordRun,
@@ -7,25 +8,9 @@ import {
   type Settings,
 } from "./save";
 
-// The one owner of the player's save. localStorage can throw (private mode,
-// quota, blocked storage); the game keeps running on the in-memory copy.
-function read(): string | null {
-  try {
-    return localStorage.getItem(SAVE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function write(save: Save): void {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch {
-    // Progress lives on in memory for this session.
-  }
-}
-
-let current: Save = parseSave(read());
+// The one owner of the player's save. A failed write leaves the game running
+// on the in-memory copy.
+let current: Save = parseSave(readItem(SAVE_KEY));
 
 export function profile(): Save {
   return current;
@@ -33,18 +18,18 @@ export function profile(): Save {
 
 export function updateSettings(patch: Partial<Settings>): Save {
   current = { ...current, settings: { ...current.settings, ...patch } };
-  write(current);
+  writeJson(SAVE_KEY, current);
   return current;
 }
 
 export function commitRun(run: RunResult): Save {
   current = recordRun(current, run);
-  write(current);
+  writeJson(SAVE_KEY, current);
   return current;
 }
 
 export function resetStats(): Save {
   current = { ...parseSave(null), settings: current.settings };
-  write(current);
+  writeJson(SAVE_KEY, current);
   return current;
 }

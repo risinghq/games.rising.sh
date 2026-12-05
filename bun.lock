@@ -42,6 +42,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@rising/sim-kit": "workspace:*",
+        "@rising/storage-kit": "workspace:*",
         "phaser": "4.2.1",
       },
       "devDependencies": {
@@ -58,6 +59,7 @@
       "dependencies": {
         "@rising/audio-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
+        "@rising/storage-kit": "workspace:*",
         "three": "0.170.0",
       },
       "devDependencies": {
@@ -72,6 +74,7 @@
       "dependencies": {
         "@rising/audio-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
+        "@rising/storage-kit": "workspace:*",
         "three": "0.170.0",
       },
       "devDependencies": {
@@ -86,6 +89,7 @@
       "dependencies": {
         "@rising/audio-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
+        "@rising/storage-kit": "workspace:*",
         "three": "0.128.0",
       },
       "devDependencies": {
@@ -104,6 +108,14 @@
     },
     "packages/sim-kit": {
       "name": "@rising/sim-kit",
+      "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "^5.6.0",
+        "vitest": "^2.1.0",
+      },
+    },
+    "packages/storage-kit": {
+      "name": "@rising/storage-kit",
       "version": "0.1.0",
       "devDependencies": {
         "typescript": "^5.6.0",
@@ -501,6 +513,8 @@
     "@rising/audio-kit": ["@rising/audio-kit@workspace:packages/audio-kit"],
 
     "@rising/sim-kit": ["@rising/sim-kit@workspace:packages/sim-kit"],
+
+    "@rising/storage-kit": ["@rising/storage-kit@workspace:packages/storage-kit"],
 
     "@rollup/plugin-babel": ["@rollup/plugin-babel@6.1.0", "", { "dependencies": { "@babel/helper-module-imports": "^7.18.6", "@rollup/pluginutils": "^5.0.1" }, "peerDependencies": { "@babel/core": "^7.0.0", "@types/babel__core": "^7.1.9", "rollup": "^1.20.0||^2.0.0||^3.0.0||^4.0.0" }, "optionalPeers": ["@types/babel__core", "rollup"] }, "sha512-dFZNuFD2YRcoomP4oYf+DvQNSUA9ih+A3vUqopQx5EdtPGo3WBnQcI/S8pwpz91UsGfL0HsMSOlaMld8HrbubA=="],
 

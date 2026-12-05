@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Diff, Level } from "../differences/types.js";
-import { store } from "../util.js";
+import { readJson, writeJson } from "@rising/storage-kit";
 import type { QuizRound } from "./quiz/questions.js";
 
 /* ============================================================
@@ -211,17 +211,17 @@ export const view = {
 };
 
 export function persist(): void {
-  if (store.set(SAVE_KEY, Game.save)) return;
+  if (writeJson(SAVE_KEY, Game.save)) return;
   // out of room: drop the oldest thumbnails and try again
   for (const h of Game.save.herb) {
     if (h.thumb) {
       h.thumb = null;
-      if (store.set(SAVE_KEY, Game.save)) return;
+      if (writeJson(SAVE_KEY, Game.save)) return;
     }
   }
 }
 
 export function loadSave(): Save {
-  const saved = store.get<Partial<Save> | null>(SAVE_KEY, null);
+  const saved = readJson<Partial<Save> | null>(SAVE_KEY, null);
   return saved && saved.v === 1 ? Object.assign(newSave(), saved) : newSave();
 }

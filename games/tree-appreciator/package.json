@@ -11,6 +11,7 @@
   "dependencies": {
     "@rising/audio-kit": "workspace:*",
     "@rising/sim-kit": "workspace:*",
+    "@rising/storage-kit": "workspace:*",
     "three": "0.128.0"
   },
   "devDependencies": {

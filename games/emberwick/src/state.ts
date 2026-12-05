@@ -2,6 +2,7 @@
 //  GAME STATE — flags, quests, the lantern's contents, world changes, saving,
 //  and the story clock (time only moves within the window the story allows)
 // ============================================================================
+import { readItem, readJson, removeItem, writeItem } from "@rising/storage-kit";
 import { UG } from "./under/state.js";
 import { PARTY, player } from "./chars/population/placement.js";
 import { TIME } from "./systems/lighting/time_keys.js";
@@ -67,6 +68,7 @@ interface RulesHooks {
 }
 
 export const SAVE_KEY: string = "emberwick.save.v2";
+const FIELD_KEY = SAVE_KEY + ".field";
 export function newGame(): RulesGameState {
   return {
     v: 2,
@@ -159,14 +161,7 @@ export function saveGame(force = false): void {
   }
   _saveT = performance.now();
   try {
-    if (player && !UG.zone && !CUT.b && !SCENE.active)
-      G.pos = {
-        x: +player.x.toFixed(2),
-        y: +player.y.toFixed(2),
-        z: +player.z.toFixed(2),
-        face: +player.face.toFixed(2),
-      };
-    else if (player && !SCENE.active)
+    if (player && !SCENE.active)
       G.pos = {
         x: +player.x.toFixed(2),
         y: +player.y.toFixed(2),
@@ -175,49 +170,33 @@ export function saveGame(force = false): void {
       };
     G.time = TIME.h;
     for (const c of PARTY) G.warmth[c.id] = Math.round(c.warmth ?? 10);
-    localStorage.setItem(SAVE_KEY, JSON.stringify(G));
+    writeItem(SAVE_KEY, JSON.stringify(G));
   } catch (e: unknown) {
-    /* Storage may be unavailable in private mode or when full. */
+    /* G could not be serialised. */
   }
 }
 export function readSave(): RulesGameState | null {
-  try {
-    const s = localStorage.getItem(SAVE_KEY);
-    if (!s) return null;
-    const d: unknown = JSON.parse(s);
-    return typeof d === "object" && d !== null && "v" in d && d.v === 2
-      ? (d as RulesGameState)
-      : null;
-  } catch (e: unknown) {
-    return null;
-  }
+  const d = readJson<unknown>(SAVE_KEY, null);
+  return typeof d === "object" && d !== null && "v" in d && d.v === 2
+    ? (d as RulesGameState)
+    : null;
 }
 export function clearSave(): void {
-  try {
-    localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem(SAVE_KEY + ".field");
-  } catch (e: unknown) {}
+  removeItem(SAVE_KEY);
+  removeItem(FIELD_KEY);
 }
 // a checkpoint taken as the finale begins, so an ending can be chosen again
 export function saveFieldCheckpoint(): void {
   saveGame(true);
-  try {
-    const s = localStorage.getItem(SAVE_KEY);
-    if (s) localStorage.setItem(SAVE_KEY + ".field", s);
-  } catch (e: unknown) {}
+  const s = readItem(SAVE_KEY);
+  if (s) writeItem(FIELD_KEY, s);
 }
 export function hasFieldCheckpoint(): boolean {
-  try {
-    return !!localStorage.getItem(SAVE_KEY + ".field");
-  } catch (e: unknown) {
-    return false;
-  }
+  return !!readItem(FIELD_KEY);
 }
 export function loadFieldCheckpoint(): void {
-  try {
-    const s = localStorage.getItem(SAVE_KEY + ".field");
-    if (s) localStorage.setItem(SAVE_KEY, s);
-  } catch (e: unknown) {}
+  const s = readItem(FIELD_KEY);
+  if (s) writeItem(SAVE_KEY, s);
   G.started = false; // so nothing overwrites it on the way out
   location.reload();
 }
