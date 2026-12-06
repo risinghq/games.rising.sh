@@ -34,6 +34,7 @@ import {
 } from "../core/chronicle";
 import { MatchEnding, type AbortReason } from "./ending";
 import { HeroPresenter } from "./hero-fx";
+import type { CameraRig } from "./three/camera";
 import { announceRules } from "../core/meta";
 import { OpsPresenter } from "./ops";
 import { Commanders } from "../core/commanders";
@@ -390,24 +391,7 @@ export class GameScene {
     this.camera.setZoom(DEFAULT_ZOOM);
     rig.centerOn(c.x, c.y);
 
-    // the starting harvester gets to work immediately (a duel's openers set every harvester mining already)
-    for (const u of this.world.units.values())
-      if (
-        u.faction === PLAYER &&
-        u.kind === "harvester" &&
-        !gameMode.spectator &&
-        !interactive
-      ) {
-        const f = nearestReachableResource(this.world, u.x, u.y, u.faction);
-        if (f)
-          this.ctrl.enqueue({
-            type: "harvest",
-            faction: PLAYER,
-            unitIds: [u.id],
-            x: f.x + 0.5,
-            y: f.y + 0.5,
-          });
-      }
+    this.queueFirstHarvest(interactive);
     this.hud = createHud({
       world: this.world,
       ctrl: this.ctrl,
@@ -535,6 +519,39 @@ export class GameScene {
         notify: (m, t, x, y) => this.hud.notice(m, t, x, y),
       });
     if (focus && !gameMode.op) this.frameStart(); // an op opens on its own focus point
+    this.offerOpeners(uncharted);
+
+    this.exposeDebugHandle(rig);
+
+    feed?.attach(this);
+    this.stage.precompile();
+    this.lastFrame = performance.now();
+    requestAnimationFrame(this.frame);
+  }
+
+  /** The starting harvester gets to work at once (a duel's openers already set every harvester mining). */
+  private queueFirstHarvest(interactive: boolean): void {
+    for (const u of this.world.units.values())
+      if (
+        u.faction === PLAYER &&
+        u.kind === "harvester" &&
+        !gameMode.spectator &&
+        !interactive
+      ) {
+        const f = nearestReachableResource(this.world, u.x, u.y, u.faction);
+        if (f)
+          this.ctrl.enqueue({
+            type: "harvest",
+            faction: PLAYER,
+            unitIds: [u.id],
+            x: f.x + 0.5,
+            y: f.y + 0.5,
+          });
+      }
+  }
+
+  /** Show the opener cards and start the match from the one picked. */
+  private offerOpeners(uncharted: boolean): void {
     if (this.commanders.waitingForPick) {
       const picker = showOpenerPicker({
         context: `${uncharted ? "Uncharted" : mapById(gameMode.mapId).name} · vs ${this.commanders.rivals} (${DIFFICULTY[gameMode.difficulty].label})`,
@@ -549,8 +566,10 @@ export class GameScene {
       });
       this.teardown.push(() => picker.destroy());
     }
+  }
 
-    // debug/testing handle (harmless in production)
+  /** The `window.__bd` handle for tests and tools (harmless in production). */
+  private exposeDebugHandle(rig: CameraRig): void {
     (window as unknown as Record<string, unknown>).__bd = {
       world: this.world,
       ctrl: this.ctrl,
@@ -584,11 +603,6 @@ export class GameScene {
           ty,
         ),
     };
-
-    feed?.attach(this);
-    this.stage.precompile();
-    this.lastFrame = performance.now();
-    requestAnimationFrame(this.frame);
   }
 
   // ------------------------------------------------- fed matches (viewer) --
