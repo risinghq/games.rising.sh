@@ -29,7 +29,7 @@ import { MAPS, createMapWorld, mapById } from "../src/sim/maps";
 import { pickAiOpener } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
 import { rulesOf } from "../src/sim/rules";
-import type { Faction, UnitKind, World } from "../src/sim/types";
+import type { Faction, FxEvent, UnitKind, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { spawnUnit } from "../src/sim/world";
 
@@ -205,6 +205,106 @@ interface GoliathLog {
   afterHq: number | null;
 }
 
+type Life = { t: number; killed: number; earned: number };
+
+/** Credit a scrap deposit to the Goliath or outpost it was unloaded at. */
+function onDeposit(
+  w: World,
+  e: Extract<FxEvent, { type: "deposit" }>,
+  log: GoliathLog,
+  born: Map<number, Life>,
+): void {
+  for (const u of w.units.values())
+    if (u.goliath && Math.abs(u.x - e.x) < 1e-6 && Math.abs(u.y - e.y) < 1e-6) {
+      const r = born.get(u.id);
+      if (r) r.earned += e.amount;
+    }
+  for (const b of w.buildings.values())
+    if (
+      b.outpost &&
+      Math.abs(b.tx + 1 - e.x) < 1e-6 &&
+      Math.abs(b.ty + 1 - e.y) < 1e-6
+    )
+      log.outpostScrap += e.amount;
+}
+
+/** Log a death: a Goliath's life ends, an HQ's fall is timed. */
+function onDeath(
+  e: Extract<FxEvent, { type: "death" }>,
+  t: number,
+  log: GoliathLog,
+  born: Map<number, Life>,
+  hqFell: Record<Faction, number | null>,
+): void {
+  if (e.unitKind === "goliath") {
+    const r = born.get(e.id);
+    if (r)
+      log.deaths.push({ life: t - r.t, killed: r.killed, earned: r.earned });
+    born.delete(e.id);
+  } else if (e.buildingKind === "hq") hqFell[e.faction] = t;
+}
+
+/** Fold one tick's events into the log. */
+function onEvent(
+  w: World,
+  e: FxEvent,
+  t: number,
+  log: GoliathLog,
+  born: Map<number, Life>,
+  hqFell: Record<Faction, number | null>,
+): void {
+  switch (e.type) {
+    case "goliathRollout":
+      log.rollouts++;
+      if (log.first[e.faction] === null) log.first[e.faction] = t;
+      born.set(e.id, { t, killed: 0, earned: 0 });
+      return;
+    case "built": {
+      const b = w.buildings.get(e.id);
+      if (b?.kind === "gantry") log.gantries++;
+      if (b?.outpost) log.outposts++;
+      return;
+    }
+    case "goliathLift":
+      if (e.state === "hooked") log.lifts++;
+      return;
+    case "goliathMode":
+      if (e.mode === "anchored") log.anchors++;
+      return;
+    case "deposit":
+      onDeposit(w, e, log, born);
+      return;
+    case "death":
+      onDeath(e, t, log, born, hqFell);
+  }
+}
+
+/** Once a second, copy each live Goliath's kill tally. */
+function tallyKills(w: World, born: Map<number, Life>): void {
+  if (w.tick % TICK_RATE !== 0) return;
+  for (const u of w.units.values()) {
+    const r = u.goliath ? born.get(u.id) : undefined;
+    if (r) r.killed = u.xp;
+  }
+}
+
+/** At the end, time the loser past its HQ and list the Goliaths still alive. */
+function closeMatch(
+  w: World,
+  t: number,
+  log: GoliathLog,
+  born: Map<number, Life>,
+  hqFell: Record<Faction, number | null>,
+): void {
+  if (!w.winner) return;
+  const loser: Faction = w.winner === "blue" ? "red" : "blue";
+  const fell = hqFell[loser];
+  if (fell !== null && t - fell > 0.5) log.afterHq = t - fell;
+  for (const [, r] of born)
+    log.survivors.push({ life: t - r.t, killed: r.killed, earned: r.earned });
+  born.clear();
+}
+
 /** Watch a match's events each tick and fill in a GoliathLog. */
 function goliathWatch(): { log: GoliathLog; tick(w: World): void } {
   const log: GoliathLog = {
@@ -219,71 +319,15 @@ function goliathWatch(): { log: GoliathLog; tick(w: World): void } {
     anchors: 0,
     afterHq: null,
   };
-  const born = new Map<number, { t: number; killed: number; earned: number }>();
+  const born = new Map<number, Life>();
   const hqFell: Record<Faction, number | null> = { blue: null, red: null };
   return {
     log,
     tick(w: World) {
       const t = w.tick / TICK_RATE;
-      for (const e of w.fx) {
-        if (e.type === "goliathRollout") {
-          log.rollouts++;
-          if (log.first[e.faction] === null) log.first[e.faction] = t;
-          born.set(e.id, { t, killed: 0, earned: 0 });
-        } else if (e.type === "built") {
-          const b = w.buildings.get(e.id);
-          if (b?.kind === "gantry") log.gantries++;
-          if (b?.outpost) log.outposts++;
-        } else if (e.type === "goliathLift" && e.state === "hooked")
-          log.lifts++;
-        else if (e.type === "goliathMode" && e.mode === "anchored")
-          log.anchors++;
-        else if (e.type === "deposit") {
-          for (const u of w.units.values())
-            if (
-              u.goliath &&
-              Math.abs(u.x - e.x) < 1e-6 &&
-              Math.abs(u.y - e.y) < 1e-6
-            ) {
-              const r = born.get(u.id);
-              if (r) r.earned += e.amount;
-            }
-          for (const b of w.buildings.values())
-            if (
-              b.outpost &&
-              Math.abs(b.tx + 1 - e.x) < 1e-6 &&
-              Math.abs(b.ty + 1 - e.y) < 1e-6
-            )
-              log.outpostScrap += e.amount;
-        } else if (e.type === "death" && e.unitKind === "goliath") {
-          const r = born.get(e.id);
-          if (r)
-            log.deaths.push({
-              life: t - r.t,
-              killed: r.killed,
-              earned: r.earned,
-            });
-          born.delete(e.id);
-        } else if (e.type === "death" && e.buildingKind === "hq")
-          hqFell[e.faction] = t;
-      }
-      if (w.tick % TICK_RATE === 0)
-        for (const u of w.units.values()) {
-          const r = u.goliath ? born.get(u.id) : undefined;
-          if (r) r.killed = u.xp;
-        }
-      if (w.winner) {
-        const loser: Faction = w.winner === "blue" ? "red" : "blue";
-        const fell = hqFell[loser];
-        if (fell !== null && t - fell > 0.5) log.afterHq = t - fell;
-        for (const [, r] of born)
-          log.survivors.push({
-            life: t - r.t,
-            killed: r.killed,
-            earned: r.earned,
-          });
-        born.clear();
-      }
+      for (const e of w.fx) onEvent(w, e, t, log, born, hqFell);
+      tallyKills(w, born);
+      closeMatch(w, t, log, born, hqFell);
     },
   };
 }
