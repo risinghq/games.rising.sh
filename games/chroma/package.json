@@ -13,6 +13,7 @@
   "dependencies": {
     "@rising/sim-kit": "workspace:*",
     "@rising/storage-kit": "workspace:*",
+    "@rising/vite-kit": "workspace:*",
     "phaser": "4.2.1"
   },
   "devDependencies": {

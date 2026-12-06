@@ -1,7 +1,7 @@
+import { gameConfig } from "@rising/vite-kit";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  base: "./",
-  build: { outDir: "dist", target: "es2022", chunkSizeWarningLimit: 2000 },
+  ...gameConfig({ url: import.meta.url, chunkSizeWarningLimit: 2000 }),
   test: { include: ["tests/**/*.test.ts"], environment: "node" },
 });
