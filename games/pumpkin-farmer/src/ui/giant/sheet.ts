@@ -132,7 +132,7 @@ registerSheet("giant", {
     UI.open = true;
     UI.api = api;
     UI.st = {};
-    body.closest("#sheet")?.classList.add("giant"); // [C] a little taller than 46vh: her controls fit (css/giant.css)
+    body.closest("#sheet")?.classList.add("giant"); // [C] a little taller than 46vh: her controls fit (giant.css)
     if (arg?.tab) UI.tab = arg.tab;
     else UI.tab = goalTab(s) || UI.tab;
     if (!s.giant.plot2) UI.plot = 1;

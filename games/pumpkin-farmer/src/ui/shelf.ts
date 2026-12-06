@@ -5,6 +5,7 @@
 //
 // crateRow(sh, opts) -> node; fillCrates(node, sh, opts) updates it in place (the drag calls it every frame); crateCaption(c)
 // is the selected crate's line. sh is patch.shelf(s, swap?).
+import "./shelf.css";
 import { el } from "./dom.js";
 import { label, weekends } from "../sim/calendar.js";
 import { PATCH_LINES } from "../sim/patch.js";

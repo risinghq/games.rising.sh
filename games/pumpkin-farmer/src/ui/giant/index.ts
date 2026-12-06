@@ -3,6 +3,7 @@
 // the Start FAB mode, and the little sounds (a pitched knock, the tape's zip) and floaters.
 // It reads only what the player may see: never the hidden true weight or density (a test enforces it).
 // Each module registers itself with ui/registry on import.
+import "./giant.css";
 import "./sheet.js";
 import "./station.js";
 import "./cards/index.js";

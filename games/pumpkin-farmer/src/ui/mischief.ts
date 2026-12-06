@@ -1,11 +1,12 @@
 // [Track A] The visitors' UI (plan §2.2, §3.1, §3.2; rulings R4, R5, R12): the gold ✦ pin, the camera moment on a ✦ tap,
 // the visitors' bubbles, and the toast look of their arrival lines. (The Almanac's "who to expect" flags are in almanac.js,
-// in their own section; the winter shop's "Pamela cleared some" in winter.js.) Styles: css/mischief.css.
+// in their own section; the winter shop's "Pamela cleared some" in winter.js.) Styles: mischief.css.
 //
 // What the player should feel: a gold ✦ means "something happened, have a look" (never "do this"); tapping it glides the
 // camera in close (a seal is a few pixels at Home zoom), the visitor does its one thing (she barks, the joeys wave, the tin
 // opens), then its line; dismissing the line brings the camera back to where the player had it. A bubble's two buttons
 // look the same (rulings R5): reading the subs is the decision, not spotting the highlighted one.
+import "./mischief.css";
 import {
   registerPin,
   registerCard,

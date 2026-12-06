@@ -7,6 +7,7 @@
 //
 // api.payoff({ title, sub?, stamp? (an icon name), big?, speaker?, line?, glide?: { x, z, zoom }, ms? }) queues one.
 // Also here: clockStrip(text?), the slate strip a planning sheet shows while the clock is stopped.
+import "./banner.css";
 import { el, icon, need } from "./dom.js";
 import { portraitEl } from "./dialog.js";
 import { T } from "../sim/tuning.js";

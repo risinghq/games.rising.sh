@@ -4,6 +4,7 @@
 // Coming-up sheet behind it is Wave 2 (rulings R0), so the chip is the whole of it.
 // What the player should feel: "I know what's next, and I can skip to it." Never "what am I waiting for?"
 // hud.js hosts it in #nextup (createNextStop) and hides it whenever a goal chip shows: never both.
+import "./road.css";
 import { el, icon } from "./dom.js";
 import { road } from "../sim/story.js";
 import { makeCtx } from "../sim/game.js";

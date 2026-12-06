@@ -3,7 +3,7 @@
 // update(dt, K), finish(K) -> action, ended?(res, K, reason), close?(K) }) and opens with openHands(api, id, arg):
 //   - hands/open holds the sim clock, and with it the lessons and the moments queue, for as long as it is open;
 //   - a full-screen overlay takes every touch, so the camera can't pan or pinch under it; the dock, the station bar, the
-//     Next-up chip, the pins, the dialogue and the toasts step aside and the HUD dims (css/hands.css);
+//     Next-up chip, the pins, the dialogue and the toasts step aside and the HUD dims (hands.css);
 //   - the camera glides to the verb's frame and, afterwards, back to where the player had it;
 //   - a hint strip under the HUD (a face, one line of at most 40 characters at 16 px) and a 48 px Done chip ringed by the
 //     verb's timer;
@@ -13,6 +13,7 @@
 //   combo(text, at) (one badge over the last touch, bumped each time: chains never pile up), big(text, cls) (the ending's
 //   word, centred), project(x, y, z) -> screen px, ground(px, py) -> { x, z },
 //   juice: { ripple, pop, float, blip, buzz, sparkle } }.
+import "./hands.css";
 import { el, icon, bump } from "./dom.js";
 import { REG } from "./registry.js";
 import { portraitEl } from "./dialog.js";

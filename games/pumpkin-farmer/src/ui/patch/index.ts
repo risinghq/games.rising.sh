@@ -9,6 +9,7 @@
 // it; without it they dispatch patch/cut and patch/restock directly.
 //
 // Each module registers its sheet, station, pin, event or card as an import side effect.
+import "./patch.css";
 import "./stations.js";
 import "./fab.js";
 import "./pins.js";

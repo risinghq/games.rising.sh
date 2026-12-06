@@ -4,6 +4,7 @@
 // The seedling in her pot and the sign painting her name are drawn by render/giant.js.
 // Grandpa's notes: the note shows in the dialogue band (speaker 'grandpa', a hand-written initial); one waiting by the stand
 // is a pin there until it's read (pokes/read).
+import "./firsts.css";
 import { registerEvent, registerPin } from "./registry.js";
 import { PLACES, ROWS, rowZ } from "../sim/layout.js";
 import { T } from "../sim/tuning.js";
