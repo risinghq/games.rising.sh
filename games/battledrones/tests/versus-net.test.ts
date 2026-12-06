@@ -125,10 +125,10 @@ describe("room codes and invite links", () => {
 
   it("puts the code in the fragment of this page's own path, and reads it back", () => {
     const url = inviteUrl(
-      { origin: "https://simonw.github.io", pathname: "/battledrones/v12/" },
+      { origin: "https://games.rising.sh", pathname: "/battledrones/v12/" },
       "K7QM2XP4",
     );
-    expect(url).toBe("https://simonw.github.io/battledrones/v12/#vs=K7QM2XP4");
+    expect(url).toBe("https://games.rising.sh/battledrones/v12/#vs=K7QM2XP4");
     expect(parseInvite(new URL(url).hash)).toBe("K7QM2XP4");
     expect(parseInvite("#vs=k7qm2xp4")).toBe("K7QM2XP4");
     expect(parseInvite("#vs=")).toBeNull();

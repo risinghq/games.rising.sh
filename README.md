@@ -15,17 +15,17 @@ bun run serve   # every game at http://localhost:8000/
 
 ## Games
 
-- [Battle Drones](games/battledrones/): a mobile real-time strategy game by
-  Simon Willison. Two drone armies fight for territory; the sim is deterministic
-  and a balance gate plays AI skirmishes.
+- [Battle Drones](games/battledrones/): a mobile real-time strategy game. Two
+  drone armies fight for territory; the sim is deterministic and a balance gate
+  plays AI skirmishes.
 - [Chroma](games/chroma/): a Phaser shooting gallery where the wrong paint mixes
   and changes the duck. A pacing gate plays seeded runs per scripted shooter.
-- [Emberwick](games/emberwick/): Simon Willison's 3D village adventure on the
-  night its fires go out.
-- [Pumpkin Farmer](games/pumpkin-farmer/): Simon Willison's giant-pumpkin farm
-  on a foggy coast.
-- [Tree Appreciator](games/tree-appreciator/): Simon Willison's 3D
-  spot-the-difference game with a herbarium of finished trees.
+- [Emberwick](games/emberwick/): a 3D village adventure on the night its fires
+  go out.
+- [Pumpkin Farmer](games/pumpkin-farmer/): a giant-pumpkin farm on a foggy
+  coast.
+- [Tree Appreciator](games/tree-appreciator/): a 3D spot-the-difference game
+  with a herbarium of finished trees.
 
 ## Documentation
 
@@ -36,6 +36,5 @@ commands, adding a game and deploying.
 
 Apache 2.0, see [LICENSE](LICENSE). Battle Drones and Tree Appreciator keep
 their own Apache 2.0 licences in their folders. Emberwick and Pumpkin Farmer
-carry no licence: all rights stay with Simon Willison, the Apache 2.0 licence of
-this repository does not cover them, and they will be removed if he objects.
-[NOTICE](NOTICE) records where each game came from and what changed.
+carry no licence, so the Apache 2.0 licence of this repository does not cover
+those imported files.

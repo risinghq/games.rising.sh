@@ -41,8 +41,7 @@ WS  /<code>/<seat>       join room <code> as seat "host" or "guest"
   was made or the other seat left, and no socket stays longer than 2 hours. Both
   limits exist so that a forgotten tab can't keep the machine from scaling to
   zero (below).
-- Only the game's own pages may connect: `https://simonw.github.io` and
-  `https://*.simonw.workers.dev`. A socket from anywhere else, or with no
+- Only the game's own pages may connect. A socket from anywhere else, or with no
   `Origin` header, is closed with 4003. The list is hard-coded (`ORIGIN` in
   `server.py`), so a page served from `localhost` can't use the relay. This
   stops other web pages from using it, but not other programs, which can send

@@ -4,7 +4,7 @@
 // internet. The fourth seat nobody joins goes to an AI commander.
 //
 // The relay accepts only the game's own origins, so the pages are served as
-// https://simonw.github.io/battledrones/ (as tools/online-smoke.mjs does):
+// https://games.rising.sh/battledrones/ (as tools/online-smoke.mjs does):
 // every request there is answered from dist/, while the WebSockets to the
 // relay go out for real.
 //
@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../dist");
 const SHOT_DIR = process.env.SMOKE_SHOT_DIR ?? "/tmp";
-const ORIGIN = "https://simonw.github.io";
+const ORIGIN = "https://games.rising.sh";
 const BASE = `${ORIGIN}/battledrones/`;
 const MIME = {
   ".html": "text/html",

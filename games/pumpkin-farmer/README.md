@@ -1,13 +1,11 @@
 # Pumpkin Farmer
 
-A giant-pumpkin farming game by [Simon Willison](https://github.com/simonw). The
-page calls itself Quarter Sun Cove, a foggy coastal farm. Breed seeds, tend the
-patch through the seasons and the weather, and take a pumpkin to the weigh-off.
-Progress stays in the browser's local storage.
+A giant-pumpkin farming game. The page calls itself Quarter Sun Cove, a foggy
+coastal farm. Breed seeds, tend the patch through the seasons and the weather,
+and take a pumpkin to the weigh-off. Progress stays in the browser's local
+storage.
 
-The game is imported from the build Simon Willison published at
-[simonw.github.io/pumpkin-farmer](https://simonw.github.io/pumpkin-farmer/).
-Upstream carries no licence. See [NOTICE](../../NOTICE).
+The game is imported from its published build. Upstream carries no licence.
 
 The code is plain ES modules, built with Vite. `src/sim/` holds the simulation,
 `src/render/` the three.js scene and `src/ui/` the interface. `?render=stub`

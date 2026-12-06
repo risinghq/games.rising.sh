@@ -3,7 +3,7 @@
 // src/versus/net-transport.ts), over the real internet.
 //
 // The relay accepts only the game's own origins, so the pages are served as
-// https://simonw.github.io/battledrones/: every request there is answered
+// https://games.rising.sh/battledrones/: every request there is answered
 // from dist/ (Playwright's routing), while the WebSocket to the relay goes out
 // for real.
 //
@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../dist");
 const SHOT_DIR = process.env.SMOKE_SHOT_DIR ?? "/tmp";
-const ORIGIN = "https://simonw.github.io";
+const ORIGIN = "https://games.rising.sh";
 const BASE = `${ORIGIN}/battledrones/`;
 const MIME = {
   ".html": "text/html",
@@ -234,7 +234,7 @@ await host.page.waitForSelector(".duel-invite-url", { timeout: 30000 });
 const invite = await host.page.locator(".duel-invite-url").inputValue();
 log(`invite: ${invite}`);
 check(
-  /^https:\/\/simonw\.github\.io\/battledrones\/#vs=[0-9A-HJKMNP-TV-Z]{8}$/.test(
+  /^https:\/\/games\.rising\.sh\/battledrones\/#vs=[0-9A-HJKMNP-TV-Z]{8}$/.test(
     invite,
   ),
   `the invite link: ${invite}`,

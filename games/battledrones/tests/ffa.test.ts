@@ -324,11 +324,11 @@ function expectSame(pages: Page[]): number {
 describe("four-player protocol", () => {
   it("invites each friend to a seat of their own, read back from the fragment", () => {
     const url = ffaInviteUrl(
-      { origin: "https://simonw.github.io", pathname: "/battledrones/" },
+      { origin: "https://games.rising.sh", pathname: "/battledrones/" },
       CODE,
       2,
     );
-    expect(url).toBe("https://simonw.github.io/battledrones/#ffa=K7QM2XP4-2");
+    expect(url).toBe("https://games.rising.sh/battledrones/#ffa=K7QM2XP4-2");
     expect(parseFfaInvite(new URL(url).hash)).toEqual({ code: CODE, seat: 2 });
     expect(parseFfaInvite("#ffa=k7qm2xp4-3")).toEqual({ code: CODE, seat: 3 });
     expect(parseFfaInvite("#ffa=K7QM2XP4-0")).toBeNull(); // (seat 0 is the host's)

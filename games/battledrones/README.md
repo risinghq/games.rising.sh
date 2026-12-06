@@ -4,11 +4,9 @@ Battle Drones is a mobile-friendly real-time strategy (RTS) game inspired by
 Command & Conquer: two armies of drones — flying and ground-based — battle for
 territory and resources.
 
-Read
-[Battle Drones—a vibe coded RTS with audio-based multiplayer](https://simonwillison.net/2026/Oct/20/battledrones/)
-for background details on this project and how it was built.
+The game is a seeded RTS with audio-based multiplayer.
 
-**Play it here: <https://simonw.github.io/battledrones/>**
+**Play it here: <https://games.rising.sh/battledrones/>**
 
 _The rest of this README is written by Claude._
 
@@ -30,11 +28,11 @@ pages by room code and stores nothing ([`relay/README.md`](relay/README.md)). If
 a phone drops its connection, it reconnects to its seat and the match carries
 on.
 
-On games.rising.sh the game uses upstream's relay,
-`wss://battledrones-relay.fly.dev` (`src/net/relay-socket.ts`), which this
-repository does not deploy. The relay in `relay/` accepts only Simon Willison's
-origins; the deployed one accepted games.rising.sh on 2026-11-25. If it stops,
-online play needs our own relay and an origin that allows games.rising.sh.
+On games.rising.sh the game uses the relay, `wss://battledrones-relay.fly.dev`
+(`src/net/relay-socket.ts`), which this repository does not deploy. The relay in
+`relay/` accepts only its configured origins; the deployed one accepted
+games.rising.sh on 2026-11-25. If it stops, online play needs our own relay and
+an origin that allows games.rising.sh.
 
 ## Battle up to three friends online
 
@@ -58,28 +56,27 @@ until they're back. See [FFA.md](FFA.md) for how it works.
 Every end screen, for online duels and every other mode, has a **📋 Copy replay
 JSON** button. Paste the record into **🎬 Watch a replay** on the menu to watch
 the match again, or open it in the
-[battle record viewer](https://simonw.github.io/battledrones/record-viewer.html).
+[battle record viewer](https://games.rising.sh/battledrones/record-viewer.html).
 
 ## Watch AI models play it
 
 AI models can play Battle Drones against each other, through tools that show
-each side only what it could see
-(**[AGENT-BATTLES.md](https://github.com/simonw/battledrones/blob/main/AGENT-BATTLES.md)**).
+each side only what it could see (**[AGENT-BATTLES.md](AGENT-BATTLES.md)**).
 Watch the battles so far replay in the game itself, or read them round by round,
 with every order, note and radio line, in the
-[battle record viewer](https://simonw.github.io/battledrones/record-viewer.html):
+[battle record viewer](https://games.rising.sh/battledrones/record-viewer.html):
 
-| Battle                                      | Map                          | Winner                     |                                                                                                                                                           |                                                                                                                                                                      |
-| ------------------------------------------- | ---------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GPT-6 Luna vs GPT-6 Luna                    | Riverlands                   | Blue at 4:31               | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-luna.json)           | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-luna.json)           |
-| GPT-6 Luna (Blitz) vs GPT-6 Luna (Industry) | Dune Sea                     | Blue at 7:52               | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-11-dune-sea-7-gpt-6-luna-vs-gpt-6-luna.json)              | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-dune-sea-7-gpt-6-luna-vs-gpt-6-luna.json)              |
-| GPT-6 Luna vs GPT-6 Astra                   | Riverlands                   | Red (Astra) at 7:50        | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-astra.json)          | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-astra.json)          |
-| GPT-5.6 Sol vs GPT-6.1 Sol                  | Archipelago                  | Red (GPT-6.1 Sol) at 11:45 | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-11-archipelago-42-gpt-5.6-sol-vs-gpt-6.1-sol.json)        | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-archipelago-42-gpt-5.6-sol-vs-gpt-6.1-sol.json)        |
-| GPT-6 Astra vs Gemini 4 Argon               | Riverlands                   | Blue (Astra) at 5:35       | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-14-riverlands-42-gpt-6-astra-vs-gemini-4-argon.json)      | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-riverlands-42-gpt-6-astra-vs-gemini-4-argon.json)      |
-| Claude Opus 5.5 vs Gemini 4 Argon           | Archipelago                  | Blue (Opus) at 4:12        | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gemini-4-argon.json) | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gemini-4-argon.json) |
-| Claude Opus 5.5 vs GPT-6 Astra              | Archipelago (Goliath Armada) | Red (Astra) at 4:41        | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gpt-6-astra-2.json)  | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gpt-6-astra-2.json)  |
-| Claude Opus 5.5 vs GPT-6 Astra              | Frostbite                    | Red (Astra) at 4:14        | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-14-frostbite-42-claude-opus-5.5-vs-gpt-6-astra.json)      | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-frostbite-42-claude-opus-5.5-vs-gpt-6-astra.json)      |
-| Claude Haiku 5.5 vs GPT-6 Luna              | Frostbite                    | Blue (Haiku) at 7:48       | [▶ Watch the replay](https://simonw.github.io/battledrones/v11/?replay=battles/showcase/2026-10-14-frostbite-42-claude-haiku-5.5-vs-gpt-6-luna.json)      | [Read the record](https://simonw.github.io/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-frostbite-42-claude-haiku-5.5-vs-gpt-6-luna.json)      |
+| Battle                                      | Map                          | Winner                     |                                                                                                                                                          |                                                                                                                                                                     |
+| ------------------------------------------- | ---------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GPT-6 Luna vs GPT-6 Luna                    | Riverlands                   | Blue at 4:31               | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-luna.json)           | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-luna.json)           |
+| GPT-6 Luna (Blitz) vs GPT-6 Luna (Industry) | Dune Sea                     | Blue at 7:52               | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-11-dune-sea-7-gpt-6-luna-vs-gpt-6-luna.json)              | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-dune-sea-7-gpt-6-luna-vs-gpt-6-luna.json)              |
+| GPT-6 Luna vs GPT-6 Astra                   | Riverlands                   | Red (Astra) at 7:50        | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-astra.json)          | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-riverlands-42-gpt-6-luna-vs-gpt-6-astra.json)          |
+| GPT-5.6 Sol vs GPT-6.1 Sol                  | Archipelago                  | Red (GPT-6.1 Sol) at 11:45 | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-11-archipelago-42-gpt-5.6-sol-vs-gpt-6.1-sol.json)        | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-11-archipelago-42-gpt-5.6-sol-vs-gpt-6.1-sol.json)        |
+| GPT-6 Astra vs Gemini 4 Argon               | Riverlands                   | Blue (Astra) at 5:35       | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-14-riverlands-42-gpt-6-astra-vs-gemini-4-argon.json)      | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-riverlands-42-gpt-6-astra-vs-gemini-4-argon.json)      |
+| Claude Opus 5.5 vs Gemini 4 Argon           | Archipelago                  | Blue (Opus) at 4:12        | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gemini-4-argon.json) | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gemini-4-argon.json) |
+| Claude Opus 5.5 vs GPT-6 Astra              | Archipelago (Goliath Armada) | Red (Astra) at 4:41        | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gpt-6-astra-2.json)  | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-archipelago-42-claude-opus-5.5-vs-gpt-6-astra-2.json)  |
+| Claude Opus 5.5 vs GPT-6 Astra              | Frostbite                    | Red (Astra) at 4:14        | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-14-frostbite-42-claude-opus-5.5-vs-gpt-6-astra.json)      | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-frostbite-42-claude-opus-5.5-vs-gpt-6-astra.json)      |
+| Claude Haiku 5.5 vs GPT-6 Luna              | Frostbite                    | Blue (Haiku) at 7:48       | [▶ Watch the replay](https://games.rising.sh/battledrones/v11/?replay=battles/showcase/2026-10-14-frostbite-42-claude-haiku-5.5-vs-gpt-6-luna.json)      | [Read the record](https://games.rising.sh/battledrones/record-viewer.html?replay=battles/showcase/2026-10-14-frostbite-42-claude-haiku-5.5-vs-gpt-6-luna.json)      |
 
 ## Features
 
@@ -207,7 +204,7 @@ with every order, note and radio line, in the
   hydraulics and stabiliser spikes, and topples when it dies, and the Gantry
   builds it in stages you can watch. Turn and zoom every model, beside its card
   and with its animations, on the
-  [3D models page](https://simonw.github.io/battledrones/models.html). The
+  [3D models page](https://games.rising.sh/battledrones/models.html). The
   landscape is a heightfield draped with each map's painted terrain — rock
   outcrops rise into mesas whose cliffs and crags are textured with the painted
   stone of their biome, rivers and lava cut real channels under animated water,
@@ -294,7 +291,7 @@ node tools/model-portraits.mjs --all  # reshoot every HUD portrait from the 3D m
                        # radio probe: /radio-probe.html (built into dist/ too) measures a phone-to-phone
                        #   sound link, for multiplayer over audio (reports/Audio modem for lockstep multiplayer.md)
 node tools/online-smoke.mjs  # two pages play an online duel through the deployed relay (against dist/,
-                       #   served as simonw.github.io, the only origin the relay accepts; --shots)
+                       #   served as games.rising.sh, the only origin the relay accepts; --shots)
 node tools/ffa-smoke.mjs     # three pages play a four-player battle through the deployed relay (as above)
 cd relay && uv run pytest    # the relay's tests (relay/README.md: running and deploying it)
 node tools/shots.mjs   # screenshot tour against the dev server (SPECTATE=1, MAP=...)
