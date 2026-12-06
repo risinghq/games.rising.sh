@@ -1,11 +1,6 @@
 {
   "kind": "health",
   "finding_counts": {
-    "games/battledrones/src/versus/lobby-sheet.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "games/battledrones/tests/link-fec.test.ts": {
       "complexity_critical": {
         "count": 1
