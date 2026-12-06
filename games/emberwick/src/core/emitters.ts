@@ -3,9 +3,9 @@
 import type * as THREE from "three";
 import { col, rnd } from "./shared.js";
 import { B } from "./geometry/builder.js";
-import type { FadeGroup } from "./fade_groups.js";
-import { CTX } from "./geometry/build_context.js";
-import type { Building } from "./geometry/building_state.js";
+import type { FadeGroup } from "./fade-groups.js";
+import { CTX } from "./geometry/build-context.js";
+import type { Building } from "./geometry/building-state.js";
 
 interface CoreEmitterOpts {
   color?: THREE.ColorRepresentation;

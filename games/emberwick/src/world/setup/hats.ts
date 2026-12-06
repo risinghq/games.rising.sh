@@ -1,7 +1,7 @@
 // ---- setup: hats lying in the world ---------------------------------------------------------------------------------------------
 import * as THREE from "three";
-import { terrainH } from "../../core/terrain/height_cache.js";
-import { SITES } from "../../reg_b/region-types-paths.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
+import { SITES } from "../../regions/region-types-paths.js";
 import { UGP } from "../../under/state.js";
 import { V } from "../../village/state.js";
 import type { StoryXYZ } from "../../story/types-and-helpers.js";

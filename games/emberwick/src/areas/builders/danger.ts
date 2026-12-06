@@ -1,9 +1,9 @@
 // ---- danger ---------------------------------------------------------------------------------------------------------------
-import { NIGHT } from "../../systems/lighting/light_pool.js";
+import { NIGHT } from "../../systems/lighting/light-pool.js";
 import { G } from "../../state.js";
-import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../../combat/enemy-core/state-stats.js";
 import type { EditorHandle, EditorProps, EditorResolved } from "../types.js";
-import { AP } from "../catalogue/prop_specs.js";
+import { AP } from "../catalogue/prop-specs.js";
 import { akind } from "../catalogue/kind.js";
 import { EDITOR } from "../../editor/api.js";
 

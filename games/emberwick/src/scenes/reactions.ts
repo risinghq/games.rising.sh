@@ -1,5 +1,5 @@
 import { PI } from "../core/shared.js";
-import { LAMPS, SITES } from "../reg_b/region-types-paths.js";
+import { LAMPS, SITES } from "../regions/region-types-paths.js";
 import { UI } from "../ui/compose.js";
 import { G, HOOK, q, qSet } from "../state.js";
 import { wait } from "../dialog/waits.js";
@@ -13,10 +13,10 @@ import type {
 } from "../world/shared-types-helpers.js";
 import { putAt } from "../world/shared-types-helpers.js";
 import { dropHats } from "../world/collectibles.js";
-import { sceneLit } from "./act_one/arrival.js";
-import { sceneAda, sceneWispLearned } from "./act_two/index.js";
-import { stoneKindled } from "./act_two/kindling_stones.js";
-import { sceneRescue } from "./act_three.js";
+import { sceneLit } from "./act-one/arrival.js";
+import { sceneAda, sceneWispLearned } from "./act-two/index.js";
+import { stoneKindled } from "./act-two/kindling-stones.js";
+import { sceneRescue } from "./act-three.js";
 
 // ---- the story's reactions to fire, spells and places ---------------------------------------------------------------------------
 type Reaction = (

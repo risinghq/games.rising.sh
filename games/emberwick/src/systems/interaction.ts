@@ -5,7 +5,7 @@ import { CHARS } from "../chars/models/parts.js";
 import type { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import type { ActorInteractable } from "./particles.js";
-import { INTERACT, SPOTS } from "./interaction_state.js";
+import { INTERACT, SPOTS } from "./interaction-state.js";
 import { CUT } from "./cutaway.js";
 import { CAM } from "./camera.js";
 import { INPUT } from "./input/state.js";
@@ -16,7 +16,7 @@ import { startTalk } from "../dialog/conversation.js";
 import { SCENE } from "../dialog/scene.js";
 import { MAGIC } from "../magic/magic-types-config.js";
 import { kindleAction } from "../magic/fire/kindling.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
 
 /** How near an interactable must be to become the current one, by kind. */
 const REACH: Record<string, number> = { fire: 2.6, npc: 2.5 };

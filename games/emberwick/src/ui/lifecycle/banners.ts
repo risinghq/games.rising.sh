@@ -2,7 +2,7 @@ import { R } from "../../core/shared.js";
 import type { ActorEntity } from "../../chars/types.js";
 import type { Character } from "../../chars/character.js";
 import { PARTY } from "../../chars/population/placement.js";
-import { TIME } from "../../systems/lighting/time_keys.js";
+import { TIME } from "../../systems/lighting/time-keys.js";
 import { CUT } from "../../systems/cutaway.js";
 import { $, curly } from "../shared.js";
 import { BANTER } from "../support.js";

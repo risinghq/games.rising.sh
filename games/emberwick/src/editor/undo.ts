@@ -1,4 +1,4 @@
-import { EDIT } from "./types_state.js";
+import { EDIT } from "./types-state.js";
 import { edHist } from "./history.js";
 import { edCommit } from "./objects/index.js";
 import { edFlushText } from "./text.js";

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { TAU, dampA, dampf, pick, rnd } from "../core/shared.js";
-import { terrainH } from "../core/terrain/height_cache.js";
-import { SITES } from "../reg_b/region-types-paths.js";
+import { terrainH } from "../core/terrain/height-cache.js";
+import { SITES } from "../regions/region-types-paths.js";
 import type { RegionKFire } from "../core/kfires.js";
 import { player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";
@@ -11,11 +11,11 @@ import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
 import { setFireLit } from "../magic/fire/index.js";
 import type { RulesEnemy } from "./enemy-core/types.js";
-import { COMBAT } from "./enemy-core/state_stats.js";
-import { gloamMaterial } from "./enemy-core/gloam_material.js";
-import { BOSS_EYE_MAT, EYE_MAT } from "./enemy-core/gloam_mesh.js";
-import { killEnemy, spawnEnemy } from "./enemy-core/enemy_lifecycle.js";
-import { shadowSlam } from "./shadow_slam.js";
+import { COMBAT } from "./enemy-core/state-stats.js";
+import { gloamMaterial } from "./enemy-core/gloam-material.js";
+import { BOSS_EYE_MAT, EYE_MAT } from "./enemy-core/gloam-mesh.js";
+import { killEnemy, spawnEnemy } from "./enemy-core/enemy-lifecycle.js";
+import { shadowSlam } from "./shadow-slam.js";
 import { AUDIO } from "../audio/audio.js";
 
 // ---- the Hollow: a knot of gloam as big as a barn, wrapped round the wizard ---------------------------------------------------

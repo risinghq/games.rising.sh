@@ -1,17 +1,17 @@
 import { PI, rnd } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl, lathe } from "../core/geometry/primitives.js";
 import { colBox } from "../core/physics.js";
 import { MET, WOOD, candle, fire, gy } from "../props/context.js";
 import { bench, table } from "../props/furniture.js";
 import { plate } from "../props/tableware.js";
-import { barrel, counter, crate, sack } from "../props/interior_fixtures.js";
-import { lanternHang, plantPot, wallLantern } from "../props/lights_plants.js";
+import { barrel, counter, crate, sack } from "../props/interior-fixtures.js";
+import { lanternHang, plantPot, wallLantern } from "../props/lights-plants.js";
 import { jackOLantern } from "../props/outdoor.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { V, dr, wn } from "./state.js";
-import { loaf, shelfUnit } from "./room_props.js";
+import { loaf, shelfUnit } from "./room-props.js";
 
 export function buildBakery() {
   // ======================= THE WARM LOAF (bakery) =========================

@@ -2,11 +2,11 @@
 // The scene runs in three parts: the setup cutscene, the timed battle in 05_midnight-battle.ts,
 // and the midnight cutscene that ends the game.
 import { PI } from "../core/shared.js";
-import { SITES } from "../reg_b/region-types-paths.js";
+import { SITES } from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
 import { player } from "../chars/population/placement.js";
 import { burst } from "../systems/particles.js";
-import { TIME } from "../systems/lighting/time_keys.js";
+import { TIME } from "../systems/lighting/time-keys.js";
 import { CAM } from "../systems/camera.js";
 import { teleportParty } from "../systems/companions.js";
 import { fixPartyY } from "../ui/support.js";
@@ -19,8 +19,8 @@ import { walkTo } from "../dialog/movers.js";
 import { camFrame } from "../dialog/camera.js";
 import { MAGIC } from "../magic/magic-types-config.js";
 import { setFireLit } from "../magic/fire/index.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { killEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryCharacter, StoryFire } from "../story/types-and-helpers.js";
 import { BR, EL, N } from "../story/types-and-helpers.js";

@@ -1,7 +1,7 @@
 // ---- editor dialogs: export ----------------------------------------------------------------------------
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import type { EditorDownloads } from "../types_state.js";
-import { EDIT } from "../types_state.js";
+import type { EditorDownloads } from "../types-state.js";
+import { EDIT } from "../types-state.js";
 import { edModal } from "./modal.js";
 
 const EXPORT_FILE_NAME = "emberwick-areas.txt";

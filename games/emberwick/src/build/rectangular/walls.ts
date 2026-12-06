@@ -1,8 +1,8 @@
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
-import type { GeomWallSide } from "../../core/geometry/building_state.js";
-import { planeHere } from "../../core/geometry/building_state.js";
+import type { GeomWallSide } from "../../core/geometry/building-state.js";
+import { planeHere } from "../../core/geometry/building-state.js";
 import { buildWall } from "../walls/wall.js";
 import type { RectPlan } from "./model.js";
 import { WALL_SIDES, rectStyle } from "./model.js";

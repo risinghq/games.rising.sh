@@ -1,6 +1,6 @@
 // ---- overlay materials and shared marker geometry ----------------------------------------------
-import { worldMat } from "../../core/materials/world_material.js";
-import type { EditorMats } from "../types_state.js";
+import { worldMat } from "../../core/materials/world-material.js";
+import type { EditorMats } from "../types-state.js";
 import { edMat } from "../overlay/material.js";
 
 export const DOT_RADIUS = 0.28;

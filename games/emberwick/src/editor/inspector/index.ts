@@ -6,23 +6,23 @@ import type {
 } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import { EDIT } from "../types_state.js";
+import { EDIT } from "../types-state.js";
 import { edNewArea, edObjCopy, edReplaceObj } from "../objects/index.js";
-import type { EditorDraft } from "../tool_looks.js";
-import { edAppendKindHeader } from "./kind_header.js";
-import { edAreaInspector } from "../inspector_area.js";
-import { edToolInspector } from "../inspector_views.js";
+import type { EditorDraft } from "../tool-looks.js";
+import { edAppendKindHeader } from "./kind-header.js";
+import { edAreaInspector } from "./area.js";
+import { edToolInspector } from "./views.js";
 import {
   edAppendObjectNameFields,
   edAppendObjectPlacementFields,
   edAppendObjectPropertyFields,
-} from "./object_fields.js";
+} from "./object-fields.js";
 import {
   edAppendMultiPointControls,
   edAppendObjectActions,
-} from "./object_actions.js";
+} from "./object-actions.js";
 
-import { bindInspectorRender } from "./render_slot.js";
+import { bindInspectorRender } from "./render-slot.js";
 
 export type EditorObjectUpdate = (
   update: (draft: EditorDraft) => void,

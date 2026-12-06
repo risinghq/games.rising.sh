@@ -1,7 +1,7 @@
 // ---- history ---------------------------------------------------------------------------------------------------------------------
 import type { EditorArea } from "../areas/types.js";
-import type { EditorHist } from "./types_state.js";
-import { EDIT } from "./types_state.js";
+import type { EditorHist } from "./types-state.js";
+import { EDIT } from "./types-state.js";
 
 export function edHist(a: EditorArea): EditorHist {
   let H = EDIT.hist.get(a.id);

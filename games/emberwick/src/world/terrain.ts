@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { clamp } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
-import { worldMat } from "../core/materials/world_material.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
+import { worldMat } from "../core/materials/world-material.js";
 import { WORLD } from "../core/terrain/layout.js";
 import { terrainHA } from "../core/terrain/pads.js";
-import { HC, terrainH } from "../core/terrain/height_cache.js";
+import { HC, terrainH } from "../core/terrain/height-cache.js";
 import { scene } from "./scene.js";
 import { groundColor, pathInfo, rockiness } from "./ground.js";
-import { refreshGrass } from "./grass_lifecycle.js";
+import { refreshGrass } from "./grass-lifecycle.js";
 
 // ---- the ground: one mesh per tile so the far country frustum-culls --------------------------------
 export let heightTex: THREE.DataTexture | null = null;

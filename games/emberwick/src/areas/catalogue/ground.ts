@@ -1,9 +1,9 @@
 // ---- small helpers the builders share: hashing, naming, standing on the ground -------------------
 import { B } from "../../core/geometry/builder.js";
 import { terrainHA } from "../../core/terrain/pads.js";
-import { terrainH } from "../../core/terrain/height_cache.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
 import { groundAt } from "../../core/terrain/ground.js";
-import { BASEVEG, vegShow } from "../../world/vegetation_state.js";
+import { BASEVEG, vegShow } from "../../world/vegetation-state.js";
 import type { EditorHandle, EditorPoint, EditorResolved } from "../types.js";
 
 const FNV_OFFSET_BASIS = 2166136261;

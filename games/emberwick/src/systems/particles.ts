@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { R, TAU, lerp, pick, rnd } from "../core/shared.js";
 import type { CoreEmitter } from "../core/emitters.js";
-import type { Building } from "../core/geometry/building_state.js";
+import type { Building } from "../core/geometry/building-state.js";
 import { scene } from "../world/scene.js";
 import { UG } from "../under/state.js";
 import type { ActorEntity } from "../chars/types.js";

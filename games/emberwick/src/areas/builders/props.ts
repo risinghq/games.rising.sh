@@ -1,6 +1,6 @@
 // ---- props ----------------------------------------------------------------------------------------------------------------
 import { PI, rnd, vary } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { box, cyl, pumpkin, sph } from "../../core/geometry/primitives.js";
 import { colCirc } from "../../core/physics.js";
 import { WOOD } from "../../props/context.js";
@@ -11,8 +11,8 @@ import {
   chest,
   crate,
   sack,
-} from "../../props/interior_fixtures.js";
-import { plantPot } from "../../props/lights_plants.js";
+} from "../../props/interior-fixtures.js";
+import { plantPot } from "../../props/lights-plants.js";
 import {
   anvil,
   armorStand,
@@ -22,7 +22,7 @@ import {
   lectern,
   telescope,
   weaponRack,
-} from "../../props/specialty_fixtures.js";
+} from "../../props/specialty-fixtures.js";
 import {
   cart,
   gravestone,
@@ -38,7 +38,7 @@ import type {
   EditorPoint,
   EditorResolved,
 } from "../types.js";
-import { AP } from "../catalogue/prop_specs.js";
+import { AP } from "../catalogue/prop-specs.js";
 import { akind } from "../catalogue/kind.js";
 import { fmtc, hexc } from "../catalogue/colors.js";
 import { inF, q2 } from "../catalogue/ground.js";

@@ -1,6 +1,6 @@
 import { PI, V3, lerp, rnd } from "../core/shared.js";
 import { scene } from "../world/scene.js";
-import { SITES } from "../reg_b/region-types-paths.js";
+import { SITES } from "../regions/region-types-paths.js";
 import { player } from "../chars/population/placement.js";
 import { PS, _pc, burst } from "../systems/particles.js";
 import { CAM } from "../systems/camera.js";
@@ -14,8 +14,8 @@ import { camFocus, camFrame } from "../dialog/camera.js";
 import { MAGIC } from "../magic/magic-types-config.js";
 import { setFireLit } from "../magic/fire/index.js";
 import { _lp } from "../magic/lantern.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { killEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryFire } from "../story/types-and-helpers.js";
 import { BR, EL, N } from "../story/types-and-helpers.js";

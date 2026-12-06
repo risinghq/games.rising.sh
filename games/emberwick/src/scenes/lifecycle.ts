@@ -3,9 +3,9 @@ import {
   SITES,
   STONESETS,
   THORNS,
-} from "../reg_b/region-types-paths.js";
+} from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
-import { TIME } from "../systems/lighting/time_keys.js";
+import { TIME } from "../systems/lighting/time-keys.js";
 import { teleportParty } from "../systems/companions.js";
 import { fixPartyY } from "../ui/support.js";
 import { UI } from "../ui/compose.js";
@@ -23,8 +23,8 @@ import {
   lightLamp,
   raiseStones,
 } from "../magic/magic-world.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { killEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { spawnBoss } from "../combat/boss-fight.js";
 import type { StoryFire, StoryPoint } from "../story/types-and-helpers.js";
 import { N } from "../story/types-and-helpers.js";
@@ -32,7 +32,7 @@ import { hideHat } from "../world/collectibles.js";
 import { dispelCryptWall, openSlab } from "../world/barrow.js";
 import { applyNPCState } from "../world/npc-state.js";
 import { HEART_TINT, STATE, STONE_ORDER } from "./shared.js";
-import { sceneOpening } from "./act_one/arrival.js";
+import { sceneOpening } from "./act-one/arrival.js";
 import { applyMorning } from "../finale/endings.js";
 
 // ---- starting, continuing, travelling ------------------------------------------------------------------------------------------------

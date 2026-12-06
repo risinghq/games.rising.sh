@@ -1,13 +1,13 @@
 import { DEG, PI, TAU, rnd } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl, lathe, pumpkin } from "../core/geometry/primitives.js";
 import { colBox, walkRect } from "../core/physics.js";
 import { MET, candle, light } from "../props/context.js";
 import { bench } from "../props/furniture.js";
-import { banner, rug } from "../props/interior_fixtures.js";
-import { chandelier, wallLantern } from "../props/lights_plants.js";
-import { lectern, pew } from "../props/specialty_fixtures.js";
+import { banner, rug } from "../props/interior-fixtures.js";
+import { chandelier, wallLantern } from "../props/lights-plants.js";
+import { lectern, pew } from "../props/specialty-fixtures.js";
 import { jackOLantern } from "../props/outdoor.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { kfire } from "../core/kfires.js";

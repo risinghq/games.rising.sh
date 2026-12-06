@@ -1,6 +1,6 @@
 // ---- the two niches of bones ----
 import { PI, R, pick } from "@/core/shared.js";
-import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { PAT } from "@/core/materials/pattern-ids-uniforms.js";
 import { box, lathe } from "@/core/geometry/primitives.js";
 import { bones, skull } from "../../props/remains.js";
 import { CRYPT_NICHE_X, STONE_PALE } from "./layout.js";

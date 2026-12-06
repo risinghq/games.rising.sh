@@ -5,13 +5,13 @@
 import * as THREE from "three";
 import type { CoreVec2, CoreVec3 } from "../shared.js";
 import { PI, TAU, V3 } from "../shared.js";
-import { PAT } from "../materials/pattern_ids_uniforms.js";
+import { PAT } from "../materials/pattern-ids-uniforms.js";
 import type { CoreEmitOpts } from "./emission.js";
 import { emit } from "./emission.js";
 import { placeL } from "./placement.js";
-import type { CoreGeoSrc } from "./geometry_sources.js";
-import { boxSrc, geoArrays, geoSrc, jitterGeo } from "./geometry_sources.js";
-import { gy } from "./build_context.js";
+import type { CoreGeoSrc } from "./geometry-sources.js";
+import { boxSrc, geoArrays, geoSrc, jitterGeo } from "./geometry-sources.js";
+import { gy } from "./build-context.js";
 
 function emitPlaced(
   source: CoreGeoSrc,

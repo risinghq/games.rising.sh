@@ -1,7 +1,7 @@
 // ---- underground props: cobwebs, rock, crystals and mushrooms ---------------------------
 import type { CoreVec2 } from "../../core/shared.js";
 import { PI, TAU, col, rnd, vary } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box, cyl, lathe, sph } from "../../core/geometry/primitives.js";
 import { colCirc } from "../../core/physics.js";

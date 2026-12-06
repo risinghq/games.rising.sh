@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { TAU, UPV, V3, rnd } from "../core/shared.js";
-import { worldMat } from "../core/materials/world_material.js";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { worldMat } from "../core/materials/world-material.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import { scene } from "./scene.js";
-import { grassGeometry } from "./grass_geometry.js";
+import { grassGeometry } from "./grass-geometry.js";
 
 export function buildWheat(
   cx: number,

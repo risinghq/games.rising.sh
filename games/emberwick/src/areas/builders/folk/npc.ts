@@ -7,11 +7,11 @@ import type {
   EditorPoint,
   EditorResolved,
 } from "../../types.js";
-import { AP } from "../../catalogue/prop_specs.js";
+import { AP } from "../../catalogue/prop-specs.js";
 import { akind } from "../../catalogue/kind.js";
 import { ystand } from "../../catalogue/ground.js";
 import { NPC_HELLO, NPC_LOOKS } from "./looks.js";
-import { npcLook } from "./npc_look.js";
+import { npcLook } from "./npc-look.js";
 
 const NPC_SIT_Y = 0.46,
   NPC_GROUND_SIT_Y = 0.12,

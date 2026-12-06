@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { V3, makeRng } from "../../core/shared.js";
-import { worldMat } from "../../core/materials/world_material.js";
+import { worldMat } from "../../core/materials/world-material.js";
 import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { cyl, sph } from "../../core/geometry/primitives.js";
 import { addEmitter } from "../../core/emitters.js";
 import type { GeomFireSource } from "../../props/context.js";
 import { FIRES } from "../../props/context.js";
-import { withLocal } from "../../core/geometry/building_state.js";
+import { withLocal } from "../../core/geometry/building-state.js";
 import { scene } from "../../world/scene.js";
 import type { RegionKFire } from "../../core/kfires.js";
 import { KFIRES } from "../../core/kfires.js";

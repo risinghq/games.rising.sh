@@ -4,8 +4,8 @@
 // ============================================================================
 import type * as THREE from "three";
 import { longFieldK, wFields } from "../core/terrain/layout.js";
-import { wDowns, wFen, wGloam } from "../core/terrain/natural_height.js";
-import { mountainH } from "../core/terrain/height_cache.js";
+import { wDowns, wFen, wGloam } from "../core/terrain/natural-height.js";
+import { mountainH } from "../core/terrain/height-cache.js";
 import { UG } from "../under/state.js";
 import type { ActorEntity } from "../chars/types.js";
 import type { EditorArea } from "../areas/types.js";

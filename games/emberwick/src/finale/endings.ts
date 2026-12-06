@@ -1,9 +1,9 @@
 // ---- endings ------------------------------------------------------------------------------------------------------------------
 import { PI } from "../core/shared.js";
-import { SITES } from "../reg_b/region-types-paths.js";
+import { SITES } from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
 import { CHARS } from "../chars/models/parts.js";
-import { TIME } from "../systems/lighting/time_keys.js";
+import { TIME } from "../systems/lighting/time-keys.js";
 import { teleportParty } from "../systems/companions.js";
 import { fixPartyY } from "../ui/support.js";
 import { UI } from "../ui/compose.js";
@@ -11,8 +11,8 @@ import { CLOCK, G, saveGame } from "../state.js";
 import { wait } from "../dialog/waits.js";
 import { MAGIC } from "../magic/magic-types-config.js";
 import { setFireLit } from "../magic/fire/index.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { killEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryFire } from "../story/types-and-helpers.js";
 import type {

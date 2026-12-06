@@ -1,21 +1,21 @@
 import * as THREE from "three";
 import type { CoreVec2 } from "../core/shared.js";
 import { PI, R, TAU, clamp, lerp, pick, rnd } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
-import { worldMat } from "../core/materials/world_material.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
+import { worldMat } from "../core/materials/world-material.js";
 import { Batch } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { cyl, torus } from "../core/geometry/primitives.js";
 import { WATER_Y, walkPolyW } from "../core/physics.js";
 import { addEmitter } from "../core/emitters.js";
-import { withLocal } from "../core/geometry/building_state.js";
+import { withLocal } from "../core/geometry/building-state.js";
 import { scene } from "../world/scene.js";
 import type {
   RegionLamp,
   RegionStoneSet,
   RegionThorn,
-} from "../reg_b/region-types-paths.js";
-import { LAMPS, STONESETS, THORNS } from "../reg_b/region-types-paths.js";
+} from "../regions/region-types-paths.js";
+import { LAMPS, STONESETS, THORNS } from "../regions/region-types-paths.js";
 import { UGM } from "../under/state.js";
 import { PS, _pc, burst } from "../systems/particles.js";
 import { G, HOOK, saveGame } from "../state.js";

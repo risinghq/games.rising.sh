@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { PI, R, clamp, lerp, rnd } from "../core/shared.js";
 import { scene } from "./scene.js";
 import { PS, _pc } from "../systems/particles.js";
-import { gloamMaterial } from "../combat/enemy-core/gloam_material.js";
-import { BOSS_EYE_MAT, GL_GEO } from "../combat/enemy-core/gloam_mesh.js";
+import { gloamMaterial } from "../combat/enemy-core/gloam-material.js";
+import { BOSS_EYE_MAT, GL_GEO } from "../combat/enemy-core/gloam-mesh.js";
 import { STORY } from "./shared-types-helpers.js";
 
 // ---- the Wood: what the gloam become when they all come home at once -------------------------------------------------

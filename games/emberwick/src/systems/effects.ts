@@ -1,16 +1,16 @@
 // ---- ambient particle sources ------------------------------------------------------------------------
 import { R, TAU, pick, rnd } from "../core/shared.js";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import { BUBBLERS, FIRES, SMOKES, SPARKLES } from "../props/context.js";
-import type { Building } from "../core/geometry/building_state.js";
+import type { Building } from "../core/geometry/building-state.js";
 import { CANOPIES } from "../world/scene.js";
-import { grassBlocked } from "../world/grass_rules.js";
+import { grassBlocked } from "../world/grass-rules.js";
 import { UG } from "../under/state.js";
 import { CHARS } from "../chars/models/parts.js";
 import type { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { PS, _pc } from "./particles.js";
-import { NIGHT } from "./lighting/light_pool.js";
+import { NIGHT } from "./lighting/light-pool.js";
 import { CUT } from "./cutaway.js";
 import { ugEffects } from "./underground.js";
 import { CAM } from "./camera.js";

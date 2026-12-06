@@ -3,9 +3,9 @@ import { renderer } from "../../world/scene.js";
 import { CAM } from "../../systems/camera.js";
 import { $ } from "../../ui/shared.js";
 import { UI } from "../../ui/compose.js";
-import { EDIT } from "../types_state.js";
+import { EDIT } from "../types-state.js";
 import { editClose, editOpen } from "../session.js";
-import { edFly } from "../camera_pick.js";
+import { edFly } from "../camera-pick.js";
 import { edRebuildOv } from "../overlay/rebuild.js";
 import {
   edDeleteSel,
@@ -29,8 +29,8 @@ import {
   setEditorZoom,
 } from "./constants.js";
 import { bindPointer } from "./pointer.js";
-import { edToggleView } from "../panels/top_bar.js";
-import { edHint } from "../view_slot.js";
+import { edToggleView } from "../panels/top-bar.js";
+import { edHint } from "../view-slot.js";
 import { edHighlight } from "../text.js";
 import { edCloseModal } from "../dialogs/modal.js";
 

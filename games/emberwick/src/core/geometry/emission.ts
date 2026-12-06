@@ -6,10 +6,10 @@ import type { Batch } from "./batches.js";
 import { Chunked } from "./batches.js";
 import type { CoreEmitRecord, CoreEmitTarget } from "./builder.js";
 import { B } from "./builder.js";
-import type { UvPoint } from "./uv_projection.js";
-import { projectedUv, slopeUv, sourceSpaceUv } from "./uv_projection.js";
+import type { UvPoint } from "./uv-projection.js";
+import { projectedUv, slopeUv, sourceSpaceUv } from "./uv-projection.js";
 import type { CorePlaceOpts } from "./placement.js";
-import type { CoreGeoSrc } from "./geometry_sources.js";
+import type { CoreGeoSrc } from "./geometry-sources.js";
 
 const UV_MODE = {
   // Projects the locally transformed vertex along its dominant normal axis.

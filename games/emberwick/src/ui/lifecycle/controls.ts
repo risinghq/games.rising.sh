@@ -1,7 +1,7 @@
 import { readItem, writeItem } from "@rising/storage-kit";
 import { PI, qsaAll } from "../../core/shared.js";
 import { MOUTH } from "../../core/terrain/layout.js";
-import { TIME } from "../../systems/lighting/time_keys.js";
+import { TIME } from "../../systems/lighting/time-keys.js";
 import { CUT, HOOKS } from "../../systems/cutaway.js";
 import { CAM } from "../../systems/camera.js";
 import { dash } from "../../systems/input/actions.js";

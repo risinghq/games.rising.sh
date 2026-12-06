@@ -1,10 +1,10 @@
 import { R, clamp, rnd } from "../../core/shared.js";
-import { riverDist, wFen, wGloam } from "../../core/terrain/natural_height.js";
-import { mountainH } from "../../core/terrain/height_cache.js";
+import { riverDist, wFen, wGloam } from "../../core/terrain/natural-height.js";
+import { mountainH } from "../../core/terrain/height-cache.js";
 import { KFIRES } from "../../core/kfires.js";
 import { player } from "../../chars/population/placement.js";
-import { NIGHT } from "../../systems/lighting/light_pool.js";
-import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { NIGHT } from "../../systems/lighting/light-pool.js";
+import { COMBAT } from "../../combat/enemy-core/state-stats.js";
 import type { RulesAudio } from "../index.js";
 
 const AMBIENCE_FADE_SECONDS = 0.6;

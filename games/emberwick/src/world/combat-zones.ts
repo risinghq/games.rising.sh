@@ -1,6 +1,6 @@
-import { NIGHT } from "../systems/lighting/light_pool.js";
+import { NIGHT } from "../systems/lighting/light-pool.js";
 import { G, q } from "../state.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
 
 // ---- where the gloam come from ------------------------------------------------------------------------------------------
 export function setupZones(): void {

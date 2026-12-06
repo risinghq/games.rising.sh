@@ -1,14 +1,14 @@
 // Stone bridge over the river on the east road. The deck climbs from each bank to a flat
 // span; the arch under the span is cut from the water level up to the deck.
 import { PI, lerp } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box, cyl, quad } from "../../core/geometry/primitives.js";
 import { WATER_Y, addColW, walkRamp, walkRect } from "../../core/physics.js";
-import { terrainH } from "../../core/terrain/height_cache.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
 import { WOOD } from "../../props/context.js";
-import { barrel, crate } from "../../props/interior_fixtures.js";
-import { lampPost } from "../../props/specialty_fixtures.js";
+import { barrel, crate } from "../../props/interior-fixtures.js";
+import { lampPost } from "../../props/specialty-fixtures.js";
 import { OUT } from "../../core/geometry/batches.js";
 import { DOCK } from "../state.js";
 

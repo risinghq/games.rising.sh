@@ -1,6 +1,6 @@
 // ---- Ada's tomb, the name plaques and the lights around them ----
 import { PI } from "@/core/shared.js";
-import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { PAT } from "@/core/materials/pattern-ids-uniforms.js";
 import { B } from "@/core/geometry/builder.js";
 import { ball, box, cyl } from "@/core/geometry/primitives.js";
 import { colBox } from "@/core/physics.js";

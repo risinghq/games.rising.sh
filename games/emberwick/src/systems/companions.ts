@@ -6,7 +6,7 @@ import { UG } from "../under/state.js";
 import type { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { PS, _pc } from "./particles.js";
-import { NIGHT, ORB } from "./lighting/light_pool.js";
+import { NIGHT, ORB } from "./lighting/light-pool.js";
 import { CUT } from "./cutaway.js";
 import { ugSnap } from "./underground.js";
 import { CAM } from "./camera.js";

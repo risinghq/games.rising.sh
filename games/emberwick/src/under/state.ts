@@ -11,11 +11,11 @@
 // ============================================================================
 import * as THREE from "three";
 import type { CoreVec3 } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { Batch } from "../core/geometry/batches.js";
 import type { CoreBoxCollider } from "../core/physics.js";
-import type { RegionPoint } from "../reg_a/vegetation-types.js";
-import type { RegionSite3 } from "../reg_b/region-types-paths.js";
+import type { RegionPoint } from "../vegetation/vegetation-types.js";
+import type { RegionSite3 } from "../regions/region-types-paths.js";
 
 interface RegionUnderZone {
   id: string;

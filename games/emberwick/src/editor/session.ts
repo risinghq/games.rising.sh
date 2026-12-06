@@ -1,11 +1,11 @@
 // ---- opening and closing --------------------------------------------------------------------------------------------------
 import { PI } from "../core/shared.js";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import { pushOut } from "../core/terrain/ground.js";
 import { renderer, scene } from "../world/scene.js";
 import { UG } from "../under/state.js";
 import { PARTY, player } from "../chars/population/placement.js";
-import { TIME } from "../systems/lighting/time_keys.js";
+import { TIME } from "../systems/lighting/time-keys.js";
 import { CAM } from "../systems/camera.js";
 import { INPUT, KEYS } from "../systems/input/state.js";
 import { teleportParty } from "../systems/companions.js";
@@ -15,13 +15,13 @@ import { UI } from "../ui/compose.js";
 import { G } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { killEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
-import type { EditorOpts } from "./types_state.js";
-import { EDIT, editorRuntime } from "./types_state.js";
+import type { EditorOpts } from "./types-state.js";
+import { EDIT, editorRuntime } from "./types-state.js";
 import { edSelect, edSetArea, edSetTool } from "./objects/index.js";
-import { edHint, edInit, edRefreshAll } from "./view_slot.js";
+import { edHint, edInit, edRefreshAll } from "./view-slot.js";
 import { edFlushText } from "./text.js";
 import { edCloseModal } from "./dialogs/modal.js";
 

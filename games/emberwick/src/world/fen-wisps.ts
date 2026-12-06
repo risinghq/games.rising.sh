@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { R, lerp, pick, rnd } from "../core/shared.js";
 import { WATER_Y } from "../core/physics.js";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import { addEmitter } from "../core/emitters.js";
 import { scene } from "./scene.js";
 import { kfire } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";
-import { NIGHT } from "../systems/lighting/light_pool.js";
+import { NIGHT } from "../systems/lighting/light-pool.js";
 import { G } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
 import { MAGIC } from "../magic/magic-types-config.js";

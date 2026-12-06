@@ -1,8 +1,8 @@
 // ---- regions: building them from rectangles, segments and corridors --------------------------------------------------------------
 import { PI, clamp } from "../../core/shared.js";
 import { polyBounds } from "../../core/physics.js";
-import { segDist } from "../../core/terrain/natural_height.js";
-import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import { segDist } from "../../core/terrain/natural-height.js";
+import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 import type {
   RegionUnderOptions,
   RegionUnderRegion,

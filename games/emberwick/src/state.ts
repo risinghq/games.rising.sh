@@ -4,7 +4,7 @@
 // ============================================================================
 import { readItem, readJson, removeItem, writeItem } from "@rising/storage-kit";
 import { PARTY, player } from "./chars/population/placement.js";
-import { TIME } from "./systems/lighting/time_keys.js";
+import { TIME } from "./systems/lighting/time-keys.js";
 import { CAM } from "./systems/camera.js";
 import { UI } from "./ui/compose.js";
 import { SCENE } from "./dialog/scene.js";

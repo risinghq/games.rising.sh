@@ -1,6 +1,6 @@
 // ---- the ghost: a see-through copy of what you're about to place -------------------------------------------------------------
 import * as THREE from "three";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import type {
   EditorArea,
   EditorHandle,
@@ -9,8 +9,8 @@ import type {
 } from "../areas/types.js";
 import { disposeGroup, release } from "../areas/runtime/capture-lifecycle.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
-import { EDIT, editorRuntime } from "./types_state.js";
-import { edToolLooks } from "./tool_looks.js";
+import { EDIT, editorRuntime } from "./types-state.js";
+import { edToolLooks } from "./tool-looks.js";
 
 export function edGhostClear() {
   const g = EDIT.ghost;

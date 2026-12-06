@@ -1,5 +1,5 @@
 import { MOUTH } from "../../core/terrain/layout.js";
-import { hayBale, lampPost } from "../../props/specialty_fixtures.js";
+import { hayBale, lampPost } from "../../props/specialty-fixtures.js";
 import { cart, woodpile } from "../../props/outdoor.js";
 import { addPath } from "../../world/ground.js";
 

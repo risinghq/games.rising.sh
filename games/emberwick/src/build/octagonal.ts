@@ -1,5 +1,5 @@
 import { PI, shade } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl, slab } from "../core/geometry/primitives.js";
 import { rectPts, walkPoly, walkRect } from "../core/physics.js";
@@ -7,10 +7,10 @@ import { addPad, padLevel } from "../core/terrain/pads.js";
 import { addCarve } from "../core/terrain/carves.js";
 import type { GeomVec2 } from "../props/context.js";
 import { WOOD } from "../props/context.js";
-import type { GeomOctSpec } from "../core/geometry/building_state.js";
-import { Building, planeHere } from "../core/geometry/building_state.js";
+import type { GeomOctSpec } from "../core/geometry/building-state.js";
+import { Building, planeHere } from "../core/geometry/building-state.js";
 import { buildWall } from "./walls/wall.js";
-import { railing, stairs } from "./stairs_fixtures.js";
+import { railing, stairs } from "./stairs-fixtures.js";
 import { OUT } from "../core/geometry/batches.js";
 
 export function buildOct(s: GeomOctSpec) {

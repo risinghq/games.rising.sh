@@ -4,13 +4,13 @@
 // ============================================================================
 import type * as THREE from "three";
 import { makeRng } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl, sph } from "../core/geometry/primitives.js";
-import { CTX } from "../core/geometry/build_context.js";
-import type { FadeGroup } from "../core/fade_groups.js";
+import { CTX } from "../core/geometry/build-context.js";
+import type { FadeGroup } from "../core/fade-groups.js";
 import { addEmitter } from "../core/emitters.js";
-import type { Building } from "../core/geometry/building_state.js";
+import type { Building } from "../core/geometry/building-state.js";
 import { kfire } from "../core/kfires.js";
 
 import type { GeomColor, GeomVec2, GeomVec3 } from "../core/geometry/types.js";
@@ -120,7 +120,7 @@ export const MET: Record<
   steel: 0x9aa1a8,
   gold: 0xe0b44a,
 };
-export { CTX, gy } from "../core/geometry/build_context.js";
+export { CTX, gy } from "../core/geometry/build-context.js";
 export const FIRES: GeomFireSource[] = []; // ember / flame particle sources
 export const SMOKES: GeomSmokeSource[] = []; // chimney smoke sources
 export const BUBBLERS: GeomBubbler[] = []; // cauldron bubble sources

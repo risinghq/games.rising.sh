@@ -1,11 +1,11 @@
 // ---- ground ---------------------------------------------------------------------------------------------------------------
 import { PI, lerp, rnd, vary } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { box } from "../../core/geometry/primitives.js";
 import { WATER_Y, addColW } from "../../core/physics.js";
-import { segDist } from "../../core/terrain/natural_height.js";
+import { segDist } from "../../core/terrain/natural-height.js";
 import { addPad } from "../../core/terrain/pads.js";
-import { terrainH } from "../../core/terrain/height_cache.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
 import type { GeomVec2 } from "../../props/context.js";
 import { fence } from "../../props/outdoor.js";
 import { addPath } from "../../world/ground.js";
@@ -15,7 +15,7 @@ import type {
   EditorProps,
   EditorResolved,
 } from "../types.js";
-import { AP } from "../catalogue/prop_specs.js";
+import { AP } from "../catalogue/prop-specs.js";
 import { akind } from "../catalogue/kind.js";
 import { hexc } from "../catalogue/colors.js";
 import { clearVeg, levelAt, obbTest, q2 } from "../catalogue/ground.js";

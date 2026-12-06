@@ -1,12 +1,12 @@
 import { PI } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl, lathe } from "../core/geometry/primitives.js";
 import { colBox } from "../core/physics.js";
 import { MET, WOOD, candle, gy, light } from "../props/context.js";
 import { bed, chair, table } from "../props/furniture.js";
 import { plate } from "../props/tableware.js";
-import { barrel, crate } from "../props/interior_fixtures.js";
+import { barrel, crate } from "../props/interior-fixtures.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { V, dr, wn } from "./state.js";
 

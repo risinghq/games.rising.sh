@@ -1,14 +1,14 @@
 import { R, TAU, pick, rnd, sstep, vary } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { sph } from "../core/geometry/primitives.js";
 import { addCircW } from "../core/physics.js";
 import { MOUTH, WORLD } from "../core/terrain/layout.js";
-import { footZ, riverDist } from "../core/terrain/natural_height.js";
-import { mountainH, terrainH } from "../core/terrain/height_cache.js";
+import { footZ, riverDist } from "../core/terrain/natural-height.js";
+import { mountainH, terrainH } from "../core/terrain/height-cache.js";
 import { VEG } from "./scene.js";
 import { pathInfo, slopeAt } from "./ground.js";
-import { tree } from "./trees_and_props.js";
+import { tree } from "./trees-and-props.js";
 
 const CRAG_COLOURS = [0x8a847b, 0x7d776f, 0x948c80, 0x6f6a63];
 const SCREE_COLOURS = [0x8a847b, 0x9a948a, 0x7a746c];

@@ -2,7 +2,7 @@
 import type { CoreCircle } from "../shared.js";
 import { lerp, sstep } from "../shared.js";
 import { BEACONS, MOUTH, PADS, POND, REG } from "./layout.js";
-import { natH, riverDist } from "./natural_height.js";
+import { natH, riverDist } from "./natural-height.js";
 
 interface CorePadSpec {
   x: number;

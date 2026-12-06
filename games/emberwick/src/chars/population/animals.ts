@@ -1,7 +1,7 @@
 import type { CoreVec2 } from "../../core/shared.js";
 import { R, TAU, rnd } from "../../core/shared.js";
 import { POND } from "../../core/terrain/layout.js";
-import type { Building } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building-state.js";
 import { V } from "../../village/state.js";
 import { makeAnimal } from "../animals.js";
 

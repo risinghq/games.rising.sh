@@ -1,7 +1,7 @@
 import { bench } from "../../props/furniture.js";
-import { barrel, crate } from "../../props/interior_fixtures.js";
-import { plantPot } from "../../props/lights_plants.js";
-import { hayBale } from "../../props/specialty_fixtures.js";
+import { barrel, crate } from "../../props/interior-fixtures.js";
+import { plantPot } from "../../props/lights-plants.js";
+import { hayBale } from "../../props/specialty-fixtures.js";
 import { cart, jackOLantern } from "../../props/outdoor.js";
 
 export function furnishInnYard() {

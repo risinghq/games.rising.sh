@@ -1,10 +1,10 @@
 // ---- shared character state and body-part meshes -----------------------------------------------
 import * as THREE from "three";
-import { worldMat } from "../../core/materials/world_material.js";
+import { worldMat } from "../../core/materials/world-material.js";
 import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { cyl } from "../../core/geometry/primitives.js";
-import { withLocal } from "../../core/geometry/building_state.js";
+import { withLocal } from "../../core/geometry/building-state.js";
 import type { ActorAnimal, ActorEntity } from "../types.js";
 
 const charMat: THREE.Material = worldMat({ rough: 0.78 }); // villagers: sliced away with the surface

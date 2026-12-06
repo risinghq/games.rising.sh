@@ -1,7 +1,7 @@
 // ---- underground props: bones and treasure ----------------------------------------------
 import type { CoreVec2 } from "../../core/shared.js";
 import { PI, R, TAU, col, pick, rnd } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { ball, box, cyl, lathe, sph } from "../../core/geometry/primitives.js";
 import { CTX, MET, SPARKLES, gy } from "../../props/context.js";

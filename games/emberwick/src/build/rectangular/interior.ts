@@ -1,9 +1,9 @@
 import { B } from "../../core/geometry/builder.js";
 import { WOOD } from "../../props/context.js";
-import type { GeomOpenType } from "../../core/geometry/building_state.js";
-import { planeHere } from "../../core/geometry/building_state.js";
+import type { GeomOpenType } from "../../core/geometry/building-state.js";
+import { planeHere } from "../../core/geometry/building-state.js";
 import { buildWall } from "../walls/wall.js";
-import { railing, stairs } from "../stairs_fixtures.js";
+import { railing, stairs } from "../stairs-fixtures.js";
 import type { RectPlan } from "./model.js";
 import { rectStyle } from "./model.js";
 import { UPPER_SLAB_THICKNESS } from "./floors.js";

@@ -1,5 +1,5 @@
 import { R, pick, rnd, shade } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl, lathe } from "../core/geometry/primitives.js";
 import type { GeomColor } from "./context.js";

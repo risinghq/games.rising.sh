@@ -1,7 +1,7 @@
 // ---- defining an area kind ----------------------------------------------------------------------
 import { entriesOf } from "../../core/shared.js";
 import type { EditorKind, EditorPropSpec } from "../types.js";
-import { AP, DEFAULT_NUMBER_STEP } from "./prop_specs.js";
+import { AP, DEFAULT_NUMBER_STEP } from "./prop-specs.js";
 import { AK } from "./kinds.js";
 
 const ROTATION_RANGE_DEGREES = 720;

@@ -4,15 +4,15 @@
 //  toad and the cat, and where everyone stands at each point of the night.
 // ============================================================================
 import type * as THREE from "three";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { Batch } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { cyl, sph } from "../core/geometry/primitives.js";
 import type { CoreBoxCollider } from "../core/physics.js";
 import { groundAt } from "../core/terrain/ground.js";
 import { MET } from "../props/context.js";
-import type { Building } from "../core/geometry/building_state.js";
-import { withLocal } from "../core/geometry/building_state.js";
+import type { Building } from "../core/geometry/building-state.js";
+import { withLocal } from "../core/geometry/building-state.js";
 import type { RulesBreakable } from "../magic/magic-types-config.js";
 import type {
   RulesCombatZone,

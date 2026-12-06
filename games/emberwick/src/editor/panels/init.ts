@@ -1,8 +1,8 @@
 // ---- the editor panels: one-time setup ---------------------------------------------------------
 import * as THREE from "three";
 import { $ } from "../../ui/shared.js";
-import type { EditorUi } from "../types_state.js";
-import { EDIT } from "../types_state.js";
+import type { EditorUi } from "../types-state.js";
+import { EDIT } from "../types-state.js";
 import {
   DOT_HEIGHT_SEGMENTS,
   DOT_RADIUS,
@@ -11,8 +11,8 @@ import {
   edBuildMaterials,
 } from "./materials.js";
 import { edBuildPalette, edWirePaletteSearch } from "./palette.js";
-import { edWireTopBar } from "./top_bar.js";
-import { edWireTextArea } from "./text_editor.js";
+import { edWireTopBar } from "./top-bar.js";
+import { edWireTextArea } from "./text-editor.js";
 import { edWireTouchControls } from "./touch.js";
 import { edDownloads } from "../dialogs/export.js";
 

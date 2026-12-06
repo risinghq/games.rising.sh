@@ -1,6 +1,6 @@
 // ---- humanoid cloak and carried gear ------------------------------------------------------------
 import { PI } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { ball, box, cyl } from "../../core/geometry/primitives.js";
 import { MET, WOOD } from "../../props/context.js";

@@ -1,8 +1,8 @@
 // ---- underground: which layer the party is in, the slice between layers, what's shown ----------------
 import * as THREE from "three";
 import { DEG, R, TAU, V3, clamp, dampf, lerp, rnd } from "../core/shared.js";
-import { SU } from "../core/materials/pattern_ids_uniforms.js";
-import { wGloam } from "../core/terrain/natural_height.js";
+import { SU } from "../core/materials/pattern-ids-uniforms.js";
+import { wGloam } from "../core/terrain/natural-height.js";
 import { camera, renderer, scene } from "../world/scene.js";
 import { sky } from "../world/sky.js";
 import { UG, UGM, UGP, UGZ } from "../under/state.js";

@@ -1,11 +1,11 @@
 // ---- underground props: shoring, cage, magic circle and rune stone ----------------------
 import { PI, TAU, lerp, shade } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B, UD0 } from "../../core/geometry/builder.js";
 import { box, cyl, torus } from "../../core/geometry/primitives.js";
 import { colCirc } from "../../core/physics.js";
 import { MET, WOOD, candle, gy } from "../../props/context.js";
-import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 
 const CAGE_BAR_COUNT = 14;
 const MAGIC_RING_SEGMENTS = 48;

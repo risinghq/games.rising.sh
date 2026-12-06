@@ -1,7 +1,7 @@
 // Fires the lantern can draw from or kindle: the registry the props, regions and magic share.
 import type * as THREE from "three";
 import type { CoreEmitter } from "./emitters.js";
-import type { Building } from "./geometry/building_state.js";
+import type { Building } from "./geometry/building-state.js";
 import type { GeomColor } from "./geometry/types.js";
 
 interface RegionFireSource {

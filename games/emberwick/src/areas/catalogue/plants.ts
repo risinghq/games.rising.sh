@@ -2,9 +2,9 @@
 import * as THREE from "three";
 import { R, TAU, UPV, V3, rnd } from "../../core/shared.js";
 import { addCircW } from "../../core/physics.js";
-import { terrainH } from "../../core/terrain/height_cache.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
 import { CANOPIES } from "../../world/scene.js";
-import { IVEG } from "../../reg_a/vegetation-types.js";
+import { IVEG } from "../../vegetation/vegetation-types.js";
 import type { EditorHandle } from "../types.js";
 
 const PLANT_SINK = -0.05;

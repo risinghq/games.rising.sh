@@ -1,8 +1,8 @@
-import { SITES } from "../reg_b/region-types-paths.js";
+import { SITES } from "../regions/region-types-paths.js";
 import { UGP } from "../under/state.js";
 import { V } from "../village/state.js";
 import { CUT } from "../systems/cutaway.js";
-import { SPOTS } from "../systems/interaction_state.js";
+import { SPOTS } from "../systems/interaction-state.js";
 import { G, q, qSet } from "../state.js";
 import { say } from "../dialog/dialogue.js";
 import { cutscene } from "../dialog/cutscene.js";

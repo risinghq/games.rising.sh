@@ -5,11 +5,11 @@ import {
   AREA_EXAMPLE,
   areaTemplate,
 } from "../../areas/runtime/area-templates.js";
-import type { EditorOpts } from "../types_state.js";
-import { EDIT } from "../types_state.js";
-import { edFly } from "../camera_pick.js";
+import type { EditorOpts } from "../types-state.js";
+import { EDIT } from "../types-state.js";
+import { edFly } from "../camera-pick.js";
 import { edHist } from "../history.js";
-import { edRefreshAll } from "../view_slot.js";
+import { edRefreshAll } from "../view-slot.js";
 import { edFlushText } from "../text.js";
 
 export function edSetArea(

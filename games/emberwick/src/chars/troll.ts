@@ -1,10 +1,10 @@
 // ---- Grumblethorn, the sleeping troll ------------------------------------------------------
 import * as THREE from "three";
 import { PI, R, TAU, UPV, V3, rnd, shade } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { ball, box, cyl, lathe, torus } from "../core/geometry/primitives.js";
 import { addCircW, addColW } from "../core/physics.js";
-import type { Building } from "../core/geometry/building_state.js";
+import type { Building } from "../core/geometry/building-state.js";
 import { scene } from "../world/scene.js";
 import type {
   ActorCircle,

@@ -1,13 +1,13 @@
 // ---- the underground build: heights, rooms, tunnels, cave, then geometry and meshes ------------
 import * as THREE from "three";
 import { PI, entriesOf, lerp } from "../../core/shared.js";
-import { worldMat } from "../../core/materials/world_material.js";
+import { worldMat } from "../../core/materials/world-material.js";
 import { MOUTH } from "../../core/terrain/layout.js";
 import { addCarve } from "../../core/terrain/carves.js";
-import type { Building } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building-state.js";
 import { scene } from "../../world/scene.js";
 import { makeWater } from "../../world/water.js";
-import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 import { UGB, UGM, UGMAT, UGP, UGR, UGS, UGZ, setUGMAT } from "../state.js";
 import { ugCorridor, ugRect, ugRegion, ugSeg } from "../regions/shapes.js";
 import { ugBuildWalls } from "../regions/walls.js";
@@ -15,14 +15,14 @@ import { ugFloor, ugSteps, ugWalkables } from "../regions/floors.js";
 import { cryptRegions } from "./crypt/layout.js";
 import { dressCrypt } from "./crypt/dress.js";
 import { caveDress, tunnelDress, ugCheckDepth } from "./dress.js";
-import { dressCellar } from "../room_dressing/cellar.js";
+import { dressCellar } from "../room-dressing/cellar.js";
 import {
   VAULT_APOTHEM,
   VAULT_WALL_THICKNESS,
   dressVault,
-} from "../room_dressing/vault.js";
-import { dressTunnels } from "../room_dressing/tunnels.js";
-import { dressCave } from "../room_dressing/cave.js";
+} from "../room-dressing/vault.js";
+import { dressTunnels } from "../room-dressing/tunnels.js";
+import { dressCave } from "../room-dressing/cave.js";
 import { V } from "../../village/state.js";
 
 // Each room's floor sits this far under the level above it; its ceiling sits just under that slab.

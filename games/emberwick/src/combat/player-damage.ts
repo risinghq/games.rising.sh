@@ -13,8 +13,8 @@ import { DLG } from "../dialog/dialogue.js";
 import { cutscene } from "../dialog/cutscene.js";
 import { SCENE } from "../dialog/scene.js";
 import { fadeIn, fadeOut } from "../dialog/fades.js";
-import { COMBAT } from "./enemy-core/state_stats.js";
-import { killEnemy } from "./enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "./enemy-core/state-stats.js";
+import { killEnemy } from "./enemy-core/enemy-lifecycle.js";
 import { resetBoss } from "./boss-fight.js";
 import { AUDIO } from "../audio/audio.js";
 

@@ -6,7 +6,7 @@ import type { EditorArea } from "../../areas/types.js";
 import { aparse } from "../../areas/text/read/parse.js";
 import { fq } from "../../areas/text/write.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import { EDIT } from "../types_state.js";
+import { EDIT } from "../types-state.js";
 import { edSetArea } from "../objects/index.js";
 import { edCloseModal, edModal } from "./modal.js";
 
