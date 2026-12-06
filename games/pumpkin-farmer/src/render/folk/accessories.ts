@@ -1,7 +1,7 @@
 // What a character wears: hats, glasses, shawls and the rest, each fitted to the rig under construction.
 import * as THREE from "three";
 import { PI, M, C, part, ICO0, ICO1, CYL, CYL8, CONE, BOX } from "../kit.js";
-import type { Look, Mat } from "./species.js";
+import type { Look, Mat } from "./species/index.js";
 
 /** The rig under construction, as an accessory sees it. */
 interface Fit {

@@ -6,8 +6,8 @@ import { makeFlumper } from "./flumper.js";
 import { FOLK_SCALE, eyes, greyed, randomStart } from "./rig.js";
 import type { Folk, FolkOpts } from "./rig.js";
 import { skinRig, pair } from "./skinning.js";
-import { SPECIES, resolveLook, speciesOf } from "./species.js";
-import type { Mat, Species } from "./species.js";
+import { SPECIES, resolveLook, speciesOf } from "./species/index.js";
+import type { Mat, Species } from "./species/index.js";
 
 export function makeFolk(species = "possum", opts: FolkOpts = {}): Folk {
   const base0: Species = speciesOf(species) ?? SPECIES.possum;
