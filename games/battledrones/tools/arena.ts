@@ -134,7 +134,7 @@ function matchArgs() {
   };
 }
 
-const who = (r: BattleRecord, f: Faction) => r.seats[f].player;
+const who = (r: BattleRecord, f: Faction) => r.seats[f]?.player ?? "no seat";
 const clock = (t: number) =>
   `${Math.floor(t / TICK_RATE / 60)}:${String(Math.floor(t / TICK_RATE) % 60).padStart(2, "0")}`;
 const verdict = (r: BattleRecord) =>
