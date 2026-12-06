@@ -298,6 +298,7 @@ const g = globalThis as Record<string, unknown>;
 const hadWindow = "window" in g;
 
 beforeAll(() => {
+  g.AudioContext = FContext;
   g.window = {
     AudioContext: FContext,
     speechSynthesis: {
@@ -325,6 +326,7 @@ beforeAll(() => {
 
 afterAll(() => {
   if (!hadWindow) delete g.window;
+  delete g.AudioContext;
   delete g.SpeechSynthesisUtterance;
 });
 
