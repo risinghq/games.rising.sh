@@ -1,3 +1,4 @@
+import "./guide.css";
 import { KINDS, KIND_CATS } from "../data.js";
 import { Sound } from "../sound/index.js";
 import { pad3 } from "../util.js";

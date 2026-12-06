@@ -1,3 +1,4 @@
+import "./completion.css";
 import * as THREE from "three";
 import { Env } from "../environment/index.js";
 import { Sound } from "../sound/index.js";
