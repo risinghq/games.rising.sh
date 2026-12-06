@@ -18,7 +18,7 @@ import { G } from "../state.js";
 import { FIRE_COL, FIRE_LIGHT } from "./magic-types-config.js";
 import { AUDIO } from "../audio/audio.js";
 
-// ---- fires: live flames for every kindle-able fire -----------------------------------------------------------
+// Live flames for every kindle-able fire.
 function flameMesh(kind: string, s: number, mat: THREE.Material): THREE.Mesh {
   const b = new Batch(),
     cols = FIRE_COL[kind] || FIRE_COL.hearth,
@@ -60,7 +60,38 @@ const FIRE_MATS: { s: THREE.Material | null; u: THREE.Material | null } = {
 export function initFires(): void {
   for (const f of KFIRES) fireVisual(f);
 }
-// the live flame, its light and its embers (fires added later, by a custom area, come through here too)
+const isBeacon = (f: RegionKFire) => f.kind === "beacon";
+const isCandle = (f: RegionKFire) => f.kind === "candle";
+
+function addFireLight(f: RegionKFire) {
+  f.e = addEmitter(f.x, f.y + 0.35 * f.s, f.z, {
+    color: f.color ?? FIRE_LIGHT[f.kind] ?? 0xff8c3c,
+    int: f.int ?? (isBeacon(f) ? 16 : isCandle(f) ? 3 : 8 * f.s),
+    range: f.range ?? (isBeacon(f) ? 16 : isCandle(f) ? 5 : 8),
+    flick: 0.3,
+    glow: isCandle(f) ? 0.4 : 1.2 * f.s,
+    prio: isBeacon(f) || f.kind === "wayfire" ? 2 : 1,
+    b: f.b ?? null,
+    f: f.f,
+    ug: !!f.ug,
+    zone: f.zone,
+  });
+}
+
+function registerFireSource(f: RegionKFire) {
+  const src: GeomFireSource = {
+    p: new V3(f.x, f.y + 0.1, f.z),
+    s: f.s,
+    b: f.b ?? null,
+    f: f.f!,
+    ug: !!f.ug,
+    kf: f,
+    forge: f.kind === "forge",
+  };
+  FIRES.push(src);
+}
+
+/** The live flame, its light and its embers; fires a custom area adds later come through here too. */
 export function fireVisual(
   f: RegionKFire,
   parent: THREE.Object3D = scene,
@@ -70,46 +101,23 @@ export function fireVisual(
     FIRE_MATS.s = worldMat({ rough: 1 });
     FIRE_MATS.u = worldMat({ rough: 1, ug: true });
   }
-  {
-    f.mesh = flameMesh(
-      f.kind,
-      f.s * (f.kind === "beacon" ? 1.6 : 1),
-      (f.ug ? FIRE_MATS.u : FIRE_MATS.s)!,
-    );
-    f.mesh.position.set(f.x, f.y, f.z);
-    if (f.ug) f.mesh.userData.ug = f.zone || "cave";
-    parent.add(f.mesh);
-    f.base = 0.85 + Math.random() * 0.3;
-    const bm = B.m.clone();
-    B.m.identity();
-    f.e = addEmitter(f.x, f.y + 0.35 * f.s, f.z, {
-      color: f.color ?? FIRE_LIGHT[f.kind] ?? 0xff8c3c,
-      int:
-        f.int ?? (f.kind === "beacon" ? 16 : f.kind === "candle" ? 3 : 8 * f.s),
-      range:
-        f.range ?? (f.kind === "beacon" ? 16 : f.kind === "candle" ? 5 : 8),
-      flick: 0.3,
-      glow: f.kind === "candle" ? 0.4 : 1.2 * f.s,
-      prio: f.kind === "beacon" || f.kind === "wayfire" ? 2 : 1,
-      b: f.b ?? null,
-      f: f.f,
-      ug: !!f.ug,
-      zone: f.zone,
-    });
-    const src: GeomFireSource = {
-      p: new V3(f.x, f.y + 0.1, f.z),
-      s: f.s,
-      b: f.b ?? null,
-      f: f.f!,
-      ug: !!f.ug,
-      kf: f,
-      forge: f.kind === "forge",
-    };
-    FIRES.push(src);
-    B.m.copy(bm);
-    if (G.fires[f.id] !== undefined) f.lit = G.fires[f.id];
-    setFireLit(f, f.lit, true);
-  }
+  f.mesh = flameMesh(
+    f.kind,
+    f.s * (isBeacon(f) ? 1.6 : 1),
+    (f.ug ? FIRE_MATS.u : FIRE_MATS.s)!,
+  );
+  f.mesh.position.set(f.x, f.y, f.z);
+  if (f.ug) f.mesh.userData.ug = f.zone || "cave";
+  parent.add(f.mesh);
+  f.base = 0.85 + Math.random() * 0.3;
+  // The emitter and source are built in world space, whatever builder transform is active.
+  const saved = B.m.clone();
+  B.m.identity();
+  addFireLight(f);
+  registerFireSource(f);
+  B.m.copy(saved);
+  if (G.fires[f.id] !== undefined) f.lit = G.fires[f.id];
+  setFireLit(f, f.lit, true);
 }
 export function setFireLit(f: RegionKFire, lit: boolean, quiet = false): void {
   f.lit = !!lit;
