@@ -156,11 +156,8 @@ export function createMinimap(
   canvas.addEventListener("pointermove", (e) => pressed && moveCameraTo(e));
   canvas.addEventListener("pointerup", () => (pressed = false));
 
-  function drawMinimap(): void {
-    const S = MINIMAP_PX;
-    const k = S / w.width;
-    const fogOn = api.ctrl.showFog;
-    const vis = w.fog[PLAYER].vis;
+  /** The map's thumbnail, or plain ground until it has loaded. */
+  function drawGround(S: number): void {
     mctx.clearRect(0, 0, S, S);
     if (thumb.complete && thumb.naturalWidth > 0)
       mctx.drawImage(thumb, 0, 0, S, S);
@@ -168,24 +165,26 @@ export function createMinimap(
       mctx.fillStyle = "#26301f";
       mctx.fillRect(0, 0, S, S);
     }
-    if (fogOn) {
-      for (let ty = 0; ty < w.height; ty++)
-        for (let tx = 0; tx < w.width; tx++) {
-          const v = vis[ty * w.width + tx];
-          if (v === Vis.Visible || (uncharted && v === Vis.Unexplored))
-            continue;
-          mctx.fillStyle =
-            v === Vis.Unexplored ? "rgba(5,7,12,0.96)" : "rgba(5,7,12,0.5)";
-          mctx.fillRect(tx * k, ty * k, k + 0.5, k + 0.5);
-        }
-      if (uncharted) {
-        mctx.fillStyle = MINIMAP_SHROUD;
-        const r = shroudRects(vis, w.width, w.height, S);
-        for (let i = 0; i < r.length; i += 4)
-          mctx.fillRect(r[i]!, r[i + 1]!, r[i + 2]!, r[i + 3]!);
+  }
+
+  function drawFog(S: number, k: number, vis: ArrayLike<number>): void {
+    for (let ty = 0; ty < w.height; ty++)
+      for (let tx = 0; tx < w.width; tx++) {
+        const v = vis[ty * w.width + tx];
+        if (v === Vis.Visible || (uncharted && v === Vis.Unexplored)) continue;
+        mctx.fillStyle =
+          v === Vis.Unexplored ? "rgba(5,7,12,0.96)" : "rgba(5,7,12,0.5)";
+        mctx.fillRect(tx * k, ty * k, k + 0.5, k + 0.5);
       }
-    }
-    // resource fields that still hold anything
+    if (!uncharted) return;
+    mctx.fillStyle = MINIMAP_SHROUD;
+    const r = shroudRects(vis, w.width, w.height, S);
+    for (let i = 0; i < r.length; i += 4)
+      mctx.fillRect(r[i]!, r[i + 1]!, r[i + 2]!, r[i + 3]!);
+  }
+
+  /** Resource fields that still hold anything. */
+  function drawScrap(k: number, fogOn: boolean, vis: ArrayLike<number>): void {
     mctx.fillStyle = "rgba(255,214,110,0.55)";
     for (let i = 0; i < w.terrain.length; i++) {
       if (w.scrap[i]! <= 0) continue;
@@ -194,24 +193,30 @@ export function createMinimap(
       if (fogOn && vis[i] === Vis.Unexplored) continue;
       mctx.fillRect(tx * k + k * 0.25, ty * k + k * 0.25, k * 0.5, k * 0.5);
     }
-    // wrecks worth salvaging (fog-respecting: the renderer only lists ones we've seen)
+  }
+
+  /** Wrecks worth salvaging (fog-respecting: the renderer only lists ones we've seen). */
+  function drawWrecks(k: number): void {
     mctx.fillStyle = "#ffd66e";
     for (const r of api.wrecks?.() ?? [])
       mctx.fillRect(r.x * k - 2, r.y * k - 2, 4, 4);
-    const enemyBuildings = fogOn
+  }
+
+  /** Enemy buildings as last seen under fog (all of them without), then ours. */
+  function drawBuildings(k: number, fogOn: boolean): void {
+    const enemy = fogOn
       ? [...w.fog[PLAYER].known.values()]
       : [...w.buildings.values()].filter((b) => b.faction !== PLAYER);
-    for (const kb of enemyBuildings) {
-      const size = BUILDINGS[kb.kind].size;
-      mctx.fillStyle = MINIMAP_SIDE[kb.faction].building;
-      mctx.fillRect(kb.tx * k, kb.ty * k, size * k, size * k);
-    }
-    for (const b of w.buildings.values()) {
-      if (b.faction !== PLAYER) continue;
+    const own = [...w.buildings.values()].filter((b) => b.faction === PLAYER);
+    for (const b of [...enemy, ...own]) {
       const size = BUILDINGS[b.kind].size;
       mctx.fillStyle = MINIMAP_SIDE[b.faction].building;
       mctx.fillRect(b.tx * k, b.ty * k, size * k, size * k);
     }
+  }
+
+  /** Unit blips; returns the Goliaths, which are drawn on top. */
+  function drawUnits(k: number, fogOn: boolean): Unit[] {
     const goliaths: Unit[] = [];
     for (const u of w.units.values()) {
       // (in sight, and not a Sniper Team hidden in the woods; an enemy Goliath can't hide)
@@ -223,75 +228,91 @@ export function createMinimap(
       if (u.goliath) goliaths.push(u);
       else mctx.fillRect(u.x * k - 2, u.y * k - 2, 4, 4);
     }
-    // Goliaths on top: a big outlined diamond (anchored ones ringed with their build ring)
-    for (const u of goliaths) {
-      const side = MINIMAP_SIDE[u.faction];
-      const x = u.x * k;
-      const y = u.y * k;
-      if (isRooted(u)) {
-        mctx.strokeStyle = side.ring;
-        mctx.lineWidth = 1;
-        mctx.beginPath();
-        mctx.arc(
-          x,
-          y,
-          Math.max(7, (GOLIATH.buildRing + GOLIATH.footprint / 2) * k),
-          0,
-          Math.PI * 2,
-        );
-        mctx.stroke();
-      }
-      // (the minimap shows at under half its canvas size on a phone: a unit blip is ~2 px there, this ~8)
-      const r = 9;
+    return goliaths;
+  }
+
+  /** A big outlined diamond, an anchored one ringed with its build ring. */
+  function drawGoliath(u: Unit, k: number): void {
+    const side = MINIMAP_SIDE[u.faction];
+    const x = u.x * k;
+    const y = u.y * k;
+    if (isRooted(u)) {
+      mctx.strokeStyle = side.ring;
+      mctx.lineWidth = 1;
       mctx.beginPath();
-      mctx.moveTo(x, y - r);
-      mctx.lineTo(x + r, y);
-      mctx.lineTo(x, y + r);
-      mctx.lineTo(x - r, y);
-      mctx.closePath();
-      mctx.fillStyle = side.goliath;
-      mctx.fill();
-      mctx.strokeStyle = side.goliathRim;
-      mctx.lineWidth = 2.5;
+      mctx.arc(
+        x,
+        y,
+        Math.max(7, (GOLIATH.buildRing + GOLIATH.footprint / 2) * k),
+        0,
+        Math.PI * 2,
+      );
       mctx.stroke();
     }
-    api.minimapOverlay?.(mctx, k); // Uplinks and supply crates (game/render/objectives/)
-    // calldown reticles in flight (public: shown through the fog)
-    for (const c of api.calldowns?.() ?? []) {
-      mctx.strokeStyle = c.enemy ? "#ff3b30" : "#ffd23f";
-      mctx.lineWidth = 2;
-      mctx.beginPath();
-      mctx.arc(c.x * k, c.y * k, Math.max(4, c.r * k), 0, Math.PI * 2);
-      mctx.stroke();
-    }
-    // alert pings
+    // (the minimap shows at under half its canvas size on a phone: a unit blip is ~2 px there, this ~8)
+    const r = 9;
+    mctx.beginPath();
+    mctx.moveTo(x, y - r);
+    mctx.lineTo(x + r, y);
+    mctx.lineTo(x, y + r);
+    mctx.lineTo(x - r, y);
+    mctx.closePath();
+    mctx.fillStyle = side.goliath;
+    mctx.fill();
+    mctx.strokeStyle = side.goliathRim;
+    mctx.lineWidth = 2.5;
+    mctx.stroke();
+  }
+
+  function ring(x: number, y: number, r: number, style: string, width: number) {
+    mctx.strokeStyle = style;
+    mctx.lineWidth = width;
+    mctx.beginPath();
+    mctx.arc(x, y, r, 0, Math.PI * 2);
+    mctx.stroke();
+  }
+
+  /** Calldown reticles in flight (public: shown through the fog). */
+  function drawCalldowns(k: number): void {
+    for (const c of api.calldowns?.() ?? [])
+      ring(
+        c.x * k,
+        c.y * k,
+        Math.max(4, c.r * k),
+        c.enemy ? "#ff3b30" : "#ffd23f",
+        2,
+      );
+  }
+
+  /** Alert pings, dropping each after three seconds. */
+  function drawPings(k: number): void {
     const now = api.matchSeconds();
     for (let i = pings.length - 1; i >= 0; i--) {
       const p = pings[i]!;
       const age = now - p.t;
-      if (age > 3) {
-        pings.splice(i, 1);
-        continue;
-      }
-      if (p.kind === "inbound") {
-        // a raid on its way: two amber rings, bigger and slower
-        for (const off of [0, 0.6]) {
-          const a = Math.max(0, age - off);
-          mctx.strokeStyle = `rgba(255,190,70,${Math.max(0, 1 - a / 3)})`;
-          mctx.lineWidth = 3;
-          mctx.beginPath();
-          mctx.arc(p.x * k, p.y * k, 6 + a * 14, 0, Math.PI * 2);
-          mctx.stroke();
-        }
-        continue;
-      }
-      mctx.strokeStyle = `rgba(255,80,60,${1 - age / 3})`;
-      mctx.lineWidth = 2;
-      mctx.beginPath();
-      mctx.arc(p.x * k, p.y * k, 4 + age * 8, 0, Math.PI * 2);
-      mctx.stroke();
+      if (age > 3) pings.splice(i, 1);
+      else if (p.kind === "inbound") drawInbound(p.x * k, p.y * k, age);
+      else
+        ring(
+          p.x * k,
+          p.y * k,
+          4 + age * 8,
+          `rgba(255,80,60,${1 - age / 3})`,
+          2,
+        );
     }
-    api.survival?.drawMinimap(mctx, k, performance.now());
+  }
+
+  /** A raid on its way: two amber rings, bigger and slower. */
+  function drawInbound(x: number, y: number, age: number): void {
+    for (const off of [0, 0.6]) {
+      const a = Math.max(0, age - off);
+      ring(x, y, 6 + a * 14, `rgba(255,190,70,${Math.max(0, 1 - a / 3)})`, 3);
+    }
+  }
+
+  /** The camera's footprint. */
+  function drawView(k: number): void {
     const quad = api.viewQuad();
     mctx.strokeStyle = "rgba(255,255,255,0.85)";
     mctx.lineWidth = 1.5;
@@ -301,6 +322,24 @@ export function createMinimap(
     );
     mctx.closePath();
     mctx.stroke();
+  }
+
+  function drawMinimap(): void {
+    const S = MINIMAP_PX;
+    const k = S / w.width;
+    const fogOn = api.ctrl.showFog;
+    const vis = w.fog[PLAYER].vis;
+    drawGround(S);
+    if (fogOn) drawFog(S, k, vis);
+    drawScrap(k, fogOn, vis);
+    drawWrecks(k);
+    drawBuildings(k, fogOn);
+    for (const u of drawUnits(k, fogOn)) drawGoliath(u, k);
+    api.minimapOverlay?.(mctx, k); // Uplinks and supply crates (game/render/objectives/)
+    drawCalldowns(k);
+    drawPings(k);
+    api.survival?.drawMinimap(mctx, k, performance.now());
+    drawView(k);
   }
 
   let lastDrawAt = 0;
