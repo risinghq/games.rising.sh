@@ -1,3 +1,4 @@
+import "./survival.css";
 import { survivalStatus, type SurvivalStatus } from "../sim/modes/survival";
 import type { Faction, World } from "../sim/types";
 import { PLAYER, type Controller } from "../core/controller";

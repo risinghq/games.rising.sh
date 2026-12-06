@@ -1,3 +1,4 @@
+import "./map-preview.css";
 import { BUILDINGS, OBJECTIVES } from "../sim/balance";
 import type { MapDef } from "../sim/maps";
 import type { UplinkDef } from "../sim/objectives";

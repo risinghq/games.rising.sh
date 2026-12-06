@@ -1,3 +1,4 @@
+import "./openers.css";
 import { BUILDINGS, UNITS } from "../sim/balance";
 import { OPENERS, OPENER_IDS, type OpenerId } from "../sim/openers";
 import type { Faction, UnitKind } from "../sim/types";

@@ -1,3 +1,4 @@
+import "./career.css";
 import { DIFFICULTY, STRATEGIES, type Difficulty } from "../sim/ai/commander";
 import { AWARDS, MEDALS, MEDAL_IDS, type MedalId } from "../sim/awards";
 import { MAPS, mapById, mapBansMutator } from "../sim/maps";

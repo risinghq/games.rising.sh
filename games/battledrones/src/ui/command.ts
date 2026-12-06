@@ -14,6 +14,7 @@
  *
  * Rules live in ../core/squads.ts and ../core/advisor.ts (tested).
  */
+import "./command.css";
 import { BUILDINGS, GOLIATH, UNITS } from "../sim/balance";
 import { buildingBlocker, unitBlocker } from "../sim/economy";
 import { canWalk } from "../sim/goliath";

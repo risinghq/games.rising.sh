@@ -1,3 +1,4 @@
+import "./selection-panel.css";
 import { BUILDINGS, GOLIATH, TICK_RATE, UNITS } from "../sim/balance";
 import { isTransport, squadAlive, squadSize } from "../sim/infantry";
 import { liftedBy } from "../sim/lift";

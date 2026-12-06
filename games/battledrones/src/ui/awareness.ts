@@ -14,6 +14,7 @@
  * Mounted into the existing HUD root without touching its template, so the
  * HUD stays one file other features can extend.
  */
+import "./awareness.css";
 import type { Rect } from "../core/awareness";
 
 export interface ArrowSpec {

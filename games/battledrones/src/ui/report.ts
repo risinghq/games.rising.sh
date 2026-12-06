@@ -1,3 +1,4 @@
+import "./report.css";
 import { UNITS } from "../sim/balance";
 import { mapById } from "../sim/maps";
 import { POWER_KINDS, POWER_NAMES } from "../sim/powers";
