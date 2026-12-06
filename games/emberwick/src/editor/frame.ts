@@ -8,7 +8,7 @@ import { EDIT, type EditorTool, type EditorUi } from "./types_state.js";
 import { edGround, edPick } from "./camera_pick.js";
 import { edRebuildOv } from "./overlay/rebuild.js";
 import { edGhostMove } from "./ghost.js";
-import { edSnap } from "./objects.js";
+import { edSnap } from "./objects/index.js";
 import { edSnapW } from "./input/drag.js";
 import { edHoverTip } from "./panels/hint.js";
 

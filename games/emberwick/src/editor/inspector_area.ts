@@ -6,7 +6,7 @@ import { aheader } from "../areas/text/write.js";
 import { EDIT } from "./types_state.js";
 import { edIcon } from "./ui_assets.js";
 import { edFly } from "./camera_pick.js";
-import { edCommit, edLines } from "./objects.js";
+import { edCommit, edLines } from "./objects/index.js";
 import {
   edField,
   edInput,

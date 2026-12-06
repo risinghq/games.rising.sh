@@ -20,7 +20,7 @@ import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
 import type { EditorOpts } from "./types_state.js";
 import { EDIT, editorRuntime } from "./types_state.js";
-import { edSelect, edSetArea, edSetTool } from "./objects.js";
+import { edSelect, edSetArea, edSetTool } from "./objects/index.js";
 import { edHint, edInit, edRefreshAll } from "./view_slot.js";
 import { edFlushText } from "./text.js";
 import { edCloseModal } from "./dialogs/modal.js";

@@ -11,7 +11,7 @@ import {
   edSelect,
   edSetArea,
   edSetTool,
-} from "../objects.js";
+} from "../objects/index.js";
 import {
   CLICK_MAX_PX,
   DRAG_START_PX,

@@ -5,7 +5,7 @@ import type {
   edScreen,
   editorCamera,
 } from "./camera_pick.js";
-import type { edAreaAt, edPlaceAt, edSetTool } from "./objects.js";
+import type { edAreaAt, edPlaceAt, edSetTool } from "./objects/index.js";
 import type { edUndo } from "./undo.js";
 import type { updateEditor } from "./frame.js";
 import type { drawAreasOnMap } from "./map.js";

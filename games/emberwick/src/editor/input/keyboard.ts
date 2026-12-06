@@ -14,7 +14,7 @@ import {
   edRotateSel,
   edSelect,
   edSetTool,
-} from "../objects.js";
+} from "../objects/index.js";
 import { edSelHandle } from "../selection.js";
 import { edUndo } from "../undo.js";
 import {

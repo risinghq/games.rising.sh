@@ -3,7 +3,7 @@ import { AK } from "../areas/catalogue/kinds.js";
 import type { EditorTool } from "./types_state.js";
 import { EDIT } from "./types_state.js";
 import { edGhostClear } from "./ghost.js";
-import { edFinishLine, edSetTool } from "./objects.js";
+import { edFinishLine, edSetTool } from "./objects/index.js";
 import { edRollLooks } from "./tool_looks.js";
 import { edHint } from "./view_slot.js";
 import { edField } from "./inspector_controls/basic.js";

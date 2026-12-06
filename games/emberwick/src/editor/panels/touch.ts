@@ -10,7 +10,7 @@ import {
   edRotateSel,
   edSetTool,
   edUndoToolPoint,
-} from "../objects.js";
+} from "../objects/index.js";
 
 const COMPACT_LAYOUT_MAX_WIDTH_PX = 900;
 const PHONE_LAYOUT_MAX_WIDTH_PX = 560;

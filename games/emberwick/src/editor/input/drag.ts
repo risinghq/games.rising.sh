@@ -15,7 +15,7 @@ import {
   edSelect,
   edSetArea,
   edSnap,
-} from "../objects.js";
+} from "../objects/index.js";
 
 const DRAG_PREVIEW_ORDER = 26,
   DRAG_PREVIEW_LIFT = 0.15,

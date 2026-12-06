@@ -7,7 +7,7 @@ import { AREAS } from "../../areas/runtime/area-registry/registry.js";
 import type { EditorUi } from "../types_state.js";
 import { EDIT } from "../types_state.js";
 import { editClose } from "../session.js";
-import { edNewArea, edSetArea } from "../objects.js";
+import { edNewArea, edSetArea } from "../objects/index.js";
 import { edHist } from "../history.js";
 import { edUndo } from "../undo.js";
 import { edCloseModal } from "../dialogs/modal.js";
