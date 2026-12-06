@@ -775,7 +775,7 @@ function bench(
     online: o.online
       ? {
           code: "K7QM2XP4",
-          invite: "https://simonw.github.io/battledrones/#vs=K7QM2XP4",
+          invite: "https://games.rising.sh/battledrones/#vs=K7QM2XP4",
         }
       : null,
     link: async (cfg, offer) => {

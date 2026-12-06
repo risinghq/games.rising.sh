@@ -23,7 +23,7 @@ messages, oldest first. Each heading is the date and first line of the commit on
   designs for them in parallel
 - Did you get my message about building everything to html and js and committing
   that so GitHub pages can serve it without an extra build step?
-- It will be hosted at https://simonw.github.io/battledrones/
+- It will be hosted at https://games.rising.sh/battledrones/
 - Every time you push this branch ~30 seconds later GitHub pages will have
   deployed it there so you can test it too if you like
 - Should I see anything on that URL right now? I just get a white page
@@ -354,8 +354,8 @@ messages, oldest first. Each heading is the date and first line of the commit on
   a CORS-enabled JSON file and it will fetch and render that - and that goes in
   the ?url= parameter so you can bookmark it
 
-  Links to Gists should work too - take a look at a /tmp checkout of
-  simonw/tools for examples of apps that do that, the SVG markdown one is good
+  Links to Gists should work too - take a look at a /tmp checkout of an existing
+  tools checkout for examples of apps that do that, the SVG markdown one is good
   for that
 
   Also edit the README so it has a section near the top that links to the three
@@ -377,14 +377,6 @@ messages, oldest first. Each heading is the date and first line of the commit on
 - Cost estimate so far? Prices are https://www.llm-prices.com/current-v1.json
 - Keep telling my highlights every now and then
 - You push that to main?
-- Add https://github.com/simonw/agent-note (a private repo) and check that out
-  to /tmp
-- export
-  AGENT_NOTES_API_URL='https://agent-notes-cloudflare.simonw.workers.dev/api/notes'
-  export AGENT_NOTES_API_SECRET='[redacted]'
-
-  Then use it to add that DB file as an attachment
-
 - GO ahead with the gzipped upload
 - in main
 - push it to main

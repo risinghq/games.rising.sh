@@ -1,6 +1,6 @@
 # Battle Drones: The Fun Update — Release Notes
 
-Oct 7, 2026 · @Simon Willison
+Oct 7, 2026
 
 _The super-heavy tank these notes call the Mastodon shipped as the Titan; it was
 renamed when the Goliath mech arrived (GOLIATH.md)._
@@ -8,11 +8,10 @@ renamed when the Goliath mech arrived (GOLIATH.md)._
 ## What's new
 
 The Fun Update went live at
-[simonw.github.io/battledrones](https://simonw.github.io/battledrones/) on 7
-October 2026 ([PR #3](https://github.com/simonw/battledrones/pull/3)). Every
-skirmish and Daily Op now opens with a choice, gives the side that's losing a
-way back, and pulls the armies into the middle of the map. There are also two
-new ways to play.
+[games.rising.sh/battledrones](https://games.rising.sh/battledrones/) on 7
+October 2026 (PR #3). Every skirmish and Daily Op now opens with a choice, gives
+the side that's losing a way back, and pulls the armies into the middle of the
+map. There are also two new ways to play.
 
 - **Openers**: pick Blitz, Industry or Air Wing before the clock starts.
 - **Call-down powers**: Barrage, EMP, Drop Pod and the Sky Hammer orbital

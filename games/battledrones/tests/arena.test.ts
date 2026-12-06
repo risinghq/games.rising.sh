@@ -636,7 +636,7 @@ describe("a battle record linked by URL (?replay=)", () => {
     );
   };
   afterEach(() => vi.unstubAllGlobals());
-  const base = "https://simonw.github.io/battledrones/?replay=x";
+  const base = "https://games.rising.sh/battledrones/?replay=x";
 
   it("is fetched relative to the game, or from anywhere that allows it", async () => {
     const { fetchLinkedRecord } = await import("../src/game/replay");
@@ -646,7 +646,7 @@ describe("a battle record linked by URL (?replay=)", () => {
       "{}",
     );
     expect(fetched).toEqual([
-      "https://simonw.github.io/battledrones/battles/showcase/a.json",
+      "https://games.rising.sh/battledrones/battles/showcase/a.json",
       "https://example.com/b.json",
     ]);
   });
@@ -658,15 +658,15 @@ describe("a battle record linked by URL (?replay=)", () => {
       "https://github.com/o/r/blob/main/battles/a.json?plain=1",
       base,
     );
-    await fetchLinkedRecord("https://gist.github.com/simonw/0a1b2c/", base);
+    await fetchLinkedRecord("https://gist.github.com/example/0a1b2c/", base);
     await fetchLinkedRecord(
-      "https://gist.github.com/simonw/0a1b2c/9f8e7d",
+      "https://gist.github.com/example/0a1b2c/9f8e7d",
       base,
     );
     expect(fetched).toEqual([
       "https://raw.githubusercontent.com/o/r/main/battles/a.json",
-      "https://gist.githubusercontent.com/simonw/0a1b2c/raw/",
-      "https://gist.githubusercontent.com/simonw/0a1b2c/raw/9f8e7d",
+      "https://gist.githubusercontent.com/example/0a1b2c/raw/",
+      "https://gist.githubusercontent.com/example/0a1b2c/raw/9f8e7d",
     ]);
     // without its owner, the API names the Gist's files: its first .json one
     stub((url) =>
@@ -732,7 +732,7 @@ describe("the showcase battles", () => {
     const links = new Map(
       [
         ...readme.matchAll(
-          /\(https:\/\/simonw\.github\.io\/battledrones\/(?:(v[^/]+)\/)?\?replay=battles\/showcase\/([^)]+)\)/g,
+          /\(https:\/\/games\.rising\.sh\/battledrones\/(?:(v[^/]+)\/)?\?replay=battles\/showcase\/([^)]+)\)/g,
         ),
       ].map((m) => [m[2]!, m[1]]),
     );

@@ -26,7 +26,7 @@ const noop: unknown = new Proxy(function () {}, {
 };
 
 describe("terrain chunk URLs", () => {
-  const site = "https://simonw.github.io/battledrones/";
+  const site = "https://games.rising.sh/battledrones/";
 
   it("carry the map's revision, so a repainted map isn't served from the cache-first map cache", () => {
     const url = terrainChunkUrl("archipelago", 4, 0, {

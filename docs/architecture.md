@@ -53,8 +53,7 @@ breaks the thresholds:
 
 ## Imported games
 
-Battle Drones, Tree Appreciator, Emberwick and Pumpkin Farmer are by Simon
-Willison. An import starts as the upstream code, and every later change is a
-diff against that import. [NOTICE](../NOTICE) records each source and what this
-repository changed. Each game's README describes how its build wraps or converts
-the upstream files.
+Battle Drones, Tree Appreciator, Emberwick and Pumpkin Farmer are imported
+games. An import starts as upstream code, and every later change is a diff
+against that import. Each game's README describes how its build wraps or
+converts the upstream files.

@@ -182,8 +182,8 @@ How the published site gets the URL:
 1. They tap the link. The game boots as usual, but `main.ts` sees `#vs=K7QM2X`.
    It strips the fragment with `history.replaceState`, keeps the code in
    `sessionStorage`, calls `GET /rooms/K7QM2X` (a preview that claims nothing)
-   and shows a **Join sheet** in place of the menu: "⚔ Cadet Simon challenges
-   you · Riverlands · Blitz mutator · You play 🔴 red, from the top right", then
+   and shows a **Join sheet** in place of the menu: "⚔ Cadet Alex challenges you
+   · Riverlands · Blitz mutator · You play 🔴 red, from the top right", then
    **Join match** and **Not now** (which goes to the normal menu).
    - The tap on Join is also the user gesture that unlocks audio and full
      screen. Both need a tap, so the sheet costs nothing.
@@ -222,11 +222,11 @@ How the published site gets the URL:
 
 ### The invite URL
 
-| Option                     | Example                                            | Notes                                                                                                                                                                           |
-| -------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fragment** (recommended) | `https://simonw.github.io/battledrones/#vs=K7QM2X` | The precached shell serves it instantly and offline. The fragment never reaches GitHub Pages or its logs. It works on any version path.                                         |
-| Query                      | `…/battledrones/?vs=K7QM2X`                        | Workbox's precache lookup only ignores `utm_*` and `fbclid` by default, so this misses the cache unless `ignoreURLParametersMatching` gets `/^vs$/`. Otherwise it's equivalent. |
-| Path                       | `…/battledrones/vs/K7QM2X`                         | No: GitHub Pages has no rewrites, so it would need a `404.html` trick.                                                                                                          |
+| Option                     | Example                                           | Notes                                                                                                                                                                           |
+| -------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fragment** (recommended) | `https://games.rising.sh/battledrones/#vs=K7QM2X` | The precached shell serves it instantly and offline. The fragment never reaches the host or its logs. It works on any version path.                                             |
+| Query                      | `…/battledrones/?vs=K7QM2X`                       | Workbox's precache lookup only ignores `utm_*` and `fbclid` by default, so this misses the cache unless `ignoreURLParametersMatching` gets `/^vs$/`. Otherwise it's equivalent. |
+| Path                       | `…/battledrones/vs/K7QM2X`                        | No: GitHub Pages has no rewrites, so it would need a `404.html` trick.                                                                                                          |
 
 The link is the host's `location.origin + location.pathname` plus the fragment.
 A host playing an archived `/v9/` invites to `/v9/`.
@@ -347,13 +347,13 @@ for opponent…" chip appears.
 
 ### Pause, away and leaving
 
-| Situation                                                              | Behaviour                                                                                                                                                                                                                                          |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Pause** (pause menu)                                                 | Each player has **2 pauses of up to 60 s** a match. Both screens show "Paused by Simon · 0:52", and either player can resume. When the timer runs out, the match resumes by itself. The alternative is no pausing in versus, but phones get calls. |
-| **Away** (the app goes to the background: `visibilitychange` → hidden) | The client sends `away` as a best effort, and the server also notices a closed socket. The opponent sees "Opponent stepped away · 1:30 to return". The game is stalled anyway, because no turns arrive.                                            |
-| **Back**                                                               | If the socket survived, the game carries on. If not, it reconnects with its token and catches up the missing turns (see _Reconnect_).                                                                                                              |
-| **Gone for good** (the timer runs out)                                 | The opponent chooses: **Claim victory** (recorded as a forfeit), **Play on vs AI** (see below) or **Keep waiting**.                                                                                                                                |
-| **Resign**                                                             | A sim command, so both clients see the normal finale.                                                                                                                                                                                              |
+| Situation                                                              | Behaviour                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pause** (pause menu)                                                 | Each player has **2 pauses of up to 60 s** a match. Both screens show "Paused by Alex · 0:52", and either player can resume. When the timer runs out, the match resumes by itself. The alternative is no pausing in versus, but phones get calls. |
+| **Away** (the app goes to the background: `visibilitychange` → hidden) | The client sends `away` as a best effort, and the server also notices a closed socket. The opponent sees "Opponent stepped away · 1:30 to return". The game is stalled anyway, because no turns arrive.                                           |
+| **Back**                                                               | If the socket survived, the game carries on. If not, it reconnects with its token and catches up the missing turns (see _Reconnect_).                                                                                                             |
+| **Gone for good** (the timer runs out)                                 | The opponent chooses: **Claim victory** (recorded as a forfeit), **Play on vs AI** (see below) or **Keep waiting**.                                                                                                                               |
+| **Resign**                                                             | A sim command, so both clients see the normal finale.                                                                                                                                                                                             |
 
 **Play on vs AI.** Once the other player has gone, nothing needs to stay in
 lockstep. The remaining client can hand the absent side to `createAiState(…)`
@@ -570,7 +570,7 @@ the wire format can't drift between the two.
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "vars": {
-    "ALLOWED_ORIGINS": "https://simonw.github.io,http://localhost:5173",
+    "ALLOWED_ORIGINS": "https://games.rising.sh,http://localhost:5173",
   },
 }
 ```
@@ -766,7 +766,7 @@ Changes to existing code:
 - **`controller.ts`**: `PLAYER` becomes a live binding, and `ENEMY` is added.
 - **`hud.ts` / `ui/awareness.ts`**: in versus, hide the speed chip, hold to
   fast-forward, the fog toggle and the difficulty line. The pause sheet gets the
-  pause budget, **Resign**, and "vs Simon · Riverlands" in place of the AI line.
+  pause budget, **Resign**, and "vs Alex · Riverlands" in place of the AI line.
 - **`announcer.ts` / `callouts/`**: a few lines, such as "Enemy commander has
   joined the field" and "Enemy commander has left the battle".
 - **`report.ts` / `career.ts`**: the report from your point of view, with the
@@ -804,7 +804,7 @@ not storing the logs.
   "startedAt": "2026-10-11T18:02:11Z",
   "map": "riverlands", "mutators": [], "seed": 1803442113,
   "openers": { "blue": "blitz", "red": "air-wing" },
-  "players": { "blue": { "name": "Simon", "rank": "Captain" }, "red": { … } },
+  "players": { "blue": { "name": "Alex", "rank": "Captain" }, "red": { … } },
   "delay": 3,
   "turns": [[142, "blue", [/* Command… */]], …],     // non-empty turns only
   "hashes": [/* every 100th tick, both sides */],
@@ -855,7 +855,7 @@ whatever state the room is in:
 
 - **waiting**: the Join sheet, as above;
 - **playing**: "Match in progress" (a live watch link is Phase 3);
-- **over**: **▶ Watch replay · Simon beat Bob in 11:42 · Riverlands**;
+- **over**: **▶ Watch replay · Alex beat Bob in 11:42 · Riverlands**;
 - **deleted**: the normal menu, plus one line saying so.
 
 This means **codes are never reused.** The D1 index has the code as its primary
@@ -874,7 +874,7 @@ to 4× speed), fed by the record's turns instead of `tickAi`. It adds:
 - **Seeking.** Forward steps the sim with rendering off (a whole match in a few
   seconds). Backward uses keyframes taken every 30 s as the replay plays:
   `structuredClone(world)` handles the `Map`s and typed arrays.
-- **"Through Simon's eyes"**: set `PLAYER` to that side and turn fog on, and the
+- **"Through Alex's eyes"**: set `PLAYER` to that side and turn fog on, and the
   screen shows exactly what that player saw.
 - **The hash trail is checked as it plays.** If the replay drifts from the
   battle, it says "⚠ This replay diverged at 4:12" rather than showing a

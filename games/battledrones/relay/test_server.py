@@ -7,7 +7,7 @@ from websockets.exceptions import ConnectionClosed
 
 import server
 
-GAME = "https://simonw.github.io"
+GAME = "https://games.rising.sh"
 
 
 def connect(url, origin=GAME):
@@ -105,19 +105,17 @@ def test_sending_too_fast_is_closed():
 @pytest.mark.parametrize(
     "origin,allowed",
     [
-        ("https://simonw.github.io", True),
-        ("https://battledrones.simonw.workers.dev", True),
-        ("https://preview.battledrones.simonw.workers.dev", True),
+        ("https://games.rising.sh", True),
         (None, False),
-        ("http://simonw.github.io", False),
-        ("https://simonw.github.io.evil.example", False),
+        ("http://games.rising.sh", False),
+        ("https://games.rising.sh.evil.example", False),
         ("https://evil.github.io", False),
-        ("https://simonw.workers.dev", False),
-        ("https://evilsimonw.workers.dev", False),
-        ("https://x.simonw.workers.dev.evil.example", False),
+        ("https://games.rising.sh.workers.dev", False),
+        ("https://evil.example", False),
+        ("https://x.games.rising.sh.evil.example", False),
         ("https://other.workers.dev", False),
-        ("https://x.simonw.workers.dev/", False),
-        ("https://simonw.github.io:8443", False),
+        ("https://x.games.rising.sh/", False),
+        ("https://games.rising.sh:8443", False),
         ("http://localhost:5173", False),
     ],
 )
@@ -186,7 +184,7 @@ def test_a_silent_socket_is_dropped(monkeypatch):
         writer.write(
             b"GET /K7QM2XP4/host HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
             b"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n"
-            b"Origin: https://simonw.github.io\r\n\r\n"
+            b"Origin: https://games.rising.sh\r\n\r\n"
         )
         assert (await reader.readline()).startswith(b"HTTP/1.1 101")
         for _ in range(50):

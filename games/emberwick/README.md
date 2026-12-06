@@ -1,13 +1,10 @@
 # Emberwick
 
-A 3D adventure game by [Simon Willison](https://github.com/simonw). On Harvest
-Eve the Hearthstone is gone, and every fire in the village dies at midnight
-unless it is lit again. Walk the village, talk to its people, cast what your
-lantern has learned and find out who took the stone.
+A 3D adventure game. On Harvest Eve the Hearthstone is gone, and every fire in
+the village dies at midnight unless it is lit again. Walk the village, talk to
+its people, cast what your lantern has learned and find out who took the stone.
 
-The game is imported from the v11 build Simon Willison published at
-[simonw.github.io/emberwick](https://simonw.github.io/emberwick/v11/emberwick.html).
-Upstream carries no licence. See [NOTICE](../../NOTICE).
+The game is imported from its v11 build. Upstream carries no licence.
 
 Upstream ships one page whose module script is the files in `src/`, joined in
 path order. Here each file is an ES module that imports what it uses, and

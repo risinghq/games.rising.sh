@@ -80,8 +80,8 @@ is therefore decoded about 0.1 s after turn _k_+1 begins. With 500 ms turns, D =
 2 leaves about 0.4 s of slack. And because every frame repeats any orders the
 peer has not yet acknowledged, a single lost frame is recovered from the next
 frame with a stall of only about 0.1 s. That is well under the 500 ms that
-[MULTIPLAYER.md](https://github.com/simonw/battledrones/blob/main/MULTIPLAYER.md)
-already treats as invisible ("units hold their last interpolated pose").
+[MULTIPLAYER.md](../MULTIPLAYER.md) already treats as invisible ("units hold
+their last interpolated pose").
 
 The tolerance evidence supports a slow, steady mode over a fast, jittery one.
 Age of Empires' developers found 250 ms of command latency "was not even
@@ -316,13 +316,12 @@ about 15 kHz). In an audible 4–7 kHz plan it audibly dulls the sound effects.
 
 Chirp Pong is half duplex because of physics, not code. Its low band (1.4–3.0
 kHz) has a second harmonic at 2.8–6.0 kHz, which covers the whole high band
-(3.4–5.0 kHz) ([Chirp Pong](https://github.com/simonw/tools/tree/chirp-pong)). A
-phone's own speaker sits millimetres to centimetres from its own bottom
-microphone, so its own signal arrives **roughly 15–40 dB louder than a peer
-10–100 cm away**. That estimate comes from spreading loss alone and has not been
-measured. At that level gap, own harmonics even 30 dB down land at about the
-peer's level. The failure is also asymmetric: the phone sending in the high band
-causes no trouble, because harmonics only go up.
+(3.4–5.0 kHz) (Chirp Pong). A phone's own speaker sits millimetres to
+centimetres from its own bottom microphone, so its own signal arrives **roughly
+15–40 dB louder than a peer 10–100 cm away**. That estimate comes from spreading
+loss alone and has not been measured. At that level gap, own harmonics even 30
+dB down land at about the peer's level. The failure is also asymmetric: the
+phone sending in the high band causes no trouble, because harmonics only go up.
 
 That asymmetry gives the core design rules for frequency-division duplex (FDD),
 where each phone transmits in its own band:

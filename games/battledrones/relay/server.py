@@ -57,8 +57,8 @@ WATCH_SECONDS = 10.0
 # answer a ping, and is gone within two pings and a close wait: 45 s
 PING_SECONDS = 20.0
 CLOSE_SECONDS = 5.0
-# The game's own pages: https://simonw.github.io and https://*.simonw.workers.dev
-ORIGIN = re.compile(r"^https://(?:simonw\.github\.io|(?:[a-z0-9-]+\.)+simonw\.workers\.dev)$")
+# The game's own page.
+ORIGIN = re.compile(r"^https://games\.rising\.sh$")
 
 log = logging.getLogger("relay")
 
