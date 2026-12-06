@@ -32,6 +32,12 @@ The pull request check ([pr.yml](../.github/workflows/pr.yml)) runs parallel
 jobs: `check:ci` (`check` without Battle Drones' tests), those tests in three
 shards, `gate`, and `bun run deploy --dry-run`.
 
+Every game's `tsconfig.json` extends [tsconfig.base.json](../tsconfig.base.json)
+and adds only what is its own: path aliases, extra folders, and the stricter
+flags it passes (`noUncheckedIndexedAccess`, `noUnusedLocals`,
+`noUnusedParameters`). Emberwick passes neither group yet; its callbacks leave
+46 parameters unused and it indexes arrays unchecked in about 1,000 places.
+
 ## Fallow
 
 ```sh
