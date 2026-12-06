@@ -1,4 +1,4 @@
-// ---- interaction: the nearest thing you can talk to, kindle, draw from or pick up -----------------------
+// The nearest thing you can talk to, kindle, draw from or pick up.
 import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { CHARS } from "../chars/models/parts.js";
@@ -18,7 +18,13 @@ import { MAGIC } from "../magic/magic-types-config.js";
 import { kindleAction } from "../magic/kindling.js";
 import { COMBAT } from "../combat/enemy-core/state_stats.js";
 
-export function interactables() {
+/** How near an interactable must be to become the current one, by kind. */
+const REACH: Record<string, number> = { fire: 2.6, npc: 2.5 };
+const SPOT_REACH = 2.2;
+/** How far away a thing is still listed. */
+const LIST_RADIUS = 9;
+
+function talkables(): ActorInteractable[] {
   const out: ActorInteractable[] = [];
   for (const c of CHARS) {
     if (
@@ -31,7 +37,7 @@ export function interactables() {
       continue;
     if (Math.abs(c.y - player.y) > 1.4) continue;
     const d = Math.hypot(c.x - player.x, c.z - player.z);
-    if (d < 9)
+    if (d < LIST_RADIUS)
       out.push({
         kind: "npc",
         c,
@@ -45,10 +51,18 @@ export function interactables() {
         act: () => startTalk(c),
       });
   }
+  return out;
+}
+
+function spotsInReach(): ActorInteractable[] {
+  const out: ActorInteractable[] = [];
   for (const s of SPOTS) {
     if (s.done || (s.when && !s.when()) || !!s.ug !== !!UG.zone) continue;
     const d = Math.hypot(s.x - player.x, s.z - player.z) - (s.r || 0);
-    if (d > 9 || (s.y !== undefined && Math.abs(s.y - player.y) > 2.6))
+    if (
+      d > LIST_RADIUS ||
+      (s.y !== undefined && Math.abs(s.y - player.y) > 2.6)
+    )
       continue;
     out.push({
       kind: "spot",
@@ -63,29 +77,40 @@ export function interactables() {
       act: () => s.act(),
     });
   }
-  if (G.flags.lantern)
-    for (const f of KFIRES) {
-      const d = Math.hypot(f.x - player.x, f.z - player.z);
-      if (d > 9 || Math.abs(f.y - player.y) > 3.2 || f.hidden) continue;
-      if (!!f.ug !== !!UG.zone) continue;
-      if (f.b && CUT.b !== f.b) continue;
-      const a = kindleAction(f);
-      if (a)
-        out.push({
-          kind: "fire",
-          f,
-          d: d + 0.35,
-          verb: a.verb,
-          name: a.label,
-          title: "",
-          x: f.x,
-          y: f.y,
-          z: f.z,
-          act: a.act,
-        });
-    }
   return out;
 }
+
+/** Fires the lantern can kindle; none are listed before the player has it. */
+function kindlableFires(): ActorInteractable[] {
+  const out: ActorInteractable[] = [];
+  if (!G.flags.lantern) return out;
+  for (const f of KFIRES) {
+    const d = Math.hypot(f.x - player.x, f.z - player.z);
+    if (d > LIST_RADIUS || Math.abs(f.y - player.y) > 3.2 || f.hidden) continue;
+    if (!!f.ug !== !!UG.zone) continue;
+    if (f.b && CUT.b !== f.b) continue;
+    const a = kindleAction(f);
+    if (a)
+      out.push({
+        kind: "fire",
+        f,
+        d: d + 0.35,
+        verb: a.verb,
+        name: a.label,
+        title: "",
+        x: f.x,
+        y: f.y,
+        z: f.z,
+        act: a.act,
+      });
+  }
+  return out;
+}
+
+export function interactables(): ActorInteractable[] {
+  return [...talkables(), ...spotsInReach(), ...kindlableFires()];
+}
+
 export function updateInteract() {
   let best: ActorInteractable | null = null;
   // in reach, then whoever you're facing: in a crowd the nearest shoulder isn't always the person you walked up to
@@ -100,7 +125,7 @@ export function updateInteract() {
   if (!DLG.active && !SCENE.active && !CAM.intro)
     for (const it of interactables())
       if (
-        it.d! < (it.kind === "fire" ? 2.6 : it.kind === "npc" ? 2.5 : 2.2) &&
+        it.d! < (REACH[it.kind] ?? SPOT_REACH) &&
         (!best || score(it) < best.sc!)
       ) {
         best = it;
