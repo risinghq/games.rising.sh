@@ -84,24 +84,37 @@ function distInside(
   return d;
 }
 
-export function fields(grid: Uint8Array, S: number, seed: number): Fields {
-  let m = fieldCache.get(grid);
-  if (!m) fieldCache.set(grid, (m = new Map()));
-  const key = `${S}:${seed}`;
-  const hit = m.get(key);
-  if (hit) return hit;
+/** The terrain at (x, y), or −1 off the map. */
+function tileAt(grid: Uint8Array, S: number, x: number, y: number): number {
+  return x < 0 || y < 0 || x >= S || y >= S ? -1 : grid[y * S + x]!;
+}
+
+/** Signed distance to the nearest shore at every tile: + into liquid, − onto land. */
+function shoreDistance(grid: Uint8Array, S: number): Float32Array {
   const wet = distInside(grid, S, isLiquid, 10);
   const dry = distInside(grid, S, (t) => !isLiquid(t), 10);
   const sd = new Float32Array(S * S);
   for (let i = 0; i < S * S; i++)
     sd[i] = isLiquid(grid[i]!) ? wet[i]! - 0.5 : 0.5 - dry[i]!;
+  return sd;
+}
+
+/** Height inside rock: tiles from its edge, 0 off rock. */
+function rockHeight(grid: Uint8Array, S: number): Float32Array {
   const rh = distInside(grid, S, (t) => t === ROCK, 6);
   for (let i = 0; i < S * S; i++) if (grid[i] !== ROCK) rh[i] = 0;
+  return rh;
+}
+
+/** Warp strength (none on a bridge, a little beside one) and each bridge tile's deck direction. */
+function bridgeWarp(
+  grid: Uint8Array,
+  S: number,
+): { amp: Float32Array; horiz: Uint8Array } {
   const amp = new Float32Array(S * S).fill(1);
   const horiz = new Uint8Array(S * S);
-  const at = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= S || y >= S ? -1 : grid[y * S + x]!;
   const holds = (t: number) => t === BRIDGE || (t >= 0 && !isLiquid(t));
+  const holdsAt = (x: number, y: number) => +holds(tileAt(grid, S, x, y));
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
       if (grid[y * S + x] !== BRIDGE) continue;
@@ -112,14 +125,21 @@ export function fields(grid: Uint8Array, S: number, seed: number): Fields {
           if (nx >= 0 && ny >= 0 && nx < S && ny < S)
             amp[ny * S + nx] = Math.min(amp[ny * S + nx]!, 0.15);
         }
-      const ax = +holds(at(x - 1, y)) + +holds(at(x + 1, y));
-      const ay = +holds(at(x, y - 1)) + +holds(at(x, y + 1));
+      const ax = holdsAt(x - 1, y) + holdsAt(x + 1, y);
+      const ay = holdsAt(x, y - 1) + holdsAt(x, y + 1);
       horiz[y * S + x] = ax >= ay ? 1 : 0;
     }
   for (let i = 0; i < S * S; i++) if (grid[i] === BRIDGE) amp[i] = 0;
-  // a diagonal bridge is one straight deck, as the 3D one is, over its stair-stepped tiles and their
-  // corners (the river runs on round it)
-  const { runs } = bridgeRuns(grid, S, S);
+  return { amp, horiz };
+}
+
+// a diagonal bridge is one straight deck, as the 3D one is, over its stair-stepped tiles and their
+// corners (the river runs on round it)
+function slantDecks(
+  grid: Uint8Array,
+  S: number,
+  runs: readonly BridgeRun[],
+): Int32Array {
   const deck = new Int32Array(S * S).fill(-1);
   runs.forEach((r, k) => {
     if (!r.slant) return;
@@ -128,45 +148,75 @@ export function fields(grid: Uint8Array, S: number, seed: number): Fields {
         for (let dx = -1; dx <= 1; dx++) {
           const nx = (i % S) + dx;
           const ny = Math.floor(i / S) + dy;
-          if (
-            nx >= 0 &&
-            ny >= 0 &&
-            nx < S &&
-            ny < S &&
-            (deck[ny * S + nx]! < 0 || grid[ny * S + nx] === BRIDGE)
-          )
+          if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue;
+          if (deck[ny * S + nx]! < 0 || grid[ny * S + nx] === BRIDGE)
             deck[ny * S + nx] = k;
         }
   });
+  return deck;
+}
+
+/** Is the tile and its 8 neighbours one terrain (clamped at the map edge), with no bridge among them? */
+function sameAround(
+  grid: Uint8Array,
+  S: number,
+  x: number,
+  y: number,
+): boolean {
+  const t0 = grid[y * S + x];
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++) {
+      const t = tileAt(
+        grid,
+        S,
+        Math.min(S - 1, Math.max(0, x + dx)),
+        Math.min(S - 1, Math.max(0, y + dy)),
+      );
+      if (t !== t0 || t === BRIDGE) return false;
+    }
+  return true;
+}
+
+/** Fields.near at (x, y): bit 1 near a shore, bit 2 rock up-left. */
+function nearBits(
+  grid: Uint8Array,
+  S: number,
+  sd: Float32Array,
+  x: number,
+  y: number,
+): number {
+  const k = y * S + x;
+  // liquids always read their depth; land only within reach of a shore
+  let nb = isLiquid(grid[k]!) || sd[k]! > -2.6 ? 1 : 0;
+  for (let dy = -2; dy <= 1; dy++)
+    for (let dx = -2; dx <= 1; dx++)
+      if (tileAt(grid, S, x + dx, y + dy) === ROCK) nb |= 2;
+  return nb;
+}
+
+export function fields(grid: Uint8Array, S: number, seed: number): Fields {
+  let m = fieldCache.get(grid);
+  if (!m) fieldCache.set(grid, (m = new Map()));
+  const key = `${S}:${seed}`;
+  const hit = m.get(key);
+  if (hit) return hit;
+  const sd = shoreDistance(grid, S);
+  const { amp, horiz } = bridgeWarp(grid, S);
+  const { runs } = bridgeRuns(grid, S, S);
   const same = new Uint8Array(S * S);
   const near = new Uint8Array(S * S);
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
-      const k = y * S + x;
-      let eq = 1;
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const t = at(
-            Math.min(S - 1, Math.max(0, x + dx)),
-            Math.min(S - 1, Math.max(0, y + dy)),
-          );
-          if (t !== grid[k] || t === BRIDGE) eq = 0;
-        }
-      same[k] = eq;
-      // liquids always read their depth; land only within reach of a shore
-      let nb = isLiquid(grid[k]!) || sd[k]! > -2.6 ? 1 : 0;
-      for (let dy = -2; dy <= 1; dy++)
-        for (let dx = -2; dx <= 1; dx++)
-          if (at(x + dx, y + dy) === ROCK) nb |= 2;
-      near[k] = nb;
+      same[y * S + x] = sameAround(grid, S, x, y) ? 1 : 0;
+      near[y * S + x] = nearBits(grid, S, sd, x, y);
     }
   const f: Fields = {
     T: noiseTable(seed),
     sd,
-    rh,
+    rh: rockHeight(grid, S),
     amp,
     horiz,
-    deck,
+    deck: slantDecks(grid, S, runs),
     runs,
     same,
     near,
