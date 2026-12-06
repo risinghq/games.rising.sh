@@ -12,6 +12,7 @@
  * The link guard (a sound duel's band guard) lives in guard.ts, the sound
  * recipes in recipes.ts, and the settings in settings.ts.
  */
+import { createWhiteNoise, openAudioContext } from "@rising/audio-kit";
 import { LinkGuard, type GuardPlan, type LinkGuardOptions } from "./guard";
 import { GLUE, setCompressor } from "./compressor";
 import type { SfxName } from "./names";
@@ -129,12 +130,8 @@ export class Sfx {
       void this.ctx.resume();
       return;
     }
-    const AC =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AC) return;
-    this.ctx = new AC();
+    this.ctx = openAudioContext();
+    if (!this.ctx) return;
     this.master = this.ctx.createGain();
     this.master.gain.value = this.settings.muted ? 0 : MASTER_GAIN;
     // gentle compression glues overlapping battle sounds together
@@ -151,10 +148,8 @@ export class Sfx {
     this.buses = { sfx: bus("sfx"), music: bus("music"), voice: bus("voice") };
     this.duckNode = this.ctx.createGain();
     this.duckNode.connect(this.buses.music);
-    const len = this.ctx.sampleRate * 2; // 2 s: longer than any sound + its random offset
-    this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-    const d = this.noise.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    // 2 s: longer than any sound + its random offset
+    this.noise = createWhiteNoise(this.ctx, 2);
     try {
       // a guard asked for before audio started (the rematch boot)
       this.applyGuard();

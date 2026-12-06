@@ -24,6 +24,7 @@
       "name": "battledrones",
       "version": "0.2.0",
       "dependencies": {
+        "@rising/audio-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
         "qrcode-generator": "^2.0.4",
         "three": "^0.185.1",
