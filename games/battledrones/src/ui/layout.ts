@@ -46,6 +46,33 @@ const TICK_LINE = 48;
 /** A banner with a title and up to two sub-lines (portrait), for keeping side widgets clear of it. */
 const BANNER_H = 80;
 
+/** One refresh's viewport and band. */
+interface Frame {
+  W: number;
+  H: number;
+  landscape: boolean;
+  pieces: Box[];
+  /** Where a column with nothing in the band starts. */
+  top0: number;
+}
+
+interface BannerSpot {
+  cx: number;
+  top: number;
+  /** Landscape: the ticker's newest line steps down under the showing banner. */
+  under: boolean;
+  tickNow: number;
+}
+
+/** The portrait side stacks and info card; -1 where none is placed. */
+interface Sides {
+  pwTop: number;
+  zoomTop: number;
+  cardBottom: number;
+}
+
+const NO_SIDES: Sides = { pwTop: -1, zoomTop: -1, cardBottom: -1 };
+
 export interface HudLayout {
   /** Re-measure (cheap; throttled unless `force`). Call every frame and on banner changes. */
   refresh(force?: boolean): void;
@@ -84,6 +111,167 @@ export function mountHudLayout(root: HTMLElement): HudLayout {
       floor,
     );
 
+  /** The band: every widget the ticker and banner keep under. */
+  function band(
+    tl: HTMLElement,
+    topbar: HTMLElement,
+    landscape: boolean,
+  ): Box[] {
+    const pieces: Box[] = [];
+    if (shown(tl)) pieces.push(box(tl));
+    if (shown(topbar)) pieces.push(...topBar(topbar, landscape));
+    for (const sel of [".opspill.corner", ".minimap-wrap"]) {
+      const el = q(sel);
+      if (shown(el)) pieces.push(box(el));
+    }
+    return pieces;
+  }
+
+  /** The top bar and the battle meter's slot under it, reserved whether or not a fight is on. */
+  function topBar(topbar: HTMLElement, landscape: boolean): Box[] {
+    const tb = box(topbar);
+    const meter = q(".bmeter");
+    if (shown(meter)) {
+      const r = meter.getBoundingClientRect();
+      meterSize.w = r.width;
+      meterSize.h = r.height;
+      return [tb, box(meter)];
+    }
+    const x0 = landscape ? (tb.x0 + tb.x1) / 2 - meterSize.w / 2 : tb.x0;
+    return [
+      tb,
+      {
+        x0,
+        x1: x0 + meterSize.w,
+        bottom: tb.bottom + METER_DEFAULT.gap + meterSize.h,
+      },
+    ];
+  }
+
+  /**
+   * Where the banner centres and how far right it may reach: over the visible
+   * battlefield (left of the landscape sidebar), in landscape on the top bar's
+   * own axis (the spectator has no sidebar, but the top bar and minimap keep
+   * their places). In landscape the minimap and the calldown block sit level
+   * with the banner, on the right: the banner stays left of them (a wide one
+   * slides left of centre rather than wrap).
+   */
+  function bannerSpan(
+    f: Frame,
+    topbar: HTMLElement,
+  ): { cx: number; right: number } {
+    const bar = q(".buildbar");
+    const bb = bar && shown(bar) ? bar.getBoundingClientRect() : null;
+    const playRight = f.landscape && bb && bb.width < f.W - 1 ? bb.left : f.W;
+    const tr = topbar.getBoundingClientRect();
+    const cx =
+      f.landscape && tr.width > 0 ? (tr.left + tr.right) / 2 : playRight / 2;
+    let right = playRight - 8;
+    if (f.landscape)
+      for (const sel of [".minimap-wrap", ".powers"]) {
+        const el = q(sel);
+        if (shown(el))
+          right = Math.min(right, el.getBoundingClientRect().left - 8);
+      }
+    return { cx, right };
+  }
+
+  function placeBanner(
+    f: Frame,
+    topbar: HTMLElement,
+    banner: HTMLElement,
+    ticker: { left: number; w: number; top: number },
+  ): BannerSpot {
+    const span = bannerSpan(f, topbar);
+    const maxW = Math.max(200, Math.min(520, span.right - 8));
+    root.style.setProperty("--banner-max", `${Math.round(maxW)}px`);
+    const bw = banner.hidden
+      ? maxW
+      : Math.min(maxW, banner.offsetWidth || maxW);
+    const cx = Math.max(8 + bw / 2, Math.min(span.right - bw / 2, span.cx));
+    let top = below(f.pieces, cx - bw / 2, cx + bw / 2, f.top0) + GAP.banner;
+    const meetsTicker = cx - bw / 2 < ticker.left + ticker.w;
+    // portrait: one ticker line (its newest, clipped to two text lines) fits between the band and the banner
+    if (!f.landscape && meetsTicker)
+      top = Math.max(top, ticker.top + TICK_LINE + GAP.ticker);
+    // landscape: the ticker's newest line steps down under a showing banner
+    const under =
+      f.landscape &&
+      meetsTicker &&
+      banner.classList.contains("in") &&
+      !banner.hidden;
+    const tickNow = under
+      ? Math.round(top + banner.offsetHeight + GAP.ticker)
+      : ticker.top;
+    return { cx, top, under, tickNow };
+  }
+
+  /** Portrait: the calldown and zoom stacks under the banner's slot and above the chip row, and the info card. */
+  function portraitSides(f: Frame, bannerTop: number): Sides {
+    const row = q(".chiprow") ?? q("#chips");
+    const floor =
+      row && shown(row) ? row.getBoundingClientRect().top - 8 : f.H - 8;
+    const clear = bannerTop + BANNER_H + GAP.banner;
+    // preferred top, pushed below the banner slot, but never into the chip row
+    const place = (want: number, h: number) =>
+      Math.round(
+        Math.min(
+          Math.max(want, clear),
+          Math.max(floor - h, Math.min(want, clear)),
+        ),
+      );
+    const powers = q(".powers");
+    const pwTop = shown(powers)
+      ? place(f.H / 2 - powers.offsetHeight / 2, powers.offsetHeight)
+      : -1;
+    const zoom = q(".zoombtns");
+    const zoomTop = shown(zoom) ? place(f.H * 0.38, zoom.offsetHeight) : -1;
+    return { pwTop, zoomTop, cardBottom: cardBottom(f) };
+  }
+
+  /**
+   * The info card opens above the dock, not over half of its chip row; a dock
+   * grown tall (a big mixed selection on a short phone) would push it up over
+   * the band, so there it overlaps the dock instead, but no lower than its old
+   * fixed spot.
+   */
+  function cardBottom(f: Frame): number {
+    const dock = q(".dock");
+    if (!shown(dock)) return -1;
+    let bottom = f.H - dock.getBoundingClientRect().top + GAP.card;
+    const card = q("#card");
+    if (shown(card)) {
+      const x0 = f.W / 2 - card.offsetWidth / 2;
+      const fit =
+        f.H -
+        (below(f.pieces, x0, x0 + card.offsetWidth, f.top0) + GAP.card) -
+        card.offsetHeight;
+      bottom = Math.max(Math.min(bottom, fit), Math.min(bottom, CARD_FLOOR));
+    }
+    return Math.round(bottom);
+  }
+
+  const setOrClear = (name: string, px: number) =>
+    px >= 0
+      ? root.style.setProperty(name, `${px}px`)
+      : root.style.removeProperty(name);
+
+  function write(tickW: number, b: BannerSpot, sides: Sides): void {
+    const top = Math.round(b.top);
+    const cx = Math.round(b.cx);
+    const vars = `${b.tickNow}|${tickW}|${top}|${cx}|${b.under}|${sides.pwTop}|${sides.zoomTop}|${sides.cardBottom}`;
+    if (vars === lastVars) return;
+    lastVars = vars;
+    root.style.setProperty("--tick-top", `${b.tickNow}px`);
+    root.style.setProperty("--tick-w", `${tickW}px`);
+    root.style.setProperty("--banner-top", `${top}px`);
+    root.style.setProperty("--banner-x", `${cx}px`);
+    root.classList.toggle("tick-under", b.under);
+    setOrClear("--pw-top", sides.pwTop);
+    setOrClear("--zoom-top", sides.zoomTop);
+    setOrClear("--card-bottom", sides.cardBottom);
+  }
+
   function refresh(force = false): void {
     const now = performance.now();
     if (!force && now - lastAt < 200) return;
@@ -97,146 +285,24 @@ export function mountHudLayout(root: HTMLElement): HudLayout {
     const banner = q("#banner");
     const toasts = q("#toasts");
     if (!tl || !topbar || !banner || !toasts) return;
-
-    // ------------------------------------------------------ the band ---
-    const pieces: Box[] = [];
-    if (shown(tl)) pieces.push(box(tl));
-    if (shown(topbar)) {
-      const tb = box(topbar);
-      pieces.push(tb);
-      // the battle meter's slot under the top bar, reserved whether or not a fight is on
-      const meter = q(".bmeter");
-      if (shown(meter)) {
-        const r = meter.getBoundingClientRect();
-        meterSize.w = r.width;
-        meterSize.h = r.height;
-        pieces.push(box(meter));
-      } else {
-        const x0 = landscape ? (tb.x0 + tb.x1) / 2 - meterSize.w / 2 : tb.x0;
-        pieces.push({
-          x0,
-          x1: x0 + meterSize.w,
-          bottom: tb.bottom + METER_DEFAULT.gap + meterSize.h,
-        });
-      }
-    }
-    for (const sel of [".opspill.corner", ".minimap-wrap"]) {
-      const el = q(sel);
-      if (shown(el)) pieces.push(box(el));
-    }
-    // nothing in a column: still below the top row of buttons
-    const top0 = shown(tl) ? tl.getBoundingClientRect().bottom : 46;
-
-    // ----------------------------------------------------- the ticker ---
+    const f: Frame = {
+      W,
+      H,
+      landscape,
+      pieces: band(tl, topbar, landscape),
+      // nothing in a column: still below the top row of buttons
+      top0: shown(tl) ? tl.getBoundingClientRect().bottom : 46,
+    };
     const left = tl.getBoundingClientRect().left;
     const tickW = Math.round(
       landscape ? Math.min(W * 0.3, 270) : Math.min(W * 0.62, 300),
     );
     const tick = Math.round(
-      below(pieces, left, left + tickW, top0) + GAP.ticker,
+      below(f.pieces, left, left + tickW, f.top0) + GAP.ticker,
     );
-
-    // ----------------------------------------------------- the banner ---
-    // centred over the visible battlefield (left of the landscape sidebar), in
-    // landscape on the top bar's own axis (the spectator has no sidebar, but the
-    // top bar and minimap keep their places)
-    const bar = q(".buildbar");
-    const bb = bar && shown(bar) ? bar.getBoundingClientRect() : null;
-    const playRight = landscape && bb && bb.width < W - 1 ? bb.left : W;
-    const tr = topbar.getBoundingClientRect();
-    let cx =
-      landscape && tr.width > 0 ? (tr.left + tr.right) / 2 : playRight / 2;
-    // in landscape the minimap and the calldown block sit level with the banner, on the
-    // right: the banner stays left of them (a wide one slides left of centre rather than wrap)
-    let right = playRight - 8;
-    if (landscape)
-      for (const sel of [".minimap-wrap", ".powers"]) {
-        const el = q(sel);
-        if (shown(el))
-          right = Math.min(right, el.getBoundingClientRect().left - 8);
-      }
-    const maxW = Math.max(200, Math.min(520, right - 8));
-    root.style.setProperty("--banner-max", `${Math.round(maxW)}px`);
-    const bw = banner.hidden
-      ? maxW
-      : Math.min(maxW, banner.offsetWidth || maxW);
-    cx = Math.max(8 + bw / 2, Math.min(right - bw / 2, cx));
-    let bannerTop = below(pieces, cx - bw / 2, cx + bw / 2, top0) + GAP.banner;
-    const meetsTicker = cx - bw / 2 < left + tickW;
-    // portrait: one ticker line (its newest, clipped to two text lines) fits between the band and the banner
-    if (!landscape && meetsTicker)
-      bannerTop = Math.max(bannerTop, tick + TICK_LINE + GAP.ticker);
-    // landscape: the ticker's newest line steps down under a showing banner
-    const under =
-      landscape &&
-      meetsTicker &&
-      banner.classList.contains("in") &&
-      !banner.hidden;
-    const tickNow = under
-      ? Math.round(bannerTop + banner.offsetHeight + GAP.ticker)
-      : tick;
-    tickTop = tickNow;
-
-    // ------------------------------------------- the calldown stack ---
-    // portrait: centred on the right edge, but under the banner's slot and above the chip row
-    let pwTop = -1;
-    let zoomTop = -1;
-    let cardBottom = -1;
-    if (!landscape) {
-      const row = q(".chiprow") ?? q("#chips");
-      const floor =
-        row && shown(row) ? row.getBoundingClientRect().top - 8 : H - 8;
-      const clear = bannerTop + BANNER_H + GAP.banner;
-      // preferred top, pushed below the banner slot, but never into the chip row
-      const place = (want: number, h: number) =>
-        Math.round(
-          Math.min(
-            Math.max(want, clear),
-            Math.max(floor - h, Math.min(want, clear)),
-          ),
-        );
-      const powers = q(".powers");
-      if (shown(powers))
-        pwTop = place(H / 2 - powers.offsetHeight / 2, powers.offsetHeight);
-      const zoom = q(".zoombtns");
-      if (shown(zoom)) zoomTop = place(H * 0.38, zoom.offsetHeight);
-      // the info card opens above the dock, not over half of its chip row; a dock grown
-      // tall (a big mixed selection on a short phone) would push it up over the band, so
-      // there it overlaps the dock instead, but no lower than its old fixed spot
-      const dock = q(".dock");
-      if (shown(dock)) {
-        cardBottom = H - dock.getBoundingClientRect().top + GAP.card;
-        const card = q("#card");
-        if (shown(card)) {
-          const x0 = W / 2 - card.offsetWidth / 2;
-          const fit =
-            H -
-            (below(pieces, x0, x0 + card.offsetWidth, top0) + GAP.card) -
-            card.offsetHeight;
-          cardBottom = Math.max(
-            Math.min(cardBottom, fit),
-            Math.min(cardBottom, CARD_FLOOR),
-          );
-        }
-        cardBottom = Math.round(cardBottom);
-      }
-    }
-
-    const vars = `${tickNow}|${tickW}|${Math.round(bannerTop)}|${Math.round(cx)}|${under}|${pwTop}|${zoomTop}|${cardBottom}`;
-    if (vars === lastVars) return;
-    lastVars = vars;
-    root.style.setProperty("--tick-top", `${tickNow}px`);
-    root.style.setProperty("--tick-w", `${tickW}px`);
-    root.style.setProperty("--banner-top", `${Math.round(bannerTop)}px`);
-    root.style.setProperty("--banner-x", `${Math.round(cx)}px`);
-    root.classList.toggle("tick-under", under);
-    if (pwTop >= 0) root.style.setProperty("--pw-top", `${pwTop}px`);
-    else root.style.removeProperty("--pw-top");
-    if (zoomTop >= 0) root.style.setProperty("--zoom-top", `${zoomTop}px`);
-    else root.style.removeProperty("--zoom-top");
-    if (cardBottom >= 0)
-      root.style.setProperty("--card-bottom", `${cardBottom}px`);
-    else root.style.removeProperty("--card-bottom");
+    const b = placeBanner(f, topbar, banner, { left, w: tickW, top: tick });
+    tickTop = b.tickNow;
+    write(tickW, b, landscape ? NO_SIDES : portraitSides(f, b.top));
   }
 
   return {
