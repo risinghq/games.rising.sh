@@ -1,0 +1,159 @@
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 8, 10, 0.32);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: fadein 0.4s ease both;
+  overflow: auto;
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+}
+.sheet-inner {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 12px;
+  animation: rise 0.55s var(--ease) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(-0.6deg);
+  }
+}
+.label {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 26px 26px 20px;
+  border-radius: 3px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    0 2px 0 var(--paper-deep);
+}
+.label::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--ink-line);
+  outline: 1px solid rgba(29, 38, 32, 0.22);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+.label-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 11.5px/1.25 var(--font-sc);
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+.label-head span:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.label h2 {
+  margin: 14px 0 2px;
+  font: 400 27px/1.12 var(--font-display);
+  text-wrap: balance;
+}
+.label h2 i {
+  font-style: italic;
+}
+.label-common {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+.label-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 16px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--ink-line);
+  border-bottom: 1px solid var(--ink-line);
+  font-variant-numeric: tabular-nums;
+}
+.label-grid dt {
+  font: 500 12px/1.5 var(--font-sc);
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.label-grid dd {
+  margin: 0;
+  font-size: 14.5px;
+}
+.label-notes {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+.label-notes li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+}
+.label-notes b {
+  font: italic 400 15px/1.35 var(--font-display);
+  color: var(--ink-soft);
+}
+.label-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.rating {
+  display: flex;
+  gap: 4px;
+}
+.rating svg {
+  width: 24px;
+  height: 24px;
+}
+.rating .lf {
+  fill: transparent;
+  stroke: var(--ink-soft);
+  stroke-width: 1.3;
+}
+.rating .on .lf {
+  fill: #5f8a3a;
+  stroke: #4c7430;
+}
+.pts {
+  font: 700 22px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.stamp {
+  font: 700 12.5px/1 var(--font-sc);
+  letter-spacing: 0.16em;
+  color: var(--stamp);
+  border: 2px solid var(--stamp);
+  padding: 6px 10px 5px;
+  border-radius: 3px;
+  transform: rotate(-7deg);
+  opacity: 0.88;
+  white-space: nowrap;
+}
+.det {
+  margin: 12px 0 0;
+  font: italic 400 14px/1.2 var(--font-display);
+  color: var(--ink-soft);
+}
+.sheet-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}

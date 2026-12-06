@@ -1,3 +1,4 @@
+import "./title.css";
 import * as THREE from "three";
 import { makeLevel } from "../differences/level.js";
 import { Env } from "../environment/index.js";

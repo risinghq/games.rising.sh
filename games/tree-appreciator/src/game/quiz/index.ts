@@ -1,3 +1,4 @@
+import "./quiz.css";
 import { SPECIES } from "../../data.js";
 import { DIFF } from "../../differences/kinds/index.js";
 import { sideWord } from "../../differences/placement.js";
