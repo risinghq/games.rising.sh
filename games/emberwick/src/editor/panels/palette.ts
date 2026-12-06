@@ -6,7 +6,7 @@ import { ACATS } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { EDIT } from "../types_state.js";
 import { edIcon } from "../ui_assets.js";
-import { edSetTool } from "../objects.js";
+import { edSetTool } from "../objects/index.js";
 import { edIsCompactLayout } from "./touch.js";
 
 export function edBuildPalette(list: HTMLElement) {

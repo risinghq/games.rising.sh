@@ -2,7 +2,7 @@ import { EDIT } from "./types_state.js";
 import { EDITOR } from "./api.js";
 import { editClose, editOpen } from "./session.js";
 import { edGround, edPick, edScreen, editorCamera } from "./camera_pick.js";
-import { edAreaAt, edPlaceAt, edSetTool } from "./objects.js";
+import { edAreaAt, edPlaceAt, edSetTool } from "./objects/index.js";
 import { edUndo } from "./undo.js";
 import { updateEditor } from "./frame.js";
 import { drawAreasOnMap } from "./map.js";

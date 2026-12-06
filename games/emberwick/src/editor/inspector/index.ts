@@ -7,7 +7,7 @@ import type {
 import { AK } from "../../areas/catalogue/kinds.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
 import { EDIT } from "../types_state.js";
-import { edNewArea, edObjCopy, edReplaceObj } from "../objects.js";
+import { edNewArea, edObjCopy, edReplaceObj } from "../objects/index.js";
 import type { EditorDraft } from "../tool_looks.js";
 import { edAppendKindHeader } from "./kind_header.js";
 import { edAreaInspector } from "../inspector_area.js";

@@ -7,7 +7,7 @@ import { aparse } from "../../areas/text/read/parse.js";
 import { fq } from "../../areas/text/write.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
 import { EDIT } from "../types_state.js";
-import { edSetArea } from "../objects.js";
+import { edSetArea } from "../objects/index.js";
 import { edCloseModal, edModal } from "./modal.js";
 
 const AREA_LINE = /^area\b/i;
