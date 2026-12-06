@@ -1,3 +1,4 @@
+import "./ui/sheets";
 import { fullscreen, resetAudioSession } from "./ui/fullscreen";
 import { appUpdate } from "./ui/update";
 import { guardPage } from "./boot/page-guards";

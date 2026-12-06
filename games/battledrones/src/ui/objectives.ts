@@ -1,3 +1,4 @@
+import "./objectives.css";
 import { TICK_RATE } from "../sim/balance";
 import { isVisible } from "../sim/fog";
 import { dropLandTick } from "../sim/objectives";

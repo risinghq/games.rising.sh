@@ -1,3 +1,4 @@
+import "./powers.css";
 import { POWERS, TICK_RATE, UNITS } from "../sim/balance";
 import {
   POWER_KINDS,
