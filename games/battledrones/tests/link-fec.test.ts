@@ -36,6 +36,60 @@ const bitsOf = (s: string) => {
   return b;
 };
 
+type BandTables = ReturnType<typeof allBandTables>;
+type BandTable = NonNullable<ReturnType<BandTables["get"]>>;
+
+/** Packet `index` of a superframe in `mode`: random info, encoded, interleaved and scrambled into `slots`. */
+function packetSlots(
+  tb: BandTable,
+  mode: ModemMode,
+  index: number,
+  r: () => number,
+  bufs: { info: Uint8Array; enc: Uint8Array; slots: Uint8Array },
+): void {
+  const { info, enc, slots } = bufs;
+  const sh = tb.shape[mode];
+  for (let i = 0; i < sh.steps; i++)
+    info[i] = i < sh.steps - 6 && r() < 0.5 ? 1 : 0;
+  convEncode(info, sh.steps, enc);
+  for (let j = 0; j < sh.coded; j++) slots[tb.slotOf[mode][j]!] = enc[j]!;
+  for (let q = 0; q < sh.coded; q++)
+    slots[q] = slots[q]! ^ tb.pn[mode][index * sh.coded + q]!;
+}
+
+/** Packet `index`'s slots as the clean differential products the receiver would hold. */
+function writeProducts(
+  tr: Tracker,
+  tb: BandTable,
+  mode: ModemMode,
+  index: number,
+  slots: Uint8Array,
+): void {
+  const sh = tb.shape[mode];
+  const base = index * sh.P * tb.band.T;
+  for (let st = 0; st < sh.P * tb.band.T; st++) {
+    const turns =
+      sh.b === 1
+        ? 2 * slots[st]!
+        : [0, 1, 3, 2][(slots[2 * st]! << 1) | slots[2 * st + 1]!]!;
+    tr.dRe[base + st] = Math.cos((turns * Math.PI) / 2);
+    tr.dIm[base + st] = Math.sin((turns * Math.PI) / 2);
+  }
+}
+
+/** Load the tracker with the saved products moved `by` steps on. */
+function shiftProducts(
+  tr: Tracker,
+  saved: { re: Float64Array; im: Float64Array },
+  by: number,
+): void {
+  const N = saved.re.length;
+  for (let i = 0; i < N; i++) {
+    tr.dRe[i] = saved.re[(i + by) % N]!;
+    tr.dIm[i] = saved.im[(i + by) % N]!;
+  }
+}
+
 describe("CRC-16", () => {
   it("matches the CCITT check values (MSB first, no final XOR)", () => {
     expect(crc16(bitsOf("123456789"), 72, 0xffff)).toBe(0x29b1); // CRC-16/CCITT-FALSE
@@ -166,9 +220,11 @@ describe("convolutional code and Viterbi", () => {
     const tw = toneScratch();
     const job = new DecodeJob();
     const r = rng(5);
-    const info = new Uint8Array(256);
-    const enc = new Uint8Array(512);
-    const slots = new Uint8Array(512);
+    const bufs = {
+      info: new Uint8Array(256),
+      enc: new Uint8Array(512),
+      slots: new Uint8Array(512),
+    };
     let closest = 1;
     let decodes = 0;
     for (const plan of ["high", "low"] as const) {
@@ -177,58 +233,37 @@ describe("convolutional code and Viterbi", () => {
       tr.tb = tb;
       const T = tb.band.T;
       const N = DATA_SYMBOLS * T;
-      const reRe = new Float64Array(N);
-      const reIm = new Float64Array(N);
-      const read = (mode: ModemMode, index: number) => {
+      const saved = { re: new Float64Array(N), im: new Float64Array(N) };
+      const read = (mode: ModemMode, packets: number) => {
         const sh = tb.shape[mode];
-        softBits(tr, mode, index, job, tw);
-        v.decode(job.soft, sh.steps, out);
-        closest = Math.min(
-          closest,
-          gateErrors(out, sh.steps, job.soft) / (2 * sh.steps),
-        );
-        decodes++;
+        for (let index = 0; index < packets; index++) {
+          softBits(tr, mode, index, job, tw);
+          v.decode(job.soft, sh.steps, out);
+          closest = Math.min(
+            closest,
+            gateErrors(out, sh.steps, job.soft) / (2 * sh.steps),
+          );
+          decodes++;
+        }
       };
       for (let rep = 0; rep < 600; rep++) {
         for (const mode of ["robust", "fast"] as const) {
           // a superframe of packets in `mode`, its differential products as the receiver would hold them (clean)
           const sh = tb.shape[mode];
           for (let index = 0; index < DATA_SYMBOLS / sh.P; index++) {
-            for (let i = 0; i < sh.steps; i++)
-              info[i] = i < sh.steps - 6 && r() < 0.5 ? 1 : 0;
-            convEncode(info, sh.steps, enc);
-            for (let j = 0; j < sh.coded; j++)
-              slots[tb.slotOf[mode][j]!] = enc[j]!;
-            for (let q = 0; q < sh.coded; q++)
-              slots[q] = slots[q]! ^ tb.pn[mode][index * sh.coded + q]!;
-            for (let st = 0; st < sh.P * T; st++) {
-              const turns =
-                sh.b === 1
-                  ? 2 * slots[st]!
-                  : [0, 1, 3, 2][(slots[2 * st]! << 1) | slots[2 * st + 1]!]!;
-              tr.dRe[index * sh.P * T + st] = Math.cos((turns * Math.PI) / 2);
-              tr.dIm[index * sh.P * T + st] = Math.sin((turns * Math.PI) / 2);
-            }
+            packetSlots(tb, mode, index, r, bufs);
+            writeProducts(tr, tb, mode, index, bufs.slots);
           }
           const other: ModemMode = mode === "robust" ? "fast" : "robust";
-          for (let index = 0; index < DATA_SYMBOLS / tb.shape[other].P; index++)
-            read(other, index);
+          read(other, DATA_SYMBOLS / tb.shape[other].P);
           // a symbol off
-          reRe.set(tr.dRe.subarray(0, N));
-          reIm.set(tr.dIm.subarray(0, N));
-          for (let i = 0; i < N; i++) {
-            tr.dRe[i] = reRe[(i + T) % N]!;
-            tr.dIm[i] = reIm[(i + T) % N]!;
-          }
-          for (let index = 0; index + 1 < DATA_SYMBOLS / sh.P; index++)
-            read(mode, index);
+          saved.re.set(tr.dRe.subarray(0, N));
+          saved.im.set(tr.dIm.subarray(0, N));
+          shiftProducts(tr, saved, T);
+          read(mode, DATA_SYMBOLS / sh.P - 1);
           // the right symbols, another packet's scrambler: the packets moved one place on
-          for (let i = 0; i < N; i++) {
-            tr.dRe[i] = reRe[(i + sh.P * T) % N]!;
-            tr.dIm[i] = reIm[(i + sh.P * T) % N]!;
-          }
-          for (let index = 0; index + 1 < DATA_SYMBOLS / sh.P; index++)
-            read(mode, index);
+          shiftProducts(tr, saved, sh.P * T);
+          read(mode, DATA_SYMBOLS / sh.P - 1);
         }
       }
     }
