@@ -34,7 +34,5 @@ commands, adding a game and deploying.
 
 ## License
 
-Apache 2.0, see [LICENSE](LICENSE). Battle Drones and Tree Appreciator keep
-their own Apache 2.0 licences in their folders. Emberwick and Pumpkin Farmer
-carry no licence, so the Apache 2.0 licence of this repository does not cover
-those imported files.
+All games and other files in this repository are licensed under Apache 2.0; see
+[LICENSE](LICENSE).

@@ -8,6 +8,8 @@ The game is a seeded RTS with audio-based multiplayer.
 
 **Play it here: <https://games.rising.sh/battledrones/>**
 
+Licensed under Apache 2.0; see [the repository license](../../LICENSE).
+
 _The rest of this README is written by Claude._
 
 ## Duel a friend online
