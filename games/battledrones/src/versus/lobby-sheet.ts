@@ -207,14 +207,12 @@ export function layoutKey(v: LobbyView): string {
   ].join("|");
 }
 
-export function bodyHtml(
-  v: LobbyView,
-  advOpen: boolean,
-): { body: string; actions: string } {
-  const cancel = `<button class="cta alt" data-act="cancel">Cancel</button>`;
-  const back = v.canBack
-    ? `<button class="cta alt" data-act="back">Back</button>`
-    : "";
+type Sheet = { body: string; actions: string };
+
+const CANCEL = `<button class="cta alt" data-act="cancel">Cancel</button>`;
+
+/** Warnings shown above a step's own content. */
+function notesHtml(v: LobbyView): string {
   const notes: string[] = [];
   if (v.noWakeLock && (v.step === "choose" || v.step === "pairing"))
     notes.push(
@@ -229,27 +227,14 @@ export function bodyHtml(
     notes.push(
       `<p class="sh-note">Your own signal is loud here: this phone now sends a little quieter.</p>`,
     );
-  const quiet = v.quiet
-    ? `<p class="duel-hint">${v.online ? QUIET_ONLINE : QUIET_TEXT}</p>`
-    : "";
-  const p = v.pairing;
-  if (v.online && (v.step === "connecting" || v.step === "pairing"))
-    return onlinePairingHtml(v, quiet, notes, back + cancel);
-  switch (v.step) {
-    case "opening":
-      return {
-        body: `<p class="duel-status">Starting the microphone… Allow it if asked.</p>`,
-        actions: cancel,
-      };
-    case "tap-to-start":
-      return {
-        body: `<button class="cta big duel-tap" data-act="tap">Tap to start sound</button>`,
-        actions: cancel,
-      };
-    case "choose": {
-      const plan = v.prefs.plan;
-      const mic = v.prefs.micMode;
-      const adv = `<details class="duel-adv"${advOpen ? " open" : ""}><summary>Advanced</summary>
+  return notes.join("");
+}
+
+/** The Advanced fold of the role choice: band, and (not in practice) microphone and self-test. */
+function advancedHtml(v: LobbyView, advOpen: boolean): string {
+  const plan = v.prefs.plan;
+  const mic = v.prefs.micMode;
+  return `<details class="duel-adv"${advOpen ? " open" : ""}><summary>Advanced</summary>
           <p class="duel-lbl">Band <small>(host only)</small></p>
           <div class="seg"><button data-act="plan" data-v="high" class="${plan === "high" ? "on" : ""}">High · quiet</button><button data-act="plan" data-v="low" class="${plan === "low" ? "on" : ""}">Low · audible</button></div>
           ${
@@ -260,69 +245,94 @@ export function bodyHtml(
           <button class="cta alt" data-act="selftest">Self-test: this phone hears itself</button>`
           }
         </details>`;
-      return {
-        body: `<p class="sh-sub duel-place">${PLACEMENT}</p>
+}
+
+function chooseHtml(v: LobbyView, advOpen: boolean, notes: string): Sheet {
+  const adv = advancedHtml(v, advOpen);
+  return {
+    body: `<p class="sh-sub duel-place">${PLACEMENT}</p>
           <div class="duel-roles">
             <button class="duel-role" data-act="host"><b>📡 Host</b><small>Your map and mutators</small></button>
             <button class="duel-role" data-act="join"><b>📲 Join</b><small>Your friend hosts</small></button>
           </div>
-          ${notes.join("")}${adv}`,
-        actions: cancel,
-      };
-    }
-    case "connecting":
-      return {
-        body: `<p class="duel-status">Starting the sound link…</p>`,
-        actions: cancel,
-      };
+          ${notes}${adv}`,
+    actions: CANCEL,
+  };
+}
+
+function pairingStatus(v: LobbyView): string {
+  if (v.pairing?.phase === "linking")
+    return "Your friend's phone is there. Linking…";
+  if (v.rematch) return "Waiting for your friend to tap Rematch…";
+  return v.role === "host"
+    ? "Hosting. Waiting for your friend to tap Join…"
+    : "Listening for your friend's phone (the host)…";
+}
+
+function pairingHtml(v: LobbyView, quiet: string, notes: string): string {
+  const hint = v.switchRole
+    ? `<div class="duel-hint"><p>${NOTHING_HEARD_MESSAGE}.</p><button class="cta alt" data-act="switch">Switch to ${v.role === "host" ? "Join" : "Host"}</button></div>`
+    : "";
+  const tips = v.tips ? `<p class="duel-hint">${tipsText(v)}</p>` : "";
+  return `<p class="sh-sub duel-place">${PLACEMENT}</p><p class="duel-status">${pairingStatus(v)}</p>${quiet}${meterHtml(v)}${hint}${tips}${notes}`;
+}
+
+/** Opener cards to pick from, or (waiting) the one picked. */
+function pickingHtml(v: LobbyView, quiet: string, notes: string): string {
+  const p = v.pairing;
+  const side = p?.side ?? "blue";
+  const offered = p?.offered ?? [];
+  const picked = v.step === "waiting";
+  const cards = offered.length
+    ? `<div class="duel-cards${picked ? " chosen" : ""}">${offered.map((id) => openerCard(id, side, picked && p?.pick === id)).join("")}</div>`
+    : `<p class="duel-status">No opener is allowed under these rules.</p>`;
+  const head = picked
+    ? `<p class="duel-status">Waiting for your friend to pick…</p>`
+    : `<h3>Pick your opener <small data-m="pickleft"></small></h3>`;
+  return `<p class="duel-paired">✓ Paired · you play <b class="duel-side ${side}">${side}</b></p>${p?.config ? mapLine(p.config.mapId, p.config.mutators) : ""}${head}${quiet}${cards}${meterHtml(v)}${notes}`;
+}
+
+/** The steps that only say what is happening. */
+const STATUS: Partial<Record<LobbyView["step"], string>> = {
+  opening: `<p class="duel-status">Starting the microphone… Allow it if asked.</p>`,
+  "tap-to-start": `<button class="cta big duel-tap" data-act="tap">Tap to start sound</button>`,
+  connecting: `<p class="duel-status">Starting the sound link…</p>`,
+};
+
+export function bodyHtml(v: LobbyView, advOpen: boolean): Sheet {
+  const back = v.canBack
+    ? `<button class="cta alt" data-act="back">Back</button>`
+    : "";
+  const notes = notesHtml(v);
+  const quiet = v.quiet
+    ? `<p class="duel-hint">${v.online ? QUIET_ONLINE : QUIET_TEXT}</p>`
+    : "";
+  if (v.online && (v.step === "connecting" || v.step === "pairing"))
+    return onlinePairingHtml(v, quiet, notes, back + CANCEL);
+  const status = STATUS[v.step];
+  if (status !== undefined) return { body: status, actions: CANCEL };
+  switch (v.step) {
+    case "choose":
+      return chooseHtml(v, advOpen, notes);
     case "self-test":
       return {
-        body: `<p class="duel-status">Self-test: this phone listens to its own signal. Good packets mean the whole link works here.</p>${meterHtml(v)}${notes.join("")}`,
-        actions: back + cancel,
+        body: `<p class="duel-status">Self-test: this phone listens to its own signal. Good packets mean the whole link works here.</p>${meterHtml(v)}${notes}`,
+        actions: back + CANCEL,
       };
-    case "pairing": {
-      const heard = p?.phase === "linking";
-      const status = heard
-        ? "Your friend's phone is there. Linking…"
-        : v.rematch
-          ? "Waiting for your friend to tap Rematch…"
-          : v.role === "host"
-            ? "Hosting. Waiting for your friend to tap Join…"
-            : "Listening for your friend's phone (the host)…";
-      const hint = v.switchRole
-        ? `<div class="duel-hint"><p>${NOTHING_HEARD_MESSAGE}.</p><button class="cta alt" data-act="switch">Switch to ${v.role === "host" ? "Join" : "Host"}</button></div>`
-        : "";
-      const tips = v.tips ? `<p class="duel-hint">${tipsText(v)}</p>` : "";
-      return {
-        body: `<p class="sh-sub duel-place">${PLACEMENT}</p><p class="duel-status">${status}</p>${quiet}${meterHtml(v)}${hint}${tips}${notes.join("")}`,
-        actions: back + cancel,
-      };
-    }
+    case "pairing":
+      return { body: pairingHtml(v, quiet, notes), actions: back + CANCEL };
     case "picking":
-    case "waiting": {
-      const side = p?.side ?? "blue";
-      const offered = p?.offered ?? [];
-      const picked = v.step === "waiting";
-      const cards = offered.length
-        ? `<div class="duel-cards${picked ? " chosen" : ""}">${offered.map((id) => openerCard(id, side, picked && p?.pick === id)).join("")}</div>`
-        : `<p class="duel-status">No opener is allowed under these rules.</p>`;
-      const head = picked
-        ? `<p class="duel-status">Waiting for your friend to pick…</p>`
-        : `<h3>Pick your opener <small data-m="pickleft"></small></h3>`;
-      return {
-        body: `<p class="duel-paired">✓ Paired · you play <b class="duel-side ${side}">${side}</b></p>${p?.config ? mapLine(p.config.mapId, p.config.mutators) : ""}${head}${quiet}${cards}${meterHtml(v)}${notes.join("")}`,
-        actions: back + cancel,
-      };
-    }
+    case "waiting":
+      return { body: pickingHtml(v, quiet, notes), actions: back + CANCEL };
     case "go":
       return {
-        body: `<p class="duel-go">GO!</p><p class="duel-status">Waiting for your friend…</p>${quiet}${meterHtml(v)}${notes.join("")}`,
-        actions: cancel,
+        body: `<p class="duel-go">GO!</p><p class="duel-status">Waiting for your friend…</p>${quiet}${meterHtml(v)}${notes}`,
+        actions: CANCEL,
       };
     case "loading":
       return {
-        body: `<p class="duel-go">GO!</p><p class="duel-status">Starting the match…</p>${meterHtml(v)}${notes.join("")}`,
-        actions: cancel,
+        body: `<p class="duel-go">GO!</p><p class="duel-status">Starting the match…</p>${meterHtml(v)}${notes}`,
+        actions: CANCEL,
       };
     case "error":
       return errorHtml(v);
@@ -339,7 +349,7 @@ export function bodyHtml(
 function onlinePairingHtml(
   v: LobbyView,
   quiet: string,
-  notes: string[],
+  notes: string,
   actions: string,
 ): { body: string; actions: string } {
   const room = v.online!;
@@ -365,7 +375,7 @@ function onlinePairingHtml(
       : "";
   const tips = v.tips ? `<p class="duel-hint">${tipsText(v)}</p>` : "";
   return {
-    body: `${invite}<p class="duel-status">${status}</p>${quiet}${meterHtml(v)}${tips}${notes.join("")}`,
+    body: `${invite}<p class="duel-status">${status}</p>${quiet}${meterHtml(v)}${tips}${notes}`,
     actions,
   };
 }
