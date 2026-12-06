@@ -8,7 +8,7 @@ import type { Kit } from "../types.js";
 import { makeFolk } from "./biped.js";
 import { addJoeys, addPup } from "./riders.js";
 import { merged } from "./skinning.js";
-import { SPECIES_KEYS, speciesOf } from "./species.js";
+import { SPECIES_KEYS, speciesOf } from "./species/index.js";
 
 const crowdGeoCache = new Map<string, THREE.BufferGeometry>();
 export function crowdGeometry(species: string, kid = false, coat = 0) {

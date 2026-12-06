@@ -11,7 +11,7 @@ import { wear } from "./accessories.js";
 import { FOLK_SCALE, eyes, randomStart } from "./rig.js";
 import type { Folk, FolkOpts } from "./rig.js";
 import { skinRig, pair } from "./skinning.js";
-import type { Look, Mat } from "./species.js";
+import type { Look, Mat } from "./species/index.js";
 
 const FLUMP = {
   chest: [

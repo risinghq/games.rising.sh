@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { makeFolk } from "./biped.js";
 import { QUADS_BY_KIND, makeQuad } from "./quad.js";
 import { FOLK_SCALE } from "./rig.js";
-import { speciesOf } from "./species.js";
+import { speciesOf } from "./species/index.js";
 import { makeTownsfolk } from "./townsfolk.js";
 import { makeWeighmaster } from "./weighmaster.js";
 

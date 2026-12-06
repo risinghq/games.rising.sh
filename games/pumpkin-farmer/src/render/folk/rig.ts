@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { rng, part, ICO0, ICO1 } from "../kit.js";
 import type { AccSpec } from "./accessories.js";
-import type { Look, Mat, Species } from "./species.js";
+import type { Look, Mat, Species } from "./species/index.js";
 
 export const FOLK_SCALE = 1.25;
 

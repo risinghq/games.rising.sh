@@ -11,7 +11,7 @@
 // root is a Group you position and turn (+z is the face); the rest are bones you may pose.
 export { FOLK_SCALE } from "./rig.js";
 export type { AnimOpts, Folk, FolkOpts } from "./rig.js";
-export { SPECIES_KEYS } from "./species.js";
+export { SPECIES_KEYS } from "./species/index.js";
 export { makeFolk } from "./biped.js";
 export { addJoeys, addPup } from "./riders.js";
 export type { Joey } from "./riders.js";

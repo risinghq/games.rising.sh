@@ -1,7 +1,7 @@
 // Portrait keys and their looks (design §11). Gran and the farmer take the player's species.
 import { makeFolk } from "./biped.js";
 import type { FolkOpts } from "./rig.js";
-import { speciesOf } from "./species.js";
+import { speciesOf } from "./species/index.js";
 
 interface Def extends FolkOpts {
   species: string;
