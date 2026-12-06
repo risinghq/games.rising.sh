@@ -1,5 +1,5 @@
 // [C] The first tape, in public (plan §3.13 lean, rulings R0, R5, R12): the Vine Crawl's card, and the count-up every tape
-// gets. Styles: css/crawl.css.
+// gets. Styles: crawl.css.
 //
 // The card holds the clock like any card and walks three steps on one surface (no rigs on the farm, no review, no buzz):
 //   1. Your guess   Hal is live on the radio; Vance and Big Tom call her weight by eye, each in their own words; you may
@@ -10,6 +10,7 @@
 //                   and Edna's Sunday-tape promise come with it).
 // Every other tape you take (Measure) gets the same count-up in a small panel over the farm (countUp), which reads only the
 // tape's own numbers (ott, est, the pace line): never the hidden weight.
+import "./crawl.css";
 import { need, el, icon, fmt } from "./dom.js";
 import { registerCard } from "./registry.js";
 import { portraitEl } from "./dialog.js";

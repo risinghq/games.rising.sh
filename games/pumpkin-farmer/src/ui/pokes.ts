@@ -6,6 +6,7 @@
 //
 // Import order matters: app.js imports this after the slices, so the taps it wraps (row, barn, hives, stand, lot, giant,
 // toy) are already registered and keep doing what they do once their thing is open.
+import "./pokes.css";
 import { REG, registerTap, registerEvent } from "./registry.js";
 import { el, icon, need } from "./dom.js";
 import { anchored } from "./pins.js";

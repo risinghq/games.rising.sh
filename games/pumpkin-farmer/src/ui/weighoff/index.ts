@@ -5,6 +5,7 @@
 // year 2. The scale's 3D readout mirrors the DOM digits (R.fx weighoff/readout).
 //
 // This file owns the screen: it builds the overlay, picks the beat for the current step and hands it the frame.
+import "./weighoff.css";
 import { el } from "../dom.js";
 import { registerScreen, registerFab, registerEvent } from "../registry.js";
 import { current } from "../../sim/weighoff.js";
