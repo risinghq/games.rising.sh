@@ -268,6 +268,36 @@ const hammerWorth = (
         ? 1.2
         : 1;
 
+/** One decision pass's state, shared by the calldown steps below. */
+interface Plan {
+  w: World;
+  faction: Faction;
+  s: AiState;
+  ctx: CalldownContext;
+  /** Enemies we can see (a Sniper Team hidden in the woods isn't aimed at). */
+  visible: Unit[];
+  /** The visible enemies that fight or mend. */
+  armed: Unit[];
+  cmds: Command[];
+}
+
+/** Queue a calldown when the rules accept it; false when they refuse. */
+function fire(p: Plan, power: PowerKind, x: number, y: number): boolean {
+  if (calldownBlocker(p.w, p.faction, power, x, y)) return false;
+  p.cmds.push({ type: "calldown", faction: p.faction, power, x, y });
+  return true;
+}
+
+const ready = (p: Plan, power: PowerKind) =>
+  powerStatus(p.w, p.faction, power).ready;
+/** The EMP is up and the meter holds more than the defensive reserve. */
+const surplus = (p: Plan) =>
+  ready(p, "emp") && p.w.powers.meter[p.faction] >= OFFENCE_RESERVE;
+const costOf = (u: Unit) => UNITS[u.kind].cost;
+const nearHome = (ctx: CalldownContext, u: Unit) =>
+  dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= HOME_RADIUS ||
+  dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 6;
+
 /**
  * One decision pass's calldowns: at most one meter power, plus the Sky
  * Hammer when it is up. Defence first (EMP / Drop Pod against a superior
@@ -280,170 +310,172 @@ export function planCalldowns(
   s: AiState,
   ctx: CalldownContext,
 ): Command[] {
-  const cmds: Command[] = [];
-  const fire = (power: PowerKind, x: number, y: number): boolean => {
-    if (calldownBlocker(w, faction, power, x, y)) return false;
-    cmds.push({ type: "calldown", faction, power, x, y });
-    return true;
+  const visible = seenEnemies(w, faction);
+  const p: Plan = {
+    w,
+    faction,
+    s,
+    ctx,
+    visible,
+    armed: visible.filter((u) => UNITS[u.kind].dps > 0 || UNITS[u.kind].heal),
+    cmds: [],
   };
-  const ready = (p: PowerKind) => powerStatus(w, faction, p).ready;
-  const visibleEnemies = seenEnemies(w, faction); // (a Sniper Team hidden in the woods isn't aimed at)
-  const armed = visibleEnemies.filter(
-    (u) => UNITS[u.kind].dps > 0 || UNITS[u.kind].heal,
+  skyHammer(p);
+  [defendHome, barrage, empMended, assaultEmp, assaultPod].some((step) =>
+    step(p),
   );
+  return p.cmds;
+}
 
-  // --- Sky Hammer: a rich clump, else production, else the HQ -------------
-  if (ready("hammer")) {
-    const t = hammerTarget(w, faction, visibleEnemies);
-    if (t) fire("hammer", t.x, t.y);
+/** The Sky Hammer, on its own timer: a rich clump, else production, else the HQ. */
+function skyHammer(p: Plan): void {
+  if (!ready(p, "hammer")) return;
+  const t = hammerTarget(p.w, p.faction, p.visible);
+  if (t) fire(p, "hammer", t.x, t.y);
+}
+
+/** A superior force at the base or the mining line: a Drop Pod that stays beats a 4 s freeze, else an EMP. */
+function defendHome(p: Plan): boolean {
+  const threat = p.armed.filter((u) => nearHome(p.ctx, u));
+  const threatValue = value(threat);
+  if (threatValue < 450) return false;
+  const guard = value(p.ctx.army.filter((u) => nearHome(p.ctx, u)));
+  if (threatValue <= guard * 1.25) return false;
+  return podHome(p, threat) || empHome(p, threat);
+}
+
+/** A Drop Pod between the HQ and the intruders, inside our own vision. */
+function podHome(p: Plan, threat: Unit[]): boolean {
+  if (!ready(p, "droppod")) return false;
+  const { hqC } = p.ctx;
+  const cx = threat.reduce((a, u) => a + u.x, 0) / threat.length;
+  const cy = threat.reduce((a, u) => a + u.y, 0) / threat.length;
+  const d = Math.max(1, dist(cx, cy, hqC.x, hqC.y));
+  const k = Math.min(1, Math.max(0, (d - 3) / d));
+  const site = podSite(
+    p.w,
+    p.faction,
+    hqC.x + (cx - hqC.x) * k,
+    hqC.y + (cy - hqC.y) * k,
+  );
+  return !!site && fire(p, "droppod", site.x, site.y);
+}
+
+function empHome(p: Plan, threat: Unit[]): boolean {
+  const clump = bestClump(threat, POWERS.emp.radius - 0.4, costOf);
+  return (
+    !!clump &&
+    clump.value >= 350 &&
+    ready(p, "emp") &&
+    fire(p, "emp", clump.x, clump.y)
+  );
+}
+
+/** A Barrage on the best visible ground clump (Easy never shells). */
+function barrage(p: Plan): boolean {
+  if (p.s.difficulty === "easy" || !ready(p, "barrage")) return false;
+  const ground = p.visible.filter((u) => domainOf(u) === "ground"); // (a Goliath on a lift is in the air)
+  const clump = bestClump(
+    ground,
+    BARRAGE_SPREAD,
+    (u) => UNITS[u.kind].cost * (isStunned(p.w, u.id) ? 1.5 : 1),
+  );
+  return (
+    !!clump &&
+    clump.value >= BARRAGE_MIN &&
+    fire(p, "barrage", clump.x, clump.y)
+  );
+}
+
+/**
+ * An enemy Goliath being mended: an EMP blocks its repair and freezes its
+ * Menders. Only from surplus charge, and with our units there to make the
+ * most of it.
+ */
+function empMended(p: Plan): boolean {
+  if (!surplus(p)) return false;
+  return p.visible.some((e) => mendedGoliath(p, e) && fire(p, "emp", e.x, e.y));
+}
+
+function mendedGoliath(p: Plan, e: Unit): boolean {
+  if (!e.goliath || isStunned(p.w, e.id)) return false;
+  const menders = p.visible.filter(
+    (o) => UNITS[o.kind].heal && hypot(o.x - e.x, o.y - e.y) <= 3,
+  ).length;
+  return (
+    menders >= 2 &&
+    value(p.ctx.army.filter((u) => dist(u.x, u.y, e.x, e.y) <= 9)) >= 550
+  );
+}
+
+/**
+ * An EMP for an assault, from surplus charge only, so offence does not
+ * starve the defensive powers: the defences in front of the wave, else the
+ * army it is fighting.
+ */
+function assaultEmp(p: Plan): boolean {
+  if (p.ctx.mode !== "assault" || !surplus(p)) return false;
+  const best = defenceTarget(p);
+  if (best && fire(p, "emp", best.x, best.y)) return true;
+  const fighting = p.armed.filter((u) =>
+    p.ctx.army.some((a) => dist(a.x, a.y, u.x, u.y) <= 6),
+  );
+  const clump = bestClump(fighting, POWERS.emp.radius - 0.4, costOf);
+  return !!clump && clump.value >= 900 && fire(p, "emp", clump.x, clump.y);
+}
+
+/** The known turret or SAM site with the most of our army in its reach, scored up for each neighbour the blast also catches. */
+function defenceTarget(p: Plan): { x: number; y: number } | null {
+  const defences = knownBuildings(p.w, p.faction).filter(
+    (kb) => kb.kind === "turret" || kb.kind === "sam-site",
+  );
+  let best: { x: number; y: number; v: number } | null = null;
+  for (const kb of defences) {
+    const st = BUILDINGS[kb.kind];
+    const x = kb.tx + st.size / 2;
+    const y = kb.ty + st.size / 2;
+    const near = value(
+      p.ctx.army.filter((u) => dist(u.x, u.y, x, y) <= st.range + 2.5),
+    );
+    if (near < 550) continue;
+    const v =
+      near +
+      defences.filter(
+        (o) => dist(o.tx, o.ty, kb.tx, kb.ty) <= POWERS.emp.radius,
+      ).length *
+        200;
+    if (!best || v > best.v) best = { x, y, v };
   }
+  return best;
+}
 
-  // --- defence: a superior force at the base or the mining line ----------
-  const homeThreat = armed.filter(
+/**
+ * Drop Pod reinforcements for a wave in a fight away from home, only when
+ * the fight hangs in the balance: free units for a stomp just feed the
+ * snowball.
+ */
+function assaultPod(p: Plan): boolean {
+  if (p.ctx.mode !== "assault" || !ready(p, "droppod")) return false;
+  const { army, hqC } = p.ctx;
+  const front = army.filter(
     (u) =>
-      dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= HOME_RADIUS ||
-      dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 6,
+      UNITS[u.kind].domain === "ground" &&
+      dist(u.x, u.y, hqC.x, hqC.y) > HOME_RADIUS &&
+      p.armed.some((e) => dist(e.x, e.y, u.x, u.y) <= 6),
   );
-  const threatValue = value(homeThreat);
-  if (threatValue >= 450) {
-    const guard = value(
-      ctx.army.filter(
-        (u) =>
-          dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) <= HOME_RADIUS ||
-          dist(u.x, u.y, ctx.guardPoint.x, ctx.guardPoint.y) <= 6,
-      ),
-    );
-    if (threatValue > guard * 1.25) {
-      // reinforcements that stay beat a 4 s freeze: Drop Pod first, else EMP
-      if (ready("droppod")) {
-        // between the HQ and the intruders, inside our own vision
-        const cx = homeThreat.reduce((a, u) => a + u.x, 0) / homeThreat.length;
-        const cy = homeThreat.reduce((a, u) => a + u.y, 0) / homeThreat.length;
-        const d = Math.max(1, dist(cx, cy, ctx.hqC.x, ctx.hqC.y));
-        const k = Math.min(1, Math.max(0, (d - 3) / d));
-        const site = podSite(
-          w,
-          faction,
-          ctx.hqC.x + (cx - ctx.hqC.x) * k,
-          ctx.hqC.y + (cy - ctx.hqC.y) * k,
-        );
-        if (site && fire("droppod", site.x, site.y)) return cmds;
-      }
-      const clump = bestClump(
-        homeThreat,
-        POWERS.emp.radius - 0.4,
-        (u) => UNITS[u.kind].cost,
-      );
-      if (
-        clump &&
-        clump.value >= 350 &&
-        ready("emp") &&
-        fire("emp", clump.x, clump.y)
-      )
-        return cmds;
-    }
-  }
-
-  // --- Barrage: the best visible ground clump (Easy never shells) ---------
-  if (s.difficulty !== "easy" && ready("barrage")) {
-    const ground = visibleEnemies.filter((u) => domainOf(u) === "ground"); // (a Goliath on a lift is in the air)
-    const clump = bestClump(
-      ground,
-      BARRAGE_SPREAD,
-      (u) => UNITS[u.kind].cost * (isStunned(w, u.id) ? 1.5 : 1),
-    );
-    if (
-      clump &&
-      clump.value >= BARRAGE_MIN &&
-      fire("barrage", clump.x, clump.y)
-    )
-      return cmds;
-  }
-
-  // --- an enemy Goliath being mended: an EMP blocks its repair and freezes its Menders
-  // (only from surplus charge, and with our units there to make the most of it)
-  if (ready("emp") && w.powers.meter[faction] >= OFFENCE_RESERVE) {
-    for (const e of visibleEnemies) {
-      if (!e.goliath || isStunned(w, e.id)) continue;
-      const menders = visibleEnemies.filter(
-        (o) => UNITS[o.kind].heal && hypot(o.x - e.x, o.y - e.y) <= 3,
-      ).length;
-      if (
-        menders < 2 ||
-        value(ctx.army.filter((u) => dist(u.x, u.y, e.x, e.y) <= 9)) < 550
-      )
-        continue;
-      if (fire("emp", e.x, e.y)) return cmds;
-    }
-  }
-
-  // --- offence: knock out the defences in front of a wave -----------------
-  // (only from surplus charge: offence must not starve the defensive powers)
-  if (
-    ctx.mode === "assault" &&
-    ready("emp") &&
-    w.powers.meter[faction] >= OFFENCE_RESERVE
-  ) {
-    const defences = knownBuildings(w, faction).filter(
-      (kb) => kb.kind === "turret" || kb.kind === "sam-site",
-    );
-    let best: { x: number; y: number; v: number } | null = null;
-    for (const kb of defences) {
-      const st = BUILDINGS[kb.kind];
-      const x = kb.tx + st.size / 2;
-      const y = kb.ty + st.size / 2;
-      const near = value(
-        ctx.army.filter((u) => dist(u.x, u.y, x, y) <= st.range + 2.5),
-      );
-      if (near < 550) continue;
-      // centre on the defence, nudged toward a neighbouring one if it's in reach
-      const v =
-        near +
-        defences.filter(
-          (o) => dist(o.tx, o.ty, kb.tx, kb.ty) <= POWERS.emp.radius,
-        ).length *
-          200;
-      if (!best || v > best.v) best = { x, y, v };
-    }
-    if (best && fire("emp", best.x, best.y)) return cmds;
-    // or freeze the army our wave is fighting
-    const fighting = armed.filter((u) =>
-      ctx.army.some((a) => dist(a.x, a.y, u.x, u.y) <= 6),
-    );
-    const clump = bestClump(
-      fighting,
-      POWERS.emp.radius - 0.4,
-      (u) => UNITS[u.kind].cost,
-    );
-    if (clump && clump.value >= 900 && fire("emp", clump.x, clump.y))
-      return cmds;
-  }
-
-  // --- Drop Pod reinforcements for a wave in a fight away from home -------
-  if (ctx.mode === "assault" && ready("droppod")) {
-    const front = ctx.army.filter(
-      (u) =>
-        UNITS[u.kind].domain === "ground" &&
-        dist(u.x, u.y, ctx.hqC.x, ctx.hqC.y) > HOME_RADIUS &&
-        armed.some((e) => dist(e.x, e.y, u.x, u.y) <= 6),
-    );
-    const cx = front.reduce((a, u) => a + u.x, 0) / Math.max(1, front.length);
-    const cy = front.reduce((a, u) => a + u.y, 0) / Math.max(1, front.length);
-    // only a fight that hangs in the balance: free units for a stomp just feed the snowball
-    const opposed = value(armed.filter((e) => dist(e.x, e.y, cx, cy) <= 8));
-    if (value(front) >= 600 && opposed >= value(front) * 0.9) {
-      // a couple of tiles behind the front, toward home
-      const d = Math.max(1, dist(cx, cy, ctx.hqC.x, ctx.hqC.y));
-      const site = podSite(
-        w,
-        faction,
-        cx + ((ctx.hqC.x - cx) / d) * 2,
-        cy + ((ctx.hqC.y - cy) / d) * 2,
-      );
-      if (site) fire("droppod", site.x, site.y);
-    }
-  }
-  return cmds;
+  const cx = front.reduce((a, u) => a + u.x, 0) / Math.max(1, front.length);
+  const cy = front.reduce((a, u) => a + u.y, 0) / Math.max(1, front.length);
+  const opposed = value(p.armed.filter((e) => dist(e.x, e.y, cx, cy) <= 8));
+  if (value(front) < 600 || opposed < value(front) * 0.9) return false;
+  // a couple of tiles behind the front, toward home
+  const d = Math.max(1, dist(cx, cy, hqC.x, hqC.y));
+  const site = podSite(
+    p.w,
+    p.faction,
+    cx + ((hqC.x - cx) / d) * 2,
+    cy + ((hqC.y - cy) / d) * 2,
+  );
+  return !!site && fire(p, "droppod", site.x, site.y);
 }
 
 /** Sky Hammer aim: a visible clump worth ≥ 700, else the best production hit, else the HQ. */
