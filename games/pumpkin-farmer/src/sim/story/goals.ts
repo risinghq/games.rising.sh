@@ -15,7 +15,7 @@ import type { StoryGoal } from "../state.js";
 import { markChatter } from "./beats.js";
 import { quietForChatter } from "./chatter.js";
 import { line, speak } from "./dialogue.js";
-import { LINES } from "./lines.js";
+import { LINES } from "./lines/index.js";
 
 // opts: { until (the last sim day it is worth doing), lapse: [speaker, line] or a toast line, quiet (re-targeting the
 // same goal: no chime) }. A goal never goes stale (design §12): the player completes it, it re-targets, or its day passes

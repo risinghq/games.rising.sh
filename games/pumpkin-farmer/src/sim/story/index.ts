@@ -19,7 +19,7 @@
 // More out-events: moment { id, kind, group, kinds, waited, data, stop?, mine? }, momentDrop { id, kind, waited },
 //   road { id, day } (a non-beat stop on the Road was reached: a planned row went in), stamp { id }.
 export { SPEAKERS, SPECIES, SURNAMES, DEFAULT_FARM } from "./cast.js";
-export { LINES } from "./lines.js";
+export { LINES } from "./lines/index.js";
 export { vars, line, card } from "./dialogue.js";
 export { say } from "./say.js";
 export { goal, goalDone, goalLapse, log, yearLog } from "./goals.js";
