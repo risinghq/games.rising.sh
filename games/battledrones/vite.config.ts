@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gameConfig } from "@rising/vite-kit";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { MAP_ART } from "./src/game/map-art";
@@ -50,10 +51,13 @@ function showcaseBattles(): Plugin {
   };
 }
 
+const shared = gameConfig({
+  url: import.meta.url,
+  chunkSizeWarningLimit: 1600,
+});
+
 export default defineConfig({
-  resolve: { alias: { "@": fileURLToPath(new URL("src", import.meta.url)) } },
-  // Relative, so the build serves from any path, such as /battledrones/.
-  base: "./",
+  ...shared,
   server: { host: true },
   define: {
     __TERRAIN_REVS__: JSON.stringify(terrainRevisions()),
@@ -74,9 +78,7 @@ export default defineConfig({
     __VERSION_TAG__: JSON.stringify(process.env.VERSION_TAG || null),
   },
   build: {
-    target: "es2022",
-    outDir: "dist",
-    chunkSizeWarningLimit: 1600,
+    ...shared.build,
     // the engine in its own chunk: game updates don't re-download three.js
     rollupOptions: {
       // the game, plus the standalone vehicles reference page, 3D models page, battle record viewer and radio probe
