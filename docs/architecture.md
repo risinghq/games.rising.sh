@@ -42,19 +42,14 @@ renderer, and draws every random value from
 - `batch.ts` and `gate.ts`: seed a batch of matches, summarize the outcomes and
   list where they break a game's thresholds.
 
-Each game's `gate` script plays a seeded batch headless and exits 1 when it
+The game's `gate` script plays a seeded batch headless and exits 1 when it
 breaks the thresholds:
 
 - Chroma ([tools/gate.ts](../games/chroma/tools/gate.ts)) plays seeded runs for
   each scripted shooter and checks run length, score steps and runs that never
   end. [RULES.md](../games/chroma/RULES.md) justifies the thresholds.
-- Battle Drones ([tools/gate.ts](../games/battledrones/tools/gate.ts)) plays a
-  seeded roster of AI-versus-AI skirmishes and checks draw rate and side skew.
 
-## Imported games
+## Games
 
-Battle Drones, Tree Appreciator, Emberwick and Pumpkin Farmer are by Simon
-Willison. An import starts as the upstream code, and every later change is a
-diff against that import. [NOTICE](../NOTICE) records each source and what this
-repository changed. Each game's README describes how its build wraps or converts
-the upstream files.
+Chroma is the repository's browser game. Its README describes the seeded
+simulation, build and asset sources.

@@ -14,33 +14,9 @@
     {
       "extends": "Phaser.Scene",
       "members": ["preload", "create", "update"]
-    },
-    {
-      "implements": "ActorEntity",
-      "members": [
-        "fixed",
-        "fixedTalk",
-        "gone",
-        "down",
-        "hidden",
-        "verb",
-        "echo",
-        "follow",
-        "followD",
-        "wait",
-        "tD",
-        "vx",
-        "vz",
-        "stuck"
-      ]
     }
   ],
-  "ignorePatterns": [
-    "**/*.d.ts",
-    "**/dist/**",
-    "**/public/**",
-    "!games/emberwick/src/build/**"
-  ],
+  "ignorePatterns": ["**/*.d.ts", "**/dist/**", "**/public/**"],
   "duplicates": {
     "threshold": 1.5
   },
@@ -64,33 +40,6 @@
       {
         "name": "kit",
         "patterns": ["packages/**"]
-      },
-      {
-        "name": "battledrones-sim",
-        "patterns": ["games/battledrones/src/sim/**"]
-      },
-      {
-        "name": "battledrones-arena",
-        "patterns": ["games/battledrones/src/arena/**"]
-      },
-      {
-        "name": "battledrones-core",
-        "patterns": ["games/battledrones/src/core/**"]
-      },
-      {
-        "name": "battledrones-views",
-        "patterns": [
-          "games/battledrones/src/ui/**",
-          "games/battledrones/src/game/render/**",
-          "games/battledrones/src/game/three/**",
-          "games/battledrones/src/game/terrain-paint/**",
-          "games/battledrones/src/game/assets.ts",
-          "games/battledrones/src/game/map-art.ts"
-        ]
-      },
-      {
-        "name": "battledrones",
-        "patterns": ["games/battledrones/**"]
       },
       {
         "name": "chroma-model",
@@ -120,107 +69,11 @@
         "patterns": ["games/chroma/**"]
       },
       {
-        "name": "emberwick-core",
-        "patterns": ["games/emberwick/src/core/**"]
-      },
-      {
-        "name": "emberwick-props",
-        "patterns": ["games/emberwick/src/props/**"]
-      },
-      {
-        "name": "emberwick-build",
-        "patterns": ["games/emberwick/src/build/**"]
-      },
-      {
-        "name": "emberwick",
-        "patterns": ["games/emberwick/**"]
-      },
-      {
-        "name": "pumpkin-farmer-sim",
-        "patterns": ["games/pumpkin-farmer/src/sim/**"]
-      },
-      {
-        "name": "pumpkin-farmer-render",
-        "patterns": ["games/pumpkin-farmer/src/render/**"]
-      },
-      {
-        "name": "pumpkin-farmer-ui",
-        "patterns": ["games/pumpkin-farmer/src/ui/**"]
-      },
-      {
-        "name": "pumpkin-farmer",
-        "patterns": ["games/pumpkin-farmer/**"]
-      },
-      {
-        "name": "tree-base",
-        "patterns": [
-          "games/tree-appreciator/src/types.ts",
-          "games/tree-appreciator/src/util.ts",
-          "games/tree-appreciator/src/data/**"
-        ]
-      },
-      {
-        "name": "tree-parts",
-        "patterns": [
-          "games/tree-appreciator/src/textures/**",
-          "games/tree-appreciator/src/skeleton/**",
-          "games/tree-appreciator/src/geometry/**",
-          "games/tree-appreciator/src/differences/**",
-          "games/tree-appreciator/src/sound/**"
-        ]
-      },
-      {
-        "name": "tree-scenery",
-        "patterns": [
-          "games/tree-appreciator/src/decor/**",
-          "games/tree-appreciator/src/environment/**"
-        ]
-      },
-      {
-        "name": "tree-game",
-        "patterns": ["games/tree-appreciator/src/game/**"]
-      },
-      {
-        "name": "tree-appreciator",
-        "patterns": ["games/tree-appreciator/**"]
-      },
-      {
         "name": "index",
         "patterns": ["apps/index/**"]
       }
     ],
     "rules": [
-      {
-        "from": "battledrones-sim",
-        "allow": ["kit"]
-      },
-      {
-        "from": "battledrones-arena",
-        "allow": ["kit", "battledrones-sim"]
-      },
-      {
-        "from": "battledrones-core",
-        "allow": ["kit", "battledrones-sim", "battledrones-arena"]
-      },
-      {
-        "from": "battledrones-views",
-        "allow": [
-          "kit",
-          "battledrones-sim",
-          "battledrones-arena",
-          "battledrones-core"
-        ]
-      },
-      {
-        "from": "battledrones",
-        "allow": [
-          "kit",
-          "battledrones-sim",
-          "battledrones-arena",
-          "battledrones-core",
-          "battledrones-views"
-        ]
-      },
       {
         "from": "chroma-model",
         "allow": ["kit"]
@@ -236,63 +89,6 @@
       {
         "from": "chroma",
         "allow": ["kit", "chroma-model", "chroma-views", "chroma-scenes"]
-      },
-      {
-        "from": "emberwick-core",
-        "allow": ["kit"]
-      },
-      {
-        "from": "emberwick-props",
-        "allow": ["kit", "emberwick-core"]
-      },
-      {
-        "from": "emberwick-build",
-        "allow": ["kit", "emberwick-core", "emberwick-props"]
-      },
-      {
-        "from": "emberwick",
-        "allow": ["kit", "emberwick-core", "emberwick-props", "emberwick-build"]
-      },
-      {
-        "from": "pumpkin-farmer-sim",
-        "allow": ["kit"]
-      },
-      {
-        "from": "pumpkin-farmer-render",
-        "allow": ["kit", "pumpkin-farmer-sim"]
-      },
-      {
-        "from": "pumpkin-farmer-ui",
-        "allow": ["kit", "pumpkin-farmer-sim", "pumpkin-farmer-render"]
-      },
-      {
-        "from": "pumpkin-farmer",
-        "allow": [
-          "kit",
-          "pumpkin-farmer-sim",
-          "pumpkin-farmer-render",
-          "pumpkin-farmer-ui"
-        ]
-      },
-      {
-        "from": "tree-base",
-        "allow": ["kit"]
-      },
-      {
-        "from": "tree-parts",
-        "allow": ["kit", "tree-base"]
-      },
-      {
-        "from": "tree-scenery",
-        "allow": ["kit", "tree-base", "tree-parts"]
-      },
-      {
-        "from": "tree-game",
-        "allow": ["kit", "tree-base", "tree-parts", "tree-scenery"]
-      },
-      {
-        "from": "tree-appreciator",
-        "allow": ["kit", "tree-base", "tree-parts", "tree-scenery", "tree-game"]
       },
       {
         "from": "index",

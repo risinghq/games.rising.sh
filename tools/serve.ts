@@ -2,7 +2,7 @@
 // under /<name>/, the front page at /. It stages the targets first.
 //
 //   bun run serve                 build every target and serve them
-//   bun run serve emberwick ...   build only these targets
+//   bun run serve chroma ...      build only these targets
 import { existsSync, statSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { INDEX, listTargets, stage } from "./deploy";

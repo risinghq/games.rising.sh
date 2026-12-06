@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { affectedTargets, parseDeployArgs, workerConfig } from "./deploy";
 
-const targets = ["chroma", "emberwick", "index"];
+const targets = ["chroma", "index"];
 
 test("a game change deploys that game", () => {
   expect(affectedTargets(["games/chroma/src/main.ts"], targets)).toEqual([
@@ -10,8 +10,8 @@ test("a game change deploys that game", () => {
 });
 
 test("a game.json change also deploys the front page", () => {
-  expect(affectedTargets(["games/emberwick/game.json"], targets)).toEqual([
-    "emberwick",
+  expect(affectedTargets(["games/chroma/game.json"], targets)).toEqual([
+    "chroma",
     "index",
   ]);
 });
@@ -30,11 +30,11 @@ test("docs and other workflows deploy nothing", () => {
 });
 
 test("deploy options are parsed before targets run", () => {
-  expect(parseDeployArgs(["emberwick", "--dry-run"])).toEqual({
-    targets: ["emberwick"],
+  expect(parseDeployArgs(["chroma", "--dry-run"])).toEqual({
+    targets: ["chroma"],
     dryRun: true,
   });
-  expect(() => parseDeployArgs(["emberwick", "--not-a-flag"])).toThrow(
+  expect(() => parseDeployArgs(["chroma", "--not-a-flag"])).toThrow(
     'unknown option "--not-a-flag"',
   );
 });

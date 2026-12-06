@@ -2,11 +2,5 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
   "proseWrap": "always",
-  "ignorePatterns": [
-    "games/tree-appreciator/index.html",
-    "games/tree-appreciator/LICENSE",
-    "games/emberwick/index.html",
-    "games/pumpkin-farmer/index.html",
-    "bun.lock"
-  ]
+  "ignorePatterns": ["bun.lock"]
 }

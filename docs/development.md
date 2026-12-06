@@ -12,7 +12,7 @@ bun install
 
 ```sh
 bun run serve                        # build every target, serve localhost:8000
-bun run serve chroma emberwick       # build and serve only these
+bun run serve chroma                  # build and serve only this game
 bun run --cwd games/chroma dev       # one game's Vite dev server, reloads on edit
 ```
 
@@ -28,9 +28,8 @@ bun run gate    # every workspace's gate script
 bun run fix     # format everything with oxfmt
 ```
 
-The pull request check ([pr.yml](../.github/workflows/pr.yml)) runs parallel
-jobs: `check:ci` (`check` without Battle Drones' tests), those tests in three
-shards, `gate`, and `bun run deploy --dry-run`.
+The pull request check ([pr.yml](../.github/workflows/pr.yml)) runs `check:ci`,
+the seeded `gate`, and `bun run deploy --dry-run` in parallel.
 
 ## Fallow
 
@@ -49,5 +48,5 @@ at the module that owns the name instead of at a barrel. Unused type exports are
 off: a module's exported types are its vocabulary, even before anything imports
 them.
 
-A game's own README lists its other scripts, such as Chroma's `batch` and Battle
-Drones' `arena`, `balance` and art pipeline.
+A game's own README lists its other scripts, such as Chroma's `batch` and `gate`
+commands.
