@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { BuildingKind, Faction } from "../../sim/types";
-import type { Vec3 } from "./builder";
+import type { ModelBuilder, Vec3 } from "./builder";
 import { GANTRY_STAGES, gantryStage } from "./goliath";
 import { botStatic, J } from "./infantry";
 import { unitScale } from "./unit-scale";
@@ -579,194 +579,245 @@ export const BUILDING_MODELS: Record<BuildingKind, (t: Team) => ModelDef> = {
     // where a Goliath is built: a 3×3 assembly pad, open front and back (it walks out toward the back of
     // its base), a cradle in the middle between two lattice scaffold towers whose welding arms reach in
     // over it, a luffing crane on the east tower, floor lights down the cradle, armour plates racked on the apron
-    const f: Faction = teamFaction(t);
     const b = siteB();
-    b.block(2.9, 0.14, 2.9, [0, 0.07, 0], GM_D, { taper: 0.02, bevel: 0.04 });
-    b.box(2.3, 0.02, 2.82, [0, 0.145, 0], 0x3a3e44);
-    for (const z of [-1.36, 1.36])
-      for (let i = 0; i < 11; i++)
-        b.box(0.2, 0.03, 0.08, [-1.0 + i * 0.2, 0.16, z], i % 2 ? HAZ_D : HAZ);
-    // the cradle: a plinth, its deck, the foot clamps, team bands down its sides
-    b.block(1.56, 0.12, 1.36, [0, 0.2, 0], GM_L, { bevel: 0.03, edge: 1.35 });
-    b.block(1.36, 0.03, 1.16, [0, 0.27, 0], GM, { bevel: 0.01 });
-    for (const x of [-0.4, 0.4]) {
-      b.block(0.52, 0.07, 0.8, [x, 0.3, -0.06], GM_D, { bevel: 0.02 });
-      for (const z of [-0.36, 0.24])
-        b.box(0.08, 0.06, 0.08, [x + 0.24, 0.33, z], HAZ);
-    }
-    b.pairBlock(0.05, 0.07, 1.36, [0.8, 0.22, 0], t.main, {
-      bevel: 0.012,
-      edge: 1.4,
-    });
-    // the scaffold towers: posts, rails, braces, two walkways with hazard edges, team caps, footings
-    for (const sx of [-1, 1]) {
-      const xi = sx * 1.2;
-      const xo = sx * 1.4;
-      b.block(0.38, 0.22, 1.92, [sx * 1.3, 0.25, 0], GM, { bevel: 0.03 });
-      for (const x of [xi, xo])
-        for (const z of [-0.85, 0.85])
-          b.box(0.07, 2.9, 0.07, [x, 1.6, z], GM_D);
-      for (let k = 0; k < 5; k++) {
-        const y = 0.75 + k * 0.55;
-        for (const x of [xi, xo]) b.box(0.05, 0.05, 1.7, [x, y, 0], GM);
-        for (const z of [-0.85, 0.85])
-          b.box(0.25, 0.05, 0.05, [sx * 1.3, y, z], GM);
-        // (cross-braced, zig-zagging up the outer face)
-        if (k < 4)
-          b.box(0.035, 0.035, 1.78, [xo, y + 0.27, 0], GM_D, {
-            rot: [k % 2 ? 0.32 : -0.32, 0, 0],
-          });
-      }
-      for (const y of [1.3, 2.4]) {
-        b.block(0.36, 0.04, 1.8, [sx * 1.3, y, 0], GM_L, { bevel: 0.01 });
-        for (let i = 0; i < 9; i++)
-          b.box(
-            0.2,
-            0.03,
-            0.03,
-            [xi + sx * 0.02, y + 0.03, -0.8 + i * 0.2],
-            i % 2 ? HAZ_D : HAZ,
-            { rot: [0, Math.PI / 2, 0] },
-          );
-      }
-      b.block(0.36, 0.12, 1.86, [sx * 1.3, 3.1, 0], t.main, {
-        bevel: 0.03,
-        edge: 1.45,
-      });
-      b.pairBlock(0.38, 0.05, 0.05, [sx * 1.3, 3.0, 0.93], GM_D);
-      for (const z of [-0.88, 0.88])
-        b.box(0.07, 0.06, 0.07, [xo, 3.2, z], 0x2a2410);
-      b.box(0.04, 0.5, 0.04, [xi, 0.55, -0.4], AMBER, { glow: 0.6 });
-    }
-    // the crane's mast and cab on the east tower's north end
-    b.block(0.16, 0.6, 0.16, [1.3, 3.45, -0.72], GM_D, { bevel: 0.02 });
-    b.block(0.26, 0.18, 0.26, [1.3, 3.7, -0.72], HAZ, { bevel: 0.03 });
-    b.box(0.2, 0.08, 0.02, [1.3, 3.72, -0.86], AMBER, { glow: 0.6 });
-    // armour plates waiting on a rack in the north-east corner, and spare parts crated in the south-west
-    b.block(0.5, 0.06, 0.34, [0.95, 0.2, -1.12], GM_D, { bevel: 0.01 });
-    for (let i = 0; i < 3; i++)
-      b.block(
-        0.42,
-        0.05,
-        0.3,
-        [0.95, 0.26 + i * 0.06, -1.12],
-        i === 2 ? t.main : GM,
-        { rot: [0, 0.08 * i, 0], bevel: 0.012, edge: 1.35 },
-      );
-    b.block(0.36, 0.24, 0.3, [-0.95, 0.27, 1.1], GM, { bevel: 0.02 });
-    b.box(0.37, 0.05, 0.31, [-0.95, 0.3, 1.1], HAZ);
-    light(b, [1.38, 0.17, 1.38], 0.05);
-    light(b, [-1.38, 0.17, -1.38], 0.05);
-    const hull = b.build();
-
-    // the welding arms, pivoting on the tower tops: in over the cradle, swung clear along the towers for a rollout
-    const arm = (sx: number) => {
-      const a = partB();
-      a.drum(0.09, 0.08, 0.1, 8, [0, 0, 0], GM_L, { bevel: 0.015 });
-      a.block(0.72, 0.09, 0.12, [-sx * 0.38, 0, 0], GM, { bevel: 0.02 });
-      a.block(0.6, 0.02, 0.1, [-sx * 0.38, 0.055, 0], t.main, { bevel: 0.008 });
-      for (let i = 0; i < 4; i++)
-        a.box(
-          0.12,
-          0.014,
-          0.125,
-          [-sx * (0.16 + i * 0.15), -0.05, 0],
-          i % 2 ? HAZ_D : HAZ,
-        );
-      a.box(0.07, 0.34, 0.07, [-sx * 0.7, -0.2, 0], GM_D);
-      a.cone(0.035, 0.08, 6, [-sx * 0.7, -0.41, 0], GM_D, {
-        rot: [Math.PI, 0, 0],
-      });
-      a.sphere(0.022, [-sx * 0.7, -0.45, 0], AMBER, { glow: 1, w: 6, h: 4 });
-      return a.build();
-    };
-    // the crane: a jib luffing on the mast, a trolley's cable (a unit length, stretched), the hook block and the plate it carries
-    const jib = partB();
-    jib.box(0.1, 0.1, 1.7, [0, 0, -0.85], GM_D);
-    for (let i = 0; i < 8; i++)
-      jib.box(0.11, 0.11, 0.1, [0, 0, -0.15 - i * 0.2], i % 2 ? HAZ_D : HAZ);
-    jib.block(0.2, 0.16, 0.26, [0, 0, 0.24], GM, { bevel: 0.02 });
-    light(jib, [0, 0.07, -1.68], 0.03);
-    const cable = partB();
-    cable.box(0.015, 1, 0.015, [0, -0.5, 0], TRACK);
-    const hook = partB();
-    hook.block(0.12, 0.08, 0.1, [0, -0.04, 0], GM_D, { bevel: 0.01 });
-    hook.box(0.03, 0.08, 0.03, [0, -0.12, 0], HAZ);
-    const plate = partB();
-    plate.block(0.46, 0.05, 0.32, [0, -0.2, 0], GM, {
-      bevel: 0.012,
-      edge: 1.35,
-    });
-    plate.box(0.3, 0.012, 0.08, [0, -0.17, 0], t.main);
-    for (const x of [-0.18, 0.18])
-      plate.box(0.008, 0.16, 0.008, [x * 0.5, -0.1, 0], TRACK, {
-        rot: [0, 0, x],
-      });
-    // floor lights down the cradle, lit and dark (glow is baked), and the towers' blinking beacons
-    const lamps = (lit: boolean) => {
-      const l = partB();
-      for (const sx of [-1, 1])
-        for (let i = 0; i < 7; i++)
-          l.box(
-            0.06,
-            0.02,
-            0.1,
-            [sx * 0.92, 0.16, -1.2 + i * 0.4],
-            lit ? AMBER : 0x3a3020,
-            lit ? { glow: 1 } : {},
-          );
-      return l.build();
-    };
-    const blink = partB();
-    for (const sx of [-1, 1])
-      for (const z of [-0.88, 0.88])
-        blink.box(0.075, 0.065, 0.075, [sx * 1.4, 3.2, z], 0xffb347, {
-          glow: 1,
-        });
-    blink.sphere(0.04, [1.3, 3.83, -0.72], 0xff5a3a, { glow: 1, w: 6, h: 4 });
-    // the Goliath taking shape on the cradle, stage by stage: at its size on the map, facing the way it walks out
-    const s = unitScale("goliath");
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(),
-      // (toward the back of its side's base: blue's south, red's north, green's west, purple's east)
-      new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(
-          0,
-          f === "red"
-            ? 0
-            : f === "green"
-              ? Math.PI / 2
-              : f === "purple"
-                ? -Math.PI / 2
-                : Math.PI,
-          0,
-        ),
-      ),
-      new THREE.Vector3(s, s, s),
-    );
-    const parts: NonNullable<ModelDef["parts"]> = {
-      armL: { geo: arm(-1), at: [-1.2, 3.02, 0] },
-      armR: { geo: arm(1), at: [1.2, 3.02, 0] },
-      jib: { geo: jib.build(), at: [1.3, 3.84, -0.72] },
-      cable: { geo: cable.build(), at: [0, 0, -1], parent: "jib" },
-      hook: { geo: hook.build(), at: [0, -1, -1], parent: "jib" },
-      plate: { geo: plate.build(), at: [0, 0, 0], parent: "hook" },
-      lightsOn: { geo: lamps(true), at: [0, 0, 0] },
-      lightsOff: { geo: lamps(false), at: [0, 0, 0] },
-      blink: { geo: blink.build(), at: [0, 0, 0] },
-    };
-    for (let i = 0; i < GANTRY_STAGES.length; i++)
-      parts[`stage${i}`] = {
-        geo: gantryStage(f, i).clone().applyMatrix4(m),
-        at: [0, 0.285, 0],
-      };
+    gantryPad(b);
+    gantryCradle(b, t);
+    for (const sx of [-1, 1]) gantryTower(b, t, sx);
+    gantryCrane(b);
+    gantryStores(b, t);
     return {
-      hull,
+      hull: b.build(),
       mount: [0, 0, 0],
       muzzle: [0, 1.4, 0],
       rotors: [],
-      parts,
+      parts: gantryParts(t),
       height: 3.3,
     };
   },
+};
+
+function hazardRow(
+  b: ModelBuilder,
+  n: number,
+  size: Vec3,
+  at: (i: number) => Vec3,
+  rot?: Vec3,
+): void {
+  for (let i = 0; i < n; i++)
+    b.box(...size, at(i), i % 2 ? HAZ_D : HAZ, rot ? { rot } : undefined);
+}
+
+function gantryPad(b: ModelBuilder): void {
+  b.block(2.9, 0.14, 2.9, [0, 0.07, 0], GM_D, { taper: 0.02, bevel: 0.04 });
+  b.box(2.3, 0.02, 2.82, [0, 0.145, 0], 0x3a3e44);
+  for (const z of [-1.36, 1.36])
+    hazardRow(b, 11, [0.2, 0.03, 0.08], (i) => [-1.0 + i * 0.2, 0.16, z]);
+}
+
+/** The cradle: a plinth, its deck, the foot clamps, team bands down its sides. */
+function gantryCradle(b: ModelBuilder, t: Team): void {
+  b.block(1.56, 0.12, 1.36, [0, 0.2, 0], GM_L, { bevel: 0.03, edge: 1.35 });
+  b.block(1.36, 0.03, 1.16, [0, 0.27, 0], GM, { bevel: 0.01 });
+  for (const x of [-0.4, 0.4]) {
+    b.block(0.52, 0.07, 0.8, [x, 0.3, -0.06], GM_D, { bevel: 0.02 });
+    for (const z of [-0.36, 0.24])
+      b.box(0.08, 0.06, 0.08, [x + 0.24, 0.33, z], HAZ);
+  }
+  b.pairBlock(0.05, 0.07, 1.36, [0.8, 0.22, 0], t.main, {
+    bevel: 0.012,
+    edge: 1.4,
+  });
+}
+
+/** A scaffold tower: posts, rails, braces, two walkways with hazard edges, a team cap, footings. */
+function gantryTower(b: ModelBuilder, t: Team, sx: number): void {
+  const xi = sx * 1.2;
+  const xo = sx * 1.4;
+  b.block(0.38, 0.22, 1.92, [sx * 1.3, 0.25, 0], GM, { bevel: 0.03 });
+  for (const x of [xi, xo])
+    for (const z of [-0.85, 0.85]) b.box(0.07, 2.9, 0.07, [x, 1.6, z], GM_D);
+  for (let k = 0; k < 5; k++) gantryRails(b, sx, k);
+  for (const y of [1.3, 2.4]) {
+    b.block(0.36, 0.04, 1.8, [sx * 1.3, y, 0], GM_L, { bevel: 0.01 });
+    hazardRow(
+      b,
+      9,
+      [0.2, 0.03, 0.03],
+      (i) => [xi + sx * 0.02, y + 0.03, -0.8 + i * 0.2],
+      [0, Math.PI / 2, 0],
+    );
+  }
+  b.block(0.36, 0.12, 1.86, [sx * 1.3, 3.1, 0], t.main, {
+    bevel: 0.03,
+    edge: 1.45,
+  });
+  b.pairBlock(0.38, 0.05, 0.05, [sx * 1.3, 3.0, 0.93], GM_D);
+  for (const z of [-0.88, 0.88])
+    b.box(0.07, 0.06, 0.07, [xo, 3.2, z], 0x2a2410);
+  b.box(0.04, 0.5, 0.04, [xi, 0.55, -0.4], AMBER, { glow: 0.6 });
+}
+
+/** One storey of a tower's rails, cross-braced zig-zagging up the outer face below the top. */
+function gantryRails(b: ModelBuilder, sx: number, k: number): void {
+  const xi = sx * 1.2;
+  const xo = sx * 1.4;
+  const y = 0.75 + k * 0.55;
+  for (const x of [xi, xo]) b.box(0.05, 0.05, 1.7, [x, y, 0], GM);
+  for (const z of [-0.85, 0.85]) b.box(0.25, 0.05, 0.05, [sx * 1.3, y, z], GM);
+  if (k < 4)
+    b.box(0.035, 0.035, 1.78, [xo, y + 0.27, 0], GM_D, {
+      rot: [k % 2 ? 0.32 : -0.32, 0, 0],
+    });
+}
+
+/** The crane's mast and cab on the east tower's north end. */
+function gantryCrane(b: ModelBuilder): void {
+  b.block(0.16, 0.6, 0.16, [1.3, 3.45, -0.72], GM_D, { bevel: 0.02 });
+  b.block(0.26, 0.18, 0.26, [1.3, 3.7, -0.72], HAZ, { bevel: 0.03 });
+  b.box(0.2, 0.08, 0.02, [1.3, 3.72, -0.86], AMBER, { glow: 0.6 });
+}
+
+/** Armour plates waiting on a rack in the north-east corner, spare parts crated in the south-west. */
+function gantryStores(b: ModelBuilder, t: Team): void {
+  b.block(0.5, 0.06, 0.34, [0.95, 0.2, -1.12], GM_D, { bevel: 0.01 });
+  for (let i = 0; i < 3; i++)
+    b.block(
+      0.42,
+      0.05,
+      0.3,
+      [0.95, 0.26 + i * 0.06, -1.12],
+      i === 2 ? t.main : GM,
+      { rot: [0, 0.08 * i, 0], bevel: 0.012, edge: 1.35 },
+    );
+  b.block(0.36, 0.24, 0.3, [-0.95, 0.27, 1.1], GM, { bevel: 0.02 });
+  b.box(0.37, 0.05, 0.31, [-0.95, 0.3, 1.1], HAZ);
+  light(b, [1.38, 0.17, 1.38], 0.05);
+  light(b, [-1.38, 0.17, -1.38], 0.05);
+}
+
+/** The gantry's moving parts and the Goliath it builds, stage by stage. */
+function gantryParts(t: Team): NonNullable<ModelDef["parts"]> {
+  const parts: NonNullable<ModelDef["parts"]> = {
+    armL: { geo: gantryArm(t, -1), at: [-1.2, 3.02, 0] },
+    armR: { geo: gantryArm(t, 1), at: [1.2, 3.02, 0] },
+    jib: { geo: gantryJib(), at: [1.3, 3.84, -0.72] },
+    cable: { geo: gantryCable(), at: [0, 0, -1], parent: "jib" },
+    hook: { geo: gantryHook(), at: [0, -1, -1], parent: "jib" },
+    plate: { geo: gantryPlate(t), at: [0, 0, 0], parent: "hook" },
+    lightsOn: { geo: gantryLamps(true), at: [0, 0, 0] },
+    lightsOff: { geo: gantryLamps(false), at: [0, 0, 0] },
+    blink: { geo: gantryBlink(), at: [0, 0, 0] },
+  };
+  const f = teamFaction(t);
+  const m = goliathOnCradle(f);
+  for (let i = 0; i < GANTRY_STAGES.length; i++)
+    parts[`stage${i}`] = {
+      geo: gantryStage(f, i).clone().applyMatrix4(m),
+      at: [0, 0.285, 0],
+    };
+  return parts;
+}
+
+/** A welding arm, pivoting on a tower top: in over the cradle, swung clear along the tower for a rollout. */
+function gantryArm(t: Team, sx: number): THREE.BufferGeometry {
+  const a = partB();
+  a.drum(0.09, 0.08, 0.1, 8, [0, 0, 0], GM_L, { bevel: 0.015 });
+  a.block(0.72, 0.09, 0.12, [-sx * 0.38, 0, 0], GM, { bevel: 0.02 });
+  a.block(0.6, 0.02, 0.1, [-sx * 0.38, 0.055, 0], t.main, { bevel: 0.008 });
+  hazardRow(a, 4, [0.12, 0.014, 0.125], (i) => [
+    -sx * (0.16 + i * 0.15),
+    -0.05,
+    0,
+  ]);
+  a.box(0.07, 0.34, 0.07, [-sx * 0.7, -0.2, 0], GM_D);
+  a.cone(0.035, 0.08, 6, [-sx * 0.7, -0.41, 0], GM_D, {
+    rot: [Math.PI, 0, 0],
+  });
+  a.sphere(0.022, [-sx * 0.7, -0.45, 0], AMBER, { glow: 1, w: 6, h: 4 });
+  return a.build();
+}
+
+/** The crane's jib, luffing on the mast. */
+function gantryJib(): THREE.BufferGeometry {
+  const jib = partB();
+  jib.box(0.1, 0.1, 1.7, [0, 0, -0.85], GM_D);
+  hazardRow(jib, 8, [0.11, 0.11, 0.1], (i) => [0, 0, -0.15 - i * 0.2]);
+  jib.block(0.2, 0.16, 0.26, [0, 0, 0.24], GM, { bevel: 0.02 });
+  light(jib, [0, 0.07, -1.68], 0.03);
+  return jib.build();
+}
+
+/** The trolley's cable: a unit length, stretched. */
+function gantryCable(): THREE.BufferGeometry {
+  const cable = partB();
+  cable.box(0.015, 1, 0.015, [0, -0.5, 0], TRACK);
+  return cable.build();
+}
+
+function gantryHook(): THREE.BufferGeometry {
+  const hook = partB();
+  hook.block(0.12, 0.08, 0.1, [0, -0.04, 0], GM_D, { bevel: 0.01 });
+  hook.box(0.03, 0.08, 0.03, [0, -0.12, 0], HAZ);
+  return hook.build();
+}
+
+/** The armour plate the hook carries. */
+function gantryPlate(t: Team): THREE.BufferGeometry {
+  const plate = partB();
+  plate.block(0.46, 0.05, 0.32, [0, -0.2, 0], GM, {
+    bevel: 0.012,
+    edge: 1.35,
+  });
+  plate.box(0.3, 0.012, 0.08, [0, -0.17, 0], t.main);
+  for (const x of [-0.18, 0.18])
+    plate.box(0.008, 0.16, 0.008, [x * 0.5, -0.1, 0], TRACK, {
+      rot: [0, 0, x],
+    });
+  return plate.build();
+}
+
+/** Floor lights down the cradle, lit or dark: the glow is baked. */
+function gantryLamps(lit: boolean): THREE.BufferGeometry {
+  const l = partB();
+  for (const sx of [-1, 1])
+    for (let i = 0; i < 7; i++)
+      l.box(
+        0.06,
+        0.02,
+        0.1,
+        [sx * 0.92, 0.16, -1.2 + i * 0.4],
+        lit ? AMBER : 0x3a3020,
+        lit ? { glow: 1 } : {},
+      );
+  return l.build();
+}
+
+/** The towers' blinking beacons and the crane's. */
+function gantryBlink(): THREE.BufferGeometry {
+  const blink = partB();
+  for (const sx of [-1, 1])
+    for (const z of [-0.88, 0.88])
+      blink.box(0.075, 0.065, 0.075, [sx * 1.4, 3.2, z], 0xffb347, {
+        glow: 1,
+      });
+  blink.sphere(0.04, [1.3, 3.83, -0.72], 0xff5a3a, { glow: 1, w: 6, h: 4 });
+  return blink.build();
+}
+
+/** The Goliath on the cradle at its size on the map, facing toward the back of its side's base. */
+function goliathOnCradle(f: Faction): THREE.Matrix4 {
+  const s = unitScale("goliath");
+  return new THREE.Matrix4().compose(
+    new THREE.Vector3(),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, WALK_OUT_YAW[f], 0)),
+    new THREE.Vector3(s, s, s),
+  );
+}
+
+/** Which way a finished Goliath walks out: blue's south, red's north, green's west, purple's east. */
+const WALK_OUT_YAW: Record<Faction, number> = {
+  blue: Math.PI,
+  red: 0,
+  green: Math.PI / 2,
+  purple: -Math.PI / 2,
 };
