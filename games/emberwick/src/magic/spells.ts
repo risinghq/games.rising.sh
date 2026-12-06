@@ -12,7 +12,7 @@ import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
 import type { RulesWisp } from "./magic-types-config.js";
 import { BREAKABLES, MAGIC, SPELLS } from "./magic-types-config.js";
-import { setFireLit } from "./fires.js";
+import { setFireLit } from "./fire/index.js";
 import { _lp } from "./lantern.js";
 import { flash, ring } from "./effects.js";
 import { breakIt, burnThorns, lightLamp, raiseStones } from "./magic-world.js";

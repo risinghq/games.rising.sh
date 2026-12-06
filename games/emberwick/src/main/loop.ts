@@ -26,7 +26,7 @@ import { UI } from "../ui/compose.js";
 import { G, updateClock } from "../state.js";
 import { updateWaits } from "../dialog/waits.js";
 import { updateMovers } from "../dialog/movers.js";
-import { updateFires } from "../magic/fires.js";
+import { updateFires } from "../magic/fire/index.js";
 import { updateMagic } from "../magic/update.js";
 import { updateEnemies } from "../combat/enemy-updates.js";
 import { AUDIO } from "../audio/audio.js";

@@ -15,7 +15,7 @@ import { DLG, dlgAdvance } from "../dialog/dialogue.js";
 import { startTalk } from "../dialog/conversation.js";
 import { SCENE } from "../dialog/scene.js";
 import { MAGIC } from "../magic/magic-types-config.js";
-import { kindleAction } from "../magic/kindling.js";
+import { kindleAction } from "../magic/fire/kindling.js";
 import { COMBAT } from "../combat/enemy-core/state_stats.js";
 
 /** How near an interactable must be to become the current one, by kind. */

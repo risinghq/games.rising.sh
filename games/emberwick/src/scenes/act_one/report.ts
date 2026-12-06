@@ -12,7 +12,7 @@ import { cutscene } from "../../dialog/cutscene.js";
 import { camFocus } from "../../dialog/camera.js";
 import { fadeIn, fadeOut } from "../../dialog/fades.js";
 import { MAGIC } from "../../magic/magic-types-config.js";
-import { fireById } from "../../magic/fires.js";
+import { fireById } from "../../magic/fire/index.js";
 import { _lp } from "../../magic/lantern.js";
 import { AUDIO } from "../../audio/audio.js";
 import type { StoryFire, StoryID } from "../../story/types-and-helpers.js";

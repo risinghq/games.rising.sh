@@ -15,7 +15,7 @@ import { wait } from "../dialog/waits.js";
 import { cutscene } from "../dialog/cutscene.js";
 import { fadeIn, fadeOut } from "../dialog/fades.js";
 import { BREAKABLES, MAGIC } from "../magic/magic-types-config.js";
-import { setFireLit } from "../magic/fires.js";
+import { setFireLit } from "../magic/fire/index.js";
 import { giveLantern } from "../magic/lantern.js";
 import {
   breakIt,

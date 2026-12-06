@@ -8,7 +8,7 @@ import { V } from "../../village/state.js";
 import { player } from "../../chars/population/placement.js";
 import { CUT } from "../../systems/cutaway.js";
 import { G } from "../../state.js";
-import { fireById } from "../../magic/fires.js";
+import { fireById } from "../../magic/fire/index.js";
 import type {
   StoryFire,
   StoryID,
