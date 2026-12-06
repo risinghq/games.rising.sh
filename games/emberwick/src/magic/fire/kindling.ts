@@ -1,15 +1,16 @@
-import { PI, R, dampA, lerp, pick } from "../core/shared.js";
-import type { RegionKFire } from "../core/kfires.js";
-import { player } from "../chars/population/placement.js";
-import { PS, _pc } from "../systems/particles.js";
-import { UI } from "../ui/compose.js";
-import { G, HOOK, flag, learn, saveGame } from "../state.js";
-import type { RulesAction } from "./magic-types-config.js";
-import { FIRE_COL, KIND_SPELL, MAGIC } from "./magic-types-config.js";
-import { setFireLit } from "./fires.js";
-import { _lp } from "./lantern.js";
-import { playMemory } from "./reveal-and-memories.js";
-import { AUDIO } from "../audio/audio.js";
+import { PI, R, dampA, lerp, pick } from "../../core/shared.js";
+import type { RegionKFire } from "../../core/kfires.js";
+import { player } from "../../chars/population/placement.js";
+import { PS, _pc } from "../../systems/particles.js";
+import { UI } from "../../ui/compose.js";
+import { G, HOOK, flag, learn, saveGame } from "../../state.js";
+import type { RulesAction } from "../magic-types-config.js";
+import { KIND_SPELL, MAGIC } from "../magic-types-config.js";
+import { FIRE_COL } from "./palette.js";
+import { setFireLit } from "./lit.js";
+import { _lp } from "../lantern.js";
+import { playMemory } from "../reveal-and-memories.js";
+import { AUDIO } from "../../audio/audio.js";
 
 export function kindleAction(f: RegionKFire): RulesAction | null {
   if (!G.flags.lantern) return null;

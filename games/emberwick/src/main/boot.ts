@@ -38,7 +38,7 @@ import { $ } from "../ui/shared.js";
 import { UI } from "../ui/compose.js";
 import { assembleUI } from "../ui/assemble.js";
 import { assembleEditor } from "../editor/assemble.js";
-import { initFires } from "../magic/fires.js";
+import { initFires } from "../magic/fire/index.js";
 import { initMagic } from "../magic/lantern.js";
 import { initMagicWorld } from "../magic/magic-world.js";
 import { setupStory } from "../world/setup/setup_story.js";

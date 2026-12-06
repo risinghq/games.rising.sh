@@ -7,7 +7,7 @@ import { wait } from "../../dialog/waits.js";
 import { say } from "../../dialog/dialogue.js";
 import { cutscene } from "../../dialog/cutscene.js";
 import { camFocus } from "../../dialog/camera.js";
-import { setFireLit } from "../../magic/fires.js";
+import { setFireLit } from "../../magic/fire/index.js";
 import { ring } from "../../magic/effects.js";
 import { AUDIO } from "../../audio/audio.js";
 import type { StoryFire, StoryXYZ } from "../../story/types-and-helpers.js";

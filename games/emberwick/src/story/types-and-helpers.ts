@@ -10,7 +10,7 @@ import { CHARS } from "../chars/models/parts.js";
 import { Character } from "../chars/character.js";
 import { PARTY, player } from "../chars/population/placement.js";
 import { G, q } from "../state.js";
-import { fireById } from "../magic/fires.js";
+import { fireById } from "../magic/fire/index.js";
 
 export type StoryID = string;
 type StoryAct = "A0" | "A1" | "A2" | "A3" | "F" | "E";

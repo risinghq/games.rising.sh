@@ -10,7 +10,7 @@ import { UI } from "../ui/compose.js";
 import { CLOCK, G, saveGame } from "../state.js";
 import { wait } from "../dialog/waits.js";
 import { MAGIC } from "../magic/magic-types-config.js";
-import { setFireLit } from "../magic/fires.js";
+import { setFireLit } from "../magic/fire/index.js";
 import { COMBAT } from "../combat/enemy-core/state_stats.js";
 import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
 import { AUDIO } from "../audio/audio.js";

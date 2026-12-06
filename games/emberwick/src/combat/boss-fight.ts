@@ -9,7 +9,7 @@ import { UI } from "../ui/compose.js";
 import { HOOK } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
-import { setFireLit } from "../magic/fires.js";
+import { setFireLit } from "../magic/fire/index.js";
 import type { RulesEnemy } from "./enemy-core/types.js";
 import { COMBAT } from "./enemy-core/state_stats.js";
 import { gloamMaterial } from "./enemy-core/gloam_material.js";

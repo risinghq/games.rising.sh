@@ -1,8 +1,8 @@
 import { G } from "../state.js";
 import { MAGIC } from "./magic-types-config.js";
-import { updateFires } from "./fires.js";
+import { updateFires } from "./fire/index.js";
 import { updateLantern } from "./lantern.js";
-import { updateDrawing } from "./kindling.js";
+import { updateDrawing } from "./fire/kindling.js";
 import { updateWisps } from "./spells.js";
 import { updateRings } from "./effects.js";
 import { updateStones, updateThorns } from "./magic-world.js";

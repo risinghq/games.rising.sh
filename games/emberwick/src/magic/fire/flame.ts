@@ -1,24 +1,20 @@
 import * as THREE from "three";
-import { V3, makeRng } from "../core/shared.js";
-import { worldMat } from "../core/materials/world_material.js";
-import { Batch } from "../core/geometry/batches.js";
-import { B } from "../core/geometry/builder.js";
-import { cyl, sph } from "../core/geometry/primitives.js";
-import { addEmitter } from "../core/emitters.js";
-import type { GeomFireSource } from "../props/context.js";
-import { FIRES } from "../props/context.js";
-import { withLocal } from "../core/geometry/building_state.js";
-import { scene } from "../world/scene.js";
-import type { RegionKFire } from "../core/kfires.js";
-import { KFIRES } from "../core/kfires.js";
-import { UG } from "../under/state.js";
-import { burst } from "../systems/particles.js";
-import { CUT } from "../systems/cutaway.js";
-import { G } from "../state.js";
-import { FIRE_COL, FIRE_LIGHT } from "./magic-types-config.js";
-import { AUDIO } from "../audio/audio.js";
+import { V3, makeRng } from "../../core/shared.js";
+import { worldMat } from "../../core/materials/world_material.js";
+import { Batch } from "../../core/geometry/batches.js";
+import { B } from "../../core/geometry/builder.js";
+import { cyl, sph } from "../../core/geometry/primitives.js";
+import { addEmitter } from "../../core/emitters.js";
+import type { GeomFireSource } from "../../props/context.js";
+import { FIRES } from "../../props/context.js";
+import { withLocal } from "../../core/geometry/building_state.js";
+import { scene } from "../../world/scene.js";
+import type { RegionKFire } from "../../core/kfires.js";
+import { KFIRES } from "../../core/kfires.js";
+import { G } from "../../state.js";
+import { FIRE_COL, FIRE_LIGHT } from "./palette.js";
+import { setFireLit } from "./lit.js";
 
-// Live flames for every kindle-able fire.
 function flameMesh(kind: string, s: number, mat: THREE.Material): THREE.Mesh {
   const b = new Batch(),
     cols = FIRE_COL[kind] || FIRE_COL.hearth,
@@ -118,37 +114,4 @@ export function fireVisual(
   B.m.copy(saved);
   if (G.fires[f.id] !== undefined) f.lit = G.fires[f.id];
   setFireLit(f, f.lit, true);
-}
-export function setFireLit(f: RegionKFire, lit: boolean, quiet = false): void {
-  f.lit = !!lit;
-  if (f.mesh) f.mesh.visible = f.lit;
-  if (f.e) f.e.on = f.lit ? 1 : 0;
-  if (!quiet) {
-    G.fires[f.id] = f.lit;
-    if (f.lit) {
-      burst(f.x, f.y + 0.2, f.z, 26);
-      AUDIO.whoosh?.(f.kind);
-    }
-  }
-}
-export function fireById(id: string): RegionKFire | undefined {
-  return KFIRES.find((f) => f.id === id);
-}
-export function updateFires(dt: number, t: number): void {
-  for (const f of KFIRES) {
-    if (!f.mesh || !f.lit) continue;
-    let vis = true;
-    if (f.ug) vis = UG.ugShown;
-    else if (UG.surfHidden || UG.dir > 0) vis = false;
-    else if (CUT.enabled && f.b && CUT.b === f.b && f.f! > CUT.f) vis = false;
-    f.mesh.visible = vis;
-    if (vis) {
-      const k =
-          1 +
-          Math.sin(t * 9 + f.base! * 10) * 0.07 +
-          Math.sin(t * 13.7 + f.base! * 4) * 0.05,
-        sc = f.small ? 0.35 : 1;
-      f.mesh.scale.set(sc, k * f.base! * sc, sc);
-    }
-  }
 }

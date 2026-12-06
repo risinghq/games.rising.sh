@@ -12,7 +12,7 @@ import { cutscene } from "../dialog/cutscene.js";
 import { walkTo } from "../dialog/movers.js";
 import { camFocus, camFrame } from "../dialog/camera.js";
 import { MAGIC } from "../magic/magic-types-config.js";
-import { setFireLit } from "../magic/fires.js";
+import { setFireLit } from "../magic/fire/index.js";
 import { _lp } from "../magic/lantern.js";
 import { COMBAT } from "../combat/enemy-core/state_stats.js";
 import { killEnemy } from "../combat/enemy-core/enemy_lifecycle.js";

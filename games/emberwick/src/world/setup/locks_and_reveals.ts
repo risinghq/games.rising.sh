@@ -3,8 +3,8 @@ import { SITES } from "../../reg_b/region-types-paths.js";
 import { UG, UGP } from "../../under/state.js";
 import { G, q } from "../../state.js";
 import { REVEALS } from "../../magic/magic-types-config.js";
-import { fireById, setFireLit } from "../../magic/fires.js";
-import { LOCKED_MSG } from "../../magic/kindling.js";
+import { fireById, setFireLit } from "../../magic/fire/index.js";
+import { LOCKED_MSG } from "../../magic/fire/kindling.js";
 import { dispelCryptWall } from "../barrow.js";
 
 const HOLLOW_BRAZIER_COUNT = 4,
