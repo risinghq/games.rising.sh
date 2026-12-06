@@ -4,6 +4,8 @@ A shooting gallery: paint each duck with the paint of its own colour. The wrong
 paint mixes and changes the duck. [RULES.md](RULES.md) has the rules. The
 in-game text is in Spanish.
 
+Licensed under Apache 2.0; see [the repository license](../../LICENSE).
+
 ```sh
 bun run --cwd games/chroma dev     # local server
 bun run --cwd games/chroma check   # type check and unit tests

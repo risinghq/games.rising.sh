@@ -4,7 +4,8 @@ A 3D adventure game. On Harvest Eve the Hearthstone is gone, and every fire in
 the village dies at midnight unless it is lit again. Walk the village, talk to
 its people, cast what your lantern has learned and find out who took the stone.
 
-The game is imported from its v11 build. Upstream carries no licence.
+The game is imported from its v11 build. This copy is licensed under Apache 2.0;
+see [the repository license](../../LICENSE).
 
 Upstream ships one page whose module script is the files in `src/`, joined in
 path order. Here each file is an ES module that imports what it uses, and

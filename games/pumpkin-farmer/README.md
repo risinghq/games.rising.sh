@@ -5,7 +5,8 @@ coastal farm. Breed seeds, tend the patch through the seasons and the weather,
 and take a pumpkin to the weigh-off. Progress stays in the browser's local
 storage.
 
-The game is imported from its published build. Upstream carries no licence.
+The game is imported from its published build. This copy is licensed under
+Apache 2.0; see [the repository license](../../LICENSE).
 
 The code is plain ES modules, built with Vite. `src/sim/` holds the simulation,
 `src/render/` the three.js scene and `src/ui/` the interface. `?render=stub`
