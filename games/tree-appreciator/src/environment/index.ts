@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { MOODS, SEASONS } from "../data.js";
+import { MOODS, SEASONS } from "../data/index.js";
 import { TU } from "../geometry/uniforms.js";
 import type { Season, Tree } from "../types.js";
 import { RNG, lin } from "../util.js";

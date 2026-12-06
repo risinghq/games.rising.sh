@@ -1,4 +1,4 @@
-import { BIRDS } from "../../data.js";
+import { BIRDS } from "../../data/index.js";
 import {
   addDecor,
   branchSpots,

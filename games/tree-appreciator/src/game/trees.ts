@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { MOODS } from "../data.js";
+import { MOODS } from "../data/index.js";
 import { makeDecor } from "../decor/index.js";
 import type { Decor } from "../differences/types.js";
 import { buildTreeObject, disposeObject } from "../geometry/tree.js";

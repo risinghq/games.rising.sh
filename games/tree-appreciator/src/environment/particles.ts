@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Particles as ParticleName } from "../data.js";
+import type { Particles as ParticleName } from "../data/index.js";
 import { TU } from "../geometry/uniforms.js";
 import { texLeafSprite, texPetal, texSoftDot } from "../textures/scenery.js";
 import type { Tree } from "../types.js";

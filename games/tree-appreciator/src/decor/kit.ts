@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { BIRDS, type Bird } from "../data.js";
+import { BIRDS, type Bird } from "../data/index.js";
 import type { Variant } from "../differences/types.js";
 import { TAU, UP, V3, lin } from "../util.js";
 

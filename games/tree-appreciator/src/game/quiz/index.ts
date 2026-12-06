@@ -1,5 +1,5 @@
 import "./quiz.css";
-import { SPECIES } from "../../data.js";
+import { SPECIES } from "../../data/index.js";
 import { DIFF } from "../../differences/kinds/index.js";
 import { sideWord } from "../../differences/placement.js";
 import type { Decor, DiffCtx, Side } from "../../differences/types.js";

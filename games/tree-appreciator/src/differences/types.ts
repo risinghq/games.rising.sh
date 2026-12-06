@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import type { Bird } from "../data.js";
+import type { Bird } from "../data/index.js";
 import type { RNG } from "../util.js";
 import type { Season, Species, Tree } from "../types.js";
 

@@ -156,7 +156,7 @@
         "patterns": [
           "games/tree-appreciator/src/types.ts",
           "games/tree-appreciator/src/util.ts",
-          "games/tree-appreciator/src/data.ts"
+          "games/tree-appreciator/src/data/**"
         ]
       },
       {

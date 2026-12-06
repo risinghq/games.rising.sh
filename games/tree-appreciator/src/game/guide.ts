@@ -1,5 +1,5 @@
 import "./guide.css";
-import { KINDS, KIND_CATS } from "../data.js";
+import { KINDS, KIND_CATS } from "../data/index.js";
 import { Sound } from "../sound/index.js";
 import { pad3 } from "../util.js";
 import { el } from "./dom.js";
