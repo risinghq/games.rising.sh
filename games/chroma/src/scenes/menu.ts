@@ -146,7 +146,7 @@ export class Menu extends Phaser.Scene {
     });
   }
 
-  update(_time: number, delta: number) {
+  override update(_time: number, delta: number) {
     this.stage.update(delta / 1000);
   }
 }

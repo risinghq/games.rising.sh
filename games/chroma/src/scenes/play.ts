@@ -583,7 +583,7 @@ export class Play extends Phaser.Scene {
     }
   }
 
-  update(_time: number, delta: number) {
+  override update(_time: number, delta: number) {
     if (this.paused || this.over) return;
     // A long frame (tab switch, GC pause) must not teleport ducks off screen.
     const dt = Math.min(delta, 50) / 1000;
