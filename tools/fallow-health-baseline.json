@@ -1,12 +1,6 @@
 {
   "kind": "health",
-  "finding_counts": {
-    "games/battledrones/tests/link-fec.test.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
-    }
-  },
+  "finding_counts": {},
   "runtime_coverage_findings": [],
   "target_keys": [
     "games/emberwick/src/editor/objects.ts:high impact",
