@@ -5,7 +5,7 @@
 import "./awareness.css";
 import "./command.css";
 import "./survival.css";
-import "./report.css";
+import "./report/report.css";
 import "./career.css";
 import "./ops.css";
 import "./openers.css";
