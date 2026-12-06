@@ -13,6 +13,6 @@ import "./salvage.css";
 import "./powers.css";
 import "./objectives.css";
 import "./selection-panel.css";
-import "../menu/random-panel.css";
+import "./random-panel.css";
 import "./map-preview.css";
 import "./four-sides.css";

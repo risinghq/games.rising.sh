@@ -1,5 +1,5 @@
 /** The menu's 🎲 Random card and the panel under it: biome, seed, reroll, link, view mode and recent picks. */
-import "./random-panel.css";
+import "../ui/random-panel.css";
 import { isKnownMapId, mapById } from "../sim/maps";
 import {
   BIOMES,
