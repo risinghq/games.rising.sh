@@ -5,11 +5,6 @@
       "complexity_critical": {
         "count": 1
       }
-    },
-    "games/battledrones/tools/survival.ts": {
-      "complexity_critical": {
-        "count": 1
-      }
     }
   },
   "runtime_coverage_findings": [],

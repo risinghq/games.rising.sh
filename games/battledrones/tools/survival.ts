@@ -37,6 +37,7 @@ import {
 } from "../src/sim/modes/survival";
 import { step } from "../src/sim/sim";
 import type {
+  Building,
   BuildingKind,
   Command,
   Unit,
@@ -56,6 +57,227 @@ function aiDefender(seed: number): Brain {
   };
 }
 
+/** The scripted player's base and how far it is through its build order. */
+interface Base {
+  hqC: { x: number; y: number };
+  guard: { x: number; y: number };
+  front: { x: number; y: number };
+  toward: (p: { x: number; y: number }, d: number) => { x: number; y: number };
+  build: BuildingKind[];
+  bi: number;
+  heldFor: number;
+}
+
+/** One second's look at the board from blue's side. */
+interface Look {
+  w: World;
+  st: NonNullable<ReturnType<typeof survivalStatus>>;
+  mine: Unit[];
+  myB: Building[];
+  hqB: Building;
+  army: Unit[];
+  foes: Unit[];
+  airThreat: boolean;
+  swarmThreat: boolean;
+}
+
+/** The free spot for `kind` nearest `anchor`. */
+function spot(
+  w: World,
+  kind: BuildingKind,
+  anchor: { x: number; y: number },
+): { tx: number; ty: number } | null {
+  const size = BUILDINGS[kind].size;
+  let best: { tx: number; ty: number } | null = null;
+  let bd = Infinity;
+  for (let ty = 0; ty < w.height; ty++)
+    for (let tx = 0; tx < w.width; tx++) {
+      const d = Math.hypot(tx + size / 2 - anchor.x, ty + size / 2 - anchor.y);
+      if (d < bd && canPlaceBuilding(w, "blue", kind, tx, ty)) {
+        bd = d;
+        best = { tx, ty };
+      }
+    }
+  return best;
+}
+
+/** Read the board; null once the HQ is gone. */
+function look(w: World): Look | null {
+  const st = survivalStatus(w)!;
+  const mine = [...w.units.values()].filter((u) => u.faction === "blue");
+  const myB = [...w.buildings.values()].filter((b) => b.faction === "blue");
+  const hqB = myB.find((b) => b.kind === "hq");
+  if (!hqB) return null;
+  const army = mine.filter((u) => u.kind !== "harvester");
+  const foes = [...w.units.values()].filter(
+    (u) =>
+      u.faction === "red" &&
+      isVisible(w, "blue", Math.floor(u.x), Math.floor(u.y)),
+  );
+  const airThreat =
+    st.nextTheme === "air" ||
+    foes.filter((u) => UNITS[u.kind].domain === "air").length >= 2;
+  const swarmThreat =
+    st.nextTheme === "swarm" ||
+    foes.filter((u) => isInfantry(u.kind)).length >= 4;
+  return { w, st, mine, myB, hqB, army, foes, airThreat, swarmThreat };
+}
+
+/** Place a finished building, or start the next in the build order; returns the scrap left. */
+function buildStep(
+  base: Base,
+  l: Look,
+  scrap: number,
+  cmds: Command[],
+): number {
+  const { w, myB } = l;
+  const f = w.factions.blue;
+  if (f.pending?.ready) {
+    const k = f.pending.kind;
+    const anchor =
+      k === "turret" || k === "sam-site"
+        ? base.bi % 2
+          ? base.front
+          : base.guard
+        : base.toward({ x: w.width / 2, y: w.height / 2 }, 2);
+    const s = spot(w, k, anchor);
+    if (s)
+      cmds.push({ type: "placeBuilding", faction: "blue", tx: s.tx, ty: s.ty });
+    return scrap;
+  }
+  if (f.pending || base.bi >= base.build.length) return scrap;
+  const next = base.build[base.bi]!;
+  const req = BUILDINGS[next].requires;
+  if (
+    scrap < BUILDINGS[next].cost ||
+    (req && !req.some((r) => myB.some((b) => b.kind === r)))
+  )
+    return scrap;
+  cmds.push({ type: "startBuilding", faction: "blue", building: next });
+  base.bi++;
+  return scrap - BUILDINGS[next].cost;
+}
+
+/** Keep four harvesters, counting the HQ queue; returns the scrap left. */
+function harvesterStep(l: Look, scrap: number, cmds: Command[]): number {
+  const harvesters = l.mine.filter((u) => u.kind === "harvester").length;
+  if (harvesters + l.hqB.queue.length >= 4 || scrap < 150) return scrap;
+  cmds.push({
+    type: "produce",
+    faction: "blue",
+    buildingId: l.hqB.id,
+    unit: "harvester",
+  });
+  return scrap - 150;
+}
+
+/** A Fab Plant's pick: counter the theme, else rotate the line units. */
+function fabKind(l: Look, count: (k: UnitKind) => number): UnitKind {
+  const { w, st, army } = l;
+  if (l.airThreat && count("flak-crawler") < 2 + Math.floor(st.wave / 3))
+    return "flak-crawler";
+  if (
+    l.swarmThreat &&
+    !unitBlocker(w, "blue", "mortar") &&
+    count("mortar") < 2 + Math.floor(st.wave / 4)
+  )
+    return "mortar";
+  if (unitBlocker(w, "blue", "mastodon")) return "stinger";
+  return army.length % 3 === 0
+    ? "mastodon"
+    : army.length % 3 === 1
+      ? "lancer"
+      : "stinger";
+}
+
+/** An Airpad's pick: Raptors for air, Hornets for a swarm, Menders for a big army, else Wasps. */
+function padKind(l: Look, count: (k: UnitKind) => number): UnitKind {
+  if (l.airThreat) return "raptor";
+  if (l.swarmThreat && !unitBlocker(l.w, "blue", "hornet")) return "hornet";
+  return count("mender") < 2 && l.army.length > 8 ? "mender" : "wasp";
+}
+
+/** Queue one unit at each idle factory and rally it to the guard point. */
+function produceStep(
+  base: Base,
+  l: Look,
+  scrap: number,
+  cmds: Command[],
+): void {
+  const count = (k: UnitKind) => l.army.filter((u) => u.kind === k).length;
+  for (const b of l.myB) {
+    if (b.queue.length >= 1) continue;
+    const kind =
+      b.kind === "fab-plant"
+        ? fabKind(l, count)
+        : b.kind === "airpad"
+          ? padKind(l, count)
+          : null;
+    if (!kind || scrap < UNITS[kind].cost) continue;
+    cmds.push({
+      type: "produce",
+      faction: "blue",
+      buildingId: b.id,
+      unit: kind,
+    });
+    scrap -= UNITS[kind].cost;
+    if (!b.rally)
+      cmds.push({
+        type: "rally",
+        faction: "blue",
+        buildingId: b.id,
+        x: base.guard.x,
+        y: base.guard.y,
+      });
+  }
+}
+
+/** The visible foe nearest any blue building, within 15 tiles. */
+function nearestAttacker(l: Look): Unit | undefined {
+  const near = l.foes
+    .map((u) => ({
+      u,
+      d: Math.min(
+        ...l.myB.map((b) =>
+          dist(u.x, u.y, buildingCenter(b).x, buildingCenter(b).y),
+        ),
+      ),
+    }))
+    .filter((e) => e.d < 15)
+    .sort((a, b) => a.d - b.d);
+  return near[0]?.u;
+}
+
+/** Fight whatever is hitting the base; otherwise hold toward the next wave. */
+function armyStep(base: Base, l: Look, cmds: Command[]): void {
+  const { st, army } = l;
+  const foe = nearestAttacker(l);
+  const idle = army.filter(
+    (u) => u.order.type === "idle" && u.autoTargetId === null,
+  );
+  if (foe && idle.length > 0) {
+    cmds.push({
+      type: "attackMove",
+      faction: "blue",
+      unitIds: idle.map((u) => u.id),
+      x: foe.x,
+      y: foe.y,
+    });
+    return;
+  }
+  if (!st.warned || !st.site || base.heldFor === st.next || army.length === 0)
+    return;
+  base.heldFor = st.next;
+  const hold = base.toward(st.site, 7);
+  cmds.push({
+    type: "attackMove",
+    faction: "blue",
+    unitIds: army.map((u) => u.id),
+    x: hold.x,
+    y: hold.y,
+  });
+}
+
 /** A scripted "decent phone player" (see the header). */
 function humanDefender(w0: World): Brain {
   const hq = hqOf(w0, "blue")!;
@@ -69,186 +291,36 @@ function humanDefender(w0: World): Brain {
       y: hqC.y + ((p.y - hqC.y) / len) * d,
     };
   };
-  const front = toward({ x: w0.width / 2, y: w0.height / 2 }, 5);
-  const build: BuildingKind[] = [
-    "fab-plant",
-    "turret",
-    "airpad",
-    "tech-lab",
-    "turret",
-    "sam-site",
-    "turret",
-    "fab-plant",
-    "sam-site",
-    "turret",
-  ];
-  let bi = 0;
-  let heldFor = 0;
-  const spot = (
-    w: World,
-    kind: BuildingKind,
-    anchor: { x: number; y: number },
-  ) => {
-    const size = BUILDINGS[kind].size;
-    let best: { tx: number; ty: number } | null = null;
-    let bd = Infinity;
-    for (let ty = 0; ty < w.height; ty++)
-      for (let tx = 0; tx < w.width; tx++) {
-        const d = Math.hypot(
-          tx + size / 2 - anchor.x,
-          ty + size / 2 - anchor.y,
-        );
-        if (d < bd && canPlaceBuilding(w, "blue", kind, tx, ty)) {
-          bd = d;
-          best = { tx, ty };
-        }
-      }
-    return best;
+  const base: Base = {
+    hqC,
+    guard,
+    front: toward({ x: w0.width / 2, y: w0.height / 2 }, 5),
+    toward,
+    build: [
+      "fab-plant",
+      "turret",
+      "airpad",
+      "tech-lab",
+      "turret",
+      "sam-site",
+      "turret",
+      "fab-plant",
+      "sam-site",
+      "turret",
+    ],
+    bi: 0,
+    heldFor: 0,
   };
   return (w) => {
     if (w.tick % TICK_RATE !== 0) return [];
+    const l = look(w);
+    if (!l) return [];
     const cmds: Command[] = [];
-    const f = w.factions.blue;
-    const st = survivalStatus(w)!;
-    const mine = [...w.units.values()].filter((u) => u.faction === "blue");
-    const myB = [...w.buildings.values()].filter((b) => b.faction === "blue");
-    const hqB = myB.find((b) => b.kind === "hq");
-    if (!hqB) return cmds;
-    const army = mine.filter((u) => u.kind !== "harvester");
-    const foes = [...w.units.values()].filter(
-      (u) =>
-        u.faction === "red" &&
-        isVisible(w, "blue", Math.floor(u.x), Math.floor(u.y)),
-    );
-    const airThreat =
-      st.nextTheme === "air" ||
-      foes.filter((u) => UNITS[u.kind].domain === "air").length >= 2;
-    const swarmThreat =
-      st.nextTheme === "swarm" ||
-      foes.filter((u) => isInfantry(u.kind)).length >= 4;
-    let scrap = f.scrap;
-    if (f.pending?.ready) {
-      const k = f.pending.kind;
-      const anchor =
-        k === "turret" || k === "sam-site"
-          ? bi % 2
-            ? front
-            : guard
-          : toward({ x: w.width / 2, y: w.height / 2 }, 2);
-      const s = spot(w, k, anchor);
-      if (s)
-        cmds.push({
-          type: "placeBuilding",
-          faction: "blue",
-          tx: s.tx,
-          ty: s.ty,
-        });
-    } else if (!f.pending && bi < build.length) {
-      const next = build[bi]!;
-      const req = BUILDINGS[next].requires;
-      if (
-        scrap >= BUILDINGS[next].cost &&
-        (!req || req.some((r) => myB.some((b) => b.kind === r)))
-      ) {
-        cmds.push({ type: "startBuilding", faction: "blue", building: next });
-        scrap -= BUILDINGS[next].cost;
-        bi++;
-      }
-    }
-    if (
-      mine.filter((u) => u.kind === "harvester").length + hqB.queue.length <
-        4 &&
-      scrap >= 150
-    ) {
-      cmds.push({
-        type: "produce",
-        faction: "blue",
-        buildingId: hqB.id,
-        unit: "harvester",
-      });
-      scrap -= 150;
-    }
-    const count = (k: UnitKind) => army.filter((u) => u.kind === k).length;
-    for (const b of myB) {
-      if (b.queue.length >= 1) continue;
-      let kind: UnitKind | null = null;
-      if (b.kind === "fab-plant") {
-        if (airThreat && count("flak-crawler") < 2 + Math.floor(st.wave / 3))
-          kind = "flak-crawler";
-        else if (
-          swarmThreat &&
-          !unitBlocker(w, "blue", "mortar") &&
-          count("mortar") < 2 + Math.floor(st.wave / 4)
-        )
-          kind = "mortar";
-        else if (!unitBlocker(w, "blue", "mastodon"))
-          kind =
-            army.length % 3 === 0
-              ? "mastodon"
-              : army.length % 3 === 1
-                ? "lancer"
-                : "stinger";
-        else kind = "stinger";
-      } else if (b.kind === "airpad")
-        kind = airThreat
-          ? "raptor"
-          : swarmThreat && !unitBlocker(w, "blue", "hornet")
-            ? "hornet"
-            : count("mender") < 2 && army.length > 8
-              ? "mender"
-              : "wasp";
-      if (!kind || scrap < UNITS[kind].cost) continue;
-      cmds.push({
-        type: "produce",
-        faction: "blue",
-        buildingId: b.id,
-        unit: kind,
-      });
-      scrap -= UNITS[kind].cost;
-      if (!b.rally)
-        cmds.push({
-          type: "rally",
-          faction: "blue",
-          buildingId: b.id,
-          x: guard.x,
-          y: guard.y,
-        });
-    }
-    if (CALLDOWNS) cmds.push(...playerCalldowns(w, foes, army, hqC));
-    // fight whatever is hitting the base; otherwise hold toward the next wave
-    const near = foes
-      .map((u) => ({
-        u,
-        d: Math.min(
-          ...myB.map((b) =>
-            dist(u.x, u.y, buildingCenter(b).x, buildingCenter(b).y),
-          ),
-        ),
-      }))
-      .filter((e) => e.d < 15)
-      .sort((a, b) => a.d - b.d);
-    const idle = army.filter(
-      (u) => u.order.type === "idle" && u.autoTargetId === null,
-    );
-    if (near[0] && idle.length > 0) {
-      cmds.push({
-        type: "attackMove",
-        faction: "blue",
-        unitIds: idle.map((u) => u.id),
-        x: near[0].u.x,
-        y: near[0].u.y,
-      });
-    } else if (st.warned && st.site && heldFor !== st.next && army.length > 0) {
-      heldFor = st.next;
-      const hold = toward(st.site, 7);
-      cmds.push({
-        type: "attackMove",
-        faction: "blue",
-        unitIds: army.map((u) => u.id),
-        x: hold.x,
-        y: hold.y,
-      });
-    }
+    let scrap = buildStep(base, l, w.factions.blue.scrap, cmds);
+    scrap = harvesterStep(l, scrap, cmds);
+    produceStep(base, l, scrap, cmds);
+    if (CALLDOWNS) cmds.push(...playerCalldowns(w, l.foes, l.army, hqC));
+    armyStep(base, l, cmds);
     return cmds;
   };
 }
