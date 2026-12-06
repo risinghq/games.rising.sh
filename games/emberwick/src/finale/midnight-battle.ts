@@ -3,11 +3,11 @@
 // and slams the ground under the player. The fight gets faster in its last stretch.
 import { TAU, clamp, lerp, rnd } from "../core/shared.js";
 import { player } from "../chars/population/placement.js";
-import { TIME } from "../systems/lighting/time_keys.js";
+import { TIME } from "../systems/lighting/time-keys.js";
 import { SCENE } from "../dialog/scene.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { spawnEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
-import { shadowSlam } from "../combat/shadow_slam.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { spawnEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
+import { shadowSlam } from "../combat/shadow-slam.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryEnemy } from "../world/shared-types-helpers.js";
 import { FIELD } from "../world/npc-state.js";

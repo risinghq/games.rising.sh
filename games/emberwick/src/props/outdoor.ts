@@ -1,5 +1,5 @@
 import { PI, lerp, pick, rnd, shade, vary } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { emit } from "../core/geometry/emission.js";
 import {
@@ -13,11 +13,11 @@ import {
   tris,
 } from "../core/geometry/primitives.js";
 import { colBox, colCirc } from "../core/physics.js";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import type { GeomColor, GeomPropOptions, GeomVec2 } from "./context.js";
 import { MET, WOOD, gy, light } from "./context.js";
-import { crate } from "./interior_fixtures.js";
-import { hayBale } from "./specialty_fixtures.js";
+import { crate } from "./interior-fixtures.js";
+import { hayBale } from "./specialty-fixtures.js";
 
 export function fence(points: GeomVec2[], o: GeomPropOptions = {}) {
   // polyline of [x,z] in frame coords; picket fence that follows the ground

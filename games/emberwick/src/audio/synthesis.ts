@@ -2,7 +2,7 @@ import type {
   RulesAudio,
   RulesNoiseOptions,
   RulesToneOptions,
-} from ".//index.js";
+} from "./index.js";
 
 export const AUDIO_SYNTHESIS = {
   tone(

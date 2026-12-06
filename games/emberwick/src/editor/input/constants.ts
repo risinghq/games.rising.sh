@@ -1,6 +1,6 @@
 // ---- editor input: tuning ---------------------------------------------------------------------------------------------------
 import { clamp } from "../../core/shared.js";
-import { EDIT } from "../types_state.js";
+import { EDIT } from "../types-state.js";
 
 export const EDITOR_DIST_MIN = 6,
   EDITOR_DIST_MAX = 140;

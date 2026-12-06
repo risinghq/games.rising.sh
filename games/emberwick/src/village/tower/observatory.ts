@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { PI, col } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { ball, box, cyl, torus } from "../../core/geometry/primitives.js";
@@ -14,10 +14,10 @@ import {
   light,
 } from "../../props/context.js";
 import { bookshelf, chair, table } from "../../props/furniture.js";
-import { rug } from "../../props/interior_fixtures.js";
-import { telescope } from "../../props/specialty_fixtures.js";
-import type { Building } from "../../core/geometry/building_state.js";
-import { withLocal } from "../../core/geometry/building_state.js";
+import { rug } from "../../props/interior-fixtures.js";
+import { telescope } from "../../props/specialty-fixtures.js";
+import type { Building } from "../../core/geometry/building-state.js";
+import { withLocal } from "../../core/geometry/building-state.js";
 import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 
 const ORRERY_POSITION = { x: 0, y: 1.12, z: 0.5 };

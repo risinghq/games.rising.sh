@@ -1,13 +1,13 @@
 import { V3, dampf } from "../core/shared.js";
-import { SU } from "../core/materials/pattern_ids_uniforms.js";
+import { SU } from "../core/materials/pattern-ids-uniforms.js";
 import { ANIMS } from "../props/context.js";
 import { camera, renderer, scene } from "../world/scene.js";
 import { sky } from "../world/sky.js";
 import { updateAnimals } from "../chars/animals.js";
 import { PS } from "../systems/particles.js";
 import { updateGlows } from "../systems/lighting/glows.js";
-import { updateLights } from "../systems/lighting/light_pool.js";
-import { applyTime } from "../systems/lighting/day_night.js";
+import { updateLights } from "../systems/lighting/light-pool.js";
+import { applyTime } from "../systems/lighting/day-night.js";
 import { updateSun } from "../systems/lighting/shadow.js";
 import { updateCutaway } from "../systems/cutaway.js";
 import {
@@ -18,7 +18,7 @@ import { CAM, updateCamera } from "../systems/camera.js";
 import { updatePlayer } from "../systems/player.js";
 import { updateCompanions } from "../systems/companions.js";
 import { updateNPCs } from "../systems/npcs.js";
-import { INTERACT } from "../systems/interaction_state.js";
+import { INTERACT } from "../systems/interaction-state.js";
 import { updateInteract } from "../systems/interaction.js";
 import { updateEffects } from "../systems/effects.js";
 import { updateDoors } from "../systems/doors.js";

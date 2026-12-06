@@ -1,17 +1,17 @@
 import * as THREE from "three";
 import { shade } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { Batch } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
 import { colBox } from "../../core/physics.js";
 import type { GeomColor } from "../../props/context.js";
 import { MET, WOOD } from "../../props/context.js";
-import { flowerBox } from "../../props/lights_plants.js";
-import type { GeomOpening } from "../../core/geometry/building_state.js";
-import { DOORS, withLocal } from "../../core/geometry/building_state.js";
-import type { WallPlan } from "./wall_plan.js";
-import { addWallPiece } from "./wall_plan.js";
+import { flowerBox } from "../../props/lights-plants.js";
+import type { GeomOpening } from "../../core/geometry/building-state.js";
+import { DOORS, withLocal } from "../../core/geometry/building-state.js";
+import type { WallPlan } from "./wall-plan.js";
+import { addWallPiece } from "./wall-plan.js";
 
 const OPENING_FRAME_WIDTH = 0.09;
 

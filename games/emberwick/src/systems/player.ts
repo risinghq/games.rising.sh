@@ -16,7 +16,7 @@ import { G } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
 import { isMoving } from "../dialog/movers.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
 import { AUDIO } from "../audio/audio.js";
 import { EDITOR } from "../editor/api.js";
 

@@ -1,13 +1,13 @@
 // Windows by octagon wall index, per floor. The ground floor also has the door on wall 0.
 import { col } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { cyl, sph, torus } from "../../core/geometry/primitives.js";
 import { MET, SPARKLES, light } from "../../props/context.js";
 import type {
   Building,
   GeomOpening,
-} from "../../core/geometry/building_state.js";
+} from "../../core/geometry/building-state.js";
 import { dr, wn } from "../state.js";
 import {
   TOWER_ROOF_HEIGHT,

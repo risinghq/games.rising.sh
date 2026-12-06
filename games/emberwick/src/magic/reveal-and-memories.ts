@@ -1,11 +1,11 @@
 // ---- reveal: hidden geometry (pattern id + 100) and JS revealables -----------------------------------------------------
 import * as THREE from "three";
-import { SU } from "../core/materials/pattern_ids_uniforms.js";
+import { SU } from "../core/materials/pattern-ids-uniforms.js";
 import { scene } from "../world/scene.js";
 import type { RegionKFire } from "../core/kfires.js";
 import type { ActorNpcSpec } from "../chars/types.js";
 import { CHARS, PART_MAT, setPART_MAT } from "../chars/models/parts.js";
-import { blobMat } from "../chars/models/blob_shadow.js";
+import { blobMat } from "../chars/models/blob-shadow.js";
 import { Character } from "../chars/character.js";
 import { CAM } from "../systems/camera.js";
 import { UI } from "../ui/compose.js";

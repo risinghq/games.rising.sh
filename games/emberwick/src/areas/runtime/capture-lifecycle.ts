@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { PHYS, gridRemove } from "../../core/physics.js";
 import { CARVES, PADS } from "../../core/terrain/layout.js";
-import { fadeGroups } from "../../core/fade_groups.js";
+import { fadeGroups } from "../../core/fade-groups.js";
 import { emitters } from "../../core/emitters.js";
 import {
   ANIMS,
@@ -12,17 +12,17 @@ import {
   SMOKES,
   SPARKLES,
 } from "../../props/context.js";
-import { BUILDINGS, DOORS } from "../../core/geometry/building_state.js";
+import { BUILDINGS, DOORS } from "../../core/geometry/building-state.js";
 import { CANOPIES, NO_GRASS, PATHS } from "../../world/scene.js";
 import { KFIRES } from "../../core/kfires.js";
 import { ANIMALS, CHARS } from "../../chars/models/parts.js";
-import { BLOB_GEO } from "../../chars/models/blob_shadow.js";
+import { BLOB_GEO } from "../../chars/models/blob-shadow.js";
 import { CUT } from "../../systems/cutaway.js";
-import { INTERACT, SPOTS } from "../../systems/interaction_state.js";
+import { INTERACT, SPOTS } from "../../systems/interaction-state.js";
 import { MAPDOTS } from "../../ui/shared.js";
 import { DLG } from "../../dialog/dialogue.js";
 import { BREAKABLES, REVEALS } from "../../magic/magic-types-config.js";
-import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../../combat/enemy-core/state-stats.js";
 import type {
   EditorCapture,
   EditorCaptureKey,

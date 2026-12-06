@@ -1,5 +1,5 @@
 import { R, TAU, pick, rnd, shade } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { box, cyl } from "../core/geometry/primitives.js";
 import { colBox, colCirc } from "../core/physics.js";

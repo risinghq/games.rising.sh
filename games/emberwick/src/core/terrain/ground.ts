@@ -10,7 +10,7 @@ import {
   walkHeight,
 } from "../physics.js";
 import { CARVES, WORLD } from "./layout.js";
-import { terrainH } from "./height_cache.js";
+import { terrainH } from "./height-cache.js";
 import { inCarve } from "./carves.js";
 
 export interface CoreGroundHit {

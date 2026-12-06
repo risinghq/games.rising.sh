@@ -7,7 +7,7 @@ import { idleLines } from "../support.js";
 import { UI } from "../compose.js";
 import { DLG } from "../../dialog/dialogue.js";
 import { SCENE } from "../../dialog/scene.js";
-import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../../combat/enemy-core/state-stats.js";
 
 const FRAME_COLD_BELOW = 0.4,
   FRAME_DEFAULT_WARMTH = 10,

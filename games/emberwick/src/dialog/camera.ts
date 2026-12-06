@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { V3, clamp } from "../core/shared.js";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import { camera } from "../world/scene.js";
 import type { ActorEntity } from "../chars/types.js";
 import { CAM } from "../systems/camera.js";

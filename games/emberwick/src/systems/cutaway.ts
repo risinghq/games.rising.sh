@@ -1,11 +1,11 @@
 // ---- cutaway ---------------------------------------------------------------------------
 import { dampf } from "../core/shared.js";
-import { SU } from "../core/materials/pattern_ids_uniforms.js";
+import { SU } from "../core/materials/pattern-ids-uniforms.js";
 import { pip } from "../core/physics.js";
-import type { FadeGroup } from "../core/fade_groups.js";
-import { fadeGroups } from "../core/fade_groups.js";
-import type { Building } from "../core/geometry/building_state.js";
-import { BUILDINGS } from "../core/geometry/building_state.js";
+import type { FadeGroup } from "../core/fade-groups.js";
+import { fadeGroups } from "../core/fade-groups.js";
+import type { Building } from "../core/geometry/building-state.js";
+import { BUILDINGS } from "../core/geometry/building-state.js";
 import { camera } from "../world/scene.js";
 import { UG } from "../under/state.js";
 import { player } from "../chars/population/placement.js";

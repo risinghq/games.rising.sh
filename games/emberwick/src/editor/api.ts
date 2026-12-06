@@ -4,7 +4,7 @@ import type {
   edPick,
   edScreen,
   editorCamera,
-} from "./camera_pick.js";
+} from "./camera-pick.js";
 import type { edAreaAt, edPlaceAt, edSetTool } from "./objects/index.js";
 import type { edUndo } from "./undo.js";
 import type { updateEditor } from "./frame.js";

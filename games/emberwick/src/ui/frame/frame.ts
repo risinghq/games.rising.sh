@@ -15,7 +15,7 @@ import {
   frameUpdatePrompt,
   frameUpdateToasts,
   frameUpdateTypewriter,
-} from "./prompt_text_toasts.js";
+} from "./prompt-text-toasts.js";
 import { frameUpdateBubbles } from "./bubbles.js";
 import { frameUpdateObjectivePointer } from "./pointer.js";
 import {

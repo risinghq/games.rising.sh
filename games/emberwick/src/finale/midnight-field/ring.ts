@@ -1,5 +1,5 @@
 import { TAU, rnd } from "../../core/shared.js";
-import { spawnEnemy } from "../../combat/enemy-core/enemy_lifecycle.js";
+import { spawnEnemy } from "../../combat/enemy-core/enemy-lifecycle.js";
 import type { StoryEnemy } from "../../world/shared-types-helpers.js";
 import { FIELD } from "../../world/npc-state.js";
 import { FINALE } from "./state.js";

@@ -1,4 +1,4 @@
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box, slab } from "../../core/geometry/primitives.js";
 import { rectPts, walkPoly, walkRect } from "../../core/physics.js";
@@ -8,8 +8,8 @@ import { WOOD } from "../../props/context.js";
 import type {
   GeomCellar,
   GeomRectSpec,
-} from "../../core/geometry/building_state.js";
-import { railing } from "../stairs_fixtures.js";
+} from "../../core/geometry/building-state.js";
+import { railing } from "../stairs-fixtures.js";
 import type { RectPlan } from "./model.js";
 import {
   DEFAULT_FOUNDATION_DEPTH,

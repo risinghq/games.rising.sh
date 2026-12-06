@@ -1,7 +1,7 @@
 import type { StoryConversationFactory } from "./types-and-helpers.js";
-import { TALK_LEADERS } from "./conversations_village-leaders/table.js";
-import { TALK_VILLAGE } from "./conversations_village-people.js";
-import { TALK_OUTSKIRTS } from "./conversations_outskirts.js";
+import { TALK_LEADERS } from "./conversations-village-leaders/table.js";
+import { TALK_VILLAGE } from "./conversations-village-people.js";
+import { TALK_OUTSKIRTS } from "./conversations-outskirts.js";
 
 export const TALK: Record<string, StoryConversationFactory> = {
   ...TALK_LEADERS,

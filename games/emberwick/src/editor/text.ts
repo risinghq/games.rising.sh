@@ -6,12 +6,12 @@ import { AK, AKA } from "../areas/catalogue/kinds.js";
 import { AC_NAMES } from "../areas/catalogue/colors.js";
 import { atokenize } from "../areas/text/read/tokenize.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
-import { EDIT } from "./types_state.js";
+import { EDIT } from "./types-state.js";
 import { edRebuildOv } from "./overlay/rebuild.js";
 import { edPushHist } from "./history.js";
-import { edAreaSelect, edBarState } from "./view_slot.js";
-import { renderInspectorSlot } from "./inspector/render_slot.js";
-import { edKeyHelp } from "./dialogs/key_help.js";
+import { edAreaSelect, edBarState } from "./view-slot.js";
+import { renderInspectorSlot } from "./inspector/render-slot.js";
+import { edKeyHelp } from "./dialogs/key-help.js";
 
 export function edSetTextarea() {
   const ui = EDIT.ui;

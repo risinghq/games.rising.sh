@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { TAU, rnd } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { ball, box, cyl } from "../core/geometry/primitives.js";
-import { terrainH } from "../core/terrain/height_cache.js";
+import { terrainH } from "../core/terrain/height-cache.js";
 import { scene } from "./scene.js";
 import { UG } from "../under/state.js";
 import { CUT } from "../systems/cutaway.js";
-import { SPOTS } from "../systems/interaction_state.js";
+import { SPOTS } from "../systems/interaction-state.js";
 import { UI } from "../ui/compose.js";
 import { G, saveGame } from "../state.js";
 import { AUDIO } from "../audio/audio.js";

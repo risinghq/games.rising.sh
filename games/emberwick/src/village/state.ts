@@ -5,7 +5,7 @@ import type { GeomColor } from "../props/context.js";
 import type {
   Building,
   GeomOpenType,
-} from "../core/geometry/building_state.js";
+} from "../core/geometry/building-state.js";
 
 interface RegionOpeningOpts {
   type?: GeomOpenType;

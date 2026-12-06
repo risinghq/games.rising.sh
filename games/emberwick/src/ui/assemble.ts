@@ -8,8 +8,8 @@ import { feedbackUI } from "./feedback.js";
 import { hudUI } from "./hud.js";
 import { journalUI } from "./journal.js";
 import { mapsUI } from "./maps/object.js";
-import { menuEndingUI } from "./menu_ending.js";
-import { touchDebugUI } from "./touch_debug.js";
+import { menuEndingUI } from "./menu-ending.js";
+import { touchDebugUI } from "./touch-debug.js";
 import { frameUI } from "./frame/frame.js";
 
 // Fills the UI object with the state and every panel's methods. Boot calls it once, before

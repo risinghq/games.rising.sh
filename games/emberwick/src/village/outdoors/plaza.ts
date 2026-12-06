@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { PI } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
-import { worldMat } from "../../core/materials/world_material.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
+import { worldMat } from "../../core/materials/world-material.js";
 import { Batch, OUT } from "../../core/geometry/batches.js";
 import { B } from "../../core/geometry/builder.js";
 import { emit } from "../../core/geometry/emission.js";
-import { geoSrc } from "../../core/geometry/geometry_sources.js";
+import { geoSrc } from "../../core/geometry/geometry-sources.js";
 import {
   box,
   cyl,
@@ -19,7 +19,7 @@ import { addEmitter } from "../../core/emitters.js";
 import type { GeomColor, GeomVec3 } from "../../props/context.js";
 import { MET, WOOD } from "../../props/context.js";
 import { bench } from "../../props/furniture.js";
-import { hayBale } from "../../props/specialty_fixtures.js";
+import { hayBale } from "../../props/specialty-fixtures.js";
 import {
   jackOLantern,
   marketStall,

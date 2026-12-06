@@ -1,5 +1,5 @@
 // ---- the maps and menu entry points, merged into UI by assemble.ts ------------------------------
-import { mapPaintSurface, mapPaintUnderground } from "./base_maps.js";
+import { mapPaintSurface, mapPaintUnderground } from "./base-maps.js";
 import { mapDrawMinimap } from "./minimap.js";
 import {
   mapCanTravel,
@@ -9,13 +9,13 @@ import {
   mapOpenWorldMap,
   mapPickWayfire,
   mapTravelSpots,
-} from "./world_map.js";
+} from "./world-map.js";
 import {
   mapOpenMenu,
   mapOpenSaveCode,
   mapParseSaveCode,
   mapSaveCodeOf,
-} from "./save_code.js";
+} from "./save-code.js";
 import { UI } from "../compose.js";
 
 export const mapsUI = {

@@ -2,15 +2,15 @@
 import { R, TAU, pick, rnd, vary } from "../../core/shared.js";
 import { cyl, sph } from "../../core/geometry/primitives.js";
 import { WATER_Y } from "../../core/physics.js";
-import { terrainH } from "../../core/terrain/height_cache.js";
-import { IVEG } from "../../reg_a/vegetation-types.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
+import { IVEG } from "../../vegetation/vegetation-types.js";
 import type {
   EditorHandle,
   EditorPoint,
   EditorProps,
   EditorResolved,
 } from "../types.js";
-import { AP } from "../catalogue/prop_specs.js";
+import { AP } from "../catalogue/prop-specs.js";
 import { akind } from "../catalogue/kind.js";
 import { q2 } from "../catalogue/ground.js";
 import { aPlant } from "../catalogue/plants.js";

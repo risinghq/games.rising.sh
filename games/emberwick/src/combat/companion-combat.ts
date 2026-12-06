@@ -6,8 +6,8 @@ import { PARTY, player } from "../chars/population/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { G } from "../state.js";
 import type { RulesEnemy } from "./enemy-core/types.js";
-import { COMBAT } from "./enemy-core/state_stats.js";
-import { hurtEnemy } from "./enemy-core/enemy_damage.js";
+import { COMBAT } from "./enemy-core/state-stats.js";
+import { hurtEnemy } from "./enemy-core/enemy-damage.js";
 import { hurtPlayer } from "./player-damage.js";
 import { AUDIO } from "../audio/audio.js";
 

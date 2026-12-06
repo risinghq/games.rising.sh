@@ -1,5 +1,5 @@
 // ---- ghost-light sconces ----
-import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { PAT } from "@/core/materials/pattern-ids-uniforms.js";
 import { B } from "@/core/geometry/builder.js";
 import { box, lathe } from "@/core/geometry/primitives.js";
 import { MET } from "@/props/context.js";

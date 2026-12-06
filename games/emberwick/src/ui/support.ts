@@ -3,7 +3,7 @@ import { groundAt } from "../core/terrain/ground.js";
 import { UG } from "../under/state.js";
 import type { ActorEntity } from "../chars/types.js";
 import { PARTY, player } from "../chars/population/placement.js";
-import { NIGHT } from "../systems/lighting/light_pool.js";
+import { NIGHT } from "../systems/lighting/light-pool.js";
 import { CAM } from "../systems/camera.js";
 import { G, q } from "../state.js";
 

@@ -1,7 +1,7 @@
 import { PI } from "../../core/shared.js";
 import { B } from "../../core/geometry/builder.js";
-import type { Building, GeomRoof } from "../../core/geometry/building_state.js";
-import { chimney } from "../stairs_fixtures.js";
+import type { Building, GeomRoof } from "../../core/geometry/building-state.js";
+import { chimney } from "../stairs-fixtures.js";
 import { gableRoof, hipRoof } from "../roofs.js";
 import type { RectPlan } from "./model.js";
 import { OUT } from "../../core/geometry/batches.js";

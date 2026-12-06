@@ -1,10 +1,10 @@
 // ---- folk: animals --------------------------------------------------------------------------------------------------------------
 import { R, TAU, rnd } from "@/core/shared.js";
-import { terrainH } from "@/core/terrain/height_cache.js";
+import { terrainH } from "@/core/terrain/height-cache.js";
 import type { ActorAnimal } from "@/chars/types.js";
 import { makeAnimal } from "@/chars/animals.js";
 import type { EditorHandle, EditorProps, EditorResolved } from "../../types.js";
-import { AP } from "../../catalogue/prop_specs.js";
+import { AP } from "../../catalogue/prop-specs.js";
 import { akind } from "../../catalogue/kind.js";
 
 const ANIMAL_WANDER_PHASE_MAX = 5,

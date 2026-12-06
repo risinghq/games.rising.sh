@@ -1,7 +1,7 @@
 // ---- humanoid hats ------------------------------------------------------------------------------
 // Offsets are fractions of the head radius.
 import { PI } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { ball, box, cyl, sph } from "../../core/geometry/primitives.js";
 import { MET } from "../../props/context.js";
 import type { ActorLookFull } from "../types.js";

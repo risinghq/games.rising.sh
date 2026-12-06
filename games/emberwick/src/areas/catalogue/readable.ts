@@ -1,5 +1,5 @@
 // ---- a readable thing: a sign, a notice board, a signpost ----------------------------------------
-import { SPOTS } from "../../systems/interaction_state.js";
+import { SPOTS } from "../../systems/interaction-state.js";
 import { say } from "../../dialog/dialogue.js";
 import { converse } from "../../dialog/conversation.js";
 import type { EditorHandle, EditorResolved } from "../types.js";

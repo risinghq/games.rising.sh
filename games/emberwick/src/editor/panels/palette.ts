@@ -4,8 +4,8 @@ import { $ } from "../../ui/shared.js";
 import type { EditorKind } from "../../areas/types.js";
 import { ACATS } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
-import { EDIT } from "../types_state.js";
-import { edIcon } from "../ui_assets.js";
+import { EDIT } from "../types-state.js";
+import { edIcon } from "../ui-assets.js";
 import { edSetTool } from "../objects/index.js";
 import { edIsCompactLayout } from "./touch.js";
 

@@ -1,5 +1,5 @@
 import { PI, pick } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { box, cyl, pumpkin } from "../core/geometry/primitives.js";
 import { MET, WOOD, candle } from "../props/context.js";
 import {
@@ -21,12 +21,12 @@ import {
   painting,
   rug,
   sack,
-} from "../props/interior_fixtures.js";
-import { lanternHang, wallLantern } from "../props/lights_plants.js";
-import { hayBale } from "../props/specialty_fixtures.js";
+} from "../props/interior-fixtures.js";
+import { lanternHang, wallLantern } from "../props/lights-plants.js";
+import { hayBale } from "../props/specialty-fixtures.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { V, dr, wn } from "./state.js";
-import { hangingHerbs, shelfUnit } from "./room_props.js";
+import { hangingHerbs, shelfUnit } from "./room-props.js";
 
 export function buildStore() {
   // ======================= TOBIAS & DAUGHTERS (store, 2 floors) ===========

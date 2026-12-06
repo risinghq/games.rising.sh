@@ -1,9 +1,9 @@
 // ---- editor input: pointer ----------------------------------------------------------------------------------------------------
 import { clamp } from "../../core/shared.js";
 import { camera } from "../../world/scene.js";
-import type { EditorDrag, EditorPick } from "../types_state.js";
-import { EDIT } from "../types_state.js";
-import { edFly, edGround, edPick, editorCamera } from "../camera_pick.js";
+import type { EditorDrag, EditorPick } from "../types-state.js";
+import { EDIT } from "../types-state.js";
+import { edFly, edGround, edPick, editorCamera } from "../camera-pick.js";
 import { edRebuildOv } from "../overlay/rebuild.js";
 import {
   edFinishLine,
@@ -28,7 +28,7 @@ import {
   setEditorZoom,
 } from "./constants.js";
 import { edDragEnd, edDragMove, edDragStart, edSnapW } from "./drag.js";
-import { edHint } from "../view_slot.js";
+import { edHint } from "../view-slot.js";
 
 export function bindPointer(el: HTMLCanvasElement) {
   el.addEventListener("wheel", onEditorWheel, { passive: false });

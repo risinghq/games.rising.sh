@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { PI } from "../core/shared.js";
-import { SU } from "../core/materials/pattern_ids_uniforms.js";
-import { GLSL_NOISE } from "../core/materials/glsl_noise.js";
+import { SU } from "../core/materials/pattern-ids-uniforms.js";
+import { GLSL_NOISE } from "../core/materials/glsl-noise.js";
 import { WATER_Y } from "../core/physics.js";
-import { HC } from "../core/terrain/height_cache.js";
+import { HC } from "../core/terrain/height-cache.js";
 import { scene } from "./scene.js";
 import { heightTex } from "./terrain.js";
 

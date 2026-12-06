@@ -1,8 +1,8 @@
 // ---- quest locators: where the journal arrow points for a stage -----------------------------------
 // A stage's `at()` returns the spot to mark, or null for no arrow.
 import { MOUTH, REG } from "../../core/terrain/layout.js";
-import type { RegionPoint } from "../../reg_a/vegetation-types.js";
-import { LAMPS, SITES } from "../../reg_b/region-types-paths.js";
+import type { RegionPoint } from "../../vegetation/vegetation-types.js";
+import { LAMPS, SITES } from "../../regions/region-types-paths.js";
 import { UG, UGP } from "../../under/state.js";
 import { V } from "../../village/state.js";
 import { player } from "../../chars/population/placement.js";

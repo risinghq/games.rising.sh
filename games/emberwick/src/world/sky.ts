@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { IS_TOUCH, V3 } from "../core/shared.js";
-import { SU } from "../core/materials/pattern_ids_uniforms.js";
-import { GLSL_NOISE } from "../core/materials/glsl_noise.js";
+import { SU } from "../core/materials/pattern-ids-uniforms.js";
+import { GLSL_NOISE } from "../core/materials/glsl-noise.js";
 import { scene } from "./scene.js";
 
 // ---- lights ----------------------------------------------------------------

@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { rnd } from "@/core/shared.js";
-import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { PAT } from "@/core/materials/pattern-ids-uniforms.js";
 import { Batch } from "@/core/geometry/batches.js";
 import { B } from "@/core/geometry/builder.js";
 import { box } from "@/core/geometry/primitives.js";
 import { addColW } from "@/core/physics.js";
-import { withLocal } from "@/core/geometry/building_state.js";
+import { withLocal } from "@/core/geometry/building-state.js";
 import { scene } from "@/world/scene.js";
 import { UGM, UGMAT, UGP } from "../../state.js";
 

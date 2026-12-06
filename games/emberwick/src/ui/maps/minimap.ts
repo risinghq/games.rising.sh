@@ -25,7 +25,7 @@ import {
   mapTargetDiamond,
 } from "./style.js";
 import { UI } from "../compose.js";
-import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../../combat/enemy-core/state-stats.js";
 import { EDITOR } from "../../editor/api.js";
 
 function mapDrawWayfires(g: CanvasRenderingContext2D) {

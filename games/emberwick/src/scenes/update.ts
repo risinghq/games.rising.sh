@@ -1,13 +1,13 @@
 import { clamp, rnd } from "../core/shared.js";
-import { LAMPS, SITES, STONESETS } from "../reg_b/region-types-paths.js";
+import { LAMPS, SITES, STONESETS } from "../regions/region-types-paths.js";
 import { UG, UGP } from "../under/state.js";
 import { player } from "../chars/population/placement.js";
 import { UI } from "../ui/compose.js";
 import { G, q, qSet, saveGame } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { killEnemy, spawnEnemy } from "../combat/enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { killEnemy, spawnEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import type { StoryCharacter } from "../story/types-and-helpers.js";
 import { BR, EL, N, fireLit } from "../story/types-and-helpers.js";
 import type { StoryEnemy } from "../world/shared-types-helpers.js";
@@ -17,15 +17,15 @@ import { updateFenWisps } from "../world/fen-wisps.js";
 import { updateSlab } from "../world/barrow.js";
 import { updateHart } from "../world/hart.js";
 import { STATE } from "./shared.js";
-import { sceneAlarm, sceneLit } from "./act_one/arrival.js";
-import { sceneWaveDone } from "./north_watch.js";
+import { sceneAlarm, sceneLit } from "./act-one/arrival.js";
+import { sceneWaveDone } from "./north-watch.js";
 import {
   sceneAda,
   sceneConfession,
   sceneWispLearned,
-} from "./act_two/index.js";
-import { sceneHollow } from "./act_three.js";
-import { askField } from "../finale/midnight-field/ask_field.js";
+} from "./act-two/index.js";
+import { sceneHollow } from "./act-three.js";
+import { askField } from "../finale/midnight-field/ask-field.js";
 import { finaleUpdate } from "../finale/midnight-battle.js";
 import { updateHartDissolve } from "../finale/hart-dissolve.js";
 

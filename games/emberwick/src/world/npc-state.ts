@@ -1,7 +1,7 @@
 import { PI } from "../core/shared.js";
 import { addCircW } from "../core/physics.js";
-import { terrainH } from "../core/terrain/height_cache.js";
-import { SITES } from "../reg_b/region-types-paths.js";
+import { terrainH } from "../core/terrain/height-cache.js";
+import { SITES } from "../regions/region-types-paths.js";
 import { CHARS } from "../chars/models/parts.js";
 import { PARTY } from "../chars/population/placement.js";
 import { G, q } from "../state.js";

@@ -1,21 +1,21 @@
 // ---- the humanoid rig --------------------------------------------------------------------------
 import * as THREE from "three";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { ball, box } from "../../core/geometry/primitives.js";
 import type { ActorLook, ActorLookFull, ActorRig } from "../types.js";
 import { partMesh } from "./parts.js";
-import { makeBlobShadow } from "./blob_shadow.js";
+import { makeBlobShadow } from "./blob-shadow.js";
 import type { HumanoidProportions } from "./proportions.js";
 import { DEFAULT_HUMANOID_LOOK, humanoidProportions } from "./proportions.js";
 import { drawTorso } from "./figure/torso.js";
 import { drawHead } from "./figure/head.js";
 import { drawHair } from "./figure/hair.js";
-import { drawEarsAndHorns } from "./figure/ears_horns.js";
+import { drawEarsAndHorns } from "./figure/ears-horns.js";
 import { drawTail } from "./figure/tail.js";
 import { drawBeard } from "./figure/beard.js";
 import { drawHat } from "./headwear.js";
 import { drawBackItem, drawCloak, drawHipAndChestItems } from "./gear.js";
-import { attachHeldItem } from "./held_items.js";
+import { attachHeldItem } from "./held-items.js";
 
 const UPPER_ARM = {
   y: 0.55,

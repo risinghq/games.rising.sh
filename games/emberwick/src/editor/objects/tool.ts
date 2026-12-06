@@ -4,13 +4,13 @@ import { UI } from "../../ui/compose.js";
 import type { EditorPoint } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import { EDIT } from "../types_state.js";
-import { edRollLooks, edToolLooks } from "../tool_looks.js";
-import { ED_NAMES } from "../ui_assets.js";
+import { EDIT } from "../types-state.js";
+import { edRollLooks, edToolLooks } from "../tool-looks.js";
+import { ED_NAMES } from "../ui-assets.js";
 import { edRebuildOv } from "../overlay/rebuild.js";
 import { edGhostBuild, edGhostClear } from "../ghost.js";
-import { edHint } from "../view_slot.js";
-import { renderInspectorSlot as edRenderInspector } from "../inspector/render_slot.js";
+import { edHint } from "../view-slot.js";
+import { renderInspectorSlot as edRenderInspector } from "../inspector/render-slot.js";
 import { edReplaceObj, edAddObj, edObjCopy } from "./edit.js";
 import { edAreaAt } from "./area.js";
 

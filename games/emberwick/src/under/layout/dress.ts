@@ -1,14 +1,14 @@
 // ---- walls dressed as they are raised: timber props in tunnels, lumpy rock in the cave ---------
 import { TAU, lerp, rnd, vary } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B, UD0 } from "../../core/geometry/builder.js";
 import { sph } from "../../core/geometry/primitives.js";
 import { pip } from "../../core/physics.js";
-import { terrainH } from "../../core/terrain/height_cache.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
 import { inCarve } from "../../core/terrain/carves.js";
-import { BUILDINGS } from "../../core/geometry/building_state.js";
+import { BUILDINGS } from "../../core/geometry/building-state.js";
 import { inMouth } from "../../world/ground.js";
-import type { RegionPoint } from "../../reg_a/vegetation-types.js";
+import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 import type { RegionUnderRegion } from "../state.js";
 import { UGP, UGR } from "../state.js";
 import { ugFloorAt } from "../regions/shapes.js";

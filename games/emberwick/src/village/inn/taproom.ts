@@ -17,9 +17,9 @@ import {
   kegRack,
   painting,
   rug,
-} from "../../props/interior_fixtures.js";
-import { chandelier, plantPot } from "../../props/lights_plants.js";
-import { fireplace } from "../room_props.js";
+} from "../../props/interior-fixtures.js";
+import { chandelier, plantPot } from "../../props/lights-plants.js";
+import { fireplace } from "../room-props.js";
 
 export function furnishInnTaproom() {
   fireplace(-6.75, 0.5, PI / 2, {

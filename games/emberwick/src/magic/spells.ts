@@ -1,7 +1,7 @@
 import { R, TAU, pick, rnd } from "../core/shared.js";
 import { groundAt } from "../core/terrain/ground.js";
 import { addEmitter, emitters } from "../core/emitters.js";
-import { LAMPS, STONESETS, THORNS } from "../reg_b/region-types-paths.js";
+import { LAMPS, STONESETS, THORNS } from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { PARTY, player } from "../chars/population/placement.js";
@@ -16,8 +16,8 @@ import { setFireLit } from "./fire/index.js";
 import { _lp } from "./lantern.js";
 import { flash, ring } from "./effects.js";
 import { breakIt, burnThorns, lightLamp, raiseStones } from "./magic-world.js";
-import { COMBAT } from "../combat/enemy-core/state_stats.js";
-import { hurtEnemiesAround } from "../combat/enemy-core/enemy_damage.js";
+import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { hurtEnemiesAround } from "../combat/enemy-core/enemy-damage.js";
 import { AUDIO } from "../audio/audio.js";
 
 // ---- spells --------------------------------------------------------------------------------------------------------------

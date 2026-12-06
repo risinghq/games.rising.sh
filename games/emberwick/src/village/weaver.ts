@@ -1,5 +1,5 @@
 import { PI, pick, vary } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, sph, torus } from "../core/geometry/primitives.js";
 import { colBox, colCirc } from "../core/physics.js";
@@ -13,11 +13,11 @@ import {
   table,
 } from "../props/furniture.js";
 import { mug, plate } from "../props/tableware.js";
-import { rug } from "../props/interior_fixtures.js";
+import { rug } from "../props/interior-fixtures.js";
 import { fence } from "../props/outdoor.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { V, dr, wn } from "./state.js";
-import { fireplace, hangingHerbs } from "./room_props.js";
+import { fireplace, hangingHerbs } from "./room-props.js";
 
 export function buildWeaver() {
   // ======================= WEAVER'S COTTAGE (thatch) ======================

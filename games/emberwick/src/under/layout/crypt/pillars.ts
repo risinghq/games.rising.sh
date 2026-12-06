@@ -1,5 +1,5 @@
 // ---- pillars of the founders' chamber ----
-import { PAT } from "@/core/materials/pattern_ids_uniforms.js";
+import { PAT } from "@/core/materials/pattern-ids-uniforms.js";
 import { box } from "@/core/geometry/primitives.js";
 import { colBox } from "@/core/physics.js";
 

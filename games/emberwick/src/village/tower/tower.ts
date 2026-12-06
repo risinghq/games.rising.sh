@@ -8,12 +8,12 @@ import {
   TOWER_WALL_THICKNESS,
   TOWER_WALL_TOP,
 } from "./dimensions.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
-import type { Building } from "../../core/geometry/building_state.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
+import type { Building } from "../../core/geometry/building-state.js";
 import { buildOct } from "../../build/octagonal.js";
 import { V } from "../state.js";
 import { addTowerFinial, towerOpenings } from "./openings.js";
-import { furnishAlchemyLab } from "./alchemy_lab.js";
+import { furnishAlchemyLab } from "./alchemy-lab.js";
 import { furnishLibrary } from "./library.js";
 import { furnishObservatory } from "./observatory.js";
 import { dressTowerGrounds } from "./grounds.js";

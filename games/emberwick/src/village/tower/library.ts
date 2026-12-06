@@ -1,14 +1,14 @@
 import { PI, col } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box } from "../../core/geometry/primitives.js";
 import { SPARKLES, WOOD, candle } from "../../props/context.js";
 import { armchair, bookshelf, chair, table } from "../../props/furniture.js";
 import { bottle } from "../../props/tableware.js";
-import { rug } from "../../props/interior_fixtures.js";
-import { lanternHang } from "../../props/lights_plants.js";
-import { globe } from "../../props/specialty_fixtures.js";
-import type { Building } from "../../core/geometry/building_state.js";
+import { rug } from "../../props/interior-fixtures.js";
+import { lanternHang } from "../../props/lights-plants.js";
+import { globe } from "../../props/specialty-fixtures.js";
+import type { Building } from "../../core/geometry/building-state.js";
 import { TOWER_FLOOR, towerWallPos } from "./dimensions.js";
 
 export function furnishLibrary(b: Building) {

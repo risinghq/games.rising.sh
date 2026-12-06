@@ -7,8 +7,8 @@ import {
   wDowns,
   wFen,
   wGloam,
-} from "../core/terrain/natural_height.js";
-import { mountainH, terrainH } from "../core/terrain/height_cache.js";
+} from "../core/terrain/natural-height.js";
+import { mountainH, terrainH } from "../core/terrain/height-cache.js";
 import type { GeomVec2 } from "../props/context.js";
 import type { GeomPath } from "./types.js";
 import { PATHS, PLAZA } from "./scene.js";

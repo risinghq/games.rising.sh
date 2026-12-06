@@ -12,7 +12,7 @@ import {
 } from "./plaza.js";
 import { addRoadPaths, placeLampPosts, placeRoadsideProps } from "./roads.js";
 import { buildFishersDock, buildRiverBridge } from "./crossings.js";
-import { scatterWaterPlants } from "./water_plants.js";
+import { scatterWaterPlants } from "./water-plants.js";
 import {
   buildChickenPen,
   buildPumpkinPatch,

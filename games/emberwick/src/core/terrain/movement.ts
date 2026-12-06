@@ -2,7 +2,7 @@
 import type { CorePoint } from "../shared.js";
 import type { CoreWalkSurface } from "../physics.js";
 import { DROP, STEP } from "../physics.js";
-import { mountainH } from "./height_cache.js";
+import { mountainH } from "./height-cache.js";
 import type { CoreGroundHit } from "./ground.js";
 import { groundAt, pushOut } from "./ground.js";
 

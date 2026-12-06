@@ -12,7 +12,7 @@ import { DLG, dlgAdvance } from "../../dialog/dialogue.js";
 import { SCENE } from "../../dialog/scene.js";
 import { SPELLS, SPELL_ORDER } from "../../magic/magic-types-config.js";
 import { cast } from "../../magic/spells.js";
-import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../../combat/enemy-core/state-stats.js";
 import { AUDIO } from "../../audio/audio.js";
 
 const MARKER_OPACITY = 0.9;

@@ -18,7 +18,7 @@
 import type * as THREE from "three";
 import type { PHYS } from "../core/physics.js";
 import type { CARVES, PADS } from "../core/terrain/layout.js";
-import type { fadeGroups } from "../core/fade_groups.js";
+import type { fadeGroups } from "../core/fade-groups.js";
 import type { emitters } from "../core/emitters.js";
 import type {
   ANIMS,
@@ -31,16 +31,16 @@ import type {
   BUILDINGS,
   Building,
   DOORS,
-} from "../core/geometry/building_state.js";
+} from "../core/geometry/building-state.js";
 import type { GeomBaseVeg } from "../world/types.js";
 import type { CANOPIES, NO_GRASS, PATHS } from "../world/scene.js";
 import type { KFIRES } from "../core/kfires.js";
 import type { ANIMALS, CHARS } from "../chars/models/parts.js";
 import type { Character } from "../chars/character.js";
-import type { SPOTS } from "../systems/interaction_state.js";
+import type { SPOTS } from "../systems/interaction-state.js";
 import type { MAPDOTS } from "../ui/shared.js";
 import type { BREAKABLES, REVEALS } from "../magic/magic-types-config.js";
-import type { COMBAT } from "../combat/enemy-core/state_stats.js";
+import type { COMBAT } from "../combat/enemy-core/state-stats.js";
 
 export type EditorPoint = [number, number];
 export type EditorBounds = { x0: number; x1: number; z0: number; z1: number };

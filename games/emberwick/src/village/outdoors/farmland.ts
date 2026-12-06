@@ -1,12 +1,12 @@
 // Pumpkin patch and scarecrow west of the weaver.
 import { pick, rnd } from "../../core/shared.js";
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { box, pumpkin } from "../../core/geometry/primitives.js";
 import { colBox } from "../../core/physics.js";
-import { terrainH } from "../../core/terrain/height_cache.js";
+import { terrainH } from "../../core/terrain/height-cache.js";
 import { WOOD, gy } from "../../props/context.js";
-import { hayBale } from "../../props/specialty_fixtures.js";
+import { hayBale } from "../../props/specialty-fixtures.js";
 import { fence, scarecrow } from "../../props/outdoor.js";
 import { NO_GRASS } from "../../world/scene.js";
 import { OUT } from "../../core/geometry/batches.js";

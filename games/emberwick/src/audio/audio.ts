@@ -1,5 +1,5 @@
-import type { RulesAudio } from ".//index.js";
-import { AUDIO_STATE } from ".//index.js";
+import type { RulesAudio } from "./index.js";
+import { AUDIO_STATE } from "./index.js";
 import { AUDIO_SETUP } from "./setup.js";
 import { AUDIO_SYNTHESIS } from "./synthesis.js";
 import { AUDIO_INTERFACE_EFFECTS } from "./effects/interface.js";

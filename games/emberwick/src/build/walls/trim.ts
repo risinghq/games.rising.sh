@@ -1,9 +1,9 @@
-import { PAT } from "../../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { box } from "../../core/geometry/primitives.js";
 import type { GeomColor } from "../../props/context.js";
-import type { GeomWallStyle } from "../../core/geometry/building_state.js";
-import type { WallPlan } from "./wall_plan.js";
-import { wallRunsBetweenDoors } from "./wall_plan.js";
+import type { GeomWallStyle } from "../../core/geometry/building-state.js";
+import type { WallPlan } from "./wall-plan.js";
+import { wallRunsBetweenDoors } from "./wall-plan.js";
 
 const TIMBER_FACE_OFFSET = 0.025;
 

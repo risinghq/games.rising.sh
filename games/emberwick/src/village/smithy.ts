@@ -1,18 +1,18 @@
 import { PI, R, pick, rnd } from "../core/shared.js";
-import { PAT } from "../core/materials/pattern_ids_uniforms.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl, sph, torus } from "../core/geometry/primitives.js";
 import { colBox } from "../core/physics.js";
 import { MET, WOOD, candle, gy } from "../props/context.js";
 import { table } from "../props/furniture.js";
-import { barrel, counter, crate } from "../props/interior_fixtures.js";
-import { lanternHang, wallLantern } from "../props/lights_plants.js";
+import { barrel, counter, crate } from "../props/interior-fixtures.js";
+import { lanternHang, wallLantern } from "../props/lights-plants.js";
 import {
   anvil,
   armorStand,
   grindstone,
   weaponRack,
-} from "../props/specialty_fixtures.js";
+} from "../props/specialty-fixtures.js";
 import { woodpile } from "../props/outdoor.js";
 import { buildRect } from "../build/rectangular/plan.js";
 import { kfire } from "../core/kfires.js";

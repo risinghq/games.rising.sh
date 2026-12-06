@@ -1,15 +1,15 @@
 import type { EditorArea, EditorPoint } from "../../areas/types.js";
 import { aheader, aserialize } from "../../areas/text/write.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import type { EditorOpts } from "../types_state.js";
-import { EDIT } from "../types_state.js";
-import type { EditorDraft } from "../tool_looks.js";
+import type { EditorOpts } from "../types-state.js";
+import { EDIT } from "../types-state.js";
+import type { EditorDraft } from "../tool-looks.js";
 import { edRebuildOv } from "../overlay/rebuild.js";
 import { edPushHist } from "../history.js";
-import { edHint, edRefreshAll } from "../view_slot.js";
-import { renderInspectorSlot as edRenderInspector } from "../inspector/render_slot.js";
+import { edHint, edRefreshAll } from "../view-slot.js";
+import { renderInspectorSlot as edRenderInspector } from "../inspector/render-slot.js";
 import { edCodeMarks, edLineTop, edRevealLine } from "../text.js";
-import { edKeyHelp } from "../dialogs/key_help.js";
+import { edKeyHelp } from "../dialogs/key-help.js";
 import { edNewArea } from "./area.js";
 
 export function edSelect(i: number, o: EditorOpts = {}) {

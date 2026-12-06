@@ -1,6 +1,6 @@
 // ---- setup: the characters who are not placed by the area text ---------------------------------------------------------------------
 import { DEG, PI } from "../../core/shared.js";
-import { SITES } from "../../reg_b/region-types-paths.js";
+import { SITES } from "../../regions/region-types-paths.js";
 import { UGP } from "../../under/state.js";
 import { V } from "../../village/state.js";
 import { Character } from "../../chars/character.js";

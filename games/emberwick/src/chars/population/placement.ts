@@ -1,7 +1,7 @@
 // Who lives where. Helpers that turn building-local positions into actor spawn fields.
 import type { CoreVec2 } from "../../core/shared.js";
 import { DEG } from "../../core/shared.js";
-import type { Building } from "../../core/geometry/building_state.js";
+import type { Building } from "../../core/geometry/building-state.js";
 import type { ActorCircle, ActorInB } from "../types.js";
 import type { Character } from "../character.js";
 

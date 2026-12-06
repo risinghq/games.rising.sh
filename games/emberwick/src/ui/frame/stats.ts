@@ -10,7 +10,7 @@ import { CUT } from "../../systems/cutaway.js";
 import { $ } from "../shared.js";
 import { UI } from "../compose.js";
 import { q } from "../../state.js";
-import { COMBAT } from "../../combat/enemy-core/state_stats.js";
+import { COMBAT } from "../../combat/enemy-core/state-stats.js";
 import { FPS } from "../../main/renderer.js";
 
 const FRAME_STATS_REFRESH_SECONDS = 0.25,

@@ -1,7 +1,7 @@
 import { R, TAU, pick, rnd } from "../core/shared.js";
 import { WATER_Y } from "../core/physics.js";
-import { inWorld, terrainH } from "../core/terrain/height_cache.js";
-import { LAMPS } from "../reg_b/region-types-paths.js";
+import { inWorld, terrainH } from "../core/terrain/height-cache.js";
+import { LAMPS } from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { player } from "../chars/population/placement.js";
@@ -10,8 +10,8 @@ import { CUT } from "../systems/cutaway.js";
 import { DLG } from "../dialog/dialogue.js";
 import { SCENE } from "../dialog/scene.js";
 import type { RulesSafeCircle } from "./enemy-core/types.js";
-import { COMBAT } from "./enemy-core/state_stats.js";
-import { spawnEnemy } from "./enemy-core/enemy_lifecycle.js";
+import { COMBAT } from "./enemy-core/state-stats.js";
+import { spawnEnemy } from "./enemy-core/enemy-lifecycle.js";
 
 // ---- spawning ---------------------------------------------------------------------------------------------------------
 // zones: { x, z, r, max, types, when() } — supplied by the story
