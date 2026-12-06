@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { SHAPES } from "../data.js";
+import { SHAPES } from "../data/index.js";
 import type { Branch, Tree } from "../types.js";
 import { DEG, RNG, TAU, V3, clamp, lerp, smooth } from "../util.js";
 import { addLeaves } from "./leaves.js";

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { SEASONS } from "../data.js";
+import { SEASONS } from "../data/index.js";
 import { useU } from "../geometry/uniforms.js";
 import { texGrass } from "../textures/scenery.js";
 import type { Tree } from "../types.js";

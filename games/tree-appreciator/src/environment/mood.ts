@@ -1,4 +1,4 @@
-import { MOODS, SEASONS, type Mood, type Particles } from "../data.js";
+import { MOODS, SEASONS, type Mood, type Particles } from "../data/index.js";
 import type { Season } from "../types.js";
 import { DEG, V3, easeInOut, lerp, lin } from "../util.js";
 import type * as THREE from "three";

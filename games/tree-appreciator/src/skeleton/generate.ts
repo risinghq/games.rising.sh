@@ -1,4 +1,4 @@
-import { SPECIES } from "../data.js";
+import { SPECIES } from "../data/index.js";
 import type { Season, Species, Tree, TreeOptions } from "../types.js";
 import { RNG, TAU, V3 } from "../util.js";
 import { placeFruit } from "./fruit.js";

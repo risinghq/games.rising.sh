@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { KIND } from "../data.js";
+import { KIND } from "../data/index.js";
 import { sideWord } from "../differences/placement.js";
 import type { Diff, Side } from "../differences/types.js";
 import { Env } from "../environment/index.js";

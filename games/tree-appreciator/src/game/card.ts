@@ -1,4 +1,4 @@
-import { KIND } from "../data.js";
+import { KIND } from "../data/index.js";
 import { fmtInt, fmtTime, pad3 } from "../util.js";
 import { el } from "./dom.js";
 import { leafRating } from "./hud.js";
