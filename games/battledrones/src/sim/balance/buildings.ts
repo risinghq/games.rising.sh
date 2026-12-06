@@ -1,4 +1,4 @@
-import { type BuildingKind } from "../types";
+import type { BuildingKind } from "../types";
 import type { ArmedStats } from "./armed";
 
 interface BuildingStats extends ArmedStats {

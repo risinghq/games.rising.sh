@@ -1,4 +1,4 @@
-import { type ArmorClass, type DamageType } from "../types";
+import type { ArmorClass, DamageType } from "../types";
 import type { ArmedStats } from "./armed";
 
 /** Damage multiplier by damage type (row) vs armor class (column). */

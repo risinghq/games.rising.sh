@@ -1,4 +1,4 @@
-import { type DamageType, type TargetDomain, type WeaponFx } from "../types";
+import type { DamageType, TargetDomain, WeaponFx } from "../types";
 
 /** Weapon/armor fields shared by units and armed buildings. */
 export interface ArmedStats {

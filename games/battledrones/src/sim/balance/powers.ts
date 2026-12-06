@@ -1,4 +1,4 @@
-import { type UnitKind } from "../types";
+import type { UnitKind } from "../types";
 
 /**
  * Commander calldowns (powers.ts). A Command meter per side (0–100) fills

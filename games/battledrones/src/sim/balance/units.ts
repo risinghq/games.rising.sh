@@ -1,9 +1,4 @@
-import {
-  type ArmorClass,
-  type BuildingKind,
-  type Domain,
-  type UnitKind,
-} from "../types";
+import type { ArmorClass, BuildingKind, Domain, UnitKind } from "../types";
 import type { ArmedStats } from "./armed";
 
 interface UnitStats extends ArmedStats {

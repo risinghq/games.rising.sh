@@ -1,4 +1,4 @@
-import { type UnitKind } from "../types";
+import type { UnitKind } from "../types";
 
 /**
  * Map objectives (objectives.ts): capturable Uplink relays in the contested
