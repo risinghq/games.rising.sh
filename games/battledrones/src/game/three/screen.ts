@@ -135,106 +135,155 @@ export class ScreenLayer {
 
   /** Draw every live label (after the frame's bars and marks). */
   drawLabels(): void {
-    const ctx = this.ctx;
     for (const l of this.labels) {
       if (!l.visible || l.alpha <= 0.01 || !l.text) continue;
       const p = this.rig.project(l.x, l.y, l.h);
       if (p.behind) continue;
       const size = l.size * l.scale;
       if (size < 2) continue;
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, l.alpha);
-      ctx.font = this.font(size);
-      ctx.textAlign = "center";
-      ctx.textBaseline = l.oy === 0.5 ? "middle" : "alphabetic";
-      const ax = p.x + l.dx;
-      let x = ax;
-      let y = p.y + l.dy - (l.oy === 0.5 ? 0 : size * 0.18);
-      if (l.bg) {
-        const w = Math.round(ctx.measureText(l.text).width + PLATE_PAD_X * 2);
-        const hh = Math.round(size + PLATE_PAD_Y * 2);
-        // the plate spans the cap height and descenders round the baseline y
-        const above = size * 0.78 + PLATE_PAD_Y;
-        const tail = l.tail ? TAIL : 0;
-        y -= tail;
-        const m = l.pin ?? 0;
-        if (l.pin !== undefined) {
-          x = Math.min(this.w - m - w / 2, Math.max(m + w / 2, x));
-          y = Math.min(
-            this.h - m - tail - (hh - above),
-            Math.max(m + above, y),
-          );
-        }
-        if (l.avoid)
-          for (const r of l.avoid) {
-            // under a HUD widget: slide to whichever side of it is nearer and still on screen
-            if (
-              x + w / 2 <= r.x0 ||
-              x - w / 2 >= r.x1 ||
-              y - above + hh + tail <= r.y0 ||
-              y - above >= r.y1
-            )
-              continue;
-            const toL = r.x0 - 4 - w / 2;
-            const toR = r.x1 + 4 + w / 2;
-            const okL = toL >= m + w / 2;
-            const okR = toR <= this.w - m - w / 2;
-            if (okL && (!okR || x - toL <= toR - x)) x = toL;
-            else if (okR) x = toR;
-          }
-        x = this.snap(x);
-        y = this.snap(y);
-        // (the 1 px rim sits on the device pixel grid: half-pixel offset when it spans an odd count)
-        const o = (Math.round(this.dpr) % 2) / (2 * this.dpr);
-        const top = Math.round(y - above) + o;
-        const left = Math.round(x - w / 2) + o;
-        // a soft drop shadow lifts the plate off busy terrain
-        ctx.shadowColor = "rgba(0,0,0,0.45)";
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetY = 2;
-        plate(
-          ctx,
-          left,
-          top,
-          w,
-          hh,
-          PLATE_R,
-          l.tail
-            ? Math.min(
-                left + w - PLATE_R - TAIL,
-                Math.max(left + PLATE_R + TAIL, ax),
-              )
-            : null,
-        );
-        ctx.fillStyle = l.bg;
-        ctx.fill();
-        ctx.shadowColor = "transparent";
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = l.border ?? "rgba(255,255,255,0.14)";
-        ctx.stroke();
-      } else {
-        if (l.pin !== undefined)
-          x = Math.min(this.w - l.pin, Math.max(l.pin, x));
-        x = this.snap(x);
-        y = this.snap(y);
-      }
-      if (l.shadow) {
-        ctx.shadowColor = "rgba(0,0,0,0.55)";
-        ctx.shadowBlur = 6;
-        ctx.shadowOffsetY = 2;
-      }
-      if (l.stroke) {
-        ctx.lineJoin = "round";
-        ctx.lineWidth = Math.max(2.5, size / 4.2);
-        ctx.strokeStyle = l.stroke;
-        ctx.strokeText(l.text, x, y);
-        ctx.shadowColor = "transparent";
-      }
-      ctx.fillStyle = l.color;
-      ctx.fillText(l.text, x, y);
-      ctx.restore();
+      this.drawLabel(l, p.x + l.dx, p.y + l.dy, size);
     }
   }
+
+  /** One label at its anchor's screen point (CSS px). */
+  private drawLabel(l: Label, ax: number, ay: number, size: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, l.alpha);
+    ctx.font = this.font(size);
+    ctx.textAlign = "center";
+    ctx.textBaseline = l.oy === 0.5 ? "middle" : "alphabetic";
+    const y = ay - (l.oy === 0.5 ? 0 : size * 0.18);
+    const [tx, ty] = l.bg
+      ? this.drawPlate(l, l.bg, ax, y, size)
+      : this.placeBare(l, ax, y);
+    paintText(ctx, l, size, tx, ty);
+    ctx.restore();
+  }
+
+  /** A bare label's text point: inside its pin margin, on the pixel grid. */
+  private placeBare(l: Label, x: number, y: number): [number, number] {
+    if (l.pin !== undefined) x = Math.min(this.w - l.pin, Math.max(l.pin, x));
+    return [this.snap(x), this.snap(y)];
+  }
+
+  /** Draw a label's backing plate; returns the text point it settled on. */
+  private drawPlate(
+    l: Label,
+    bg: string,
+    ax: number,
+    y: number,
+    size: number,
+  ): [number, number] {
+    const ctx = this.ctx;
+    const b: PlateBox = {
+      w: Math.round(ctx.measureText(l.text).width + PLATE_PAD_X * 2),
+      hh: Math.round(size + PLATE_PAD_Y * 2),
+      // the plate spans the cap height and descenders round the baseline y
+      above: size * 0.78 + PLATE_PAD_Y,
+      tail: l.tail ? TAIL : 0,
+    };
+    const [px, py] = this.placePlate(l, b, ax, y - b.tail);
+    const x = this.snap(px);
+    const ty = this.snap(py);
+    // (the 1 px rim sits on the device pixel grid: half-pixel offset when it spans an odd count)
+    const o = (Math.round(this.dpr) % 2) / (2 * this.dpr);
+    const top = Math.round(ty - b.above) + o;
+    const left = Math.round(x - b.w / 2) + o;
+    // a soft drop shadow lifts the plate off busy terrain
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+    const tailX = l.tail
+      ? Math.min(
+          left + b.w - PLATE_R - TAIL,
+          Math.max(left + PLATE_R + TAIL, ax),
+        )
+      : null;
+    plate(ctx, left, top, b.w, b.hh, PLATE_R, tailX);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = l.border ?? "rgba(255,255,255,0.14)";
+    ctx.stroke();
+    return [x, ty];
+  }
+
+  /** Keep a plate inside its pin margin, then slide it off the HUD widgets it lands under. */
+  private placePlate(
+    l: Label,
+    b: PlateBox,
+    x: number,
+    y: number,
+  ): [number, number] {
+    const m = l.pin ?? 0;
+    if (l.pin !== undefined) {
+      x = Math.min(this.w - m - b.w / 2, Math.max(m + b.w / 2, x));
+      y = Math.min(
+        this.h - m - b.tail - (b.hh - b.above),
+        Math.max(m + b.above, y),
+      );
+    }
+    for (const r of l.avoid ?? []) x = this.slideOff(r, b, m, x, y);
+    return [x, y];
+  }
+
+  /** Under a HUD widget: slide to whichever side of it is nearer and still on screen. */
+  private slideOff(
+    r: ScreenRect,
+    b: PlateBox,
+    m: number,
+    x: number,
+    y: number,
+  ): number {
+    const half = b.w / 2;
+    if (
+      x + half <= r.x0 ||
+      x - half >= r.x1 ||
+      y - b.above + b.hh + b.tail <= r.y0 ||
+      y - b.above >= r.y1
+    )
+      return x;
+    const toL = r.x0 - 4 - half;
+    const toR = r.x1 + 4 + half;
+    const okL = toL >= m + half;
+    const okR = toR <= this.w - m - half;
+    if (okL && (!okR || x - toL <= toR - x)) return toL;
+    return okR ? toR : x;
+  }
+}
+
+/** A plate's size (CSS px): width, height, the part above the baseline, and its tail. */
+interface PlateBox {
+  w: number;
+  hh: number;
+  above: number;
+  tail: number;
+}
+
+/** A label's text: an optional drop shadow and outline, then the fill. */
+function paintText(
+  ctx: CanvasRenderingContext2D,
+  l: Label,
+  size: number,
+  x: number,
+  y: number,
+): void {
+  if (l.shadow) {
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+  }
+  if (l.stroke) {
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(2.5, size / 4.2);
+    ctx.strokeStyle = l.stroke;
+    ctx.strokeText(l.text, x, y);
+    ctx.shadowColor = "transparent";
+  }
+  ctx.fillStyle = l.color;
+  ctx.fillText(l.text, x, y);
 }
 
 function roundRect(
