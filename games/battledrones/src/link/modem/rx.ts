@@ -404,34 +404,7 @@ export class Receiver {
   /** A tracker finalized a symbol. */
   private symbol(tr: Tracker): void {
     if (tr === this.trial && this.trialStage === 1) {
-      if (tr.active) return;
-      // the clock from the pilots' mean slope, on the right turn, then demodulate from the sync again
-      const k = -1 / (Math.max(tr.nslopes, 1) * 2 * Math.PI * TS);
-      const ref = this.trialRef;
-      let best = 1;
-      for (let n = 0; n < 3; n++) {
-        if (!Number.isNaN(ref)) {
-          if (
-            Math.abs(k * tr.slopeSum[n]! - ref) <
-            Math.abs(k * tr.slopeSum[best]! - ref)
-          )
-            best = n;
-        } else if (
-          tr.fitErr[n]! < TURN_MARGIN * tr.fitErr[1]! &&
-          tr.fitErr[n]! < tr.fitErr[best]!
-        )
-          best = n;
-      }
-      if (Number.isNaN(ref)) {
-        // nothing but the fit picked it: a turn that fits about as well gets the first packet's second try
-        let alt = -1;
-        for (let n = 0; n < 3; n++)
-          if (n !== best && (alt < 0 || tr.fitErr[n]! < tr.fitErr[alt]!))
-            alt = n;
-        if (TURN_MARGIN * tr.fitErr[alt]! < tr.fitErr[best]!)
-          this.altEps = k * tr.slopeSum[alt]!;
-      }
-      this.demodulate(tr, k * tr.slopeSum[best]!);
+      if (!tr.active) this.clockTrial(tr);
       return;
     }
     if (tr === this.trial && tr.symbols <= this.trialPre) {
@@ -444,31 +417,51 @@ export class Receiver {
     }
     const jd = tr.lastJ;
     if (jd === 0) return;
-    const tb = tr.tb!;
     const unknown = tr.sfPending || tr.sfMode === null;
-    const pr = tb.shape.robust.P;
-    for (let m = 0; m < 2; m++) {
-      const mode: ModemMode = m === 0 ? "fast" : "robust";
-      if (!unknown && mode !== tr.sfMode) continue;
-      const P = tb.shape[mode].P;
-      if (jd % P !== 0) continue;
-      const index = jd / P - 1;
-      const first = tr === this.trial && index === 0;
-      if (tr.anyErased(index * P + 1, jd)) {
-        if (first) this.abortTrial();
-        continue;
-      }
-      const job = this.alloc();
-      if (!job) continue;
-      softBits(tr, mode, index, job, this.tones);
-      job.gen = tr.gen;
-      job.sfSeq = tr.sfSeq;
-      job.first = first;
-      job.unknown = unknown;
-      job.span = Math.floor((jd - 1) / pr);
-      job.closes = unknown && mode === "robust";
-      this.enqueue(job);
+    for (const mode of ["fast", "robust"] as const)
+      if (unknown || mode === tr.sfMode) this.packetEnds(tr, mode, jd, unknown);
+  }
+
+  /** The trial's first pass is done: the clock from the pilots' mean slope, on the right turn, then demodulate from the sync again. */
+  private clockTrial(tr: Tracker): void {
+    const k = -1 / (Math.max(tr.nslopes, 1) * 2 * Math.PI * TS);
+    const ref = this.trialRef;
+    const best = Number.isNaN(ref) ? fittedTurn(tr) : nearestTurn(tr, k, ref);
+    if (Number.isNaN(ref)) {
+      // nothing but the fit picked it: a turn that fits about as well gets the first packet's second try
+      const alt = runnerUp(tr, best);
+      if (TURN_MARGIN * tr.fitErr[alt]! < tr.fitErr[best]!)
+        this.altEps = k * tr.slopeSum[alt]!;
     }
+    this.demodulate(tr, k * tr.slopeSum[best]!);
+  }
+
+  /** If symbol `jd` closes a packet in `mode`, queue its decode (a packet over a gap is erased instead). */
+  private packetEnds(
+    tr: Tracker,
+    mode: ModemMode,
+    jd: number,
+    unknown: boolean,
+  ): void {
+    const tb = tr.tb!;
+    const P = tb.shape[mode].P;
+    if (jd % P !== 0) return;
+    const index = jd / P - 1;
+    const first = tr === this.trial && index === 0;
+    if (tr.anyErased(index * P + 1, jd)) {
+      if (first) this.abortTrial();
+      return;
+    }
+    const job = this.alloc();
+    if (!job) return;
+    softBits(tr, mode, index, job, this.tones);
+    job.gen = tr.gen;
+    job.sfSeq = tr.sfSeq;
+    job.first = first;
+    job.unknown = unknown;
+    job.span = Math.floor((jd - 1) / tb.shape.robust.P);
+    job.closes = unknown && mode === "robust";
+    this.enqueue(job);
   }
 
   /** The trial's second pass: from its sync again, the tones where the clock `eps` puts them. */
@@ -686,4 +679,36 @@ function onGrid(
   if (corr !== at) return false;
   const k = Math.round((t - t0) / sf);
   return Math.abs(t - (t0 + k * sf)) <= near;
+}
+
+/** The turn whose clock lands nearest the reference clock (the middle one on a tie). */
+function nearestTurn(tr: Tracker, k: number, ref: number): number {
+  let best = 1;
+  for (let n = 0; n < 3; n++)
+    if (
+      Math.abs(k * tr.slopeSum[n]! - ref) <
+      Math.abs(k * tr.slopeSum[best]! - ref)
+    )
+      best = n;
+  return best;
+}
+
+/** The middle turn, unless another fits clearly better (by TURN_MARGIN). */
+function fittedTurn(tr: Tracker): number {
+  let best = 1;
+  for (let n = 0; n < 3; n++)
+    if (
+      tr.fitErr[n]! < TURN_MARGIN * tr.fitErr[1]! &&
+      tr.fitErr[n]! < tr.fitErr[best]!
+    )
+      best = n;
+  return best;
+}
+
+/** The best-fitting turn other than `best`. */
+function runnerUp(tr: Tracker, best: number): number {
+  let alt = -1;
+  for (let n = 0; n < 3; n++)
+    if (n !== best && (alt < 0 || tr.fitErr[n]! < tr.fitErr[alt]!)) alt = n;
+  return alt;
 }
