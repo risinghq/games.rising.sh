@@ -6,8 +6,8 @@ Each game is a static Cloudflare Worker named `games-<name>`, served on
 `games.rising.sh/*`. Cloudflare picks the most specific route, so each game
 keeps its own paths and no path falls through to the zone's empty origin.
 
-A deploy target is a folder name under `games/`, or `index` for the front page.
-[tools/deploy.ts](../tools/deploy.ts) deploys one:
+A deploy target is a folder name under `games/`, `index` for the front page, or
+`account` for sign-in. [tools/deploy.ts](../tools/deploy.ts) deploys one:
 
 ```sh
 bun run deploy chroma           # build, stage and deploy one target
@@ -18,6 +18,14 @@ It runs the target's `build` script, copies `dist/` to
 `.deploy/<target>/assets/<target>/` (`assets/` for the front page), writes the
 Worker config to `.deploy/<target>/wrangler.json` and runs `wrangler deploy`.
 Wrangler warns that a game's routes serve assets on a path. It is expected.
+
+`account` is the one target with code. [apps/account](../apps/account/) is the
+Worker `games-account` on `games.rising.sh/account` and `/account/*`. It runs
+before its assets (`run_worker_first`), answers `/account/api/auth/*` with
+better-auth, and serves the sign-in page from the `ASSETS` binding. Its accounts
+live in the D1 database `games-account`, bound as `DB`. A deploy of `account`
+first runs `wrangler d1 migrations apply` for `apps/account/migrations`, then
+uploads the Worker. A change to `packages/account` also deploys it.
 
 [deploy.yml](../.github/workflows/deploy.yml) runs on every push to `master`.
 `bun tools/deploy.ts --changed <before>` lists the targets the push changed: a
@@ -57,7 +65,19 @@ the list is empty.
    | `CLOUDFLARE_API_TOKEN`  | the token from step 2  |
    | `CLOUDFLARE_ACCOUNT_ID` | the account id, step 3 |
 
-6. First deploy. Open Actions, choose `deploy`, and press Run workflow with an
+6. Sign-in. Create the D1 database once with `cf d1 create --name games-account`
+   and put its id in `ACCOUNT_DATABASE` in tools/deploy.ts. Give the token
+   Account, D1, Edit so a deploy can apply migrations. After the first deploy of
+   `account`, set the signing secret once, from the repository root:
+
+   ```sh
+   openssl rand -base64 32 | bunx wrangler secret put BETTER_AUTH_SECRET \
+     --config .deploy/account/wrangler.json
+   ```
+
+   A later deploy keeps the secret. Rotating it signs every player out.
+
+7. First deploy. Open Actions, choose `deploy`, and press Run workflow with an
    empty target list. Then open `https://games.rising.sh/`.
 
 ## Deploy from your machine

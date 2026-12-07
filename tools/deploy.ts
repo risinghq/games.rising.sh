@@ -1,6 +1,7 @@
 // Builds one target and deploys it as its own Cloudflare Worker. A target is a
-// folder under games/ or the front page, "index". Each game is served on
-// games.rising.sh/<name>; the front page takes every other path.
+// folder under games/, the front page "index" or the sign-in Worker "account".
+// Each game is served on games.rising.sh/<name>; the front page takes every
+// other path.
 //
 //   bun run deploy <target>...        build and deploy each target
 //   bun run deploy --dry-run          build and check every target, no upload
@@ -20,6 +21,20 @@ const HOST = "games.rising.sh";
 const ZONE = "rising.sh";
 const COMPATIBILITY_DATE = "2026-10-01";
 export const INDEX = "index";
+export const ACCOUNT = "account";
+
+// Targets that live under apps/ instead of games/.
+const APPS = [INDEX, ACCOUNT];
+
+// The D1 database holding accounts. The id is an address, not a secret.
+const ACCOUNT_DATABASE = {
+  binding: "DB",
+  database_name: "games-account",
+  database_id: "2208297b-c177-4475-9ec4-8d41b49a3391",
+};
+
+const targetDir = (target: string) =>
+  APPS.includes(target) ? join("apps", target) : join("games", target);
 
 // A change under one of these paths can change every build.
 const SHARED = [
@@ -35,7 +50,7 @@ export function listTargets(root: string): string[] {
     .filter((entry) => entry.isDirectory() && entry.name !== "node_modules")
     .map((entry) => entry.name)
     .sort();
-  return [...games, INDEX];
+  return [...games, ...APPS];
 }
 
 /** For each package folder under packages/, the targets that depend on it,
@@ -83,8 +98,7 @@ export function packageUsers(root: string, targets: string[]): PackageUsers {
 
   const users: PackageUsers = Object.fromEntries(folders.map((f) => [f, []]));
   for (const target of targets) {
-    const dir = target === INDEX ? join("apps", INDEX) : join("games", target);
-    const manifest = readManifest(join(root, dir));
+    const manifest = readManifest(join(root, targetDir(target)));
     for (const folder of reach(manifest?.deps ?? [], new Set()))
       users[folder]?.push(target);
   }
@@ -108,7 +122,8 @@ export function affectedTargets(
       if (!owners) return targets;
       for (const user of owners) hit.add(user);
     }
-    if (file.startsWith("apps/index/")) hit.add(INDEX);
+    const app = /^apps\/([^/]+)\//.exec(file)?.[1];
+    if (app && APPS.includes(app)) hit.add(app);
     const game = /^games\/([^/]+)\/(.*)$/.exec(file);
     if (!game) continue;
     const [, name = "", rest] = game;
@@ -127,11 +142,29 @@ export function workerConfig(target: string) {
         // their paths and no path falls through to the zone's empty origin.
         [`${HOST}/*`]
       : [`${HOST}/${target}`, `${HOST}/${target}/*`];
-  return {
+  const base = {
     name: `games-${target}`,
     compatibility_date: COMPATIBILITY_DATE,
-    assets: { directory: "./assets" },
     routes: routes.map((pattern) => ({ pattern, zone_name: ZONE })),
+  };
+  if (target !== ACCOUNT) return { ...base, assets: { directory: "./assets" } };
+  // The Worker answers first, serves its pages from the assets binding and
+  // handles the auth routes itself. Paths are relative to the config file.
+  return {
+    ...base,
+    main: "../../apps/account/worker/index.ts",
+    compatibility_flags: ["nodejs_compat"],
+    assets: {
+      directory: "./assets",
+      binding: "ASSETS",
+      run_worker_first: true,
+    },
+    d1_databases: [
+      {
+        ...ACCOUNT_DATABASE,
+        migrations_dir: "../../apps/account/migrations",
+      },
+    ],
   };
 }
 
@@ -141,7 +174,7 @@ export function workerConfig(target: string) {
  * assets/<target>/ so they serve from /<target>/. Returns the stage folder.
  */
 export async function stage(root: string, target: string): Promise<string> {
-  const dir = join(root, target === INDEX ? "apps/index" : `games/${target}`);
+  const dir = join(root, targetDir(target));
   if (!existsSync(join(dir, "package.json")))
     throw new Error(`unknown target "${target}"`);
   await $`bun run build`.cwd(dir);
@@ -156,6 +189,11 @@ export async function stage(root: string, target: string): Promise<string> {
 async function deploy(root: string, target: string, dryRun: boolean) {
   const config = join(await stage(root, target), "wrangler.json");
   await Bun.write(config, JSON.stringify(workerConfig(target), null, 2));
+  // The schema goes first, so the new code never meets an old table.
+  if (target === ACCOUNT && !dryRun)
+    await $`bunx wrangler d1 migrations apply DB --remote --config ${config}`.cwd(
+      root,
+    );
   const flags = dryRun ? ["--dry-run"] : [];
   await $`bunx wrangler deploy --config ${config} ${flags}`.cwd(root);
 }

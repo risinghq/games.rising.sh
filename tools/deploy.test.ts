@@ -95,3 +95,27 @@ test("a game serves under its own path; the front page takes the rest", () => {
     "games.rising.sh/*",
   ]);
 });
+
+test("the account Worker answers first on /account and owns its database", () => {
+  const config = workerConfig("account");
+  expect(config.routes.map((r) => r.pattern)).toEqual([
+    "games.rising.sh/account",
+    "games.rising.sh/account/*",
+  ]);
+  expect(config).toMatchObject({
+    assets: { binding: "ASSETS", run_worker_first: true },
+    d1_databases: [{ binding: "DB", database_name: "games-account" }],
+  });
+});
+
+test("an account change deploys the account Worker only", () => {
+  const all = ["chroma", "index", "account"];
+  expect(affectedTargets(["apps/account/ui/App.tsx"], all, {})).toEqual([
+    "account",
+  ]);
+  expect(
+    affectedTargets(["packages/account/src/index.ts"], all, {
+      account: ["account"],
+    }),
+  ).toEqual(["account"]);
+});
