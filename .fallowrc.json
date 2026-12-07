@@ -100,6 +100,7 @@
           "games/chroma/src/rules.ts",
           "games/chroma/src/run.ts",
           "games/chroma/src/save.ts",
+          "games/chroma/src/account.ts",
           "games/chroma/src/profile.ts",
           "games/chroma/src/sim.ts"
         ]

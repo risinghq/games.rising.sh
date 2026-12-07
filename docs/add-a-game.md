@@ -48,3 +48,21 @@ Add the game to the list in the root [README](../README.md). The front page
 lists it from `game.json`; the index tests fail when a folder has no
 `game.json`. The next push to `master` that touches the folder deploys it
 ([deploy](deploy.md)).
+
+## Saving progress to the account
+
+A game keeps playing from its own local save. To copy that save to the signed-in
+player's account, depend on `@rising/account` and call `createSync("<name>")`.
+Chroma is the reference (`games/chroma/src/account.ts` and `profile.ts`):
+
+- Settle the two copies once, when the game opens, with `planSlot`. It answers
+  `ask` only when both sides hold progress this device never synced; ask the
+  player then, and never overwrite silently.
+- After each local write, `push` the slot. A `conflict` hands back the server's
+  copy; the game decides which to keep.
+- Call `recordPlay` when a run ends.
+- A visitor gets `null` from `pull` and `skipped` from `push`. The game plays on
+  unchanged.
+
+The game owns its save format and version. The server stores the JSON as given,
+up to 512 KB per slot (`save`, `photos`, `settings`).
