@@ -25,7 +25,7 @@ function gamesDir(files: Record<string, unknown>): string {
   return dir;
 }
 
-const entry = { name: "a", title: "A", blurb: "One line." };
+const entry = { name: "a", title: "A", blurb: "One line.", hue: 250 };
 
 describe("loadGames", () => {
   it("finds a game.json in every folder under games/", () => {
@@ -49,7 +49,9 @@ describe("loadGames", () => {
     ["a name that is not the folder", { a: { ...entry, name: "b" } }, '"name"'],
     ["an empty title", { a: { ...entry, title: " " } }, '"title"'],
     ["a blurb of two lines", { a: { ...entry, blurb: "x\ny" } }, '"blurb"'],
-    ["a missing blurb", { a: { name: "a", title: "A" } }, '"blurb"'],
+    ["a missing blurb", { a: { name: "a", title: "A", hue: 1 } }, '"blurb"'],
+    ["a hue past 360", { a: { ...entry, hue: 361 } }, '"hue"'],
+    ["a missing hue", { a: { name: "a", title: "A", blurb: "B" } }, '"hue"'],
   ])("rejects %s", (_case, files, message) => {
     expect(() => loadGames(gamesDir(files))).toThrow(message);
   });
@@ -71,8 +73,8 @@ describe("loadGames", () => {
 
 describe("renderPage", () => {
   const games = [
-    { name: "one", title: "One", blurb: "The first game." },
-    { name: "two", title: "Two", blurb: "The second game." },
+    { name: "one", title: "One", blurb: "The first game.", hue: 10 },
+    { name: "two", title: "Two", blurb: "The second game.", hue: 20 },
   ];
   const html = renderPage(games, css);
 
@@ -85,7 +87,7 @@ describe("renderPage", () => {
 
   it("escapes markup in a title and a blurb", () => {
     const page = renderPage(
-      [{ name: "a", title: "<b>&", blurb: 'say "hi" <i>' }],
+      [{ name: "a", title: "<b>&", blurb: 'say "hi" <i>', hue: 0 }],
       css,
     );
     expect(page).toContain("&lt;b&gt;&amp;");

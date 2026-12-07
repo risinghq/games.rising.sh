@@ -1,5 +1,6 @@
 {
   "name": "chroma",
   "title": "Chroma",
-  "blurb": "A shooting gallery where each duck takes the paint of its own colour. The wrong paint mixes and changes the duck."
+  "blurb": "A shooting gallery where each duck takes the paint of its own colour. The wrong paint mixes and changes the duck.",
+  "hue": 330
 }
