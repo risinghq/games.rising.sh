@@ -66,7 +66,7 @@ export function buildChapel() {
       gableColor: 0xd4c5a5,
       gablePat: PAT.STONE,
     },
-    roofExtra: (b) => {
+    roofExtra: () => {
       const ridge = 6.2 + 4.5 * Math.tan(52 * DEG);
       B.push(0, ridge - 0.6, 5.6, 0);
       for (const sx of [-1, 1])
@@ -106,13 +106,13 @@ export function buildChapel() {
       });
       B.pop();
     },
-    onWall: (b, k) => {
+    onWall: (_b, k) => {
       if (k === "S") {
         wallLantern(-1.4, 2.6, 0.2, 0, { int: 5 });
         wallLantern(1.4, 2.6, 0.2, 0, { int: 5 });
       }
     },
-    furnish: (b, f) => {
+    furnish: (b) => {
       box(0, 0, -6.1, 8.2, 0.3, 2.0, 0xc8bca4, PAT.STONE);
       walkRect(0, -6.1, 8.2, 2.0, 0.3);
       box(0, 0.3, -6.45, 2.1, 0.95, 0.85, 0xeae2d0, PAT.STONE);
@@ -208,7 +208,7 @@ export function buildChapel() {
         ball(rnd(-0.15, 0.15), 0.27, rnd(-0.15, 0.15), 0.06, 0xc0302a, 0);
       B.pop();
     },
-    exterior: (b) => {
+    exterior: () => {
       bench(-3.2, 9.3, 0, 1.8);
       bench(3.2, 9.3, 0, 1.8);
       jackOLantern(-1.4, 8.3, 0.24, 0.2);

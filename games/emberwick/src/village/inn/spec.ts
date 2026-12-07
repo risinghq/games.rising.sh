@@ -116,13 +116,13 @@ export function buildInn() {
       gableWindow: true,
     },
     chimneys: [{ x: -6.85, z: 0.5, from: 5.8, top: 11.4, w: 1.0, d: 1.3 }],
-    onWall: (b, k, f, g) => {
+    onWall: (_b, k, f) => {
       if (k === "S" && f === 0) hangInnSign();
     },
-    furnish: (b, f) => {
+    furnish: (_b, f) => {
       if (f === 0) furnishInnTaproom();
       else furnishInnGuestRooms();
     },
-    exterior: (b) => furnishInnYard(),
+    exterior: () => furnishInnYard(),
   });
 }

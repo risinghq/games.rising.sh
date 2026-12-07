@@ -97,7 +97,7 @@ export function buildFen() {
     chimneys: [
       { x: 1.9, z: -1.4, from: 2.2, top: 5.6, w: 0.6, d: 0.6, c: 0x6a665a },
     ],
-    furnish: (b, f) => {
+    furnish: (b) => {
       cauldron(1.3, -0.8, { c: 0x6ae08a });
       wallShelf(-1.2, 1.3, -1.95, 0, 1.8, "jars");
       wallShelf(-1.2, 1.85, -1.95, 0, 1.8, "bottles");

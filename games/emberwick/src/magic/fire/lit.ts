@@ -21,7 +21,7 @@ export function setFireLit(f: RegionKFire, lit: boolean, quiet = false): void {
 export function fireById(id: string): RegionKFire | undefined {
   return KFIRES.find((f) => f.id === id);
 }
-export function updateFires(dt: number, t: number): void {
+export function updateFires(_dt: number, t: number): void {
   for (const f of KFIRES) {
     if (!f.mesh || !f.lit) continue;
     let vis = true;

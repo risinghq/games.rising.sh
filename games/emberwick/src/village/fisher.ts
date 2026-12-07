@@ -52,7 +52,7 @@ export function buildFisher() {
       pat: PAT.THATCH,
     },
     chimneys: [{ x: 2.9, z: -0.8, from: 2.4, top: 6.3, w: 0.7, d: 0.8 }],
-    furnish: (b, f) => {
+    furnish: () => {
       B.push(2.75, 0, -0.8, -PI / 2);
       box(0, 0, 0, 0.8, 0.8, 0.8, MET.iron, PAT.METAL);
       box(0, 0.25, 0.41, 0.4, 0.3, 0.02, 0xff7a2a, 0, { em: 2.2 });
@@ -86,7 +86,7 @@ export function buildFisher() {
       box(-3.1, 0.8, 1.2, 0.04, 1.6, 1.6, 0x6a5a3a, PAT.LEAD, { uv: 1 });
       cyl(-3.1, 0, -0.2, 0.03, 0.03, 2.0, 5, WOOD.light, 0, { rz: 0.1 });
     },
-    exterior: (b) => {
+    exterior: () => {
       // little rowboat on the shore
       B.push(5.8, 0.05 + gy(5.8, -4.5), -4.5, 0.3);
       lathe(

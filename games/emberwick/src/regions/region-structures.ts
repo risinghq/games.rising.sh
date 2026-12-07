@@ -59,7 +59,7 @@ export function buildRegionStructures() {
       timber: 0x5a3d26,
     },
     chimneys: [{ x: -3.6, z: 0.2, from: 2.6, top: 6.9, w: 0.8, d: 1.0 }],
-    furnish: (b, f) => {
+    furnish: (b) => {
       SITES.farmHearth = b.localY(-3.25, b.levels[0], 0.3);
       fireplace(-3.25, 0.3, PI / 2, {
         w: 1.8,
@@ -88,7 +88,7 @@ export function buildRegionStructures() {
       for (let i = 0; i < 3; i++)
         pumpkin(-1.6 + i * 0.5, 0, 2.7, rnd(0.16, 0.24));
     },
-    exterior: (b) => {
+    exterior: () => {
       bench(-2.4, 4.4, 0, 1.4);
       barrel(4.2, 4.2);
       crate(3.6, 4.5, 0.3, 0.5);
@@ -136,7 +136,7 @@ export function buildRegionStructures() {
       gableColor: 0x8a3a2a,
       gablePat: PAT.PLANK,
     },
-    onWall: (b, k) => {
+    onWall: (_b, k) => {
       if (k === "S") {
         for (const px of [-1.85, 1.85]) {
           box(px, 0, 0, 0.22, 3.3, 0.3, 0x4a2a1a, PAT.PLANK);
@@ -144,7 +144,7 @@ export function buildRegionStructures() {
         box(0, 3.2, 0.1, 4.0, 0.2, 0.3, 0x4a2a1a, PAT.PLANK);
       }
     },
-    furnish: (b, f) => {
+    furnish: (b) => {
       for (const [x, z, r] of [
         [-3.6, -2.6, 0],
         [-3.6, -1.4, 0],

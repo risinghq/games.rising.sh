@@ -78,7 +78,7 @@ export function buildSmithy() {
     chimneys: [
       { x: 3.4, z: -3.5, from: 2.6, top: 7.6, w: 1.1, d: 1.0, c: 0x7a7268 },
     ],
-    onWall: (b, k, f) => {
+    onWall: (_b, k) => {
       if (k === "S") {
         for (const px of [3.1, 5.82]) {
           box(px, 0, 0, 0.32, 3.15, 0.32, WOOD.dark, PAT.BARK);
@@ -99,7 +99,7 @@ export function buildSmithy() {
         box(0, 3.0, 0.2, 8.6, 0.22, 0.12, WOOD.dark, PAT.PLANK);
       }
     },
-    furnish: (b, f) => {
+    furnish: (b) => {
       // forge
       B.push(3.4, 0, -3.45, 0);
       box(0, 0, 0, 2.4, 0.95, 1.1, 0x7a7268, PAT.STONE, { ao: 0.2 });
@@ -228,7 +228,7 @@ export function buildSmithy() {
       candle(-2.2, 1.05, -1.2, { light: true, int: 1.6 });
       lanternHang(-2.9, 2.7, 0.5, { night: 0, int: 4, range: 7, chain: 0.5 });
     },
-    exterior: (b) => {
+    exterior: () => {
       woodpile(7.6, -2.5, PI / 2);
       B.push(7.4, gy(7.4, 2.6), 2.6, 0);
       box(0, 0, 0, 1.8, 0.55, 0.7, WOOD.dark, PAT.PLANK);

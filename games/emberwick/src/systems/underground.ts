@@ -125,7 +125,7 @@ export function updateUnderground(dt: number) {
   }
 }
 const UGFX = { mote: 0 };
-export function ugEffects(dt: number, t: number) {
+export function ugEffects(dt: number, _t: number) {
   if (!UG.zone) return;
   UGFX.mote += dt * 7;
   while (UGFX.mote > 1) {

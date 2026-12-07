@@ -65,7 +65,7 @@ export function nearestWispFire(): StoryFire | null {
   }
   return best;
 }
-export function updateFenWisps(dt: number, t: number): void {
+export function updateFenWisps(dt: number, _t: number): void {
   const taught = G.flags.wispTaught,
     still = player.speed < 0.35 && !DLG.active;
   for (const w of WISPS) {

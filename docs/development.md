@@ -35,8 +35,9 @@ shards, `gate`, and `bun run deploy --dry-run`.
 Every game's `tsconfig.json` extends [tsconfig.base.json](../tsconfig.base.json)
 and adds only what is its own: path aliases, extra folders, and the stricter
 flags it passes (`noUncheckedIndexedAccess`, `noUnusedLocals`,
-`noUnusedParameters`). Emberwick passes neither group yet; its callbacks leave
-46 parameters unused and it indexes arrays unchecked in about 1,000 places.
+`noUnusedParameters`). Emberwick passes the unused-code flags. It does not pass
+`noUncheckedIndexedAccess` yet: it indexes arrays unchecked in about 1,000
+places.
 `tools/` and `apps/index` do the same through their own tsconfig, and
 `bun run typecheck:tools` checks the root tools. `check` and `check:ci` run it.
 

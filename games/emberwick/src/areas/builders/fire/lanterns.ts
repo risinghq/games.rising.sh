@@ -79,7 +79,7 @@ akind("lanterns", {
   props: {
     colors: AP.en("festival", Object.keys(LANTERN_COLS), { label: "colours" }),
   },
-  build(h: EditorHandle, o: EditorResolved) {
+  build(_h: EditorHandle, o: EditorResolved) {
     const pts = o.pts!,
       palette = LANTERN_COLS[o.P.colors!];
     for (const [x, z] of pts) lanternPost(x, z);

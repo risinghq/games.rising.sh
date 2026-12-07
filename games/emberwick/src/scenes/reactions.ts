@@ -144,7 +144,7 @@ const REACTIONS = new Map<string, Reaction>([
     "boss",
     (value) => {
       const e = value as StoryEnemy;
-      dropHats(e.x, e.y, e.z);
+      dropHats(e.x, e.z);
       wait(1.8).then(() => sceneRescue());
     },
   ],

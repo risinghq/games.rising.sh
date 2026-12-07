@@ -191,7 +191,7 @@ export function castWisp(tx?: number, tz?: number): void {
   w.e.dynamic = true;
   MAGIC.wisps.push(w);
 }
-export function updateWisps(dt: number, t: number): void {
+export function updateWisps(dt: number, _t: number): void {
   for (let i = MAGIC.wisps.length - 1; i >= 0; i--) {
     const w = MAGIC.wisps[i];
     w.t += dt;
