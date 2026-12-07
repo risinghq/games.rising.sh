@@ -73,6 +73,7 @@
         "@types/three": "0.170.0",
         "typescript": "catalog:",
         "vite": "catalog:",
+        "vitest": "catalog:",
       },
     },
     "games/pumpkin-farmer": {
