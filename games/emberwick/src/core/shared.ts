@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mulberry32 } from "@rising/sim-kit";
+import { clamp, lerp, mulberry32, smoothstep } from "@rising/sim-kit";
 
 // ============================================================================
 //  EMBERWICK ENGINE · core
@@ -24,8 +24,7 @@ export interface CoreEllipse extends CorePoint {
 export const PI = Math.PI,
   TAU = PI * 2;
 export const V3 = THREE.Vector3;
-export const clamp = (v: number, a: number, b: number): number =>
-  v < a ? a : v > b ? b : v;
+export { clamp, lerp, smoothstep as sstep };
 export const escH = (s: unknown): string =>
   String(s).replace(
     /[&<>"]/g,
@@ -37,12 +36,6 @@ export const escH = (s: unknown): string =>
         >
       )[c],
   );
-export const lerp = (a: number, b: number, t: number): number =>
-  a + (b - a) * t;
-export const sstep = (e0: number, e1: number, x: number): number => {
-  const t = clamp((x - e0) / (e1 - e0), 0, 1);
-  return t * t * (3 - 2 * t);
-};
 export const dampf = (a: number, b: number, k: number, dt: number): number =>
   a + (b - a) * (1 - Math.exp(-k * dt));
 const wrapA = (a: number): number => {
