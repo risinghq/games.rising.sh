@@ -39,6 +39,9 @@ const sources = import.meta.glob("../src/**/*.ts", {
 /** The workspace package of seeded randomness, hashing and deterministic maths (packages/sim-kit). */
 const SIM_KIT = "@rising/sim-kit";
 
+/** The workspace package that opens an AudioContext (packages/audio-kit): the rig may use it, the worklet may not. */
+const AUDIO_KIT = "@rising/audio-kit";
+
 /** One import of a module: what it names, how, and whether it is erased (types only). */
 interface Ref {
   spec: string;
@@ -241,7 +244,7 @@ describe("the sound duel's import rules", () => {
   });
 
   it("the rig never imports game code: its value imports stay in src/link and src/sim", () => {
-    const graph = valueGraph("../src/link/rig/index.ts");
+    const graph = valueGraph("../src/link/rig/index.ts", [AUDIO_KIT]);
     expect(graph.problems).toEqual([]);
     expect(
       [...graph.files].filter((f) => !/^\.\.\/src\/(link|sim)\//.test(f)),
@@ -250,7 +253,10 @@ describe("the sound duel's import rules", () => {
 });
 
 /** The files a module's value imports reach (type imports are erased), and the imports that aren't source files. */
-function valueGraph(entry: string): { files: Set<string>; problems: string[] } {
+function valueGraph(
+  entry: string,
+  packages: string[] = [],
+): { files: Set<string>; problems: string[] } {
   const files = new Set<string>();
   const problems: string[] = [];
   const todo = [entry];
@@ -261,6 +267,7 @@ function valueGraph(entry: string): { files: Set<string>; problems: string[] } {
     for (const r of refsOf(file)) {
       if (r.typeOnly) continue;
       if (r.spec.startsWith(SIM_KIT)) continue; // pure shared code: no DOM, no timers
+      if (packages.some((p) => r.spec.startsWith(p))) continue;
       if (r.kind === "dynamic")
         problems.push(`${where(file, r)}: a dynamic import`);
       else if (!r.path || !(r.path in sources))

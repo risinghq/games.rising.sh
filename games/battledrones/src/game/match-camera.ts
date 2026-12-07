@@ -1,3 +1,4 @@
+import { readItem, writeItem } from "@rising/storage-kit";
 import type { FxEvent, World } from "../sim/types";
 import { mountCineToggle, type CineToggle } from "../ui/cinecam";
 import { sfx } from "../core/audio";
@@ -44,11 +45,7 @@ export class MatchCamera {
   /** AI vs AI: the director takes the camera (on unless switched off before), with a 🎥 button in `hudRoot`. */
   enableDirector(hudRoot: HTMLElement): void {
     this.director = new Director(this.world);
-    try {
-      this.directorOn = localStorage.getItem(CINE_KEY) !== "0";
-    } catch {
-      /* storage blocked: on */
-    }
+    this.directorOn = readItem(CINE_KEY) !== "0";
     this.toggle = mountCineToggle(hudRoot, () => this.toggleDirector());
   }
 
@@ -140,11 +137,7 @@ export class MatchCamera {
   toggleDirector(): void {
     if (!this.director) return;
     this.directorOn = !this.directorOn;
-    try {
-      localStorage.setItem(CINE_KEY, this.directorOn ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
+    writeItem(CINE_KEY, this.directorOn ? "1" : "0");
     if (this.directorOn)
       this.director.reset({ ...this.host.viewCentre(), zoom: this.rig.zoom });
     this.toggle?.set(this.directorOn, false);

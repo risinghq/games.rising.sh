@@ -13,11 +13,13 @@ function contextClass(): ContextClass | undefined {
 }
 
 /** A new context, or null where WebAudio is missing or refuses to start. */
-export function openAudioContext(): AudioContext | null {
+export function openAudioContext(
+  options?: AudioContextOptions,
+): AudioContext | null {
   const Context = contextClass();
   if (!Context) return null;
   try {
-    return new Context();
+    return new Context(options);
   } catch {
     return null;
   }

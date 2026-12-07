@@ -13,6 +13,7 @@
  * recipes in recipes.ts, and the settings in settings.ts.
  */
 import { createWhiteNoise, openAudioContext } from "@rising/audio-kit";
+import { readItem, removeItem, writeJson } from "@rising/storage-kit";
 import { LinkGuard, type GuardPlan, type LinkGuardOptions } from "./guard";
 import { GLUE, setCompressor } from "./compressor";
 import type { SfxName } from "./names";
@@ -61,15 +62,10 @@ export class Sfx {
   readonly settings: AudioSettings;
 
   constructor() {
-    let raw: string | null = null;
-    let legacy: string | null = null;
-    try {
-      raw = localStorage.getItem(AUDIO_SETTINGS_KEY);
-      legacy = localStorage.getItem(LEGACY_MUTE_KEY);
-    } catch {
-      /* ignore */
-    }
-    this.settings = parseAudioSettings(raw, legacy);
+    this.settings = parseAudioSettings(
+      readItem(AUDIO_SETTINGS_KEY),
+      readItem(LEGACY_MUTE_KEY),
+    );
     if (typeof document !== "undefined") {
       // a hidden tab makes no sound and burns no battery; come back on return
       document.addEventListener("visibilitychange", () => {
@@ -251,12 +247,8 @@ export class Sfx {
   }
 
   private saved(): void {
-    try {
-      localStorage.setItem(AUDIO_SETTINGS_KEY, JSON.stringify(this.settings));
-      localStorage.removeItem(LEGACY_MUTE_KEY);
-    } catch {
-      /* ignore */
-    }
+    if (writeJson(AUDIO_SETTINGS_KEY, this.settings))
+      removeItem(LEGACY_MUTE_KEY);
     for (const fn of this.changeFns) fn(this.settings);
   }
 

@@ -6,6 +6,7 @@ import type { Faction, FxEvent, UnitKind, World, Wreck } from "../../sim/types";
 import { announce } from "../../core/announce";
 import { sfx } from "../../core/audio";
 import { discMat, setVariant } from "../three/materials";
+import { readItem, writeItem } from "@rising/storage-kit";
 import {
   instance,
   pileDef,
@@ -187,15 +188,11 @@ export class WreckRenderer {
     private opts: WreckRendererOpts,
   ) {
     v.scene.add(this.group);
-    try {
-      // (no tip on a frozen economy — an op's: wrecks pay its side nothing)
-      this.hinted =
-        opts.spectator ||
-        incomeOf(world, opts.player) <= 0 ||
-        localStorage.getItem(HINT_KEY) === "1";
-    } catch {
-      this.hinted = true;
-    }
+    // (no tip on a frozen economy — an op's: wrecks pay its side nothing)
+    this.hinted =
+      opts.spectator ||
+      incomeOf(world, opts.player) <= 0 ||
+      readItem(HINT_KEY) === "1";
   }
 
   // ------------------------------------------------------------ events ---
@@ -576,11 +573,7 @@ export class WreckRenderer {
         v.y,
         () => {
           this.hinted = true;
-          try {
-            localStorage.setItem(HINT_KEY, "1");
-          } catch {
-            /* ignore */
-          }
+          writeItem(HINT_KEY, "1");
         },
       );
 
