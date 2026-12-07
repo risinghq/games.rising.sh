@@ -43,12 +43,17 @@ function makeBlobTexture(): THREE.CanvasTexture {
 }
 
 export const blobMat: THREE.MeshBasicMaterial = new THREE.MeshBasicMaterial({
-  map: makeBlobTexture(),
   transparent: true,
   depthWrite: false,
   polygonOffset: true,
   polygonOffsetFactor: BLOB_POLYGON_OFFSET,
 });
+
+// Draws the shadow's texture. It needs a canvas, so the game boot calls it.
+export function paintBlobShadow(): void {
+  blobMat.map = makeBlobTexture();
+  blobMat.needsUpdate = true;
+}
 
 export function makeBlobShadow(torsoWidth: number): THREE.Mesh {
   const blob = new THREE.Mesh(BLOB_GEO, blobMat);

@@ -1,17 +1,8 @@
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 import { PHYS, addCircW } from "../src/core/physics";
 import { pushOut } from "../src/core/terrain/ground";
+import { NO_GRASS } from "../src/world/scene";
 import { capture, release } from "../src/areas/runtime/capture-lifecycle";
-
-// world/scene builds a WebGL renderer when it loads; the capture only needs its lists.
-vi.mock("../src/world/scene", async () => ({
-  scene: new (await import("three")).Scene(),
-  CANOPIES: [],
-  NO_GRASS: [],
-  PATHS: [],
-}));
-vi.mock("../src/chars/models/blob-shadow", () => ({ BLOB_GEO: {} }));
-const { NO_GRASS } = await import("../src/world/scene");
 
 beforeEach(() => {
   PHYS.cols.length = 0;

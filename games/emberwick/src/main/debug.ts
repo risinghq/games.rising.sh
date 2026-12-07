@@ -182,7 +182,9 @@ window.__ew = {
   PARTY,
   CHARS,
   UI,
-  renderer,
+  get renderer() {
+    return renderer;
+  },
   scene,
   camera,
   fadeGroups,

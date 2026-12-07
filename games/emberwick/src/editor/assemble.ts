@@ -5,6 +5,7 @@ import { edGround, edPick, edScreen, editorCamera } from "./camera-pick.js";
 import { edAreaAt, edPlaceAt, edSetTool } from "./objects/index.js";
 import { edUndo } from "./undo.js";
 import { updateEditor } from "./frame.js";
+import { edBind } from "./input/keyboard.js";
 import { drawAreasOnMap } from "./map.js";
 import { bindEditorView } from "./view-slot.js";
 import { initPanels } from "./panels/init.js";
@@ -45,4 +46,5 @@ export function assembleEditor(): void {
     drawAreasOnMap,
   };
   Object.defineProperties(EDITOR, Object.getOwnPropertyDescriptors(parts));
+  edBind(); // F2 works from the moment the game is up
 }
