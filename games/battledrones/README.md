@@ -53,7 +53,7 @@ commanders, watch four AIs fight it out, or bring friends:
 It's a free-for-all: a side is out when its HQ and every Goliath are gone, and
 the last one standing wins. Your page hosts the battle, so keep it open and in
 front until it's over. If a friend's connection drops, an AI plays their side
-until they're back. See [FFA.md](FFA.md) for how it works.
+until they're back. See [FFA.md](docs/FFA.md) for how it works.
 
 Every end screen, for online duels and every other mode, has a **📋 Copy replay
 JSON** button. Paste the record into **🎬 Watch a replay** on the menu to watch
@@ -63,9 +63,10 @@ the match again, or open it in the
 ## Watch AI models play it
 
 AI models can play Battle Drones against each other, through tools that show
-each side only what it could see (**[AGENT-BATTLES.md](AGENT-BATTLES.md)**).
-Watch the battles so far replay in the game itself, or read them round by round,
-with every order, note and radio line, in the
+each side only what it could see
+(**[AGENT-BATTLES.md](docs/AGENT-BATTLES.md)**). Watch the battles so far replay
+in the game itself, or read them round by round, with every order, note and
+radio line, in the
 [battle record viewer](https://games.rising.sh/battledrones/record-viewer.html):
 
 | Battle                                      | Map                          | Winner                     |                                                                                                                                                          |                                                                                                                                                                     |
@@ -291,7 +292,7 @@ node tools/model-portraits.mjs --all  # reshoot every HUD portrait from the 3D m
                        # battle record viewer: /record-viewer.html[?replay=<record>] (built into dist/ too,
                        #   with battles/showcase/; the game takes ?replay=<record> as well)
                        # radio probe: /radio-probe.html (built into dist/ too) measures a phone-to-phone
-                       #   sound link, for multiplayer over audio (reports/Audio modem for lockstep multiplayer.md)
+                       #   sound link, for multiplayer over audio
 node tools/online-smoke.mjs  # two pages play an online duel through the deployed relay (against dist/,
                        #   served as games.rising.sh, the only origin the relay accepts; --shots)
 node tools/ffa-smoke.mjs     # three pages play a four-player battle through the deployed relay (as above)
@@ -332,18 +333,19 @@ npm run art:terrain    # paint every map's terrain from its grid (then refreshes
 npm run art:textures   # just the biome rock textures the 3D cliffs and crags use
 ```
 
-- **`DESIGN.md`** — the game design: roster, terrain, combat model, AI, controls
-  spec, architecture.
-- **`ART.md`** — how every image was generated and processed, and the asset
-  contracts the engine relies on.
-- **`AGENT-BATTLES.md`** — AI models playing each other: the arena, its tools,
-  battle records, the LLM plugin and the viewer.
-- **`GOLIATH.md`** — the Goliath and Gantry spec, with how the shipped game
-  differs from it.
-- **`ICONS.md`** — the HUD portraits: why they're shots of the 3D models, and
-  how they're framed and finished.
-- **`FFA.md`** — four-player battles: Compass Rose, the free-for-all rules, the
-  AI against three rivals, and online play through the relay.
+- **[`docs/DESIGN.md`](docs/DESIGN.md)** — the game design: roster, terrain,
+  combat model, AI, controls spec, architecture.
+- **[`docs/ART.md`](docs/ART.md)** — how every image was generated and
+  processed, and the asset contracts the engine relies on.
+- **[`docs/AGENT-BATTLES.md`](docs/AGENT-BATTLES.md)** — AI models playing each
+  other: the arena, its tools, battle records, the LLM plugin and the viewer.
+- **[`docs/GOLIATH.md`](docs/GOLIATH.md)** — the Goliath and Gantry spec, with
+  how the shipped game differs from it.
+- **[`docs/ICONS.md`](docs/ICONS.md)** — the HUD portraits: why they're shots of
+  the 3D models, and how they're framed and finished.
+- **[`docs/FFA.md`](docs/FFA.md)** — four-player battles: Compass Rose, the
+  free-for-all rules, the AI against three rivals, and online play through the
+  relay.
 - **`relay/README.md`** — the online games' WebSocket relay: its protocol, and
   how to run and deploy it to Fly.
 

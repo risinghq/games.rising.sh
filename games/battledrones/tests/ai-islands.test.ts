@@ -366,7 +366,7 @@ describe("AI airlift (island relays)", () => {
 
   it("AI vs AI on Archipelago: both sides take islands inside 2 minutes, relays change hands, and the match is decided", () => {
     // (no Goliaths: this is about the airlift and the relays. With them, about 1 match in 5 of this
-    // pairing is still level at 25:00, a Goliath dug in behind its defences: AI-GOLIATH-NOTES.md)
+    // pairing is still level at 25:00, a Goliath dug in behind its defences: internal AI-Goliath notes)
     const m = playMatch("archipelago", "balanced", "ironclad", 7013, 13, {
       noGoliath: true,
     });

@@ -96,7 +96,7 @@ finale and the report, Career, medals, mutators and the Daily Op, Controls & UI,
     fields for the AI's Gantry), the first rolls out at a median 6:34–9:08, and
     mean match lengths move from 9.8–16.0 to 9.8–16.7 minutes. Not finished: on
     the Archipelago a side dug in behind a Goliath can hold out to 25:00
-    (`AI-GOLIATH-NOTES.md`).
+    (the internal AI-Goliath notes).
 
 **Additions**, asked for after this spec was written (DESIGN.md, _Career,
 medals, mutators and the Daily Op_):
