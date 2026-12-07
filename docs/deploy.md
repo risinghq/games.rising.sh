@@ -22,10 +22,12 @@ Wrangler warns that a game's routes serve assets on a path. It is expected.
 `account` is the one target with code. [apps/account](../apps/account/) is the
 Worker `games-account` on `games.rising.sh/account` and `/account/*`. It runs
 before its assets (`run_worker_first`), answers `/account/api/auth/*` with
-better-auth, and serves the sign-in page from the `ASSETS` binding. Its accounts
-live in the D1 database `games-account`, bound as `DB`. A deploy of `account`
-first runs `wrangler d1 migrations apply` for `apps/account/migrations`, then
-uploads the Worker. A change to `packages/account` also deploys it.
+better-auth, answers `/account/api/progress` and `/account/api/plays` (saved
+progress and play counts per account) and serves the sign-in page from the
+`ASSETS` binding. Its accounts live in the D1 database `games-account`, bound as
+`DB`. A deploy of `account` first runs `wrangler d1 migrations apply` for
+`apps/account/migrations`, then uploads the Worker. A change to
+`packages/account` also deploys it.
 
 [deploy.yml](../.github/workflows/deploy.yml) runs on every push to `master`.
 `bun tools/deploy.ts --changed <before>` lists the targets the push changed: a

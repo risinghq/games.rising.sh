@@ -1,5 +1,6 @@
 import { ACCOUNT_PATH, AUTH_PATH } from "@rising/account";
 import { createAuth } from "./auth.ts";
+import { handleProgress, isProgressPath } from "./progress.ts";
 
 export interface Env {
   DB: D1Database;
@@ -10,13 +11,17 @@ export interface Env {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname.startsWith(`${AUTH_PATH}/`)) {
-      const auth = createAuth({
+    const auth = () =>
+      createAuth({
         database: env.DB,
         secret: env.BETTER_AUTH_SECRET,
         baseURL: url.origin,
       });
-      return auth.handler(request);
+    if (url.pathname.startsWith(`${AUTH_PATH}/`))
+      return auth().handler(request);
+    if (isProgressPath(url.pathname)) {
+      const session = await auth().api.getSession({ headers: request.headers });
+      return handleProgress(request, env.DB, session?.user.id ?? null);
     }
     if (
       url.pathname === ACCOUNT_PATH ||
