@@ -206,9 +206,9 @@ export function terrainRefresh(
     g.computeBoundingBox();
   }
   // the water shader's depth map
-  if (heightTex && rebake) {
+  const data = heightTex?.image.data;
+  if (heightTex && data && rebake) {
     const HN = heightTex.image.width,
-      data = heightTex.image.data,
       sx = (HC.x1 - HC.x0) / HN,
       sz = (HC.z1 - HC.z0) / HN;
     const a0 = clamp(Math.floor((x0 - HC.x0) / sx) - 1, 0, HN - 1),

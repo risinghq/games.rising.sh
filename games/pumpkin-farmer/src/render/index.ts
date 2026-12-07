@@ -92,7 +92,7 @@ export async function createRenderer({
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
   // three resets info after the shadow pass; reset it ourselves so calls include shadow-map draws
   renderer.info.autoReset = false;

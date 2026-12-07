@@ -16,10 +16,10 @@
     "@rising/sim-kit": "workspace:*",
     "@rising/storage-kit": "workspace:*",
     "@rising/vite-kit": "workspace:*",
-    "three": "0.170.0"
+    "three": "catalog:"
   },
   "devDependencies": {
-    "@types/three": "0.170.0",
+    "@types/three": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   }
