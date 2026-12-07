@@ -9,6 +9,103 @@ import type { EditorLine } from "./controls/lines.js";
 import { edLinesCtl } from "./controls/lines.js";
 import type { EditorObjectUpdate } from "./index.js";
 
+interface PropertyControlRequest {
+  object: EditorObject;
+  key: string;
+  spec: EditorKind["props"][string];
+  value: unknown;
+  update: EditorObjectUpdate;
+}
+
+type PropertyControlBuilder = (request: PropertyControlRequest) => Node | null;
+
+// Writes the edited value into the object's property, or removes the property when it is empty.
+function writeProperty(
+  { key, update }: PropertyControlRequest,
+  value: unknown,
+  isEmpty: boolean,
+  debounceMs?: number,
+): void {
+  update((draft) => {
+    if (isEmpty) delete draft.p[key];
+    else draft.p[key] = value;
+  }, debounceMs);
+}
+
+function edCreateNumberControl(request: PropertyControlRequest): Node {
+  return edSlider(request.value as number, request.spec, (nextValue) => {
+    writeProperty(request, nextValue, false, 250);
+  });
+}
+
+function edCreateEnumControl(request: PropertyControlRequest): Node {
+  return edChoice(request.spec.opts!, request.value as string, (nextValue) => {
+    writeProperty(request, nextValue, false);
+  });
+}
+
+function edCreateColorControl(request: PropertyControlRequest): Node {
+  return edColor(
+    request.value as string | null,
+    Boolean(request.spec.none),
+    (nextValue) => {
+      writeProperty(request, nextValue, nextValue === null, 200);
+    },
+  );
+}
+
+function edCreateTextControl(request: PropertyControlRequest): Node {
+  return edInput("text", String(request.value || ""), (nextValue) => {
+    writeProperty(request, nextValue, !nextValue.trim(), 500);
+  });
+}
+
+function edCreateLinesControl(request: PropertyControlRequest): Node {
+  const lines = (
+    (request.object.p[request.key] as string[] | undefined) || []
+  ).map((line): EditorLine => [null, line]);
+  return edLinesCtl(lines, false, (nextLines) => {
+    writeProperty(
+      request,
+      nextLines.map((line) => line[1]),
+      !nextLines.length,
+      500,
+    );
+  });
+}
+
+function edCreateScriptControl(request: PropertyControlRequest): Node {
+  const lines =
+    (request.object.p[request.key] as EditorLine[] | undefined) || [];
+  return edLinesCtl(lines, true, (nextLines) => {
+    writeProperty(request, nextLines, !nextLines.length, 500);
+  });
+}
+
+function edCreatePointsNote(request: PropertyControlRequest): Node {
+  const points =
+    (request.object.p[request.key] as EditorPoint[] | undefined) || [];
+  const note = document.createElement("div");
+  note.className = "ed-note";
+  note.textContent = points.length
+    ? `${points.length} points`
+    : "none yet — write them in the text: route 0,0 6,0 6,6";
+  return note;
+}
+
+const CONTROL_BUILDERS: Record<string, PropertyControlBuilder> = {
+  num: edCreateNumberControl,
+  int: edCreateNumberControl,
+  enum: edCreateEnumControl,
+  color: edCreateColorControl,
+  text: edCreateTextControl,
+  size: ({ key, spec, value, update }) =>
+    edCreateObjectSizeControl(key, value as EditorPoint, spec, update),
+  lines: edCreateLinesControl,
+  script: edCreateScriptControl,
+  points: edCreatePointsNote,
+};
+
 export function edCreateObjectPropertyControl(
   object: EditorObject,
   key: string,
@@ -16,77 +113,10 @@ export function edCreateObjectPropertyControl(
   value: unknown,
   update: EditorObjectUpdate,
 ): Node | null {
-  if (spec.t === "num" || spec.t === "int") {
-    return edSlider(value as number, spec, (nextValue) => {
-      update((draft) => {
-        draft.p[key] = nextValue;
-      }, 250);
-    });
-  }
-
-  if (spec.t === "enum") {
-    return edChoice(spec.opts!, value as string, (nextValue) => {
-      update((draft) => {
-        draft.p[key] = nextValue;
-      });
-    });
-  }
-
-  if (spec.t === "color") {
-    return edColor(value as string | null, Boolean(spec.none), (nextValue) => {
-      update((draft) => {
-        if (nextValue === null) delete draft.p[key];
-        else draft.p[key] = nextValue;
-      }, 200);
-    });
-  }
-
-  if (spec.t === "text") {
-    return edInput("text", String(value || ""), (nextValue) => {
-      update((draft) => {
-        if (nextValue.trim()) draft.p[key] = nextValue;
-        else delete draft.p[key];
-      }, 500);
-    });
-  }
-
-  if (spec.t === "size") {
-    return edCreateObjectSizeControl(key, value as EditorPoint, spec, update);
-  }
-
-  if (spec.t === "lines") {
-    const lines = ((object.p[key] as string[] | undefined) || []).map(
-      (line): EditorLine => [null, line],
-    );
-    return edLinesCtl(lines, false, (nextLines) => {
-      update((draft) => {
-        if (nextLines.length) draft.p[key] = nextLines.map((line) => line[1]);
-        else delete draft.p[key];
-      }, 500);
-    });
-  }
-
-  if (spec.t === "script") {
-    const lines = (object.p[key] as EditorLine[] | undefined) || [];
-    return edLinesCtl(lines, true, (nextLines) => {
-      update((draft) => {
-        if (nextLines.length) draft.p[key] = nextLines;
-        else delete draft.p[key];
-      }, 500);
-    });
-  }
-
-  if (spec.t === "points") {
-    const points = (object.p[key] as EditorPoint[] | undefined) || [];
-    const note = document.createElement("div");
-    note.className = "ed-note";
-    note.textContent = points.length
-      ? `${points.length} points`
-      : "none yet — write them in the text: route 0,0 6,0 6,6";
-    return note;
-  }
-
-  return null;
+  const build = Object.hasOwn(CONTROL_BUILDERS, spec.t)
+    ? CONTROL_BUILDERS[spec.t]
+    : undefined;
+  return build ? build({ object, key, spec, value, update }) : null;
 }
 
 function edCreateObjectSizeControl(

@@ -69,107 +69,131 @@ const ROOK_ARRIVAL_OFFSET = { x: -2.0, z: -0.4 };
 const PELL_ARRIVAL_OFFSET = { x: -0.6, z: -2.1 };
 const PELL_TOWER_ERRAND = { x: -24, z: -19 };
 
-export async function sceneAlarm(): Promise<void> {
-  if (q("main") !== 0 || SCENE.active) return;
-  const thom = N("thom")!;
-  const pell = N("pell")!;
-  const rook = N("rook")!;
-  await cutscene("alarm", async () => {
-    if (
-      Math.hypot(player.x - thom.x, player.z - thom.z) > ALARM_GREETING_DISTANCE
-    ) {
-      await walkTo(
-        player,
-        thom.x + ALARM_PLAYER_OFFSET.x,
-        thom.z + ALARM_PLAYER_OFFSET.z,
-        {
-          speed: 3.2,
-        },
-      );
-    }
-    face(player, thom);
-    face(thom, player);
-    camFocus(
-      (player.x + thom.x) / 2,
-      thom.y + ALARM_CAMERA.eyeHeight,
-      (player.z + thom.z) / 2,
-      ALARM_CAMERA.distance,
-    );
-    await say(
-      thom,
-      `Travellers! Welcome to Emberwick, on the best night of the year.`,
-    );
-    await say(
-      thom,
-      `At dusk we light the lanterns from the Hearthstone, and at midnight, on the Long Field, every fire in the vale is lit anew from it. You've come on the right night.`,
-    );
-    await say(BR(), `Is there food at this lighting?`);
-    await say(thom, `There is a great deal of food at this lighting.`);
-    putAt(pell, PELL_ALARM_SPOT.x, PELL_ALARM_SPOT.z, PELL_ALARM_SPOT.facing);
-    putAt(rook, ROOK_ALARM_SPOT.x, ROOK_ALARM_SPOT.z, ROOK_ALARM_SPOT.facing, {
-      act: "spear",
-    });
-    AUDIO.bell?.(ALARM_BELL_RINGS);
-    await say(pell, `ELDER! Elder Thom!`);
-    walkTo(
-      rook,
-      thom.x + ROOK_ARRIVAL_OFFSET.x,
-      thom.z + ROOK_ARRIVAL_OFFSET.z,
-      { speed: 3 },
-    );
+type Character = NonNullable<ReturnType<typeof N>>;
+
+interface AlarmCast {
+  thom: Character;
+  pell: Character;
+  rook: Character;
+}
+
+async function greetThom({ thom }: AlarmCast): Promise<void> {
+  if (
+    Math.hypot(player.x - thom.x, player.z - thom.z) > ALARM_GREETING_DISTANCE
+  ) {
     await walkTo(
-      pell,
-      thom.x + PELL_ARRIVAL_OFFSET.x,
-      thom.z + PELL_ARRIVAL_OFFSET.z,
+      player,
+      thom.x + ALARM_PLAYER_OFFSET.x,
+      thom.z + ALARM_PLAYER_OFFSET.z,
       {
-        speed: 5,
+        speed: 3.2,
       },
     );
-    face(pell, thom);
-    face(thom, pell);
-    face(rook, thom);
-    await say(
-      pell,
-      `The Hearthstone — the cradle's empty! It's gone! And Master Orrin's gone, his bed's not been slept in, and the cage is… well, the cage is fine, Fizzwick's still in it, but—`,
-    );
-    await say(thom, `Gone? Gone where? Pell. Breathe.`);
-    await say(
-      rook,
-      `I'll tell you where. Wil's prize pumpkins went missing last night, and there are footprints the size of washtubs all up the cave road. Troll.`,
-    );
-    thom.act = "shiver";
-    await say(
-      thom,
-      `…Without the Hearthstone there's no Kindling. At midnight every fire in Emberwick goes out. And none of them will light again.`,
-    );
-    await say(BR(), `Won't light? Fire's fire. You strike a flint—`);
-    await say(
-      thom,
-      `Not in this vale, Master Dwarf. For three hundred years every flame here has been the Hearthstone's child. When the year turns, it calls them home. And they go.`,
-    );
-    await say(EL(), `…So it is true.`);
-    await say(
-      rook,
-      `I'm taking the watch up the cave road. If that troll's got it, I'll—`,
-    );
-    await say(
-      thom,
-      `Gently, Captain. Nobody goes into that cave with a spear.`,
-    );
-    face(pell, player);
-    await say(
-      pell,
-      `You… you're the travellers? A dwarf and an elf? Master Orrin left something. For you, I think. Please — come to the tower.`,
-    );
-    walkTo(pell, PELL_TOWER_ERRAND.x, PELL_TOWER_ERRAND.z, { speed: 4 });
-    await say(
-      "nar",
-      `Pell hurries off toward Orrin's tower, at the north-west corner of the village.`,
-    );
+  }
+  face(player, thom);
+  face(thom, player);
+  camFocus(
+    (player.x + thom.x) / 2,
+    thom.y + ALARM_CAMERA.eyeHeight,
+    (player.z + thom.z) / 2,
+    ALARM_CAMERA.distance,
+  );
+  await say(
+    thom,
+    `Travellers! Welcome to Emberwick, on the best night of the year.`,
+  );
+  await say(
+    thom,
+    `At dusk we light the lanterns from the Hearthstone, and at midnight, on the Long Field, every fire in the vale is lit anew from it. You've come on the right night.`,
+  );
+  await say(BR(), `Is there food at this lighting?`);
+  await say(thom, `There is a great deal of food at this lighting.`);
+}
+
+async function pellAndRookRunIn({
+  thom,
+  pell,
+  rook,
+}: AlarmCast): Promise<void> {
+  putAt(pell, PELL_ALARM_SPOT.x, PELL_ALARM_SPOT.z, PELL_ALARM_SPOT.facing);
+  putAt(rook, ROOK_ALARM_SPOT.x, ROOK_ALARM_SPOT.z, ROOK_ALARM_SPOT.facing, {
+    act: "spear",
   });
-  goHome(pell);
-  goHome(rook);
+  AUDIO.bell?.(ALARM_BELL_RINGS);
+  await say(pell, `ELDER! Elder Thom!`);
+  walkTo(rook, thom.x + ROOK_ARRIVAL_OFFSET.x, thom.z + ROOK_ARRIVAL_OFFSET.z, {
+    speed: 3,
+  });
+  await walkTo(
+    pell,
+    thom.x + PELL_ARRIVAL_OFFSET.x,
+    thom.z + PELL_ARRIVAL_OFFSET.z,
+    {
+      speed: 5,
+    },
+  );
+  face(pell, thom);
+  face(thom, pell);
+  face(rook, thom);
+}
+
+async function explainTheLoss({ thom, pell, rook }: AlarmCast): Promise<void> {
+  await say(
+    pell,
+    `The Hearthstone — the cradle's empty! It's gone! And Master Orrin's gone, his bed's not been slept in, and the cage is… well, the cage is fine, Fizzwick's still in it, but—`,
+  );
+  await say(thom, `Gone? Gone where? Pell. Breathe.`);
+  await say(
+    rook,
+    `I'll tell you where. Wil's prize pumpkins went missing last night, and there are footprints the size of washtubs all up the cave road. Troll.`,
+  );
   thom.act = "shiver";
+  await say(
+    thom,
+    `…Without the Hearthstone there's no Kindling. At midnight every fire in Emberwick goes out. And none of them will light again.`,
+  );
+  await say(BR(), `Won't light? Fire's fire. You strike a flint—`);
+  await say(
+    thom,
+    `Not in this vale, Master Dwarf. For three hundred years every flame here has been the Hearthstone's child. When the year turns, it calls them home. And they go.`,
+  );
+  await say(EL(), `…So it is true.`);
+  await say(
+    rook,
+    `I'm taking the watch up the cave road. If that troll's got it, I'll—`,
+  );
+  await say(thom, `Gently, Captain. Nobody goes into that cave with a spear.`);
+}
+
+async function sendToTower({ pell }: AlarmCast): Promise<void> {
+  face(pell, player);
+  await say(
+    pell,
+    `You… you're the travellers? A dwarf and an elf? Master Orrin left something. For you, I think. Please — come to the tower.`,
+  );
+  walkTo(pell, PELL_TOWER_ERRAND.x, PELL_TOWER_ERRAND.z, { speed: 4 });
+  await say(
+    "nar",
+    `Pell hurries off toward Orrin's tower, at the north-west corner of the village.`,
+  );
+}
+
+export async function sceneAlarm(): Promise<void> {
+  if (q("main") !== 0 || SCENE.active) return;
+  const cast: AlarmCast = {
+    thom: N("thom")!,
+    pell: N("pell")!,
+    rook: N("rook")!,
+  };
+  await cutscene("alarm", async () => {
+    await greetThom(cast);
+    await pellAndRookRunIn(cast);
+    await explainTheLoss(cast);
+    await sendToTower(cast);
+  });
+  goHome(cast.pell);
+  goHome(cast.rook);
+  cast.thom.act = "shiver";
   qSet("main", 1);
   qSet("troll", 0);
 }
