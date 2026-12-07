@@ -86,7 +86,7 @@ export function packageUsers(root: string, targets: string[]): PackageUsers {
     const dir = target === INDEX ? join("apps", INDEX) : join("games", target);
     const manifest = readManifest(join(root, dir));
     for (const folder of reach(manifest?.deps ?? [], new Set()))
-      users[folder].push(target);
+      users[folder]?.push(target);
   }
   return users;
 }
@@ -101,18 +101,20 @@ export function affectedTargets(
   for (const file of files) {
     if (SHARED.some((path) => file === path || file.startsWith(path)))
       return targets;
-    const pkg = /^packages\/([^/]+)\//.exec(file);
+    const pkg = /^packages\/([^/]+)\//.exec(file)?.[1];
     if (pkg) {
+      const owners = users[pkg];
       // A folder with no manifest is not a package: treat it as shared.
-      if (!users[pkg[1]]) return targets;
-      for (const user of users[pkg[1]]) hit.add(user);
+      if (!owners) return targets;
+      for (const user of owners) hit.add(user);
     }
     if (file.startsWith("apps/index/")) hit.add(INDEX);
     const game = /^games\/([^/]+)\/(.*)$/.exec(file);
     if (!game) continue;
-    hit.add(game[1]);
+    const [, name = "", rest] = game;
+    hit.add(name);
     // The front page lists every game from its game.json.
-    if (game[2] === "game.json") hit.add(INDEX);
+    if (rest === "game.json") hit.add(INDEX);
   }
   return targets.filter((target) => hit.has(target));
 }
@@ -189,10 +191,12 @@ if (import.meta.main) {
   const args = Bun.argv.slice(2);
   const targets = listTargets(root);
   if (args[0] === "--changed") {
-    if (args.length !== 2) throw new Error("usage: deploy --changed <base>");
+    const [, base, ...extra] = args;
+    if (!base || extra.length)
+      throw new Error("usage: deploy --changed <base>");
     // A base git cannot resolve, such as the zero sha of a new branch,
     // deploys everything.
-    const files = await changedFiles(root, args[1]);
+    const files = await changedFiles(root, base);
     console.log(
       JSON.stringify(
         files
