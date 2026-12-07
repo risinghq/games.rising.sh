@@ -2,7 +2,7 @@
 // game owns: the server stores it and never reads inside it. The server stamps
 // `updatedAt` itself, so a player's device clock cannot win a conflict.
 
-import { PROGRESS_PATH, PLAYS_PATH, SLOTS } from "@rising/account";
+import { PROGRESS_PATH, PLAYS_PATH, SLOTS } from "@rising/account/shared";
 
 /** The D1 calls used here; tests supply the same shape over SQLite. */
 interface Database {
