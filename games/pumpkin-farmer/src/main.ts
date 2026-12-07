@@ -3,12 +3,14 @@
 //   ?seed=123  deterministic new game      ?new        skip the title (quick new farm)
 //   ?jump=y1-oct3  headless bot to a target, then hand over      ?speed=4  start at a speed
 //   ?debug     overlay (phase, clock, events, FPS)      ?mute  no sound      ?render=stub  the dev test renderer
+import { mountAccountChip } from "@rising/account";
 import "./ui/cascade.js";
 import { createApp, loadSettings } from "./ui/app/index.js";
 import { joinAccount } from "./ui/app/account.js";
 import { jumpTo } from "./sim/bots.js";
 import type { Action } from "./sim/types.js";
 
+mountAccountChip();
 const q = new URLSearchParams(location.search);
 const params = {
   seed: q.has("seed") ? +(q.get("seed") ?? "") >>> 0 || 1 : undefined,

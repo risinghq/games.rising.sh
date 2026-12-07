@@ -1,3 +1,4 @@
+import { mountAccountChip } from "@rising/account";
 import "./ui/sheets";
 import { fullscreen, resetAudioSession } from "./ui/fullscreen";
 import { appUpdate } from "./ui/update";
@@ -7,6 +8,7 @@ import { joinAccount } from "./boot/account";
 import { showMenu } from "./menu/menu";
 
 guardPage();
+mountAccountChip();
 // iOS's audio session back to "auto" before any audio context exists, on every boot: a sound duel's page that
 // went without letting it go (its rig sets play-and-record) left it so for this one, as Safari keeps the type
 // in the tab while this page reads "auto" (ui/fullscreen.ts resetAudioSession). A context made under it can

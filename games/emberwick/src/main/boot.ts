@@ -1,3 +1,4 @@
+import { mountAccountChip } from "@rising/account";
 import { joinAccount } from "./account.js";
 import { IS_TOUCH } from "../core/shared.js";
 import { worldMat } from "../core/materials/world-material.js";
@@ -204,6 +205,7 @@ export async function boot(): Promise<void> {
   btime("UI.buildMap");
   await bootStage("compiling shaders");
   await compileShaders();
+  mountAccountChip();
   await joinAccount();
   markReady();
   UI.ready();
