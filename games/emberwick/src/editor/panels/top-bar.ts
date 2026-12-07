@@ -1,7 +1,7 @@
 // ---- the top bar: area picker, undo, snap, time, view and exit ---------------------------------
 import { escH, qsaAll } from "../../core/shared.js";
-import { TIME } from "../../systems/lighting/time-keys.js";
-import { $ } from "../../ui/shared.js";
+import { TIME } from "../../registry/time-keys.js";
+import { $ } from "../../core/dom.js";
 import { G } from "../../state.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
 import type { EditorUi } from "../types-state.js";

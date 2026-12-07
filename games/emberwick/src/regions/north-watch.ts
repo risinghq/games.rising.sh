@@ -5,7 +5,7 @@ import { box, cyl, gable } from "../core/geometry/primitives.js";
 import { addCircW, colCirc } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height-cache.js";
 import { WOOD } from "../props/context.js";
-import { NO_GRASS } from "../world/scene.js";
+import { NO_GRASS } from "../registry/scene.js";
 import { OUT } from "../core/geometry/batches.js";
 import { SITES } from "./region-types-paths.js";
 import { brazier } from "./region-setpieces.js";

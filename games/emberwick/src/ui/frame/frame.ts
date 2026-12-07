@@ -1,6 +1,6 @@
 // ---- frame: the per-frame UI update, in dependency order -----------------------------------------------------------------------
-import { renderer } from "../../world/scene.js";
-import { $ } from "../shared.js";
+import { renderer } from "../../registry/scene.js";
+import { $ } from "../../core/dom.js";
 import {
   frameUpdateClock,
   frameUpdateDayLabel,
@@ -25,7 +25,7 @@ import {
   frameUpdateWarmth,
 } from "./status.js";
 import { frameUpdateStats } from "./stats.js";
-import { UI } from "../compose.js";
+import { UI } from "../../registry/ui.js";
 
 export const frameUI = {
   update(dt: number, _t: number) {

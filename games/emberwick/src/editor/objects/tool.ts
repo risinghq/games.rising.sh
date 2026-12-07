@@ -1,6 +1,6 @@
 import { qsaAll } from "../../core/shared.js";
-import { renderer } from "../../world/scene.js";
-import { UI } from "../../ui/compose.js";
+import { renderer } from "../../registry/scene.js";
+import { UI } from "../../registry/ui.js";
 import type { EditorPoint } from "../../areas/types.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";

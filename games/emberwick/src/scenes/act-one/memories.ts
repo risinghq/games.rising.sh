@@ -15,7 +15,8 @@ import type {
 } from "../../story/types-and-helpers.js";
 import { BR, EL } from "../../story/types-and-helpers.js";
 import { face } from "../../world/shared-types-helpers.js";
-import { MEMORIES, echoLook, heartMesh } from "../shared.js";
+import { echoLook, heartMesh } from "../shared.js";
+import { MEMORIES } from "../../registry/memories.js";
 
 type MemoryPerson = "thom" | "orrin";
 

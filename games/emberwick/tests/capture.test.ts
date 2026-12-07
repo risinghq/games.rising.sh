@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import { PHYS, addCircW } from "../src/core/physics";
 import { pushOut } from "../src/core/terrain/ground";
-import { NO_GRASS } from "../src/world/scene";
+import { NO_GRASS } from "../src/registry/scene.js";
 import { capture, release } from "../src/areas/runtime/capture-lifecycle";
 
 beforeEach(() => {

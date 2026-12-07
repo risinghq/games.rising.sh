@@ -2,7 +2,7 @@
 //  Boot & main loop
 // ============================================================================
 import { DEG, IS_TOUCH } from "../core/shared.js";
-import { camera, renderer } from "../world/scene.js";
+import { camera, renderer } from "../registry/scene.js";
 import { PUni } from "../systems/particles.js";
 import { READY } from "./ready.js";
 

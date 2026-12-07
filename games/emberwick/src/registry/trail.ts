@@ -1,6 +1,6 @@
 // ---- the player's trail: companions and followers walk where the player has been ------------------------------------------
 import { lerp } from "../core/shared.js";
-import type { ActorTrailPt } from "./particles.js";
+import type { ActorTrailPt } from "../systems/particles.js";
 
 const TRAIL_MIN_STEP = 0.22;
 const TRAIL_MAX_POINTS = 260;

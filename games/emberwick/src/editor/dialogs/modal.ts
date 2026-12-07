@@ -1,5 +1,5 @@
 // ---- editor dialogs: the modal sheet -------------------------------------------------------------------
-import { $ } from "../../ui/shared.js";
+import { $ } from "../../core/dom.js";
 import { EDIT } from "../types-state.js";
 
 // Opens the editor's modal with a title and an HTML body; returns the body element.

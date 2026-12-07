@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { PI, lerp } from "../core/shared.js";
 import { addEmitter, emitters } from "../core/emitters.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import { UG } from "../under/state.js";
-import { MAGIC } from "./magic-types-config.js";
+import { MAGIC } from "../core/magic-config.js";
 
 // ---- effect helpers: expanding rings, flashes --------------------------------------------------------------------------
 const RING_GEO = new THREE.RingGeometry(0.92, 1, 64).rotateX(-PI / 2);

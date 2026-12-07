@@ -7,7 +7,7 @@ import {
   placeInBuilding,
   seatAroundTable,
   seated,
-} from "./placement.js";
+} from "../../registry/placement.js";
 
 const INN_TABLE: CoreVec2 = [-2.9, 1.5];
 const INN_TABLE_SEAT_RADIUS = 0.98;

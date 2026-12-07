@@ -1,9 +1,9 @@
 // ---- frame: speech bubbles over heads --------------------------------------------------------------------------------------------
 import { UPV, clamp } from "../../core/shared.js";
-import { camera } from "../../world/scene.js";
+import { camera } from "../../registry/scene.js";
 import { _pv } from "../../systems/underground.js";
 import type { ActorBubble } from "../shared.js";
-import { UI } from "../compose.js";
+import { UI } from "../../registry/ui.js";
 import { DLG } from "../../dialog/dialogue.js";
 
 const FRAME_BUBBLE_LIFT_PX = 4,

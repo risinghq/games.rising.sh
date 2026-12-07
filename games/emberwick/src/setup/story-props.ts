@@ -1,21 +1,21 @@
 // ---- setup: the meshes the story moves later --------------------------------------------------------------------------------------
 import * as THREE from "three";
-import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
-import { Batch } from "../../core/geometry/batches.js";
-import { B } from "../../core/geometry/builder.js";
-import { box } from "../../core/geometry/primitives.js";
-import type { CoreBoxCollider } from "../../core/physics.js";
-import { addColW } from "../../core/physics.js";
-import { terrainH } from "../../core/terrain/height-cache.js";
-import { withLocal } from "../../core/geometry/building-state.js";
-import { scene } from "../scene.js";
-import { SITES } from "../../regions/region-types-paths.js";
-import { makeAnimal } from "../../chars/animals.js";
-import type { GloamMaterial } from "../../combat/enemy-core/gloam-material.js";
-import { gloamMaterial } from "../../combat/enemy-core/gloam-material.js";
-import type { StoryAnimal, StoryXYZ } from "../../story/types-and-helpers.js";
-import { STORY, storyMat } from "../shared-types-helpers.js";
-import { toadGeo } from "../collectibles.js";
+import { PAT } from "../core/materials/pattern-ids-uniforms.js";
+import { Batch } from "../core/geometry/batches.js";
+import { B } from "../core/geometry/builder.js";
+import { box } from "../core/geometry/primitives.js";
+import type { CoreBoxCollider } from "../core/physics.js";
+import { addColW } from "../core/physics.js";
+import { terrainH } from "../core/terrain/height-cache.js";
+import { withLocal } from "../core/geometry/building-state.js";
+import { scene } from "../registry/scene.js";
+import { SITES } from "../regions/region-types-paths.js";
+import { makeAnimal } from "../chars/animals.js";
+import type { GloamMaterial } from "../combat/enemy-core/gloam-material.js";
+import { gloamMaterial } from "../combat/enemy-core/gloam-material.js";
+import type { StoryAnimal, StoryXYZ } from "../story/types-and-helpers.js";
+import { STORY, storyMat } from "../world/shared-types-helpers.js";
+import { toadGeo } from "./collectibles.js";
 
 const SLAB = {
     x: 0.65,

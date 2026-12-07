@@ -5,7 +5,7 @@ import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 import { LAMPS, SITES } from "../../regions/region-types-paths.js";
 import { UG, UGP } from "../../under/state.js";
 import { V } from "../../village/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { CUT } from "../../systems/cutaway.js";
 import { G } from "../../state.js";
 import { fireById } from "../../magic/fire/index.js";
@@ -16,7 +16,7 @@ import type {
   StoryQuestAt,
 } from "../types-and-helpers.js";
 import { N, fireLit, near } from "../types-and-helpers.js";
-import { nearestWispFire } from "../../world/fen-wisps.js";
+import { nearestWispFire } from "../../setup/fen-wisps.js";
 
 const at = (x: number, z: number, ug = false): StoryPoint => ({ x, z, ug });
 

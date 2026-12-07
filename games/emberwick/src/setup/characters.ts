@@ -1,16 +1,13 @@
 // ---- setup: the characters who are not placed by the area text ---------------------------------------------------------------------
-import { DEG, PI } from "../../core/shared.js";
-import { SITES } from "../../regions/region-types-paths.js";
-import { UGP } from "../../under/state.js";
-import { V } from "../../village/state.js";
-import { Character } from "../../chars/character.js";
-import { makeEcho } from "../../magic/reveal-and-memories.js";
-import type {
-  StoryCharacter,
-  StoryXYZ,
-} from "../../story/types-and-helpers.js";
-import { N } from "../../story/types-and-helpers.js";
-import { putAt, remember } from "../shared-types-helpers.js";
+import { DEG, PI } from "../core/shared.js";
+import { SITES } from "../regions/region-types-paths.js";
+import { UGP } from "../under/state.js";
+import { V } from "../village/state.js";
+import { Character } from "../chars/character.js";
+import { makeEcho } from "../magic/reveal-and-memories.js";
+import type { StoryCharacter, StoryXYZ } from "../story/types-and-helpers.js";
+import { N } from "../story/types-and-helpers.js";
+import { putAt, remember } from "../world/shared-types-helpers.js";
 
 const ORRIN_COCOON_FACE = PI * 0.9;
 

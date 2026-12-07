@@ -1,11 +1,11 @@
 // ---- setup: fires that wait for the story, and what the player discovers by walking up -------------------------------------------
-import { SITES } from "../../regions/region-types-paths.js";
-import { UG, UGP } from "../../under/state.js";
-import { G, q } from "../../state.js";
-import { REVEALS } from "../../magic/magic-types-config.js";
-import { fireById, setFireLit } from "../../magic/fire/index.js";
-import { LOCKED_MSG } from "../../magic/fire/kindling.js";
-import { dispelCryptWall } from "../barrow.js";
+import { SITES } from "../regions/region-types-paths.js";
+import { UG, UGP } from "../under/state.js";
+import { G, q } from "../state.js";
+import { REVEALS } from "../core/magic-config.js";
+import { fireById, setFireLit } from "../magic/fire/index.js";
+import { LOCKED_MSG } from "../magic/fire/kindling.js";
+import { dispelCryptWall } from "./barrow.js";
 
 const HOLLOW_BRAZIER_COUNT = 4,
   KINDLING_STONE_COUNT = 7;

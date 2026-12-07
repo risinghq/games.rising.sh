@@ -1,10 +1,7 @@
 // ============================================================================
 //  MIDNIGHT — the Long Field, the Wood's coming, the choice, and the morning
 // ============================================================================
-import type {
-  StoryBattle,
-  StoryEnemy,
-} from "../../world/shared-types-helpers.js";
+import type { StoryBattle, StoryEnemy } from "../world/shared-types-helpers.js";
 
 export const FINALE: {
   ring: StoryEnemy[];

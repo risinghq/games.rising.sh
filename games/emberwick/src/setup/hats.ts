@@ -1,13 +1,13 @@
 // ---- setup: hats lying in the world ---------------------------------------------------------------------------------------------
 import * as THREE from "three";
-import { terrainH } from "../../core/terrain/height-cache.js";
-import { SITES } from "../../regions/region-types-paths.js";
-import { UGP } from "../../under/state.js";
-import { V } from "../../village/state.js";
-import type { StoryXYZ } from "../../story/types-and-helpers.js";
-import { N } from "../../story/types-and-helpers.js";
-import { HAT_OBJ, hatMesh, storyMat } from "../shared-types-helpers.js";
-import { addHat } from "../collectibles.js";
+import { terrainH } from "../core/terrain/height-cache.js";
+import { SITES } from "../regions/region-types-paths.js";
+import { UGP } from "../under/state.js";
+import { V } from "../village/state.js";
+import type { StoryXYZ } from "../story/types-and-helpers.js";
+import { N } from "../story/types-and-helpers.js";
+import { HAT_OBJ, hatMesh, storyMat } from "../world/shared-types-helpers.js";
+import { addHat } from "./collectibles.js";
 
 const TOWER_HAT = { across: 0.35, level: 2, lift: 0.8, along: -3.35 },
   CAMP_HAT_OFFSET = { x: 1.5, z: 0.9, lift: 0.02 },

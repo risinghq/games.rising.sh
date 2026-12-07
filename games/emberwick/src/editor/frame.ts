@@ -1,7 +1,7 @@
 // ---- every frame ----------------------------------------------------------------------------------------------------------------
 import type * as THREE from "three";
-import { renderer } from "../world/scene.js";
-import { UI } from "../ui/compose.js";
+import { renderer } from "../registry/scene.js";
+import { UI } from "../registry/ui.js";
 import { fnum } from "../areas/text/write.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
 import { EDIT, type EditorTool, type EditorUi } from "./types-state.js";

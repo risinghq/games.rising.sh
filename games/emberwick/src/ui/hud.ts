@@ -1,9 +1,10 @@
 import { castSpellKey } from "../systems/input/actions.js";
-import { $, SPELL_ICON, curly } from "./shared.js";
-import { UI } from "./compose.js";
+import { SPELL_ICON, curly } from "./shared.js";
+import { $ } from "../core/dom.js";
+import { UI } from "../registry/ui.js";
 import { G, q } from "../state.js";
-import { MAGIC, SPELLS, SPELL_ORDER } from "../magic/magic-types-config.js";
-import { QUESTS } from "../story/quests/book.js";
+import { MAGIC, SPELLS, SPELL_ORDER } from "../core/magic-config.js";
+import { QUESTS } from "../registry/quests.js";
 
 export const hudUI = {
   // ---- spells -------------------------------------------------------------------------------------------

@@ -1,13 +1,13 @@
 // ---- act one: the village at dusk. Arrival, the alarm, the lantern -----------------------------
 import { IS_TOUCH, PI } from "../../core/shared.js";
-import { player } from "../../chars/population/placement.js";
-import { TIME } from "../../systems/lighting/time-keys.js";
-import { UI } from "../../ui/compose.js";
+import { player } from "../../registry/placement.js";
+import { TIME } from "../../registry/time-keys.js";
+import { UI } from "../../registry/ui.js";
 import { G, q, qSet } from "../../state.js";
 import { wait } from "../../dialog/waits.js";
 import { say } from "../../dialog/dialogue.js";
 import { cutscene } from "../../dialog/cutscene.js";
-import { SCENE } from "../../dialog/scene.js";
+import { SCENE } from "../../registry/cutscene.js";
 import { walkTo } from "../../dialog/movers.js";
 import { camFocus } from "../../dialog/camera.js";
 import { fadeIn } from "../../dialog/fades.js";

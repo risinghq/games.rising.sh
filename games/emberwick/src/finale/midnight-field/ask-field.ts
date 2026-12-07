@@ -1,7 +1,7 @@
 import { V3 } from "../../core/shared.js";
 import { SU } from "../../core/materials/pattern-ids-uniforms.js";
 import { SITES } from "../../regions/region-types-paths.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { INPUT } from "../../systems/input/state.js";
 import { G } from "../../state.js";
 import { choose, say } from "../../dialog/dialogue.js";

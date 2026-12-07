@@ -6,11 +6,11 @@ import { UG } from "../under/state.js";
 import { ANIMALS, CHARS } from "../chars/models/parts.js";
 import type { Character } from "../chars/character.js";
 import type { ActorEntity } from "../chars/types.js";
-import { PARTY, player } from "../chars/population/placement.js";
+import { PARTY, player } from "../registry/placement.js";
 import { CUT } from "./cutaway.js";
-import { TRAIL, trailAt } from "./trail.js";
-import { UI } from "../ui/compose.js";
-import { SCENE } from "../dialog/scene.js";
+import { TRAIL, trailAt } from "../registry/trail.js";
+import { UI } from "../registry/ui.js";
+import { SCENE } from "../registry/cutscene.js";
 import { isMoving } from "../dialog/movers.js";
 
 export function updateNPCs(dt: number, _t: number) {

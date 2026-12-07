@@ -5,7 +5,7 @@ import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { ball, box, cyl, sph, torus } from "../core/geometry/primitives.js";
 import { WATER_Y } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height-cache.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import type { ActorAnimal } from "./types.js";
 import {
   ANIMALS,
@@ -16,7 +16,7 @@ import {
   partMesh,
   setPART_MAT,
 } from "./models/parts.js";
-import { player } from "./population/placement.js";
+import { player } from "../registry/placement.js";
 
 export function makeAnimal(kind: string, ug = false): ActorAnimal {
   const pm = PART_MAT;

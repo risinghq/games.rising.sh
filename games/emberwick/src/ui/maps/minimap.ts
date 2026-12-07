@@ -3,9 +3,10 @@ import { KFIRES } from "../../core/kfires.js";
 import { UG } from "../../under/state.js";
 import { CHARS } from "../../chars/models/parts.js";
 import type { Character } from "../../chars/character.js";
-import { PARTY, player } from "../../chars/population/placement.js";
-import { CAM } from "../../systems/camera.js";
-import { $, MAPR } from "../shared.js";
+import { PARTY, player } from "../../registry/placement.js";
+import { CAM } from "../../registry/cam.js";
+import { MAPR } from "../shared.js";
+import { $ } from "../../core/dom.js";
 import {
   MAP_BOSS_DOT,
   MAP_COLD_FIRE,
@@ -24,9 +25,9 @@ import {
   mapPlayerArrow,
   mapTargetDiamond,
 } from "./style.js";
-import { UI } from "../compose.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
-import { EDITOR } from "../../editor/api.js";
+import { UI } from "../../registry/ui.js";
+import { COMBAT } from "../../registry/combat.js";
+import { EDITOR } from "../../registry/editor.js";
 
 function mapDrawWayfires(g: CanvasRenderingContext2D) {
   for (const fire of KFIRES) {

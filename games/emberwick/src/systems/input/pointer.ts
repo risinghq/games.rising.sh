@@ -1,13 +1,13 @@
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import type { ActorInput } from "../particles.js";
-import { CAM } from "../camera.js";
+import { CAM } from "../../registry/cam.js";
 import { INPUT, screenToGround, zoomCamera } from "./state.js";
 import { castSpellKey, clickAt } from "./actions.js";
-import { UI } from "../../ui/compose.js";
+import { UI } from "../../registry/ui.js";
 import { G } from "../../state.js";
 import { DLG } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
-import { EDITOR } from "../../editor/api.js";
+import { SCENE } from "../../registry/cutscene.js";
+import { EDITOR } from "../../registry/editor.js";
 
 const WHEEL_ZOOM_OUT = 1.1;
 const WHEEL_ZOOM_IN = 0.9;

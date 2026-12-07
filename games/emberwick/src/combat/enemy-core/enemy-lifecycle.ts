@@ -3,7 +3,7 @@ import { groundAt } from "../../core/terrain/ground.js";
 import { PS, _pc } from "../../systems/particles.js";
 import { G } from "../../state.js";
 import type { RulesEnemy, RulesEnemyOptions } from "./types.js";
-import { COMBAT, ENEMY } from "./state-stats.js";
+import { COMBAT, ENEMY } from "../../registry/combat.js";
 import { makeGloamMesh } from "./gloam-mesh.js";
 import { AUDIO } from "../../audio/audio.js";
 

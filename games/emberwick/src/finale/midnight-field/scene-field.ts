@@ -1,16 +1,16 @@
 import { PI, lerp } from "../../core/shared.js";
 import { terrainH } from "../../core/terrain/height-cache.js";
 import { SITES } from "../../regions/region-types-paths.js";
-import { player } from "../../chars/population/placement.js";
-import { TIME } from "../../systems/lighting/time-keys.js";
-import { CAM } from "../../systems/camera.js";
+import { player } from "../../registry/placement.js";
+import { TIME } from "../../registry/time-keys.js";
+import { CAM } from "../../registry/cam.js";
 import { CLOCK, G, q, qSet, saveFieldCheckpoint } from "../../state.js";
 import { wait } from "../../dialog/waits.js";
 import { choose, say } from "../../dialog/dialogue.js";
 import { cutscene } from "../../dialog/cutscene.js";
 import { walkTo } from "../../dialog/movers.js";
 import { camFocus } from "../../dialog/camera.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../../registry/combat.js";
 import { killEnemy } from "../../combat/enemy-core/enemy-lifecycle.js";
 import { AUDIO } from "../../audio/audio.js";
 import type {
@@ -19,7 +19,7 @@ import type {
 } from "../../story/types-and-helpers.js";
 import { BR, EL, N } from "../../story/types-and-helpers.js";
 import { STORY, face, putAt } from "../../world/shared-types-helpers.js";
-import { FIELD, trollToField } from "../../world/npc-state.js";
+import { FIELD, trollToField } from "../../setup/npc-state.js";
 import { spawnRing } from "./ring.js";
 import { finaleHold } from "../holding-the-heart.js";
 import { finaleWood } from "../giving-the-heart-back.js";

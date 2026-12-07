@@ -1,11 +1,11 @@
-import { CAM } from "../systems/camera.js";
-import { UI } from "../ui/compose.js";
+import { CAM } from "../registry/cam.js";
+import { UI } from "../registry/ui.js";
 import type { RulesConversation, RulesDialogueActor } from "./types.js";
 import { DLG, say } from "./dialogue.js";
-import { SCENE } from "./scene.js";
+import { SCENE } from "../registry/cutscene.js";
 import { quietTalkers, stopPlayerMovement } from "./stage.js";
 import type { StoryCharacter } from "../story/types-and-helpers.js";
-import { TALK } from "../story/conversation-registry.js";
+import { TALK } from "../registry/talk.js";
 
 export async function converse(
   c: RulesDialogueActor | null,

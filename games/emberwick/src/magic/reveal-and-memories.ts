@@ -1,22 +1,22 @@
 // ---- reveal: hidden geometry (pattern id + 100) and JS revealables -----------------------------------------------------
 import * as THREE from "three";
 import { SU } from "../core/materials/pattern-ids-uniforms.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import type { RegionKFire } from "../core/kfires.js";
 import type { ActorNpcSpec } from "../chars/types.js";
 import { CHARS, PART_MAT, setPART_MAT } from "../chars/models/parts.js";
 import { blobMat } from "../chars/models/blob-shadow.js";
 import { Character } from "../chars/character.js";
-import { CAM } from "../systems/camera.js";
-import { UI } from "../ui/compose.js";
+import { CAM } from "../registry/cam.js";
+import { UI } from "../registry/ui.js";
 import { G } from "../state.js";
 import { wait } from "../dialog/waits.js";
 import { cutscene } from "../dialog/cutscene.js";
-import { SCENE } from "../dialog/scene.js";
-import type { RulesMemory } from "./magic-types-config.js";
-import { MAGIC, REVEALS } from "./magic-types-config.js";
+import { SCENE } from "../registry/cutscene.js";
+import type { RulesMemory } from "../core/magic-config.js";
+import { MAGIC, REVEALS } from "../core/magic-config.js";
 import { AUDIO } from "../audio/audio.js";
-import { MEMORIES } from "../scenes/shared.js";
+import { MEMORIES } from "../registry/memories.js";
 
 export function updateReveal(dt: number): void {
   const r = MAGIC.rev;

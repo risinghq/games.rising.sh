@@ -5,12 +5,12 @@ import { Batch } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 import { ball, box, cyl } from "../core/geometry/primitives.js";
 import { withLocal } from "../core/geometry/building-state.js";
-import { scene } from "./scene.js";
+import { scene } from "../registry/scene.js";
 import { SITES } from "../regions/region-types-paths.js";
 import { charMatFree, cone } from "../chars/models/parts.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import type { StoryID } from "../story/types-and-helpers.js";
-import { STORY } from "./shared-types-helpers.js";
+import { STORY } from "../world/shared-types-helpers.js";
 import { toadGeo } from "./collectibles.js";
 
 // ---- carrying things: the toad, the cat, Nettle's sack ------------------------------------------------------------

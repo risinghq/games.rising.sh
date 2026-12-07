@@ -5,7 +5,7 @@ import { worldMat } from "../core/materials/world-material.js";
 import { WORLD } from "../core/terrain/layout.js";
 import { terrainHA } from "../core/terrain/pads.js";
 import { HC, terrainH } from "../core/terrain/height-cache.js";
-import { scene } from "./scene.js";
+import { scene } from "../registry/scene.js";
 import { groundColor, pathInfo, rockiness } from "./ground.js";
 import { refreshGrass } from "./grass-lifecycle.js";
 

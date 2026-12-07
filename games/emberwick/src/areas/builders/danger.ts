@@ -1,11 +1,11 @@
 // ---- danger ---------------------------------------------------------------------------------------------------------------
 import { NIGHT } from "../../systems/lighting/light-pool.js";
 import { G } from "../../state.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../../registry/combat.js";
 import type { EditorHandle, EditorProps, EditorResolved } from "../types.js";
 import { AP } from "../catalogue/prop-specs.js";
 import { akind } from "../catalogue/kind.js";
-import { EDITOR } from "../../editor/api.js";
+import { EDITOR } from "../../registry/editor.js";
 
 akind("gloam", {
   cat: "Danger",

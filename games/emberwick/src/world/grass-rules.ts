@@ -6,7 +6,7 @@ import { wDowns, wFen, wGloam } from "../core/terrain/natural-height.js";
 import { inWorld, mountainH, terrainH } from "../core/terrain/height-cache.js";
 import { BUILDINGS } from "../core/geometry/building-state.js";
 import type { GeomBuildingBounds } from "./types.js";
-import { NO_GRASS, PLAZA } from "./scene.js";
+import { NO_GRASS, PLAZA } from "../registry/scene.js";
 import { inMouth, pathInfo, rockiness, slopeAt } from "./ground.js";
 
 let _bbx: GeomBuildingBounds | null = null;

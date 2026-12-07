@@ -9,7 +9,7 @@ import { cyl, torus } from "../core/geometry/primitives.js";
 import { WATER_Y, walkPolyW } from "../core/physics.js";
 import { addEmitter } from "../core/emitters.js";
 import { withLocal } from "../core/geometry/building-state.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import type {
   RegionLamp,
   RegionStoneSet,
@@ -19,8 +19,8 @@ import { LAMPS, STONESETS, THORNS } from "../regions/region-types-paths.js";
 import { UGM } from "../under/state.js";
 import { PS, _pc, burst } from "../systems/particles.js";
 import { G, HOOK, saveGame } from "../state.js";
-import type { RulesBreakable } from "./magic-types-config.js";
-import { BREAKABLES } from "./magic-types-config.js";
+import type { RulesBreakable } from "../core/magic-config.js";
+import { BREAKABLES } from "../core/magic-config.js";
 import { AUDIO } from "../audio/audio.js";
 
 // ---- the world's magical furniture: wisp-lamps, wisp-stones, brambles, rubble -----------------------------------------

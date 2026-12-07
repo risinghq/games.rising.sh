@@ -6,7 +6,7 @@ import { addCircW } from "../core/physics.js";
 import { MOUTH, WORLD } from "../core/terrain/layout.js";
 import { footZ, riverDist } from "../core/terrain/natural-height.js";
 import { mountainH, terrainH } from "../core/terrain/height-cache.js";
-import { VEG } from "./scene.js";
+import { VEG } from "../registry/scene.js";
 import { pathInfo, slopeAt } from "./ground.js";
 import { tree } from "./trees-and-props.js";
 

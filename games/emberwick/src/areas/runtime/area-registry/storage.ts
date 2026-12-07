@@ -1,7 +1,7 @@
 // ---- area registry: saving and loading ------------------------------------------------------------------------------------------
 import type { EditorArea, EditorSavedData } from "../../types.js";
 import { AREA_KEY, parseEditorSavedData } from "../../types.js";
-import { EDITOR } from "@/editor/api.js";
+import { EDITOR } from "@/registry/editor.js";
 
 const AREA_STORAGE_VERSION = 1;
 export const AREA_SAVE_DELAY_MS = 350;

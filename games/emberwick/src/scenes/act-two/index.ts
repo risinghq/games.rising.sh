@@ -1,9 +1,9 @@
 // ---- Act Two story scenes -----------------------------------------------------------------------------------------------
 import { rnd } from "../../core/shared.js";
 import { UGP } from "../../under/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { PS, _pc } from "../../systems/particles.js";
-import { UI } from "../../ui/compose.js";
+import { UI } from "../../registry/ui.js";
 import { G, q, qSet } from "../../state.js";
 import { wait } from "../../dialog/waits.js";
 import { choose, say } from "../../dialog/dialogue.js";

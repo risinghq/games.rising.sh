@@ -3,21 +3,21 @@ import * as THREE from "three";
 import { DEG, R, TAU, V3, clamp, dampf, lerp, rnd } from "../core/shared.js";
 import { SU } from "../core/materials/pattern-ids-uniforms.js";
 import { wGloam } from "../core/terrain/natural-height.js";
-import { camera, renderer, scene } from "../world/scene.js";
+import { camera, renderer, scene } from "../registry/scene.js";
+import { SURF } from "../registry/surface.js";
 import { sky } from "../world/sky.js";
 import { UG, UGM, UGP, UGZ } from "../under/state.js";
 import { ugFloorAt } from "../under/regions/shapes.js";
 import { ugRegionAt } from "../under/regions/lookup.js";
 import { V } from "../village/state.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import { PS, _pc } from "./particles.js";
 import { CUT } from "./cutaway.js";
-import { CAM } from "./camera.js";
+import { CAM } from "../registry/cam.js";
 import { marker } from "./input/state.js";
-import { UI } from "../ui/compose.js";
+import { UI } from "../registry/ui.js";
 import { G } from "../state.js";
 
-export const SURF: THREE.Object3D[] = []; // every surface mesh, hidden once the party is fully underground
 export function collectSurface() {
   SURF.length = 0;
   for (const o of scene.children)

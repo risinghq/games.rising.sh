@@ -3,7 +3,7 @@ import { B } from "../../core/geometry/builder.js";
 import { cyl, sph } from "../../core/geometry/primitives.js";
 import { WATER_Y } from "../../core/physics.js";
 import { POND, RIVER } from "../../core/terrain/layout.js";
-import { VEG } from "../../world/scene.js";
+import { VEG } from "../../registry/scene.js";
 import { reeds } from "../../world/trees-and-props.js";
 
 const POND_LILY_COUNT = 10;

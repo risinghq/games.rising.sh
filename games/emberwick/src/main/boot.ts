@@ -10,7 +10,7 @@ import {
   createRenderer,
   renderer,
   scene,
-} from "../world/scene.js";
+} from "../registry/scene.js";
 import { paintBlobShadow } from "../chars/models/blob-shadow.js";
 import { OUT } from "../core/geometry/batches.js";
 import { buildTerrain } from "../world/terrain.js";
@@ -41,14 +41,14 @@ import { applyTime } from "../systems/lighting/day-night.js";
 import { collectSurface } from "../systems/underground.js";
 import { bindInput } from "../systems/input/bind.js";
 import { teleportParty } from "../systems/companions.js";
-import { $ } from "../ui/shared.js";
-import { UI } from "../ui/compose.js";
+import { $ } from "../core/dom.js";
+import { UI } from "../registry/ui.js";
 import { assembleUI } from "../ui/assemble.js";
 import { assembleEditor } from "../editor/assemble.js";
 import { initFires } from "../magic/fire/index.js";
 import { initMagic } from "../magic/lantern.js";
 import { initMagicWorld } from "../magic/magic-world.js";
-import { setupStory } from "../world/setup/setup-story.js";
+import { setupStory } from "../setup/setup-story.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
 import {
   BOOT_PIXEL_RATIO_CAP,

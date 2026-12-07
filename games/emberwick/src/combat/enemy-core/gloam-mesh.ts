@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { PI } from "../../core/shared.js";
-import { scene } from "../../world/scene.js";
-import { ENEMY } from "./state-stats.js";
+import { scene } from "../../registry/scene.js";
+import { ENEMY } from "../../registry/combat.js";
 import { type GloamMaterial, gloamMaterial } from "./gloam-material.js";
 
 export const GL_GEO = {

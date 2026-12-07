@@ -1,16 +1,16 @@
 // ---- frame: the debug stats panel ------------------------------------------------------------------------------------------------
 import type * as THREE from "three";
 import { emitters } from "../../core/emitters.js";
-import { renderer } from "../../world/scene.js";
+import { renderer } from "../../registry/scene.js";
 import { pool } from "../../world/sky.js";
 import { UG } from "../../under/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { PS } from "../../systems/particles.js";
 import { CUT } from "../../systems/cutaway.js";
-import { $ } from "../shared.js";
-import { UI } from "../compose.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { q } from "../../state.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../../registry/combat.js";
 import { FPS } from "../../main/renderer.js";
 
 const FRAME_STATS_REFRESH_SECONDS = 0.25,

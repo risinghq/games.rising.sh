@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { R, TAU, UPV, V3, rnd } from "../../core/shared.js";
 import { addCircW } from "../../core/physics.js";
 import { terrainH } from "../../core/terrain/height-cache.js";
-import { CANOPIES } from "../../world/scene.js";
+import { CANOPIES } from "../../registry/scene.js";
 import { IVEG } from "../../vegetation/vegetation-types.js";
 import type { EditorHandle } from "../types.js";
 

@@ -7,7 +7,7 @@ import type {
 import { act } from "./types-and-helpers.js";
 import { oneOf } from "./conversation-primitives.js";
 import { twinsTalk } from "./character-conversation-logic.js";
-import { carryShow, placeCatHome } from "../world/carryables.js";
+import { carryShow, placeCatHome } from "../setup/carryables.js";
 import { ENDLINES } from "../finale/epilogue.js";
 
 export const TALK_VILLAGE: Record<string, StoryConversationFactory> = {

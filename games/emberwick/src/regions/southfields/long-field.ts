@@ -9,7 +9,7 @@ import { REG } from "../../core/terrain/layout.js";
 import { terrainH } from "../../core/terrain/height-cache.js";
 import { SPARKLES, WOOD } from "../../props/context.js";
 import { scarecrow } from "../../props/outdoor.js";
-import { NO_GRASS } from "../../world/scene.js";
+import { NO_GRASS } from "../../registry/scene.js";
 import { plant } from "../../vegetation/instancing.js";
 import { SITES } from "../region-types-paths.js";
 import { kfire } from "../../core/kfires.js";

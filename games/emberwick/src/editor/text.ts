@@ -1,6 +1,6 @@
 // ---- the text panel -----------------------------------------------------------------------------------------------------------
 import { escH, valuesOf } from "../core/shared.js";
-import { $ } from "../ui/shared.js";
+import { $ } from "../core/dom.js";
 import type { EditorError, EditorKind, EditorToken } from "../areas/types.js";
 import { AC_NAMES } from "../areas/catalogue/colors.js";
 import { atokenize } from "../areas/text/read/tokenize.js";

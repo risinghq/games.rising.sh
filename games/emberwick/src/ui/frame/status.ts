@@ -1,13 +1,13 @@
 // ---- frame: warmth, boss bar, idle chatter, map redraw --------------------------------------------------------------------------
 import { R, clamp, pick } from "../../core/shared.js";
-import { PARTY, player } from "../../chars/population/placement.js";
-import { CAM } from "../../systems/camera.js";
-import { $ } from "../shared.js";
+import { PARTY, player } from "../../registry/placement.js";
+import { CAM } from "../../registry/cam.js";
+import { $ } from "../../core/dom.js";
 import { idleLines } from "../support.js";
-import { UI } from "../compose.js";
+import { UI } from "../../registry/ui.js";
 import { DLG } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { SCENE } from "../../registry/cutscene.js";
+import { COMBAT } from "../../registry/combat.js";
 
 const FRAME_COLD_BELOW = 0.4,
   FRAME_DEFAULT_WARMTH = 10,

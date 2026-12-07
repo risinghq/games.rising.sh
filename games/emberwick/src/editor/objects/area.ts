@@ -1,4 +1,4 @@
-import { UI } from "../../ui/compose.js";
+import { UI } from "../../registry/ui.js";
 import type { EditorArea } from "../../areas/types.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
 import {

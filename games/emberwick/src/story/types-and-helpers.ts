@@ -8,7 +8,7 @@ import type { RegionKFire } from "../core/kfires.js";
 import type { ActorAnimal, ActorEntity, ActorRig } from "../chars/types.js";
 import { CHARS } from "../chars/models/parts.js";
 import { Character } from "../chars/character.js";
-import { PARTY, player } from "../chars/population/placement.js";
+import { PARTY, player } from "../registry/placement.js";
 import { G, q } from "../state.js";
 import { fireById } from "../magic/fire/index.js";
 

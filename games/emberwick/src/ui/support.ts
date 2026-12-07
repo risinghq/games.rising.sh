@@ -1,20 +1,10 @@
 import { V3 } from "../core/shared.js";
-import { groundAt } from "../core/terrain/ground.js";
 import { UG } from "../under/state.js";
 import type { ActorEntity } from "../chars/types.js";
-import { PARTY, player } from "../chars/population/placement.js";
 import { NIGHT } from "../systems/lighting/light-pool.js";
-import { CAM } from "../systems/camera.js";
 import { G, q } from "../state.js";
 
 export const _pv2 = new V3();
-export function fixPartyY() {
-  for (const c of PARTY) {
-    c.y = groundAt(c.x, c.z, player.y + 0.5).h;
-    c.smoothY = c.y;
-  }
-  CAM.tgt.y = player.y + 1;
-}
 
 export const BANTER: Record<string, string[]> = {
   inn: [

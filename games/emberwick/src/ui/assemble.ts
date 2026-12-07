@@ -1,4 +1,4 @@
-import { UI } from "./compose.js";
+import { UI } from "../registry/ui.js";
 import { uiState } from "./shared.js";
 import { titleUI } from "./lifecycle/title.js";
 import { controlsUI } from "./lifecycle/controls.js";

@@ -1,18 +1,18 @@
 import { readItem, writeItem } from "@rising/storage-kit";
 import { PI, qsaAll } from "../../core/shared.js";
 import { MOUTH } from "../../core/terrain/layout.js";
-import { TIME } from "../../systems/lighting/time-keys.js";
+import { TIME } from "../../registry/time-keys.js";
 import { CUT, HOOKS } from "../../systems/cutaway.js";
-import { CAM } from "../../systems/camera.js";
+import { CAM } from "../../registry/cam.js";
 import { dash } from "../../systems/input/actions.js";
 import { teleportParty } from "../../systems/companions.js";
 import { interact } from "../../systems/interaction.js";
-import { $ } from "../shared.js";
-import { UI } from "../compose.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { G, SAVE_KEY, loadFieldCheckpoint } from "../../state.js";
 import { DLG, dlgAdvance } from "../../dialog/dialogue.js";
 import { AUDIO } from "../../audio/audio.js";
-import { EDITOR } from "../../editor/api.js";
+import { EDITOR } from "../../registry/editor.js";
 
 const VOLUME_STORAGE_PREFIX = "emberwick.vol.";
 

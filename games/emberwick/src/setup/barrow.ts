@@ -1,12 +1,12 @@
 import { R, clamp, rnd } from "../core/shared.js";
-import { scene } from "./scene.js";
+import { scene } from "../registry/scene.js";
 import { UGM, UGP } from "../under/state.js";
 import { PS, _pc } from "../systems/particles.js";
-import { CAM } from "../systems/camera.js";
-import { UI } from "../ui/compose.js";
+import { CAM } from "../registry/cam.js";
+import { UI } from "../registry/ui.js";
 import { G, saveGame } from "../state.js";
 import { AUDIO } from "../audio/audio.js";
-import { STORY } from "./shared-types-helpers.js";
+import { STORY } from "../world/shared-types-helpers.js";
 
 // ---- the barrow slab, the crypt wall ----------------------------------------------------------------------------
 export function openSlab(quiet?: boolean): void {

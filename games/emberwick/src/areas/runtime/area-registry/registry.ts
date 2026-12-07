@@ -1,12 +1,12 @@
 // ---- area registry: the player's own areas, kept in sync with their text -----------------------------------------------------
 import * as THREE from "three";
 import { worldMat } from "@/core/materials/world-material.js";
-import { scene } from "@/world/scene.js";
+import { scene } from "@/registry/scene.js";
 import { terrainRefresh } from "@/world/terrain.js";
 import { vegShow } from "@/world/vegetation-state.js";
 import { refreshGrass } from "@/world/grass-lifecycle.js";
 import { initGlows } from "@/systems/lighting/glows.js";
-import { SURF } from "@/systems/underground.js";
+import { SURF } from "@/registry/surface.js";
 import { G } from "@/state.js";
 import { SAFE } from "@/combat/spawning-safe-zones.js";
 import type {

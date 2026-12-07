@@ -1,11 +1,11 @@
 // ---- frame: interaction prompt, typewriter and toasts ------------------------------------------------------------------------------
-import { CAM } from "../../systems/camera.js";
-import { INTERACT } from "../../systems/interaction-state.js";
-import { $ } from "../shared.js";
-import { UI } from "../compose.js";
+import { CAM } from "../../registry/cam.js";
+import { INTERACT } from "../../registry/interaction.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { DLG } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { SCENE } from "../../registry/cutscene.js";
+import { COMBAT } from "../../registry/combat.js";
 
 const FRAME_TYPEWRITER_CHARS_PER_SECOND = 72,
   FRAME_TOAST_FADE_SECONDS = 0.5;

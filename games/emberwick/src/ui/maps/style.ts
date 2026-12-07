@@ -1,6 +1,6 @@
 // ---- map canvases: sizes, palette and shared drawing helpers -------------------------------------
 import { PI, TAU } from "../../core/shared.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { MAPR } from "../shared.js";
 
 export const MAP_TEXTURE_SIZE = 1024;

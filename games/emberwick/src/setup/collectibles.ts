@@ -3,17 +3,17 @@ import { TAU, rnd } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { ball, box, cyl } from "../core/geometry/primitives.js";
 import { terrainH } from "../core/terrain/height-cache.js";
-import { scene } from "./scene.js";
+import { scene } from "../registry/scene.js";
 import { UG } from "../under/state.js";
 import { CUT } from "../systems/cutaway.js";
-import { SPOTS } from "../systems/interaction-state.js";
-import { UI } from "../ui/compose.js";
+import { SPOTS } from "../registry/interaction.js";
+import { UI } from "../registry/ui.js";
 import { G, saveGame } from "../state.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryID, StoryXYZ } from "../story/types-and-helpers.js";
-import { HATS } from "../story/quests/items.js";
-import type { StoryHatOpts } from "./shared-types-helpers.js";
-import { HAT_OBJ, hatMesh, storyMat } from "./shared-types-helpers.js";
+import { HATS } from "../registry/items.js";
+import type { StoryHatOpts } from "../world/shared-types-helpers.js";
+import { HAT_OBJ, hatMesh, storyMat } from "../world/shared-types-helpers.js";
 
 export function toadGeo(): void {
   ball(0, 0.09, 0, 0.13, 0x6a7a3a, PAT.NOISE, { sx: 1.2, sy: 0.75, sz: 1.0 });

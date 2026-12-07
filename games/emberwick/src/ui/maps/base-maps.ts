@@ -6,11 +6,12 @@ import { WATER_Y } from "../../core/physics.js";
 import { wGloam } from "../../core/terrain/natural-height.js";
 import { inWorld, terrainH } from "../../core/terrain/height-cache.js";
 import { BUILDINGS } from "../../core/geometry/building-state.js";
-import { CANOPIES, PLAZA } from "../../world/scene.js";
+import { CANOPIES, PLAZA } from "../../registry/scene.js";
 import { groundColor, pathInfo } from "../../world/ground.js";
 import { UGP, UGR, UGS } from "../../under/state.js";
-import { _c1, _c2 } from "../../systems/lighting/time-keys.js";
-import { MAPDOTS, MAPR } from "../shared.js";
+import { _c1, _c2 } from "../../registry/time-keys.js";
+import { MAPR } from "../shared.js";
+import { MAPDOTS } from "../../registry/map-dots.js";
 import {
   GLOAM_TINT_COLOR,
   GLOAM_TINT_STRENGTH,

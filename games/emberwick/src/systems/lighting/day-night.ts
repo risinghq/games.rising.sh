@@ -2,14 +2,14 @@
 import type * as THREE from "three";
 import { PI, V3, dampf, lerp } from "../../core/shared.js";
 import { SU } from "../../core/materials/pattern-ids-uniforms.js";
-import { SCENE_FOG, renderer } from "../../world/scene.js";
+import { SCENE_FOG, renderer } from "../../registry/scene.js";
 import { hemi, skyU, sun } from "../../world/sky.js";
 import { waterU } from "../../world/water.js";
 import { UG, UGL } from "../../under/state.js";
 import { NIGHT, setNIGHT } from "./light-pool.js";
-import { TIME, lerpKey } from "./time-keys.js";
+import { TIME, lerpKey } from "../../registry/time-keys.js";
 import { CUT } from "../cutaway.js";
-import { EDITOR } from "../../editor/api.js";
+import { EDITOR } from "../../registry/editor.js";
 
 const DAY_START_HOUR = 5.6,
   DAY_END_HOUR = 18.9,

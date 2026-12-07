@@ -1,7 +1,7 @@
 import { V3, dampf } from "../core/shared.js";
 import { SU } from "../core/materials/pattern-ids-uniforms.js";
 import { ANIMS } from "../props/context.js";
-import { camera, renderer, scene } from "../world/scene.js";
+import { camera, renderer, scene } from "../registry/scene.js";
 import { sky } from "../world/sky.js";
 import { updateAnimals } from "../chars/animals.js";
 import { PS } from "../systems/particles.js";
@@ -14,15 +14,16 @@ import {
   updateOcclusionUniforms,
   updateUnderground,
 } from "../systems/underground.js";
-import { CAM, updateCamera } from "../systems/camera.js";
+import { updateCamera } from "../systems/camera.js";
+import { CAM } from "../registry/cam.js";
 import { updatePlayer } from "../systems/player.js";
 import { updateCompanions } from "../systems/companions.js";
 import { updateNPCs } from "../systems/npcs.js";
-import { INTERACT } from "../systems/interaction-state.js";
+import { INTERACT } from "../registry/interaction.js";
 import { updateInteract } from "../systems/interaction.js";
 import { updateEffects } from "../systems/effects.js";
 import { updateDoors } from "../systems/doors.js";
-import { UI } from "../ui/compose.js";
+import { UI } from "../registry/ui.js";
 import { G, updateClock } from "../state.js";
 import { updateWaits } from "../dialog/waits.js";
 import { updateMovers } from "../dialog/movers.js";
@@ -31,8 +32,8 @@ import { updateMagic } from "../magic/update.js";
 import { updateEnemies } from "../combat/enemy-updates.js";
 import { AUDIO } from "../audio/audio.js";
 import { storyUpdate } from "../scenes/update.js";
-import { DARK } from "../finale/midnight-field/state.js";
-import { EDITOR } from "../editor/api.js";
+import { DARK } from "../registry/finale.js";
+import { EDITOR } from "../registry/editor.js";
 import { adaptResolution } from "./renderer.js";
 import { READY } from "./ready.js";
 

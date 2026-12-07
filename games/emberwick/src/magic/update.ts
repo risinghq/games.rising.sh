@@ -1,5 +1,5 @@
 import { G } from "../state.js";
-import { MAGIC } from "./magic-types-config.js";
+import { MAGIC } from "../core/magic-config.js";
 import { updateFires } from "./fire/index.js";
 import { updateLantern } from "./lantern.js";
 import { updateDrawing } from "./fire/kindling.js";

@@ -5,16 +5,16 @@ import {
   THORNS,
 } from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
-import { TIME } from "../systems/lighting/time-keys.js";
+import { TIME } from "../registry/time-keys.js";
 import { teleportParty } from "../systems/companions.js";
-import { fixPartyY } from "../ui/support.js";
-import { UI } from "../ui/compose.js";
+import { fixPartyY } from "../systems/party-ground.js";
+import { UI } from "../registry/ui.js";
 import type { RulesSavePosition } from "../state.js";
 import { G, newGame, q, saveGame, setG } from "../state.js";
 import { wait } from "../dialog/waits.js";
 import { cutscene } from "../dialog/cutscene.js";
 import { fadeIn, fadeOut } from "../dialog/fades.js";
-import { BREAKABLES, MAGIC } from "../magic/magic-types-config.js";
+import { BREAKABLES, MAGIC } from "../core/magic-config.js";
 import { setFireLit } from "../magic/fire/index.js";
 import { giveLantern } from "../magic/lantern.js";
 import {
@@ -23,15 +23,16 @@ import {
   lightLamp,
   raiseStones,
 } from "../magic/magic-world.js";
-import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../registry/combat.js";
 import { killEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { spawnBoss } from "../combat/boss-fight.js";
 import type { StoryFire, StoryPoint } from "../story/types-and-helpers.js";
 import { N } from "../story/types-and-helpers.js";
-import { hideHat } from "../world/collectibles.js";
-import { dispelCryptWall, openSlab } from "../world/barrow.js";
-import { applyNPCState } from "../world/npc-state.js";
-import { HEART_TINT, STATE, STONE_ORDER } from "./shared.js";
+import { hideHat } from "../setup/collectibles.js";
+import { dispelCryptWall, openSlab } from "../setup/barrow.js";
+import { applyNPCState } from "../setup/npc-state.js";
+import { STATE, STONE_ORDER } from "./shared.js";
+import { HEART_TINT } from "../registry/memories.js";
 import { sceneOpening } from "./act-one/arrival.js";
 import { applyMorning } from "../finale/endings.js";
 
