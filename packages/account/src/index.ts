@@ -5,6 +5,7 @@
 import { AUTH_PATH, type Fetcher } from "./shared.ts";
 
 export * from "./shared.ts";
+export * from "./settle.ts";
 export * from "./sync.ts";
 
 export interface Account {

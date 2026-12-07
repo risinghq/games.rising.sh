@@ -4,7 +4,8 @@ import { Sound } from "../sound/index.js";
 import { pad3 } from "../util.js";
 import { el } from "./dom.js";
 import { leafRating } from "./hud.js";
-import { Game, persist, type HerbEntry } from "./state.js";
+import type { HerbEntry } from "./save.js";
+import { Game, persist } from "./state.js";
 
 /* ---------------- field guide and help ---------------- */
 type GuideTab = "kinds" | "herb";

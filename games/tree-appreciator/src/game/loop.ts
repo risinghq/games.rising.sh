@@ -15,8 +15,8 @@ import {
   requireRenderer,
   stage,
   view,
-  type HerbEntry,
 } from "./state.js";
+import type { HerbEntry } from "./save.js";
 
 /* ---------------- frame loop ---------------- */
 const MAX_FRAME_SECONDS = 0.05;

@@ -22,6 +22,7 @@ import { bindPointer } from "./input/pointer.js";
 import { startLevel } from "./levels.js";
 import { nextPair } from "./pairing.js";
 import { loop } from "./loop.js";
+import { joinAccount } from "./account.js";
 import { addMark } from "./marks.js";
 import { notice, tap, useHint } from "./noticing.js";
 import { quizAnswer, startQuiz } from "./quiz/index.js";
@@ -97,6 +98,12 @@ export function boot(): void {
   renderScore();
   renderHints();
   showTitle();
+  void joinAccount().then(() => {
+    Sound.muted = !!Game.save.muted;
+    setSoundIcon();
+    renderScore();
+    renderHints();
+  });
   window.__ta = {
     Game,
     view,

@@ -1,6 +1,6 @@
-import { createSync } from "@rising/account";
+import { createSync, pushSlot, settleSlot, type Choice } from "@rising/account";
 import { readItem, writeJson } from "@rising/storage-kit";
-import { pushSave, reconcileSave, type Choice } from "./account";
+import { saveCodec } from "./account";
 import {
   parseSave,
   recordRun,
@@ -28,7 +28,7 @@ function keep(save: Save): Save {
   writeJson(SAVE_KEY, current);
   if (signedIn) {
     queue = queue.then(async () => {
-      const winner = await pushSave(sync, current);
+      const winner = await pushSlot(sync, saveCodec, current);
       if (winner) keep(winner);
     });
   }
@@ -40,7 +40,7 @@ function keep(save: Save): Save {
  * sends this device's, or asks once when both hold runs.
  */
 export async function syncProfile(choose: () => Promise<Choice> | Choice) {
-  const settled = await reconcileSave(sync, current, choose);
+  const settled = await settleSlot(sync, saveCodec, current, choose);
   signedIn = settled !== null;
   if (settled) keep(settled);
 }
