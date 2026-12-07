@@ -356,8 +356,9 @@ function boundsOf(vertices: number[]): { min: CoreVec3; max: CoreVec3 } {
   const max: CoreVec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < vertices.length; i += 3) {
     for (let axis = 0; axis < 3; axis++) {
-      min[axis] = Math.min(min[axis], vertices[i + axis]);
-      max[axis] = Math.max(max[axis], vertices[i + axis]);
+      const value = vertices[i + axis]!;
+      min[axis] = Math.min(min[axis]!, value);
+      max[axis] = Math.max(max[axis]!, value);
     }
   }
   return { min, max };

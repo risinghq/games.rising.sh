@@ -89,8 +89,8 @@ export function mapTracePolygon(
   project: (x: number, z: number) => [number, number],
 ) {
   g.beginPath();
-  points.forEach((p, i) => {
-    const [px, py] = project(p[0], p[1]);
+  points.forEach(([x, z], i) => {
+    const [px, py] = project(x!, z!);
     if (i) g.lineTo(px, py);
     else g.moveTo(px, py);
   });

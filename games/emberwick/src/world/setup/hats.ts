@@ -31,7 +31,7 @@ export function placeWorldHats(): void {
     "thinking",
     tower.localY(
       TOWER_HAT.across,
-      tower.levels[TOWER_HAT.level] + TOWER_HAT.lift,
+      tower.levels[TOWER_HAT.level]! + TOWER_HAT.lift,
       TOWER_HAT.along,
     ),
     {

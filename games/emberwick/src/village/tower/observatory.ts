@@ -58,7 +58,7 @@ function addOrrery(b: Building) {
   withLocal(() => {
     B.to(arm);
     ball(0, 0, 0, 0.13, 0xffc04a, 0, { em: 1.8 });
-    for (let i = 0; i < ORRERY_PLANET_COLORS.length; i++) {
+    for (const [i, color] of ORRERY_PLANET_COLORS.entries()) {
       const r = 0.3 + i * 0.16;
       const a = i * 1.9;
       box(
@@ -74,14 +74,7 @@ function addOrrery(b: Building) {
           ry: -a,
         },
       );
-      ball(
-        Math.cos(a) * r,
-        0,
-        Math.sin(a) * r,
-        0.04 + i * 0.012,
-        ORRERY_PLANET_COLORS[i],
-        0,
-      );
+      ball(Math.cos(a) * r, 0, Math.sin(a) * r, 0.04 + i * 0.012, color, 0);
     }
     torus(0, 0, 0, 0.62, 0.012, 4, 24, MET.brass, PAT.METAL, {
       rx: PI / 2 + 0.3,

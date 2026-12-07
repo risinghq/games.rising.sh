@@ -144,7 +144,7 @@ export function dressVault(T: Building, PT: number, VY: number) {
     T.frame();
     B.to(ugBatch("vault"));
     B.occ = 0;
-    stairs(-2.55, 0, 0, 1.1, 4.5, floorOffsetY, T.levels[0], {
+    stairs(-2.55, 0, 0, 1.1, 4.5, floorOffsetY, T.levels[0]!, {
       open: "R",
       c: 0x5d5f6c,
     });

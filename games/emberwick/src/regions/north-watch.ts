@@ -23,7 +23,7 @@ export function buildNorthWatch() {
     [1.3, -1.3],
     [-1.3, 1.3],
     [1.3, 1.3],
-  ]) {
+  ] as const) {
     cyl(sx, -0.3, sz, 0.13, 0.16, 3.3, 6, WOOD.dark, PAT.BARK);
     colCirc(sx, sz, 0.18, -0.5, 3);
   }
@@ -33,7 +33,7 @@ export function buildNorthWatch() {
     [0, 1.45, 0],
     [-1.45, 0, PI / 2],
     [1.45, 0, PI / 2],
-  ])
+  ] as const)
     box(sx, 3.15, sz, 3.0, 0.08, 0.08, WOOD.dark, PAT.PLANK, { ry: a });
   gable(0, 3.6, 0, 3.4, 1.2, 3.4, 0x6a4a33, PAT.THATCH, { ry: 0 });
   for (let i = 0; i < 9; i++)

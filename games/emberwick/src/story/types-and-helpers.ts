@@ -55,8 +55,8 @@ export type StoryConversationFactory = (
 
 export const N = (id: StoryID): StoryCharacter | undefined =>
   CHARS.find((c): c is StoryCharacter => c.id === id && c instanceof Character);
-export const BR = (): StoryCharacter => PARTY[1],
-  EL = (): StoryCharacter => PARTY[2];
+export const BR = (): StoryCharacter => PARTY[1]!,
+  EL = (): StoryCharacter => PARTY[2]!;
 export const act = (): StoryAct => {
   const m = q("main");
   return G.ending

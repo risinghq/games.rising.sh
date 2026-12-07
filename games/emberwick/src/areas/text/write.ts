@@ -7,7 +7,7 @@ import type {
   EditorProps,
   EditorScriptLine,
 } from "../types.js";
-import { AK } from "../catalogue/kinds.js";
+import { registeredKind } from "../catalogue/kinds.js";
 
 export const fnum = (v: number, d = 2) => {
   const k = 10 ** d;
@@ -24,7 +24,7 @@ interface EditorWritable {
   comment?: string;
 }
 export function aserialize(o: EditorWritable) {
-  const K = AK[o.kind],
+  const K = registeredKind(o.kind),
     parts = [K.name],
     cont = [];
   if (K.variants) parts.push(o.variant || K.def!);
@@ -33,6 +33,7 @@ export function aserialize(o: EditorWritable) {
     const v = o.p[key];
     if (v === undefined || v === null) continue;
     const sp = K.keys[key];
+    if (!sp) continue;
     switch (sp.t) {
       case "xy": {
         const p = v as EditorPoint;
@@ -88,7 +89,7 @@ export function aheader(hd: EditorHeader) {
 }
 // resolved settings for an object: what the text says, with the kind's defaults filled in
 export function aprops(o: EditorObject): EditorProps {
-  const K = AK[o.kind],
+  const K = registeredKind(o.kind),
     P: EditorProps = {};
   for (const [k, sp] of entriesOf(K.props)) {
     let v = o.p[k];

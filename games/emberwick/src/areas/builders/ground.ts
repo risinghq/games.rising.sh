@@ -26,8 +26,8 @@ import { rectWorld } from "./props.js";
 function areaStoneWall(pts: EditorPoint[], height: number, c: number) {
   // a dry-stone wall that follows the ground (world coordinates, into the current batch)
   for (let i = 0; i < pts.length - 1; i++) {
-    const [x0, z0] = pts[i],
-      [x1, z1] = pts[i + 1],
+    const [x0, z0] = pts[i]!,
+      [x1, z1] = pts[i + 1]!,
       L = Math.hypot(x1 - x0, z1 - z0),
       a = Math.atan2(-(z1 - z0), x1 - x0);
     if (L < 0.05) continue;
@@ -84,7 +84,7 @@ akind("path", {
     const w = o.P.width! / 2 + 0.6;
     clearVeg(h, (x: number, z: number, r: number) => {
       for (let i = 0; i < pts.length - 1; i++)
-        if (segDist(x, z, pts[i], pts[i + 1]) < w + r) return true;
+        if (segDist(x, z, pts[i]!, pts[i + 1]!) < w + r) return true;
       return false;
     });
     h.gb = boundsPts(pts, o.P.width! / 2 + 2.5);
@@ -126,8 +126,8 @@ akind("hedgerow", {
   build(h: EditorHandle, o: EditorResolved) {
     const pts = o.pts!;
     for (let i = 0; i < pts.length - 1; i++) {
-      const [x0, z0] = pts[i],
-        [x1, z1] = pts[i + 1],
+      const [x0, z0] = pts[i]!,
+        [x1, z1] = pts[i + 1]!,
         L = Math.hypot(x1 - x0, z1 - z0),
         a = Math.atan2(x1 - x0, z1 - z0);
       const n = Math.max(1, Math.round(L / 1.25));

@@ -30,7 +30,8 @@ export function refreshPanels(o: EditorOpts = {}) {
 }
 
 const pointCount = (n: number) => `${n} point${n > 1 ? "s" : ""}`;
-const kindName = (tool: EditorTool) => AK[tool.kind].label.toLowerCase();
+const kindName = (tool: EditorTool) =>
+  AK[tool.kind]?.label.toLowerCase() ?? tool.kind;
 const variantPrefix = (tool: EditorTool) =>
   tool.variant ? tool.variant + " " : "";
 
@@ -85,6 +86,7 @@ export function edHoverTip(handle: EditorHandle | null) {
     return;
   }
   const kind = AK[handle.obj.kind];
+  if (!kind) return;
   const name = escH(handle.obj.name || kind.label);
   const detail = escH(
     kind.variants ? handle.obj.variant : kind.label.toLowerCase(),

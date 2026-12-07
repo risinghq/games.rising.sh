@@ -125,7 +125,7 @@ export interface ActorPv {
   side: number;
   sideT: number;
   dashT: number;
-  dashDir: number[];
+  dashDir: [number, number];
   dashCd: number;
   iframes: number;
   stepD: number;
@@ -298,13 +298,13 @@ class PSys {
     const j = --this.n;
     if (i === j) return;
     const cp3 = (a: Float32Array | Uint8Array) => {
-      a[i * 3] = a[j * 3];
-      a[i * 3 + 1] = a[j * 3 + 1];
-      a[i * 3 + 2] = a[j * 3 + 2];
+      a[i * 3] = a[j * 3]!;
+      a[i * 3 + 1] = a[j * 3 + 1]!;
+      a[i * 3 + 2] = a[j * 3 + 2]!;
     };
     cp3(this.pos);
     cp3(this.vel);
-    for (let k = 0; k < 4; k++) this.col[i * 4 + k] = this.col[j * 4 + k];
+    for (let k = 0; k < 4; k++) this.col[i * 4 + k] = this.col[j * 4 + k]!;
     for (const a of [
       this.age,
       this.life,
@@ -320,16 +320,16 @@ class PSys {
       this.size,
       this.ly,
     ])
-      a[i] = a[j];
-    this.shape[i * 2] = this.shape[j * 2];
-    this.shape[i * 2 + 1] = this.shape[j * 2 + 1];
+      a[i] = a[j]!;
+    this.shape[i * 2] = this.shape[j * 2]!;
+    this.shape[i * 2 + 1] = this.shape[j * 2 + 1]!;
   }
   update(dt: number, t: number) {
     const hideS = UG.surfHidden || UG.dir > 0,
       hideU = !UG.ugShown;
     for (let i = 0; i < this.n; i++) {
-      const age = (this.age[i] += dt),
-        life = this.life[i];
+      const age = (this.age[i]! += dt),
+        life = this.life[i]!;
       if (age >= life) {
         this.kill(i);
         i--;
@@ -338,31 +338,31 @@ class PSys {
       const u = age / life,
         i3 = i * 3,
         k = this.kind[i];
-      const dr = Math.exp(-this.drag[i] * dt);
-      this.vel[i3] *= dr;
-      this.vel[i3 + 2] *= dr;
-      this.vel[i3 + 1] = this.vel[i3 + 1] * dr - this.grav[i] * dt;
+      const dr = Math.exp(-this.drag[i]! * dt);
+      this.vel[i3]! *= dr;
+      this.vel[i3 + 2]! *= dr;
+      this.vel[i3 + 1] = this.vel[i3 + 1]! * dr - this.grav[i]! * dt;
       if (k === 1) {
-        const s = this.seed[i];
-        this.vel[i3] += Math.sin(t * 1.3 + s) * 0.9 * dt;
-        this.vel[i3 + 2] += Math.cos(t * 1.1 + s * 1.7) * 0.9 * dt;
-        this.vel[i3 + 1] += Math.sin(t * 0.9 + s * 3) * 0.4 * dt;
+        const s = this.seed[i]!;
+        this.vel[i3]! += Math.sin(t * 1.3 + s) * 0.9 * dt;
+        this.vel[i3 + 2]! += Math.cos(t * 1.1 + s * 1.7) * 0.9 * dt;
+        this.vel[i3 + 1]! += Math.sin(t * 0.9 + s * 3) * 0.4 * dt;
       }
       if (k === 2) {
-        const s = this.seed[i];
+        const s = this.seed[i]!;
         this.vel[i3] = Math.sin(t * 1.6 + s) * 0.55;
       }
-      this.pos[i3] += this.vel[i3] * dt;
-      this.pos[i3 + 1] += this.vel[i3 + 1] * dt;
-      this.pos[i3 + 2] += this.vel[i3 + 2] * dt;
-      this.size[i] = lerp(this.s0[i], this.s1[i], u);
-      let a = lerp(this.a0[i], this.a1[i], u);
-      if (k === 1) a *= 0.5 + 0.5 * Math.sin(t * 3 + this.seed[i] * 7);
+      this.pos[i3]! += this.vel[i3]! * dt;
+      this.pos[i3 + 1]! += this.vel[i3 + 1]! * dt;
+      this.pos[i3 + 2]! += this.vel[i3 + 2]! * dt;
+      this.size[i] = lerp(this.s0[i]!, this.s1[i]!, u);
+      let a = lerp(this.a0[i]!, this.a1[i]!, u);
+      if (k === 1) a *= 0.5 + 0.5 * Math.sin(t * 3 + this.seed[i]! * 7);
       if (u < 0.12) a *= u / 0.12;
       const ly = this.ly[i];
       if ((ly === 0 && hideS) || (ly === 1 && hideU)) a = 0;
       this.col[i * 4 + 3] = a;
-      this.shape[i * 2 + 1] += this.spin[i] * dt;
+      this.shape[i * 2 + 1]! += this.spin[i]! * dt;
     }
     this.geo.setDrawRange(0, this.n);
     this.aPos.needsUpdate =

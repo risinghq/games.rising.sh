@@ -258,6 +258,7 @@ export function updateEnemies(dt: number, t: number): void {
   const calmNow = COMBAT.calm;
   for (let i = COMBAT.enemies.length - 1; i >= 0; i--) {
     const e = COMBAT.enemies[i];
+    if (!e) continue;
     e.t += dt;
     if (!e.alive) {
       if (fadeDead(e, dt)) COMBAT.enemies.splice(i, 1);

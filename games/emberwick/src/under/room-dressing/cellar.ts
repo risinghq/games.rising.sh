@@ -1,5 +1,5 @@
 // The inn's cellar. Props use cellar-local coordinates; `ceilingHeight` is the cellar's height.
-import type { CoreVec3 } from "../../core/shared.js";
+import type { CoreVec2, CoreVec3 } from "../../core/shared.js";
 import { PI } from "../../core/shared.js";
 import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
@@ -12,7 +12,6 @@ import { barrel, crate, rug, sack } from "../../props/interior-fixtures.js";
 import { wallLantern } from "../../props/lights-plants.js";
 import type { Building } from "../../core/geometry/building-state.js";
 import { stairs } from "../../build/stairs-fixtures.js";
-import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 import { UGP, ugBatch } from "../state.js";
 import { ugIn } from "../props/scope.js";
 import { barrelRack, hangingMeat, wineRack } from "../props/storage.js";
@@ -20,10 +19,11 @@ import { cobweb } from "../props/cave.js";
 import { shelfUnit } from "../../village/room-props.js";
 
 function addCellarPillars(ceilingHeight: number): void {
-  for (const [x, z] of [
+  const pillars: CoreVec2[] = [
     [-2.6, 0.3],
     [2.3, 0.3],
-  ]) {
+  ];
+  for (const [x, z] of pillars) {
     box(x, 0, z, 0.66, ceilingHeight, 0.66, 0x8a8070, PAT.STONE, { occ: 1 });
     box(x, ceilingHeight - 0.3, z, 0.86, 0.3, 0.86, 0x7a7062, PAT.STONE, {
       occ: 1,
@@ -115,7 +115,7 @@ export function dressCellar(I: Building, P: number, CY: number, CC: number) {
     I.frame();
     B.to(ugBatch("cellar"));
     B.occ = 0;
-    stairs(3.2, -4.02, PI / 2, 1.35, 4.4, cellarOffsetY, I.levels[0], {
+    stairs(3.2, -4.02, PI / 2, 1.35, 4.4, cellarOffsetY, I.levels[0]!, {
       open: "L",
       c: WOOD.mid,
     });
@@ -135,14 +135,14 @@ export function dressCellar(I: Building, P: number, CY: number, CC: number) {
   });
 
   UGP.dunstan = I.localY(-3.3, cellarOffsetY, -2.55);
-  const ratSpots = [
-    [-5.7, -2.7],
-    [-5.7, -0.7],
-    [-4.2, 3.3],
-    [0.6, 3.35],
-  ] as RegionPoint[];
-  UGP.cellarRats = ratSpots.map((spot): CoreVec3 => {
-    const [x, z] = I.local(spot[0], spot[1]);
-    return [x, z, CY];
-  });
+  const ratSpot = (x: number, z: number): CoreVec3 => {
+    const [wx, wz] = I.local(x, z);
+    return [wx, wz, CY];
+  };
+  UGP.cellarRats = [
+    ratSpot(-5.7, -2.7),
+    ratSpot(-5.7, -0.7),
+    ratSpot(-4.2, 3.3),
+    ratSpot(0.6, 3.35),
+  ];
 }

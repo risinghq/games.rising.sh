@@ -101,7 +101,7 @@ export function giveHat(id: StoryID): void {
 }
 export function updateHats(t: number): void {
   for (const id in HAT_OBJ) {
-    const h = HAT_OBJ[id];
+    const h = HAT_OBJ[id]!;
     if (
       h.worn ||
       !h.mesh.parent ||

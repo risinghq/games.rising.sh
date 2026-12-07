@@ -75,7 +75,7 @@ function treeRaw(
       rz: 0.9,
     });
   }
-  let palette;
+  let palette: [number, ...number[]];
   if (type === "maple") palette = [pick(AUTUMN)];
   else if (type === "birch") palette = [0xe0b23a, 0xd8a030, 0xc8b040];
   else if (type === "apple") palette = [0x5f8c38];

@@ -25,7 +25,7 @@ export function updateHartDissolve(dt: number): void {
   const progress = clamp(dissolve.t / HART_DISSOLVE_SECONDS, 0, 1);
   hart.fade = 1 - progress;
   if (dissolve.healed) hart.heal = Math.max(hart.heal, 1);
-  hart.mat.uniforms.uFade.value = 1 - progress;
+  hart.mat.uniforms.uFade!.value = 1 - progress;
 
   for (let i = 0; i < HART_MOTES_PER_FRAME; i++)
     spawnHartMote(hart, dissolve.healed);

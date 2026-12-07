@@ -216,8 +216,12 @@ function graze(a: ActorAnimal, dt: number): void {
     a.ry = dampA(a.ry, Math.atan2(dx, dz), 6, dt);
   }
   a.y = a.ug ? a.floorY! : terrainH(a.x, a.z);
-  if (a.kind === "chicken") a.parts.body.rotation.x = peck(a.t, moving);
-  else a.parts.head.rotation.x = moving ? 0 : 0.6 + Math.sin(a.t * 2) * 0.1;
+  const { body, head } = a.parts;
+  if (a.kind === "chicken") {
+    if (body) body.rotation.x = peck(a.t, moving);
+  } else if (head) {
+    head.rotation.x = moving ? 0 : 0.6 + Math.sin(a.t * 2) * 0.1;
+  }
 }
 
 function peck(t: number, moving: boolean): number {
@@ -253,8 +257,9 @@ function flutter(a: ActorAnimal, dt: number): void {
   a.y = o.y! + Math.sin(a.t * 2.1 + o.ph!) * 0.28;
   a.ry = circleAngle(o, 0.75);
   const fl = Math.sin(a.t * 21 + o.ph!) * 0.95;
-  a.parts.wl.rotation.z = fl;
-  a.parts.wr.rotation.z = -fl;
+  const { wl, wr } = a.parts;
+  if (wl) wl.rotation.z = fl;
+  if (wr) wr.rotation.z = -fl;
 }
 
 /** The dog trails Nell around her circle. */
@@ -271,12 +276,14 @@ function heel(a: ActorAnimal, dt: number): void {
     a.ry = dampA(a.ry || 0, Math.atan2(dx, dz), 8, dt);
   }
   a.y = 0.04;
-  a.parts.tail.rotation.y = Math.sin(a.t * 14) * 0.6;
-  a.parts.body.position.y = Math.abs(Math.sin(a.t * 9)) * 0.04;
+  const { tail, body } = a.parts;
+  if (tail) tail.rotation.y = Math.sin(a.t * 14) * 0.6;
+  if (body) body.position.y = Math.abs(Math.sin(a.t * 9)) * 0.04;
 }
 
 function purr(a: ActorAnimal): void {
-  a.parts.body.scale.y = 1 + Math.sin(a.t * 1.6) * 0.04;
+  const { body } = a.parts;
+  if (body) body.scale.y = 1 + Math.sin(a.t * 1.6) * 0.04;
 }
 
 /** Rats shuttle along their run and bolt when the player comes near. */
@@ -293,9 +300,11 @@ function scurry(a: ActorAnimal, dt: number): void {
       1,
     );
   a.y = lerp(r0[2], r1[2], u) + 0.01;
-  a.parts.tail.rotation.y = Math.sin(a.t * 9) * 0.35;
-  a.parts.body.position.y =
-    a.wait > 0 ? 0 : Math.abs(Math.sin(a.t * 26)) * 0.012;
+  const { tail, body } = a.parts;
+  if (tail) tail.rotation.y = Math.sin(a.t * 9) * 0.35;
+  if (body) {
+    body.position.y = a.wait > 0 ? 0 : Math.abs(Math.sin(a.t * 26)) * 0.012;
+  }
 }
 
 function dash(a: ActorAnimal, dt: number): void {

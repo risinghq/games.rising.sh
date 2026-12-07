@@ -64,12 +64,13 @@ export function clickAt(cx: number, cy: number) {
 // Spell slot `slot` (1-based). A wisp cast with no explicit target follows a recent cursor.
 export function castSpellKey(slot: number, tx?: number, tz?: number) {
   const id = SPELL_ORDER[slot - 1];
-  if (!id || CAM.intro || UI.paused) return;
+  const spell = id ? SPELLS[id] : undefined;
+  if (!id || !spell || CAM.intro || UI.paused) return;
   if (!G.spells[id]) {
     if (G.flags.lantern) {
       UI.toast(
         "Not yet",
-        `Your lantern hasn’t learned this. Draw from ${SPELL_SOURCE_NAME[SPELLS[id].kind]}.`,
+        `Your lantern hasn’t learned this. Draw from ${SPELL_SOURCE_NAME[spell.kind]}.`,
         "info",
         2.5,
       );

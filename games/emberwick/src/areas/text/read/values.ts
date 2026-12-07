@@ -63,7 +63,7 @@ function clampToRange(site: ValueSite, value: number, index: number): number {
   const low = spec.min as number;
   const high = spec.max as number;
   if (spec.min !== undefined && (value < low || value > high)) {
-    const token = site.toks[index];
+    const token = site.toks[index]!;
     site.report(
       site.line,
       token.c0,
@@ -93,7 +93,7 @@ function readSizeNumbers(
 ): { width: number | null; depth: number | null; next: number } {
   const first = site.toks[i];
   const joined = first && first.t === "word" && SIZE_WORD.exec(first.v);
-  if (joined) return { width: +joined[1], depth: +joined[2], next: i + 1 };
+  if (joined) return { width: +joined[1]!, depth: +joined[2]!, next: i + 1 };
   const width = numberAt(site, i);
   if (width === null) return { width: null, depth: null, next: i };
   let next = i + 1;
@@ -124,8 +124,8 @@ function readSize(site: ValueSite, i: number): number {
     const message = `${key} goes from ${low[0]}x${low[1]} to ${high[0]}x${high[1]}.`;
     site.report(
       site.line,
-      site.toks[i].c0,
-      site.toks[next - 1].c1,
+      site.toks[i]!.c0,
+      site.toks[next - 1]!.c1,
       message,
       true,
     );
@@ -230,7 +230,7 @@ function readPoints(site: ValueSite, i: number): number {
     next += 2;
   }
   if (numberAt(site, next) !== null) {
-    const stray = site.toks[next];
+    const stray = site.toks[next]!;
     site.report(
       site.line,
       stray.c0,

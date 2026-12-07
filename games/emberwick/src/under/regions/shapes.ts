@@ -19,8 +19,8 @@ const UG_RAMP_MIN_RISE = 0.004,
 function polyArea(pts: RegionPoint[]) {
   let area = 0;
   for (let i = 0; i < pts.length; i++) {
-    const p = pts[i],
-      q = pts[(i + 1) % pts.length];
+    const p = pts[i]!,
+      q = pts[(i + 1) % pts.length]!;
     area += p[0] * q[1] - q[0] * p[1];
   }
   return area / 2;
@@ -43,7 +43,7 @@ function nearestEdge(pts: RegionPoint[], p: RegionPoint) {
   let nearest = 0,
     nearestDist = 1e9;
   for (let i = 0; i < pts.length; i++) {
-    const d = segDist(p[0], p[1], pts[i], pts[(i + 1) % pts.length]);
+    const d = segDist(p[0], p[1], pts[i]!, pts[(i + 1) % pts.length]!);
     if (d < nearestDist) {
       nearestDist = d;
       nearest = i;
@@ -155,7 +155,7 @@ export function ugCorridor(
   const out: RegionUnderRegion[] = [];
   for (let i = 0; i < pts.length - 1; i++) {
     out.push(
-      ugSeg(pts[i], pts[i + 1], w, ys[i], ys[i + 1], {
+      ugSeg(pts[i]!, pts[i + 1]!, w, ys[i]!, ys[i + 1]!, {
         ...o,
         lift: UG_CORRIDOR_LIFT,
         stairs: stairs.includes(i),
@@ -163,10 +163,10 @@ export function ugCorridor(
     );
     // joints fill the outside of bends; never at the top of a stair, where a flat plate would trip you
     const topOfStair =
-      (stairs.includes(i - 1) && ys[i] > ys[i - 1]) ||
-      (stairs.includes(i) && ys[i] > ys[i + 1]);
+      (stairs.includes(i - 1) && ys[i]! > ys[i - 1]!) ||
+      (stairs.includes(i) && ys[i]! > ys[i + 1]!);
     if (i > 0 && !topOfStair)
-      out.push(ugJoint(pts[i], w, ys[i], { ...o, stairs: false }));
+      out.push(ugJoint(pts[i]!, w, ys[i]!, { ...o, stairs: false }));
   }
   return out;
 }

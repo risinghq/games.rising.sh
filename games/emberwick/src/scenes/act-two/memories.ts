@@ -109,9 +109,9 @@ MEMORIES.camp = {
 MEMORIES.farm = {
   async play(): Promise<void> {
     const farm = V.farm,
-      firstTroll: StoryXYZ = farm.localY(-1.6, farm.levels[0], 2.4),
-      secondTroll: StoryXYZ = farm.localY(-0.4, farm.levels[0], 2.7),
-      barnDoor: StoryXYZ = farm.localY(1.6, farm.levels[0], 4.6);
+      firstTroll: StoryXYZ = farm.localY(-1.6, farm.levels[0]!, 2.4),
+      secondTroll: StoryXYZ = farm.localY(-0.4, farm.levels[0]!, 2.7),
+      barnDoor: StoryXYZ = farm.localY(1.6, farm.levels[0]!, 4.6);
     const pip: StoryCharacter = makeEcho({
       id: "e_pip",
       name: "A small thief",

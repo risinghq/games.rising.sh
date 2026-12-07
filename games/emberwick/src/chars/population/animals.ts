@@ -9,7 +9,7 @@ interface AnimalPen {
   // Where animals start, as [minX, maxX, minZ, maxZ].
   spawn: [number, number, number, number];
   // The rectangle they wander within, as [minX, minZ, maxX, maxZ].
-  wander: number[];
+  wander: [number, number, number, number];
 }
 
 const CHICKEN_YARD: AnimalPen = {
@@ -66,7 +66,7 @@ function spawnSleepingCat(
   const cat = makeAnimal("cat");
   const world = building.localY(
     spot.x,
-    building.levels[floor] + (spot.rise ?? 0),
+    building.levels[floor]! + (spot.rise ?? 0),
     spot.z,
   );
   cat.x = world.x;

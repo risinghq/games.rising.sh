@@ -47,7 +47,7 @@ export function vegShow(v: GeomBaseVeg, on: boolean) {
   for (const [b, start, n] of v.recs) {
     const m = b.mesh;
     if (!m) continue;
-    const pa = m.geometry.attributes.position,
+    const pa = m.geometry.getAttribute("position"),
       arr = pa.array,
       o = start * 3;
     if (!on) {
@@ -56,9 +56,9 @@ export function vegShow(v: GeomBaseVeg, on: boolean) {
         arr.slice(o, o + n * 3),
       );
       for (let k = 1; k < n; k++) {
-        arr[o + k * 3] = arr[o];
-        arr[o + k * 3 + 1] = arr[o + 1];
-        arr[o + k * 3 + 2] = arr[o + 2];
+        arr[o + k * 3] = arr[o]!;
+        arr[o + k * 3 + 1] = arr[o + 1]!;
+        arr[o + k * 3 + 2] = arr[o + 2]!;
       }
     } else {
       const sv = v.saved instanceof Map ? v.saved.get(b) : undefined;

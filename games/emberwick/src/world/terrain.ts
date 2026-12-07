@@ -26,10 +26,12 @@ export function buildTerrain() {
         x = x0 + i * st,
         z = z0 + j * st;
       const gx =
-        (H[j * nx + Math.min(nx - 1, i + 1)] - H[j * nx + Math.max(0, i - 1)]) /
+        (H[j * nx + Math.min(nx - 1, i + 1)]! -
+          H[j * nx + Math.max(0, i - 1)]!) /
         (2 * st);
       const gz =
-        (H[Math.min(nz - 1, j + 1) * nx + i] - H[Math.max(0, j - 1) * nx + i]) /
+        (H[Math.min(nz - 1, j + 1) * nx + i]! -
+          H[Math.max(0, j - 1) * nx + i]!) /
         (2 * st);
       const il = 1 / Math.sqrt(gx * gx + 1 + gz * gz);
       nor[k * 3] = -gx * il;
@@ -40,13 +42,13 @@ export function buildTerrain() {
         wz = z - WORLD.cz;
       if (wx * wx + wz * wz > (WORLD.r + 46) ** 2) continue; // never seen
       const pm = pathInfo(x, z);
-      hv[k] = H[k] - pm * 0.03;
-      const c = groundColor(x, z, H[k], pm, slope);
+      hv[k] = H[k]! - pm * 0.03;
+      const c = groundColor(x, z, H[k]!, pm, slope);
       colA[k * 3] = c.r;
       colA[k * 3 + 1] = c.g;
       colA[k * 3 + 2] = c.b;
       pdA[k * 4] = rockiness(x, z, slope) > 0.5 ? PAT.ROCK : PAT.GROUND;
-      pdA[k * 4 + 2] = MT[k] > 1.5 ? 1 : 0; // the mountain can be seen through around the player
+      pdA[k * 4 + 2] = MT[k]! > 1.5 ? 1 : 0; // the mountain can be seen through around the player
     }
   const mat = worldMat({ rough: 0.96 }),
     T = Math.round(48 / st);
@@ -71,7 +73,7 @@ export function buildTerrain() {
             x = x0 + (ti + i) * st,
             z = z0 + (tj + j) * st;
           pos[q * 3] = x;
-          pos[q * 3 + 1] = hv[k];
+          pos[q * 3 + 1] = hv[k]!;
           pos[q * 3 + 2] = z;
           nr.set(nor.subarray(k * 3, k * 3 + 3), q * 3);
           cl.set(colA.subarray(k * 3, k * 3 + 3), q * 3);
@@ -155,11 +157,14 @@ export function terrainRefresh(
     if (T.ti + T.w - 1 < i0 || T.ti > i1 || T.tj + T.d - 1 < j0 || T.tj > j1)
       continue;
     const g = m.geometry,
-      A = g.attributes,
-      P = A.position.array,
-      Nn = A.normal.array,
-      C = A.color.array,
-      PD = A.pd.array;
+      aPos = g.getAttribute("position"),
+      aNor = g.getAttribute("normal"),
+      aCol = g.getAttribute("color"),
+      aPd = g.getAttribute("pd"),
+      P = aPos.array,
+      Nn = aNor.array,
+      C = aCol.array,
+      PD = aPd.array;
     for (let j = Math.max(j0, T.tj); j <= Math.min(j1, T.tj + T.d - 1); j++)
       for (let i = Math.max(i0, T.ti); i <= Math.min(i1, T.ti + T.w - 1); i++) {
         const k = j * nx + i,
@@ -167,35 +172,35 @@ export function terrainRefresh(
           x = X0 + i * st,
           z = Z0 + j * st;
         const gx =
-          (H[j * nx + Math.min(nx - 1, i + 1)] -
-            H[j * nx + Math.max(0, i - 1)]) /
+          (H[j * nx + Math.min(nx - 1, i + 1)]! -
+            H[j * nx + Math.max(0, i - 1)]!) /
           (2 * st);
         const gz =
-          (H[Math.min(nz - 1, j + 1) * nx + i] -
-            H[Math.max(0, j - 1) * nx + i]) /
+          (H[Math.min(nz - 1, j + 1) * nx + i]! -
+            H[Math.max(0, j - 1) * nx + i]!) /
           (2 * st);
         const il = 1 / Math.sqrt(gx * gx + 1 + gz * gz);
         Nn[q * 3] = -gx * il;
         Nn[q * 3 + 1] = il;
         Nn[q * 3 + 2] = -gz * il;
         if ((x - WORLD.cx) ** 2 + (z - WORLD.cz) ** 2 > R2) {
-          P[q * 3 + 1] = H[k];
+          P[q * 3 + 1] = H[k]!;
           continue;
         }
         const pm = pathInfo(x, z),
           slope = Math.hypot(gx, gz);
-        P[q * 3 + 1] = H[k] - pm * 0.03;
-        const c = groundColor(x, z, H[k], pm, slope);
+        P[q * 3 + 1] = H[k]! - pm * 0.03;
+        const c = groundColor(x, z, H[k]!, pm, slope);
         C[q * 3] = c.r;
         C[q * 3 + 1] = c.g;
         C[q * 3 + 2] = c.b;
         PD[q * 4] = rockiness(x, z, slope) > 0.5 ? PAT.ROCK : PAT.GROUND;
-        PD[q * 4 + 2] = MT[k] > 1.5 ? 1 : 0;
+        PD[q * 4 + 2] = MT[k]! > 1.5 ? 1 : 0;
       }
-    A.position.needsUpdate =
-      A.normal.needsUpdate =
-      A.color.needsUpdate =
-      A.pd.needsUpdate =
+    aPos.needsUpdate =
+      aNor.needsUpdate =
+      aCol.needsUpdate =
+      aPd.needsUpdate =
         true;
     g.computeBoundingSphere();
     g.computeBoundingBox();

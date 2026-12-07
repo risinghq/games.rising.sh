@@ -106,8 +106,9 @@ function bendPointPreview(d: EditorDrag) {
   const a = EDIT.area!,
     o = a.objs[EDIT.sel];
   if (!o || !o.p.points) return;
-  const pt = o.p.points[d.i!],
-    x = edSnap(pt[0] + d.dx!),
+  const pt = o.p.points[d.i!];
+  if (!pt) return;
+  const x = edSnap(pt[0] + d.dx!),
     z = edSnap(pt[1] + d.dz!);
   d.np = [x, z];
   const pts = o.p.points.map(

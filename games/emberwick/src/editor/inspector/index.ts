@@ -71,6 +71,7 @@ function edObjectInspector(
   object: EditorObject,
 ): void {
   const kind = AK[object.kind];
+  if (!kind) return;
   const handle = area.handles.find((candidate) => candidate.obj === object);
   const updateObject = edCreateObjectUpdate(object);
 

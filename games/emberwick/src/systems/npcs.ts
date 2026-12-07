@@ -59,9 +59,10 @@ function patrol(c: ActorEntity, wp: number[][], dt: number) {
     c.speed = dampf(c.speed, 0, 8, dt);
     return;
   }
-  const w = wp[c.wpi!],
-    dx = w[0] - c.x,
-    dz = w[1] - c.z,
+  const [wx, wz] = wp[c.wpi!] ?? [];
+  if (wx === undefined || wz === undefined) return;
+  const dx = wx - c.x,
+    dz = wz - c.z,
     d = Math.hypot(dx, dz);
   const blocked =
     Math.hypot(player.x - c.x, player.z - c.z) < 1.1 &&
@@ -120,11 +121,13 @@ function follow(c: ActorEntity, dt: number) {
   c.speed = dampf(c.speed, s, 8, dt);
   c.face = dampA(c.face, Math.atan2(dx, dz), 8, dt);
   if (d > 22 || Math.abs(c.y - player.y) > 2.5) {
-    const p = trailAt(Math.max(0, TRAIL[TRAIL.length - 1].d - 4.5));
-    c.x = p.x;
-    c.z = p.z;
-    c.y = p.y;
-    c.smoothY = c.y;
+    const p = trailAt(Math.max(0, (TRAIL.at(-1)?.d ?? 0) - 4.5));
+    if (p) {
+      c.x = p.x;
+      c.z = p.z;
+      c.y = p.y;
+      c.smoothY = c.y;
+    }
   }
 }
 

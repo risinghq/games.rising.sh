@@ -53,10 +53,10 @@ function hcSample(arr: Float32Array, x: number, z: number): number | null {
   const u = fx - i,
     v = fz - j,
     k = j * HC.nx + i;
-  const a = arr[k],
-    b = arr[k + 1],
-    c = arr[k + HC.nx],
-    d = arr[k + HC.nx + 1];
+  const a = arr[k]!,
+    b = arr[k + 1]!,
+    c = arr[k + HC.nx]!,
+    d = arr[k + HC.nx + 1]!;
   return u + v <= 1
     ? a + (b - a) * u + (c - a) * v
     : d + (c - d) * (1 - u) + (b - d) * (1 - v);

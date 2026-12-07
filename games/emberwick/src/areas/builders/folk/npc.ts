@@ -63,10 +63,12 @@ function patrolRoute(
 }
 
 function startPatrol(c: EditorNpcCharacter, route: [number, number][]) {
+  const [start] = route;
+  if (!start) return;
   c.mode = "patrol";
   c.wp = route;
-  c.x = route[0][0];
-  c.z = route[0][1];
+  c.x = start[0];
+  c.z = start[1];
   c.y = ystand(c.x, c.z);
   c.smoothY = c.y;
 }

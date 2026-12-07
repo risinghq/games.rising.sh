@@ -42,11 +42,12 @@ export function initGlows() {
     size[i] = e.glow * GLOW_SIZE_SCALE;
   });
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute(
-    "pcol",
-    new THREE.BufferAttribute(colA, 4).setUsage(THREE.DynamicDrawUsage),
+  const posAttr = new THREE.BufferAttribute(pos, 3);
+  const colAttr = new THREE.BufferAttribute(colA, 4).setUsage(
+    THREE.DynamicDrawUsage,
   );
+  g.setAttribute("position", posAttr);
+  g.setAttribute("pcol", colAttr);
   g.setAttribute("psize", new THREE.BufferAttribute(size, 1));
   g.setAttribute("pshape", new THREE.BufferAttribute(shape, 2));
   const m =
@@ -66,9 +67,9 @@ export function initGlows() {
   GLOW = {
     list,
     colA,
-    attr: g.attributes.pcol,
+    attr: colAttr,
     pos,
-    posAttr: g.attributes.position,
+    posAttr,
     pts,
     mat: m,
   };

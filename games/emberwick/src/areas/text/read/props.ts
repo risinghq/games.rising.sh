@@ -7,7 +7,7 @@ import type {
   EditorParseError,
   EditorToken,
 } from "../../types.js";
-import { AK } from "../../catalogue/kinds.js";
+import { registeredKind } from "../../catalogue/kinds.js";
 import { didYouMean } from "./suggest.js";
 import type { ValueSite } from "./values.js";
 import { readValue } from "./values.js";
@@ -103,10 +103,10 @@ export function readProps(
   line: number,
   report: EditorParseError,
 ): void {
-  const kind = AK[obj.kind];
+  const kind = registeredKind(obj.kind);
   let i = start;
   while (i < toks.length) {
-    const token = toks[i];
+    const token = toks[i]!;
     if (token.t === "str") {
       readStringToken(obj, kind, token, line, report);
       i++;
@@ -138,7 +138,7 @@ export function readHeader(
   };
   let i = 1;
   while (i < toks.length) {
-    const token = toks[i];
+    const token = toks[i]!;
     const first = toks[i + 1];
     const second = toks[i + 2];
     const isWord = (...words: string[]) =>

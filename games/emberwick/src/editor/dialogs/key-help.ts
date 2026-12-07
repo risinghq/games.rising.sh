@@ -5,6 +5,12 @@ import { ACATS } from "../../areas/types.js";
 import { AK, AKA } from "../../areas/catalogue/kinds.js";
 import { EDIT } from "../types-state.js";
 
+// The kind a line's first word names, directly or by alias.
+export function edKindNamed(word: string): EditorKind | undefined {
+  const alias = AKA[word];
+  return AK[word] || (alias ? AK[alias] : undefined);
+}
+
 const KEY_HELP_AREA_HTML =
   '<b>area</b> "name" · at x, z · radius 4–120 · title "…"';
 const KEY_HELP_KINDS_PER_CATEGORY = 3;
@@ -23,6 +29,7 @@ function keySignature(kind: EditorKind, key: string): string {
   if (key === "at") return "at x, z";
   if (key === "rot") return "rot °";
   if (key === "y") return "y lift";
+  if (!spec) return key;
   if (spec.t === "enum")
     return spec.bare ? spec.opts!.join("|") : `${key} ${spec.opts!.join("|")}`;
   if (spec.t === "script") return 'say "…" reply "…"';
@@ -39,7 +46,7 @@ function caretLineKeyword(ta: HTMLTextAreaElement): string {
   const lines = ta.value.split("\n");
   let index = ta.value.slice(0, ta.selectionStart).split("\n").length - 1;
   while (index > 0 && /^[ \t]/.test(lines[index] || "")) index--;
-  return (lines[index] || "").trim().split(/\s+/)[0].toLowerCase();
+  return (lines[index] || "").trim().split(/\s+/)[0]!.toLowerCase();
 }
 
 function keyHelpHint(): string {
@@ -55,7 +62,7 @@ function keyHelpHint(): string {
 
 function keyHelpHtml(word: string): string {
   if (word === "area") return KEY_HELP_AREA_HTML;
-  const kind = AK[word] || AK[AKA[word]];
+  const kind = edKindNamed(word);
   if (!kind) return keyHelpHint();
   const variants = kind.variants ? " " + kind.variants.join("|") : "";
   const named = kind.named ? ' "name"' : "";

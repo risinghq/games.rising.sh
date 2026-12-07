@@ -149,7 +149,7 @@ async function summonWood(
   H.heal = 0;
   H.fade = 1;
   H.bow = 0;
-  H.mat.uniforms.uFade.value = 1;
+  H.mat.uniforms.uFade!.value = 1;
   AUDIO.roar?.();
   CAM.shake = HART_ROAR_SHAKE;
   AUDIO.forcedMood = "gloam";
@@ -195,5 +195,5 @@ async function chooseHeartsFate(
         : "and strike a new fire from nothing at all",
     },
   ]);
-  return HEART_FATES[i];
+  return HEART_FATES[i]!;
 }

@@ -52,8 +52,7 @@ const DRAWING_PATH_WIDTH = 2.4;
 function edClearOv() {
   const ov = EDIT.ov;
   if (!ov) return;
-  for (let i = ov.children.length - 1; i >= 0; i--) {
-    const child = ov.children[i];
+  for (const child of [...ov.children].reverse()) {
     if (child === EDIT.ghost?.group) continue;
     ov.remove(child);
     child.traverse((m) => {
@@ -245,7 +244,7 @@ function edAddHoverAndSelection(ov: THREE.Group, M: EditorMats) {
     ov.add(mesh);
     EDIT.selMesh = mesh;
   }
-  if (AK[selected.obj.kind].multi && selected.o) {
+  if (AK[selected.obj.kind]?.multi && selected.o) {
     for (const [x, z] of selected.o.pts!) ov.add(edHandleDot(M, x, z));
   }
 }
@@ -254,6 +253,8 @@ function edAddHoverAndSelection(ov: THREE.Group, M: EditorMats) {
 function edAddDrawingLine(ov: THREE.Group, M: EditorMats) {
   const tool = EDIT.tool;
   if (!tool || !tool.multi || !tool.pts.length) return;
+  const kind = AK[tool.kind];
+  if (!kind) return;
   const pts = tool.pts.slice();
   if (tool.cur) pts.push([tool.cur.x, tool.cur.z]);
   if (pts.length > 1) {
@@ -264,8 +265,7 @@ function edAddDrawingLine(ov: THREE.Group, M: EditorMats) {
         round: true,
       }),
     );
-    const bandWidth =
-      tool.kind === "path" ? DRAWING_PATH_WIDTH : AK[tool.kind].r * 2;
+    const bandWidth = tool.kind === "path" ? DRAWING_PATH_WIDTH : kind.r * 2;
     ov.add(
       edRibbon(capsule(pts, bandWidth / 2), true, DRAWING_BAND.width, M.draw, {
         order: DRAWING_LINE.order,

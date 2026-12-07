@@ -69,13 +69,14 @@ const trailGap = (p: { x: number; y: number; z: number }, c: Character) =>
   (p.x - c.x) ** 2 + (p.z - c.z) ** 2 + ((p.y - c.y) * 2) ** 2;
 
 export function updateCompanions(dt: number) {
-  if (!TRAIL.length) return;
-  const total = TRAIL[TRAIL.length - 1].d;
+  const end = TRAIL.at(-1);
+  if (!end) return;
+  const total = end.d;
   for (const c of PARTY.slice(1)) {
-    const bi = trailIndex(c, total);
-    c.tD = Math.max(c.tD, TRAIL[bi].d);
+    const bd = TRAIL[trailIndex(c, total)]!.d;
+    c.tD = Math.max(c.tD, bd);
     const pd = Math.hypot(player.x - c.x, player.z - c.z);
-    const steer = followTrail(c, bi, total, pd);
+    const steer = followTrail(c, bd, total, pd);
     giveWay(c, steer);
     walk(c, steer, dt);
     if (pd > 18 || c.stuck > 1.6 || Math.abs(c.y - player.y) > 2.5)
@@ -91,7 +92,7 @@ function trailIndex(c: Character, total: number): number {
   let bi = -1,
     bd = Infinity;
   for (let i = TRAIL.length - 1; i >= lo; i--) {
-    const p = TRAIL[i];
+    const p = TRAIL[i]!;
     if (p.d < c.tD - 0.6) break;
     const d = trailGap(p, c);
     if (d < bd) {
@@ -101,20 +102,25 @@ function trailIndex(c: Character, total: number): number {
   }
   if (bi < 0) bi = TRAIL.length - 1;
   // a later pass of the trail right beside them (you came back this way): skip ahead to it
-  for (let i = TRAIL.length - 1; i > bi && TRAIL[i].d > TRAIL[bi].d + 2.5; i--)
-    if (trailGap(TRAIL[i], c) < 1.44) return i;
+  const bestD = TRAIL[bi]!.d;
+  for (let i = TRAIL.length - 1; i > bi; i--) {
+    const q = TRAIL[i]!;
+    if (q.d <= bestD + 2.5) break;
+    if (trailGap(q, c) < 1.44) return i;
+  }
   return bi;
 }
 function followTrail(
   c: Character,
-  bi: number,
+  bd: number,
   total: number,
   pd: number,
 ): Steer {
-  const remaining = total - TRAIL[bi].d;
-  if (!(remaining > c.follow! + 0.25 && pd > 1.3))
-    return { dx: 0, dz: 0, sp: 0 };
-  const tgt = trailAt(Math.min(TRAIL[bi].d + 1.3, total - c.follow! * 0.9));
+  const remaining = total - bd;
+  const none = { dx: 0, dz: 0, sp: 0 };
+  if (!(remaining > c.follow! + 0.25 && pd > 1.3)) return none;
+  const tgt = trailAt(Math.min(bd + 1.3, total - c.follow! * 0.9));
+  if (!tgt) return none;
   let dx = tgt.x - c.x,
     dz = tgt.z - c.z;
   const dl = Math.hypot(dx, dz) || 1;
@@ -171,6 +177,7 @@ function walk(c: Character, { dx, dz, sp }: Steer, dt: number): void {
 // too far behind, stuck or on another level: put them back on the trail
 function catchUp(c: Character, total: number): void {
   const p = trailAt(Math.max(0, total - c.follow!));
+  if (!p) return;
   c.x = p.x;
   c.z = p.z;
   c.y = p.y;

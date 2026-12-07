@@ -14,6 +14,7 @@ import { MET } from "../props/context.js";
 import type { Building } from "../core/geometry/building-state.js";
 import { withLocal } from "../core/geometry/building-state.js";
 import type { RulesBreakable } from "../magic/magic-types-config.js";
+import type { GloamMaterial } from "../combat/enemy-core/gloam-material.js";
 import type {
   RulesCombatZone,
   RulesEnemy,
@@ -61,7 +62,7 @@ interface StorySlab {
 }
 export interface StoryHart {
   g: THREE.Group;
-  mat: THREE.ShaderMaterial;
+  mat: GloamMaterial;
   head: THREE.Object3D;
   t: number;
   heal: number;
@@ -72,7 +73,7 @@ export interface StoryHart {
 }
 interface StoryWorld {
   slab: StorySlab | null;
-  cocoon: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null;
+  cocoon: THREE.Mesh<THREE.BufferGeometry, GloamMaterial> | null;
   hart: StoryHart | null;
   toad: THREE.Mesh | null;
   cat: StoryAnimal | null;

@@ -31,13 +31,13 @@ export function ugFloor(r: RegionUnderRegion) {
   const tri = THREE.ShapeUtils.triangulateShape(
     pts.map((p) => new THREE.Vector2(p[0], p[1])),
     [],
-  );
+  ) as [number, number, number][];
   const V = [],
     lift = r.lift || 0;
   for (const [i, j, k] of tri) {
-    const A = pts[i];
-    let Bq = pts[j],
-      Cq = pts[k];
+    const A = pts[i]!;
+    let Bq = pts[j]!,
+      Cq = pts[k]!;
     const facesDown =
       (Bq[0] - A[0]) * (Cq[1] - A[1]) - (Bq[1] - A[1]) * (Cq[0] - A[0]) > 0;
     if (facesDown) [Bq, Cq] = [Cq, Bq];
@@ -47,8 +47,8 @@ export function ugFloor(r: RegionUnderRegion) {
   tris(V, r.floorC ?? st.floor, r.floorPat ?? st.floorPat, { uv: 0, occ: 0 });
   const skirtColor = shade(st.floor, UG_FLOOR_SKIRT_SHADE);
   for (let i = 0; i < pts.length; i++) {
-    const a = pts[i],
-      b = pts[(i + 1) % pts.length],
+    const a = pts[i]!,
+      b = pts[(i + 1) % pts.length]!,
       ya = ugFloorAt(r, a[0], a[1]) + lift,
       yb = ugFloorAt(r, b[0], b[1]) + lift;
     quad(

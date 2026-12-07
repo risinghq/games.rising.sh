@@ -19,8 +19,9 @@ export function edSetTool(
 ) {
   edGhostClear();
   EDIT.tool = t ? { ...t, pts: [], rot: t.rot || 0 } : null;
-  if (t && AK[t.kind]) {
-    EDIT.tool!.multi = AK[t.kind].multi;
+  const kind = t && AK[t.kind];
+  if (kind) {
+    EDIT.tool!.multi = kind.multi;
     edRollLooks(EDIT.tool!);
   }
   for (const b of qsaAll(".ed-item"))
@@ -45,7 +46,8 @@ export function edRotateSel(d: number) {
   }
   const i = EDIT.sel,
     a = EDIT.area;
-  if (!a || i < 0 || !AK[a.objs[i].kind].rot) return;
+  const o = a?.objs[i];
+  if (!o || !AK[o.kind]?.rot) return;
   const c = edObjCopy(i);
   c.p.rot = ((((c.p.rot || 0) + d) % 360) + 360) % 360;
   if (!c.p.rot) delete c.p.rot;
@@ -60,6 +62,7 @@ export function edPlaceAt(p: { x: number; z: number }) {
   if (!T) return;
   const a = edAreaAt(p.x, p.z);
   const K = AK[T.kind];
+  if (!K) return;
   const obj = {
     kind: T.kind,
     variant: T.variant || (K.variants ? K.def : null),
@@ -99,7 +102,7 @@ export function edFinishLine() {
     );
     return;
   }
-  const a = edAreaAt(T.pts[0][0], T.pts[0][1]);
+  const a = edAreaAt(T.pts[0]![0], T.pts[0]![1]);
   const obj = {
     kind: T.kind,
     variant: null,

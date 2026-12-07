@@ -66,7 +66,7 @@ function applyNpcOverrides(
 
 export function npcLook(P: EditorProps, key: string): EditorLook {
   const r = makeRng(hashStr(key)),
-    pick: NpcPick = (options) => options[Math.floor(r() * options.length)],
+    pick: NpcPick = (options) => options[Math.floor(r() * options.length)]!,
     role = P.look! || "villager";
   const look = Object.assign(randomNpcLook(pick, r), NPC_LOOKS[role] || {});
   applyNpcOverrides(look, P, role, pick);

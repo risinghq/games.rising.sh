@@ -24,8 +24,8 @@ const RIVER_REED_DOCK_CLEARANCE = 3;
 function riverCentreX(z: number): number {
   let x = 0;
   for (let k = 0; k < RIVER.length - 1; k++) {
-    const [x0, z0] = RIVER[k],
-      [x1, z1] = RIVER[k + 1];
+    const [x0, z0] = RIVER[k]!,
+      [x1, z1] = RIVER[k + 1]!;
     if (z >= z0 && z <= z1) x = lerp(x0, x1, (z - z0) / (z1 - z0));
   }
   return x;

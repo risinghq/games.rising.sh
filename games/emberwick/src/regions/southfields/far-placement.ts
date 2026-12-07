@@ -22,7 +22,7 @@ function nearPath(x: number, z: number, r: number) {
     if (x < p.minx - r || x > p.maxx + r || z < p.minz - r || z > p.maxz + r)
       continue;
     for (let i = 0; i < p.pts.length - 1; i++) {
-      if (segDist(x, z, p.pts[i], p.pts[i + 1]) < p.w / 2 + r) return true;
+      if (segDist(x, z, p.pts[i]!, p.pts[i + 1]!) < p.w / 2 + r) return true;
     }
   }
   return false;

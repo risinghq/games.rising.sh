@@ -12,7 +12,7 @@ export function buildBeacons() {
     westridge: "the Westridge Beacon",
   };
   for (const [x, z, id] of BEACONS) {
-    const f = beaconHill("bc_" + id, x, z, names[id]);
+    const f = beaconHill("bc_" + id, x, z, names[id] ?? id);
     SITES[`bc_${id}`] = f;
     FAR_KEEP.push({ x, z, r: 4 });
   }

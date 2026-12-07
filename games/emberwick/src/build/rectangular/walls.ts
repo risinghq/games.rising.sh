@@ -13,8 +13,8 @@ const WALL_GHOST_FADE = 0.12;
 export function addRectWalls(plan: RectPlan) {
   const { spec, building, levels, levelCount } = plan;
   for (let floor = 0; floor < levelCount; floor++) {
-    const bottom = floor === 0 ? 0 : levels[floor];
-    const top = floor + 1 < levelCount ? levels[floor + 1] : spec.wallTop;
+    const bottom = floor === 0 ? 0 : levels[floor]!;
+    const top = floor + 1 < levelCount ? levels[floor + 1]! : spec.wallTop;
     building.walls[floor] = {};
     for (const side of WALL_SIDES) {
       if (spec.skipWall && spec.skipWall.includes(side + floor)) continue;
@@ -41,18 +41,18 @@ function addRectWall(
     side,
     ghost: WALL_GHOST_FADE,
   });
-  building.walls[floor][side] = group;
+  building.walls[floor]![side] = group;
   const openings = ((spec.open && spec.open[side]) || [])
     .filter((e) => e[0] === floor)
     .map((e) => ({
       ...e[1],
       x: sd.conv(e[1].x),
-      b: levels[floor] + (e[1].b ?? 0) - bottom,
+      b: levels[floor]! + (e[1].b ?? 0) - bottom,
     }));
   const style = rectStyle(plan, floor);
   buildWall(sd.len, bottom, top, t, openings, style, group, {
     ground: floor === 0,
-    floorY: levels[floor] - bottom,
+    floorY: levels[floor]! - bottom,
   });
   if (style.timber && (side === "S" || side === "N")) {
     const postBottom = floor === 0 && style.plinth ? style.plinth.h : bottom;

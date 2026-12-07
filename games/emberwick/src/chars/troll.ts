@@ -1,6 +1,7 @@
 // ---- Grumblethorn, the sleeping troll ------------------------------------------------------
 import * as THREE from "three";
 import { PI, R, TAU, UPV, V3, rnd, shade } from "../core/shared.js";
+import type { CoreVec3 } from "../core/shared.js";
 import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { ball, box, cyl, lathe, torus } from "../core/geometry/primitives.js";
 import { addCircW, addColW } from "../core/physics.js";
@@ -25,8 +26,8 @@ import { PS, _pc } from "../systems/particles.js";
 import { _pv } from "../systems/underground.js";
 
 function limb(
-  a: number[],
-  b: number[],
+  a: CoreVec3,
+  b: CoreVec3,
   r0: number,
   r1: number,
   c: THREE.ColorRepresentation,

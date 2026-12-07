@@ -139,12 +139,12 @@ function pinPick(cx: number, cy: number): EditorPick | null {
 // handles on the selected line
 function pointPick(cx: number, cy: number): EditorPick | null {
   const sh = edSelHandle();
-  if (!sh || !AK[sh.obj.kind].multi) return null;
+  if (!sh || !AK[sh.obj.kind]?.multi) return null;
   const hdr = EDIT.area!.hdr!;
   const pts = sh.obj.p.points || [];
-  for (let i = 0; i < pts.length; i++) {
-    const x = hdr.x + pts[i][0],
-      z = hdr.z + pts[i][1];
+  for (const [i, pt] of pts.entries()) {
+    const x = hdr.x + pt[0],
+      z = hdr.z + pt[1];
     if (offBy(edScreen(x, terrainH(x, z) + 0.3, z), cx, cy) < 13)
       return { point: i, h: sh };
   }
@@ -171,7 +171,7 @@ function lineDist(h: EditorHandle, gp: { x: number; z: number }): number {
   const w = h.obj.kind === "path" ? o.P.width! / 2 + 0.3 : 0.7;
   let best = Infinity;
   for (let i = 0; i < pts.length - 1; i++) {
-    const d = segDist(gp.x, gp.z, pts[i], pts[i + 1]) / w;
+    const d = segDist(gp.x, gp.z, pts[i]!, pts[i + 1]!) / w;
     if (d < best) best = d;
   }
   return best;
@@ -186,7 +186,7 @@ function groundPick(cx: number, cy: number) {
   for (const ar of AREAS.list)
     for (const h of ar.handles) {
       if (!h.anchor) continue;
-      if (AK[h.obj.kind].multi && gp && h.o && h.o.pts) {
+      if (AK[h.obj.kind]?.multi && gp && h.o && h.o.pts) {
         const d = lineDist(h, gp);
         if (d < ld) [ld, line] = [d, h];
       } else if (ED_MARKED.has(h.obj.kind)) {

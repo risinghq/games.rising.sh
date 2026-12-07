@@ -33,7 +33,7 @@ export function giveLantern(): void {
       [1, -1],
       [1, 1],
       [-1, 1],
-    ])
+    ] as const)
       box(sx * 0.07, 0.02, sz * 0.07, 0.022, 0.2, 0.022, MET.brass, PAT.METAL);
     box(0, 0.03, 0, 0.13, 0.17, 0.13, 0xfff0c8, PAT.LEAD, { em: -0.2 });
     cyl(0, 0.21, 0, 0.02, 0.11, 0.08, 4, MET.brass, PAT.METAL, { r0: PI / 4 });

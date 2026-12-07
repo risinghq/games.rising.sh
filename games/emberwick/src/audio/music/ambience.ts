@@ -20,7 +20,7 @@ function setAmbienceBedVolume(
   volume: number,
 ): void {
   if (!Number.isFinite(volume)) return;
-  audio.ambienceBeds[name].gain.gain.setTargetAtTime(
+  audio.ambienceBeds[name]?.gain.gain.setTargetAtTime(
     volume,
     context.currentTime,
     AMBIENCE_FADE_SECONDS,

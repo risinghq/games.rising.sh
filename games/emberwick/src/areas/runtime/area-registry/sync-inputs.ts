@@ -1,6 +1,6 @@
 // ---- area registry: reading an area's text into objects, keys and handles ---------------------------------------------------------
 import type { EditorArea, EditorHandle, EditorObject } from "../../types.js";
-import { AK } from "../../catalogue/kinds.js";
+import { registeredKind } from "../../catalogue/kinds.js";
 import { slug } from "../../catalogue/ground.js";
 import type { aparse } from "../../text/read/parse.js";
 
@@ -34,7 +34,7 @@ export function applyParse(area: EditorArea, parsed: AreaParse) {
     });
   if (parsed.more.length) {
     area.errs.push({
-      line: parsed.more[0].line0,
+      line: parsed.more[0]!.line0,
       c0: 0,
       c1: 4,
       msg: AREA_SECOND_AREA_MESSAGE,
@@ -127,5 +127,5 @@ export function matchHandles(area: EditorArea) {
 }
 
 export function byBuildOrder(a: EditorHandle, b: EditorHandle): number {
-  return AK[a.obj.kind].order - AK[b.obj.kind].order;
+  return registeredKind(a.obj.kind).order - registeredKind(b.obj.kind).order;
 }

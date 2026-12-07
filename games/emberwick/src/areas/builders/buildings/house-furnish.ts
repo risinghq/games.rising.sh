@@ -86,8 +86,8 @@ export function furnishHouse(
   const hasNextFloor = floor + 1 < levels.length;
   const ceiling =
     (hasNextFloor
-      ? levels[floor + 1] - CEILING_BELOW_NEXT_FLOOR
-      : context.wallTop) - levels[floor];
+      ? levels[floor + 1]! - CEILING_BELOW_NEXT_FLOOR
+      : context.wallTop) - levels[floor]!;
   const lamp = (x = 0, z = 0.2, intensity = LAMP_DEFAULT_INTENSITY) =>
     lanternHang(x, ceiling - LAMP_DROP, z, {
       night: 0,

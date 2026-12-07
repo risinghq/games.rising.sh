@@ -34,6 +34,7 @@ export function aPlant(
   if (!variants) return;
   const variant = o.v ?? Math.floor(R() * variants.length);
   const meta = IVEG.meta.get(kind)![variant];
+  if (!meta) return;
   const y = o.y ?? terrainH(x, z);
   const key = kind + ":" + variant;
   let list = h.plants.get(key);
@@ -75,7 +76,9 @@ export function flushPlants(h: EditorHandle, material: THREE.Material): void {
   const tint = new THREE.Color();
   for (const [key, list] of h.plants) {
     const [kind, variant] = key.split(":");
+    if (!kind || !variant) continue;
     const geometry = IVEG.kinds.get(kind)![+variant];
+    if (!geometry) continue;
     const mesh = new THREE.InstancedMesh(geometry, material, list.length);
     list.forEach((item, i) => {
       rotation.setFromAxisAngle(UPV, item.ry);

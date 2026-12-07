@@ -11,8 +11,7 @@ const SAVE_FORMAT_VERSION = 2;
 export function mapSaveCodeOf(json: string): string {
   const bytes = new TextEncoder().encode(json);
   let binary = "";
-  for (let i = 0; i < bytes.length; i++)
-    binary += String.fromCharCode(bytes[i]);
+  for (const byte of bytes) binary += String.fromCharCode(byte);
   return SAVE_CODE_PREFIX + btoa(binary);
 }
 
@@ -24,7 +23,7 @@ function mapDecodeSaveCode(text: string) {
   const match = /EMBERWICK-SAVE-1:([A-Za-z0-9+/=\s]+)/.exec(text);
   if (!match) return null;
   try {
-    const binary = atob(match[1].replace(/\s+/g, ""));
+    const binary = atob(match[1]!.replace(/\s+/g, ""));
     const json = new TextDecoder().decode(
       Uint8Array.from(binary, (c) => c.charCodeAt(0)),
     );

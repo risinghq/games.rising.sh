@@ -19,8 +19,9 @@ interface HumanoidBuild {
   legLength: number;
 }
 
+const NORMAL_BUILD: HumanoidBuild = { scale: 1, width: 1, legLength: 1 };
 const HUMANOID_BUILDS: Record<string, HumanoidBuild> = {
-  normal: { scale: 1, width: 1, legLength: 1 },
+  normal: NORMAL_BUILD,
   stout: { scale: 1, width: 1.18, legLength: 0.96 },
   slim: { scale: 1, width: 0.9, legLength: 1.04 },
   child: { scale: 0.66, width: 0.92, legLength: 0.95 },
@@ -60,7 +61,8 @@ export interface HumanoidProportions {
 }
 
 export function humanoidProportions(look: ActorLookFull): HumanoidProportions {
-  const { scale, width, legLength } = HUMANOID_BUILDS[look.build];
+  const { scale, width, legLength } =
+    HUMANOID_BUILDS[look.build] ?? NORMAL_BUILD;
   const isChild = look.build === "child";
   const isDwarf = look.build === "dwarf";
   const legH = LEG_HEIGHT * scale * legLength;

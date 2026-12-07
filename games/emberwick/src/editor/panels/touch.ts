@@ -87,7 +87,7 @@ function edFabHtml(): string {
   }
   if (tool) return FAB_BUTTON.stopPlacing;
   if (EDIT.area && EDIT.sel >= 0) {
-    const canTurn = AK[EDIT.area.objs[EDIT.sel].kind].rot;
+    const canTurn = AK[EDIT.area.objs[EDIT.sel]!.kind]?.rot;
     return (
       (canTurn ? FAB_BUTTON.turn : "") +
       FAB_BUTTON.copy +

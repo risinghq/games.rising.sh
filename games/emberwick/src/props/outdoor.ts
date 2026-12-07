@@ -30,8 +30,8 @@ export function fence(points: GeomVec2[], o: GeomPropOptions = {}) {
     return terrainH(p.x, p.z) - p.y;
   };
   for (let i = 0; i < points.length - 1; i++) {
-    const [x0, z0] = points[i],
-      [x1, z1] = points[i + 1];
+    const [x0, z0] = points[i]!,
+      [x1, z1] = points[i + 1]!;
     const L = Math.hypot(x1 - x0, z1 - z0),
       a: number = Math.atan2(-(z1 - z0), x1 - x0);
     const ns = follow ? Math.max(1, Math.ceil(L / 2.2)) : 1,

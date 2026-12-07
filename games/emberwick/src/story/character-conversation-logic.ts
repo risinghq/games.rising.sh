@@ -78,29 +78,31 @@ export function elowenHint(): string {
       : `…`;
   if (UG.zone === "crypt" && m === 8 && !G.flags.cryptWall)
     return `That wall is too clean for a barrow. Barrows lie. Look at it properly — Reveal.`;
-  return [
-    `Elder Thom will be in the square, by the fountain. He lights the lanterns.`,
-    `Orrin's tower is the round one at the north-west edge of the village. Pell will be inside.`,
-    `Hold the lantern to the cauldron fire, and want it. Stand by the fire and press F.`,
-    `The undercroft stairs go down from the tower's ground floor. Kindle the candles beside the cradle.`,
-    `Thom should hear this from us, not from rumour. He was by the fountain.`,
-    G.spells.flare
-      ? `Hilda is waiting for us at the forge.`
-      : `Hilda's forge is on the east side of the square. Draw from it, then speak to her.`,
-    `Orrin's camp is out on the Barrow Downs, along the west road. Look for a cold campfire, and kindle it.`,
-    G.flags.readAltar
-      ? `East first, where the sun rises; then round the way the sun goes — south, west, and north last.`
-      : G.spells.reveal
-        ? `Stand by the altar in the middle of the stones and use Reveal (3).`
-        : `We need old candle-light to read that altar. The chapel's altar candles, or the candles under the tower: draw from them.`,
-    `The founders' barrow is the great mound west of the stones. Its door faces east.`,
-    `Outside. Please. Under the sky.`,
-    `Mother Hesk lives on an island in the Wisp Fen, south of the Downs. Follow the boardwalk out from the fen's edge.`,
-    `Stand still near a wisp, lantern out, and let it come to you. Then draw its flame.`,
-    `The Gloamwood path begins north of the mill. Light the lamps with Wisp (4), and burn the brambles with Flare (2).`,
-    `The braziers, all four! Then strike while its shroud is down.`,
-    `The Long Field is in the Southfields, south of the village, past the farms. If anyone owes us thanks, now is the time to ask for a spark.`,
-    `Whatever you choose, I am glad it is you choosing.`,
-    `Hold on. It is nearly midnight.`,
-  ][Math.min(m, 16)];
+  return (
+    [
+      `Elder Thom will be in the square, by the fountain. He lights the lanterns.`,
+      `Orrin's tower is the round one at the north-west edge of the village. Pell will be inside.`,
+      `Hold the lantern to the cauldron fire, and want it. Stand by the fire and press F.`,
+      `The undercroft stairs go down from the tower's ground floor. Kindle the candles beside the cradle.`,
+      `Thom should hear this from us, not from rumour. He was by the fountain.`,
+      G.spells.flare
+        ? `Hilda is waiting for us at the forge.`
+        : `Hilda's forge is on the east side of the square. Draw from it, then speak to her.`,
+      `Orrin's camp is out on the Barrow Downs, along the west road. Look for a cold campfire, and kindle it.`,
+      G.flags.readAltar
+        ? `East first, where the sun rises; then round the way the sun goes — south, west, and north last.`
+        : G.spells.reveal
+          ? `Stand by the altar in the middle of the stones and use Reveal (3).`
+          : `We need old candle-light to read that altar. The chapel's altar candles, or the candles under the tower: draw from them.`,
+      `The founders' barrow is the great mound west of the stones. Its door faces east.`,
+      `Outside. Please. Under the sky.`,
+      `Mother Hesk lives on an island in the Wisp Fen, south of the Downs. Follow the boardwalk out from the fen's edge.`,
+      `Stand still near a wisp, lantern out, and let it come to you. Then draw its flame.`,
+      `The Gloamwood path begins north of the mill. Light the lamps with Wisp (4), and burn the brambles with Flare (2).`,
+      `The braziers, all four! Then strike while its shroud is down.`,
+      `The Long Field is in the Southfields, south of the village, past the farms. If anyone owes us thanks, now is the time to ask for a spark.`,
+      `Whatever you choose, I am glad it is you choosing.`,
+      `Hold on. It is nearly midnight.`,
+    ][Math.min(m, 16)] ?? `…`
+  );
 }

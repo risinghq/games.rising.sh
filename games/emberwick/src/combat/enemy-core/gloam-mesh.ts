@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { PI } from "../../core/shared.js";
 import { scene } from "../../world/scene.js";
 import { ENEMY } from "./state-stats.js";
-import { gloamMaterial } from "./gloam-material.js";
+import { type GloamMaterial, gloamMaterial } from "./gloam-material.js";
 
 export const GL_GEO = {
   body: new THREE.IcosahedronGeometry(1, 2),
@@ -122,7 +122,7 @@ function addGloamlingParts(
 
 export function makeGloamMesh(type: string): {
   g: THREE.Group;
-  mat: THREE.ShaderMaterial;
+  mat: GloamMaterial;
 } {
   const stats = ENEMY[type] || ENEMY.gloamling;
   const g = new THREE.Group();

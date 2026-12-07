@@ -128,6 +128,7 @@ akind("flowers", {
   build(_h: EditorHandle, o: EditorResolved) {
     const pal = FLOWER_COLS[o.P.color!] || FLOWER_COLS.mixed,
       r = o.P.radius!;
+    if (!pal) return;
     for (let i = 0; i < o.P.count!; i++) {
       const a = R() * TAU,
         d = Math.sqrt(R()) * r,
@@ -170,6 +171,7 @@ akind("grove", {
       n = o.P.count!,
       kinds = GROVES[o.variant],
       placed: EditorPoint[] = [];
+    if (!kinds) return;
     if (o.variant === "orchard") {
       const step = 4.2,
         m = Math.max(1, Math.round(r / step));

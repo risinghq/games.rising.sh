@@ -13,7 +13,7 @@ import type {
   EditorPoint,
   EditorResolved,
 } from "../../types.js";
-import { AK } from "../../catalogue/kinds.js";
+import { registeredKind } from "../../catalogue/kinds.js";
 import { hashStr, ystand } from "../../catalogue/ground.js";
 import { bUnion, boundsAround, boundsPts } from "../../catalogue/bounds.js";
 import { flushPlants } from "../../catalogue/plants.js";
@@ -27,7 +27,7 @@ const AREA_PICK_BOUNDS_PAD = 0.5,
 // An object's place in the world: its text position moved by the area's header, and where it stands on the ground.
 export function resolveHandle(handle: EditorHandle): EditorResolved {
   const object = handle.obj,
-    kind = AK[object.kind],
+    kind = registeredKind(object.kind),
     header = handle.area.hdr!,
     rot = object.p.rot || 0,
     resolved: EditorResolved = {
@@ -47,7 +47,7 @@ export function resolveHandle(handle: EditorHandle): EditorResolved {
   if (kind.multi) {
     const points = (object.p.points || []) as EditorPoint[];
     resolved.pts = points.map(([x, z]) => [header.x + x, header.z + z]);
-    [resolved.x, resolved.z] = resolved.pts[0];
+    [resolved.x, resolved.z] = resolved.pts[0]!;
   } else {
     resolved.x = header.x + object.p.at![0];
     resolved.z = header.z + object.p.at![1];
@@ -72,7 +72,7 @@ function withSeededRandom<T>(seed: string, body: () => T): T {
 }
 
 export function runGroundPass(handle: EditorHandle) {
-  const kind = AK[handle.obj.kind];
+  const kind = registeredKind(handle.obj.kind);
   handle.gcap = withSeededRandom(handle.fid + ":g", () =>
     capture(() => {
       const resolved = resolveHandle(handle);
@@ -122,7 +122,7 @@ function runBuildPass(
   handle: EditorHandle,
   batch: Batch,
 ): EditorResolved | undefined {
-  const kind = AK[handle.obj.kind];
+  const kind = registeredKind(handle.obj.kind);
   let resolved: EditorResolved | undefined;
   withSeededRandom(handle.fid, () => {
     handle.cap = capture(() => {
@@ -170,7 +170,7 @@ function attachBuiltContent(
 
 // Where the object is, for picking, outlines and rebuilding.
 function recordHandleBounds(handle: EditorHandle, resolved: EditorResolved) {
-  const kind = AK[handle.obj.kind],
+  const kind = registeredKind(handle.obj.kind),
     pickRadius = kind.pickR ? kind.pickR(resolved.P) : kind.r,
     box = new THREE.Box3().setFromObject(handle.group!);
   handle.anchor = {

@@ -207,7 +207,7 @@ export function fire(
       (0.06 + fr() * 0.06) * s,
       (0.22 + fr() * 0.3) * s,
       5,
-      [0xff8a2a, 0xffb347, 0xff6a1a][i % 3],
+      [0xff8a2a, 0xffb347, 0xff6a1a][i % 3]!,
       0,
       { em: 3.0, occ: 0 },
     );

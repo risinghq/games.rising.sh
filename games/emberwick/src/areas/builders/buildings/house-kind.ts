@@ -13,6 +13,7 @@ import { clearVeg, levelAt, obbTest, rangeAt } from "../../catalogue/ground.js";
 import { boundsAround } from "../../catalogue/bounds.js";
 import {
   HOUSE,
+  houseStyle,
   HOUSE_MAX_DEPTH,
   HOUSE_MAX_WIDTH,
   HOUSE_MIN_DEPTH,
@@ -79,7 +80,7 @@ function prepareHouseGround(
 }
 
 function houseStyleSize(variant: string): number[] {
-  return HOUSE[variant].size.slice();
+  return houseStyle(variant).size.slice();
 }
 
 akind("house", {
@@ -100,16 +101,16 @@ akind("house", {
     ),
     floors: AP.int(1, 1, 2),
     roof: AP.en(
-      (variant: string) => HOUSE[variant].roof,
+      (variant: string) => houseStyle(variant).roof,
       ["thatch", "tile", "slate", "hip"],
     ),
-    wall: AP.col((variant: string) => fmtc(HOUSE[variant].ext), {
+    wall: AP.col((variant: string) => fmtc(houseStyle(variant).ext), {
       label: "walls",
     }),
-    roofcolor: AP.col((variant: string) => fmtc(HOUSE[variant].roofC), {
+    roofcolor: AP.col((variant: string) => fmtc(houseStyle(variant).roofC), {
       label: "roof colour",
     }),
-    door: AP.col((variant: string) => fmtc(HOUSE[variant].door)),
+    door: AP.col((variant: string) => fmtc(houseStyle(variant).door)),
     inside: AP.en("home", ["home", "shop", "tavern", "empty"]),
     hearth: AP.en(
       (variant: string) => (isBarn(variant) ? "none" : "lit"),

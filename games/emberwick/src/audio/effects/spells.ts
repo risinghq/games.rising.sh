@@ -49,7 +49,7 @@ export const AUDIO_SPELL_EFFECTS = {
       [659, 0.08],
       [784, 0.16],
       [1046, 0.3],
-    ]) {
+    ] as const) {
       this.tone(frequencyHz, 1.2, {
         type: "sine",
         volume: 0.07,
@@ -132,7 +132,7 @@ export const AUDIO_SPELL_EFFECTS = {
       [494, 0.1],
       [587, 0.2],
       [784, 0.32],
-    ]) {
+    ] as const) {
       this.tone(frequencyHz, 1.0, {
         type: "triangle",
         volume: 0.06,

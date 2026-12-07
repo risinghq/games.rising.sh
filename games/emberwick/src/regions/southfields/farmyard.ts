@@ -125,7 +125,7 @@ function buildCiderShed() {
     [1.5, -1],
     [-1.5, 1],
     [1.5, 1],
-  ]) {
+  ] as const) {
     box(postX, 0, postZ, 0.18, 2.4, 0.18, WOOD.dark, PAT.BARK);
   }
   box(0, 2.3, 0, 3.6, 0.1, 2.6, 0x6a5a3a, PAT.PLANK, { rx: 0.12 });

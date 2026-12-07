@@ -83,8 +83,10 @@ export function raiseStones(s: RegionStoneSet, quiet = false): void {
   s.up = true;
   G.stones[s.id] = true;
   s.meshes!.forEach((m, i) => {
+    const pt = s.pts[i];
+    if (!pt) return;
     m.visible = true;
-    const [x, z] = s.pts[i];
+    const [x, z] = pt;
     if (quiet) m.position.y = WATER_Y + 0.22;
     else s.anim = 0;
     walkPolyW(

@@ -85,7 +85,7 @@ function removeMany<T>(arr: T[], list: readonly T[] | null | undefined) {
   if (!list || !list.length) return;
   const s = new Set(list);
   let j = 0;
-  for (let i = 0; i < arr.length; i++) if (!s.has(arr[i])) arr[j++] = arr[i];
+  for (const item of arr) if (!s.has(item)) arr[j++] = item;
   arr.length = j;
 }
 export function release(cap: EditorCapture) {

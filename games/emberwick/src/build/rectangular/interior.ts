@@ -32,8 +32,8 @@ export function addRectStairs(plan: RectPlan) {
       st.ry,
       st.w,
       st.len,
-      levels[st.from],
-      levels[st.from + 1],
+      levels[st.from]!,
+      levels[st.from + 1]!,
       {
         open: st.open ?? "R",
         c: st.c,
@@ -44,7 +44,7 @@ export function addRectStairs(plan: RectPlan) {
       B.to(building.furnGroup(st.from + 1).batch);
       B.occ = 0;
       for (const r of st.rails)
-        railing(r[0], r[1], r[2], r[3], levels[st.from + 1]);
+        railing(r[0], r[1], r[2], r[3], levels[st.from + 1]!);
       B.occ = 1;
     }
   }
@@ -65,10 +65,10 @@ export function addRectPartitions(plan: RectPlan) {
       plane: planeHere(len / 2),
       ghost: PARTITION_GHOST_FADE,
     });
-    const bottom = levels[part.f] - PARTITION_BOTTOM_SINK;
+    const bottom = levels[part.f]! - PARTITION_BOTTOM_SINK;
     const top =
       part.f + 1 < levelCount
-        ? levels[part.f + 1] - PARTITION_CEILING_GAP
+        ? levels[part.f + 1]! - PARTITION_CEILING_GAP
         : spec.wallTop;
     const style = rectStyle(plan, part.f);
     const openings = (part.ops || []).map((o) => ({

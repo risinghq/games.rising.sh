@@ -13,7 +13,8 @@ export const COMBAT: RulesCombatState = {
   kills: 0,
 };
 
-export const ENEMY: Record<string, RulesEnemyStats> = {
+export const ENEMY: Record<string, RulesEnemyStats> &
+  Record<"gloamling" | "shade", RulesEnemyStats> = {
   gloamling: {
     hp: 3,
     speed: 2.4,

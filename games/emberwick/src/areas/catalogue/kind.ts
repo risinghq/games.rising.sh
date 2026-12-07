@@ -13,7 +13,7 @@ const DEFAULT_KIND_COLLISION_RADIUS = 0.6;
 function defaultKind(name: string): EditorKind {
   return {
     name,
-    label: name[0].toUpperCase() + name.slice(1),
+    label: name.charAt(0).toUpperCase() + name.slice(1),
     desc: "",
     cat: "Props",
     icon: "prop",

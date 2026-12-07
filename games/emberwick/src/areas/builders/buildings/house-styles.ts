@@ -96,6 +96,12 @@ export const HOUSE_MAX_DEPTH = 14;
 // A second floor needs at least this much of both width and depth.
 const TWO_FLOOR_MIN_SIDE = 6;
 
+export function houseStyle(variant: string): EditorHouseStyle {
+  const style = HOUSE[variant];
+  if (!style) throw new Error(`Unknown house variant: ${variant}`);
+  return style;
+}
+
 export function isBarn(variant: string): boolean {
   return variant === "barn";
 }

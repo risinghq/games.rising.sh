@@ -1,5 +1,6 @@
 // ---- folk under the village ---------------------------------------------------------------------
 import { PI, R, TAU, rnd } from "../core/shared.js";
+import type { CoreVec3 } from "../core/shared.js";
 import { UGP } from "../under/state.js";
 import type { ActorNpcSpec } from "./types.js";
 import { Character } from "./character.js";
@@ -107,11 +108,12 @@ export function spawnUnderground(): void {
   if (UGP.troll) new Troll(UGP.troll);
 }
 export function spawnUgAnimals(): void {
-  for (const run of [
+  const ratRuns: [CoreVec3, CoreVec3][] = [
     ...(UGP.ratRuns || []),
     [UGP.cellarRats[0], UGP.cellarRats[1]],
     [UGP.cellarRats[2], UGP.cellarRats[3]],
-  ]) {
+  ];
+  for (const run of ratRuns) {
     const a = makeAnimal("rat", true);
     a.run = run;
     a.dir = 1;

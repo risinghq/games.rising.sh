@@ -12,8 +12,9 @@ export const hudUI = {
     wrap.innerHTML = "";
     $("spellbar").hidden = !G.flags.lantern;
     for (const id of SPELL_ORDER) {
-      const S = SPELLS[id],
-        b = document.createElement("button");
+      const S = SPELLS[id];
+      if (!S) continue;
+      const b = document.createElement("button");
       b.className = "spell" + (G.spells[id] ? "" : " locked");
       b.dataset.spell = id;
       b.title = G.spells[id]
@@ -39,9 +40,10 @@ export const hudUI = {
     for (const b of $("spells").children) {
       const id = (b as HTMLElement).dataset.spell!,
         S = SPELLS[id];
-      if (!G.spells[id]) continue;
+      if (!S || !G.spells[id]) continue;
       b.classList.toggle("poor", G.flame < S.cost);
-      const cd = MAGIC.cd[id] > 0 ? MAGIC.cd[id] / S.cd : 0;
+      const cooldown = MAGIC.cd[id] ?? 0;
+      const cd = cooldown > 0 ? cooldown / S.cd : 0;
       (b.lastElementChild as HTMLElement).style.setProperty(
         "--cd",
         (cd * 100).toFixed(0) + "%",
@@ -52,21 +54,19 @@ export const hudUI = {
   // ---- objective tracker ------------------------------------------------------------------------------
   updateTracker() {
     const tr = $("tracker");
+    const tracked = G.track ? QUESTS[G.track] : undefined;
     const id =
-      G.track &&
-      QUESTS[G.track] &&
-      q(G.track) >= 0 &&
-      !QUESTS[G.track].stages[q(G.track)]?.done
+      G.track && tracked && q(G.track) >= 0 && !tracked.stages[q(G.track)]?.done
         ? G.track
-        : q("main") >= 0 && !QUESTS.main.stages[q("main")]?.done
+        : q("main") >= 0 && !QUESTS.main?.stages[q("main")]?.done
           ? "main"
           : null;
-    if (!id || !G.started || G.ending) {
+    const Q = id && QUESTS[id],
+      st = id && Q ? Q.stages[q(id)] : undefined;
+    if (!id || !Q || !st || !G.started || G.ending) {
       tr.hidden = true;
       return;
     }
-    const Q = QUESTS[id],
-      st = Q.stages[q(id)];
     tr.hidden = false;
     $("trackTitle").textContent = Q.title;
     $("trackText").textContent = curly(

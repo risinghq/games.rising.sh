@@ -35,7 +35,7 @@ function projectAlongDominantAxis(
 export function sourceSpaceUv(
   position: THREE.Vector3,
   normal: THREE.Vector3,
-  minimum: number[],
+  minimum: readonly [number, number, number],
   size: { width: number; height: number; depth: number },
   normalized: boolean,
   out: UvPoint,

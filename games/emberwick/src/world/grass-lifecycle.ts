@@ -29,22 +29,17 @@ export function buildGrass(scale = 1) {
   // flowers: a few patches per 96 m block, in each region's own colours
   const fg = new THREE.IcosahedronGeometry(0.06, 0).toNonIndexed();
   fg.translate(0, 0.32, 0);
-  const fp = new Float32Array(fg.attributes.position.count * 4);
-  for (let i = 0; i < fg.attributes.position.count; i++) fp[i * 4 + 1] = 0.8;
+  const fcount = fg.getAttribute("position").count;
+  const fp = new Float32Array(fcount * 4);
+  for (let i = 0; i < fcount; i++) fp[i * 4 + 1] = 0.8;
   fg.setAttribute("pd", new THREE.BufferAttribute(fp, 4));
   fg.setAttribute(
     "color",
-    new THREE.BufferAttribute(
-      new Float32Array(fg.attributes.position.count * 3).fill(1),
-      3,
-    ),
+    new THREE.BufferAttribute(new Float32Array(fcount * 3).fill(1), 3),
   );
   fg.setAttribute(
     "uv",
-    new THREE.BufferAttribute(
-      new Float32Array(fg.attributes.position.count * 2),
-      2,
-    ),
+    new THREE.BufferAttribute(new Float32Array(fcount * 2), 2),
   );
   GRASS.fgeo = fg;
   GRASS.fmat = worldMat();

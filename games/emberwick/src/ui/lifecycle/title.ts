@@ -18,7 +18,7 @@ function formatSaveTime(hours: number): string {
 
 function describeSave(save: { q?: { main?: number }; time?: number }): string {
   const mainStage = save.q?.main ?? 0;
-  const stageName = QUESTS.main.stages[mainStage]?.short || "Harvest Eve";
+  const stageName = QUESTS.main?.stages[mainStage]?.short || "Harvest Eve";
   return `${stageName} · ${formatSaveTime(save.time || 17)}`;
 }
 

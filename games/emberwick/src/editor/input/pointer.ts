@@ -64,9 +64,8 @@ function onEditorDoubleClick(e: MouseEvent) {
 
 function touchPair() {
   const [p, q] = [...EDIT.touches.values()];
+  if (!p || !q) return null;
   return {
-    p,
-    q,
     span: Math.hypot(p.x - q.x, p.y - q.y),
     angle: Math.atan2(q.y - p.y, q.x - p.x),
   };
@@ -74,7 +73,9 @@ function touchPair() {
 
 // Two fingers pinch to zoom and twist to turn. Any drag already under way is undone first.
 function startPinch(pointerId: number) {
-  const { span, angle } = touchPair();
+  const pair = touchPair();
+  if (!pair) return;
+  const { span, angle } = pair;
   const drag = EDIT.drag;
   if (drag && drag.preview && EDIT.ov) EDIT.ov.remove(drag.preview);
   if (drag && drag.h && drag.h.group) drag.h.group.position.set(0, 0, 0);
@@ -96,8 +97,9 @@ function startPinch(pointerId: number) {
 }
 
 function updatePinch(d: EditorDrag) {
-  if (EDIT.touches.size < 2) return;
-  const { span, angle } = touchPair();
+  const pair = touchPair();
+  if (!pair) return;
+  const { span, angle } = pair;
   setEditorZoom((d.dist0! * d.d0!) / Math.max(PINCH_MIN_SPAN_PX, span));
   EDIT.cam.yawT = d.yaw0! - (angle - d.a0!);
 }

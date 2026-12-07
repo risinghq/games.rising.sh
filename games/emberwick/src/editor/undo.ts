@@ -15,5 +15,5 @@ export function edUndo(dir: number) {
   if (j < 0 || j >= H.stack.length) return;
   H.i = j;
   const sel = EDIT.sel;
-  edCommit(H.stack[j], { noHist: true, sel });
+  edCommit(H.stack[j]!, { noHist: true, sel });
 }

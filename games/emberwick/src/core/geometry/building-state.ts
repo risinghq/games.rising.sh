@@ -287,7 +287,7 @@ export class Building {
   floorOf(y: number) {
     let f = 0;
     for (let i = 0; i < this.levels.length; i++)
-      if (y >= this.levels[i] + (this.s.y || 0) - 0.6) f = i;
+      if (y >= this.levels[i]! + (this.s.y || 0) - 0.6) f = i;
     return f;
   }
   frame() {

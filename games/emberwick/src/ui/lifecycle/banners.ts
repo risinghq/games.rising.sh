@@ -12,7 +12,7 @@ import { SCENE } from "../../dialog/scene.js";
 
 const BANNER_SECONDS = 3.6;
 const QUICK_BANNER_SECONDS = 2.2;
-const TIME_OF_DAY_STOPS_HOURS = [6.3, 12, 18.1, 22.5];
+const TIME_OF_DAY_STOPS_HOURS = [6.3, 12, 18.1, 22.5] as const;
 
 export const bannersUI = {
   toggleCutaway() {
@@ -64,7 +64,7 @@ export const bannersUI = {
       setTimeout(() => UI.bubble(PARTY[secondSpeaker], secondLine, 3.6), 4300);
   },
 
-  bubble(speaker: ActorEntity, text: string, durationSeconds = 3) {
+  bubble(speaker: ActorEntity | undefined, text: string, durationSeconds = 3) {
     if (!speaker || !text) return;
     for (const bubble of UI.bubbles)
       if (bubble.c === speaker) bubble.el.remove();

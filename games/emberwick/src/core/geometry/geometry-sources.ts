@@ -8,8 +8,8 @@ export interface CoreGeoSrc {
   pos: ArrayLike<number>;
   nor: ArrayLike<number>;
   n: number;
-  min: number[];
-  max: number[];
+  min: CoreVec3;
+  max: CoreVec3;
 }
 
 const sourceCache = new Map<string, CoreGeoSrc>();

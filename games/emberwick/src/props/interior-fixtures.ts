@@ -77,16 +77,16 @@ export function crate(
     c: GeomColor = o.c ?? WOOD.light;
   B.push(x, y + gy(x, z), z, ry);
   box(0, 0, 0, s, s, s, c, PAT.PLANK);
-  for (const e of [
+  for (const [ex, ez] of [
     [-1, -1],
     [1, -1],
     [1, 1],
     [-1, 1],
-  ])
+  ] as const)
     box(
-      e[0] * (s / 2 - 0.02),
+      ex * (s / 2 - 0.02),
       0,
-      e[1] * (s / 2 - 0.02),
+      ez * (s / 2 - 0.02),
       0.06,
       s,
       0.06,
@@ -163,8 +163,8 @@ export function painting(
 ) {
   B.push(x, y + gy(x, z), z, ry);
   box(0, 0, 0, w + 0.12, h + 0.12, 0.05, MET.gold, PAT.METAL);
-  const sky = [0x7aa6c8, 0xe9a46a, 0x3b4a7a][scene % 3],
-    land: number = [0x5a7a3a, 0x7a5a3a, 0x2a4a3a][scene % 3];
+  const sky = [0x7aa6c8, 0xe9a46a, 0x3b4a7a][scene % 3]!,
+    land: number = [0x5a7a3a, 0x7a5a3a, 0x2a4a3a][scene % 3]!;
   box(0, 0.06 + h * 0.45, 0.026, w, h * 0.55, 0.01, sky, PAT.NOISE);
   box(0, 0.06, 0.026, w, h * 0.45, 0.01, land, PAT.NOISE);
   sph(w * 0.22, 0.06 + h * 0.78, 0.035, Math.min(w, h) * 0.08, 0xf4e6b0, 0, {

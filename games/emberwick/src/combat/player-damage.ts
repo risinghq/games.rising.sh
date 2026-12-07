@@ -102,15 +102,13 @@ function faint(): void {
     COMBAT.down = false;
     await wait(0.3);
     await fadeIn(0.8);
-    UI.bubble(
-      PARTY[1],
-      pick([
-        "Easy. We dragged you to the fire. You're heavier than you look.",
-        "Up you get. That's twice I've carried someone this week.",
-        "Back with us? Good. Don't do that again.",
-      ]),
-      4,
-    );
+    const line = pick([
+      "Easy. We dragged you to the fire. You're heavier than you look.",
+      "Up you get. That's twice I've carried someone this week.",
+      "Back with us? Good. Don't do that again.",
+    ]);
+    const companion = PARTY[1];
+    if (companion) UI.bubble(companion, line, 4);
     if (COMBAT.boss && COMBAT.boss.alive) resetBoss();
   });
 }

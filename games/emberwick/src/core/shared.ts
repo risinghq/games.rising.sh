@@ -25,16 +25,16 @@ export const PI = Math.PI,
   TAU = PI * 2;
 export const V3 = THREE.Vector3;
 export { clamp, lerp, smoothstep as sstep };
+const HTML_ESCAPES = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+} as const;
 export const escH = (s: unknown): string =>
   String(s).replace(
     /[&<>"]/g,
-    (c) =>
-      (
-        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<
-          string,
-          string
-        >
-      )[c],
+    (c) => HTML_ESCAPES[c as keyof typeof HTML_ESCAPES],
   );
 export const dampf = (a: number, b: number, k: number, dt: number): number =>
   a + (b - a) * (1 - Math.exp(-k * dt));
@@ -72,7 +72,7 @@ export const makeRng = (seed: number): CoreRng => mulberry32(seed);
 export let R: CoreRng = makeRng(20261020);
 export const rnd = (a = 0, b = 1): number => a + (b - a) * R();
 export const pick = <T>(arr: ArrayLike<T>): T =>
-  arr[Math.floor(R() * arr.length)];
+  arr[Math.floor(R() * arr.length)]!;
 
 export function hash2(x: number, z: number): number {
   let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263)) | 0;
