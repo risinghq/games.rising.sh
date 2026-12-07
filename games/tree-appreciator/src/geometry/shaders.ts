@@ -67,7 +67,7 @@ const LEAF_TRANSLUCENCY = `#include <emissivemap_fragment>
   }`;
 
 const LEAF_FLAT_NORMAL =
-  "float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 geometryNormal = normal;";
+  "float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;";
 
 type Shader = Parameters<THREE.Material["onBeforeCompile"]>[0];
 

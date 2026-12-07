@@ -28,7 +28,7 @@ void main() {
   if (abs(c.x) > 0.5 || abs(c.y) > 0.5) tx.a = 0.0;
   gl_FragColor = vec4(vCol * tx.rgb, tx.a * vAlpha);
   if (gl_FragColor.a < 0.02) discard;
-  #include <encodings_fragment>
+  #include <colorspace_fragment>
 }`;
 
 export type BurstLayer = "sparkle" | "leaf" | "petal";

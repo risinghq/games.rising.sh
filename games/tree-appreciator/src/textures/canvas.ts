@@ -40,7 +40,9 @@ export function toTex(
   opts: TexOptions = {},
 ): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(canvas);
-  t.encoding = opts.linear ? THREE.LinearEncoding : THREE.sRGBEncoding;
+  t.colorSpace = opts.linear
+    ? THREE.LinearSRGBColorSpace
+    : THREE.SRGBColorSpace;
   t.anisotropy = 4;
   if (opts.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.needsUpdate = true;

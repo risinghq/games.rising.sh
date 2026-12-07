@@ -5,6 +5,8 @@ import type { MoodValues } from "./mood.js";
 const SMALL_SCREEN = 700;
 /** How far from the tree the sun sits along its direction. */
 const SUN_DISTANCE = 70;
+/** Moods were tuned for three.js before r155; physical lights need pi times the intensity to look the same. */
+const LEGACY_LIGHT_SCALE = Math.PI;
 
 /** Sky-and-ground fill light plus one shadow-casting sun. */
 export class Lighting {
@@ -29,9 +31,9 @@ export class Lighting {
   update(m: MoodValues): void {
     this.hemisphere.color.copy(m.hemiSky);
     this.hemisphere.groundColor.copy(m.hemiGround);
-    this.hemisphere.intensity = m.hemiInt;
+    this.hemisphere.intensity = m.hemiInt * LEGACY_LIGHT_SCALE;
     this.sun.color.copy(m.sunCol);
-    this.sun.intensity = m.sunInt;
+    this.sun.intensity = m.sunInt * LEGACY_LIGHT_SCALE;
     this.sun.position
       .copy(this.sun.target.position)
       .addScaledVector(m.sunDir, SUN_DISTANCE);
