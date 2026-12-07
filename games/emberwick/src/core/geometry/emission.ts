@@ -131,16 +131,8 @@ export function emit(
 
   for (let vertex = 0; vertex < source.n; vertex++) {
     const offset = vertex * 3;
-    position.set(
-      source.pos[offset],
-      source.pos[offset + 1],
-      source.pos[offset + 2],
-    );
-    normal.set(
-      source.nor[offset],
-      source.nor[offset + 1],
-      source.nor[offset + 2],
-    );
+    position.fromArray(source.pos, offset);
+    normal.fromArray(source.nor, offset);
     const relativeHeight = (position.y - minimum[1]) / size.height;
     uv.u = 0;
     uv.v = 0;

@@ -46,7 +46,7 @@ export function frameUpdateTypewriter(dt: number) {
 
 export function frameUpdateToasts(dt: number) {
   for (let i = UI.toasts.length - 1; i >= 0; i--) {
-    const toast = UI.toasts[i];
+    const toast = UI.toasts[i]!;
     toast.t -= dt;
     if (toast.t < FRAME_TOAST_FADE_SECONDS && !toast.out) {
       toast.out = true;

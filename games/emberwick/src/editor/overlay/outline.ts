@@ -39,6 +39,7 @@ export function edOutline(h: EditorHandle): EditorOutline | null {
   const o = h.o;
   if (!o) return null;
   const K = AK[h.obj.kind];
+  if (!K) return null;
   if (K.multi)
     return {
       pts: o.pts!,

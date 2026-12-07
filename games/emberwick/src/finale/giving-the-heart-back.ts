@@ -82,8 +82,8 @@ export async function finaleWood(): Promise<void> {
     }
     for (const e of COMBAT.enemies)
       if (e.alive) {
-        e.mat.uniforms.uRim.value.set(0x7affa0);
-        e.mat.uniforms.uCore.value.set(0x0a1a08);
+        e.mat.uniforms.uRim!.value.set(0x7affa0);
+        e.mat.uniforms.uCore!.value.set(0x0a1a08);
       }
     await say(EL(), `…Oh. Oh, there you are.`);
     await say(

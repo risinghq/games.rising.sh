@@ -78,7 +78,7 @@ export function frameUpdateDayLabel() {
 export function frameUpdatePartyPortraits() {
   const portraits = $("party").children;
   for (let i = 1; i < PARTY.length && i < portraits.length; i++) {
-    const away = !!PARTY[i].away,
+    const away = !!PARTY[i]!.away,
       portrait = portraits[i] as HTMLElement;
     if (portrait.hidden !== away) portrait.hidden = away;
   }

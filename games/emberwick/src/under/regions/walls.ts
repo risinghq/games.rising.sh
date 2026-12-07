@@ -76,8 +76,11 @@ function ugFillCorner(
   const T = r.T ?? r.style.T,
     y = ugFloorAt(r, vertex[0], vertex[1]),
     top = Math.max(Math.min(y + r.h, r.ceil), y + UG_WALL_MIN_HEIGHT);
-  const a = [vertex[0] - p.nix * T, vertex[1] - p.niz * T],
-    bq = [vertex[0] - p.nix * T - q.nix * T, vertex[1] - p.niz * T - q.niz * T];
+  const a: RegionPoint = [vertex[0] - p.nix * T, vertex[1] - p.niz * T],
+    bq: RegionPoint = [
+      vertex[0] - p.nix * T - q.nix * T,
+      vertex[1] - p.niz * T - q.niz * T,
+    ];
   let bx = p.nix + q.nix,
     bz = p.niz + q.niz;
   const bl = Math.hypot(bx, bz) || 1;
@@ -85,16 +88,21 @@ function ugFillCorner(
   bz /= bl;
   B.ud = { fy: y, ax: 0, az: 0, nx: bx, nz: bz, k: 1 };
   const st = r.style,
-    corners = [vertex, a, bq, [vertex[0] - q.nix * T, vertex[1] - q.niz * T]],
+    corners: RegionPoint[] = [
+      vertex,
+      a,
+      bq,
+      [vertex[0] - q.nix * T, vertex[1] - q.niz * T],
+    ],
     bot = y - UG_WALL_FOOT;
   const topPts = corners.map((c): CoreVec3 => [c[0], top, c[1]]),
     botPts = corners.map((c): CoreVec3 => [c[0], bot, c[1]]);
-  quad(topPts[0], topPts[3], topPts[2], topPts[1], st.top, PAT.NOISE, {
+  quad(topPts[0]!, topPts[3]!, topPts[2]!, topPts[1]!, st.top, PAT.NOISE, {
     occ: 0,
   });
   for (let k = 0; k < 4; k++) {
     const next = (k + 1) % 4;
-    quad(botPts[next], botPts[k], topPts[k], topPts[next], st.out, st.pat, {
+    quad(botPts[next]!, botPts[k]!, topPts[k]!, topPts[next]!, st.out, st.pat, {
       occ: 0,
       uv: 0,
     });
@@ -109,8 +117,8 @@ function ugWallRegion(r: RegionUnderRegion) {
   const n = r.pts.length,
     edges: UgEdgeRuns[] = [];
   for (let i = 0; i < n; i++) {
-    const a = r.pts[i],
-      b = r.pts[(i + 1) % n];
+    const a = r.pts[i]!,
+      b = r.pts[(i + 1) % n]!;
     const edge = ugWallRuns(r, a, b, i);
     edges.push(edge);
     for (const [from, to] of edge.segs) {
@@ -121,16 +129,17 @@ function ugWallRegion(r: RegionUnderRegion) {
     }
   }
   for (let i = 0; i < n; i++) {
-    const p = edges[(i + n - 1) % n],
-      q = edges[i];
-    if (!p.segs.length || !q.segs.length) continue;
-    const reachesEnd =
-        Math.abs(p.segs[p.segs.length - 1][1] - p.L) <= UG_CORNER_REACH,
-      reachesStart = q.segs[0][0] <= UG_CORNER_REACH;
+    const p = edges[(i + n - 1) % n]!,
+      q = edges[i]!;
+    const lastRun = p.segs.at(-1),
+      firstRun = q.segs[0];
+    if (!lastRun || !firstRun) continue;
+    const reachesEnd = Math.abs(lastRun[1] - p.L) <= UG_CORNER_REACH,
+      reachesStart = firstRun[0] <= UG_CORNER_REACH;
     if (!reachesEnd || !reachesStart) continue;
     const isReflex = p.ux * q.uz - p.uz * q.ux <= UG_REFLEX_TURN; // walls already overlap
     if (isReflex) continue;
-    ugFillCorner(r, r.pts[i], p, q);
+    ugFillCorner(r, r.pts[i]!, p, q);
   }
 }
 

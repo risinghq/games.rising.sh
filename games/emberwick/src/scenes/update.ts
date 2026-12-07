@@ -46,7 +46,7 @@ function syncStoryVisibility(t: number): void {
       !UG.surfHidden && (STORY.toad.userData.home ? true : q("toad") < 1);
   if (STORY.cocoon) {
     STORY.cocoon.visible = q("main") < 14 && !UG.surfHidden;
-    STORY.cocoon.material.uniforms.uT.value = t;
+    STORY.cocoon.material.uniforms.uT!.value = t;
   }
   if (STORY.slab && STORY.slab.mesh)
     STORY.slab.mesh.visible =

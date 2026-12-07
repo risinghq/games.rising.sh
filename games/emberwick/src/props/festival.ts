@@ -23,8 +23,8 @@ export function festivalLine(
     );
   }
   for (let i = 0; i < 24; i++) {
-    const p0 = pts[i],
-      p1 = pts[i + 1],
+    const p0 = pts[i]!,
+      p1 = pts[i + 1]!,
       L = p0.distanceTo(p1);
     const mid = p0.clone().add(p1).multiplyScalar(0.5);
     const yaw = Math.atan2(-(p1.z - p0.z), p1.x - p0.x);
@@ -43,7 +43,7 @@ export function festivalLine(
         lerp(a[1], b[1], t) - Math.sin(t * PI) * sag,
         lerp(a[2], b[2], t),
       );
-    const c = colors[i % colors.length];
+    const c = colors[i % colors.length]!;
     box(p.x, p.y - 0.06, p.z, 0.012, 0.06, 0.012, 0x3a2a1e, 0, { occ: 0 });
     lathe(
       p.x,

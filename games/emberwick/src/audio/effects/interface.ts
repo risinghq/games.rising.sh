@@ -17,7 +17,7 @@ export const AUDIO_INTERFACE_EFFECTS = {
   chime(this: RulesAudio, count = 3): void {
     const notesHz = [523, 587, 659, 784, 880, 1046];
     for (let index = 0; index < count; index++) {
-      this.tone(notesHz[index % notesHz.length], 0.9, {
+      this.tone(notesHz[index % notesHz.length]!, 0.9, {
         type: "sine",
         volume: 0.06,
         delaySeconds: index * 0.09,

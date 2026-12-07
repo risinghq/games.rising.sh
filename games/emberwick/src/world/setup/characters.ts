@@ -36,7 +36,7 @@ export function spawnMotherHesk(): void {
   const hut = V.hesk;
   const spot: StoryXYZ = hut.localY(
     HESK_HUT_SPOT.across,
-    hut.levels[0],
+    hut.levels[0]!,
     HESK_HUT_SPOT.along,
   );
   const hesk = new Character({

@@ -95,7 +95,19 @@ export interface EditorOpts {
   order?: number;
 }
 export interface EditorMats {
-  [k: string]: THREE.Material;
+  ring: THREE.Material;
+  ringDim: THREE.Material;
+  sel: THREE.Material;
+  hover: THREE.Material;
+  draw: THREE.Material;
+  dot: THREE.Material;
+  mark: THREE.Material;
+  pin: THREE.Material;
+  pinGem: THREE.Material;
+  light: THREE.Material;
+  gloam: THREE.Material;
+  clear: THREE.Material;
+  water: THREE.Material;
   ghost: THREE.Material;
 }
 export interface EditorUi {

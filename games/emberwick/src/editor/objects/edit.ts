@@ -100,8 +100,9 @@ export function edDeleteSel() {
   const a = EDIT.area,
     i = EDIT.sel;
   if (!a || i < 0) return;
-  const o = a.objs[i],
-    L = edLines(a);
+  const o = a.objs[i];
+  if (!o) return;
+  const L = edLines(a);
   L.splice(o.line0, o.line1 - o.line0 + 1);
   edCommit(L.join("\n"), { sel: -1 });
 }
@@ -125,7 +126,7 @@ export function edDuplicate() {
 }
 
 export function edObjCopy(i: number): EditorDraft {
-  const o = EDIT.area!.objs[i];
+  const o = EDIT.area!.objs[i]!;
   return {
     kind: o.kind,
     variant: o.variant,

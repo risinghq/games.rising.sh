@@ -116,14 +116,12 @@ export const SOUTH_ROAD: RegionPoint[] = [
 ];
 export function polyAt(pts: RegionPoint[], z: number) {
   // x of a north-south polyline at z
-  for (let i = 0; i < pts.length - 1; i++)
-    if (z >= pts[i][1] && z <= pts[i + 1][1])
-      return lerp(
-        pts[i][0],
-        pts[i + 1][0],
-        (z - pts[i][1]) / (pts[i + 1][1] - pts[i][1]),
-      );
-  return pts[z < pts[0][1] ? 0 : pts.length - 1][0];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, z0] = pts[i]!;
+    const [x1, z1] = pts[i + 1]!;
+    if (z >= z0 && z <= z1) return lerp(x0, x1, (z - z0) / (z1 - z0));
+  }
+  return pts[z < pts[0]![1] ? 0 : pts.length - 1]![0];
 }
 export const GLOAM_PATH: RegionPoint[] = [
   [66.5, 13.5],

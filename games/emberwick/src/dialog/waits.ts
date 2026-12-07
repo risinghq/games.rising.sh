@@ -10,7 +10,7 @@ export function wait(sec: number): Promise<void> {
 
 function resolveDueWaits(dt: number): void {
   for (let i = WAITS.length - 1; i >= 0; i--) {
-    const pending = WAITS[i];
+    const pending = WAITS[i]!;
     pending.t -= dt;
     if (pending.t <= 0) {
       WAITS.splice(i, 1);

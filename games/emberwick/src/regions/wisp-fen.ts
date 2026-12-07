@@ -109,7 +109,7 @@ export function buildFen() {
       box(0, 0.76, 0, 0.6, 0.08, 0.4, 0x4a6a3a, PAT.NOISE);
       colBox(0, 0, 0.7, 0.5, 0, 1.2);
       B.pop(); // the empty toad tank
-      SITES.toadTank = b.localY(2.25, b.levels[0], 1.4);
+      SITES.toadTank = b.localY(2.25, b.levels[0]!, 1.4);
       B.push(-2.2, 0, -1.4, 0.4);
       box(0, 0, 0, 0.12, 1.1, 0.12, WOOD.dark);
       ball(0, 1.25, 0, 0.16, 0x8a6a4a, PAT.NOISE, { sy: 1.3 });
@@ -208,13 +208,13 @@ export function buildFen() {
     [-84, 72],
     [-128, 104],
     [-110, 112],
-  ])
+  ] as const)
     WISPSPOTS.push({ x, z });
   // wisp-stones: from the western hummocks out to Bartholomew's island, and over the gap to the cat's mere
   wispStones("toad", [-127.4, 69.9], [-136.0, 64.5]);
   {
     const S = SITES.catWalk.S;
-    wispStones("cat", S[S.length - 1], [-92.3, 111.6]);
+    wispStones("cat", S[S.length - 1]!, [-92.3, 111.6]);
   } // where the boardwalk gives out
   SITES.toadIsle = { x: -137, z: 64 };
   SITES.catIsle = { x: -92, z: 113 };

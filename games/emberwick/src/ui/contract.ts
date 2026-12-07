@@ -6,6 +6,7 @@ import type {
   ActorMapSpot,
   ActorToast,
   ActorTyping,
+  RegionName,
 } from "./shared.js";
 import type {
   RulesDialogChoice,
@@ -22,7 +23,7 @@ export interface EmberwickUI {
   colliderLines: THREE.LineSegments[] | null;
   bannerT: number;
   lastPlace: string;
-  region: string | null;
+  region: RegionName | null;
   regionT: number;
   paused: boolean;
   idle: number;
@@ -48,7 +49,7 @@ export interface EmberwickUI {
   cycleTime(): void;
   showBanner(name: string, sub: string, quick?: boolean): void;
   partyBanter(b: { id?: string }): void;
-  bubble(c: ActorEntity, text: string, dur?: number): void;
+  bubble(c: ActorEntity | undefined, text: string, dur?: number): void;
   dlgLine(
     who: RulesDialogueSpeaker,
     text: string,

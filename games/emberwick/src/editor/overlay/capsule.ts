@@ -18,11 +18,10 @@ const leftNormal = (d: EditorPoint): EditorPoint => [-d[1], d[0]];
 // The offset down the left of seq: mitred at gentle bends, bevelled at sharp ones.
 function capsuleSide(seq: EditorPoint[], r: number): EditorPoint[] {
   const out: EditorPoint[] = [];
-  for (let i = 0; i < seq.length; i++) {
-    const b = seq[i];
-    const before = i > 0 ? leftNormal(unitDirection(seq[i - 1], b)) : null;
+  for (const [i, b] of seq.entries()) {
+    const before = i > 0 ? leftNormal(unitDirection(seq[i - 1]!, b)) : null;
     const after =
-      i < seq.length - 1 ? leftNormal(unitDirection(b, seq[i + 1])) : null;
+      i < seq.length - 1 ? leftNormal(unitDirection(b, seq[i + 1]!)) : null;
     if (!before || !after) {
       const n = (before || after)!;
       out.push([b[0] + n[0] * r, b[1] + n[1] * r]);
@@ -61,19 +60,20 @@ export function capsule(pts: EditorPoint[], r: number): EditorPoint[] {
   const P = pts.filter(
     (p, i) =>
       i === 0 ||
-      Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) >
+      Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]) >
         CAPSULE_DEDUPE_DISTANCE,
   );
-  if (P.length < 2)
-    return P.length
-      ? edCircle(P[0][0], P[0][1], r, CAPSULE_POINT_CIRCLE_SEGMENTS)
+  const [first, second] = P;
+  if (!first || !second)
+    return first
+      ? edCircle(first[0], first[1], r, CAPSULE_POINT_CIRCLE_SEGMENTS)
       : [];
   const n = P.length;
   const reversed = P.slice().reverse();
   return [
     ...capsuleSide(P, r),
-    ...capsuleCap(P[n - 1], unitDirection(P[n - 2], P[n - 1]), r),
+    ...capsuleCap(P[n - 1]!, unitDirection(P[n - 2]!, P[n - 1]!), r),
     ...capsuleSide(reversed, r),
-    ...capsuleCap(P[0], unitDirection(P[1], P[0]), r),
+    ...capsuleCap(first, unitDirection(second, first), r),
   ];
 }

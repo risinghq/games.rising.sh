@@ -74,9 +74,10 @@ function restoreWorld(): void {
 }
 // fires, lamps, stones, thorns, breakables and hats as the save left them
 function restoreMarks(): void {
-  for (const f of KFIRES)
-    if (G.fires[f.id] !== undefined && f.lit !== G.fires[f.id])
-      setFireLit(f, G.fires[f.id], true);
+  for (const f of KFIRES) {
+    const lit = G.fires[f.id];
+    if (lit !== undefined && f.lit !== lit) setFireLit(f, lit, true);
+  }
   for (const l of LAMPS) if (G.lamps[l.id] && !l.lit) lightLamp(l, true);
   for (const s of STONESETS) if (G.stones[s.id] && !s.up) raiseStones(s, true);
   for (const tt of THORNS)
@@ -101,7 +102,7 @@ function resumeStonePuzzle(): void {
   const byK: Record<number, StoryFire> = {};
   for (const s of SITES.circle.stones) byK[s.fire.puzzle ?? s.k] = s.fire;
   let k = 0;
-  while (k < STONE_ORDER.length && byK[STONE_ORDER[k]]?.lit) k++;
+  while (k < STONE_ORDER.length && byK[STONE_ORDER[k]!]?.lit) k++;
   if (SITES.circle.stones.filter((s) => s.fire.lit).length !== k) {
     for (const s of SITES.circle.stones) setFireLit(s.fire, false, true);
     k = 0;

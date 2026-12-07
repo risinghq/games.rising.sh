@@ -44,12 +44,12 @@ MEMORIES.inn = {
     const inn = V.inn;
     const thomSpot: StoryXYZ = inn.localY(
       INN_THOM_SPOT.x,
-      inn.levels[0],
+      inn.levels[0]!,
       INN_THOM_SPOT.z,
     );
     const orrinSpot: StoryXYZ = inn.localY(
       INN_ORRIN_SPOT.x,
-      inn.levels[0],
+      inn.levels[0]!,
       INN_ORRIN_SPOT.z,
     );
     const thom = memoryEcho("thom", "Thom", { ...thomSpot, b: inn, f: 0 });

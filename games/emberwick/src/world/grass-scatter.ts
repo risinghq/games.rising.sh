@@ -34,7 +34,7 @@ export function grassTile(tx: number, tz: number) {
       [0.25, 0.75],
       [0.75, 0.75],
       [0.5, 0.5],
-    ])
+    ] as const)
       dsum += grassDensity(tx + ox * TS, tz + oz * TS);
     const want = Math.round(TS * TS * (dsum / 5) * 1.05 * scale);
     if (want < 8) return null;

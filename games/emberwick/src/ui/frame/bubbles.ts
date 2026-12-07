@@ -37,11 +37,9 @@ function frameNudgeBubblesApart() {
   const visible = UI.bubbles
     .filter((b: ActorBubble) => !b.off)
     .sort((a: ActorBubble, b: ActorBubble) => b.sy! - a.sy!);
-  for (let i = 0; i < visible.length; i++) {
-    for (let j = 0; j < i; j++) {
-      const bubble = visible[i],
-        below = visible[j],
-        overlapsAcross =
+  for (const [i, bubble] of visible.entries()) {
+    for (const below of visible.slice(0, i)) {
+      const overlapsAcross =
           Math.abs(bubble.sx! - below.sx!) <
           (bubble.w! + below.w!) / 2 + FRAME_BUBBLE_GAP_X,
         top = below.sy! - below.h! - FRAME_BUBBLE_GAP_Y;

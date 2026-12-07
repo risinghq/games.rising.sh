@@ -61,8 +61,9 @@ export function frameUpdateIdleChatter(dt: number) {
   UI.idle = (UI.idle || 0) + (standingStill ? dt : -UI.idle);
   if (UI.idle <= FRAME_IDLE_CHATTER_AFTER) return;
   UI.idle = FRAME_IDLE_COOLDOWN;
-  const speaker = PARTY[1 + Math.floor(R() * 2)],
-    lines = idleLines(speaker);
+  const speaker = PARTY[1 + Math.floor(R() * 2)];
+  if (!speaker) return;
+  const lines = idleLines(speaker);
   if (lines.length) UI.bubble(speaker, pick(lines), FRAME_IDLE_BUBBLE_SECONDS);
 }
 

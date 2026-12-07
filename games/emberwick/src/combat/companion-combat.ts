@@ -84,6 +84,7 @@ export function updateCompanionFight(dt: number, _t: number): void {
 export function updateDecals(dt: number): void {
   for (let i = COMBAT.decals.length - 1; i >= 0; i--) {
     const d = COMBAT.decals[i];
+    if (!d) continue;
     if ("bolt" in d) {
       const e = d.e,
         tx = e.x,

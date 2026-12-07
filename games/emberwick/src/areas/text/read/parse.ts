@@ -59,7 +59,8 @@ function readAreaLine(state: ParseState, toks: EditorToken[], line: number) {
 }
 
 function kindNamed(word: string): EditorKind | undefined {
-  return AK[word] || AK[AKA[word]];
+  const alias = AKA[word];
+  return AK[word] || (alias ? AK[alias] : undefined);
 }
 
 function newObject(
@@ -136,7 +137,7 @@ function readTextLine(state: ParseState, raw: string, line: number) {
   }
   state.current = null;
   reportTokenizerError(state, line, err);
-  const head = toks[0];
+  const head = toks[0]!;
   if (head.t !== "word") {
     state.report(line, head.c0, head.c1, KIND_REQUIRED_MESSAGE);
   } else if (head.v === "area") {
@@ -156,5 +157,5 @@ export function aparse(text: string): EditorParseResult {
   for (const area of state.areas)
     area.objs = area.objs.filter((obj: EditorObject) => !obj.bad);
   const [first, ...more] = state.areas;
-  return { ...first, more };
+  return { ...first!, more };
 }

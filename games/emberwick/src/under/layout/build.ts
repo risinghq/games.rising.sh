@@ -86,7 +86,7 @@ const DEN_VAULT_TUNNEL_BEND: RegionPoint = [-22.4, -29.2];
 const DEN_NORTH_EXIT: RegionPoint = [0.2, -2.2];
 const NORTH_TUNNEL_STAIR_SEGMENT = 3;
 
-const NORTH_TUNNEL: RegionPoint[] = [
+const NORTH_TUNNEL: [RegionPoint, RegionPoint, ...RegionPoint[]] = [
   [-17.6, -36.5],
   [-16.8, -44.6],
   [-16.22, -47.9],
@@ -133,13 +133,15 @@ interface UndergroundLevels {
 function undergroundLevels(inn: Building, tower: Building): UndergroundLevels {
   const innBase = inn.s.y!;
   const towerBase = tower.s.y!;
-  const cellarY = innBase + inn.levels[0] - FLOOR_BELOW_LEVEL;
-  const vaultY = towerBase + tower.levels[0] - FLOOR_BELOW_LEVEL;
+  const innGround = innBase + inn.levels[0]!;
+  const towerGround = towerBase + tower.levels[0]!;
+  const cellarY = innGround - FLOOR_BELOW_LEVEL;
+  const vaultY = towerGround - FLOOR_BELOW_LEVEL;
   return {
     cellarY,
-    cellarCeil: innBase + inn.levels[0] - CEILING_BELOW_LEVEL,
+    cellarCeil: innGround - CEILING_BELOW_LEVEL,
     vaultY,
-    vaultCeil: towerBase + tower.levels[0] - CEILING_BELOW_LEVEL,
+    vaultCeil: towerGround - CEILING_BELOW_LEVEL,
     denY: Math.round(((cellarY + vaultY) / 2) * 20) / 20,
     caveY: MOUTH.F,
   };
@@ -182,7 +184,7 @@ export function buildUnderground() {
 // ---- the Gilded Goose's cellar ----
 function addCellar(inn: Building, lv: UndergroundLevels) {
   const toWorld = (x: number, z: number) => inn.local(x, z);
-  const taproomY = inn.s.y! + inn.levels[0];
+  const taproomY = inn.s.y! + inn.levels[0]!;
   ugRegion({
     pts: mapPoints(CELLAR_FOOTPRINT, toWorld),
     y: lv.cellarY,
@@ -208,7 +210,7 @@ function addCellar(inn: Building, lv: UndergroundLevels) {
 // ---- Orrin's undercroft (same octagon as the tower) ----
 function addVault(tower: Building, lv: UndergroundLevels) {
   const toWorld = (x: number, z: number) => tower.local(x, z);
-  const towerLevelY = tower.s.y! + tower.levels[0];
+  const towerLevelY = tower.s.y! + tower.levels[0]!;
   const radius =
     (VAULT_APOTHEM - VAULT_WALL_THICKNESS) / Math.cos(PI / VAULT_SIDES);
   const corners: RegionPoint[] = [];

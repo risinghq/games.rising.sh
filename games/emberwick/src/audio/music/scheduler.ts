@@ -32,7 +32,7 @@ function playPadChord({
 }: BeatContext): void {
   const inSecondHalfOfPhrase = index % 64 >= 32;
   const colorInterval =
-    inSecondHalfOfPhrase && mood.scale.length > 3 ? mood.scale[3] - 7 : 0;
+    inSecondHalfOfPhrase && mood.scale.length > 3 ? mood.scale[3]! - 7 : 0;
   for (const interval of mood.padIntervals) {
     const note = mood.rootMidi - 12 + interval + colorInterval;
     audio.tone(
@@ -58,7 +58,8 @@ function playBassNote({
   secondsPerBeat,
 }: BeatContext): void {
   const inSecondHalfOfPattern = index % 32 >= 16;
-  const note = mood.rootMidi - 24 + (inSecondHalfOfPattern ? mood.scale[2] : 0);
+  const note =
+    mood.rootMidi - 24 + (inSecondHalfOfPattern ? mood.scale[2]! : 0);
   audio.tone(audio.midiToFrequency(note), secondsPerBeat * 3.5, {
     type: "sine",
     volume: 0.07,
@@ -85,7 +86,7 @@ function maybePlayMelodyNote({
   );
   audio.melodyDegree = degree;
   const octave = Math.floor(degree / mood.scale.length);
-  const scaleSemitones = mood.scale[degree % mood.scale.length];
+  const scaleSemitones = mood.scale[degree % mood.scale.length]!;
   const note = mood.rootMidi + scaleSemitones + octave * mood.octaveSemitones;
   audio.tone(audio.midiToFrequency(note), secondsPerBeat * 3, {
     type: "triangle",
@@ -149,6 +150,7 @@ export const AUDIO_MUSIC = {
     maybePlayFireCrackle(this, deltaSeconds);
 
     this.currentMood = chooseMoodName(this, underground);
-    scheduleRulesMusic(this, context, this.moods[this.currentMood]);
+    const mood = this.moods[this.currentMood];
+    if (mood) scheduleRulesMusic(this, context, mood);
   },
 } satisfies Pick<RulesAudio, "moods" | "midiToFrequency" | "update">;

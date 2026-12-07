@@ -105,8 +105,8 @@ export function stoneWall(
   resetOutdoorBuilder(0);
 
   for (let i = 0; i < points.length - 1; i++) {
-    const [x0, z0] = points[i];
-    const [x1, z1] = points[i + 1];
+    const [x0, z0] = points[i]!;
+    const [x1, z1] = points[i + 1]!;
 
     const dx = x1 - x0;
     const dz = z1 - z0;

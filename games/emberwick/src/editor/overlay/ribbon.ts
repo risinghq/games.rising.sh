@@ -61,11 +61,11 @@ export function edRibbon(
   const step = o.step ?? RIBBON_STEP;
   const lift = o.lift ?? RIBBON_LIFT;
   const dash = o.dash || 0;
-  const seq = closed ? [...pts, pts[0]] : pts;
+  const seq = closed && pts[0] ? [...pts, pts[0]] : pts;
   let run = 0;
   for (let i = 0; i < seq.length - 1; i++) {
-    const [x0, z0] = seq[i];
-    const [x1, z1] = seq[i + 1];
+    const [x0, z0] = seq[i]!;
+    const [x1, z1] = seq[i + 1]!;
     const length = Math.hypot(x1 - x0, z1 - z0);
     if (length < RIBBON_MIN_SEGMENT) continue;
     const pieces = Math.max(1, Math.ceil(length / step));

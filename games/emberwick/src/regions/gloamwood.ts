@@ -91,7 +91,7 @@ function wispLamp(id: string, x: number, z: number) {
     [1, -1],
     [1, 1],
     [-1, 1],
-  ])
+  ] as const)
     box(sx * 0.15, 1.6, sz * 0.15, 0.03, 0.42, 0.03, MET.iron, PAT.METAL);
   cyl(0, 2.02, 0, 0.0, 0.26, 0.2, 4, MET.iron, PAT.METAL, { r0: PI / 4 });
   box(0, 1.62, 0, 0.26, 0.36, 0.26, 0x4a8a6a, PAT.LEAD, { em: -0.25, occ: 0 });
@@ -105,28 +105,27 @@ export function buildGloamwood() {
   B.ground = 0;
   // the old path through the trees, with wisp-lamps along it and brambles across it
   const P = GLOAM_PATH;
-  const along = (t: number) => {
-    // point at fraction t of the path
-    let L = 0;
-    const seg = [];
-    for (let i = 0; i < P.length - 1; i++) {
-      const l = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
-      seg.push(l);
-      L += l;
-    }
-    let d = t * L;
-    for (let i = 0; i < seg.length; i++) {
-      if (d <= seg[i]) {
-        const k = d / seg[i];
+  const legs = P.slice(0, -1).map((a, i) => {
+    const b = P[i + 1]!;
+    return { a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1]) };
+  });
+  const pathLength = legs.reduce((sum, leg) => sum + leg.len, 0);
+  const along = (t: number): [number, number, number] => {
+    // point at fraction t of the path, with the heading there
+    let d = t * pathLength;
+    for (const { a, b, len } of legs) {
+      if (d <= len) {
+        const k = d / len;
         return [
-          lerp(P[i][0], P[i + 1][0], k),
-          lerp(P[i][1], P[i + 1][1], k),
-          Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]),
+          lerp(a[0], b[0], k),
+          lerp(a[1], b[1], k),
+          Math.atan2(b[1] - a[1], b[0] - a[0]),
         ];
       }
-      d -= seg[i];
+      d -= len;
     }
-    return [...P[P.length - 1], 0];
+    const end = P[P.length - 1]!;
+    return [end[0], end[1], 0];
   };
   for (let i = 0; i < 8; i++) {
     const [x, z, a] = along(0.3 + i * 0.088),
@@ -141,7 +140,7 @@ export function buildGloamwood() {
     [0, 0.42],
     [1, 0.64],
     [2, 0.84],
-  ]) {
+  ] as const) {
     const [x, z, a] = along(t);
     thornWall("thorn" + k, x, z, -a + PI / 2, 5.4);
   }
@@ -199,7 +198,7 @@ export function buildGloamwood() {
   const pathD = (x: number, z: number) => {
     let d = 1e9;
     for (let i = 0; i < P.length - 1; i++)
-      d = Math.min(d, segDist(x, z, P[i], P[i + 1]));
+      d = Math.min(d, segDist(x, z, P[i]!, P[i + 1]!));
     return d;
   };
   let n = 0;

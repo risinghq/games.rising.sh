@@ -354,10 +354,8 @@ export function walkRamp(
 export function pip(pts: readonly CoreVec2[], x: number, z: number): boolean {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const xi = pts[i][0],
-      zi = pts[i][1],
-      xj = pts[j][0],
-      zj = pts[j][1];
+    const [xi, zi] = pts[i]!,
+      [xj, zj] = pts[j]!;
     if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi)
       inside = !inside;
   }

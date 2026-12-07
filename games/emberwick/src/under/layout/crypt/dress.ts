@@ -17,7 +17,7 @@ const CRYPT_LINTEL_X = 1.25;
 const CRYPT_LINTEL_RISE = 2.35;
 const CRYPT_SCONCE_HEIGHT = 1.7;
 const CRYPT_SCONCE_OFFSET_Z = 1.12;
-const CRYPT_SCONCE_X = [3.9, 6.4];
+const CRYPT_SCONCE_X: [number, number] = [3.9, 6.4];
 
 export function dressCrypt() {
   const door = SITES.barrowDoor;

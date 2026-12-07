@@ -18,7 +18,7 @@ function expandShortHex(digits: string): string {
 function scanHexColor(line: string, start: number): EditorToken | null {
   const match = HEX_COLOR.exec(line.slice(start));
   if (!match) return null;
-  const hex = expandShortHex(match[1]).toLowerCase();
+  const hex = expandShortHex(match[1]!).toLowerCase();
   return { t: "col", v: "#" + hex, c0: start, c1: start + match[0].length };
 }
 
@@ -29,12 +29,12 @@ function scanQuoted(
 ): { token: EditorToken; closed: boolean } {
   let text = "";
   let end = start + 1;
-  while (end < line.length && !CLOSING_QUOTES.includes(line[end])) {
+  while (end < line.length && !CLOSING_QUOTES.includes(line.charAt(end))) {
     if (line[end] === "\\" && end + 1 < line.length) {
-      text += line[end + 1];
+      text += line.charAt(end + 1);
       end += 2;
     } else {
-      text += line[end++];
+      text += line.charAt(end++);
     }
   }
   const closed = end < line.length;
@@ -48,8 +48,8 @@ function scanWord(line: string, start: number): EditorToken {
   let end = start;
   while (
     end < line.length &&
-    !WORD_ENDERS.includes(line[end]) &&
-    !OPENING_QUOTES.includes(line[end])
+    !WORD_ENDERS.includes(line.charAt(end)) &&
+    !OPENING_QUOTES.includes(line.charAt(end))
   ) {
     end++;
   }
@@ -65,7 +65,7 @@ export function atokenize(line: string): EditorLineTokens {
   let err: EditorLineTokens["err"] = null;
   let i = 0;
   while (i < line.length) {
-    const ch = line[i];
+    const ch = line.charAt(i);
     if (SKIPPED_CHARACTERS.includes(ch)) {
       i++;
     } else if (ch === "#") {

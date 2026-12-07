@@ -2,6 +2,13 @@
 import type { EditorKind } from "../types.js";
 
 export const AK: Record<string, EditorKind> = {};
+
+// For an object whose kind the parser already accepted.
+export function registeredKind(name: string): EditorKind {
+  const kind = AK[name];
+  if (!kind) throw new Error(`Unregistered kind: ${name}`);
+  return kind;
+}
 // Spellings that stand for a kind: "cottage" is a house, "orchard" a grove.
 export const AKA: Record<string, string> = {
   houses: "house",

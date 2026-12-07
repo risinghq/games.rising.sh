@@ -9,7 +9,7 @@ import { STORY } from "./shared-types-helpers.js";
 // ---- the Wood: what the gloam become when they all come home at once -------------------------------------------------
 export function buildHart(): void {
   const g = new THREE.Group(),
-    mat: THREE.ShaderMaterial = gloamMaterial(0x05030a, 0x6a4ac8);
+    mat = gloamMaterial(0x05030a, 0x6a4ac8);
   const part = (
     geo: THREE.BufferGeometry,
     x = 0,
@@ -45,7 +45,7 @@ export function buildHart(): void {
     part(C, x, 1.6, z, 0.38, 3.6, 0.38, PI); // legs, tapering to points
   for (const s of [-1, 1]) {
     // antlers like dead branches
-    const base = [s * 0.35, 7.7, 3.7];
+    const base: [number, number, number] = [s * 0.35, 7.7, 3.7];
     part(
       Cy,
       base[0] + s * 0.4,

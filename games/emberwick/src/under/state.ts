@@ -120,7 +120,7 @@ interface RegionUgPlaces {
   cryptWall: RegionUgCryptWall;
   depthIssues: number;
   dunstan: THREE.Vector3;
-  cellarRats: CoreVec3[];
+  cellarRats: [CoreVec3, CoreVec3, CoreVec3, CoreVec3];
   hatInvisible: THREE.Vector3;
   imp: THREE.Vector3;
   nettleSack: RegionSite3;
@@ -131,7 +131,11 @@ interface RegionUgPlaces {
   curtain: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 }
 export const UGP = {} as RegionUgPlaces; // notable places (troll, imp, rats' runs...)
-export const UGZ: Record<string, RegionUnderZone> = {
+export const UGZ: Record<string, RegionUnderZone> &
+  Record<
+    "cellar" | "tunnels" | "den" | "vault" | "cave" | "crypt",
+    RegionUnderZone
+  > = {
   cellar: { id: "cellar", name: "The Gilded Goose", sub: "Cellar" },
   tunnels: {
     id: "tunnels",

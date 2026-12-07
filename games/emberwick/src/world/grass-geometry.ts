@@ -2,6 +2,8 @@ import { TAU, col, rnd } from "../core/shared.js";
 import { Batch } from "../core/geometry/batches.js";
 import { B } from "../core/geometry/builder.js";
 
+type Vert = [number, number, number, number];
+
 export function grassGeometry(
   h = 0.5,
   blades = 6,
@@ -28,7 +30,7 @@ export function grassGeometry(
       C = b.C,
       U = b.U,
       D = b.D;
-    const verts = [
+    const verts: [Vert, Vert, Vert] = [
       [bx - px, 0, bz - pz, 0],
       [bx + px, 0, bz + pz, 0],
       [tx, hh, tz, 1],

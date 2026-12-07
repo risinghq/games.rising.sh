@@ -23,7 +23,7 @@ export function edAppendMultiPointControls(
       const points = draft.p.points;
       if (!points?.length) return;
 
-      const last = points[points.length - 1];
+      const last = points[points.length - 1]!;
       const previous = points[points.length - 2] || [last[0] - 3, last[1]];
       points.push([
         edSnap(last[0] + (last[0] - previous[0])),

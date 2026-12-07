@@ -29,8 +29,10 @@ function helpValueShape(spec: EditorPropSpec): string {
 
 function helpKindHtml(kind: EditorKind): string {
   const keys = kind.korder
-    .filter((key: string) => key !== "at")
-    .map((key: string) => helpSettingHtml(key, kind.keys[key]))
+    .flatMap((key: string) => {
+      const spec = kind.keys[key];
+      return key === "at" || !spec ? [] : [helpSettingHtml(key, spec)];
+    })
     .join(" ");
   const variants = kind.variants
     ? " <i>" + kind.variants.join(" | ") + "</i>"

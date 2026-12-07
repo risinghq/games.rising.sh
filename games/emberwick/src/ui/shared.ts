@@ -50,7 +50,16 @@ export const SPELL_ICON: Record<string, string> = {
     '<svg viewBox="0 0 32 32"><path d="M2.5 16C6 9.5 10.5 6.5 16 6.5S26 9.5 29.5 16C26 22.5 21.5 25.5 16 25.5S6 22.5 2.5 16z" fill="none" stroke="#bfe0ff" stroke-width="2"/><circle cx="16" cy="16" r="5.2" fill="#bfe0ff"/><circle cx="16" cy="16" r="2.2" fill="#1a2a3a"/></svg>',
   wisp: '<svg viewBox="0 0 32 32"><path d="M8 26c3-1 6-3 8-7" stroke="#7affa8" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/><path d="M5 22c2 0 4-1 6-3" stroke="#7affa8" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".4"/><circle cx="20" cy="12" r="6.5" fill="#7affa8" opacity=".35"/><circle cx="20" cy="12" r="3.8" fill="#d0ffe0"/></svg>',
 };
-export const REGION_NAMES: Record<string, [string, string]> = {
+export type RegionName =
+  | "village"
+  | "fields"
+  | "field"
+  | "fen"
+  | "downs"
+  | "gloam"
+  | "mountain"
+  | "vale";
+export const REGION_NAMES: Record<RegionName, [string, string]> = {
   village: ["Emberwick", "a village with one fire"],
   fields: ["Southfields", "the farms of the valley floor"],
   field: ["The Long Field", "where the last sheaf stands"],
@@ -60,7 +69,7 @@ export const REGION_NAMES: Record<string, [string, string]> = {
   mountain: ["Under the Mountain", "the cliffs of Grumblethorn’s fell"],
   vale: ["The Vale", "between the village and the wild"],
 };
-export function regionAt(x: number, z: number) {
+export function regionAt(x: number, z: number): RegionName | null {
   if (UG.zone) return null;
   if (longFieldK(x, z) > 0.5) return "field";
   if (wGloam(x, z) > 0.45) return "gloam";
@@ -111,7 +120,7 @@ export const uiState = {
   colliderLines: null as THREE.LineSegments[] | null,
   bannerT: 0,
   lastPlace: "",
-  region: null as string | null,
+  region: null as RegionName | null,
   regionT: 0,
   paused: false,
   idle: 0,

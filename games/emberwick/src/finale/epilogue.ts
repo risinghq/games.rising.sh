@@ -50,7 +50,7 @@ export function epilogue(): string[] {
     out.push(`You never quite forgave Elowen. She never quite asked you to.`);
   return out;
 }
-export const ENDLINES: Record<string, () => string[]> = {
+export const ENDLINES = {
   thom: () =>
     G.ending === "old"
       ? [
@@ -115,4 +115,4 @@ export const ENDLINES: Record<string, () => string[]> = {
     `I'm going to sleep for a week.`,
     `Did you hear? They say the Gloamwood's gone green at the edges.`,
   ],
-};
+} satisfies Record<string, () => string[]>;

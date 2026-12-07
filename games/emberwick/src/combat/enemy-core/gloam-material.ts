@@ -17,10 +17,20 @@ void main(){ float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.
   #include <colorspace_fragment>
 }`;
 
+interface GloamUniforms {
+  uT: THREE.IUniform<number>;
+  uSeed: THREE.IUniform<number>;
+  uCore: THREE.IUniform<THREE.Color>;
+  uRim: THREE.IUniform<THREE.Color>;
+  uHit: THREE.IUniform<number>;
+  uFade: THREE.IUniform<number>;
+}
+export type GloamMaterial = THREE.ShaderMaterial & { uniforms: GloamUniforms };
+
 export function gloamMaterial(
   core = GLOAM_CORE_COLOR,
   rim = GLOAM_RIM_COLOR,
-): THREE.ShaderMaterial {
+): GloamMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uT: { value: 0 },
@@ -34,5 +44,5 @@ export function gloamMaterial(
     fragmentShader: GLOAM_FS,
     transparent: true,
     depthWrite: true,
-  });
+  }) as GloamMaterial;
 }

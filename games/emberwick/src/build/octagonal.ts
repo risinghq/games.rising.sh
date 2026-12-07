@@ -17,7 +17,8 @@ export function buildOct(s: GeomOctSpec) {
   const Rr = s.R,
     t = s.t ?? 0.35,
     L = s.levels,
-    nF = L.length;
+    nF = L.length,
+    L0 = L[0]!;
   if (s.y === undefined) s.y = padLevel(s.x, s.z, 0, Rr * 0.8, Rr * 0.8);
   addPad({ x: s.x, z: s.z, m: Rr + 1.6, f: 5, y: s.y });
   const b = new Building(s);
@@ -36,9 +37,10 @@ export function buildOct(s: GeomOctSpec) {
   b.zone = oct(innerR - 0.08).map((p) => b.local(p[0], p[1]));
   b.zoneOut = oct(innerR + 0.25).map((p) => b.local(p[0], p[1]));
   for (let f = 0; f < nF; f++) {
-    const y0 = f === 0 ? 0 : L[f],
-      y1 = f + 1 < nF ? L[f + 1] : s.wallTop;
-    b.walls[f] = {};
+    const y0 = f === 0 ? 0 : L[f]!,
+      y1 = f + 1 < nF ? L[f + 1]! : s.wallTop;
+    const floorWalls: (typeof b.walls)[number] = {};
+    b.walls[f] = floorWalls;
     for (let k = 0; k < 8; k++) {
       b.frame();
       B.push(
@@ -54,13 +56,13 @@ export function buildOct(s: GeomOctSpec) {
         side: k,
         ghost: 0.12,
       });
-      b.walls[f][k] = g;
+      floorWalls[k] = g;
       const ops = ((s.open && s.open[k]) || [])
         .filter((e) => e[0] === f)
-        .map((e) => ({ ...e[1], b: L[f] + (e[1].b ?? 0) - y0 }));
+        .map((e) => ({ ...e[1], b: L[f]! + (e[1].b ?? 0) - y0 }));
       buildWall(side + t * 0.45, y0, y1, t, ops, s.style, g, {
         ground: f === 0,
-        floorY: L[f] - y0,
+        floorY: L[f]! - y0,
         noBraces: true,
       });
       B.pop();
@@ -95,23 +97,23 @@ export function buildOct(s: GeomOctSpec) {
       oct(Rr + 0.1),
       [oct(innerR - 0.05)],
       -0.6,
-      0.6 + L[0] - 0.06,
+      0.6 + L0 - 0.06,
       s.found ?? 0x7d776c,
       PAT.STONE,
     );
     slab(
       oct(innerR + 0.02),
       [hole],
-      L[0] - 0.3,
+      L0 - 0.3,
       0.3,
       s.floorC ?? 0x8a8478,
       s.floorPat ?? PAT.STONE,
     );
-    walkPoly(oct(innerR + 0.02), L[0], [hole]);
+    walkPoly(oct(innerR + 0.02), L0, [hole]);
     addCarve(hole.map((p) => b.local(p[0], p[1])));
     B.to(b.furnGroup(0).batch);
     B.occ = 0;
-    for (const r of s.cellar.rails || []) railing(r[0], r[1], r[2], r[3], L[0]);
+    for (const r of s.cellar.rails || []) railing(r[0], r[1], r[2], r[3], L0);
     B.occ = 1;
     B.to(b.base.batch);
   } else {
@@ -121,7 +123,7 @@ export function buildOct(s: GeomOctSpec) {
       0,
       Rr + 0.1,
       Rr + 0.15,
-      0.6 + L[0] - 0.06,
+      0.6 + L0 - 0.06,
       8,
       s.found ?? 0x7d776c,
       PAT.STONE,
@@ -130,30 +132,30 @@ export function buildOct(s: GeomOctSpec) {
     slab(
       oct(innerR + 0.02),
       null,
-      L[0] - 0.08,
+      L0 - 0.08,
       0.08,
       s.floorC ?? 0x8a8478,
       s.floorPat ?? PAT.STONE,
     );
-    walkPoly(oct(innerR + 0.02), L[0]);
+    walkPoly(oct(innerR + 0.02), L0);
   }
   for (const e of (s.open && s.open[0]) || [])
     if (e[0] === 0 && e[1].type === "door") {
       b.frame();
       B.push(0, 0, ap - t / 2, 0);
       B.to(b.base.batch);
-      walkRect(e[1].x, 0.1, e[1].w + 0.1, t + 0.25, L[0]);
+      walkRect(e[1].x, 0.1, e[1].w + 0.1, t + 0.25, L0);
       box(
         e[1].x,
         0,
         t / 2 + 0.3,
         e[1].w + 0.5,
-        L[0] * 0.5,
+        L0 * 0.5,
         0.55,
         0x9a948a,
         PAT.STONE,
       );
-      walkRect(e[1].x, t / 2 + 0.3, e[1].w + 0.5, 0.55, L[0] * 0.5);
+      walkRect(e[1].x, t / 2 + 0.3, e[1].w + 0.5, 0.55, L0 * 0.5);
       B.pop();
     }
   for (let f = 1; f < nF; f++) {
@@ -174,25 +176,26 @@ export function buildOct(s: GeomOctSpec) {
     slab(
       oct(innerR + 0.02),
       holes,
-      L[f] - 0.24,
+      L[f]! - 0.24,
       0.24,
       s.floorUpC ?? WOOD.mid,
       PAT.PLANK,
     );
-    walkPoly(oct(innerR + 0.02), L[f], holes);
+    walkPoly(oct(innerR + 0.02), L[f]!, holes);
     B.occ = 1;
   }
   for (const st of s.stairs || []) {
     b.frame();
     B.to(b.furnGroup(st.from).batch);
     B.occ = 0;
-    stairs(st.x, st.z, st.ry, st.w, st.len, L[st.from], L[st.from + 1], {
+    stairs(st.x, st.z, st.ry, st.w, st.len, L[st.from]!, L[st.from + 1]!, {
       open: st.open ?? "R",
       c: st.c,
     });
     if (st.rails) {
       B.to(b.furnGroup(st.from + 1).batch);
-      for (const r of st.rails) railing(r[0], r[1], r[2], r[3], L[st.from + 1]);
+      for (const r of st.rails)
+        railing(r[0], r[1], r[2], r[3], L[st.from + 1]!);
     }
     B.occ = 1;
   }

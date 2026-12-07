@@ -11,6 +11,7 @@ import { withLocal } from "../../core/geometry/building-state.js";
 import { scene } from "../scene.js";
 import { SITES } from "../../regions/region-types-paths.js";
 import { makeAnimal } from "../../chars/animals.js";
+import type { GloamMaterial } from "../../combat/enemy-core/gloam-material.js";
 import { gloamMaterial } from "../../combat/enemy-core/gloam-material.js";
 import type { StoryAnimal, StoryXYZ } from "../../story/types-and-helpers.js";
 import { STORY, storyMat } from "../shared-types-helpers.js";
@@ -18,7 +19,7 @@ import { toadGeo } from "../collectibles.js";
 
 const SLAB = {
     x: 0.65,
-    size: [0.4, 2.85, 2.7],
+    size: [0.4, 2.85, 2.7] as const,
     y: -0.3,
     rune: { count: 3, x: 0.21, y: 0.6, step: 0.6, width: 1.6, narrowing: 0.3 },
   },
@@ -84,11 +85,10 @@ export function buildBarrowSlab(): void {
 // The cocoon of gloam round Orrin.
 export function buildOrrinCocoon(): void {
   const site: StoryXYZ = SITES.cocoon;
-  const mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =
-    new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1, COCOON.detail),
-      gloamMaterial(0x07040c, 0x5a3a9a),
-    );
+  const mesh: THREE.Mesh<THREE.BufferGeometry, GloamMaterial> = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1, COCOON.detail),
+    gloamMaterial(0x07040c, 0x5a3a9a),
+  );
   mesh.scale.set(COCOON.radius, COCOON.height, COCOON.radius);
   mesh.position.set(site.x, site.y + COCOON.lift, site.z);
   mesh.material.uniforms.uFade.value = COCOON.fade;

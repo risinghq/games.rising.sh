@@ -85,16 +85,15 @@ export function choose(
   opts: Array<string | RulesDialogChoiceInput>,
 ): Promise<number> {
   return new Promise<number>((resolve) => {
-    const offeredIndexes = opts
-      .map((_, i) => i)
-      .filter((i) => isOffered(opts[i]));
-    const list: RulesDialogChoice[] = offeredIndexes.map((i) => {
-      const option = opts[i];
-      return typeof option === "string" ? { t: option } : { ...option };
-    });
+    const offered = opts.flatMap((option, i) =>
+      isOffered(option) ? [{ i, option }] : [],
+    );
+    const list: RulesDialogChoice[] = offered.map(({ option }) =>
+      typeof option === "string" ? { t: option } : { ...option },
+    );
     DLG.choices = {
       list,
-      res: (shown: number) => resolve(offeredIndexes[shown]),
+      res: (shown: number) => resolve(offered[shown]!.i),
     };
     DLG.sel = 0;
     UI.dlgChoices(list);
@@ -118,10 +117,11 @@ export function dlgAdvance(): void {
 
 export function pickChoice(i: number): void {
   const pending = DLG.choices;
-  if (!pending || i < 0 || i >= pending.list.length) return;
+  const choice = pending?.list[i];
+  if (!pending || !choice) return;
   DLG.choices = null;
   UI.dlgChoices(null);
-  logDialogue(`> ${pending.list[i].t}`);
+  logDialogue(`> ${choice.t}`);
   AUDIO.click?.();
   pending.res(i);
 }

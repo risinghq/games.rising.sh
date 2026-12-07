@@ -12,12 +12,12 @@ import { scene } from "../../world/scene.js";
 import type { RegionKFire } from "../../core/kfires.js";
 import { KFIRES } from "../../core/kfires.js";
 import { G } from "../../state.js";
-import { FIRE_COL, FIRE_LIGHT } from "./palette.js";
+import { FIRE_LIGHT, fireCol } from "./palette.js";
 import { setFireLit } from "./lit.js";
 
 function flameMesh(kind: string, s: number, mat: THREE.Material): THREE.Mesh {
   const b = new Batch(),
-    cols = FIRE_COL[kind] || FIRE_COL.hearth,
+    cols = fireCol(kind),
     fr = makeRng(Math.floor(s * 1000) + kind.length * 77);
   withLocal(() => {
     B.to(b);
@@ -33,7 +33,7 @@ function flameMesh(kind: string, s: number, mat: THREE.Material): THREE.Mesh {
         (0.06 + fr() * 0.06) * s,
         (0.24 + fr() * 0.32) * s,
         5,
-        cols[i % 3],
+        cols[i % 3]!,
         0,
         { em, occ: 0 },
       );
@@ -112,6 +112,7 @@ export function fireVisual(
   addFireLight(f);
   registerFireSource(f);
   B.m.copy(saved);
-  if (G.fires[f.id] !== undefined) f.lit = G.fires[f.id];
+  const savedLit = G.fires[f.id];
+  if (savedLit !== undefined) f.lit = savedLit;
   setFireLit(f, f.lit, true);
 }

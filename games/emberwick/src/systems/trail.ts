@@ -20,8 +20,8 @@ export function trailPush(x: number, y: number, z: number) {
 
 export function trailAt(dist: number) {
   for (let i = TRAIL.length - 1; i > 0; i--) {
-    const a = TRAIL[i - 1],
-      b = TRAIL[i];
+    const a = TRAIL[i - 1]!,
+      b = TRAIL[i]!;
     if (a.d <= dist) {
       const t = (dist - a.d) / Math.max(1e-5, b.d - a.d);
       return {

@@ -91,7 +91,7 @@ function stepMoverToward(
 
 export function updateMovers(dt: number): void {
   for (let i = SCENE.movers.length - 1; i >= 0; i--) {
-    const m = SCENE.movers[i],
+    const m = SCENE.movers[i]!,
       dx = m.x - m.c.x,
       dz = m.z - m.c.z,
       distance = Math.hypot(dx, dz);

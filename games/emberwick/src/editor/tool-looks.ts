@@ -17,6 +17,7 @@ export interface EditorDraft {
 // trees and rocks come out with a random turn and shape (shown in the ghost, kept in the text)
 export function edRollLooks(T: EditorTool) {
   const K = AK[T.kind];
+  if (!K) return;
   T.autoRot =
     K.cat === "Nature" && K.rot ? Math.floor(Math.random() * 24) * 15 : 0;
   const n = K.plant

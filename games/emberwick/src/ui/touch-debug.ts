@@ -32,8 +32,11 @@ export const touchDebugUI = {
     if (!UI.colliderLines) {
       const pts: number[] = [],
         wp: number[] = [];
-      const seg = (a: number[], b: number[], arr: number[]) =>
-        arr.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      const seg = (
+        a: [number, number, number],
+        b: [number, number, number],
+        arr: number[],
+      ) => arr.push(...a, ...b);
       for (const c of PHYS.cols) {
         if (
           c.y1 - c.y0 > 30 ||
@@ -53,20 +56,20 @@ export const touchDebugUI = {
           }
           continue;
         }
-        const corners = [
+        const signs: [number, number][] = [
           [-1, -1],
           [1, -1],
           [1, 1],
           [-1, 1],
-        ].map(([sx, sz]) => [
+        ];
+        const corners = signs.map(([sx, sz]): [number, number] => [
           c.cx + sx * c.hx * c.c - sz * c.hz * c.s,
           c.cz + sx * c.hx * c.s + sz * c.hz * c.c,
         ]);
         const y0 = Math.max(c.y0, -0.2) + 0.02,
           y1 = Math.min(c.y1, c.y0 + 3.2);
-        for (let i = 0; i < 4; i++) {
-          const a = corners[i],
-            b = corners[(i + 1) % 4];
+        for (const [i, a] of corners.entries()) {
+          const b = corners[(i + 1) % 4]!;
           seg([a[0], y0, a[1]], [b[0], y0, b[1]], pts);
           seg([a[0], y1, a[1]], [b[0], y1, b[1]], pts);
           seg([a[0], y0, a[1]], [a[0], y1, a[1]], pts);
@@ -92,7 +95,7 @@ export const touchDebugUI = {
       UI.colliderLines = [mk(pts, 0xff5a4a), mk(wp, 0x6ae0ff)];
       return true;
     }
-    const on = !UI.colliderLines[0].visible;
+    const on = !UI.colliderLines[0]?.visible;
     UI.colliderLines.forEach((l: THREE.LineSegments) => (l.visible = on));
     return on;
   },

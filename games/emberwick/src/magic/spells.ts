@@ -23,10 +23,11 @@ import { AUDIO } from "../audio/audio.js";
 // ---- spells --------------------------------------------------------------------------------------------------------------
 function canCast(id: string): boolean {
   const S = SPELLS[id];
+  if (!S) return false;
   return (
-    G.spells[id] &&
+    !!G.spells[id] &&
     G.flame >= S.cost &&
-    !(MAGIC.cd[id] > 0) &&
+    !((MAGIC.cd[id] ?? 0) > 0) &&
     !DLG.active &&
     !SCENE.active &&
     !MAGIC.drawing &&
@@ -35,7 +36,7 @@ function canCast(id: string): boolean {
 }
 export function cast(id: string, tx?: number, tz?: number): boolean {
   const S = SPELLS[id];
-  if (!G.spells[id]) return false;
+  if (!S || !G.spells[id]) return false;
   if (!canCast(id)) {
     if (G.flame < S.cost) {
       UI.flash?.("flame");
@@ -193,7 +194,7 @@ export function castWisp(tx?: number, tz?: number): void {
 }
 export function updateWisps(dt: number, _t: number): void {
   for (let i = MAGIC.wisps.length - 1; i >= 0; i--) {
-    const w = MAGIC.wisps[i];
+    const w = MAGIC.wisps[i]!;
     w.t += dt;
     w.life -= dt;
     if (!w.arrived) {

@@ -60,7 +60,7 @@ export function buildRegionStructures() {
     },
     chimneys: [{ x: -3.6, z: 0.2, from: 2.6, top: 6.9, w: 0.8, d: 1.0 }],
     furnish: (b) => {
-      SITES.farmHearth = b.localY(-3.25, b.levels[0], 0.3);
+      SITES.farmHearth = b.localY(-3.25, b.levels[0]!, 0.3);
       fireplace(-3.25, 0.3, PI / 2, {
         w: 1.8,
         d: 0.8,
@@ -150,14 +150,14 @@ export function buildRegionStructures() {
         [-3.6, -1.4, 0],
         [-2.5, -2.6, 0.1],
         [-3.6, -2.0, 0, 0.5],
-      ])
+      ] as const)
         hayBale(x, z, r, 0);
       hayBale(-3.0, -2.0, PI / 2, 0.5);
       hayBale(-3.1, -2.6, 0.05, 1.0);
       hayBale(3.6, -2.8, 0);
       hayBale(3.6, -1.7, 0.05);
       hayBale(3.5, -2.2, PI / 2, 0.5);
-      SITES.stash = b.localY(3.5, b.levels[0], -0.6); // where the twins hid Wil's pumpkins
+      SITES.stash = b.localY(3.5, b.levels[0]!, -0.6); // where the twins hid Wil's pumpkins
       cart(0.6, -1.4, 0.2);
       barrel(-4.2, 3.0);
       barrel(-3.6, 3.3, { h: 0.7, r: 0.26 });
@@ -186,7 +186,7 @@ export function buildRegionStructures() {
   }
   // the founders' barrow: its entrance is cut into the mound's eastern flank
   {
-    const [mx, mz] = BARROWS[0];
+    const [mx, mz] = BARROWS[0]!;
     SITES.barrowMound = { x: mx, z: mz };
     const dx = mx + 8.4,
       dz = mz,

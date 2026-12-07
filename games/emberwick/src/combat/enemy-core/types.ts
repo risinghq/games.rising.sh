@@ -3,6 +3,7 @@
 //  go for your lantern. Warmth is your health; fire is your weapon.
 // ============================================================================
 import type * as THREE from "three";
+import type { GloamMaterial } from "./gloam-material.js";
 
 export interface RulesEnemyStats {
   hp: number;
@@ -58,7 +59,7 @@ export interface RulesEnemy {
   home: { x: number; z: number };
   zone?: RulesCombatZone | string;
   g: THREE.Group;
-  mat: THREE.ShaderMaterial;
+  mat: GloamMaterial;
   alive: boolean;
   fade: number;
   ug: boolean;
@@ -73,7 +74,7 @@ export interface RulesEnemy {
   vulnT?: number;
   homeX?: number;
   homeZ?: number;
-  shroud?: THREE.Mesh<THREE.IcosahedronGeometry, THREE.ShaderMaterial>;
+  shroud?: THREE.Mesh<THREE.IcosahedronGeometry, GloamMaterial>;
   dieT?: number;
   bossShrugT?: number;
   homeward?: boolean;

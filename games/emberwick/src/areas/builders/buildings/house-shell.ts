@@ -21,7 +21,7 @@ import type {
 } from "../../types.js";
 import { hexc } from "../../catalogue/colors.js";
 import {
-  HOUSE,
+  houseStyle,
   HOUSE_DISPLAY_NAME,
   INSIDE_SUBTITLE,
   houseDims,
@@ -141,7 +141,7 @@ function frontDoorOffset(dims: HouseDimensions): number {
   return -Math.round(dims.width * DOOR_OFFSET_TENTHS_PER_WIDTH) / 10;
 }
 
-type HouseOpenings = Record<string | number, [number, GeomOpening][]>;
+type HouseOpenings = Record<"S" | "N" | "E" | "W", [number, GeomOpening][]>;
 
 function barnOpenings(dims: HouseDimensions): HouseOpenings {
   const gateWidth = Math.min(
@@ -181,7 +181,7 @@ function homeOpenings(
   }
 
   if (floors === 2) {
-    for (const side of ["S", "N"]) {
+    for (const side of ["S", "N"] as const) {
       for (const x of windowPositions(width, [])) {
         const flowers = side === "S" && !!style.flowers;
         open[side].push([1, wn(x, { ...UPPER_WINDOW, ...shutters, flowers })]);
@@ -260,7 +260,7 @@ const AREA_DEFAULT_FOUNDATION_DEPTH = 0.6;
 export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
   const props = placed.P;
   const variant = placed.variant;
-  const style = HOUSE[variant];
+  const style = houseStyle(variant);
   const { W: width, D: depth, floors } = houseDims(props, variant);
   const barn = isBarn(variant);
   const wallThickness = barn
@@ -375,8 +375,8 @@ export function buildHouse(handle: EditorHandle, placed: EditorResolved) {
 
   const firstNewSmoke = SMOKES.length;
   const building = buildRect(spec);
-  for (let i = firstNewSmoke; i < SMOKES.length; i++) {
-    SMOKES[i].when = () => !!(furnishing.fire && furnishing.fire.lit);
+  for (const smoke of SMOKES.slice(firstNewSmoke)) {
+    smoke.when = () => !!(furnishing.fire && furnishing.fire.lit);
   }
   handle.building = building;
   handle.fp = building.footprint ?? undefined;

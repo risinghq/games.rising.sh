@@ -62,8 +62,8 @@ export function edWirePaletteSearch(list: HTMLElement) {
   $("edSearch").addEventListener("input", (e) => {
     const query = (e.target as HTMLInputElement).value.trim().toLowerCase();
     for (const item of list.querySelectorAll<HTMLElement>(".ed-item")) {
-      item.hidden =
-        !!query && !edKindMatchesSearch(AK[item.dataset.kind!], query);
+      const kind = AK[item.dataset.kind!];
+      item.hidden = !!query && !!kind && !edKindMatchesSearch(kind, query);
     }
     for (const section of list.querySelectorAll<HTMLElement>(".ed-cat")) {
       const items = [...section.querySelectorAll<HTMLElement>(".ed-item")];

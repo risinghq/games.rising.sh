@@ -59,7 +59,7 @@ export function flash(
 }
 export function updateRings(dt: number): void {
   for (let i = MAGIC.rings.length - 1; i >= 0; i--) {
-    const r = MAGIC.rings[i];
+    const r = MAGIC.rings[i]!;
     r.t += dt;
     const u = Math.min(1, r.t / r.dur);
     if (r.m) {

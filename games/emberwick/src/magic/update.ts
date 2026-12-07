@@ -10,7 +10,10 @@ import { updateReveal } from "./reveal-and-memories.js";
 
 // ---- per-frame --------------------------------------------------------------------------------------------------------------
 export function updateMagic(dt: number, t: number): void {
-  for (const k in MAGIC.cd) if (MAGIC.cd[k] > 0) MAGIC.cd[k] -= dt;
+  for (const k in MAGIC.cd) {
+    const cd = MAGIC.cd[k]!;
+    if (cd > 0) MAGIC.cd[k] = cd - dt;
+  }
   updateLantern(dt, t);
   updateDrawing(dt);
   updateWisps(dt, t);

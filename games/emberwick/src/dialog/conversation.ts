@@ -37,7 +37,10 @@ export async function converse(
 async function chatter(c: RulesDialogueActor): Promise<void> {
   const lines: string[] = typeof c.lines === "function" ? c.lines() : c.lines;
   if (!lines || !lines.length) return;
-  await say(c, lines[(c.lineIdx = c.lineIdx || 0) % lines.length]);
+  c.lineIdx = c.lineIdx || 0;
+  const line = lines[c.lineIdx % lines.length];
+  if (line === undefined) return;
+  await say(c, line);
   c.lineIdx++;
 }
 

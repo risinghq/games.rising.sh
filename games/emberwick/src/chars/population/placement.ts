@@ -22,7 +22,7 @@ export function placeInBuilding(
   spot: InBuildingSpot,
 ): ActorInB {
   const { floor, x, z, face = 0 } = spot;
-  const world = building.localY(x, building.levels[floor], z);
+  const world = building.localY(x, building.levels[floor]!, z);
   return {
     x: world.x,
     y: world.y,
@@ -39,7 +39,7 @@ export function heightAboveFloor(
   floor: number,
   rise: number,
 ): number {
-  return building.localY(0, building.levels[floor] + rise, 0).y;
+  return building.localY(0, building.levels[floor]! + rise, 0).y;
 }
 
 // A seat on a circle round a table, turned to face the table's centre.

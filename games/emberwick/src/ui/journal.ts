@@ -16,7 +16,7 @@ const SOURCE: Record<string, string> = {
 
 // the main story first, then open quests before finished ones
 function questOrder() {
-  const finished = (k: string) => (QUESTS[k].stages[q(k)]?.done ? 1 : 0);
+  const finished = (k: string) => (QUESTS[k]?.stages[q(k)]?.done ? 1 : 0);
   return Object.keys(QUESTS)
     .filter((k) => q(k) >= 0)
     .sort((a, b) =>
@@ -32,9 +32,8 @@ function questLabel(side: boolean | undefined, tracked: boolean) {
 // the last six stage logs the player has already passed
 function pastLog(id: string, s: number) {
   const past = [];
-  for (let i = 0; i < s; i++) {
-    const ps = QUESTS[id].stages[i];
-    if (ps && ps.log) past.push(ps.log);
+  for (const ps of QUESTS[id]?.stages.slice(0, s) ?? []) {
+    if (ps.log) past.push(ps.log);
   }
   if (!past.length) return null;
   const ul = document.createElement("ul");
@@ -49,8 +48,9 @@ function pastLog(id: string, s: number) {
 function questCard(id: string) {
   const Q = QUESTS[id],
     s = q(id),
-    st = Q.stages[s],
-    done = !!st?.done,
+    st = Q?.stages[s];
+  if (!Q || !st) return null;
+  const done = !!st.done,
     tracked = UI.trackId === id;
   const d = document.createElement("div");
   d.className = "jq" + (tracked ? " tracked" : "") + (done ? " done" : "");
@@ -90,6 +90,7 @@ function fillLantern(jl: HTMLElement) {
   for (const id of SPELL_ORDER) {
     const S = SPELLS[id],
       known = G.spells[id];
+    if (!S) continue;
     jl.appendChild(
       line(
         `${S.key}. ${known ? S.name : "—"}`,
@@ -137,7 +138,10 @@ export const journalUI = {
     UI.closeModals();
     UI.paused = true;
     refill("jQuests", (jq) => {
-      for (const id of questOrder()) jq.appendChild(questCard(id));
+      for (const id of questOrder()) {
+        const card = questCard(id);
+        if (card) jq.appendChild(card);
+      }
     });
     refill("jLantern", fillLantern);
     refill("jSparks", fillSparks);

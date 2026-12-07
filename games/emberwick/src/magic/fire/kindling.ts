@@ -6,7 +6,7 @@ import { UI } from "../../ui/compose.js";
 import { G, HOOK, flag, learn, saveGame } from "../../state.js";
 import type { RulesAction } from "../magic-types-config.js";
 import { KIND_SPELL, MAGIC } from "../magic-types-config.js";
-import { FIRE_COL } from "./palette.js";
+import { fireCol } from "./palette.js";
 import { setFireLit } from "./lit.js";
 import { _lp } from "../lantern.js";
 import { playMemory } from "../reveal-and-memories.js";
@@ -54,13 +54,14 @@ export function kindleAction(f: RegionKFire): RulesAction | null {
 export function drawFlame(f: RegionKFire): void {
   if (MAGIC.drawing) return;
   if (f.locked && !flag(f.locked)) {
-    const msg = (LOCKED_MSG[f.id] || LOCKED_MSG.default)();
+    const msg = lockedMessage(f.id);
     UI.toast("Not now", msg, "info");
     return;
   }
+  const kindSpell = KIND_SPELL[f.kind];
   if (
     G.flame >= G.flameMax - 0.05 &&
-    !(KIND_SPELL[f.kind] && !G.spells[KIND_SPELL[f.kind]]) &&
+    !(kindSpell && !G.spells[kindSpell]) &&
     !(f.memory && !G.seen["mem_" + f.memory])
   ) {
     UI.toast(
@@ -95,7 +96,7 @@ export function updateDrawing(dt: number): void {
       0.35,
       0.09,
       0.02,
-      _pc.set(pick(FIRE_COL[f.kind] || FIRE_COL.hearth)),
+      _pc.set(pick(fireCol(f.kind))),
       1.4,
       0,
       { shape: 2, ly: f.ug ? 1 : 0 },
@@ -110,14 +111,14 @@ export function updateDrawing(dt: number): void {
   if (d.t > 0.9) {
     MAGIC.drawing = null;
     G.flame = G.flameMax;
-    MAGIC.tint = (FIRE_COL[f.kind] || FIRE_COL.hearth)[1];
+    MAGIC.tint = fireCol(f.kind)[1];
     const sp = KIND_SPELL[f.kind];
     const learned = !!(sp && !G.spells[sp] && f.teach !== false && learn(sp));
     for (const h of HOOK.fire) h("draw", f, learned ? sp : null);
     if (!learned)
       UI.toast(
         "Lantern filled",
-        `${f.label ? f.label[0].toUpperCase() + f.label.slice(1) : "The fire"} fills your lantern.`,
+        `${f.label ? f.label.charAt(0).toUpperCase() + f.label.slice(1) : "The fire"} fills your lantern.`,
         "flame",
         1.8,
       );
@@ -127,7 +128,7 @@ export function updateDrawing(dt: number): void {
 }
 export function kindleFire(f: RegionKFire): void {
   if (f.locked && !flag(f.locked)) {
-    UI.toast("Not now", (LOCKED_MSG[f.id] || LOCKED_MSG.default)(), "info");
+    UI.toast("Not now", lockedMessage(f.id), "info");
     return;
   }
   if (G.flame < 1) {
@@ -164,6 +165,8 @@ export function kindleFire(f: RegionKFire): void {
   if (f.memory && !G.seen["mem_" + f.memory]) playMemory(f);
   saveGame();
 }
-export const LOCKED_MSG: Record<string, () => string> = {
-  default: () => "This flame is spoken for.",
-};
+const DEFAULT_LOCKED_MSG = () => "This flame is spoken for.";
+export const LOCKED_MSG: Record<string, () => string> = {};
+function lockedMessage(id: string): string {
+  return (LOCKED_MSG[id] ?? DEFAULT_LOCKED_MSG)();
+}

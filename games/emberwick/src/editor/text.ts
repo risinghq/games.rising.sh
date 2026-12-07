@@ -2,7 +2,6 @@
 import { escH, valuesOf } from "../core/shared.js";
 import { $ } from "../ui/shared.js";
 import type { EditorError, EditorKind, EditorToken } from "../areas/types.js";
-import { AK, AKA } from "../areas/catalogue/kinds.js";
 import { AC_NAMES } from "../areas/catalogue/colors.js";
 import { atokenize } from "../areas/text/read/tokenize.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
@@ -11,7 +10,7 @@ import { edRebuildOv } from "./overlay/rebuild.js";
 import { edPushHist } from "./history.js";
 import { edAreaSelect, edBarState } from "./view-slot.js";
 import { renderInspectorSlot } from "./inspector/render-slot.js";
-import { edKeyHelp } from "./dialogs/key-help.js";
+import { edKeyHelp, edKindNamed } from "./dialogs/key-help.js";
 
 export function edSetTextarea() {
   const ui = EDIT.ui;
@@ -77,7 +76,7 @@ export function edHighlight() {
     const first = toks[0],
       indented = /^[ \t]/.test(ln);
     if (first && first.t === "word" && !indented)
-      kindHere = AK[first.v] || AK[AKA[first.v]] || null;
+      kindHere = edKindNamed(first.v) || null;
     const K = kindHere;
     let out = "",
       pos = 0;
@@ -86,9 +85,10 @@ export function edHighlight() {
       if (t.t === "str") return "s";
       if (t.t === "col") return "c";
       if (i === 0 && !indented)
-        return t.v === "area" ? "a" : AK[t.v] || AK[AKA[t.v]] ? "k" : "x";
+        return t.v === "area" ? "a" : edKindNamed(t.v) ? "k" : "x";
       if (K && ((K.variants || []).includes(t.v) || K.bare[t.v])) return "v";
-      if (K && (K.keys[t.v] || K.keys[K.alias[t.v]])) return "p";
+      if (K && (K.keys[t.v] || (K.alias[t.v] && K.keys[K.alias[t.v]!])))
+        return "p";
       if (!K && ["at", "radius", "title"].includes(t.v)) return "p";
       if (K)
         for (const sp of valuesOf(K.props))
@@ -120,8 +120,8 @@ export function edHighlight() {
   ui.gut.innerHTML = gut;
   const ls = ui.hl.querySelectorAll<HTMLElement>(".l"),
     gs = ui.gut.children;
-  for (let i = 0; i < ls.length; i++) {
-    const hh = ls[i].offsetHeight;
+  for (const [i, line] of ls.entries()) {
+    const hh = line.offsetHeight;
     if (hh > 19 && gs[i]) (gs[i] as HTMLElement).style.height = hh + "px";
   }
   ui.gut.style.paddingBottom =
@@ -189,7 +189,7 @@ export function edGotoLine(li: number) {
   const ta = ui.ta,
     L = ta.value.split("\n");
   let p = 0;
-  for (let i = 0; i < li && i < L.length; i++) p += L[i].length + 1;
+  for (let i = 0; i < li && i < L.length; i++) p += L[i]!.length + 1;
   ta.focus();
   ta.setSelectionRange(p, p + (L[li] || "").length);
   ta.scrollTop = Math.max(0, edLineTop(li) - ta.clientHeight * 0.35);

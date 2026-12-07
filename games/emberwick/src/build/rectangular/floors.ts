@@ -46,19 +46,20 @@ export function addRectFoundationAndFloor(plan: RectPlan) {
 function addSolidFoundation(plan: RectPlan) {
   const { spec, width, depth, levels, innerWidth, innerDepth } = plan;
   const depthBelow = spec.foundDepth ?? DEFAULT_FOUNDATION_DEPTH;
+  const ground = levels[0]!;
   box(
     0,
     -depthBelow,
     0,
     width + 0.12,
-    depthBelow + levels[0] - FLOOR_BOARD_THICKNESS,
+    depthBelow + ground - FLOOR_BOARD_THICKNESS,
     depth + 0.12,
     spec.found ?? FOUNDATION_STONE,
     PAT.STONE,
   );
   box(
     0,
-    levels[0] - FLOOR_BOARD_THICKNESS,
+    ground - FLOOR_BOARD_THICKNESS,
     0,
     innerWidth,
     FLOOR_BOARD_THICKNESS,
@@ -66,7 +67,7 @@ function addSolidFoundation(plan: RectPlan) {
     groundFloorColor(spec),
     spec.floorPat ?? PAT.PLANK,
   );
-  walkRect(0, 0, innerWidth + 0.02, innerDepth + 0.02, levels[0]);
+  walkRect(0, 0, innerWidth + 0.02, innerDepth + 0.02, ground);
 }
 
 function addCellarFoundation(plan: RectPlan, cellar: GeomCellar) {
@@ -82,8 +83,9 @@ function addCellarFoundation(plan: RectPlan, cellar: GeomCellar) {
   } = plan;
   const stone = spec.found ?? FOUNDATION_STONE;
   const ringThickness = t + FOUNDATION_RING_OVERHANG;
+  const ground = levels[0]!;
   const ringHeight =
-    DEFAULT_FOUNDATION_DEPTH + levels[0] - FOUNDATION_RING_OVERHANG;
+    DEFAULT_FOUNDATION_DEPTH + ground - FOUNDATION_RING_OVERHANG;
   for (const sz of [-1, 1]) {
     box(
       0,
@@ -118,19 +120,16 @@ function addCellarFoundation(plan: RectPlan, cellar: GeomCellar) {
   slab(
     rectPts(0, 0, innerWidth, innerDepth),
     [hole],
-    levels[0] - CELLAR_SLAB_THICKNESS,
+    ground - CELLAR_SLAB_THICKNESS,
     CELLAR_SLAB_THICKNESS,
     groundFloorColor(spec),
     spec.floorPat ?? PAT.PLANK,
   );
-  walkPoly(rectPts(0, 0, innerWidth + 0.02, innerDepth + 0.02), levels[0], [
-    hole,
-  ]);
+  walkPoly(rectPts(0, 0, innerWidth + 0.02, innerDepth + 0.02), ground, [hole]);
   addCarve(hole.map((p) => building.local(p[0], p[1])));
   B.to(building.furnGroup(0).batch);
   B.occ = 0;
-  for (const r of cellar.rails || [])
-    railing(r[0], r[1], r[2], r[3], levels[0]);
+  for (const r of cellar.rails || []) railing(r[0], r[1], r[2], r[3], ground);
   B.occ = 1;
   B.to(building.base.batch);
 }
@@ -138,6 +137,7 @@ function addCellarFoundation(plan: RectPlan, cellar: GeomCellar) {
 // Walkable thresholds at each ground-floor door, and a stone step outside.
 export function addRectDoorSteps(plan: RectPlan) {
   const { spec, building, wallThickness: t, levels } = plan;
+  const ground = levels[0]!;
   for (const side of WALL_SIDES) {
     for (const e of (spec.open && spec.open[side]) || []) {
       if (e[0] !== 0 || e[1].type !== "door") continue;
@@ -152,14 +152,14 @@ export function addRectDoorSteps(plan: RectPlan) {
         0.1,
         doorWidth + DOOR_STEP.thresholdPad,
         t + DOOR_STEP.thresholdDepth,
-        levels[0],
+        ground,
       );
       box(
         x,
         0,
         t / 2 + DOOR_STEP.reach,
         doorWidth + DOOR_STEP.widthPad,
-        levels[0] * 0.5,
+        ground * 0.5,
         DOOR_STEP.depth,
         DOOR_STEP_COLOR,
         PAT.STONE,
@@ -169,7 +169,7 @@ export function addRectDoorSteps(plan: RectPlan) {
         t / 2 + DOOR_STEP.reach,
         doorWidth + DOOR_STEP.widthPad,
         DOOR_STEP.depth,
-        levels[0] * 0.5,
+        ground * 0.5,
       );
       B.pop();
     }
@@ -198,12 +198,12 @@ export function addRectUpperSlabs(plan: RectPlan) {
     slab(
       outer,
       holes,
-      levels[floor] - UPPER_SLAB_THICKNESS,
+      levels[floor]! - UPPER_SLAB_THICKNESS,
       UPPER_SLAB_THICKNESS,
       spec.floorUpC ?? WOOD.light,
       PAT.PLANK,
     );
-    walkPoly(outer, levels[floor], holes);
+    walkPoly(outer, levels[floor]!, holes);
     B.occ = 1;
   }
 }

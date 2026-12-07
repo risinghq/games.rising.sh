@@ -2,6 +2,7 @@
 //  Characters: procedural humanoids & animals, NPC behaviours, companions
 // ============================================================================
 import type * as THREE from "three";
+import type { CoreVec3 } from "../core/shared.js";
 import type { Building } from "../core/geometry/building-state.js";
 
 export interface ActorLook {
@@ -142,9 +143,9 @@ export interface ActorAnimal {
   dir: number;
   tx?: number;
   tz?: number;
-  area?: number[];
+  area?: [number, number, number, number];
   orbit?: ActorOrbit;
-  run?: number[][];
+  run?: [CoreVec3, CoreVec3];
   chase?: boolean;
   sleep?: boolean;
   b?: Building | null;

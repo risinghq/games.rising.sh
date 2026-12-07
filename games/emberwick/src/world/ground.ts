@@ -19,7 +19,7 @@ export function pathInfo(x: number, z: number) {
   for (const p of PATHS) {
     if (x < p.minx || x > p.maxx || z < p.minz || z > p.maxz) continue;
     for (let i = 0; i < p.pts.length - 1; i++) {
-      const d = segDist(x, z, p.pts[i], p.pts[i + 1]);
+      const d = segDist(x, z, p.pts[i]!, p.pts[i + 1]!);
       m = Math.max(m, 1 - sstep(p.w / 2 - 0.55, p.w / 2 + 0.5, d));
     }
   }

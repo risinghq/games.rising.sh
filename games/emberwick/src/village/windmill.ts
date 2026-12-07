@@ -23,7 +23,7 @@ export function buildWindmill(x: number, z: number) {
     [4.2, 0.6],
     [6.8, -0.8],
     [3.0, 2.4],
-  ]) {
+  ] as const) {
     box(
       Math.sin(a) * 2.75,
       yy,

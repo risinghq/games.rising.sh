@@ -116,10 +116,11 @@ export function edAppendObjectPlacementFields(
     fields.appendChild(edField("scale", scaleControl));
   }
 
-  if (kind.lift) {
+  const liftSpec = kind.keys.y;
+  if (kind.lift && liftSpec) {
     const liftControl = edSlider(
       (object.p.y as number | undefined) ?? 0,
-      kind.keys.y,
+      liftSpec,
       (height) =>
         update((draft) => {
           if (height) draft.p.y = height;

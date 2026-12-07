@@ -14,6 +14,7 @@ import { edAppendKindHeader } from "./kind-header.js";
 export function edToolInspector(box: HTMLElement): void {
   const tool = EDIT.tool!;
   const kind = AK[tool.kind];
+  if (!kind) return;
   const fields = document.createElement("div");
   fields.className = "ed-fields";
 
@@ -84,7 +85,7 @@ function edToolActions(kind: EditorKind, tool: EditorTool): HTMLElement {
 
 // A short phrase for `count` objects of one kind, such as "3 trees" or "a clearing".
 export function edCount(kind: string, count: number): string {
-  const label = AK[kind].label.toLowerCase();
+  const label = AK[kind]?.label.toLowerCase() ?? kind;
   const several = count > 1;
   if (kind === "clear") return several ? `${count} clearings` : "a clearing";
   if (kind === "flatten")

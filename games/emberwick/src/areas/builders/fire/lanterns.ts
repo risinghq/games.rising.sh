@@ -6,7 +6,7 @@ import { terrainH } from "@/core/terrain/height-cache.js";
 import { addEmitter } from "@/core/emitters.js";
 import { MET, WOOD } from "@/props/context.js";
 import { festivalLine } from "@/props/festival.js";
-import type { EditorHandle, EditorResolved } from "../../types.js";
+import type { EditorHandle, EditorPoint, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop-specs.js";
 import { akind } from "../../catalogue/kind.js";
 
@@ -36,8 +36,8 @@ function lanternPost(x: number, z: number) {
 
 // Hangs a string of lanterns between two posts, with one real light at the middle of the string.
 function lanternString(
-  [x0, z0]: number[],
-  [x1, z1]: number[],
+  [x0, z0]: EditorPoint,
+  [x1, z1]: EditorPoint,
   palette: number[],
 ) {
   const span = Math.hypot(x1 - x0, z1 - z0);
@@ -83,7 +83,8 @@ akind("lanterns", {
     const pts = o.pts!,
       palette = LANTERN_COLS[o.P.colors!];
     for (const [x, z] of pts) lanternPost(x, z);
+    if (!palette) return;
     for (let i = 0; i < pts.length - 1; i++)
-      lanternString(pts[i], pts[i + 1], palette);
+      lanternString(pts[i]!, pts[i + 1]!, palette);
   },
 });

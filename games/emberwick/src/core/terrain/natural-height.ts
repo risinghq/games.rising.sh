@@ -10,19 +10,21 @@ export function segDist(
   a: readonly number[],
   b: readonly number[],
 ): number {
-  const dx = b[0] - a[0],
-    dz = b[1] - a[1];
+  const ax = a[0]!,
+    az = a[1]!;
+  const dx = b[0]! - ax,
+    dz = b[1]! - az;
   const t = clamp(
-    ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz),
+    ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz),
     0,
     1,
   );
-  return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t);
+  return Math.hypot(px - ax - dx * t, pz - az - dz * t);
 }
 export function riverDist(x: number, z: number): number {
   let best = 1e9;
   for (let i = 0; i < RIVER.length - 1; i++)
-    best = Math.min(best, segDist(x, z, RIVER[i], RIVER[i + 1]));
+    best = Math.min(best, segDist(x, z, RIVER[i]!, RIVER[i + 1]!));
   return best;
 }
 // the mountain's foot line wanders in spurs and bays

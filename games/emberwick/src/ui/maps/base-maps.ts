@@ -149,7 +149,8 @@ export function mapPaintUnderground(): HTMLCanvasElement {
       UNDERGROUND_FALLBACK_STYLE;
     mapTracePolygon(g, region.pts, project);
     g.fillStyle =
-      UNDERGROUND_FILLS[style] || UNDERGROUND_FILLS[UNDERGROUND_FALLBACK_STYLE];
+      UNDERGROUND_FILLS[style] ||
+      UNDERGROUND_FILLS[UNDERGROUND_FALLBACK_STYLE]!;
     g.fill();
   }
   g.strokeStyle = MAP_WALL_COLOR;

@@ -248,7 +248,7 @@ simple(
       0,
       0,
       0,
-      [[0], [0, PI], [0, PI / 2, PI], [0, PI / 2, PI, -PI / 2]][o.P.arms! - 1],
+      [[0], [0, PI], [0, PI / 2, PI], [0, PI / 2, PI, -PI / 2]][o.P.arms! - 1]!,
     ),
   {
     named: true,

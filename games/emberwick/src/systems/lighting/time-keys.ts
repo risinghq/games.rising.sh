@@ -134,9 +134,9 @@ export function lerpKey(
   h: number,
 ): number | THREE.Color {
   let i = 0;
-  while (i < TKEYS.length - 2 && TKEYS[i + 1].h <= h) i++;
-  const a = TKEYS[i],
-    b = TKEYS[i + 1],
+  while (i < TKEYS.length - 2 && TKEYS[i + 1]!.h <= h) i++;
+  const a = TKEYS[i]!,
+    b = TKEYS[i + 1]!,
     t = clamp((h - a.h) / (b.h - a.h), 0, 1);
   const s = t * t * (3 - 2 * t);
   if (!TIME_COLOR_KEYS.includes(name)) return lerp(a[name], b[name], s);

@@ -78,7 +78,7 @@ const FESTIVAL_POLE_RADIUS = 8.7;
 const FESTIVAL_POLE_HEIGHT = 4.7;
 const FESTIVAL_POLE_TIP_HEIGHT = 0.3;
 const FESTIVAL_POLE_TOP_Y = 4.45;
-const FESTIVAL_BANNER_COLORS = [0xb83a30, 0xe0b23a];
+const FESTIVAL_BANNER_COLORS = [0xb83a30, 0xe0b23a] as const;
 const FESTIVAL_BULB_COLORS = [0xff5a3a, 0xffc04a, 0xff8a2a, 0xe8e0a0, 0xff6aa0];
 const FESTIVAL_CROSS_SAG = 1.2;
 const FESTIVAL_CROSS_BULBS = 13;
@@ -313,8 +313,8 @@ export function buildFestivalLines() {
   for (let k = 0; k < half; k++)
     bulbs.push(
       ...festivalLine(
-        poles[k],
-        poles[k + half],
+        poles[k]!,
+        poles[k + half]!,
         FESTIVAL_CROSS_SAG,
         FESTIVAL_CROSS_BULBS,
         FESTIVAL_BULB_COLORS,
@@ -323,8 +323,8 @@ export function buildFestivalLines() {
   for (let k = 0; k < FESTIVAL_POLE_COUNT; k++)
     bulbs.push(
       ...festivalLine(
-        poles[k],
-        poles[(k + 1) % FESTIVAL_POLE_COUNT],
+        poles[k]!,
+        poles[(k + 1) % FESTIVAL_POLE_COUNT]!,
         FESTIVAL_RING_SAG,
         FESTIVAL_RING_BULBS,
         FESTIVAL_BULB_COLORS,
