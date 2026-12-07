@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createRenderer as createSceneRenderer } from "@rising/scene-kit";
 import { Chunked } from "../core/geometry/batches.js";
 import type { GeomCanopy, GeomCircle, GeomPath } from "../world/types.js";
 
@@ -12,16 +13,9 @@ export const NO_GRASS: GeomCircle[] = []; // {x, z, r} circles kept clear of gra
 export let renderer: THREE.WebGLRenderer;
 
 export function createRenderer(): void {
-  renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: "high-performance",
-  });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const made = createSceneRenderer();
+  if (!made) throw new Error("This browser cannot run WebGL.");
+  renderer = made;
 }
 
 export const scene = new THREE.Scene();

@@ -7,6 +7,7 @@ site; one tool stages every build and deploys it as its own Cloudflare Worker.
 games/<name>/        one game, served at games.rising.sh/<name>/
 apps/index/          the front page, served at games.rising.sh/
 packages/sim-kit/    seeded randomness, exact maths, state hashes, batch playtests
+packages/scene-kit/  the three.js renderer every 3D game starts from
 tools/deploy.ts      build, stage and deploy a target
 tools/serve.ts       serve the staged targets locally
 ```

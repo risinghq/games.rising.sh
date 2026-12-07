@@ -42,6 +42,11 @@ One script is optional:
 A game with a seeded simulation depends on `@rising/sim-kit` and never calls
 `Math.random` (see [architecture](architecture.md#seeded-simulations)).
 
+A 3D game depends on `@rising/scene-kit` and gets its renderer from
+`createRenderer`: colour space, tone mapping, pixel ratio and shadows are set
+once. It returns `null` when the browser has no WebGL, and the game decides what
+to show. Every game uses the catalog `three` version in the root `package.json`.
+
 Add the game to the list in the root [README](../README.md). The front page
 lists it from `game.json`; the index tests fail when a folder has no
 `game.json`. The next push to `master` that touches the folder deploys it

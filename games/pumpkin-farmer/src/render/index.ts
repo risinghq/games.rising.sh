@@ -27,6 +27,7 @@
 //         settings, T, squashables, t() }
 // and return { sync(s, dt, t), fx(ev), dispose() }. Slices fill in their own module; this list is fixed.
 import * as THREE from "three";
+import { createRenderer as createSceneRenderer } from "@rising/scene-kit";
 import * as kit from "./kit.js";
 import * as layout from "../sim/layout.js";
 import * as folk from "./folk/index.js";
@@ -86,14 +87,12 @@ export async function createRenderer({
   settings = {},
   T = null,
 }: RendererOpts = {}) {
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: "high-performance",
+  const created = createSceneRenderer({
+    maxPixelRatio: phone ? 1.5 : 2,
+    toneMapping: THREE.NeutralToneMapping,
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  if (!created) throw new Error("This browser cannot run WebGL.");
+  const renderer = created;
   // three resets info after the shadow pass; reset it ourselves so calls include shadow-map draws
   renderer.info.autoReset = false;
   const dom = renderer.domElement;

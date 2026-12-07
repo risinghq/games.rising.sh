@@ -13,6 +13,7 @@
   "dependencies": {
     "@rising/account": "workspace:*",
     "@rising/audio-kit": "workspace:*",
+    "@rising/scene-kit": "workspace:*",
     "@rising/sim-kit": "workspace:*",
     "@rising/storage-kit": "workspace:*",
     "@rising/vite-kit": "workspace:*",
