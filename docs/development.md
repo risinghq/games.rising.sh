@@ -39,8 +39,10 @@ flags it passes (`noUncheckedIndexedAccess`, `noUnusedLocals`,
 `noUncheckedIndexedAccess` on purpose: it indexes arrays unchecked in 967 places
 across 153 files, mostly in per-frame simulation code that has no tests. Fixing
 them would add `!` assertions, which check nothing, or change behavior that
-cannot be verified. Turn the flag on for a folder when its code is rewritten and
-has tests. `tools/` and `apps/index` do the same through their own tsconfig, and
+cannot be verified. The flag cannot be scoped to a folder: `tsc` applies it to
+every file a folder imports, and `core/` and `world/` import most of the game.
+Turn it on for the whole game once the simulation code has tests. `tools/` and
+`apps/index` do the same through their own tsconfig, and
 `bun run typecheck:tools` checks the root tools. `check` and `check:ci` run it.
 
 ## Dependency versions
