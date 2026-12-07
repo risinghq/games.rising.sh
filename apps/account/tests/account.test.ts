@@ -1,44 +1,8 @@
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { AUTH_PATH } from "@rising/account";
 import { getMigrations } from "better-auth/db/migration";
 import { describe, expect, it } from "vitest";
-import { AUTH_PATH, createAuth } from "../worker/auth.ts";
-import worker, { type Env } from "../worker/index.ts";
-
-// vite does not know node:sqlite, so load it the way node does.
-const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
-
-const SECRET = "x".repeat(32);
-const ORIGIN = "https://games.rising.sh";
-const migration = readFileSync(
-  fileURLToPath(new URL("../migrations/0001_auth.sql", import.meta.url)),
-  "utf8",
-);
-
-function freshDatabase() {
-  const db = new DatabaseSync(":memory:");
-  db.exec(migration);
-  return db;
-}
-
-/** The Worker as Cloudflare calls it, with a D1-shaped SQLite handle. */
-function workerOver(db: unknown) {
-  const assets: string[] = [];
-  const env = {
-    DB: db,
-    BETTER_AUTH_SECRET: SECRET,
-    ASSETS: {
-      fetch: async (request: Request) => {
-        assets.push(new URL(request.url).pathname);
-        return new Response("asset");
-      },
-    },
-  } as unknown as Env;
-  const call = (path: string, init?: RequestInit) =>
-    worker.fetch(new Request(`${ORIGIN}${path}`, init), env);
-  return { call, assets };
-}
+import { createAuth } from "../worker/auth.ts";
+import { ORIGIN, SECRET, freshDatabase, workerOver } from "./support.ts";
 
 function post(path: string, body: unknown, cookie?: string) {
   return [

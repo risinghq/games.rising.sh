@@ -1,4 +1,5 @@
-import { ACCOUNT_PATH, AUTH_PATH, createAuth } from "./auth.ts";
+import { ACCOUNT_PATH, AUTH_PATH } from "@rising/account";
+import { createAuth } from "./auth.ts";
 
 export interface Env {
   DB: D1Database;

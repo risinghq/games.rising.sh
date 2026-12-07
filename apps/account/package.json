@@ -4,15 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit -p worker && vitest run"
+    "dev": "vite",
+    "build": "bun run typecheck && vite build",
+    "typecheck": "tsc --noEmit -p worker && tsc --noEmit -p ui",
+    "test": "vitest run",
+    "check": "bun run typecheck && bun run test"
   },
   "dependencies": {
-    "better-auth": "^1.7.29"
+    "@rising/account": "workspace:*",
+    "better-auth": "^1.7.29",
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
     "@types/node": "catalog:",
+    "happy-dom": "^20.0.0",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }
