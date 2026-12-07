@@ -21,7 +21,7 @@ llm logs -d battles/<file>.logs.db                       # how each model though
 
 **It all runs on one machine.** One Node process runs the game and both seats.
 It needs no server, no WebSockets and none of the online multiplayer work in
-MULTIPLAYER.md. The only network traffic is the calls to the model providers'
+the internal multiplayer proposal. The only network traffic is the calls to the model providers'
 APIs, and there's none at all with local models. The public game doesn't change:
 nothing here is in the production build.
 
@@ -55,7 +55,7 @@ nothing here is in the production build.
 ## Non-goals (for now)
 
 Agents playing people, agents playing across the internet (both need the online
-work in MULTIPLAYER.md), real-time play, Last Stand and Ops, and public
+work in the internal multiplayer proposal), real-time play, Last Stand and Ops, and public
 leaderboards.
 
 ## Why one machine is enough
@@ -748,7 +748,7 @@ and ECMAScript define exactly) along fdlibm's lines, within an ulp or so of
 originals (and `**`) there and pins a digest of 250,000 results that Node and
 Bun both produce. The same six AI-vs-AI matches now give identical hash trails
 in Node and in Bun. Map terrain didn't change. It's the same groundwork online
-multiplayer needs (MULTIPLAYER.md).
+multiplayer needs (the internal multiplayer proposal).
 
 **Video.** Later, `tools/arena.ts video <record>` can drive the viewer with
 Playwright and record an MP4 for sharing.
@@ -1046,7 +1046,7 @@ about twice as long. (LLM 0.36 doesn't list `gpt-6.1-sol` yet: it was added in
   sandbox.
 - **Real-time matches**, as an option for the runner.
 - **Agents against people, or across the internet.** That needs a server.
-  MULTIPLAYER.md's Worker could host the same tools as remote MCP seats.
+  the multiplayer proposal's Worker could host the same tools as remote MCP seats.
 - **Video export**, and a gallery of showcase battles.
 - **A results table** across models, if matches get run often enough to keep
   one.

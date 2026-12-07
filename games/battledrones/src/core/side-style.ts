@@ -1,6 +1,6 @@
 /**
  * How each side is named and drawn, for the HUD and the presenters. Engine-
- * free. Team colours follow the side (blue is blue on every screen, MULTIPLAYER.md
+ * free. Team colours follow the side (blue is blue on every screen, internal multiplayer notes
  * "Colours"); green and purple join blue and red on a four-player map (sim/sides.ts).
  */
 import type { Faction } from "../sim/types";

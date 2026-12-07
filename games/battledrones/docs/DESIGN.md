@@ -1318,7 +1318,7 @@ Robot infantry (`ai/intel.ts`, `ai/condor.ts`):
   cost (see _Infantry pass_): a harassment option, not a match winner.
 
 Goliaths (`ai/goliath.ts`; every threshold in `GOLIATH_AI`; what isn't finished
-is in `AI-GOLIATH-NOTES.md`):
+is in the internal AI-Goliath notes):
 
 - **The Gantry.** Never on Easy, in Last Stand or an Op. From a personality's
   hour (Ironclad 3:30, Boom 4:00, Balanced 5:00, Air Swarm 7:00, Skyforce 7:30,
@@ -1691,7 +1691,7 @@ Skyforce lost on Riverlands and gained on Dune Sea). Matches on the land maps
 still average 9–13 minutes; the Archipelago's two matches left level (against
 one without Goliaths) are the AI's open problem, a side dug in behind a Goliath
 and static defences that the winning side won't close out
-(`AI-GOLIATH-NOTES.md`).
+(the internal AI-Goliath notes).
 
 Known gaps (re-checked after the review fixes):
 

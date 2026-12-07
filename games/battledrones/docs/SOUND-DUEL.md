@@ -2,15 +2,15 @@
 
 Two phones on a table play a 1v1 skirmish against each other. They have no
 network connection: the only link is each phone's speaker and microphone. Each
-phone runs the full deterministic simulation in lockstep (as MULTIPLAYER.md
+phone runs the full deterministic simulation in lockstep (as the internal multiplayer proposal
 plans for internet play), and only the players' orders cross the air, carried by
 an acoustic modem running in an AudioWorklet.
 
 This document is the specification the implementation follows. It was revised
 after four independent design reviews (modem DSP, lockstep, platform,
 integration); their simulations are behind several of the numbers below.
-Background: `reports/Audio modem for lockstep multiplayer.md` (research),
-`radio-probe.html` (the measurement page) and MULTIPLAYER.md.
+Background: the internal audio-modem research report (research),
+`radio-probe.html` (the measurement page) and the internal multiplayer proposal.
 
 ## What the measurements say
 
