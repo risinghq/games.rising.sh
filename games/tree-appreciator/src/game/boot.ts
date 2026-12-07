@@ -1,5 +1,5 @@
 import "./title.css";
-import * as THREE from "three";
+import { createRenderer as createSceneRenderer } from "@rising/scene-kit";
 import { makeLevel } from "../differences/level.js";
 import { Env } from "../environment/index.js";
 import { TU } from "../geometry/uniforms.js";
@@ -38,26 +38,11 @@ declare global {
 
 /** Makes the renderer, or returns false when the browser offers no WebGL. */
 function createRenderer(): boolean {
-  try {
-    stage.renderer = new THREE.WebGLRenderer({
-      canvas: el.gl,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
-  } catch {
-    stage.renderer = null;
-  }
-  const renderer = stage.renderer;
-  if (!renderer?.getContext()) return false;
-  stage.pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-  renderer.setPixelRatio(stage.pixelRatio);
+  const renderer = createSceneRenderer({ canvas: el.gl, alpha: true });
+  stage.renderer = renderer;
+  if (!renderer) return false;
+  stage.pixelRatio = renderer.getPixelRatio();
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0x000000, 0);
   return true;
 }

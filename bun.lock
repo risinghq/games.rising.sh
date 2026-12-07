@@ -85,6 +85,7 @@
       "dependencies": {
         "@rising/account": "workspace:*",
         "@rising/audio-kit": "workspace:*",
+        "@rising/scene-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
         "@rising/storage-kit": "workspace:*",
         "@rising/vite-kit": "workspace:*",
@@ -103,6 +104,7 @@
       "dependencies": {
         "@rising/account": "workspace:*",
         "@rising/audio-kit": "workspace:*",
+        "@rising/scene-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
         "@rising/storage-kit": "workspace:*",
         "@rising/vite-kit": "workspace:*",
@@ -120,6 +122,7 @@
       "dependencies": {
         "@rising/account": "workspace:*",
         "@rising/audio-kit": "workspace:*",
+        "@rising/scene-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
         "@rising/storage-kit": "workspace:*",
         "@rising/vite-kit": "workspace:*",
@@ -146,6 +149,18 @@
       "name": "@rising/audio-kit",
       "version": "0.1.0",
       "devDependencies": {
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
+    "packages/scene-kit": {
+      "name": "@rising/scene-kit",
+      "version": "0.1.0",
+      "dependencies": {
+        "three": "catalog:",
+      },
+      "devDependencies": {
+        "@types/three": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
       },
@@ -637,6 +652,8 @@
     "@rising/account": ["@rising/account@workspace:packages/account"],
 
     "@rising/audio-kit": ["@rising/audio-kit@workspace:packages/audio-kit"],
+
+    "@rising/scene-kit": ["@rising/scene-kit@workspace:packages/scene-kit"],
 
     "@rising/sim-kit": ["@rising/sim-kit@workspace:packages/sim-kit"],
 
