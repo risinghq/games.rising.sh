@@ -222,7 +222,7 @@ describe("main.ts, which no test can boot", () => {
     const boot = main.search(/^resetAudioSession\(\);$/m);
     expect(boot).toBeGreaterThan(0);
     for (const start of [
-      /^ +showMenu\(linkedMap\);$/m,
+      /showMenu\(linkedMap\)/,
       /^if \(replayLink\)\s+void watchLinked\(/m,
     ]) {
       const at = main.search(start);

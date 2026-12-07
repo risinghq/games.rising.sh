@@ -441,7 +441,8 @@ export function applyResult(
 
 const KEY = "battledrones.career";
 
-function sanitize(raw: unknown): CareerData {
+/** A career from any stored or downloaded value: what is missing or malformed becomes empty. */
+export function parseCareer(raw: unknown): CareerData {
   const c = emptyCareer();
   if (!raw || typeof raw !== "object") return c;
   const o = raw as Partial<CareerData>;
@@ -493,10 +494,17 @@ function sanitize(raw: unknown): CareerData {
 export function loadCareer(): CareerData {
   try {
     const raw = localStorage.getItem(KEY);
-    return sanitize(raw ? JSON.parse(raw) : null);
+    return parseCareer(raw ? JSON.parse(raw) : null);
   } catch {
     return emptyCareer(); // storage blocked or corrupt: play on without a career
   }
+}
+
+let afterMatch: ((c: CareerData, r: MatchResult) => void) | null = null;
+
+/** Runs after each match is banked and saved, for whatever shares the career beyond this device. */
+export function onMatchBanked(fn: (c: CareerData, r: MatchResult) => void) {
+  afterMatch = fn;
 }
 
 export function saveCareer(c: CareerData): void {
@@ -579,6 +587,7 @@ export function settleMatch(w: World, meta: MatchMeta): Settlement {
     meta.daily?.number ?? 0,
   );
   saveCareer(career);
+  afterMatch?.(career, result);
   settled.set(w, s);
   return s;
 }

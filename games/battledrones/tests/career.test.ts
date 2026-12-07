@@ -21,6 +21,7 @@ import {
   currentStreak,
   emptyCareer,
   loadCareer,
+  onMatchBanked,
   rankOf,
   saveCareer,
   settleMatch,
@@ -400,9 +401,12 @@ describe("career storage", () => {
     step(w, []);
     expect(w.winner).toBe("blue");
     const meta = { pov: "blue" as const, difficulty: "hard", daily: null };
+    const banked: [number, boolean][] = [];
+    onMatchBanked((c, r) => banked.push([c.xp, r.won]));
     const s1 = settleMatch(w, meta);
     const s2 = settleMatch(w, meta);
     expect(s2).toBe(s1);
+    expect(banked).toEqual([[s1.xpAfter, true]]);
     expect(s1.result).toMatchObject({
       kind: "skirmish",
       won: true,
