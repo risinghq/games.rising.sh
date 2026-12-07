@@ -6,7 +6,14 @@
 //   bun run deploy --dry-run          build and check every target, no upload
 //   bun run deploy --changed <base>   print the targets changed since <base>
 import { $ } from "bun";
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { join } from "node:path";
 
 const HOST = "games.rising.sh";
@@ -19,7 +26,6 @@ const SHARED = [
   "package.json",
   "bun.lock",
   "mise.toml",
-  "packages/",
   "tools/deploy.ts",
   ".github/workflows/deploy.yml",
 ];
@@ -32,12 +38,75 @@ export function listTargets(root: string): string[] {
   return [...games, INDEX];
 }
 
+/** For each package folder under packages/, the targets that depend on it,
+ * directly or through another package. */
+export type PackageUsers = Record<string, string[]>;
+
+function readManifest(dir: string) {
+  const file = join(dir, "package.json");
+  if (!existsSync(file)) return null;
+  const manifest = JSON.parse(readFileSync(file, "utf8")) as {
+    name?: string;
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
+  return {
+    name: manifest.name ?? "",
+    deps: Object.keys({
+      ...manifest.dependencies,
+      ...manifest.devDependencies,
+    }),
+  };
+}
+
+export function packageUsers(root: string, targets: string[]): PackageUsers {
+  const folders = readdirSync(join(root, "packages"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "node_modules")
+    .map((entry) => entry.name);
+  const byName = new Map<string, string>();
+  const needs = new Map<string, string[]>();
+  for (const folder of folders) {
+    const manifest = readManifest(join(root, "packages", folder));
+    if (!manifest) continue;
+    byName.set(manifest.name, folder);
+    needs.set(folder, manifest.deps);
+  }
+  const reach = (deps: string[], seen: Set<string>) => {
+    for (const dep of deps) {
+      const folder = byName.get(dep);
+      if (!folder || seen.has(folder)) continue;
+      seen.add(folder);
+      reach(needs.get(folder) ?? [], seen);
+    }
+    return seen;
+  };
+
+  const users: PackageUsers = Object.fromEntries(folders.map((f) => [f, []]));
+  for (const target of targets) {
+    const dir = target === INDEX ? join("apps", INDEX) : join("games", target);
+    const manifest = readManifest(join(root, dir));
+    for (const folder of reach(manifest?.deps ?? [], new Set()))
+      users[folder].push(target);
+  }
+  return users;
+}
+
 /** The targets a change to `files` affects, in `targets` order. */
-export function affectedTargets(files: string[], targets: string[]): string[] {
+export function affectedTargets(
+  files: string[],
+  targets: string[],
+  users: PackageUsers,
+): string[] {
   const hit = new Set<string>();
   for (const file of files) {
     if (SHARED.some((path) => file === path || file.startsWith(path)))
       return targets;
+    const pkg = /^packages\/([^/]+)\//.exec(file);
+    if (pkg) {
+      // A folder with no manifest is not a package: treat it as shared.
+      if (!users[pkg[1]]) return targets;
+      for (const user of users[pkg[1]]) hit.add(user);
+    }
     if (file.startsWith("apps/index/")) hit.add(INDEX);
     const game = /^games\/([^/]+)\/(.*)$/.exec(file);
     if (!game) continue;
@@ -125,7 +194,11 @@ if (import.meta.main) {
     // deploys everything.
     const files = await changedFiles(root, args[1]);
     console.log(
-      JSON.stringify(files ? affectedTargets(files, targets) : targets),
+      JSON.stringify(
+        files
+          ? affectedTargets(files, targets, packageUsers(root, targets))
+          : targets,
+      ),
     );
   } else {
     const { targets: named, dryRun } = parseDeployArgs(args);
