@@ -1,8 +1,6 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 
-/** Every account route lives under this path, so one Worker route covers them. */
-export const ACCOUNT_PATH = "/account";
-export const AUTH_PATH = `${ACCOUNT_PATH}/api/auth`;
+import { AUTH_PATH } from "@rising/account";
 
 interface AuthSettings {
   /** A D1 binding in production; any SQLite handle better-auth accepts in tests. */
