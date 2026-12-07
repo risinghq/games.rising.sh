@@ -22,11 +22,14 @@ Wrangler warns that a game's routes serve assets on a path. It is expected.
 [deploy.yml](../.github/workflows/deploy.yml) runs on every push to `master`.
 `bun tools/deploy.ts --changed <before>` lists the targets the push changed: a
 game's folder deploys that game, a `game.json` or `apps/index/` change also
-deploys the front page, and a change to `packages/`, the root `package.json`,
-the lockfile, `mise.toml`, the deploy tool or the workflow deploys everything.
-Each target deploys in its own matrix job, so one failed game does not block the
-others. A run by hand from the Actions tab takes a space-separated list of
-targets, or deploys all of them when the list is empty.
+deploys the front page, and a change to a package under `packages/` deploys
+every target that depends on it, directly or through another package. The
+planner reads the `package.json` files, so a new dependency needs no list to
+edit. A change to the root `package.json`, the lockfile, `mise.toml`, the deploy
+tool or the workflow deploys everything. Each target deploys in its own matrix
+job, so one failed game does not block the others. A run by hand from the
+Actions tab takes a space-separated list of targets, or deploys all of them when
+the list is empty.
 
 ## One-time setup
 
