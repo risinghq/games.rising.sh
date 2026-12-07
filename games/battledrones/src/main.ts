@@ -3,6 +3,7 @@ import { fullscreen, resetAudioSession } from "./ui/fullscreen";
 import { appUpdate } from "./ui/update";
 import { guardPage } from "./boot/page-guards";
 import { watchLinked } from "./boot/match";
+import { joinAccount } from "./boot/account";
 import { showMenu } from "./menu/menu";
 
 guardPage();
@@ -35,5 +36,5 @@ else {
       `${location.pathname}${q ? `?${q}` : ""}${location.hash}`,
     );
   }
-  showMenu(linkedMap);
+  void joinAccount().then(() => showMenu(linkedMap));
 }
