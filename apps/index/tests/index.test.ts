@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -25,7 +26,7 @@ function gamesDir(files: Record<string, unknown>): string {
   return dir;
 }
 
-const entry = { name: "a", title: "A", blurb: "One line.", hue: 250 };
+const entry = { name: "a", title: "A", blurb: "One line." };
 
 describe("loadGames", () => {
   it("finds a game.json in every folder under games/", () => {
@@ -49,9 +50,7 @@ describe("loadGames", () => {
     ["a name that is not the folder", { a: { ...entry, name: "b" } }, '"name"'],
     ["an empty title", { a: { ...entry, title: " " } }, '"title"'],
     ["a blurb of two lines", { a: { ...entry, blurb: "x\ny" } }, '"blurb"'],
-    ["a missing blurb", { a: { name: "a", title: "A", hue: 1 } }, '"blurb"'],
-    ["a hue past 360", { a: { ...entry, hue: 361 } }, '"hue"'],
-    ["a missing hue", { a: { name: "a", title: "A", blurb: "B" } }, '"hue"'],
+    ["a missing blurb", { a: { name: "a", title: "A" } }, '"blurb"'],
   ])("rejects %s", (_case, files, message) => {
     expect(() => loadGames(gamesDir(files))).toThrow(message);
   });
@@ -60,6 +59,14 @@ describe("loadGames", () => {
     const readme = readFileSync(here("../../../README.md"), "utf8");
     for (const game of loadGames(here("../../../games")))
       expect(readme).toContain(`[${game.title}](games/${game.name}/)`);
+  });
+
+  it("has a thumbnail for every game", () => {
+    for (const game of loadGames(here("../../../games")))
+      expect(
+        existsSync(here(`../public/thumbs/${game.name}.webp`)),
+        game.name,
+      ).toBe(true);
   });
 
   it("sorts by title", () => {
@@ -73,8 +80,8 @@ describe("loadGames", () => {
 
 describe("renderPage", () => {
   const games = [
-    { name: "one", title: "One", blurb: "The first game.", hue: 10 },
-    { name: "two", title: "Two", blurb: "The second game.", hue: 20 },
+    { name: "one", title: "One", blurb: "The first game." },
+    { name: "two", title: "Two", blurb: "The second game." },
   ];
   const html = renderPage(games, css);
 
@@ -87,7 +94,7 @@ describe("renderPage", () => {
 
   it("escapes markup in a title and a blurb", () => {
     const page = renderPage(
-      [{ name: "a", title: "<b>&", blurb: 'say "hi" <i>', hue: 0 }],
+      [{ name: "a", title: "<b>&", blurb: 'say "hi" <i>' }],
       css,
     );
     expect(page).toContain("&lt;b&gt;&amp;");
@@ -95,8 +102,10 @@ describe("renderPage", () => {
     expect(page).not.toContain("<b>");
   });
 
-  it("runs no script and fetches nothing", () => {
-    expect(html).not.toMatch(/<script|<link|src=|@import|url\(/i);
+  it("runs no script and loads only its own thumbnails", () => {
+    expect(html).not.toMatch(/<script|<link|@import|url\(/i);
+    const sources = [...html.matchAll(/src="([^"]*)"/g)].map((m) => m[1]);
+    expect(sources).toEqual(games.map((g) => `/thumbs/${g.name}.webp`));
   });
 
   it("follows the colour scheme of the visitor", () => {

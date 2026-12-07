@@ -7,8 +7,6 @@ export interface Game {
   title: string;
   /** One line that says what the game is. */
   blurb: string;
-  /** The colour of the game's card: an OKLCH hue from 0 to 360. */
-  hue: number;
 }
 
 /**
@@ -32,13 +30,11 @@ function readGame(dir: string, folder: string): Game {
     new Error(`games/${folder}/game.json: ${field}`);
   if (entry === null || typeof entry !== "object")
     throw problem("expected an object");
-  const { name, title, blurb, hue } = entry;
+  const { name, title, blurb } = entry;
   if (name !== folder) throw problem(`"name" must be "${folder}"`);
   if (typeof title !== "string" || title.trim() === "")
     throw problem(`"title" must be a non-empty string`);
   if (typeof blurb !== "string" || blurb.trim() === "" || /\n/.test(blurb))
     throw problem(`"blurb" must be one non-empty line`);
-  if (typeof hue !== "number" || !(hue >= 0 && hue <= 360))
-    throw problem(`"hue" must be a number from 0 to 360`);
-  return { name, title, blurb, hue };
+  return { name, title, blurb };
 }

@@ -7,11 +7,9 @@ const escapeHtml = (text: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const initial = (title: string) => [...title.trim()][0]?.toUpperCase() ?? "";
-
 function renderCard(game: Game): string {
-  return `        <li class="card" style="--card-hue: ${game.hue}">
-          <div class="art" aria-hidden="true">${escapeHtml(initial(game.title))}</div>
+  return `        <li class="card">
+          <img class="art" src="/thumbs/${escapeHtml(game.name)}.webp" alt="" width="640" height="360" loading="lazy" />
           <div class="body">
             <h2><a href="/${escapeHtml(game.name)}/">${escapeHtml(game.title)}</a></h2>
             <p>${escapeHtml(game.blurb)}</p>

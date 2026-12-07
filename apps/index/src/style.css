@@ -8,8 +8,6 @@
   --neutral-12: oklch(0.23 0.02 var(--hue));
   --accent-11: oklch(0.42 0.17 var(--hue));
   --line: oklch(0.23 0.02 var(--hue) / 0.1);
-  --card-art-light: 0.82;
-  --card-art-dark: 0.6;
 
   --surface: var(--neutral-1);
   --surface-raised: oklch(1 0 0);
@@ -158,22 +156,12 @@ p {
 }
 
 .art {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 2 / 1;
-  background:
-    radial-gradient(circle at 25% 20%, oklch(1 0 0 / 0.35), transparent 55%),
-    linear-gradient(
-      135deg,
-      oklch(var(--card-art-light) 0.13 var(--card-hue)),
-      oklch(0.62 0.17 calc(var(--card-hue) + 40))
-    );
-  color: oklch(1 0 0 / 0.9);
-  font-size: 4.5rem;
-  font-weight: var(--weight-strong);
-  letter-spacing: -0.05em;
-  line-height: 1;
-  text-shadow: 0 2px 16px oklch(0.2 0.1 var(--card-hue) / 0.35);
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--neutral-2);
   user-select: none;
   transition: transform 300ms var(--ease);
 }
@@ -194,7 +182,7 @@ p {
 .play {
   margin-top: auto;
   padding-top: var(--space-2);
-  color: oklch(0.42 0.17 var(--card-hue));
+  color: var(--accent);
   font-size: var(--text-small);
   font-weight: var(--weight-strong);
 }
@@ -236,8 +224,8 @@ p {
   .card:hover {
     transform: translateY(-3px);
     box-shadow:
-      0 2px 4px oklch(0.2 0.02 var(--card-hue) / 0.08),
-      0 16px 36px oklch(0.2 0.02 var(--card-hue) / 0.14);
+      0 2px 4px oklch(0.2 0.02 var(--hue) / 0.08),
+      0 16px 36px oklch(0.2 0.02 var(--hue) / 0.14);
   }
 
   .card:hover .art {
@@ -246,22 +234,6 @@ p {
 
   .card:hover .play::after {
     transform: translateX(3px);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .play {
-    color: oklch(0.8 0.12 var(--card-hue));
-  }
-
-  .art {
-    background:
-      radial-gradient(circle at 25% 20%, oklch(1 0 0 / 0.18), transparent 55%),
-      linear-gradient(
-        135deg,
-        oklch(var(--card-art-dark) 0.14 var(--card-hue)),
-        oklch(0.4 0.14 calc(var(--card-hue) + 40))
-      );
   }
 }
 
