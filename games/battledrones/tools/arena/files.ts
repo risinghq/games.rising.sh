@@ -13,11 +13,28 @@ import {
 } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import type { BattleRecord } from "../../src/arena/record";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-/** sha256 of every file under the given src directories or files (sorted paths and contents). */
+/**
+ * What a file contributes to a hash. A TypeScript file is hashed as the
+ * JavaScript it compiles to, so comments, formatting and types, which never
+ * change what the code does, leave the hash alone. Other files hash as bytes.
+ */
+export function hashableContent(path: string, bytes: Buffer): Buffer | string {
+  if (!path.endsWith(".ts")) return bytes;
+  return ts.transpileModule(bytes.toString("utf8"), {
+    compilerOptions: {
+      target: ts.ScriptTarget.ESNext,
+      module: ts.ModuleKind.ESNext,
+      removeComments: true,
+    },
+  }).outputText;
+}
+
+/** sha256 of every file under the given src directories or files (sorted paths and contents, compiled). */
 function treeHash(root: string, dirs: string[]): string {
   const h = createHash("sha256");
   const walk = (p: string): string[] =>
@@ -36,7 +53,7 @@ function treeHash(root: string, dirs: string[]): string {
     for (const p of files) {
       h.update(relative(root, p).replaceAll("\\", "/"));
       h.update("\0");
-      h.update(readFileSync(p));
+      h.update(hashableContent(p, readFileSync(p)));
       h.update("\0");
     }
   }

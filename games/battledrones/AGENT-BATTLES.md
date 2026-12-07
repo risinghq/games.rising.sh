@@ -670,10 +670,11 @@ and 18–20 KB gzipped.
 
 **Replaying needs the same sim code.** The sim changes often (37 of the last 132
 commits touched `src/sim`), so the record keeps its commit and a hash of
-`src/sim`. `tools/arena.ts replay` and `watch` compare that hash with the
-working tree's. If they differ, they make a `git worktree` at the record's
-commit (cached in `.arena-builds/`) and run there. Old battles keep working
-without any build archive.
+`src/sim`. The hash covers each TypeScript file as compiled JavaScript, so a
+comment, a type or a formatting edit does not change it. `tools/arena.ts replay`
+and `watch` compare that hash with the working tree's. If they differ, they make
+a `git worktree` at the record's commit (cached in `.arena-builds/`) and run
+there. Old battles keep working without any build archive.
 
 The public game only has its own sim. A record from other sim code often still
 replays exactly (most sim changes don't touch a given battle), so the viewer
