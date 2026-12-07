@@ -10,20 +10,52 @@ export const SECRET = "x".repeat(32);
 export const ORIGIN = "https://games.rising.sh";
 
 // Vitest runs from the package root. import.meta.url is not a file URL under happy-dom.
-const migration = readFileSync("migrations/0001_auth.sql", "utf8");
+const migrations = ["0001_auth.sql", "0002_progress.sql"].map((name) =>
+  readFileSync(`migrations/${name}`, "utf8"),
+);
 
 /** A SQLite handle holding the schema D1 holds after migrations. */
 export function freshDatabase() {
   const db = new DatabaseSync(":memory:");
-  db.exec(migration);
+  for (const migration of migrations) db.exec(migration);
   return db;
+}
+
+/**
+ * The handle as the Worker sees D1: statements keep every SQLite method, which
+ * better-auth calls, and gain D1's `bind(...).first/all/run`.
+ */
+export function d1Over(db: InstanceType<typeof DatabaseSync>) {
+  return new Proxy(db, {
+    get(target, prop) {
+      if (prop !== "prepare") {
+        const value = Reflect.get(target, prop, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+      return (sql: string) => {
+        const statement = target.prepare(sql);
+        return new Proxy(statement, {
+          get(inner, name) {
+            if (name === "bind")
+              return (...values: unknown[]) => ({
+                first: async () => inner.get(...values) ?? null,
+                all: async () => ({ results: inner.all(...values) }),
+                run: async () => inner.run(...values),
+              });
+            const value = Reflect.get(inner, name, inner);
+            return typeof value === "function" ? value.bind(inner) : value;
+          },
+        });
+      };
+    },
+  });
 }
 
 /** The Worker as Cloudflare calls it, with a D1-shaped SQLite handle. */
 export function workerOver(db: unknown) {
   const assets: string[] = [];
   const env = {
-    DB: db,
+    DB: d1Over(db),
     BETTER_AUTH_SECRET: SECRET,
     ASSETS: {
       fetch: async (request: Request) => {
