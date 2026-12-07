@@ -1,4 +1,5 @@
 /** The lobby's own settings: the dev URL parameters, the saved prefs, the stored rematch and the Duel tap's plan. */
+import { readItem, writeJson } from "@rising/storage-kit";
 import type { MicMode } from "../link/rig";
 import type { BandPlan, BandRole } from "../link/transport";
 import type { Faction } from "../sim/types";
@@ -82,19 +83,11 @@ export function parsePrefs(raw: string | null): LobbyPrefs {
 }
 
 export function loadPrefs(): LobbyPrefs {
-  try {
-    return parsePrefs(localStorage.getItem(PREFS_KEY));
-  } catch {
-    return parsePrefs(null);
-  }
+  return parsePrefs(readItem(PREFS_KEY));
 }
 
 export function savePrefs(p: LobbyPrefs): void {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(p));
-  } catch {
-    /* ignore */
-  }
+  writeJson(PREFS_KEY, p);
 }
 
 /**

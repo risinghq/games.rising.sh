@@ -7,6 +7,7 @@ import {
   seedFromText,
 } from "../sim/mapgen";
 import type { Biome } from "../sim/types";
+import { readJson, writeJson } from "@rising/storage-kit";
 
 const RANDOM_KEY = "battledrones.randommaps";
 export const RECENT_MAX = 6;
@@ -19,10 +20,8 @@ interface RandomPrefs {
 
 export function loadRandomPrefs(): RandomPrefs {
   const prefs: RandomPrefs = { biome: null, recent: [] };
+  const s = readJson<Partial<RandomPrefs> | null>(RANDOM_KEY, null) ?? {};
   try {
-    const s = JSON.parse(
-      localStorage.getItem(RANDOM_KEY) ?? "{}",
-    ) as Partial<RandomPrefs>;
     if (BIOMES.includes(s.biome as Biome)) prefs.biome = s.biome!;
     // (names are kept so the chips don't regrow six maps on every menu visit)
     if (Array.isArray(s.recent))
@@ -41,11 +40,7 @@ export function loadRandomPrefs(): RandomPrefs {
 }
 
 export function saveRandomPrefs(prefs: RandomPrefs): void {
-  try {
-    localStorage.setItem(RANDOM_KEY, JSON.stringify(prefs));
-  } catch {
-    /* ignore */
-  }
+  writeJson(RANDOM_KEY, prefs);
 }
 
 /** A shareable link to this game with a map preselected (?map=<id>, read on boot). */

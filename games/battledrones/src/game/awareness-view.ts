@@ -4,6 +4,7 @@
  * with a camera glide, the ⚡ jump button and the battle meter. The rules are
  * in ../core/awareness (engine-free, tested); the widgets in ../ui/awareness.
  */
+import { readItem, writeItem } from "@rising/storage-kit";
 import { UNITS } from "../sim/balance";
 import type { Faction, FxEvent, Unit, World } from "../sim/types";
 import { sfx } from "../core/audio";
@@ -100,13 +101,10 @@ export class Awareness {
   private offPointer: () => void;
 
   constructor(private h: AwarenessHooks) {
-    let raw: string | null = null;
-    try {
-      raw = localStorage.getItem(SPEED_KEY);
-    } catch {
-      /* storage blocked: 1× */
-    }
-    this.speed = new GameSpeed(h.spectator, h.fixedSpeed ? null : raw);
+    this.speed = new GameSpeed(
+      h.spectator,
+      h.fixedSpeed ? null : readItem(SPEED_KEY),
+    );
     this.heat = new HeatMap({
       world: h.world,
       player: h.player,
@@ -144,11 +142,7 @@ export class Awareness {
   cycleSpeed(): void {
     if (this.h.fixedSpeed) return;
     this.speed.cycle();
-    try {
-      localStorage.setItem(SPEED_KEY, this.speed.serialize());
-    } catch {
-      /* ignore */
-    }
+    writeItem(SPEED_KEY, this.speed.serialize());
     sfx.play("click", 0.5);
     this.syncSpeed();
   }

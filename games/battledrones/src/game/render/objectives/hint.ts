@@ -1,3 +1,4 @@
+import { readItem, writeItem } from "@rising/storage-kit";
 import { TICK_RATE } from "@/sim/balance";
 import type { ObjectiveEnv } from "./env";
 import type { UplinkView } from "./uplinks";
@@ -34,13 +35,7 @@ export class FirstHint {
 
   /** Has the player not seen this tip before? Marks it seen. */
   private unseen(key: string): boolean {
-    try {
-      if (localStorage.getItem(key)) return false;
-      localStorage.setItem(key, "1");
-      return true;
-    } catch {
-      return false;
-    }
+    return !readItem(key) && writeItem(key, "1");
   }
 
   private islandTip(): void {

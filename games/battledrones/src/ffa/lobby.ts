@@ -8,6 +8,7 @@
  * the four-player chunk.
  */
 import qrcode from "qrcode-generator";
+import { readItem, writeItem } from "@rising/storage-kit";
 import {
   DIFFICULTY,
   type Difficulty,
@@ -66,19 +67,11 @@ const esc = (s: string) =>
   );
 
 function loadName(): string {
-  try {
-    return localStorage.getItem(NAME_KEY) ?? "";
-  } catch {
-    return "";
-  }
+  return readItem(NAME_KEY) ?? "";
 }
 
 function saveName(name: string): void {
-  try {
-    localStorage.setItem(NAME_KEY, name);
-  } catch {
-    /* storage blocked */
-  }
+  writeItem(NAME_KEY, name);
 }
 
 /** A QR code of `text`, as an SVG that scales to its box. */

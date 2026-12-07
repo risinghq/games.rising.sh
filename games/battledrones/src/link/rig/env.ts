@@ -1,3 +1,4 @@
+import { openAudioContext } from "@rising/audio-kit";
 import type { ModemConfig } from "../modem/core";
 import {
   loadWorklet,
@@ -102,13 +103,7 @@ function browserEnv(): RigEnv {
       audioSession: nav.audioSession,
     },
     document,
-    createContext: () => {
-      const AC =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      return AC ? new AC({ latencyHint: "interactive" }) : null;
-    },
+    createContext: () => openAudioContext({ latencyHint: "interactive" }),
     now: () => performance.now(),
     setTimeout: (fn, ms) => window.setTimeout(fn, ms),
     clearTimeout: (h) => window.clearTimeout(h as number),
