@@ -10,13 +10,15 @@ games/<name>/
   index.html
 ```
 
-`game.json` holds the folder name, a title and a one-line blurb:
+`game.json` holds the folder name, a title, a one-line blurb and a hue for its
+card:
 
 ```json
 {
   "name": "<name>",
   "title": "Title",
-  "blurb": "One line that says what the game is."
+  "blurb": "One line that says what the game is.",
+  "hue": 250
 }
 ```
 

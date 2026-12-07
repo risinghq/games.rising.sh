@@ -1,5 +1,6 @@
 {
   "name": "battledrones",
   "title": "Battle Drones",
-  "blurb": "A mobile real-time strategy game where two drone armies fight for territory and resources."
+  "blurb": "A mobile real-time strategy game where two drone armies fight for territory and resources.",
+  "hue": 235
 }

@@ -7,15 +7,21 @@ const escapeHtml = (text: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
+const initial = (title: string) => [...title.trim()][0]?.toUpperCase() ?? "";
+
+function renderCard(game: Game): string {
+  return `        <li class="card" style="--card-hue: ${game.hue}">
+          <div class="art" aria-hidden="true">${escapeHtml(initial(game.title))}</div>
+          <div class="body">
+            <h2><a href="/${escapeHtml(game.name)}/">${escapeHtml(game.title)}</a></h2>
+            <p>${escapeHtml(game.blurb)}</p>
+            <span class="play" aria-hidden="true">Play</span>
+          </div>
+        </li>`;
+}
+
 export function renderPage(games: Game[], css: string): string {
-  const items = games
-    .map(
-      (game) => `      <li>
-        <h2><a href="/${escapeHtml(game.name)}/">${escapeHtml(game.title)}</a></h2>
-        <p>${escapeHtml(game.blurb)}</p>
-      </li>`,
-    )
-    .join("\n");
+  const cards = games.map(renderCard).join("\n");
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -44,15 +50,22 @@ ${css}
     </style>
   </head>
   <body>
+    <header class="bar">
+      <a class="mark" href="/">rising.sh</a>
+      <a class="account" href="/account">Account</a>
+    </header>
     <main>
       <h1>Games</h1>
       <p class="intro">
         Open-source browser games with seeded simulations and batch playtests.
       </p>
-      <ul>
-${items}
+      <ul class="grid">
+${cards}
       </ul>
     </main>
+    <footer>
+      <a href="https://github.com/risinghq/games.rising.sh">Source on GitHub</a>
+    </footer>
   </body>
 </html>
 `;
