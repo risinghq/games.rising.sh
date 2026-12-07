@@ -1,9 +1,12 @@
+import { mountAccountChip } from "@rising/account";
 import Phaser from "phaser";
 import { Boot } from "./scenes/boot";
 import { Menu } from "./scenes/menu";
 import { Play } from "./scenes/play";
 import { Stats } from "./scenes/stats";
 import { HEIGHT, WIDTH } from "./stage";
+
+mountAccountChip();
 
 // Phaser measures text when it is created, so the font must be ready first.
 await document.fonts.load('32px "Kenney Future"').catch(() => undefined);
