@@ -1,4 +1,4 @@
-import { currentAccount } from "./index.ts";
+import { currentAccount } from "./session.ts";
 import { ACCOUNT_PATH, type Fetcher } from "./shared.ts";
 
 const STYLE = `

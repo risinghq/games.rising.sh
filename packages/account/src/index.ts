@@ -2,24 +2,18 @@
 // (apps/account) owns the accounts and answers on this path of the same
 // origin, so the session cookie rides along and a game needs no key.
 
+import { pageFetch, type Account } from "./session.ts";
 import { AUTH_PATH, type Fetcher } from "./shared.ts";
 
 export * from "./shared.ts";
 export * from "./chip.ts";
+export { currentAccount, type Account } from "./session.ts";
 export * from "./settle.ts";
 export * from "./sync.ts";
-
-export interface Account {
-  id: string;
-  name: string;
-  email: string;
-}
 
 export type Outcome =
   | { ok: true; account: Account }
   | { ok: false; message: string };
-
-const pageFetch: Fetcher = (path, init) => fetch(path, init);
 
 function post(fetcher: Fetcher, route: string, body: object) {
   return fetcher(`${AUTH_PATH}/${route}`, {
@@ -45,21 +39,6 @@ async function outcome(request: Promise<Response>): Promise<Outcome> {
     return { ok: true, account: { id, name, email } };
   }
   return { ok: false, message: body?.message ?? "Something went wrong." };
-}
-
-/** The signed-in account, or null for a visitor or an unreachable Worker. */
-export async function currentAccount(
-  fetcher: Fetcher = pageFetch,
-): Promise<Account | null> {
-  try {
-    const res = await fetcher(`${AUTH_PATH}/get-session`);
-    const body = (await res.json()) as { user?: Account } | null;
-    if (!res.ok || !body?.user) return null;
-    const { id, name, email } = body.user;
-    return { id, name, email };
-  } catch {
-    return null;
-  }
 }
 
 export async function signUp(
