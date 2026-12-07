@@ -2,7 +2,6 @@
 import { TAU, col } from "../core/shared.js";
 import type { EditorHandle, EditorPoint } from "../areas/types.js";
 import { AREAS } from "../areas/runtime/area-registry/registry.js";
-import { edBind } from "./input/keyboard.js";
 
 type ToMap = (x: number, z: number) => [number, number];
 type Placed = NonNullable<EditorHandle["o"]>;
@@ -112,5 +111,3 @@ export function drawAreasOnMap(
   if (big) drawNames(g, W);
   g.restore();
 }
-
-edBind(); // F2 works from the moment the game is up

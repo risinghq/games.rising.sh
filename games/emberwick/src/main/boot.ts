@@ -4,7 +4,14 @@ import { B } from "../core/geometry/builder.js";
 import { bakeTerrain } from "../core/terrain/height-cache.js";
 import { fadeGroups } from "../core/fade-groups.js";
 import { addEmitter } from "../core/emitters.js";
-import { VEG, camera, renderer, scene } from "../world/scene.js";
+import {
+  VEG,
+  camera,
+  createRenderer,
+  renderer,
+  scene,
+} from "../world/scene.js";
+import { paintBlobShadow } from "../chars/models/blob-shadow.js";
 import { OUT } from "../core/geometry/batches.js";
 import { buildTerrain } from "../world/terrain.js";
 import { buildWater } from "../world/water.js";
@@ -75,6 +82,8 @@ async function bootStage(status: string): Promise<void> {
 }
 
 function mountRenderer(): void {
+  createRenderer();
+  paintBlobShadow();
   $("stage").appendChild(renderer.domElement);
   renderer.domElement.tabIndex = 0;
   renderer.setPixelRatio(Math.min(MAX_DPR, BOOT_PIXEL_RATIO_CAP));
