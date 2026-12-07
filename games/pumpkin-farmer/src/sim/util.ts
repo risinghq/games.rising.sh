@@ -1,9 +1,7 @@
 // Small pure helpers shared by sim modules (no state, no randomness of their own).
 import type { Vars } from "./types.js";
 
-export const clamp = (x: number, a: number, b: number) =>
-  x < a ? a : x > b ? b : x;
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export { clamp, lerp } from "@rising/sim-kit";
 export const round2 = (x: number) => Math.round(x * 100) / 100;
 export const round3 = (x: number) => Math.round(x * 1000) / 1000;
 export const round5 = (x: number) => Math.round(x / 5) * 5;

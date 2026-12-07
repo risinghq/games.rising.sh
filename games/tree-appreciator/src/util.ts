@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mulberry32 } from "@rising/sim-kit";
+import { clamp, lerp, mulberry32, smoothstep } from "@rising/sim-kit";
 
 /* ============================================================
    Utilities: seeded randomness, easing, colour helpers, noise
@@ -87,14 +87,7 @@ export function hashStr(s: string): number {
   return h >>> 0;
 }
 
-export const clamp = (x: number, a: number, b: number): number =>
-  x < a ? a : x > b ? b : x;
-export const lerp = (a: number, b: number, t: number): number =>
-  a + (b - a) * t;
-export const smooth = (e0: number, e1: number, x: number): number => {
-  const t = clamp((x - e0) / (e1 - e0), 0, 1);
-  return t * t * (3 - 2 * t);
-};
+export { clamp, lerp, smoothstep as smooth };
 export const easeInOut = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 export const easeOutBack = (t: number): number => {
