@@ -17,7 +17,7 @@ export interface RulesSavePosition {
   face: number;
 }
 type RulesFlagValue = boolean | number | string;
-interface RulesGameState {
+export interface RulesGameState {
   v: 2;
   flags: Record<string, RulesFlagValue>;
   q: Record<string, number>;
@@ -147,6 +147,11 @@ export function learn(spell: string): boolean {
 // ---- saving -------------------------------------------------------------------------------------------
 let _saveT = 0;
 let _saveTimer: ReturnType<typeof setTimeout> | undefined;
+let afterSave: ((g: RulesGameState) => void) | null = null;
+/** Runs after each save is written, for whatever shares the story beyond this device. */
+export function onSaved(fn: (g: RulesGameState) => void): void {
+  afterSave = fn;
+}
 export function saveGame(force = false): void {
   // nothing is written while the finale plays out: a reload replays it from the edge of the Long Field
   if (!G.started || (q("main") >= 15 && !G.ending)) return;
@@ -169,6 +174,7 @@ export function saveGame(force = false): void {
     G.time = TIME.h;
     for (const c of PARTY) G.warmth[c.id] = Math.round(c.warmth ?? 10);
     writeItem(SAVE_KEY, JSON.stringify(G));
+    afterSave?.(G);
   } catch {
     /* G could not be serialised. */
   }
