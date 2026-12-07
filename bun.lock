@@ -129,6 +129,9 @@
     "packages/account": {
       "name": "@rising/account",
       "version": "0.1.0",
+      "dependencies": {
+        "@rising/storage-kit": "workspace:*",
+      },
       "devDependencies": {
         "typescript": "catalog:",
       },

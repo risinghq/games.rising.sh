@@ -1,4 +1,4 @@
-import { ACCOUNT_PATH, AUTH_PATH } from "@rising/account";
+import { ACCOUNT_PATH, AUTH_PATH } from "@rising/account/shared";
 import { createAuth } from "./auth.ts";
 import { handleProgress, isProgressPath } from "./progress.ts";
 

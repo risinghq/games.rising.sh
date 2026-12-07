@@ -1,6 +1,6 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 
-import { AUTH_PATH } from "@rising/account";
+import { AUTH_PATH } from "@rising/account/shared";
 
 interface AuthSettings {
   /** A D1 binding in production; any SQLite handle better-auth accepts in tests. */
