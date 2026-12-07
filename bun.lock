@@ -83,6 +83,7 @@
       "name": "emberwick",
       "version": "0.1.0",
       "dependencies": {
+        "@rising/account": "workspace:*",
         "@rising/audio-kit": "workspace:*",
         "@rising/sim-kit": "workspace:*",
         "@rising/storage-kit": "workspace:*",
