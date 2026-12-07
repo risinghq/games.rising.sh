@@ -79,6 +79,128 @@ function pickTargetBatch(
   return destination.at(center.x, center.z);
 }
 
+// Per-call appearance, read once from the options and the builder's defaults.
+interface EmitStyle {
+  materialColor: THREE.Color;
+  pattern: number;
+  ambientOcclusion: number;
+  sway: number;
+  swayWithHeight: number;
+  occlusion: number;
+  emission: number;
+  uvMode: CoreUvMode;
+  uvScale: number;
+  uvOffsetX: number;
+  uvOffsetY: number;
+}
+
+function resolveEmitStyle(
+  color: THREE.ColorRepresentation,
+  pattern: number,
+  options: CoreEmitOpts,
+): EmitStyle {
+  return {
+    materialColor: col(color),
+    pattern,
+    ambientOcclusion: options.ao || 0,
+    sway: options.sway ?? B.sway,
+    swayWithHeight: options.swayH || 0,
+    occlusion: options.occ ?? B.occ,
+    emission: options.em ?? B.em,
+    uvMode: options.uv || UV_MODE.PROJECTED,
+    uvScale: options.uvs || 1,
+    uvOffsetX: options.uo || 0,
+    uvOffsetY: options.vo || 0,
+  };
+}
+
+interface SourceSize {
+  width: number;
+  height: number;
+  depth: number;
+}
+
+function sourceSize(source: CoreGeoSrc): SourceSize {
+  return {
+    width: Math.max(MIN_EXTENT, source.max[0] - source.min[0]),
+    height: Math.max(MIN_EXTENT, source.max[1] - source.min[1]),
+    depth: Math.max(MIN_EXTENT, source.max[2] - source.min[2]),
+  };
+}
+
+// Turns scratch.position and scratch.normal from source space into world space and sets
+// scratch.uv from the mode's projection. Source-space modes project before the local
+// transform; the other modes project after it.
+function transformVertex(
+  source: CoreGeoSrc,
+  size: SourceSize,
+  localTransform: THREE.Matrix4 | null,
+  uvMode: CoreUvMode,
+): void {
+  const { position, normal, uv, localNormalMatrix, worldNormalMatrix } =
+    scratch;
+  uv.u = 0;
+  uv.v = 0;
+
+  if (uvMode === UV_MODE.SOURCE || uvMode === UV_MODE.NORMALIZED) {
+    sourceSpaceUv(
+      position,
+      normal,
+      source.min,
+      size,
+      uvMode === UV_MODE.NORMALIZED,
+      uv,
+    );
+  }
+  if (localTransform) {
+    position.applyMatrix4(localTransform);
+    normal.applyMatrix3(localNormalMatrix).normalize();
+  }
+  if (uvMode === UV_MODE.PROJECTED) projectedUv(position, normal, uv);
+  else if (uvMode === UV_MODE.SLOPE) slopeUv(position, normal, uv);
+
+  position.applyMatrix4(B.m);
+  normal.applyMatrix3(worldNormalMatrix).normalize();
+}
+
+// Appends the transformed vertex in scratch to the batch's attribute arrays.
+function pushVertex(
+  batch: Batch,
+  style: EmitStyle,
+  relativeHeight: number,
+): void {
+  const { position, normal, uv } = scratch;
+  const { materialColor, ambientOcclusion, uvScale } = style;
+  const shade = ambientOcclusion
+    ? 1 - ambientOcclusion + ambientOcclusion * relativeHeight
+    : 1;
+  const vertexSway = style.swayWithHeight
+    ? style.sway * clamp(relativeHeight, 0, 1)
+    : style.sway;
+
+  batch.P.push(position.x, position.y, position.z);
+  batch.N.push(normal.x, normal.y, normal.z);
+  batch.C.push(
+    materialColor.r * shade,
+    materialColor.g * shade,
+    materialColor.b * shade,
+  );
+  batch.U.push(
+    uv.u * uvScale + style.uvOffsetX,
+    uv.v * uvScale + style.uvOffsetY,
+  );
+  batch.D.push(style.pattern, vertexSway, style.occlusion, style.emission);
+  if (batch.UD) {
+    const underData = B.ud;
+    batch.UD.push(
+      underData.fy + underData.ax * position.x + underData.az * position.z,
+      underData.nx,
+      underData.nz,
+      underData.k,
+    );
+  }
+}
+
 export function emit(
   source: CoreGeoSrc,
   localTransform: THREE.Matrix4 | null,
@@ -91,96 +213,23 @@ export function emit(
     throw new Error("emit() has no target: call B.to() or pass o.to");
 
   const batch = pickTargetBatch(destination, source, localTransform);
-  const {
-    P: positions,
-    N: normals,
-    C: colors,
-    U: uvs,
-    D: detail,
-    UD: underground,
-  } = batch;
-  if (EMIT_TRACK) EMIT_TRACK.push([batch, positions.length / 3, source.n]);
+  if (EMIT_TRACK) EMIT_TRACK.push([batch, batch.P.length / 3, source.n]);
 
-  const { position, normal, uv, localNormalMatrix, worldNormalMatrix } =
-    scratch;
-  const worldMatrix = B.m;
-  const underData = B.ud;
-  worldNormalMatrix.getNormalMatrix(worldMatrix);
+  const { position, normal, localNormalMatrix, worldNormalMatrix } = scratch;
+  worldNormalMatrix.getNormalMatrix(B.m);
   if (localTransform) localNormalMatrix.getNormalMatrix(localTransform);
 
-  const materialColor = col(color);
-  const ambientOcclusion = options.ao || 0;
-  const sway = options.sway ?? B.sway;
-  const swayWithHeight = options.swayH || 0;
-  const occlusion = options.occ ?? B.occ;
-  const emission = options.em ?? B.em;
-  const uvMode = options.uv || UV_MODE.PROJECTED;
-  const uvScale = options.uvs || 1;
-  const uvOffsetX = options.uo || 0;
-  const uvOffsetY = options.vo || 0;
-
-  const minimum = source.min;
-  const maximum = source.max;
-  const size = {
-    width: Math.max(MIN_EXTENT, maximum[0] - minimum[0]),
-    height: Math.max(MIN_EXTENT, maximum[1] - minimum[1]),
-    depth: Math.max(MIN_EXTENT, maximum[2] - minimum[2]),
-  };
-  const usesSourceSpaceUv =
-    uvMode === UV_MODE.SOURCE || uvMode === UV_MODE.NORMALIZED;
+  const style = resolveEmitStyle(color, pattern, options);
+  const size = sourceSize(source);
+  const minimumY = source.min[1];
 
   for (let vertex = 0; vertex < source.n; vertex++) {
     const offset = vertex * 3;
     position.fromArray(source.pos, offset);
     normal.fromArray(source.nor, offset);
-    const relativeHeight = (position.y - minimum[1]) / size.height;
-    uv.u = 0;
-    uv.v = 0;
-
-    if (usesSourceSpaceUv) {
-      sourceSpaceUv(
-        position,
-        normal,
-        minimum,
-        size,
-        uvMode === UV_MODE.NORMALIZED,
-        uv,
-      );
-    }
-    if (localTransform) {
-      position.applyMatrix4(localTransform);
-      normal.applyMatrix3(localNormalMatrix).normalize();
-    }
-    if (uvMode === UV_MODE.PROJECTED) projectedUv(position, normal, uv);
-    else if (uvMode === UV_MODE.SLOPE) slopeUv(position, normal, uv);
-
-    position.applyMatrix4(worldMatrix);
-    normal.applyMatrix3(worldNormalMatrix).normalize();
-
-    const shade = ambientOcclusion
-      ? 1 - ambientOcclusion + ambientOcclusion * relativeHeight
-      : 1;
-    const vertexSway = swayWithHeight
-      ? sway * clamp(relativeHeight, 0, 1)
-      : sway;
-
-    positions.push(position.x, position.y, position.z);
-    normals.push(normal.x, normal.y, normal.z);
-    colors.push(
-      materialColor.r * shade,
-      materialColor.g * shade,
-      materialColor.b * shade,
-    );
-    uvs.push(uv.u * uvScale + uvOffsetX, uv.v * uvScale + uvOffsetY);
-    detail.push(pattern, vertexSway, occlusion, emission);
-    if (underground) {
-      underground.push(
-        underData.fy + underData.ax * position.x + underData.az * position.z,
-        underData.nx,
-        underData.nz,
-        underData.k,
-      );
-    }
+    const relativeHeight = (position.y - minimumY) / size.height;
+    transformVertex(source, size, localTransform, style.uvMode);
+    pushVertex(batch, style, relativeHeight);
   }
 }
 
