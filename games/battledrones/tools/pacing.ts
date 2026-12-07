@@ -29,11 +29,12 @@ import { GOLIATH_AI } from "../src/sim/ai/goliath";
 import { MENDER_AI } from "../src/sim/ai/menders";
 import { AIRLIFT } from "../src/sim/ai/airlift";
 import { MAPS } from "../src/sim/maps";
+import type { DuelSide } from "../src/sim/sides";
 import type { Faction } from "../src/sim/types";
 import { playMatch, type Match, type UnitGroup } from "./pacing-match";
 import type { Difficulty } from "../src/sim/ai/commander";
 
-const SIDES: Faction[] = ["blue", "red"];
+const SIDES: DuelSide[] = ["blue", "red"];
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);

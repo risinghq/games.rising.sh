@@ -29,6 +29,7 @@ import { MAPS, createMapWorld, mapById } from "../src/sim/maps";
 import { pickAiOpener } from "../src/sim/openers";
 import { step } from "../src/sim/sim";
 import { rulesOf } from "../src/sim/rules";
+import { perSide } from "../src/sim/sides";
 import type { Faction, FxEvent, UnitKind, World } from "../src/sim/types";
 import { createWorld } from "../src/sim/create-world";
 import { spawnUnit } from "../src/sim/world";
@@ -308,7 +309,7 @@ function closeMatch(
 /** Watch a match's events each tick and fill in a GoliathLog. */
 function goliathWatch(): { log: GoliathLog; tick(w: World): void } {
   const log: GoliathLog = {
-    first: { blue: null, red: null },
+    first: perSide<number | null>(() => null),
     rollouts: 0,
     gantries: 0,
     deaths: [],
@@ -320,7 +321,7 @@ function goliathWatch(): { log: GoliathLog; tick(w: World): void } {
     afterHq: null,
   };
   const born = new Map<number, Life>();
-  const hqFell: Record<Faction, number | null> = { blue: null, red: null };
+  const hqFell = perSide<number | null>(() => null);
   return {
     log,
     tick(w: World) {

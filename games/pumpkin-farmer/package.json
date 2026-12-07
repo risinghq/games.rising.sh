@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "bun run typecheck && vite build",
     "preview": "vite preview",
-    "check": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck"
   },
   "dependencies": {
     "@rising/audio-kit": "workspace:*",

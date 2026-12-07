@@ -20,7 +20,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import type { Arena } from "../../src/arena/match";
-import { DUEL_SIDES } from "../../src/sim/sides";
+import { DUEL_SIDES, perSide } from "../../src/sim/sides";
 import { playScripted, type Script } from "../../src/arena/scripted";
 import type { Faction } from "../../src/sim/types";
 
@@ -128,7 +128,7 @@ export async function serveArena(
   opts: ServeOptions,
 ): Promise<ArenaServer> {
   const log = opts.log ?? (() => {});
-  const seatTokens: Record<Faction, string> = { blue: token(), red: token() };
+  const seatTokens = perSide(token);
   const controlToken = token();
   const bySeatToken = new Map<string, Faction>(
     DUEL_SIDES.map((s) => [seatTokens[s], s]),

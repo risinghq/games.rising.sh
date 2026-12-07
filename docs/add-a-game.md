@@ -20,13 +20,22 @@ games/<name>/
 }
 ```
 
-The `build` script runs `vite build` and writes `dist/`. Set `base: "./"` in
-`vite.config.ts` so the build serves from `/<name>/`. A `dev` script running
-`vite` gives the game a dev server.
+Every game has the same scripts:
 
-Two scripts are optional:
+- `dev` runs `vite`, the dev server.
+- `build` type checks, then runs `vite build` and writes `dist/`.
+- `preview` runs `vite preview`.
+- `typecheck` runs `tsc --noEmit`. The game's `tsconfig.json` extends the root
+  `tsconfig.base.json` and includes every folder with TypeScript in it, `tools/`
+  too.
+- `check` runs in `bun run check`: `typecheck`, then `test` when the game has
+  unit tests.
 
-- `check` runs in `bun run check`: type check and unit tests.
+Build the vite config with `gameConfig` from `@rising/vite-kit`. It sets
+`base: "./"`, so the build serves from `/<name>/`.
+
+One script is optional:
+
 - `gate` runs in `bun run gate`: the batch playtest that fails the pull request
   when the game's pacing or balance leaves its thresholds.
 
