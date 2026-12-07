@@ -53,11 +53,11 @@ function createRenderer(): boolean {
   stage.pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(stage.pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0x000000, 0);
   return true;
 }

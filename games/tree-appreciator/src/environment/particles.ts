@@ -51,7 +51,7 @@ void main() {
   vec3 col = mix(uColA, uColB, vTint) * tx.rgb;
   gl_FragColor = vec4(col, tx.a * vAlpha);
   if (gl_FragColor.a < 0.02) discard;
-  #include <encodings_fragment>
+  #include <colorspace_fragment>
 }`;
 
 /** How the vertex shader moves a particle. */
