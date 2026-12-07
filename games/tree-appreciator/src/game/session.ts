@@ -6,7 +6,8 @@ import { closeModals } from "./guide.js";
 import { renderHints, renderScore } from "./hud.js";
 import { beginPlay, startLevel } from "./levels.js";
 import { transitionTo } from "./transition.js";
-import { Game, newSave, persist, view } from "./state.js";
+import { newSave } from "./save.js";
+import { Game, persist, view } from "./state.js";
 import { setGrowTween } from "./trees.js";
 
 /* ---------------- a walk: starting, and starting over ---------------- */

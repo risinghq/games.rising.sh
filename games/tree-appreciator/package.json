@@ -8,9 +8,11 @@
     "build": "bun run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck"
+    "test": "vitest run",
+    "check": "bun run typecheck && bun run test"
   },
   "dependencies": {
+    "@rising/account": "workspace:*",
     "@rising/audio-kit": "workspace:*",
     "@rising/sim-kit": "workspace:*",
     "@rising/storage-kit": "workspace:*",
@@ -20,6 +22,7 @@
   "devDependencies": {
     "@types/three": "0.128.0",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

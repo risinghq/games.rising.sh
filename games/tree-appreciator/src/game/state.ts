@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Diff, Level } from "../differences/types.js";
 import { readJson, writeJson } from "@rising/storage-kit";
 import type { QuizRound } from "./quiz/questions.js";
+import { newSave, readSave, type HerbEntry, type Save } from "./save.js";
 
 /* ============================================================
    Game: the state every part of the game reads and writes
@@ -75,38 +76,6 @@ interface CardData {
   leaves: number;
 }
 
-export interface HerbEntry {
-  no: number;
-  latin: string;
-  cv: string;
-  common: string;
-  mood: string;
-  date: string;
-  n: number;
-  misses: number;
-  hints: number;
-  leaves: number;
-  secs: number;
-  pts: number;
-  thumb: string | null;
-}
-
-interface Save {
-  v: 1;
-  runSeed: number;
-  level: number;
-  score: number;
-  best: number;
-  hints: number;
-  guide: Record<string, number>;
-  /** Kinds of the latest levels, so the next level varies them. */
-  recent: string[];
-  herb: HerbEntry[];
-  muted: boolean;
-  played: number;
-  quizzes: Record<number, 1>;
-}
-
 interface GameState {
   save: Save;
   level: Level | null;
@@ -143,23 +112,6 @@ interface GameState {
   pendingThumb: HerbEntry | null;
   /** The element focused before a modal opened. */
   modalPrev: Element | null;
-}
-
-export function newSave(): Save {
-  return {
-    v: 1,
-    runSeed: (Math.random() * 1e9) >>> 0,
-    level: 1,
-    score: 0,
-    best: 0,
-    hints: 3,
-    guide: {},
-    recent: [],
-    herb: [],
-    muted: false,
-    played: 0,
-    quizzes: {},
-  };
 }
 
 export const Game: GameState = {
@@ -210,7 +162,14 @@ export const view = {
   tpy: 0,
 };
 
-export function persist(): void {
+let afterPersist: () => void = () => {};
+
+/** Runs after every write of the save; the account sync sends it on. */
+export function onPersist(listener: () => void): void {
+  afterPersist = listener;
+}
+
+function writeSave(): void {
   if (writeJson(SAVE_KEY, Game.save)) return;
   // out of room: drop the oldest thumbnails and try again
   for (const h of Game.save.herb) {
@@ -221,7 +180,11 @@ export function persist(): void {
   }
 }
 
+export function persist(): void {
+  writeSave();
+  afterPersist();
+}
+
 export function loadSave(): Save {
-  const saved = readJson<Partial<Save> | null>(SAVE_KEY, null);
-  return saved && saved.v === 1 ? Object.assign(newSave(), saved) : newSave();
+  return readSave(readJson<Partial<Save> | null>(SAVE_KEY, null));
 }

@@ -5,7 +5,9 @@ import { Sound } from "../sound/index.js";
 import { V3 } from "../util.js";
 import { showCard } from "./card.js";
 import { addScore } from "./hud.js";
-import { Game, persist, type HerbEntry } from "./state.js";
+import { recordLevel } from "./account.js";
+import type { HerbEntry } from "./save.js";
+import { Game, persist } from "./state.js";
 import { gust } from "./trees.js";
 
 /* ---------------- completion ---------------- */
@@ -86,6 +88,7 @@ export function completeLevel(): void {
   celebrate();
   Game.pendingThumb = record(leaves, secs);
   persist();
+  recordLevel(L.no, secs);
   Game.cardData = { L, secs, leaves };
   setTimeout(() => {
     if (Game.level === L && Game.mode === "done") showCard();
