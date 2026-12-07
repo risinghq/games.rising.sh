@@ -14,17 +14,20 @@
   "scripts": {
     "lint": "oxlint && oxfmt --check .",
     "fix": "oxfmt .",
-    "check": "bun run lint && bun test ./tools && bun run --filter '*' check",
-    "check:ci": "bun run lint && bun run fallow && bun test ./tools && bun run --filter '!battledrones' check && bun run --filter battledrones typecheck",
+    "typecheck:tools": "tsc --noEmit -p tools",
+    "check": "bun run lint && bun run typecheck:tools && bun test ./tools && bun run --filter '*' check",
+    "check:ci": "bun run lint && bun run fallow && bun run typecheck:tools && bun test ./tools && bun run --filter '!battledrones' check && bun run --filter battledrones typecheck",
     "gate": "bun run --filter '*' gate",
     "deploy": "bun tools/deploy.ts",
     "serve": "bun tools/serve.ts",
     "fallow": "fallow dead-code && fallow architecture && fallow dupes && fallow health --baseline tools/fallow-health-baseline.json"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
     "fallow": "^3.53.0",
     "oxfmt": "^0.75.0",
     "oxlint": "^1.96.0",
+    "typescript": "^5.6.0",
     "wrangler": "^4.155.0"
   }
 }
