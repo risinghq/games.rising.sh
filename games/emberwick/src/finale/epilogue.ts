@@ -1,5 +1,5 @@
 import { G, q } from "../state.js";
-import { HATS } from "../story/quests/items.js";
+import { HATS } from "../registry/items.js";
 
 export function sparkList(): string {
   const names: Record<string, string> = {

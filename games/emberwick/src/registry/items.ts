@@ -1,5 +1,5 @@
 // ---- spark names, hats and carried items ------------------------------------------------------------
-import type { StoryItem } from "../types-and-helpers.js";
+import type { StoryItem } from "../story/types-and-helpers.js";
 
 export const SPARK_NAMES: Record<string, string> = {
   hilda: "Hilda’s forge-spark",

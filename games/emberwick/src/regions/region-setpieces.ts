@@ -12,8 +12,8 @@ import { terrainH } from "../core/terrain/height-cache.js";
 import { kfire, type RegionKFireOpts } from "../core/kfires.js";
 
 import { MET, WOOD } from "../props/context.js";
-import { NO_GRASS } from "../world/scene.js";
-import { MAPDOTS } from "../ui/shared.js";
+import { NO_GRASS } from "../registry/scene.js";
+import { MAPDOTS } from "../registry/map-dots.js";
 
 import type { RegionPoint } from "../vegetation/vegetation-types.js";
 

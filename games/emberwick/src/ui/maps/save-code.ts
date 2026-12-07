@@ -1,7 +1,7 @@
 // ---- the save code: a copyable text form of the save, and the pause menu --------------------------
-import { CAM } from "../../systems/camera.js";
-import { $ } from "../shared.js";
-import { UI } from "../compose.js";
+import { CAM } from "../../registry/cam.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { G, SAVE_KEY, saveGame } from "../../state.js";
 
 const SAVE_CODE_PREFIX = "EMBERWICK-SAVE-1:";

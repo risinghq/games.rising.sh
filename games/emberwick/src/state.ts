@@ -3,12 +3,12 @@
 //  and the story clock (time only moves within the window the story allows)
 // ============================================================================
 import { readItem, readJson, removeItem, writeItem } from "@rising/storage-kit";
-import { PARTY, player } from "./chars/population/placement.js";
-import { TIME } from "./systems/lighting/time-keys.js";
-import { CAM } from "./systems/camera.js";
-import { UI } from "./ui/compose.js";
-import { SCENE } from "./dialog/scene.js";
-import { QUESTS } from "./story/quests/book.js";
+import { PARTY, player } from "./registry/placement.js";
+import { TIME } from "./registry/time-keys.js";
+import { CAM } from "./registry/cam.js";
+import { UI } from "./registry/ui.js";
+import { SCENE } from "./registry/cutscene.js";
+import { QUESTS } from "./registry/quests.js";
 
 export interface RulesSavePosition {
   x: number;

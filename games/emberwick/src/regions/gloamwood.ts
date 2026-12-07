@@ -11,7 +11,7 @@ import { riverDist, segDist, wGloam } from "../core/terrain/natural-height.js";
 import { inWorld, mountainH, terrainH } from "../core/terrain/height-cache.js";
 import { MET } from "../props/context.js";
 import { withLocal } from "../core/geometry/building-state.js";
-import { NO_GRASS, scene } from "../world/scene.js";
+import { NO_GRASS, scene } from "../registry/scene.js";
 import { slopeAt } from "../world/ground.js";
 import { plant } from "../vegetation/instancing.js";
 import { GLOAM_PATH, LAMPS, SITES, THORNS } from "./region-types-paths.js";

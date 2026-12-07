@@ -10,7 +10,6 @@ import { UG } from "../under/state.js";
 import type { ActorEntity } from "../chars/types.js";
 import type { EditorArea } from "../areas/types.js";
 
-export const $ = (id: string) => document.getElementById(id) as HTMLElement;
 // straight quotes → typographic ones, for everything the player reads
 export const curly = (s: string) =>
   typeof s !== "string" || (s.indexOf("'") < 0 && s.indexOf('"') < 0)
@@ -25,7 +24,6 @@ export const curly = (s: string) =>
         .replace(/(^|[\s([{\u2014\u2013-])"/g, "$1\u201C")
         .replace(/"/g, "\u201D");
 export const MAPR = { x0: -178, z0: -168, size: 356 }; // the square of the world the maps cover
-export const MAPDOTS: { x: number; z: number; c: string; r: number }[] = []; // extra map marks (rocks, stones, beacons)
 export const MAP_LABELS: [string, number, number, number][] = [
   ["Emberwick", 0, 2, 1],
   ["Southfields", 26, 82, 0.8],

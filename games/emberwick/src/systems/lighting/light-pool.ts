@@ -6,11 +6,11 @@ import { emitters } from "../../core/emitters.js";
 import { pool } from "../../world/sky.js";
 import { UG } from "../../under/state.js";
 import { V } from "../../village/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { CUT } from "../cutaway.js";
-import { CAM } from "../camera.js";
-import { DARK } from "../../finale/midnight-field/state.js";
-import { EDITOR } from "../../editor/api.js";
+import { CAM } from "../../registry/cam.js";
+import { DARK } from "../../registry/finale.js";
+import { EDITOR } from "../../registry/editor.js";
 
 const POOL_MAX_DISTANCE = 34,
   POOL_MIN_TIME_FACTOR = 0.03,

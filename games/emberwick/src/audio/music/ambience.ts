@@ -2,9 +2,9 @@ import { R, clamp, rnd } from "../../core/shared.js";
 import { riverDist, wFen, wGloam } from "../../core/terrain/natural-height.js";
 import { mountainH } from "../../core/terrain/height-cache.js";
 import { KFIRES } from "../../core/kfires.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { NIGHT } from "../../systems/lighting/light-pool.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../../registry/combat.js";
 import type { RulesAudio } from "../index.js";
 
 const AMBIENCE_FADE_SECONDS = 0.6;

@@ -2,7 +2,11 @@
 import { PI } from "../../core/shared.js";
 import { V } from "../../village/state.js";
 import { Character } from "../character.js";
-import { heightAboveFloor, placeInBuilding, seated } from "./placement.js";
+import {
+  heightAboveFloor,
+  placeInBuilding,
+  seated,
+} from "../../registry/placement.js";
 import { burst } from "../../systems/particles.js";
 
 const ANVIL_SPARK_SPOT = { x: 3.2, y: 0.95, z: -0.85 };

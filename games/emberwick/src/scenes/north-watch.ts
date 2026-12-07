@@ -1,5 +1,5 @@
 import { SITES } from "../regions/region-types-paths.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import { q, qSet } from "../state.js";
 import { say } from "../dialog/dialogue.js";
 import { cutscene } from "../dialog/cutscene.js";

@@ -5,7 +5,7 @@ import { box } from "../../core/geometry/primitives.js";
 import { addColW } from "../../core/physics.js";
 import { REG } from "../../core/terrain/layout.js";
 import { terrainH } from "../../core/terrain/height-cache.js";
-import { NO_GRASS } from "../../world/scene.js";
+import { NO_GRASS } from "../../registry/scene.js";
 import { OUT } from "../../core/geometry/batches.js";
 import { SITES } from "../region-types-paths.js";
 import { brazier, standingStone } from "../region-setpieces.js";

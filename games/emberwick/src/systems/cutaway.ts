@@ -6,12 +6,12 @@ import type { FadeGroup } from "../core/fade-groups.js";
 import { fadeGroups } from "../core/fade-groups.js";
 import type { Building } from "../core/geometry/building-state.js";
 import { BUILDINGS } from "../core/geometry/building-state.js";
-import { camera } from "../world/scene.js";
+import { camera } from "../registry/scene.js";
 import { UG } from "../under/state.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import type { ActorCut, ActorHook } from "./particles.js";
-import { CAM } from "./camera.js";
-import { EDITOR } from "../editor/api.js";
+import { CAM } from "../registry/cam.js";
+import { EDITOR } from "../registry/editor.js";
 
 export const CUT: ActorCut = {
   b: null,

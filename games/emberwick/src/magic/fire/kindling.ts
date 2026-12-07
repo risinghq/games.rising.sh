@@ -1,11 +1,11 @@
 import { PI, R, dampA, lerp, pick } from "../../core/shared.js";
 import type { RegionKFire } from "../../core/kfires.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { PS, _pc } from "../../systems/particles.js";
-import { UI } from "../../ui/compose.js";
+import { UI } from "../../registry/ui.js";
 import { G, HOOK, flag, learn, saveGame } from "../../state.js";
-import type { RulesAction } from "../magic-types-config.js";
-import { KIND_SPELL, MAGIC } from "../magic-types-config.js";
+import type { RulesAction } from "../../core/magic-config.js";
+import { KIND_SPELL, MAGIC } from "../../core/magic-config.js";
 import { fireCol } from "./palette.js";
 import { setFireLit } from "./lit.js";
 import { _lp } from "../lantern.js";

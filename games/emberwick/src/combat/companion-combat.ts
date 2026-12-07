@@ -1,12 +1,12 @@
 import { clamp, pick, rnd } from "../core/shared.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import { UG } from "../under/state.js";
 import type { Character } from "../chars/character.js";
-import { PARTY, player } from "../chars/population/placement.js";
+import { PARTY, player } from "../registry/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { G } from "../state.js";
 import type { RulesEnemy } from "./enemy-core/types.js";
-import { COMBAT } from "./enemy-core/state-stats.js";
+import { COMBAT } from "../registry/combat.js";
 import { hurtEnemy } from "./enemy-core/enemy-damage.js";
 import { hurtPlayer } from "./player-damage.js";
 import { AUDIO } from "../audio/audio.js";

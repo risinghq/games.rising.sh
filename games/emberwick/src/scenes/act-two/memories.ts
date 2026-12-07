@@ -2,7 +2,7 @@
 import { terrainH } from "../../core/terrain/height-cache.js";
 import { SITES } from "../../regions/region-types-paths.js";
 import { V } from "../../village/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { q, qSet } from "../../state.js";
 import { wait } from "../../dialog/waits.js";
 import { choose, say } from "../../dialog/dialogue.js";
@@ -15,7 +15,8 @@ import type {
 } from "../../story/types-and-helpers.js";
 import { BR, EL } from "../../story/types-and-helpers.js";
 import { face } from "../../world/shared-types-helpers.js";
-import { MEMORIES, echoLook } from "../shared.js";
+import { echoLook } from "../shared.js";
+import { MEMORIES } from "../../registry/memories.js";
 
 MEMORIES.camp = {
   async play(): Promise<void> {

@@ -3,12 +3,12 @@ import { R, makeRng, setR } from "../core/shared.js";
 import { worldMat } from "../core/materials/world-material.js";
 import { HC } from "../core/terrain/height-cache.js";
 import { GRASS } from "./grass-state.js";
-import { scene } from "./scene.js";
+import { scene } from "../registry/scene.js";
 import { grassGeometry } from "./grass-geometry.js";
 import { setBbx } from "./grass-rules.js";
 import { flowerBlock, grassTile } from "./grass-scatter.js";
 import { UG } from "../under/state.js";
-import { SURF } from "../systems/underground.js";
+import { SURF } from "../registry/surface.js";
 
 export function buildGrass(scale = 1) {
   GRASS.scale = scale;

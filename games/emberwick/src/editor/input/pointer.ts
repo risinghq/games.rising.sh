@@ -1,6 +1,6 @@
 // ---- editor input: pointer ----------------------------------------------------------------------------------------------------
 import { clamp } from "../../core/shared.js";
-import { camera } from "../../world/scene.js";
+import { camera } from "../../registry/scene.js";
 import type { EditorDrag, EditorPick } from "../types-state.js";
 import { EDIT } from "../types-state.js";
 import { edFly, edGround, edPick, editorCamera } from "../camera-pick.js";

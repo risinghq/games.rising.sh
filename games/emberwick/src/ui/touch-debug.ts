@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { TAU } from "../core/shared.js";
 import { PHYS } from "../core/physics.js";
-import { renderer, scene } from "../world/scene.js";
+import { renderer, scene } from "../registry/scene.js";
 import { blobMat } from "../chars/models/blob-shadow.js";
-import { PARTY, player } from "../chars/population/placement.js";
-import { $ } from "./shared.js";
-import { UI } from "./compose.js";
+import { PARTY, player } from "../registry/placement.js";
+import { $ } from "../core/dom.js";
+import { UI } from "../registry/ui.js";
 import { DLG } from "../dialog/dialogue.js";
 import { startTalk } from "../dialog/conversation.js";
-import { SCENE } from "../dialog/scene.js";
+import { SCENE } from "../registry/cutscene.js";
 
 export const touchDebugUI = {
   // ---- touch, debug ------------------------------------------------------------------------------------------

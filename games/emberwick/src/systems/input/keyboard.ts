@@ -1,12 +1,12 @@
-import { CAM } from "../camera.js";
+import { CAM } from "../../registry/cam.js";
 import { CAMERA_TURN_STEP, KEYS, zoomCamera } from "./state.js";
 import { castSpellKey, dash } from "./actions.js";
 import { interact } from "../interaction.js";
-import { $ } from "../../ui/shared.js";
-import { UI } from "../../ui/compose.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { DLG, dlgAdvance, pickChoice } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
-import { EDITOR } from "../../editor/api.js";
+import { SCENE } from "../../registry/cutscene.js";
+import { EDITOR } from "../../registry/editor.js";
 
 const ARROW_AND_SPACE_KEYS = [
   "ArrowUp",

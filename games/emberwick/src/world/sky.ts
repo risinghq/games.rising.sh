@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { IS_TOUCH, V3 } from "../core/shared.js";
 import { SU } from "../core/materials/pattern-ids-uniforms.js";
 import { GLSL_NOISE } from "../core/materials/glsl-noise.js";
-import { scene } from "./scene.js";
+import { scene } from "../registry/scene.js";
 
 // ---- lights ----------------------------------------------------------------
 export const sun = new THREE.DirectionalLight(0xffffff, 2.6);

@@ -4,7 +4,7 @@ import { PI, V3, clamp, dampf, rnd, sstep } from "../core/shared.js";
 import type { CoreWalkSurface } from "../core/physics.js";
 import { groundAt } from "../core/terrain/ground.js";
 import type { Building } from "../core/geometry/building-state.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import type {
   ActorCircle,
   ActorEntity,

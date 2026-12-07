@@ -5,7 +5,7 @@ import { B } from "@/core/geometry/builder.js";
 import { box, cyl, lathe } from "@/core/geometry/primitives.js";
 import { addCircW } from "@/core/physics.js";
 import { kfire } from "@/core/kfires.js";
-import { MAPDOTS } from "@/ui/shared.js";
+import { MAPDOTS } from "@/registry/map-dots.js";
 import type { EditorHandle, EditorResolved } from "../../types.js";
 import { AP } from "../../catalogue/prop-specs.js";
 import { akind } from "../../catalogue/kind.js";

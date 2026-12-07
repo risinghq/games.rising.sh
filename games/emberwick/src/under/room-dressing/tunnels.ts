@@ -12,13 +12,13 @@ import { bottle, mug } from "../../props/tableware.js";
 import { barrel, crate, rug, sack } from "../../props/interior-fixtures.js";
 import { wallLantern } from "../../props/lights-plants.js";
 import { withLocal } from "../../core/geometry/building-state.js";
-import { scene } from "../../world/scene.js";
+import { scene } from "../../registry/scene.js";
 import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 import { UGM, UGMAT, UGP, UGR, ugBatch } from "../state.js";
 import { ugIn } from "../props/scope.js";
 import { postLantern } from "../props/lighting.js";
 import { boulder, cobweb, rubble } from "../props/cave.js";
-import { BREAKABLES } from "../../magic/magic-types-config.js";
+import { BREAKABLES } from "../../core/magic-config.js";
 
 const TUNNEL_LANTERN_MIN_LENGTH = 3.5;
 

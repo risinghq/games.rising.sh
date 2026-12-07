@@ -1,26 +1,10 @@
 // ---- camera -------------------------------------------------------------------------------
-import { PI, V3, dampA, dampf, rnd } from "../core/shared.js";
-import { camera } from "../world/scene.js";
-import { player } from "../chars/population/placement.js";
-import type { ActorCam } from "./particles.js";
-import { EDITOR } from "../editor/api.js";
+import { dampA, dampf, rnd } from "../core/shared.js";
+import { CAM } from "../registry/cam.js";
+import { camera } from "../registry/scene.js";
+import { player } from "../registry/placement.js";
+import { EDITOR } from "../registry/editor.js";
 
-export const CAM: ActorCam = {
-  yaw: PI / 4,
-  yawT: PI / 4,
-  pitch: 0.92,
-  dist: 21,
-  distT: 21,
-  tgt: new V3(),
-  intro: true,
-  introA: 0.6,
-  inK: 0,
-  focus: null,
-  talk: null,
-  shake: 0,
-  dlgK: 0,
-  _dlgEl: null,
-};
 export function updateCamera(dt: number) {
   if (EDITOR.active) {
     EDITOR.camera(dt);

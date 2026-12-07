@@ -1,24 +1,24 @@
 import { rnd } from "../core/shared.js";
 import { SITES } from "../regions/region-types-paths.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import { PS, _pc, burst } from "../systems/particles.js";
-import { CAM } from "../systems/camera.js";
-import { UI } from "../ui/compose.js";
+import { CAM } from "../registry/cam.js";
+import { UI } from "../registry/ui.js";
 import { G, giveSpark, qSet, saveGame } from "../state.js";
 import { wait } from "../dialog/waits.js";
 import { choose, say } from "../dialog/dialogue.js";
 import { cutscene } from "../dialog/cutscene.js";
 import { camFocus } from "../dialog/camera.js";
-import { MAGIC } from "../magic/magic-types-config.js";
+import { MAGIC } from "../core/magic-config.js";
 import { spawnBoss } from "../combat/boss-fight.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryXYZ } from "../story/types-and-helpers.js";
 import { BR, EL, N } from "../story/types-and-helpers.js";
-import { giveHat } from "../world/collectibles.js";
+import { giveHat } from "../setup/collectibles.js";
 import type { StoryEnemy } from "../world/shared-types-helpers.js";
 import { STORY, face } from "../world/shared-types-helpers.js";
-import { placeFieldCrowd, trollAwakePose } from "../world/npc-state.js";
-import { HEART_TINT } from "./shared.js";
+import { placeFieldCrowd, trollAwakePose } from "../setup/npc-state.js";
+import { HEART_TINT } from "../registry/memories.js";
 
 // ---- act three: the Gloamwood -------------------------------------------------------------------------------------------------
 export async function sceneHollow(): Promise<void> {

@@ -3,12 +3,18 @@ import { addCircW } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height-cache.js";
 import { SITES } from "../regions/region-types-paths.js";
 import { CHARS } from "../chars/models/parts.js";
-import { PARTY } from "../chars/population/placement.js";
+import { PARTY } from "../registry/placement.js";
 import { G, q } from "../state.js";
 import type { StoryCharacter, StoryID } from "../story/types-and-helpers.js";
 import { EL, N } from "../story/types-and-helpers.js";
-import type { StoryField } from "./shared-types-helpers.js";
-import { HAT_OBJ, STORY, face, goHome, putAt } from "./shared-types-helpers.js";
+import type { StoryField } from "../world/shared-types-helpers.js";
+import {
+  HAT_OBJ,
+  STORY,
+  face,
+  goHome,
+  putAt,
+} from "../world/shared-types-helpers.js";
 import { carryShow, placeToadHome } from "./carryables.js";
 
 // ---- where everyone should be, given how far the night has gone -----------------------------------------------------------------

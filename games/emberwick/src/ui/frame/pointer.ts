@@ -1,14 +1,14 @@
 // ---- frame: the arrow toward the objective ---------------------------------------------------------------------------------------
 import type * as THREE from "three";
-import { camera } from "../../world/scene.js";
+import { camera } from "../../registry/scene.js";
 import { UG } from "../../under/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { _pv } from "../../systems/underground.js";
-import { $ } from "../shared.js";
+import { $ } from "../../core/dom.js";
 import { _pv2 } from "../support.js";
-import { UI } from "../compose.js";
+import { UI } from "../../registry/ui.js";
 import { DLG } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
+import { SCENE } from "../../registry/cutscene.js";
 
 const FRAME_POINTER_RADIUS_PX = 46,
   FRAME_POINTER_MIN_DISTANCE = 9,

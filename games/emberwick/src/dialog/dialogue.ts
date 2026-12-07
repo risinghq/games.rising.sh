@@ -1,7 +1,7 @@
 import type { Character } from "../chars/character.js";
-import { PARTY } from "../chars/population/placement.js";
-import { CAM } from "../systems/camera.js";
-import { UI } from "../ui/compose.js";
+import { PARTY } from "../registry/placement.js";
+import { CAM } from "../registry/cam.js";
+import { UI } from "../registry/ui.js";
 import type {
   RulesDialogChoice,
   RulesDialogChoiceInput,
@@ -10,7 +10,7 @@ import type {
   RulesDialogueSpeaker,
   RulesSpeaker,
 } from "./types.js";
-import { SCENE } from "./scene.js";
+import { SCENE } from "../registry/cutscene.js";
 import { camKeep } from "./camera.js";
 import { AUDIO } from "../audio/audio.js";
 

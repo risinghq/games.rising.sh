@@ -13,16 +13,16 @@ import {
   SPARKLES,
 } from "../../props/context.js";
 import { BUILDINGS, DOORS } from "../../core/geometry/building-state.js";
-import { CANOPIES, NO_GRASS, PATHS } from "../../world/scene.js";
+import { CANOPIES, NO_GRASS, PATHS } from "../../registry/scene.js";
 import { KFIRES } from "../../core/kfires.js";
 import { ANIMALS, CHARS } from "../../chars/models/parts.js";
 import { BLOB_GEO } from "../../chars/models/blob-shadow.js";
 import { CUT } from "../../systems/cutaway.js";
-import { INTERACT, SPOTS } from "../../systems/interaction-state.js";
-import { MAPDOTS } from "../../ui/shared.js";
+import { INTERACT, SPOTS } from "../../registry/interaction.js";
+import { MAPDOTS } from "../../registry/map-dots.js";
 import { DLG } from "../../dialog/dialogue.js";
-import { BREAKABLES, REVEALS } from "../../magic/magic-types-config.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { BREAKABLES, REVEALS } from "../../core/magic-config.js";
+import { COMBAT } from "../../registry/combat.js";
 import type {
   EditorCapture,
   EditorCaptureKey,

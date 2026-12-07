@@ -9,13 +9,13 @@ import { MET } from "../props/context.js";
 import { withLocal } from "../core/geometry/building-state.js";
 import { UG } from "../under/state.js";
 import { charMatFree } from "../chars/models/parts.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { NIGHT } from "../systems/lighting/light-pool.js";
 import { CUT } from "../systems/cutaway.js";
 import { G } from "../state.js";
-import { MAGIC } from "./magic-types-config.js";
-import { HEART_TINT } from "../scenes/shared.js";
+import { MAGIC } from "../core/magic-config.js";
+import { HEART_TINT } from "../registry/memories.js";
 
 // ---- the lantern -----------------------------------------------------------------------------------------------
 export function giveLantern(): void {

@@ -10,7 +10,7 @@ import { WOOD } from "../../props/context.js";
 import { barrel } from "../../props/interior-fixtures.js";
 import { hayBale } from "../../props/specialty-fixtures.js";
 import { cart, fence, scarecrow, well } from "../../props/outdoor.js";
-import { NO_GRASS } from "../../world/scene.js";
+import { NO_GRASS } from "../../registry/scene.js";
 import { plant } from "../../vegetation/instancing.js";
 import { SITES } from "../region-types-paths.js";
 import { startSouthfieldsBatch } from "./road.js";

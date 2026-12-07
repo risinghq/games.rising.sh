@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { recordEmits } from "../core/geometry/emission.js";
 import { PHYS } from "../core/physics.js";
 import type { GeomBaseVeg } from "./types.js";
-import { CANOPIES } from "./scene.js";
+import { CANOPIES } from "../registry/scene.js";
 
 // ---- vegetation ---------------------------------------------------------------
 // Every tree, bush and rock of the base world is remembered (where its triangles went, its collider,

@@ -4,10 +4,10 @@ import type { CoreMover } from "../core/terrain/movement.js";
 import { moveChar } from "../core/terrain/movement.js";
 import type { ActorEntity } from "../chars/types.js";
 import type { Character } from "../chars/character.js";
-import { PARTY, player } from "../chars/population/placement.js";
-import { trailPush } from "../systems/trail.js";
+import { PARTY, player } from "../registry/placement.js";
+import { trailPush } from "../registry/trail.js";
 import type { RulesDialogueActor, RulesMover } from "./types.js";
-import { SCENE } from "./scene.js";
+import { SCENE } from "../registry/cutscene.js";
 
 const MOVER_DEFAULT_SPEED = 1.6;
 const MOVER_TIMEOUT_FACTOR = 1.8;

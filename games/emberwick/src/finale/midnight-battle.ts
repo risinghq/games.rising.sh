@@ -2,16 +2,16 @@
 // it advances the clock toward midnight, frees ringed gloamlings to attack, refills the ring
 // and slams the ground under the player. The fight gets faster in its last stretch.
 import { TAU, clamp, lerp, rnd } from "../core/shared.js";
-import { player } from "../chars/population/placement.js";
-import { TIME } from "../systems/lighting/time-keys.js";
-import { SCENE } from "../dialog/scene.js";
-import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { player } from "../registry/placement.js";
+import { TIME } from "../registry/time-keys.js";
+import { SCENE } from "../registry/cutscene.js";
+import { COMBAT } from "../registry/combat.js";
 import { spawnEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { shadowSlam } from "../combat/shadow-slam.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryEnemy } from "../world/shared-types-helpers.js";
-import { FIELD } from "../world/npc-state.js";
-import { FINALE } from "./midnight-field/state.js";
+import { FIELD } from "../setup/npc-state.js";
+import { FINALE } from "../registry/finale.js";
 
 export const MIDNIGHT_BATTLE_SECONDS = 46;
 export const FIRST_REINFORCEMENT_DELAY = 1.5;

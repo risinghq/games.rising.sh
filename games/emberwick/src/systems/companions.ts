@@ -4,15 +4,15 @@ import { groundAt, pushOut } from "../core/terrain/ground.js";
 import { moveChar } from "../core/terrain/movement.js";
 import { UG } from "../under/state.js";
 import type { Character } from "../chars/character.js";
-import { PARTY, player } from "../chars/population/placement.js";
+import { PARTY, player } from "../registry/placement.js";
 import { PS, _pc } from "./particles.js";
 import { NIGHT, ORB } from "./lighting/light-pool.js";
 import { CUT } from "./cutaway.js";
 import { ugSnap } from "./underground.js";
-import { CAM } from "./camera.js";
+import { CAM } from "../registry/cam.js";
 import { INPUT } from "./input/state.js";
 import { PV } from "./player.js";
-import { TRAIL, trailAt, trailPush } from "./trail.js";
+import { TRAIL, trailAt, trailPush } from "../registry/trail.js";
 
 export function teleportParty(
   x: number,

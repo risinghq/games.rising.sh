@@ -1,11 +1,12 @@
 import { entriesOf, qsaAll } from "../core/shared.js";
-import { renderer } from "../world/scene.js";
-import { $, curly } from "./shared.js";
-import { UI } from "./compose.js";
+import { renderer } from "../registry/scene.js";
+import { curly } from "./shared.js";
+import { $ } from "../core/dom.js";
+import { UI } from "../registry/ui.js";
 import { G, SPARK_TOTAL, q } from "../state.js";
-import { SPELLS, SPELL_ORDER } from "../magic/magic-types-config.js";
-import { QUESTS } from "../story/quests/book.js";
-import { HATS, ITEMS, SPARK_NAMES } from "../story/quests/items.js";
+import { SPELLS, SPELL_ORDER } from "../core/magic-config.js";
+import { QUESTS } from "../registry/quests.js";
+import { HATS, ITEMS, SPARK_NAMES } from "../registry/items.js";
 
 const SOURCE: Record<string, string> = {
   hearth: "a hearth",

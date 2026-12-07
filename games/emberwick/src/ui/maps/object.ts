@@ -16,7 +16,7 @@ import {
   mapParseSaveCode,
   mapSaveCodeOf,
 } from "./save-code.js";
-import { UI } from "../compose.js";
+import { UI } from "../../registry/ui.js";
 
 export const mapsUI = {
   buildMap() {

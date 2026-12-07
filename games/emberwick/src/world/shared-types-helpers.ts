@@ -13,7 +13,7 @@ import { groundAt } from "../core/terrain/ground.js";
 import { MET } from "../props/context.js";
 import type { Building } from "../core/geometry/building-state.js";
 import { withLocal } from "../core/geometry/building-state.js";
-import type { RulesBreakable } from "../magic/magic-types-config.js";
+import type { RulesBreakable } from "../core/magic-config.js";
 import type { GloamMaterial } from "../combat/enemy-core/gloam-material.js";
 import type {
   RulesCombatZone,

@@ -4,13 +4,13 @@ import { inWorld, terrainH } from "../core/terrain/height-cache.js";
 import { LAMPS } from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { CUT } from "../systems/cutaway.js";
 import { DLG } from "../dialog/dialogue.js";
-import { SCENE } from "../dialog/scene.js";
+import { SCENE } from "../registry/cutscene.js";
 import type { RulesSafeCircle } from "./enemy-core/types.js";
-import { COMBAT } from "./enemy-core/state-stats.js";
+import { COMBAT } from "../registry/combat.js";
 import { spawnEnemy } from "./enemy-core/enemy-lifecycle.js";
 
 // ---- spawning ---------------------------------------------------------------------------------------------------------

@@ -1,14 +1,15 @@
 // ---- frame: region banners and the place label -----------------------------------------------------------------------------------
 import { escH } from "../../core/shared.js";
 import { UG, UGZ } from "../../under/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { CUT } from "../../systems/cutaway.js";
-import { CAM } from "../../systems/camera.js";
-import { $, REGION_NAMES, regionAt } from "../shared.js";
-import { UI } from "../compose.js";
-import { SCENE } from "../../dialog/scene.js";
+import { CAM } from "../../registry/cam.js";
+import { REGION_NAMES, regionAt } from "../shared.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
+import { SCENE } from "../../registry/cutscene.js";
 import { AREAS } from "../../areas/runtime/area-registry/registry.js";
-import { EDITOR } from "../../editor/api.js";
+import { EDITOR } from "../../registry/editor.js";
 
 const FRAME_REGION_CHECK_SECONDS = 0.5,
   FRAME_OWN_PLACE_SUBTITLE = "a place of your own";

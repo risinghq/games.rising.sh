@@ -1,5 +1,5 @@
 // ---- layout breakpoints and the buttons a finger needs where a keyboard would do ---------------
-import { $ } from "../../ui/shared.js";
+import { $ } from "../../core/dom.js";
 import { AK } from "../../areas/catalogue/kinds.js";
 import type { EditorUi } from "../types-state.js";
 import { EDIT } from "../types-state.js";

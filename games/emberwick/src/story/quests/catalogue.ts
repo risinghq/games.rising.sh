@@ -1,5 +1,5 @@
 // ---- the quest catalogue, keyed by quest id (the key order is the journal order) -------------------
-import { QUESTS } from "./book.js";
+import { QUESTS } from "../../registry/quests.js";
 import { MAIN_QUEST } from "./main.js";
 import {
   BASIL_QUEST,

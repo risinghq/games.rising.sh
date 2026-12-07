@@ -17,6 +17,28 @@ modules write is changed through an exported setter, because an import cannot be
 assigned to. Upstream's `'__THREE__'` placeholder is now a plain
 `import * as THREE from 'three'`, pinned to upstream's 0.170.0.
 
+## Layers
+
+Fallow enforces the layers ([.fallowrc.json](../../.fallowrc.json)). A layer
+imports values only from itself and the layers listed before it. An
+`import type` may point at a later layer.
+
+1. `core/`, `props/`, `build/`: geometry, materials, terrain and the build
+   steps. Nothing from the game's state.
+2. `registry/` and `state.ts`: the singletons the game shares (the scene, the
+   camera rig `CAM`, the UI, editor, cutscene and quest tables, the `TALK`
+   conversation table). Each is a declaration with no behaviour. Content modules
+   fill them in at boot (`setup/setup-story.ts`).
+3. `world/`, `vegetation/`, `village/`, `under/`, `regions/`: the places.
+4. `chars/`, `audio/`, `dialog/`, `systems/`, `combat/`, `magic/`: what runs
+   each frame.
+5. `story/`, `finale/`, `scenes/`, `setup/`: the narrative and its wiring.
+6. `ui/`, `areas/`, `editor/`, `main/` and `entry.ts`: the top.
+
+A module that two layers need goes down to `registry/`, and the layer that owns
+the behaviour writes into it. `registerConversations()` and `registerQuests()`
+do this for `TALK` and the quests.
+
 The source is TypeScript checked with `strict`; `tsc --noEmit` checks `src/`.
 The page loads its fonts from Google Fonts.
 

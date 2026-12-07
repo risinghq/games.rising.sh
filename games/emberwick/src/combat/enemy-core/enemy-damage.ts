@@ -1,5 +1,5 @@
 // ---- damage: hits on enemies and what happens when one runs out of health ------------------------------------------------
-import { COMBAT } from "./state-stats.js";
+import { COMBAT } from "../../registry/combat.js";
 import type { RulesEnemy } from "./types.js";
 import { killEnemy } from "./enemy-lifecycle.js";
 import { bossDefeated } from "../boss-fight.js";

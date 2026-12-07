@@ -6,7 +6,7 @@ import { PAT } from "../core/materials/pattern-ids-uniforms.js";
 import { ball, box, cyl, lathe, torus } from "../core/geometry/primitives.js";
 import { addCircW, addColW } from "../core/physics.js";
 import type { Building } from "../core/geometry/building-state.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import type {
   ActorCircle,
   ActorEntity,
@@ -21,7 +21,7 @@ import {
   partMesh,
   setPART_MAT,
 } from "./models/parts.js";
-import { player } from "./population/placement.js";
+import { player } from "../registry/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { _pv } from "../systems/underground.js";
 

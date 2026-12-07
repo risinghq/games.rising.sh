@@ -6,7 +6,7 @@ import { B } from "@/core/geometry/builder.js";
 import { box } from "@/core/geometry/primitives.js";
 import { addColW } from "@/core/physics.js";
 import { withLocal } from "@/core/geometry/building-state.js";
-import { scene } from "@/world/scene.js";
+import { scene } from "@/registry/scene.js";
 import { UGM, UGMAT, UGP } from "../../state.js";
 
 const FAKE_WALL_X = 6.95;

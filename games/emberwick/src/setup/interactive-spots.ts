@@ -2,14 +2,14 @@ import { SITES } from "../regions/region-types-paths.js";
 import { UGP } from "../under/state.js";
 import { V } from "../village/state.js";
 import { CUT } from "../systems/cutaway.js";
-import { SPOTS } from "../systems/interaction-state.js";
+import { SPOTS } from "../registry/interaction.js";
 import { G, q, qSet } from "../state.js";
 import { say } from "../dialog/dialogue.js";
 import { cutscene } from "../dialog/cutscene.js";
-import { MAGIC } from "../magic/magic-types-config.js";
+import { MAGIC } from "../core/magic-config.js";
 import type { StoryXYZ } from "../story/types-and-helpers.js";
 import { BR, EL } from "../story/types-and-helpers.js";
-import { STORY } from "./shared-types-helpers.js";
+import { STORY } from "../world/shared-types-helpers.js";
 import { carryShow } from "./carryables.js";
 
 // ---- interactive spots that aren't fires or people ---------------------------------------------------------------------

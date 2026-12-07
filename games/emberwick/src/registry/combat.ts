@@ -1,4 +1,7 @@
-import type { RulesCombatState, RulesEnemyStats } from "./types.js";
+import type {
+  RulesCombatState,
+  RulesEnemyStats,
+} from "../combat/enemy-core/types.js";
 
 export const COMBAT: RulesCombatState = {
   enemies: [],

@@ -1,5 +1,5 @@
 import { EDIT } from "./types-state.js";
-import { EDITOR } from "./api.js";
+import { EDITOR } from "../registry/editor.js";
 import { editClose, editOpen } from "./session.js";
 import { edGround, edPick, edScreen, editorCamera } from "./camera-pick.js";
 import { edAreaAt, edPlaceAt, edSetTool } from "./objects/index.js";

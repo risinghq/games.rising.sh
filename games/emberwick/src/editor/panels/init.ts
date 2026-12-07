@@ -1,6 +1,6 @@
 // ---- the editor panels: one-time setup ---------------------------------------------------------
 import * as THREE from "three";
-import { $ } from "../../ui/shared.js";
+import { $ } from "../../core/dom.js";
 import type { EditorUi } from "../types-state.js";
 import { EDIT } from "../types-state.js";
 import {

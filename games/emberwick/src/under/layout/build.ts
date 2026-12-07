@@ -5,7 +5,7 @@ import { worldMat } from "../../core/materials/world-material.js";
 import { MOUTH } from "../../core/terrain/layout.js";
 import { addCarve } from "../../core/terrain/carves.js";
 import type { Building } from "../../core/geometry/building-state.js";
-import { scene } from "../../world/scene.js";
+import { scene } from "../../registry/scene.js";
 import { makeWater } from "../../world/water.js";
 import type { RegionPoint } from "../../vegetation/vegetation-types.js";
 import { UGB, UGM, UGMAT, UGP, UGR, UGS, UGZ, setUGMAT } from "../state.js";

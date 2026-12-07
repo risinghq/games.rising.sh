@@ -1,8 +1,9 @@
 import { entriesOf } from "../core/shared.js";
-import { $, curly } from "./shared.js";
+import { curly } from "./shared.js";
+import { $ } from "../core/dom.js";
 import { G, SPARK_TOTAL, hasFieldCheckpoint } from "../state.js";
-import { QUESTS } from "../story/quests/book.js";
-import { HATS } from "../story/quests/items.js";
+import { QUESTS } from "../registry/quests.js";
+import { HATS } from "../registry/items.js";
 
 export const menuEndingUI = {
   // ---- ending ---------------------------------------------------------------------------------------------

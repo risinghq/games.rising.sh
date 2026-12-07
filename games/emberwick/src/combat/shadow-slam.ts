@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { PI } from "../core/shared.js";
 import { groundAt } from "../core/terrain/ground.js";
-import { scene } from "../world/scene.js";
-import { player } from "../chars/population/placement.js";
-import { COMBAT } from "./enemy-core/state-stats.js";
+import { scene } from "../registry/scene.js";
+import { player } from "../registry/placement.js";
+import { COMBAT } from "../registry/combat.js";
 
 const DECAL_GEO = new THREE.CircleGeometry(1, 32).rotateX(-PI / 2);
 

@@ -1,8 +1,8 @@
 // ---- editor input: keyboard ---------------------------------------------------------------------------------------------------
-import { renderer } from "../../world/scene.js";
-import { CAM } from "../../systems/camera.js";
-import { $ } from "../../ui/shared.js";
-import { UI } from "../../ui/compose.js";
+import { renderer } from "../../registry/scene.js";
+import { CAM } from "../../registry/cam.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { EDIT } from "../types-state.js";
 import { editClose, editOpen } from "../session.js";
 import { edFly } from "../camera-pick.js";

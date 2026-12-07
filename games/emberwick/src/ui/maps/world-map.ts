@@ -2,9 +2,10 @@
 import { TAU } from "../../core/shared.js";
 import { KFIRES } from "../../core/kfires.js";
 import { UG } from "../../under/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import type { ActorMapSpot } from "../shared.js";
-import { $, MAPR, MAP_LABELS } from "../shared.js";
+import { MAPR, MAP_LABELS } from "../shared.js";
+import { $ } from "../../core/dom.js";
 import {
   MAP_COLD_FIRE_BIG,
   MAP_FOLK_DOT,
@@ -14,13 +15,13 @@ import {
   mapProjector,
   mapTargetDiamond,
 } from "./style.js";
-import { UI } from "../compose.js";
+import { UI } from "../../registry/ui.js";
 import { G } from "../../state.js";
 import { DLG } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { SCENE } from "../../registry/cutscene.js";
+import { COMBAT } from "../../registry/combat.js";
 import { fastTravel } from "../../scenes/lifecycle.js";
-import { EDITOR } from "../../editor/api.js";
+import { EDITOR } from "../../registry/editor.js";
 
 const WORLD_MAP_SHADE = "rgba(10,8,6,0.18)";
 const MAP_LABEL_FONT_SIZE = 28;

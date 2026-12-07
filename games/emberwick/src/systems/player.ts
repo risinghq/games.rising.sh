@@ -5,20 +5,20 @@ import type { CoreGroundHit } from "../core/terrain/ground.js";
 import { groundAt, pushOut } from "../core/terrain/ground.js";
 import { moveChar } from "../core/terrain/movement.js";
 import { UG } from "../under/state.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import type { ActorPv } from "./particles.js";
-import { trailPush } from "./trail.js";
+import { trailPush } from "../registry/trail.js";
 import { CUT } from "./cutaway.js";
-import { CAM } from "./camera.js";
+import { CAM } from "../registry/cam.js";
 import { INPUT, KEYS, marker } from "./input/state.js";
-import { UI } from "../ui/compose.js";
+import { UI } from "../registry/ui.js";
 import { G } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
-import { SCENE } from "../dialog/scene.js";
+import { SCENE } from "../registry/cutscene.js";
 import { isMoving } from "../dialog/movers.js";
-import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../registry/combat.js";
 import { AUDIO } from "../audio/audio.js";
-import { EDITOR } from "../editor/api.js";
+import { EDITOR } from "../registry/editor.js";
 
 export const PV: ActorPv = {
   vx: 0,

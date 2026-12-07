@@ -1,7 +1,7 @@
 import { rnd } from "../../core/shared.js";
 import { SITES } from "../../regions/region-types-paths.js";
 import { PS, _pc } from "../../systems/particles.js";
-import { UI } from "../../ui/compose.js";
+import { UI } from "../../registry/ui.js";
 import { G, qSet } from "../../state.js";
 import { wait } from "../../dialog/waits.js";
 import { say } from "../../dialog/dialogue.js";
@@ -12,7 +12,7 @@ import { ring } from "../../magic/effects.js";
 import { AUDIO } from "../../audio/audio.js";
 import type { StoryFire, StoryXYZ } from "../../story/types-and-helpers.js";
 import { BR, EL } from "../../story/types-and-helpers.js";
-import { openSlab } from "../../world/barrow.js";
+import { openSlab } from "../../setup/barrow.js";
 import { STATE, STONE_ORDER } from "../shared.js";
 
 export function stoneKindled(fire: StoryFire): void {

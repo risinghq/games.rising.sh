@@ -1,5 +1,6 @@
-import { $, curly } from "./shared.js";
-import { UI } from "./compose.js";
+import { curly } from "./shared.js";
+import { $ } from "../core/dom.js";
+import { UI } from "../registry/ui.js";
 import type {
   RulesDialogChoice,
   RulesDialogueSpeaker,

@@ -3,20 +3,20 @@ import { KFIRES } from "../core/kfires.js";
 import { UG } from "../under/state.js";
 import { CHARS } from "../chars/models/parts.js";
 import type { Character } from "../chars/character.js";
-import { PARTY, player } from "../chars/population/placement.js";
+import { PARTY, player } from "../registry/placement.js";
 import type { ActorInteractable } from "./particles.js";
-import { INTERACT, SPOTS } from "./interaction-state.js";
+import { INTERACT, SPOTS } from "../registry/interaction.js";
 import { CUT } from "./cutaway.js";
-import { CAM } from "./camera.js";
+import { CAM } from "../registry/cam.js";
 import { INPUT } from "./input/state.js";
-import { UI } from "../ui/compose.js";
+import { UI } from "../registry/ui.js";
 import { G } from "../state.js";
 import { DLG, dlgAdvance } from "../dialog/dialogue.js";
 import { startTalk } from "../dialog/conversation.js";
-import { SCENE } from "../dialog/scene.js";
-import { MAGIC } from "../magic/magic-types-config.js";
+import { SCENE } from "../registry/cutscene.js";
+import { MAGIC } from "../core/magic-config.js";
 import { kindleAction } from "../magic/fire/kindling.js";
-import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../registry/combat.js";
 
 /** How near an interactable must be to become the current one, by kind. */
 const REACH: Record<string, number> = { fire: 2.6, npc: 2.5 };

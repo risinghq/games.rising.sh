@@ -8,7 +8,7 @@ import { terrainH } from "../../core/terrain/height-cache.js";
 import { WOOD, gy } from "../../props/context.js";
 import { hayBale } from "../../props/specialty-fixtures.js";
 import { fence, scarecrow } from "../../props/outdoor.js";
-import { NO_GRASS } from "../../world/scene.js";
+import { NO_GRASS } from "../../registry/scene.js";
 import { OUT } from "../../core/geometry/batches.js";
 import { buildWheat } from "../../world/crops.js";
 import { buildWindmill } from "../windmill.js";

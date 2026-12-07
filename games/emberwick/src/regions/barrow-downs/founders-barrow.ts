@@ -4,7 +4,7 @@ import { PAT } from "../../core/materials/pattern-ids-uniforms.js";
 import { B } from "../../core/geometry/builder.js";
 import { sph } from "../../core/geometry/primitives.js";
 import { addCircW } from "../../core/physics.js";
-import { NO_GRASS, scene } from "../../world/scene.js";
+import { NO_GRASS, scene } from "../../registry/scene.js";
 import { OUT } from "../../core/geometry/batches.js";
 import { SITES } from "../region-types-paths.js";
 import { standingStone } from "../region-setpieces.js";

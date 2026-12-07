@@ -1,4 +1,4 @@
-import { $ } from "../../ui/shared.js";
+import { $ } from "../../core/dom.js";
 import type {
   EditorArea,
   EditorKind,

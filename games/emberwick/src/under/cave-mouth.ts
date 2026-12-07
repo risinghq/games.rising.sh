@@ -7,7 +7,7 @@ import { box, cyl, sph, torus } from "../core/geometry/primitives.js";
 import { addCircW, colCirc } from "../core/physics.js";
 import { MOUTH } from "../core/terrain/layout.js";
 import { WOOD, gy } from "../props/context.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 import { OUT } from "../core/geometry/batches.js";
 import { UGP } from "./state.js";
 import { bones } from "./props/remains.js";

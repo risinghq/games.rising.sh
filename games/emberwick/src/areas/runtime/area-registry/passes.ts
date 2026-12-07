@@ -5,7 +5,7 @@ import { Batch } from "@/core/geometry/batches.js";
 import { B, UD0 } from "@/core/geometry/builder.js";
 import { terrainH } from "@/core/terrain/height-cache.js";
 import { CTX } from "@/props/context.js";
-import { NO_GRASS } from "@/world/scene.js";
+import { NO_GRASS } from "@/registry/scene.js";
 import { fireVisual } from "@/magic/fire/index.js";
 import type {
   EditorBounds,

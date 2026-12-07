@@ -3,8 +3,8 @@
 //  dead fires with it, and spend it on spells. Each kind of fire teaches one.
 // ============================================================================
 import type * as THREE from "three";
-import type { CoreEmitter } from "../core/emitters.js";
-import type { RegionKFire } from "../core/kfires.js";
+import type { CoreEmitter } from "./emitters.js";
+import type { RegionKFire } from "./kfires.js";
 
 type RulesSpellKind = "hearth" | "forge" | "candle" | "wisp";
 interface RulesSpell {

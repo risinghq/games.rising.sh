@@ -6,7 +6,7 @@ import { B } from "../core/geometry/builder.js";
 import { addCircW } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height-cache.js";
 import { withLocal } from "../core/geometry/building-state.js";
-import { CANOPIES, scene } from "../world/scene.js";
+import { CANOPIES, scene } from "../registry/scene.js";
 import { BASEVEG } from "../world/vegetation-state.js";
 import type {
   RegionPlantOpts,

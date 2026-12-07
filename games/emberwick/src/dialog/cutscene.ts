@@ -1,7 +1,7 @@
-import { CAM } from "../systems/camera.js";
-import { UI } from "../ui/compose.js";
+import { CAM } from "../registry/cam.js";
+import { UI } from "../registry/ui.js";
 import { DLG } from "./dialogue.js";
-import { SCENE } from "./scene.js";
+import { SCENE } from "../registry/cutscene.js";
 import { quietTalkers, stopPlayerMovement } from "./stage.js";
 
 // A cutscene borrows the dialogue state. A conversation that was already open is left open when it ends.

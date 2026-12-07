@@ -9,7 +9,7 @@ import { colCirc } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height-cache.js";
 import { ANIMS, MET, WOOD } from "../props/context.js";
 import { withLocal } from "../core/geometry/building-state.js";
-import { scene } from "../world/scene.js";
+import { scene } from "../registry/scene.js";
 
 export function buildWindmill(x: number, z: number) {
   const y = terrainH(x, z) - 0.2;

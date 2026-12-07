@@ -132,6 +132,43 @@
         "patterns": ["games/emberwick/src/build/**"]
       },
       {
+        "name": "emberwick-registry",
+        "patterns": [
+          "games/emberwick/src/registry/**",
+          "games/emberwick/src/state.ts"
+        ]
+      },
+      {
+        "name": "emberwick-world",
+        "patterns": [
+          "games/emberwick/src/world/**",
+          "games/emberwick/src/vegetation/**",
+          "games/emberwick/src/village/**",
+          "games/emberwick/src/under/**",
+          "games/emberwick/src/regions/**"
+        ]
+      },
+      {
+        "name": "emberwick-engine",
+        "patterns": [
+          "games/emberwick/src/chars/**",
+          "games/emberwick/src/audio/**",
+          "games/emberwick/src/dialog/**",
+          "games/emberwick/src/systems/**",
+          "games/emberwick/src/combat/**",
+          "games/emberwick/src/magic/**"
+        ]
+      },
+      {
+        "name": "emberwick-story",
+        "patterns": [
+          "games/emberwick/src/story/**",
+          "games/emberwick/src/finale/**",
+          "games/emberwick/src/scenes/**",
+          "games/emberwick/src/setup/**"
+        ]
+      },
+      {
         "name": "emberwick",
         "patterns": ["games/emberwick/**"]
       },
@@ -250,8 +287,68 @@
         "allow": ["kit", "emberwick-core", "emberwick-props"]
       },
       {
+        "from": "emberwick-registry",
+        "allow": [
+          "kit",
+          "emberwick-core",
+          "emberwick-props",
+          "emberwick-build"
+        ],
+        "allowTypeOnly": [
+          "emberwick-world",
+          "emberwick-engine",
+          "emberwick-story",
+          "emberwick"
+        ]
+      },
+      {
+        "from": "emberwick-world",
+        "allow": [
+          "kit",
+          "emberwick-core",
+          "emberwick-props",
+          "emberwick-build",
+          "emberwick-registry"
+        ],
+        "allowTypeOnly": ["emberwick-engine", "emberwick-story", "emberwick"]
+      },
+      {
+        "from": "emberwick-engine",
+        "allow": [
+          "kit",
+          "emberwick-core",
+          "emberwick-props",
+          "emberwick-build",
+          "emberwick-registry",
+          "emberwick-world"
+        ],
+        "allowTypeOnly": ["emberwick-story", "emberwick"]
+      },
+      {
+        "from": "emberwick-story",
+        "allow": [
+          "kit",
+          "emberwick-core",
+          "emberwick-props",
+          "emberwick-build",
+          "emberwick-registry",
+          "emberwick-world",
+          "emberwick-engine"
+        ],
+        "allowTypeOnly": ["emberwick"]
+      },
+      {
         "from": "emberwick",
-        "allow": ["kit", "emberwick-core", "emberwick-props", "emberwick-build"]
+        "allow": [
+          "kit",
+          "emberwick-core",
+          "emberwick-props",
+          "emberwick-build",
+          "emberwick-registry",
+          "emberwick-world",
+          "emberwick-engine",
+          "emberwick-story"
+        ]
       },
       {
         "from": "pumpkin-farmer-sim",

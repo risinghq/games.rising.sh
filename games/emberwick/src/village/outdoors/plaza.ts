@@ -29,7 +29,7 @@ import {
   well,
 } from "../../props/outdoor.js";
 import { festivalLine } from "../../props/festival.js";
-import { PLAZA, scene } from "../../world/scene.js";
+import { PLAZA, scene } from "../../registry/scene.js";
 import { makeWater } from "../../world/water.js";
 
 const PLAZA_SEGMENTS = 56;

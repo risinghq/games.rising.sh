@@ -1,14 +1,15 @@
 import { R } from "../../core/shared.js";
 import type { ActorEntity } from "../../chars/types.js";
 import type { Character } from "../../chars/character.js";
-import { PARTY } from "../../chars/population/placement.js";
-import { TIME } from "../../systems/lighting/time-keys.js";
+import { PARTY } from "../../registry/placement.js";
+import { TIME } from "../../registry/time-keys.js";
 import { CUT } from "../../systems/cutaway.js";
-import { $, curly } from "../shared.js";
+import { curly } from "../shared.js";
+import { $ } from "../../core/dom.js";
 import { BANTER } from "../support.js";
-import { UI } from "../compose.js";
+import { UI } from "../../registry/ui.js";
 import { DLG } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
+import { SCENE } from "../../registry/cutscene.js";
 
 const BANNER_SECONDS = 3.6;
 const QUICK_BANNER_SECONDS = 2.2;

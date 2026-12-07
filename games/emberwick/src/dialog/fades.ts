@@ -1,4 +1,4 @@
-import { UI } from "../ui/compose.js";
+import { UI } from "../registry/ui.js";
 import { wait } from "./waits.js";
 
 const FADE_SECONDS = 0.6;

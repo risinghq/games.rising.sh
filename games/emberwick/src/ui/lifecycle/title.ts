@@ -1,10 +1,10 @@
-import { renderer } from "../../world/scene.js";
-import { CAM } from "../../systems/camera.js";
-import { $ } from "../shared.js";
-import { UI } from "../compose.js";
+import { renderer } from "../../registry/scene.js";
+import { CAM } from "../../registry/cam.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { clearSave, readSave, saveGame } from "../../state.js";
 import { AUDIO } from "../../audio/audio.js";
-import { QUESTS } from "../../story/quests/book.js";
+import { QUESTS } from "../../registry/quests.js";
 import { startGame } from "../../scenes/lifecycle.js";
 
 const NEW_GAME_CONFIRM_MS = 3000;

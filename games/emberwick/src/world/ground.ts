@@ -11,7 +11,7 @@ import {
 import { mountainH, terrainH } from "../core/terrain/height-cache.js";
 import type { GeomVec2 } from "../props/context.js";
 import type { GeomPath } from "./types.js";
-import { PATHS, PLAZA } from "./scene.js";
+import { PATHS, PLAZA } from "../registry/scene.js";
 
 // ---- paths & ground colour ---------------------------------------------------
 export function pathInfo(x: number, z: number) {

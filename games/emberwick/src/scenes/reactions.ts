@@ -1,9 +1,9 @@
 import { PI } from "../core/shared.js";
 import { LAMPS, SITES } from "../regions/region-types-paths.js";
-import { UI } from "../ui/compose.js";
+import { UI } from "../registry/ui.js";
 import { G, HOOK, q, qSet } from "../state.js";
 import { wait } from "../dialog/waits.js";
-import { SPELLS } from "../magic/magic-types-config.js";
+import { SPELLS } from "../core/magic-config.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryFire } from "../story/types-and-helpers.js";
 import { N, fireLit } from "../story/types-and-helpers.js";
@@ -12,7 +12,7 @@ import type {
   StoryEnemy,
 } from "../world/shared-types-helpers.js";
 import { putAt } from "../world/shared-types-helpers.js";
-import { dropHats } from "../world/collectibles.js";
+import { dropHats } from "../setup/collectibles.js";
 import { sceneLit } from "./act-one/arrival.js";
 import { sceneAda, sceneWispLearned } from "./act-two/index.js";
 import { stoneKindled } from "./act-two/kindling-stones.js";

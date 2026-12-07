@@ -3,15 +3,15 @@ import { PI } from "../core/shared.js";
 import { SITES } from "../regions/region-types-paths.js";
 import { KFIRES } from "../core/kfires.js";
 import { CHARS } from "../chars/models/parts.js";
-import { TIME } from "../systems/lighting/time-keys.js";
+import { TIME } from "../registry/time-keys.js";
 import { teleportParty } from "../systems/companions.js";
-import { fixPartyY } from "../ui/support.js";
-import { UI } from "../ui/compose.js";
+import { fixPartyY } from "../systems/party-ground.js";
+import { UI } from "../registry/ui.js";
 import { CLOCK, G, saveGame } from "../state.js";
 import { wait } from "../dialog/waits.js";
-import { MAGIC } from "../magic/magic-types-config.js";
+import { MAGIC } from "../core/magic-config.js";
 import { setFireLit } from "../magic/fire/index.js";
-import { COMBAT } from "../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../registry/combat.js";
 import { killEnemy } from "../combat/enemy-core/enemy-lifecycle.js";
 import { AUDIO } from "../audio/audio.js";
 import type { StoryFire } from "../story/types-and-helpers.js";
@@ -20,9 +20,9 @@ import type {
   StoryEndingCard,
 } from "../world/shared-types-helpers.js";
 import { STORY } from "../world/shared-types-helpers.js";
-import { applyNPCState } from "../world/npc-state.js";
-import { HEART_TINT } from "../scenes/shared.js";
-import { DARK, FINALE } from "./midnight-field/state.js";
+import { applyNPCState } from "../setup/npc-state.js";
+import { HEART_TINT } from "../registry/memories.js";
+import { DARK, FINALE } from "../registry/finale.js";
 import { epilogue, sparkList } from "./epilogue.js";
 
 export async function endGame(kind: StoryEnding): Promise<void> {

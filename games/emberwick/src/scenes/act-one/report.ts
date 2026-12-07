@@ -1,17 +1,17 @@
 // ---- act one: the report to Thom, the gathering in the square, and Hilda's forge ---------------
 import { PI, lerp } from "../../core/shared.js";
 import { CHARS } from "../../chars/models/parts.js";
-import { PARTY, player } from "../../chars/population/placement.js";
+import { PARTY, player } from "../../registry/placement.js";
 import { PS, _pc, burst } from "../../systems/particles.js";
-import { TIME } from "../../systems/lighting/time-keys.js";
-import { CAM } from "../../systems/camera.js";
+import { TIME } from "../../registry/time-keys.js";
+import { CAM } from "../../registry/cam.js";
 import { G, giveSpark, q, qSet } from "../../state.js";
 import { wait } from "../../dialog/waits.js";
 import { choose, say } from "../../dialog/dialogue.js";
 import { cutscene } from "../../dialog/cutscene.js";
 import { camFocus } from "../../dialog/camera.js";
 import { fadeIn, fadeOut } from "../../dialog/fades.js";
-import { MAGIC } from "../../magic/magic-types-config.js";
+import { MAGIC } from "../../core/magic-config.js";
 import { fireById } from "../../magic/fire/index.js";
 import { _lp } from "../../magic/lantern.js";
 import { AUDIO } from "../../audio/audio.js";

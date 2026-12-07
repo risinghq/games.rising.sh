@@ -3,18 +3,18 @@ import { R, lerp, pick, rnd } from "../core/shared.js";
 import { WATER_Y } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height-cache.js";
 import { addEmitter } from "../core/emitters.js";
-import { scene } from "./scene.js";
+import { scene } from "../registry/scene.js";
 import { kfire } from "../core/kfires.js";
 import { UG } from "../under/state.js";
-import { player } from "../chars/population/placement.js";
+import { player } from "../registry/placement.js";
 import { PS, _pc } from "../systems/particles.js";
 import { NIGHT } from "../systems/lighting/light-pool.js";
 import { G } from "../state.js";
 import { DLG } from "../dialog/dialogue.js";
-import { MAGIC } from "../magic/magic-types-config.js";
+import { MAGIC } from "../core/magic-config.js";
 import type { StoryFire } from "../story/types-and-helpers.js";
-import type { StoryEmitter } from "./shared-types-helpers.js";
-import { WISPS } from "./shared-types-helpers.js";
+import type { StoryEmitter } from "../world/shared-types-helpers.js";
+import { WISPS } from "../world/shared-types-helpers.js";
 
 // ---- the wisps of the fen -------------------------------------------------------------------------------------
 const WISP_GEO = new THREE.IcosahedronGeometry(0.12, 1);

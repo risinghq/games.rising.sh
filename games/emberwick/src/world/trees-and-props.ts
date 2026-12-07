@@ -6,7 +6,7 @@ import { WATER_Y, addCircW, colCirc } from "../core/physics.js";
 import { terrainH } from "../core/terrain/height-cache.js";
 import type { GeomColor } from "../props/context.js";
 import type { GeomTreeOptions } from "./types.js";
-import { CANOPIES, VEG } from "./scene.js";
+import { CANOPIES, VEG } from "../registry/scene.js";
 import { AUTUMN, GREENS, trackVeg } from "./vegetation-state.js";
 
 export function tree(

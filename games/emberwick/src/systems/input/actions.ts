@@ -1,18 +1,18 @@
 import { V3, rnd } from "../../core/shared.js";
 import { UG } from "../../under/state.js";
-import { player } from "../../chars/population/placement.js";
+import { player } from "../../registry/placement.js";
 import { PS, _pc } from "../particles.js";
-import { CAM } from "../camera.js";
+import { CAM } from "../../registry/cam.js";
 import { INPUT, marker, screenToGround } from "./state.js";
 import { pickAt } from "./pick.js";
 import { PV } from "../player.js";
-import { UI } from "../../ui/compose.js";
+import { UI } from "../../registry/ui.js";
 import { G } from "../../state.js";
 import { DLG, dlgAdvance } from "../../dialog/dialogue.js";
-import { SCENE } from "../../dialog/scene.js";
-import { SPELLS, SPELL_ORDER } from "../../magic/magic-types-config.js";
+import { SCENE } from "../../registry/cutscene.js";
+import { SPELLS, SPELL_ORDER } from "../../core/magic-config.js";
 import { cast } from "../../magic/spells.js";
-import { COMBAT } from "../../combat/enemy-core/state-stats.js";
+import { COMBAT } from "../../registry/combat.js";
 import { AUDIO } from "../../audio/audio.js";
 
 const MARKER_OPACITY = 0.9;

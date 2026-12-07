@@ -1,7 +1,7 @@
 // ---- day / night: the clock and its keyframes -----------------------------------------------------
 import * as THREE from "three";
-import { clamp, lerp } from "../../core/shared.js";
-import type { ActorTimeKey } from "../particles.js";
+import { clamp, lerp } from "../core/shared.js";
+import type { ActorTimeKey } from "../systems/particles.js";
 
 export const TIME = { h: 17.25, rate: 1 / 40, paused: false };
 

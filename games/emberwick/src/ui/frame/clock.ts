@@ -1,9 +1,9 @@
 // ---- frame: clock, sun/moon arc and day label -----------------------------------------------------------------------------------
 import { PI, clamp } from "../../core/shared.js";
-import { PARTY } from "../../chars/population/placement.js";
-import { TIME } from "../../systems/lighting/time-keys.js";
-import { $ } from "../shared.js";
-import { UI } from "../compose.js";
+import { PARTY } from "../../registry/placement.js";
+import { TIME } from "../../registry/time-keys.js";
+import { $ } from "../../core/dom.js";
+import { UI } from "../../registry/ui.js";
 import { G } from "../../state.js";
 
 const FRAME_SUNRISE_HOUR = 5.6,

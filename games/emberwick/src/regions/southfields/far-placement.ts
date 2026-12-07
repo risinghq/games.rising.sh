@@ -3,7 +3,7 @@ import { WATER_Y } from "../../core/physics.js";
 import { riverDist, segDist } from "../../core/terrain/natural-height.js";
 import { mountainH, terrainH } from "../../core/terrain/height-cache.js";
 import { BUILDINGS } from "../../core/geometry/building-state.js";
-import { PATHS } from "../../world/scene.js";
+import { PATHS } from "../../registry/scene.js";
 import { slopeAt } from "../../world/ground.js";
 import { inBuilding } from "../../world/grass-rules.js";
 import type { RegionKeep } from "../region-types-paths.js";
