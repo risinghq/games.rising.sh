@@ -1,5 +1,5 @@
 export const SAVE_KEY = "chroma.save";
-const VERSION = 1;
+export const SAVE_VERSION = 1;
 
 export interface Settings {
   colorblind: boolean;
@@ -41,7 +41,7 @@ export interface RunResult {
 
 export function emptySave(): Save {
   return {
-    version: VERSION,
+    version: SAVE_VERSION,
     settings: { colorblind: false, music: true, sfx: true },
     stats: {
       runs: 0,
@@ -94,7 +94,7 @@ export function parseSave(text: string | null): Save {
     fresh.settings.sfx = false;
   }
   return {
-    version: VERSION,
+    version: SAVE_VERSION,
     settings: merge(fresh.settings, raw.settings),
     stats: merge(fresh.stats, raw.stats),
   };
