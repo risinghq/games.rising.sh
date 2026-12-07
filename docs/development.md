@@ -40,6 +40,15 @@ flags it passes (`noUncheckedIndexedAccess`, `noUnusedLocals`,
 `tools/` and `apps/index` do the same through their own tsconfig, and
 `bun run typecheck:tools` checks the root tools. `check` and `check:ci` run it.
 
+## Dependency versions
+
+The root `package.json` holds a `catalog` for the tools every package shares:
+`typescript`, `vite`, `vite-node`, `vitest` and `@types/node`. A package writes
+`"catalog:"` as the version, so one edit upgrades them all. `three` is not in
+the catalog on purpose. Tree Appreciator is written against r128 (0.128.0),
+Emberwick and Pumpkin Farmer use 0.170.0, and Battle Drones uses ^0.185. Raising
+a game's version changes how it looks, so each game moves on its own.
+
 ## Fallow
 
 ```sh

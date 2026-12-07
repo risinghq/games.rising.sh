@@ -20,10 +20,10 @@
     "phaser": "4.2.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "typescript": "^5.6.0",
-    "vite": "^6.0.0",
-    "vite-node": "^2.1.9",
-    "vitest": "^2.1.0"
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-node": "catalog:",
+    "vitest": "catalog:"
   }
 }
