@@ -49,8 +49,12 @@ ${css}
   </head>
   <body>
     <header class="bar">
-      <a class="mark" href="/">rising.sh</a>
-      <a class="account" href="/account">Account</a>
+      <div class="bar-inner">
+        <a class="mark" href="/">rising<span>.sh</span></a>
+        <nav aria-label="Primary">
+          <a class="pill pill-solid" href="/account">Account</a>
+        </nav>
+      </div>
     </header>
     <main>
       <h1>Games</h1>

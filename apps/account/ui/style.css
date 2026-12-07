@@ -4,20 +4,16 @@
   --hue: 250;
   --surface: oklch(0.99 0.004 var(--hue));
   --surface-raised: oklch(1 0 0);
-  --field: oklch(0.97 0.006 var(--hue));
   --text: oklch(0.23 0.02 var(--hue));
   --text-muted: oklch(0.45 0.02 var(--hue));
   --line: oklch(0.23 0.02 var(--hue) / 0.14);
   --accent: oklch(0.42 0.17 var(--hue));
-  --on-accent: oklch(0.99 0.004 var(--hue));
   --danger: oklch(0.5 0.18 25);
   --shadow:
     0 1px 2px oklch(0.2 0.02 var(--hue) / 0.06),
     0 8px 24px oklch(0.2 0.02 var(--hue) / 0.08);
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --radius: 1rem;
-  --radius-field: 0.625rem;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -25,12 +21,10 @@
   :root {
     --surface: oklch(0.17 0.012 var(--hue));
     --surface-raised: oklch(0.21 0.014 var(--hue));
-    --field: oklch(0.16 0.012 var(--hue));
     --text: oklch(0.95 0.01 var(--hue));
     --text-muted: oklch(0.76 0.02 var(--hue));
     --line: oklch(0.95 0.01 var(--hue) / 0.14);
     --accent: oklch(0.8 0.12 var(--hue));
-    --on-accent: oklch(0.19 0.012 var(--hue));
     --danger: oklch(0.75 0.15 25);
     --shadow: 0 8px 28px oklch(0 0 0 / 0.4);
   }
@@ -50,47 +44,56 @@ body {
 }
 
 .bar {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.bar-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: min(100% - 2rem, 64rem);
+  height: 3.5rem;
   margin-inline: auto;
-  padding-block: 1rem;
 }
 
-.bar a {
+.mark {
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.mark span {
+  color: var(--accent);
+}
+
+.pill {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
   color: var(--text-muted);
   font-size: 0.875rem;
   text-decoration: none;
   transition: color 150ms var(--ease);
 }
 
-.bar a:hover {
+.pill:hover {
   color: var(--text);
-}
-
-.bar .mark {
-  color: var(--text);
-  font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 #root {
-  width: min(100% - 2rem, 24rem);
-  margin: 2rem auto 3rem;
-  padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow);
+  width: min(100% - 2rem, 22rem);
+  margin: clamp(2rem, 14vh, 6rem) auto 3rem;
 }
 
 h1 {
   margin: 0 0 1.25rem;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -104,6 +107,7 @@ p {
 form {
   display: grid;
   gap: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 label {
@@ -116,10 +120,10 @@ label {
 /* 16px keeps iOS from zooming the page when a field takes focus. */
 input {
   min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 1rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-field);
-  background: var(--field);
+  border-radius: 999px;
+  background: var(--surface-raised);
   color: inherit;
   font: inherit;
   font-weight: 400;
@@ -136,11 +140,11 @@ input:focus-visible {
 
 button {
   min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.25rem;
   border: 0;
-  border-radius: var(--radius-field);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -160,6 +164,8 @@ button:disabled {
 
 button.link {
   display: block;
+  width: 100%;
+  text-align: center;
   min-height: 2.75rem;
   margin-top: 0.5rem;
   padding: 0;
@@ -194,7 +200,7 @@ button.link:hover {
 @media (prefers-reduced-motion: reduce) {
   button,
   input,
-  .bar a {
+  .pill {
     transition: none;
   }
 }
