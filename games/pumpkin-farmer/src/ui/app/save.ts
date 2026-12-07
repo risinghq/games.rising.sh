@@ -3,6 +3,7 @@
 // worked in between. Also pauses the clock while the tab is hidden.
 import { serialize, SAVE_KEY } from "../../sim/save.js";
 import { speedRules } from "../../sim/game.js";
+import { shareSave } from "./account.js";
 import { setOrMakeRoom } from "./store.js";
 import type { App, Parts } from "./state.js";
 
@@ -19,7 +20,10 @@ export function createSave(app: App, ui: Parts) {
         "alert",
       );
     }
-    if (ok) app.saveWarned = false;
+    if (ok) {
+      app.saveWarned = false;
+      shareSave(app.game.s);
+    }
     return ok;
   }
   addEventListener("visibilitychange", () => {

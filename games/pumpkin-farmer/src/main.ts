@@ -5,6 +5,7 @@
 //   ?debug     overlay (phase, clock, events, FPS)      ?mute  no sound      ?render=stub  the dev test renderer
 import "./ui/cascade.js";
 import { createApp, loadSettings } from "./ui/app/index.js";
+import { joinAccount } from "./ui/app/account.js";
 import { jumpTo } from "./sim/bots.js";
 import type { Action } from "./sim/types.js";
 
@@ -79,5 +80,5 @@ Object.assign(window, {
   },
 });
 if (params.jump || params.new) app.startNow?.();
-else app.showTitleScreen?.();
+else void joinAccount().then(() => app.showTitleScreen?.());
 app.start?.();
