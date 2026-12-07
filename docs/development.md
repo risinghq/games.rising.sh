@@ -36,9 +36,11 @@ Every game's `tsconfig.json` extends [tsconfig.base.json](../tsconfig.base.json)
 and adds only what is its own: path aliases, extra folders, and the stricter
 flags it passes (`noUncheckedIndexedAccess`, `noUnusedLocals`,
 `noUnusedParameters`). Emberwick passes the unused-code flags. It does not pass
-`noUncheckedIndexedAccess` yet: it indexes arrays unchecked in about 1,000
-places.
-`tools/` and `apps/index` do the same through their own tsconfig, and
+`noUncheckedIndexedAccess` on purpose: it indexes arrays unchecked in 967 places
+across 153 files, mostly in per-frame simulation code that has no tests. Fixing
+them would add `!` assertions, which check nothing, or change behavior that
+cannot be verified. Turn the flag on for a folder when its code is rewritten and
+has tests. `tools/` and `apps/index` do the same through their own tsconfig, and
 `bun run typecheck:tools` checks the root tools. `check` and `check:ci` run it.
 
 ## Dependency versions
