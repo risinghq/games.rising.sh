@@ -5,6 +5,8 @@
     "games/*/src/**/*.test.ts",
     "games/*/tests/**/*.ts",
     "apps/index/tests/**/*.ts",
+    "apps/account/tests/**/*.ts",
+    "apps/account/worker/index.ts",
     "packages/*/tests/**/*.ts",
     "tools/*.ts",
     "apps/index/src/style.css"
