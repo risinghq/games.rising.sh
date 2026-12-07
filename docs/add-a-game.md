@@ -1,5 +1,15 @@
 # Add a game
 
+Start from the scaffold. It writes every file below, builds and type checks as
+written, and draws a spinning cube through `@rising/scene-kit`:
+
+```
+bun run new-game <name> "<Title>" "<blurb>"
+bun install
+```
+
+The rest of this page says what the scaffold holds and why.
+
 Make a folder under `games/` whose name is the game's path on the site:
 
 ```
