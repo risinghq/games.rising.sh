@@ -129,7 +129,7 @@ export function edHighlight() {
   ui.hl.scrollTop = ui.ta.scrollTop;
   ui.hl.scrollLeft = ui.ta.scrollLeft;
   ui.gut.scrollTop = ui.ta.scrollTop;
-  edCodeMarks(true);
+  edCodeMarks();
   // the problems, listed under the text
   const E = ui.errs;
   if (!errs.length) {
@@ -152,7 +152,7 @@ export function edHighlight() {
       : errs.length + " note" + (errs.length > 1 ? "s" : "");
   }
 }
-export function edCodeMarks(noHl?: boolean) {
+export function edCodeMarks() {
   // shade the selected object's lines
   const ui = EDIT.ui,
     a = EDIT.area;

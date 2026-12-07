@@ -62,7 +62,7 @@ export function buildWeaver() {
       timber: 0x5a3d26,
     },
     chimneys: [{ x: -3.55, z: 0.3, from: 2.5, top: 6.9, w: 0.8, d: 1.0 }],
-    furnish: (b, f) => {
+    furnish: () => {
       fireplace(-3.25, 0.3, PI / 2, {
         w: 1.8,
         d: 0.8,
@@ -116,7 +116,7 @@ export function buildWeaver() {
         );
       hangingHerbs(0.4, 2.95, -0.3, 4);
     },
-    exterior: (b) => {
+    exterior: () => {
       fence(
         [
           [-5.0, -4.6],

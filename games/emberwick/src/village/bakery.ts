@@ -79,7 +79,7 @@ export function buildBakery() {
         pat: PAT.BRICK,
       },
     ],
-    onWall: (b, k) => {
+    onWall: (_b, k) => {
       if (k === "S") {
         wallLantern(0.3, 2.1, 0.15, 0, { int: 5 });
         B.push(2.5, 2.7, 0.15, 0);
@@ -93,7 +93,7 @@ export function buildBakery() {
         B.pop();
       }
     },
-    furnish: (b, f) => {
+    furnish: () => {
       B.push(-3.0, 0, -2.3, 0);
       box(0, 0, 0, 2.0, 0.9, 1.6, 0x9c4a34, PAT.BRICK);
       ball(0, 0.9, -0.05, 0.85, 0x9c4a34, PAT.BRICK, {
@@ -138,7 +138,7 @@ export function buildBakery() {
       lanternHang(0.5, 2.6, 0.4, { night: 0, int: 4, range: 7, chain: 0.4 });
       candle(-1.2, 1.05, 1.5, { light: true, int: 1.4 });
     },
-    exterior: (b) => {
+    exterior: () => {
       bench(-1.6, 4.4, 0, 1.6);
       B.push(-1.0, 0.48 + gy(-1.0, 4.4), 4.4, 0);
       lathe(

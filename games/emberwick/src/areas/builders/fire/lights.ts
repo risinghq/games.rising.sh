@@ -38,7 +38,7 @@ akind("lamppost", {
   desc: "A lantern on a post that lights itself at dusk.",
   r: 0.3,
   sticky: true,
-  build(h: EditorHandle, o: EditorResolved) {
+  build(_h: EditorHandle, o: EditorResolved) {
     inF(o, () => lampPost(0, 0, { int: LAMPPOST_INTENSITY }));
   },
 });
@@ -50,7 +50,7 @@ akind("torch", {
   r: 0.2,
   sticky: true,
   lift: true,
-  build(h: EditorHandle, o: EditorResolved) {
+  build(_h: EditorHandle, o: EditorResolved) {
     inF(o, () => {
       cyl(0, 0, 0, 0.05, 0.07, 1.5, 6, WOOD.dark, PAT.BARK);
       lathe(0, 1.45, 0, TORCH_CUP_PROFILE, 8, MET.iron, PAT.METAL);
@@ -91,7 +91,7 @@ akind("candles", {
   lift: true,
   rot: false,
   props: { count: AP.int(5, 1, 12) },
-  build(h: EditorHandle, o: EditorResolved) {
+  build(_h: EditorHandle, o: EditorResolved) {
     inF(o, () => candleCluster(o.P.count!));
   },
 });
@@ -111,7 +111,7 @@ akind("light", {
     when: AP.en("always", ["always", "night"]),
     glow: AP.en("yes", ["yes", "no"], { label: "glow" }),
   },
-  build(h: EditorHandle, o: EditorResolved) {
+  build(_h: EditorHandle, o: EditorResolved) {
     inF(o, () =>
       light(0, o.P.height!, 0, {
         color: hexc(o.P.color!),

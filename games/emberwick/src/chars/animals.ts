@@ -176,7 +176,7 @@ export function makeAnimal(kind: string, ug = false): ActorAnimal {
 // ---- animal behavior ---------------------------------------------------------
 type Behaviour = (a: ActorAnimal, dt: number) => void;
 
-export function updateAnimals(dt: number, t: number): void {
+export function updateAnimals(dt: number, _t: number): void {
   for (const a of ANIMALS) {
     a.t = (a.t || 0) + dt;
     BEHAVIOURS.get(a.kind)?.(a, dt);

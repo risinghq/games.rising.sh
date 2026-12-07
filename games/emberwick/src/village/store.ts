@@ -127,7 +127,7 @@ export function buildStore() {
     chimneys: [
       { x: -3.5, z: -3.4, from: 5.4, top: 8.8, w: 0.8, d: 0.8, c: 0x9a8a78 },
     ],
-    onWall: (b, k, f) => {
+    onWall: (_b, k, f) => {
       if (k === "E" && f === 0) {
         wallLantern(-0.35, 2.0, 0.15, 0, { int: 5 });
         box(-2.6, 2.75, 0.32, 2.4, 0.06, 0.5, 0x7a3a2a, PAT.STRIPE, {
@@ -137,7 +137,7 @@ export function buildStore() {
         box(1.0, 2.7, 0.24, 1.6, 0.3, 0.02, 0xd8c48a, PAT.NOISE);
       }
     },
-    furnish: (b, f) => {
+    furnish: (_b, f) => {
       if (f === 0) {
         counter(2.3, -1.4, PI / 2, 3.0, { c: WOOD.mid });
         box(2.3, 1.05, -2.3, 0.4, 0.03, 0.3, MET.brass, PAT.METAL);
@@ -196,7 +196,7 @@ export function buildStore() {
         painting(-3.0, 1.3, -4.15, 0, 0.8, 0.5, 0);
       }
     },
-    exterior: (b) => {
+    exterior: () => {
       barrel(6.2, -4.6);
       crate(6.1, -3.7, 0.2, 0.6);
       crate(6.2, -3.7, 0.5, 0.45, { y: 0.6, nocol: true });

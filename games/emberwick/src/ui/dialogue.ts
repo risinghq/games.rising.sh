@@ -11,7 +11,7 @@ export const dialogueUI = {
   dlgLine(
     who: RulesDialogueSpeaker,
     text: string,
-    o = {} as Record<string, unknown>,
+    _o = {} as Record<string, unknown>,
   ) {
     const sp = speakerOf(who),
       d = $("dialog");

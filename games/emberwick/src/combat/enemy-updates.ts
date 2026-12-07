@@ -1,4 +1,4 @@
-import { R, V3, dampA, dampf, pick, rnd } from "../core/shared.js";
+import { R, dampA, dampf, pick, rnd } from "../core/shared.js";
 import { WATER_Y } from "../core/physics.js";
 import { inWorld } from "../core/terrain/height-cache.js";
 import { groundAt } from "../core/terrain/ground.js";
@@ -18,7 +18,6 @@ import { updateCompanionFight, updateDecals } from "./companion-combat.js";
 import { updateBoss } from "./boss-fight.js";
 
 // ---- per frame -----------------------------------------------------------------------------------------------------------
-const _ep = new V3();
 type Enemy = (typeof COMBAT.enemies)[number];
 type Wisp = (typeof MAGIC.wisps)[number];
 

@@ -25,7 +25,7 @@ function nearestEnemy(x: number, z: number, maxD: number): RulesEnemy | null {
   }
   return best;
 }
-export function updateCompanionFight(dt: number, t: number): void {
+export function updateCompanionFight(dt: number, _t: number): void {
   const brakka: Character | undefined = PARTY[1],
     elowen: Character | undefined = PARTY[2];
   if (!brakka || COMBAT.calm) {

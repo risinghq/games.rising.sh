@@ -125,7 +125,7 @@ akind("flowers", {
     count: AP.int(24, 4, 120),
   },
   pickR: (P: EditorProps) => P.radius!,
-  build(h: EditorHandle, o: EditorResolved) {
+  build(_h: EditorHandle, o: EditorResolved) {
     const pal = FLOWER_COLS[o.P.color!] || FLOWER_COLS.mixed,
       r = o.P.radius!;
     for (let i = 0; i < o.P.count!; i++) {

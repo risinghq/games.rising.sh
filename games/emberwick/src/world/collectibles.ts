@@ -119,7 +119,7 @@ export function updateHats(t: number): void {
     }
   }
 }
-export function dropHats(x: number, y: number, z: number): void {
+export function dropHats(x: number, z: number): void {
   // the Hollow's three hats tumble out of it when it falls
   ["worry1", "worry2", "worry3"].forEach((id, i) => {
     if (G.hats.includes(id)) return;
