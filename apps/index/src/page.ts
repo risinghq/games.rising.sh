@@ -1,3 +1,4 @@
+import { origin } from "./crawl.ts";
 import type { Game } from "./games.ts";
 
 const escapeHtml = (text: string) =>
@@ -31,6 +32,7 @@ export function renderPage(games: Game[], css: string): string {
       name="description"
       content="Open-source browser games with seeded simulations and batch playtests."
     />
+    <link rel="canonical" href="${origin}/" />
     <!-- No icon links: browsers fetch /favicon.ico and /apple-touch-icon.png
          from public/ on their own, and the page loads nothing else. -->
     <meta property="og:title" content="Games · rising.sh" />

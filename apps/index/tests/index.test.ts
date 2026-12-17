@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { renderRobots, renderSitemap } from "../src/crawl.ts";
 import { loadGames } from "../src/games.ts";
 import { renderPage } from "../src/page.ts";
 
@@ -78,6 +79,42 @@ describe("loadGames", () => {
   });
 });
 
+describe("crawler files", () => {
+  const games = loadGames(here("../../../games"));
+
+  it("lists the front page and every game at its own URL", () => {
+    const urls = [...renderSitemap(games).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (m) => m[1],
+    );
+    expect(urls).toEqual([
+      "https://games.rising.sh/",
+      ...games.map((g) => `https://games.rising.sh/${g.name}/`),
+    ]);
+  });
+
+  it("points robots.txt at the sitemap", () => {
+    expect(renderRobots()).toContain(
+      "Sitemap: https://games.rising.sh/sitemap.xml",
+    );
+  });
+
+  it.each(games.map((g) => g.name))(
+    "%s has a description and the canonical its sitemap URL names",
+    (name) => {
+      const html = readFileSync(
+        here(`../../../games/${name}/index.html`),
+        "utf8",
+      );
+      expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]+"/);
+      expect(html).toMatch(
+        new RegExp(
+          `<link rel="canonical" href="https://games\\.rising\\.sh/${name}/"`,
+        ),
+      );
+    },
+  );
+});
+
 describe("renderPage", () => {
   const games = [
     { name: "one", title: "One", blurb: "The first game." },
@@ -103,13 +140,21 @@ describe("renderPage", () => {
   });
 
   it("runs no script and loads only its own thumbnails", () => {
-    expect(html).not.toMatch(/<script|<link|@import|url\(/i);
+    expect(html).not.toMatch(
+      /<script|<link(?![^>]*rel="canonical")|@import|url\(/i,
+    );
     const sources = [...html.matchAll(/src="([^"]*)"/g)].map((m) => m[1]);
     expect(sources).toEqual(games.map((g) => `/thumbs/${g.name}.webp`));
   });
 
   it("follows the colour scheme of the visitor", () => {
     expect(html).toContain("prefers-color-scheme: dark");
+  });
+
+  it("names itself as the canonical front page", () => {
+    expect(html).toContain(
+      '<link rel="canonical" href="https://games.rising.sh/" />',
+    );
   });
 
   it("stays under 20 KB with the real games", () => {
