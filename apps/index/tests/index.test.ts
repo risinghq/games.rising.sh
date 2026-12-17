@@ -112,6 +112,17 @@ describe("renderPage", () => {
     expect(html).toContain("prefers-color-scheme: dark");
   });
 
+  it("keeps the front page and every game page out of search", () => {
+    expect(html).toContain('<meta name="robots" content="noindex" />');
+    for (const game of loadGames(here("../../../games"))) {
+      const page = readFileSync(
+        here(`../../../games/${game.name}/index.html`),
+        "utf8",
+      );
+      expect(page, game.name).toMatch(/<meta name="robots" content="noindex"/);
+    }
+  });
+
   it("stays under 20 KB with the real games", () => {
     const real = renderPage(loadGames(here("../../../games")), css);
     expect(Buffer.byteLength(real)).toBeLessThan(20 * 1024);
